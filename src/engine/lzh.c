@@ -693,11 +693,13 @@ int _LZHDecodeInput(void)
 }
 
 #define RING_FILL()                                                \
-    while (((wr + 1) & 0xFF) != rd && avail > 0)                   \
+    next = (wr + 1) & 0xFF;                                        \
+    while (next != rd && avail > 0)                                \
     {                                                              \
         avail--;                                                   \
-        _LZH_ByteBuffer[wr++] = *pIn++;                               \
-        wr &= 0xFF;                                                \
+        _LZH_ByteBuffer[wr] = *pIn++;                              \
+        wr = next++;                                               \
+        next &= 0xFF;                                              \
     }
 
 #define RING_GETBITS(value, n)                                     \
@@ -752,6 +754,7 @@ int _LZHDecodeInput(void)
 int _LZHDecodeInputFull(void)
 {
     short wr = _LZH_ByteBufferEnd;
+    short next;
     short rd = _LZH_ByteBufferBegin;
     unsigned char flag = _LZH_pInBlock->mUnknown18;
     short bitCount = _LZH_BitBufferSize;
@@ -1328,12 +1331,18 @@ void _LZHHuffDecodeBuildTree(const LZHCodeSet_t *pDesc)
             short node = 0;
             int bit;
 
-            length--;
-            bit = (code >> length) & 1;
-            while (length != 0)
+            for (;;)
             {
-                short child = _LZH_DecodeTree[node][bit];
+                short child;
 
+                length--;
+                bit = (code >> length) & 1;
+                if (length == 0)
+                {
+                    _LZH_DecodeTree[node][bit] = -i;
+                    break;
+                }
+                child = _LZH_DecodeTree[node][bit];
                 if (child != count)
                 {
                     node = child;
@@ -1341,15 +1350,12 @@ void _LZHHuffDecodeBuildTree(const LZHCodeSet_t *pDesc)
                 else
                 {
                     child = next++;
-                    _LZH_DecodeTree[child][1] = count;
                     _LZH_DecodeTree[child][0] = count;
+                    _LZH_DecodeTree[child][1] = count;
                     _LZH_DecodeTree[node][bit] = child;
                     node = child;
                 }
-                length--;
-                bit = (code >> length) & 1;
             }
-            _LZH_DecodeTree[node][bit] = -i;
         }
     }
 }

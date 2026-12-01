@@ -535,6 +535,10 @@ extern "C" int ReplayRecordSkip(Type_803EA368 *p)
 
 extern "C" void ReplayRecordUpdate(Type_803EA368 *p)
 {
+    // FAKEMATCH: empty recording-state test (a compiled-out debug statement in form); jump1 drops its
+    // branch but keeps the compare, which cse then reuses for the later D90 == 1 test (cr7 in the target)
+    if (p->mUnknownD90 == 1) {
+    }
     if (p->mUnknownD94 & 0x10) {
         ReplayRecordSkip(p);
     } else if (p->mUnknownD90 == 1) {

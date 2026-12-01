@@ -933,17 +933,20 @@ int SndgEventGetSurfaceSfx(int value)
 {
     int result = 42;
     switch (value) {
-    case 0:
-    case 1:
-    case 8:
-        result = 44;
-        break;
     case 2:
     case 3:
+        // FAKEMATCH: compiled-out assert in form; its loop notes let jump optimization move the
+        // left half of the compare tree after the right half, as the target lays it out
+        do { } while (0);
         break;
     case 4:
     case 6:
         result = 43;
+        break;
+    case 0:
+    case 1:
+    case 8:
+        result = 44;
         break;
     // FAKEMATCH: the empty case labels 9 and 10 (surface ids that already reach the default 44)
     // leave no compare in the target; they only move the compare tree root to 4 and change no result

@@ -369,6 +369,8 @@ int StoreTeamCreate(void)
     columns[16].SetEnd();
     TDbInsertRow(0x54415453, 0x4D414554, columns, 0, 0);
     StoreTeamAddPlayer(team);
+    // FAKEMATCH: compiled-out assert on the new team id; its empty do-while gives the target's argument order before TDbInsertRow
+    do { } while (0);
     return team;
 }
 

@@ -3323,7 +3323,9 @@ void MiniGameCrushCarrierPreGameC::OnEnter(float dt)
         StyleTrackerSetAwardCallback(MiniGameCrushCarrierStyleAward);
         int ids[2][7];
         int others[2][7];
-        for (unsigned char team = 0; team <= 1; team++) {
+        unsigned char team;
+        unsigned short i;
+        for (team = 0; team <= 1; team++) {
             QueryCursor cursor;
             cursor.mUnknown0 = 0;
             cursor.mUnknown4 = 0;
@@ -3331,7 +3333,7 @@ void MiniGameCrushCarrierPreGameC::OnEnter(float dt)
             cursor.mUnknown12 = 0;
             TDbCompilePerformOp(0, "declare \212 cursor for select * from 'YALP' where ('DIGT' = \203) order by 'DIGP'\n",
                                 &cursor, team);
-            for (unsigned short i = 0; i <= 6; i++) {
+            for (i = 0; i <= 6; i++) {
                 TDbCompilePerformOp(0, "fetch from \212 'DIGP' into \202 and 'DIOP' into \202\n", &cursor,
                                     &ids[team][i], &others[team][i]);
                 PlyrInfo_t *pPlayer = PlyrGet(team, i);
@@ -3345,16 +3347,22 @@ void MiniGameCrushCarrierPreGameC::OnEnter(float dt)
             }
         }
         if (!keepIds) {
-            for (unsigned short i = 0, j = 2; i <= 2; i++, j++) {
+            {
+                PlyrInfo_t *pFirst = PlyrGet(1, 0);
+                PlyrInfo_t *pSecond = PlyrGet(0, 2);
+                unsigned short id = pFirst->mUnknown2908;
+                pFirst->mUnknown2908 = pSecond->mUnknown2908;
+                pSecond->mUnknown2908 = id;
+            }
+            for (unsigned short i = 1, j = 3; i <= 2; i++, j++) {
                 PlyrInfo_t *pFirst = PlyrGet(1, i);
                 PlyrInfo_t *pSecond = PlyrGet(0, j);
-                unsigned short id = pSecond->mUnknown2908;
-                pSecond->mUnknown2908 = pFirst->mUnknown2908;
-                pFirst->mUnknown2908 = id;
+                unsigned short id = pFirst->mUnknown2908;
+                pFirst->mUnknown2908 = pSecond->mUnknown2908;
+                pSecond->mUnknown2908 = id;
             }
         } else {
-            DbTableCursor table;
-            table.OpenTable('YALP', 'DIGP', 0, 0, 'EMAG');
+            DbTableCursor table('YALP', 'DIGP', 0, 0, 'EMAG');
             PlyrInfo_t *pCarrier = PlyrFindByRole(1, 0, 0);
             table.FindColumnInt('DIGP', pCarrier->mUnknown2908, 0, 0);
             int other = table.GetColumnInt('DIOP');
@@ -3368,7 +3376,7 @@ void MiniGameCrushCarrierPreGameC::OnEnter(float dt)
         }
         pBlock->mpUnknown34[0].mUnknown0 = PlyrGet(1, 0)->mUnknown2908;
         pBlock->mpUnknown34[0].mUnknown8 = 255;
-        for (unsigned short i = 1; i <= 5; i++) {
+        for (i = 1; i <= 5; i++) {
             pBlock->mpUnknown34[i].mUnknown0 = PlyrGet(0, i - 1)->mUnknown2908;
             pBlock->mpUnknown34[i].mUnknown8 = 255;
         }
@@ -3377,8 +3385,8 @@ void MiniGameCrushCarrierPreGameC::OnEnter(float dt)
             int id = PortDbGetControlledPlayer(port);
             if (id >= 0) {
                 int found = 0;
-                for (unsigned char team = 0; team <= 1 && !found; team++) {
-                    for (unsigned short i = 0; i <= 6; i++) {
+                for (team = 0; team <= 1 && !found; team++) {
+                    for (i = 0; i <= 6; i++) {
                         if (others[team][i] == id) {
                             id = ids[team][i];
                             found = 1;
@@ -3386,7 +3394,7 @@ void MiniGameCrushCarrierPreGameC::OnEnter(float dt)
                         }
                     }
                 }
-                for (unsigned short i = 0; i <= 5; i++) {
+                for (i = 0; i <= 5; i++) {
                     if (pBlock->mpUnknown34[i].mUnknown0 == id) {
                         pBlock->mpUnknown34[i].mUnknown8 = port;
                         break;
@@ -3814,8 +3822,13 @@ void MiniGameCrushCarrierC::UpdateRecords()
         cursor.mUnknown4 = 0;
         TDbCompilePerformOp(0, "fetch from \212\n", &cursor);
         if (cursor.mUnknown0) {
+            // FAKEMATCH: compiled-out assert; with the one below it ends cse's path into this block, so the
+            // zero and &cursor are set once ahead of the tests and loop.c hoists them as in the target
+            do { } while (0);
             TDbSQLDestroyCursor(&cursor);
         }
+        // FAKEMATCH: compiled-out assert (see above)
+        do { } while (0);
         if (score < mpUnknown1C->mpUnknown34[i].mUnknown4) {
             int id = 0;
             int code = 0; // FAKEMATCH: code only receives the dead store of the error status below
@@ -4218,7 +4231,9 @@ void MiniGameJumpBallPreGameC::OnEnter(float dt)
         JumpBallScoreTable_t *pTable = MiniGameJumpBallGetTable();
         int ids[2][7];
         int others[2][7];
-        for (unsigned char team = 0; team <= 1; team++) {
+        unsigned char team;
+        unsigned short i;
+        for (team = 0; team <= 1; team++) {
             QueryCursor cursor;
             cursor.mUnknown0 = 0;
             cursor.mUnknown4 = 0;
@@ -4237,27 +4252,29 @@ void MiniGameJumpBallPreGameC::OnEnter(float dt)
         for (unsigned short i = 0, j = 2; i <= 1; i++, j++) {
             PlyrInfo_t *pFirst = PlyrGet(0, i);
             PlyrInfo_t *pSecond = PlyrGet(1, j);
-            unsigned short id = pSecond->mUnknown2908;
-            pSecond->mUnknown2908 = pFirst->mUnknown2908;
-            pFirst->mUnknown2908 = id;
+            unsigned short id = pFirst->mUnknown2908;
+            pFirst->mUnknown2908 = pSecond->mUnknown2908;
+            pSecond->mUnknown2908 = id;
         }
-        for (unsigned short i = 0; i <= 3; i++) {
-            pTable->mEntries[i].mUnknown0 = PlyrGet(1, i)->mUnknown2908;
-            pTable->mEntries[i].mUnknown4 = 0;
-            pTable->mEntries[i].mUnknown8 = 0;
-            pTable->mEntries[i].mUnknown10 = 0;
-            pTable->mEntries[i].mUnknown14 = 0;
-            pTable->mEntries[i].mUnknown16 = 0;
-            pTable->mEntries[i].mUnknown12 = 255;
-            pTable->mEntries[i].mUnknown13 = 0;
+        for (i = 0; i <= 3; i++) {
+            PlyrInfo_t *pPlayer = PlyrGet(1, i);
+            JumpBallScoreEntry_t *pEntry = &pTable->mEntries[i];
+            pEntry->mUnknown0 = pPlayer->mUnknown2908;
+            pEntry->mUnknown12 = 255;
+            pEntry->mUnknown16 = 0;
+            pEntry->mUnknown14 = 0;
+            pEntry->mUnknown10 = 0;
+            pEntry->mUnknown8 = 0;
+            pEntry->mUnknown4 = 0;
+            pEntry->mUnknown13 = 0;
         }
         for (int pad = 0; pad <= 3; pad++) {
             int port = GameTextFindPlayerPad(pad);
             int id = PortDbGetControlledPlayer(port);
             if (id >= 0) {
                 int found = 0;
-                for (unsigned char team = 0; team <= 1 && !found; team++) {
-                    for (unsigned short i = 0; i <= 6; i++) {
+                for (team = 0; team <= 1 && !found; team++) {
+                    for (i = 0; i <= 6; i++) {
                         if (others[team][i] == id) {
                             id = ids[team][i];
                             found = 1;
@@ -4265,7 +4282,7 @@ void MiniGameJumpBallPreGameC::OnEnter(float dt)
                         }
                     }
                 }
-                for (unsigned short i = 0; i <= 3; i++) {
+                for (i = 0; i <= 3; i++) {
                     if (pTable->mEntries[i].mUnknown0 == id) {
                         pTable->mEntries[i].mUnknown12 = port;
                         break;
@@ -4296,6 +4313,8 @@ void MiniGameJumpBallPreGameC::OnUpdate(float value)
 void MiniGameJumpBallPreGameC::OnExit()
 {
     PreGamePhase::OnExit();
+    // FAKEMATCH: compiled-out assert; its empty do-while keeps team = 0 after the base call, as the target schedules it
+    do { } while (0);
     for (unsigned char team = 0; team <= 1; team++) {
         for (unsigned short i = 0; i <= 6; i++) {
             PlyrInfo_t *pPlayer = PlyrGet(team, i);
