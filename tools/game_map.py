@@ -43,8 +43,11 @@ def load(root, sections, authoritative=()):
         for start, end in zip(edges, edges[1:]):
             if any(a < end and start < b for a, b in blocked):
                 continue
-            owners = [c for c in local if c[0] <= start < end <= c[1]]
-            if len(owners) != 1:
+            owners = sorted((c for c in local if c[0] <= start < end <= c[1]), key=lambda c: c[1] - c[0])
+            # A file a wrapper #includes (tools/included.py) has its unit row inside the wrapper's: the
+            # innermost row owns the range. Rows that overlap without nesting leave it unowned.
+            if not owners or any(not (o[0] <= owners[0][0] and owners[0][1] <= o[1]) or o[:2] == owners[0][:2]
+                                 for o in owners[1:]):
                 continue
             _, _, subject, kind = owners[0]
             unit = result.setdefault(subject, {'name': 'Candidate / ' + subject,

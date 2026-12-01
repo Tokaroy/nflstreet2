@@ -30,7 +30,8 @@ def mark_closed(decomp, rows):
     (linked, descriptive file name, every function and label named with evidence). The site shows
     it as its own Closed row on the Files card, beside Exact, Named and Total, which keep their
     meaning; it needs the flag on every unit or none, and a closed unit must be named and complete."""
-    closed = {row['source'] for row in rows if row['closed']}
+    # A file another source #includes (tools/included.py) is no report unit; its wrapper is.
+    closed = {row['source'] for row in rows if row['closed'] and 'wrapper' not in row}
     for unit in decomp['units']:
         unit['metadata']['closed'] = unit['metadata'].get('source_path') in closed
     marked = sum(unit['metadata']['closed'] for unit in decomp['units'])

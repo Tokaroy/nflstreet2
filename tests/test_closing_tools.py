@@ -11,8 +11,10 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 import closes
+import export_progress
 import files_closed
 import function_compare
+import included
 import naming
 import prodg_cc
 import rename
@@ -424,6 +426,129 @@ class HoldoutReport(unittest.TestCase):
         references, _ = function_compare.reference_addresses(self.root, {'externals': {}},
                                                              [dict(self.unit, holdouts=None)])
         self.assertEqual(references, {'a': 0x80003110})
+
+
+class IncludedFilesTest(unittest.TestCase):
+    """A wrapper that #includes source files: each included file gets its own files.tsv row."""
+
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name)
+        game = self.root / 'src/game'
+        game.mkdir(parents=True)
+        (game / 'cu_80003100.cpp').write_text('#include "game/Shared.h"\n#include "First.cpp"\n'
+                                              '  #include "Second.cpp"\n// #include "Not.cpp"\nint gWrapperOwn;\n')
+        (game / 'First.cpp').write_text('extern "C" {\nint gFirstTable[2] = { 1, 2 };\n}\n'
+                                        'extern int gSecondValue;\nstruct First { void Run(); static int sCount; };\n'
+                                        'int First::sCount = 0;\nvoid First::Run() { static int sLocal; gSecondValue = 1; }\n')
+        (game / 'Second.cpp').write_text('/* int gFirstTable; */\nint gSecondValue = 3, gSecondOther;\n'
+                                         'int SecondPlaceholder_80003130(int a) { return a + gFirstTable[0]; }\n')
+        config = self.root / f'config/{files_closed.TARGET}'
+        config.mkdir(parents=True)
+        (config / 'comparisons.json').write_text(json.dumps({'schema': 2, 'units': [
+            {'source': 'src/game/cu_80003100.cpp', 'functions': [{'symbol': 'Run__5First', 'start': '0x80003100'},
+                                                                 {'symbol': 'Held', 'start': '0x80003128'}]}]}))
+        rows = ['kind\tstart\tend\tsubject\torigin\tstart_boundary\tend_boundary\tevidence',
+                'unit\t0x80003100\t0x80003120\tsrc/game/First.cpp\tinferred\tprovisional\tprovisional\tx',
+                'unit\t0x80003120\t0x80003140\tsrc/game/Second.cpp\tinferred\tprovisional\tprovisional\tx']
+        rows += [f'name\t0x{a:08X}\t-\t{n}\tinferred\t-\t-\tx' for a, n in (
+            (0x80003100, 'First::Run'), (0x80003200, 'gFirstTable'), (0x80003208, 'First::sCount'),
+            (0x8000320C, 'sLocal'), (0x80003210, 'gSecondValue'), (0x80003214, 'gSecondOther'),
+            (0x80003128, 'Held'))]
+        (config / 'evidence.tsv').write_text('\n'.join(rows) + '\n')
+        self.labels = [('Run__5First', 0x80003100, True), ('_vt.5First', 0x80003220, False),
+                       ('gFirstTable', 0x80003200, False), ('sCount__5First', 0x80003208, False),
+                       ('sLocal.12', 0x8000320C, False), ('gSecondValue', 0x80003210, False),
+                       ('gSecondOther', 0x80003214, False), ('SecondPlaceholder_80003130__Fi', 0x80003130, True),
+                       ('gWrapperOwn', 0x80003300, False), ('_GLOBAL_.I.x', 0x80003140, True),
+                       ('WrapperOwnFunction', 0x80003140, True)]
+
+    def survey(self, holdouts=()):
+        report = self.root / 'report.json'
+        report.write_text(json.dumps({'complete': 'identical', 'units': [
+            {'source': 'src/game/cu_80003100.cpp', 'holdouts': list(holdouts),
+             'functions': [{'symbol': 'Run__5First', 'address': '0x80003100'}]}]}))
+        labels = [label for label in self.labels if not naming.generated(label[0])]
+        with patch.object(files_closed, 'ROOT', self.root), patch.object(sb, 'ROOT', self.root), \
+                patch.object(files_closed, 'unit_labels', return_value=labels):
+            return {row['source']: row for row in files_closed.survey(report)}
+
+    def test_included_lists_quoted_source_includes_in_order(self):
+        self.assertEqual(included.included(self.root, 'src/game/cu_80003100.cpp'),
+                         ['src/game/First.cpp', 'src/game/Second.cpp'])
+        self.assertEqual(included.included(self.root, 'src/game/First.cpp'), [])
+        self.assertEqual(included.wrapper_of(self.root, 'src/game/Second.cpp', ['src/game/cu_80003100.cpp']),
+                         'src/game/cu_80003100.cpp')
+
+    def test_identifier_of_a_label(self):
+        self.assertEqual(included.identifier('sCount__5First', 'First::sCount'), 'sCount')
+        self.assertEqual(included.identifier('sLocal.12', 'sLocal.12'), 'sLocal')
+        self.assertEqual(included.identifier('_vt.5First', '_vt.5First'), 'First')
+
+    def test_each_included_file_gets_a_row(self):
+        rows = self.survey()
+        self.assertEqual(set(rows), {'src/game/cu_80003100.cpp', 'src/game/First.cpp', 'src/game/Second.cpp'})
+        first, second, wrapper = rows['src/game/First.cpp'], rows['src/game/Second.cpp'], rows['src/game/cu_80003100.cpp']
+        # Its function by unit row; its class static, local static and vtable by the one file naming them.
+        # gFirstTable and gSecondValue are named by both files, so neither counts them; the vtable has
+        # no evidence row, so it keeps First.cpp open.
+        self.assertEqual((first['labels'], first['unevidenced'], first['linked'], first['closed']),
+                         (4, ['_vt.5First'], 'yes', False))
+        # A registered function the build links (Run, 0x80003100) holds nothing back; the registered
+        # function at 0x80003128 is not linked and lies in Second.cpp's range. Its placeholder is its own.
+        self.assertEqual((second['labels'], second['placeholders'], second['linked']),
+                         (2, ['SecondPlaceholder_80003130'], 'partly'))
+        # The wrapper's row counts the whole object once (one generated label left out), as for any unit;
+        # WrapperOwnFunction, after every included file's range, is the wrapper's own.
+        self.assertEqual((wrapper['labels'], wrapper['linked'], wrapper['file_named'], wrapper['placeholders'],
+                          wrapper['unevidenced']), (10, 'partly', False, ['SecondPlaceholder_80003130'],
+                                                    ['_vt.5First', 'gWrapperOwn', 'WrapperOwnFunction']))
+        self.assertEqual(second['wrapper'], 'src/game/cu_80003100.cpp')
+
+    def test_label_problems_reach_every_file_that_may_own_them(self):
+        evidence = self.root / f'config/{files_closed.TARGET}/evidence.tsv'
+        evidence.write_text(evidence.read_text().replace('gSecondValue', 'lbl_80003210'))
+        self.labels.append(('lbl_80003210', 0x80003210, False))
+        self.labels = [l for l in self.labels if l[0] != 'gSecondValue']
+        (self.root / 'src/game/Second.cpp').write_text(
+            (self.root / 'src/game/Second.cpp').read_text().replace('gSecondValue', 'lbl_80003210'))
+        (self.root / 'src/game/First.cpp').write_text(
+            (self.root / 'src/game/First.cpp').read_text().replace('gSecondValue', 'lbl_80003210'))
+        self.labels.append(('lbl_80003400', 0x80003400, False))  # Named by no file: charged to all.
+        rows = self.survey()
+        for path in ('src/game/First.cpp', 'src/game/Second.cpp'):
+            self.assertEqual(rows[path]['placeholders'][-2:] if path.endswith('First.cpp') else
+                             rows[path]['placeholders'][-2:], ['lbl_80003210', 'lbl_80003400'])
+
+    def test_unit_rows_must_cover_the_included_functions(self):
+        evidence = self.root / f'config/{files_closed.TARGET}/evidence.tsv'
+        text = evidence.read_text()
+        evidence.write_text(text.replace('0x80003120\tsrc/game/First.cpp', '0x80003124\tsrc/game/First.cpp')
+                            .replace('unit\t0x80003120\t0x80003140', 'unit\t0x80003128\t0x80003140'))
+        self.labels.append(('Gap', 0x80003124, True))
+        with self.assertRaisesRegex(ValueError, '0x80003124 lies between'):
+            self.survey()
+        evidence.write_text(text.replace('unit\t0x80003120\t0x80003140', 'unit\t0x8000311C\t0x80003140'))
+        with self.assertRaisesRegex(ValueError, 'overlap'):
+            self.survey()
+
+    def test_an_included_file_without_a_unit_row_fails(self):
+        evidence = self.root / f'config/{files_closed.TARGET}/evidence.tsv'
+        evidence.write_text('\n'.join(l for l in evidence.read_text().splitlines() if 'Second.cpp' not in l) + '\n')
+        with self.assertRaisesRegex(ValueError, 'Second.cpp, which has no evidence.tsv unit row'):
+            self.survey()
+
+    def test_closes_accepts_an_included_file(self):
+        rows = self.survey()
+        table = self.root / 'files.tsv'
+        files_closed.write(list(rows.values()), table)
+        self.assertEqual(len(closes.check(['src/game/First.cpp'], table)), 1)
+        # A closed included file is no report unit; export_progress marks only its wrapper's unit.
+        decomp = {'units': [{'metadata': {'source_path': 'src/game/cu_80003100.cpp'}}]}
+        export_progress.mark_closed(decomp, [dict(rows['src/game/First.cpp'], closed=True)])
+        self.assertFalse(decomp['units'][0]['metadata']['closed'])
+        self.assertIn('without an evidence row', closes.check(['src/game/First.cpp'], table)[0])
 
 
 if __name__ == '__main__':

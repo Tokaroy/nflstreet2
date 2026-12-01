@@ -8,6 +8,8 @@ identical and uses the original's constants, 1 when one differs.
     python3 tools/trial.py src/game/cu_800F81C0.cpp 0x800F8A88      or by target address
     python3 tools/trial.py src/game/cu_800F81C0.cpp fn_800F8A88 --diff   instruction diff
     python3 tools/trial.py src/game/cu_800F81C0.cpp --dump /tmp/rtl      keep cc1's -da RTL dumps
+    python3 tools/trial.py src/game/PlayResult.cpp       a file another source #includes: compiles that
+                                                         source, compares the included file's functions
 
 It reads the file's entry in config/<target>/comparisons.json (compiled with DECOMP_COMPARE, as the
 comparisons are) or, for a linked file without one, its units.json entry with the functions the
@@ -24,6 +26,7 @@ import shutil
 import sys
 
 import function_compare as fc
+import included
 import matching
 import prodg_cc
 import source_build as sb
@@ -121,8 +124,22 @@ def main():
     if not source_report.is_file() or json.loads(source_report.read_text()).get('complete') != 'identical':
         raise SystemExit('trial: run `python3 build.py` once first; trial resolves other files against its build')
     source = Path(args.source).as_posix()
+    inner = None
+    sources = [u['source'] for name in ('units.json', 'comparisons.json')
+               for u in json.loads((ROOT / f'config/{TARGET}/{name}').read_text())['units']]
+    if source not in sources:
+        # A file another source #includes is compiled as part of it (tools/included.py).
+        inner, source = source, included.wrapper_of(ROOT, source, sources) or source
     unit, comparison = unit_for(source, binary)
     rows = chosen(unit, args.functions)
+    if inner and source != inner:
+        print(f'trial: {inner} is compiled as part of {source}')
+        if not args.functions:
+            owners = included.Attribution(ROOT, source, [(start, end, subject) for start, end, subject, _
+                                                         in sb.evidence_rows(ROOT, 'unit')])
+            rows = [r for r in rows if owners.function(sb.address(r['start'])) == inner]
+            if not rows:
+                raise SystemExit(f'trial: {inner} has no registered function in {source}')
 
     folder = ROOT / 'build/trial' / re.sub(r'[^A-Za-z0-9]+', '_', source).strip('_')
     if folder.exists():

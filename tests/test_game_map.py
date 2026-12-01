@@ -40,6 +40,18 @@ class GameMapTests(unittest.TestCase):
             {'start': '0x00001010', 'end': '0x00001020', 'kind': 'code'}])
         self.assertEqual(units[1]['sections'][0]['start'], '0x00001030')
 
+    def test_nested_row_owns_its_range(self):
+        # An included file's unit row inside its wrapper's row (tools/included.py) owns its range.
+        self.write([('cu_wrap', '0x1000', '0x1040'), ('Inner', '0x1010', '0x1020'),
+                    ('Same_a', '0x1030', '0x1038'), ('Same_b', '0x1030', '0x1038')])
+        units = {u['name']: u['sections'] for u in game_map.load(self.root, [self.section])}
+        self.assertEqual(units['Candidate / Inner'], [{'start': '0x00001010', 'end': '0x00001020', 'kind': 'code'}])
+        self.assertEqual(units['Candidate / cu_wrap'], [
+            {'start': '0x00001000', 'end': '0x00001010', 'kind': 'code'},
+            {'start': '0x00001020', 'end': '0x00001030', 'kind': 'code'},
+            {'start': '0x00001038', 'end': '0x00001040', 'kind': 'code'}])
+        self.assertNotIn('Candidate / Same_a', units)
+
     def test_outside_target_and_duplicate_claims_fail(self):
         for rows in [[('cu_a', '0x1000', '0x1044')],
                      [('cu_a', '0x1000', '0x1010'), ('cu_a', '0x1010', '0x1020')]]:
