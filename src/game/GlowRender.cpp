@@ -18,6 +18,7 @@
 #include <dolphin/mtx.h>
 #include <dolphin/os/OSCache.h>
 #include <math.h>
+#include <stddef.h>
 
 extern "C" {
 void TMRenderReset(void);
@@ -120,22 +121,28 @@ void ParticleTrailDraw(ParticleTrailSet_t *p)
     TMRenderSetBlendMode(1);
 }
 
-static inline void _FxPosition(Vector_80039F5C *v)
+// FAKEMATCH: An advancing cursor and volatile local reads retain the vertex loads before FIFO writes.
+static inline void _FxPosition(volatile Vector_80039F5C *&v)
 {
-    GXPosition3f32(v->mX, v->mY, v->mZ);
+    float x = v->mX;
+    float z = v->mZ;
+    float y = v->mY;
+    GXPosition3f32(x, y, z);
+    ++v;
 }
 
+// Project the glow, test visibility, and draw its flare and ghost images.
 void GlowRender(Glow_t *p)
 {
     float projected[4];
     float saved[7];
     Vector_80039F5C corners[4];
     Vector_80039F5C facing;
+    float angle = 1.0f;
     Vector_80039F5C axis = {0.0f, 0.0f, -1.0f};
     Vector_80039F5C position;
     Mtx44 projection;
     float screen[2], center[2];
-    float angle = 1.0f;
     float size = 0.0f;
     GXGetProjectionv(saved);
     float visibility = GlowProject(projected, &p->mUnknown18);
@@ -167,14 +174,17 @@ void GlowRender(Glow_t *p)
         float alpha = p->mUnknown0->mUnknown14 * (angle * 0.95f + 0.050000011920928955f) * visibility * p->mUnknown14;
         alpha = alpha < 0.0f ? 0.0f : (alpha > 1.0f ? 1.0f : alpha);
         int previous = -1;
-        for (unsigned int i = 0; i <= p->mUnknown36; ++i) {
+        // FAKEMATCH: Keep the byte cursor alongside the index to retain the ghost-offset induction.
+        unsigned int ghostOffset = offsetof(Glow_t, mUnknown3C);
+        for (unsigned int i = 0; i <= p->mUnknown36; ++i, ghostOffset += sizeof(GlowGhost_t)) {
             GlowElement_t *record;
             if (i == p->mUnknown36) {
                 record = p->mUnknown0;
                 Vec2Lerp(center, screen, lbl_803EB758, 1.0f);
             } else {
-                record = p->mUnknown3C[i].mUnknown0;
-                Vec2Lerp(center, screen, lbl_803EB758, p->mUnknown3C[i].mUnknown4);
+                GlowGhost_t *ghost = reinterpret_cast<GlowGhost_t *>((char *)p + ghostOffset);
+                record = ghost->mUnknown0;
+                Vec2Lerp(center, screen, lbl_803EB758, ghost->mUnknown4);
             }
             GlowTexImage_t *image = &GlowGetTexture(record->mUnknown0)->mUnknown10;
             if (record->mUnknown0 != previous) {
@@ -204,9 +214,6 @@ void GlowRender(Glow_t *p)
             if (p->mUnknown8 == 1 && i == p->mUnknown36) {
                 GXSetProjectionv(saved);
                 GlowTransformPoint(&position, &p->mUnknown18);
-                corners[3].mX = position.mX + halfSize;
-                corners[3].mY = position.mY + halfSize;
-                corners[3].mZ = position.mZ;
                 corners[0].mX = position.mX - halfSize;
                 corners[0].mY = position.mY - halfSize;
                 corners[0].mZ = position.mZ;
@@ -216,6 +223,9 @@ void GlowRender(Glow_t *p)
                 corners[2].mX = position.mX + halfSize;
                 corners[2].mY = position.mY - halfSize;
                 corners[2].mZ = position.mZ;
+                corners[3].mX = position.mX + halfSize;
+                corners[3].mY = position.mY + halfSize;
+                corners[3].mZ = position.mZ;
             } else {
                 C_MTXOrtho(projection, 240.0f, -240.0f, -320.0f, 320.0f, 1.0f, 1250.0f);
                 projection[0][3] = 0.0f;
@@ -244,13 +254,14 @@ void GlowRender(Glow_t *p)
             color.a = (unsigned char)(alpha * 255.0f);
             GXSetChanMatColor(GX_COLOR0A0, color);
             GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT0, 4);
-            _FxPosition(&corners[0]);
+            volatile Vector_80039F5C *vertex = corners;
+            _FxPosition(vertex);
             GXTexCoord2f32(0.0f, 0.0f);
-            _FxPosition(&corners[1]);
+            _FxPosition(vertex);
             GXTexCoord2f32(1.0f, 0.0f);
-            _FxPosition(&corners[2]);
+            _FxPosition(vertex);
             GXTexCoord2f32(0.0f, 1.0f);
-            _FxPosition(&corners[3]);
+            _FxPosition(vertex);
             GXTexCoord2f32(1.0f, 1.0f);
         }
     }

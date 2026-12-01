@@ -208,17 +208,24 @@ extern "C" int PlayArtRenderPlayerIcons(int a,PlayArtState_t *s,int mirror)
     for (int i = 0; i < count; ++i) {
         if (s->mUnknown2134[i] <= 5) {
             PlayArtQuadPoint_t p[4];
-            float r[4];
+            // FAKEMATCH: Volatile scratch bounds retain stack accesses while cached values build the quad.
+            volatile float r[4];
             if (mirror) {r[0]=120.0f-s->mUnknown2084[i][0];r[2]=120.0f-s->mUnknown2084[i][2];}
             else {r[0]=s->mUnknown2084[i][0];r[2]=s->mUnknown2084[i][2];}
-            r[1]=s->mUnknown2084[i][1];r[3]=s->mUnknown2084[i][3];
-            p[0].mX=r[0];p[0].mY=r[1];p[1].mX=r[0];p[1].mY=r[3];p[2].mX=r[2];p[2].mY=r[1];p[3].mX=r[2];p[3].mY=r[3];
+            double bottom = s->mUnknown2084[i][3], top = s->mUnknown2084[i][1];
+            r[3] = bottom;
+            r[1] = top;
+            double left = r[0], right = r[2];
+            p[0].mY = top; p[0].mX = left;
+            p[2].mY = top; p[2].mX = right;
+            p[1].mY = bottom; p[1].mX = left;
+            p[3].mY = bottom; p[3].mX = right;
             a=PlayArtRenderTexQuad(a,p,_PlayArtRender_aaIconUVs[_PlayArtRender_aIconRows[s->mUnknown2134[i]]],&s->mUnknown204C[i],0);
         }
     }
     return a;
 }
-extern "C" void PlayArtRenderPlayerLetters(int a,PlayArtState_t *s,int mirror)
+extern "C" int PlayArtRenderPlayerLetters(int a,PlayArtState_t *s,int mirror)
 {
     for (int i=0;i<s->mUnknown2160;++i) {
         int flag=s->mUnknown21C8[i]; unsigned int kind=s->mUnknown2164[i];
@@ -228,10 +235,16 @@ extern "C" void PlayArtRenderPlayerLetters(int a,PlayArtState_t *s,int mirror)
             else {r[0]=s->mUnknown2178[i][0];r[2]=s->mUnknown2178[i][2];}
             int texture;switch(kind){case 0:texture=0;break;case 1:texture=1;break;case 2:texture=2;break;case 3:texture=3;break;default:texture=4;break;}
             r[3]=s->mUnknown2178[i][3];r[1]=s->mUnknown2178[i][1];
-            p[0].mX=r[0];p[0].mY=r[1];p[1].mX=r[0];p[1].mY=r[3];p[2].mX=r[2];p[2].mY=r[1];p[3].mX=r[2];p[3].mY=r[3];
+            double left = r[0], top = r[1], right = r[2], bottom = r[3];
+            // FAKEMATCH: Volatile Y stores preserve coordinate copies while filling this local quad.
+            p[0].mX = left; ((volatile float &)p[0].mY) = top;
+            p[1].mX = left; ((volatile float &)p[1].mY) = bottom;
+            p[2].mX = right; ((volatile float &)p[2].mY) = top;
+            p[3].mX = right; ((volatile float &)p[3].mY) = bottom;
             a=PlayArtRenderSprite(a,p,_PlayArtRender_aaLetterUVs[texture],&s->mUnknown204C[flag],1);
         }
     }
+    return a;
 }
 extern "C" int PlayArtRenderRoutes(int a,PlayArtState_t *s,int)
 {
@@ -258,12 +271,13 @@ extern "C" void PlayArtRenderSetup(void)
     GXSetNumTevStages(1);GXSetTevOp(GX_TEVSTAGE0, GX_MODULATE);GXSetNumTexGens(1);GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX3x4, GX_TG_TEX0, GX_IDENTITY, GX_FALSE, GX_PTIDENTITY);GXSetCullMode(0);
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_CLR0, GX_CLR_RGBA, GX_RGBA8, 0);GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_F32, 0);GXSetZCompLoc(1);GXSetZMode(0,7,0);GXSetAlphaCompare(GX_GREATER, 0, GX_AOP_AND, GX_GREATER, 0);PlayArtRenderBindTextures(0);
 }
-extern "C" void PlayArtRenderDiagram(int a,PlayArtState_t *s,unsigned char mirror)
+extern "C" int PlayArtRenderDiagram(int a,PlayArtState_t *s,unsigned char mirror)
 {
     Mtx44 m;MatPush();if(mirror)MatCat(_PlayArtRender_MirrorMtx);MatStore(m);GXLoadPosMtxImm(m,0);
     a=PlayArtRenderPlayerIcons(a,s,0);a=PlayArtRenderRoutes(a,s,0);a=PlayArtRenderRouteEnds(a,s,0);
-    MatPop();MatStore(m);GXLoadPosMtxImm(m,0);PlayArtRenderPlayerLetters(a,s,mirror);
+    MatPop();MatStore(m);GXLoadPosMtxImm(m,0);return PlayArtRenderPlayerLetters(a,s,mirror);
 }
+// Place the play diagram at the requested field position and apply its mirror state.
 extern "C" void PlayArtRenderAt(float x,float y,void *input,unsigned char mirror)
 {
     PlayArtState_t *s=(PlayArtState_t *)input;GXColor c={255,255,255,255};float pos[3];pos[0]=x;pos[1]=y;pos[2]=0.0f;Mtx44 m;FieldPoint_t point;
