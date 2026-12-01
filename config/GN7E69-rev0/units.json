@@ -703,10 +703,6 @@
       "address": "0x802739F8",
       "evidence": "evidence.tsv function and name rows for 0x802739F8 (iSNDserve, a registered holdout of src/engine/snddrv.c, original bytes linked); called by name from src/engine/sserver.c (n1e naming wave)."
     },
-    "MemCAsyncPoll": {
-      "address": "0x801D5840",
-      "evidence": "evidence.tsv function and name rows for 0x801D5840 (MemCAsyncPoll, a registered holdout of src/engine/memorycard.c, original bytes linked); called by name from src/engine/memcardmgr.c (n1e naming wave)."
-    },
     "STREAM_kill": {
       "address": "0x801F7208",
       "evidence": "evidence.tsv function and name rows for 0x801F7208 (STREAM_kill, a registered holdout of src/engine/stream.c, original bytes linked); called by name from src/engine/sst.c (n1e naming wave)."
@@ -26686,7 +26682,7 @@
     },
     {
       "source": "src/engine/memorycard.c",
-      "profile": "engine_c_holdouts",
+      "profile": "engine_c_fastmath_holdouts",
       "evidence": "evidence.tsv unit row of src/engine/memorycard.c and its function, name, compiler and source-form rows; linked with holdouts (owner ruling of 2026-11-20): every function exact except the holdouts, whose ranges keep the original bytes and stay registered partials in comparisons.json; every data section the file compiles is linked whole.",
       "sections": [
         {
@@ -26705,7 +26701,7 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x801D56A0",
-          "end": "0x801D5840"
+          "end": "0x801D5D30"
         },
         {
           "section": ".rodata",
@@ -26735,13 +26731,9 @@
           {
             "function": "_MemCAsyncWrite",
             "evidence": "evidence.tsv source-form 0x801D546C-0x801D56A0"
-          },
-          {
-            "function": "MemCAsyncPoll",
-            "evidence": "evidence.tsv source-form 0x801D5840-0x801D5D30"
           }
         ],
-        "evidence": "x1b merge notes (swarm x1 tracking table) and the lane-2 holdout PR: src/engine/memorycard.c holds out MemCAsyncGetDir, _MemCAsyncWrite and MemCAsyncPoll (MemCAsyncDelete is exact and linked; MemCAsyncOpen exact and linked in round 5 lane 3)."
+        "evidence": "x1b merge notes (swarm x1 tracking table) and the lane-2 holdout PR: src/engine/memorycard.c holds out MemCAsyncGetDir, _MemCAsyncWrite and MemCAsyncPoll (MemCAsyncDelete is exact and linked; MemCAsyncOpen exact and linked in round 5 lane 3); m2 wave (lane m2c): the file compiles under engine_c_fastmath and MemCAsyncPoll is exact and linked, MemCAsyncGetDir and _MemCAsyncWrite still held out."
       }
     },
     {
@@ -28537,12 +28529,12 @@
     {
       "source": "src/engine/uigarc.c",
       "profile": "engine_c_fastmath_holdouts",
-      "evidence": "evidence.tsv provisional unit row 0x80223FF4-0x80225CBC (src/engine/uigarc.c), its compiler, function, name and data rows (.rodata 0x802B2008-0x802B2050, .data 0x802F9FE0-0x802FA020, .sdata 0x803EBF70-0x803EBF78); linked with holdouts (owner ruling of 2026-11-20): 10 of 12 functions exact, the two vertex builders keep the original bytes. Its two COMMON vertex tables UIGArcVertexCoords 0x803A0400-0x803A1400 and UIGArcVertexColors 0x803A1400-0x803A1C00 are placed by the storage map (their data rows; COMMON ruling (a) of #1329).",
+      "evidence": "evidence.tsv provisional unit row 0x80223FF4-0x80225CBC (src/engine/uigarc.c), its compiler, function, name and data rows (.rodata 0x802B2008-0x802B2050, .data 0x802F9FE0-0x802FA020, .sdata 0x803EBF70-0x803EBF78); linked with holdouts (owner ruling of 2026-11-20): 11 of 12 functions exact (_UIGArcBuildFan exact in the m2 wave), the strip builder _UIGArcBuildStrip keeps the original bytes. Its two COMMON vertex tables UIGArcVertexCoords 0x803A0400-0x803A1400 and UIGArcVertexColors 0x803A1400-0x803A1C00 are placed by the storage map (their data rows; COMMON ruling (a) of #1329).",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
-          "start": "0x8022479C",
+          "start": "0x80223FF4",
           "end": "0x8022482C"
         },
         {
@@ -28573,15 +28565,11 @@
       "holdouts": {
         "functions": [
           {
-            "function": "_UIGArcBuildFan",
-            "evidence": "evidence.tsv source-form 0x80223FF4-0x8022479C"
-          },
-          {
             "function": "_UIGArcBuildStrip",
             "evidence": "evidence.tsv source-form 0x8022482C-0x802254F8"
           }
         ],
-        "evidence": "e2e merge notes (swarm e2 tracking, PR #1471): src/engine/uigarc.c holds out fn_80223FF4 and fn_8022482C."
+        "evidence": "e2e merge notes (swarm e2 tracking, PR #1471): src/engine/uigarc.c holds out fn_80223FF4 and fn_8022482C; m2 wave (lane m2c): _UIGArcBuildFan (0x80223FF4) exact and linked, _UIGArcBuildStrip (0x8022482C) still held out."
       },
       "storage": [
         {

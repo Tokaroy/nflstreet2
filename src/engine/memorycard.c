@@ -1091,9 +1091,8 @@ int MemCAsyncPoll(int *pResult)
             break;
         }
         if (result < 0) {
-            // FAKEMATCH: pending-clear order read, state, write, length chosen by testing (sched1 tie order)
-            _MemCOp.mPendingRead = 0;
             _MemCOp.mPendingState = -1;
+            _MemCOp.mPendingRead = 0;
             _MemCOp.mPendingWrite = 0;
             _MemCOp.mPendingLength = 0;
             switch (result) {
