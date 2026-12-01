@@ -26,6 +26,7 @@
 #include "game/fn_801F40F4.h"
 #include "game/LevelSurface.h"
 #include "game/Vec3Magnitude.h"
+#include "game/bitstream.h"
 
 void *operator new(unsigned int size, int unknown);
 
@@ -33,18 +34,6 @@ struct Vec2 {
     float x;
     float y;
 };
-
-extern "C" {
-extern Csis::InterfaceId lbl_803EB878;
-extern Csis::InterfaceId lbl_803EB888;
-extern Csis::InterfaceId lbl_803EB890;
-extern Csis::InterfaceId lbl_803EB898;
-extern Csis::InterfaceId lbl_803EB8A0;
-extern Csis::InterfaceId lbl_803EB8A8;
-extern Csis::InterfaceId lbl_803EB8B0;
-extern Csis::InterfaceId lbl_803EB8B8;
-extern Csis::InterfaceId lbl_803EB8C0;
-}
 
 static inline int AddSound(Csis::ClassHandle *list, Csis::InterfaceId *desc, void *params, Csis::Class **handle)
 {
@@ -109,7 +98,7 @@ struct Sound0 : SoundObject {
         mUnknownC = 0;
         mUnknown10 = 0;
         SetPan(pan);
-        AddSound(&gSndgBallThrow, &lbl_803EB878, &mUnknown4, &mHandle);
+        AddSound(&gSndgBallThrow, &gSndgBallThrowId, &mUnknown4, &mHandle);
     }
 
     ~Sound0()
@@ -273,7 +262,7 @@ struct Sound3 : SoundObject {
         SetVolume(volume);
         SetPan(pan);
         SetMode(mode);
-        AddSound(&gSndgFan, &lbl_803EB888, &mVolume, &mHandle);
+        AddSound(&gSndgFan, &gSndgFanId, &mVolume, &mHandle);
     }
 
     ~Sound3()
@@ -468,11 +457,11 @@ struct SndgPathfinderState {
 };
 
 extern "C" {
-extern char lbl_802EBFCC[];
-extern char lbl_802EBFE4[];
-extern char lbl_802EBFF4[];
-extern char lbl_802EC000[];
-extern char lbl_802EC00C[];
+extern char File_UisoundStr[];
+extern char File_FieldsfxStr[];
+extern char File_AmbsysStr[];
+extern char File_AmbbankStr[];
+extern char File_AmbstrmStr[];
 
 int abs(int value);
 int ReplayIsShowing(void *p);
@@ -549,8 +538,6 @@ int ScrmGetOffenseTeam(void);
 void GetScores(int *pHome, int *pAway);
 int ScrmGetSnapOffense(void);
 int ScrmIsFieldFlipped(void);
-unsigned long long fn_80190F18(void *pStream, int bits);
-void fn_80191068(void *pStream, unsigned long long value, int bits);
 void PATH_seteventcallbacks(void (*a)(int, int), void (*b)(int, int), void (*c)(int, int));
 void PATH_setvariable(int flags, const char *pName, int value);
 void *DSNewListNode(void *pool);
@@ -940,23 +927,23 @@ SndgSfx_t _Sndg_aSfxTable[145] = {
 };
 
 SndgResource_t _Sndg_aIGResources[18] = {
-    { 0, lbl_802EBFCC, 0, 0, 0, 1, 0 },
-    { 2, lbl_802EBFE4, 0, -1, 0, 2, 2 },
-    { 3, lbl_802EBFE4, 0, 0, 0, 3, 2 },
-    { 4, lbl_802EBFE4, 0, 15, 0, 4, 2 },
-    { 5, lbl_802EBFE4, 0, 30, 0, 5, 2 },
-    { 6, lbl_802EBFE4, 0, 72, 0, 6, 2 },
-    { 7, lbl_802EBFE4, 0, 77, 0, 7, 2 },
-    { 8, lbl_802EBFE4, 0, -1, 0, 8, 2 },
-    { 9, lbl_802EBFE4, 0, 193, 0, 9, 2 },
-    { 10, lbl_802EBFE4, 0, 143, 0, 11, 2 },
-    { 11, lbl_802EBFE4, 0, 142, 0, 12, 2 },
-    { 12, lbl_802EBFE4, 0, 144, 0, 13, 2 },
-    { 13, lbl_802EBFE4, 0, 145, 0, 14, 2 },
-    { 14, lbl_802EBFE4, 0, 146, 0, 15, 2 },
-    { 15, lbl_802EBFE4, 0, 155, 0, 16, 2 },
-    { 16, lbl_802EBFE4, 0, -1, 0, 17, 2 },
-    { 17, lbl_802EBFE4, 0, 191, 0, 18, 2 },
+    { 0, File_UisoundStr, 0, 0, 0, 1, 0 },
+    { 2, File_FieldsfxStr, 0, -1, 0, 2, 2 },
+    { 3, File_FieldsfxStr, 0, 0, 0, 3, 2 },
+    { 4, File_FieldsfxStr, 0, 15, 0, 4, 2 },
+    { 5, File_FieldsfxStr, 0, 30, 0, 5, 2 },
+    { 6, File_FieldsfxStr, 0, 72, 0, 6, 2 },
+    { 7, File_FieldsfxStr, 0, 77, 0, 7, 2 },
+    { 8, File_FieldsfxStr, 0, -1, 0, 8, 2 },
+    { 9, File_FieldsfxStr, 0, 193, 0, 9, 2 },
+    { 10, File_FieldsfxStr, 0, 143, 0, 11, 2 },
+    { 11, File_FieldsfxStr, 0, 142, 0, 12, 2 },
+    { 12, File_FieldsfxStr, 0, 144, 0, 13, 2 },
+    { 13, File_FieldsfxStr, 0, 145, 0, 14, 2 },
+    { 14, File_FieldsfxStr, 0, 146, 0, 15, 2 },
+    { 15, File_FieldsfxStr, 0, 155, 0, 16, 2 },
+    { 16, File_FieldsfxStr, 0, -1, 0, 17, 2 },
+    { 17, File_FieldsfxStr, 0, 191, 0, 18, 2 },
     { 0, 0, 0, 0, 3, 0, 0 },
 };
 SndgAramRegion_t gSndgAramRegions[20] = {
@@ -986,8 +973,8 @@ SndgUpdateFn _Sndg_apfnIGUpdate[] = { SndgChannelsUpdate, SndgSituationUpdate, (
 SndgConfig_t gSndgIGConfig = { 18, 1, _Sndg_aSfxTable, gSndgAramRegions, _Sndg_aIGResources, _Sndg_apfnIGUpdate };
 
 SndgResource_t _Sndg_aFEResources[3] = {
-    { 0, lbl_802EBFCC, 0, 0, 0, 1, 0 },
-    { 1, lbl_802EBFCC, 0, 1, 0, 0, 0 },
+    { 0, File_UisoundStr, 0, 0, 0, 1, 0 },
+    { 1, File_UisoundStr, 0, 1, 0, 0, 0 },
     { 0, 0, 0, 0, 3, 0, 0 },
 };
 SndgUpdateFn _Sndg_apfnFEUpdate[] = { (SndgUpdateFn)SpchIGUpdateFrontEnd, OptAudioUpdate, 0 };
@@ -1398,7 +1385,7 @@ extern "C" void SndgAmbType5Create(int index, Vector_80039F5C *pPos, void *pObje
         unsigned int volume = SoundVolume(5);
         float f = SndgAmbCameraDistance(pPos);
         SndgAmbCalcPan(pPos, &pan, &unk);
-        _SndgAmb_pState->mSound1[index] = new SoundVFP(&gSndgIdleVehicle, &lbl_803EB8C0, volume, (int)f, pan);
+        _SndgAmb_pState->mSound1[index] = new SoundVFP(&gSndgIdleVehicle, &gSndgIdleVehicleId, volume, (int)f, pan);
         _SndgAmb_pState->mSound1[index]->Commit();
     }
 }
@@ -1410,7 +1397,7 @@ extern "C" void SndgAmbType6Create(int index, Vector_80039F5C *pPos, void *pObje
         short unk = 0;
         unsigned int volume = SoundVolume(6);
         SndgAmbCalcPan(pPos, &pan, &unk);
-        _SndgAmb_pState->mSound2[index] = new SoundVP(&gSndgIdleIdleTruck, &lbl_803EB8B8, volume, pan);
+        _SndgAmb_pState->mSound2[index] = new SoundVP(&gSndgIdleIdleTruck, &gSndgIdleIdleTruckId, volume, pan);
         _SndgAmb_pState->mSound2[index]->Commit();
     }
 }
@@ -1436,7 +1423,7 @@ extern "C" void SndgAmbType8Create(int index, Vector_80039F5C *pPos, void *pObje
         unsigned int volume = SoundVolume(8);
         float f = SndgAmbCameraDistance(pPos);
         SndgAmbCalcPan(pPos, &pan, &unk);
-        _SndgAmb_pState->mSound4[index] = new SoundVFP(&gSndgIdleBus, &lbl_803EB890, volume, (int)f, pan);
+        _SndgAmb_pState->mSound4[index] = new SoundVFP(&gSndgIdleBus, &gSndgIdleBusId, volume, (int)f, pan);
         _SndgAmb_pState->mSound4[index]->Commit();
     }
 }
@@ -1449,7 +1436,7 @@ extern "C" void SndgAmbType9Create(int index, Vector_80039F5C *pPos, void *pObje
         unsigned int volume = SoundVolume(9);
         float f = SndgAmbCameraDistance(pPos);
         SndgAmbCalcPan(pPos, &pan, &unk);
-        _SndgAmb_pState->mSound5[index] = new SoundVFP(&gSndgIdlePolice, &lbl_803EB8A8, volume, (int)f, pan);
+        _SndgAmb_pState->mSound5[index] = new SoundVFP(&gSndgIdlePolice, &gSndgIdlePoliceId, volume, (int)f, pan);
         _SndgAmb_pState->mSound5[index]->Commit();
     }
 }
@@ -1462,7 +1449,7 @@ extern "C" void SndgAmbType10Create(int index, Vector_80039F5C *pPos, void *pObj
         unsigned int volume = SoundVolume(10);
         float f = SndgAmbCameraDistance(pPos);
         SndgAmbCalcPan(pPos, &pan, &unk);
-        _SndgAmb_pState->mSound6[index] = new SoundVFP(&gSndgIdleGolfCart, &lbl_803EB8B0, volume, (int)f, pan);
+        _SndgAmb_pState->mSound6[index] = new SoundVFP(&gSndgIdleGolfCart, &gSndgIdleGolfCartId, volume, (int)f, pan);
         _SndgAmb_pState->mSound6[index]->Commit();
     }
 }
@@ -1475,7 +1462,7 @@ extern "C" void SndgAmbType11Create(int index, Vector_80039F5C *pPos, void *pObj
         unsigned int volume = SoundVolume(11);
         float f = SndgAmbCameraDistance(pPos);
         SndgAmbCalcPan(pPos, &pan, &unk);
-        _SndgAmb_pState->mSound7[index] = new SoundVFP(&gSndgIdleTruck, &lbl_803EB8A0, volume, (int)f, pan);
+        _SndgAmb_pState->mSound7[index] = new SoundVFP(&gSndgIdleTruck, &gSndgIdleTruckId, volume, (int)f, pan);
         _SndgAmb_pState->mSound7[index]->Commit();
     }
 }
@@ -1487,7 +1474,7 @@ extern "C" void SndgAmbType12Create(int index, Vector_80039F5C *pPos, void *pObj
         short unk = 0;
         unsigned int volume = SoundVolume(12);
         SndgAmbCalcPan(pPos, &pan, &unk);
-        _SndgAmb_pState->mSound8[index] = new SoundVP(&gSndgIdleTrain, &lbl_803EB898, volume, pan);
+        _SndgAmb_pState->mSound8[index] = new SoundVP(&gSndgIdleTrain, &gSndgIdleTrainId, volume, pan);
         _SndgAmb_pState->mSound8[index]->Commit();
     }
 }
@@ -1587,9 +1574,9 @@ extern "C" void SndgAmbInit(void)
         _SndgAmb_pState->mpUnknown0 = (void *)-1;
         _SndgAmb_pState->mpUnknown4 = (void *)-1;
         _SndgAmb_pState->mpUnknown10 = (void *)-1;
-        _SndgAmb_pState->mpUnknown0 = ResOpenDevice(lbl_802EBFF4, 44);
-        _SndgAmb_pState->mpUnknown4 = ResOpenDevice(lbl_802EC00C, 44);
-        _SndgAmb_pState->mpUnknown10 = ResOpenDevice(lbl_802EC000, 44);
+        _SndgAmb_pState->mpUnknown0 = ResOpenDevice(File_AmbsysStr, 44);
+        _SndgAmb_pState->mpUnknown4 = ResOpenDevice(File_AmbstrmStr, 44);
+        _SndgAmb_pState->mpUnknown10 = ResOpenDevice(File_AmbbankStr, 44);
         SndAemsLoadSystem(_SndgAmb_pState->mpUnknown0, 1, 0);
         _SndgAmb_pState->mUnknown8 = SndgPathLoadMap(_SndgAmb_pState->mpUnknown4, 1);
         SndgAmbStartStadiumTrack();
@@ -2883,10 +2870,10 @@ extern "C" void SndgReplayPlayEntry(SndgReplaySfx_t *pEntry)
 
 extern "C" void SndgReplayWriteEntry(SndgReplaySfx_t *pEntry, void *pStream)
 {
-    fn_80191068(pStream, pEntry->mId, 8);
+    WriteBitStream((BitStream_t *)pStream, pEntry->mId, 8);
     ReplayWritePacked2(pStream, &pEntry->mPos.mX, 8, 1.0f);
-    fn_80191068(pStream, pEntry->mUnknown12, 8);
-    fn_80191068(pStream, pEntry->mFlags, 1);
+    WriteBitStream((BitStream_t *)pStream, pEntry->mUnknown12, 8);
+    WriteBitStream((BitStream_t *)pStream, pEntry->mFlags, 1);
 }
 
 extern "C" void SndgReplayReadEntry(SndgReplaySfx_t *pEntry, void *pStream0, void *pStream1, void *pStream2,
@@ -2895,28 +2882,28 @@ extern "C" void SndgReplayReadEntry(SndgReplaySfx_t *pEntry, void *pStream0, voi
     float pos[2];
     Vector_80039F5C *pPos;
 
-    pEntry->mId = fn_80190F18(pStream1, 8);
+    pEntry->mId = ReadBitStream((BitStream_t *)pStream1, 8);
     pPos = &pEntry->mPos;
     pPos->mX = pPos->mY = pPos->mZ = 0.0f;
     ReplayReadPacked2(pStream1, &pPos->mX, 8, 1.0f);
-    pEntry->mUnknown12 = fn_80190F18(pStream1, 8);
-    pEntry->mFlags = (unsigned char)fn_80190F18(pStream1, 1);
+    pEntry->mUnknown12 = ReadBitStream((BitStream_t *)pStream1, 8);
+    pEntry->mFlags = (unsigned char)ReadBitStream((BitStream_t *)pStream1, 1);
 
-    fn_80190F18(pStream0, 8);
+    ReadBitStream((BitStream_t *)pStream0, 8);
     ReplayReadPacked2(pStream0, pos, 8, 1.0f);
-    fn_80190F18(pStream0, 8);
-    fn_80190F18(pStream0, 1);
+    ReadBitStream((BitStream_t *)pStream0, 8);
+    ReadBitStream((BitStream_t *)pStream0, 1);
     if (pStream2) {
-        fn_80190F18(pStream2, 8);
+        ReadBitStream((BitStream_t *)pStream2, 8);
         ReplayReadPacked2(pStream2, pos, 8, 1.0f);
-        fn_80190F18(pStream2, 8);
-        fn_80190F18(pStream2, 1);
+        ReadBitStream((BitStream_t *)pStream2, 8);
+        ReadBitStream((BitStream_t *)pStream2, 1);
     }
     if (pStream3) {
-        fn_80190F18(pStream3, 8);
+        ReadBitStream((BitStream_t *)pStream3, 8);
         ReplayReadPacked2(pStream3, pos, 8, 1.0f);
-        fn_80190F18(pStream3, 8);
-        fn_80190F18(pStream3, 1);
+        ReadBitStream((BitStream_t *)pStream3, 8);
+        ReadBitStream((BitStream_t *)pStream3, 1);
     }
 }
 
@@ -2924,7 +2911,7 @@ extern "C" void SndgReplayWriteFrame(void *pStream)
 {
     unsigned int i;
 
-    fn_80191068(pStream, _SndgReplay_pQueue->mCount, 4);
+    WriteBitStream((BitStream_t *)pStream, _SndgReplay_pQueue->mCount, 4);
     for (i = 0; i < 12; i++) {
         SndgReplayWriteEntry(&_SndgReplay_pQueue->mEntries[i], pStream);
     }
@@ -2940,13 +2927,13 @@ extern "C" void SndgReplayReadFrame(void *pStream0, void *pStream1, void *pStrea
     int parity;
     SndgReplaySfx_t entry;
 
-    count = (unsigned char)fn_80190F18(pStream1, 4);
-    fn_80190F18(pStream0, 4);
+    count = (unsigned char)ReadBitStream((BitStream_t *)pStream1, 4);
+    ReadBitStream((BitStream_t *)pStream0, 4);
     if (pStream2) {
-        fn_80190F18(pStream2, 4);
+        ReadBitStream((BitStream_t *)pStream2, 4);
     }
     if (pStream3) {
-        fn_80190F18(pStream3, 4);
+        ReadBitStream((BitStream_t *)pStream3, 4);
     }
     frames = gpReplay->mUnknownD74 - gpReplay->mUnknownD70;
     half = frames / 2;

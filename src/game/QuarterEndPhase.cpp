@@ -10,7 +10,7 @@
 #include "game/fn_801D2B7C.h"
 #include "game/AnimPlayback.h"
 #include <string.h>
-#include "game/fn_80218FC4.h"
+#include "game/UISLoadScreen.h"
 #include "game/fn_800B65A0.h"
 
 #include "game/QuarterEndPhase.h"
@@ -84,8 +84,8 @@ void BannerClear(int a);
 void HudStop(void);
 void CoinTossApplyResultSwapped(void);
 int ResSync(int a);
-void fn_80219650(void *p, unsigned short *pA, unsigned short *pB);
-void fn_8021956C(void *p, int a, int b, int c);
+void UISGetActiveScreen(void *p, unsigned short *pA, unsigned short *pB);
+void UISUnloadScreen(void *p, int a, int b, int c);
 void *SyncStateGetData(void *pHandle);
 }
 
@@ -374,7 +374,7 @@ void QuarterEndPhase::OnUpdate(float f)
     switch (_QuarterEnd_pState->mState) {
     case 0:
         _QuarterEnd_bElementShown = 0;
-        fn_80219650(gUISMainInfo, &a, &b);
+        UISGetActiveScreen(gUISMainInfo, &a, &b);
         if (a == 3 && b == 2) {
             break;
         }
@@ -425,11 +425,11 @@ void QuarterEndPhase::OnUpdate(float f)
         _QuarterEnd_pState->mUnknown8++;
         AnimPlaybackUpdate(_QuarterEnd_pState->mUnknown12);
         if (_QuarterEnd_bElementShown == 0 && _QuarterEnd_pState->mUnknown8 > 59) {
-            fn_80218FC4(gUISMainInfo, 3, 5, 0, 0);
+            UISLoadScreen(gUISMainInfo, 3, 5, 0, 0);
             _QuarterEnd_bElementShown = 1;
         }
         if (_QuarterEnd_pState->mUnknown8 > 600) {
-            fn_8021956C(gUISMainInfo, 3, 5, 1);
+            UISUnloadScreen(gUISMainInfo, 3, 5, 1);
             _QuarterEnd_bElementShown = 0;
             QuarterEndEndWait();
         }
@@ -476,7 +476,7 @@ void QuarterEndPhase::OnUpdate(float f)
             }
         } else {
             if (_QuarterEnd_bElementShown) {
-                fn_8021956C(gUISMainInfo, 3, 5, 1);
+                UISUnloadScreen(gUISMainInfo, 3, 5, 1);
                 _QuarterEnd_bElementShown = 0;
             }
             fn_800AD910(7, 0.0f);

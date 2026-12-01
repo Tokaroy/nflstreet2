@@ -541,13 +541,12 @@ void iSNDserve(void)
     AXPBADDR addr;
     int i;
     int j;
+    Channel_803A8D60 *channel;
+    Record_803A6DF0 *record;
 
     for (i = 0; i < lbl_803A6C24.m1C.m22; i++) {
         Stream_802743A0 *stream = snddrv.m1410[i];
-        Channel_803A8D60 *channel;
-        Record_803A6DF0 *record;
         AXVPB *vpb;
-        int position;
         int half;
 
         if (stream == 0 || stream->m2598 < 0) {
@@ -577,10 +576,10 @@ void iSNDserve(void)
                     AXSetVoiceAdpcmLoop(snddrv.m0[record->m4[j]].m3C, &loop);
                     addr.endAddressHi = endAddress >> 16;
                     addr.endAddressLo = endAddress;
-                    addr.loopAddressHi = loopAddress >> 16;
-                    addr.loopAddressLo = loopAddress;
                     addr.currentAddressHi = loopAddress >> 16;
                     addr.currentAddressLo = loopAddress;
+                    addr.loopAddressHi = loopAddress >> 16;
+                    addr.loopAddressLo = loopAddress;
                     AXSetVoiceAddr(snddrv.m0[record->m4[j]].m3C, &addr);
                     AXSetVoiceState(snddrv.m0[record->m4[j]].m3C, 1);
                     snddrv.m0[record->m4[j]].m24 = 1;
@@ -591,8 +590,7 @@ void iSNDserve(void)
         if (vpb == 0) {
             continue;
         }
-        position = (vpb->pb.addr.currentAddressHi << 16) + vpb->pb.addr.currentAddressLo;
-        half = position > stream->m25B4;
+        half = (vpb->pb.addr.currentAddressHi << 16) + vpb->pb.addr.currentAddressLo > stream->m25B4;
         if (half != stream->m2599) {
             if (stream->m25B8[stream->m2599] != 0) {
                 for (j = 0; j < record->m23; j++) {
@@ -606,11 +604,14 @@ void iSNDserve(void)
     }
     SNDPKTPLAYI_flushcallbackdata();
     for (i = 0; i < lbl_803A6C24.m1C.m12; i++) {
-        Channel_803A8D60 *channel = &snddrv.m0[i];
-        Record_803A6DF0 *record = &lbl_803A6C24.m1CC[i];
-        AXVPB *vpb = channel->m3C;
+        AXVPB *vpb;
 
-        if (vpb != 0 && channel->m24 != 0 && vpb->pb.state == 0 && channel->m18 >= 0 && channel->m24 == 1) {
+        channel = &snddrv.m0[i];
+        record = &lbl_803A6C24.m1CC[i];
+        vpb = channel->m3C;
+        // FAKEMATCH: volatile read of m24 keeps the target's second load of the byte for the == 1 test
+        if (vpb != 0 && channel->m24 != 0 && vpb->pb.state == 0 && channel->m18 >= 0 &&
+            *(volatile unsigned char *)&channel->m24 == 1) {
             for (j = 0; j < lbl_803A6C24.m1CC[i].m23; j++) {
                 if (snddrv.m0[record->m4[j]].m24 != 0) {
                     SNDDRV_freeaxvoice(record->m4[j], 0);

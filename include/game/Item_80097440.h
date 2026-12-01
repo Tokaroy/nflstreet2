@@ -52,7 +52,7 @@ struct Block_800997F4 {
     float mUnknown16;
 };
 
-/* 60-byte payload fn_801BE60C returns for the state CatchAnimStateUpdate runs; phase
+/* 60-byte payload AnimStGetStateData returns for the state CatchAnimStateUpdate runs; phase
    0 initialises it from the template at +4 of Block_80099630. */
 struct Block_8009A344 {
     int mUnknown0;

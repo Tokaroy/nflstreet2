@@ -380,8 +380,8 @@ extern int DbYalpModuleInit(void);
 extern int DbYalpModuleShutdown(void);
 extern int DbSplpModuleInit(void);
 extern void DbSplpModuleShutdown(void);
-extern int fn_8022B02C(int a);
-extern void fn_8022B200(void);
+extern int DbMttsModuleInit(int a);
+extern void DbMttsModuleShutdown(void);
 extern int DbSrptModuleInit(int a);
 extern void DbSrptModuleShutdown(void);
 extern int DbSrptDeleteUnflaggedTeams(int a);
@@ -686,15 +686,15 @@ void fn_80234DFC(int a, Sprite_80234DFC *pSprite, int c, int d, const char *pNam
 void fn_80234EA0(Sprite_80234DFC *pSprite, int keep);
 void fn_80234EEC(Holder_80234EEC *pHolder, int index, void *pData, unsigned char sourceIndex);
 void fn_80234F74(Sprite_80234DFC *pSprite, int index, void *pData, unsigned char sourceIndex, int offset);
-void fn_80235328(Owner_80235328 *pOwner, int key);
-void fn_802353CC(void *p);
-void fn_802353D0(void *p);
-void fn_802353D4(Object_80235588 *p, int flags);
-void fn_802353D8(Object_80235588 *p, int flags);
-void fn_802353E8(Object_80235588 *p, int flags);
-void fn_802353F8(Object_80235588 *p, int flags);
-void fn_80235510(Object_80235588 *p, int mode);
-void fn_80235588(Object_80235588 *p, int a);
+void ModelObjEnvMapSwapState(Owner_80235328 *pOwner, int key);
+void ModelObjSetLightParamsNop(void *p);
+void ModelObjSetLightColorsNop(void *p);
+void ModelObjSetTextureFlagsNop(Object_80235588 *p, int flags);
+void ModelObjSetFlags(Object_80235588 *p, int flags);
+void ModelObjClearFlags(Object_80235588 *p, int flags);
+void ModelObjSetSwapStateFromFlags(Object_80235588 *p, int flags);
+void ModelObjSetSwapState(Object_80235588 *p, int mode);
+void ModelObjInit(Object_80235588 *p, int a);
 
 void fn_802336C4(Block_802336C4 *pBlock, void *pSource, int a)
 {

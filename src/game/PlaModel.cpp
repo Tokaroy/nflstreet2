@@ -43,13 +43,13 @@ int ResGetSize(void *pArchive, int id);
 int ResSync(int a);
 int ResSetMemFlags(int value);
 
-extern char lbl_802EC028[];
-extern char lbl_802EC038[];
-extern char lbl_802EC044[];
-extern char lbl_802EC050[];
-extern char lbl_802EC064[];
-extern char lbl_802EC070[];
-extern char lbl_802EC08C[];
+extern char File_PlaPartsModelStr[];
+extern char File_PlafaceStr[];
+extern char File_PlahairStr[];
+extern char File_PlarosterhairStr[];
+extern char File_PlahatStr[];
+extern char File_PlaglassStr[];
+extern char File_PlajewelStr[];
 
 void PlaModelPostInit(void);
 void PlaModelLoadHair(int index, int load);
@@ -726,13 +726,13 @@ void PlaModelOpenArchives(void)
     int a = ResSetMemFlags(4);
     int b = FileSetMemAllocFlags(4);
 
-    _PlaModel_pModelArchive = ResOpenDevice(lbl_802EC028, 0x2C);
-    _PlaModel_pHairArchive = ResOpenDevice(lbl_802EC044, 0x2C);
-    _PlaModel_pRosterHairArchive = ResOpenDevice(lbl_802EC050, 0x2C);
-    _PlaModel_pFaceArchive = ResOpenDevice(lbl_802EC038, 0x2C);
-    _PlaModel_pHatArchive = ResOpenDevice(lbl_802EC064, 0x2C);
-    _PlaModel_pGlassesArchive = ResOpenDevice(lbl_802EC070, 0x2C);
-    _PlaModel_pJewelArchive = ResOpenDevice(lbl_802EC08C, 0x2C);
+    _PlaModel_pModelArchive = ResOpenDevice(File_PlaPartsModelStr, 0x2C);
+    _PlaModel_pHairArchive = ResOpenDevice(File_PlahairStr, 0x2C);
+    _PlaModel_pRosterHairArchive = ResOpenDevice(File_PlarosterhairStr, 0x2C);
+    _PlaModel_pFaceArchive = ResOpenDevice(File_PlafaceStr, 0x2C);
+    _PlaModel_pHatArchive = ResOpenDevice(File_PlahatStr, 0x2C);
+    _PlaModel_pGlassesArchive = ResOpenDevice(File_PlaglassStr, 0x2C);
+    _PlaModel_pJewelArchive = ResOpenDevice(File_PlajewelStr, 0x2C);
     ResSetMemFlags(a);
     FileSetMemAllocFlags(b);
 }

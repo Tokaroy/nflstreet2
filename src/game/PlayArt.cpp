@@ -13,7 +13,7 @@
 #include "game/PlayBookDb.h"
 #include "game/PlayBookGetPlay.h"
 #include "game/PlaySet.h"
-#include "game/fn_800F06F4.h"
+#include "game/PlyrStateQueueFind.h"
 #include "game/Message_800F01CC.h"
 #include "game/State_803EB098.h"
 #include "game/DbQueryTable.h"
@@ -35,7 +35,7 @@ int PlayAlignBuildSlotRects(PlayArtPlay_t *, PlayArtState_t *, PlayArtPlayer_t *
 PlayBookTeam_t *PlayBookGetTeam(int);
 void UISGameSetDrawMode(int);
 int GameModeTypeIsSpecial(void);
-int fn_801486A0(void);
+int MiniGameGetType(void);
 int fn_800BA6F8(void);
 void PlyrIconQueueAdd(float, float, void *, unsigned char);
 void UISViewObjSetDrawFunc(void (*)(int, float, float, float, float));
@@ -231,7 +231,7 @@ void PlayArtSetPlayerColors(PlayArtPlay_t *record, PlayArtState_t *state, PlayAr
         void *queue = PlayAlignGetRoute(record, (unsigned char)team, (unsigned short)index);
         unsigned char i;
         for (i = 0; i <= 3; ++i) {
-            if (fn_800F06F4(0, queue, (unsigned char)lbl_802E98E0[i], 0xFFFF) != 0xFFFF) {
+            if (PlyrStateQueueFind(0, queue, (unsigned char)lbl_802E98E0[i], 0xFFFF) != 0xFFFF) {
                 secondaryR = lbl_802E98F0[i][0];
                 secondaryG = lbl_802E98F0[i][1];
                 secondaryB = lbl_802E98F0[i][2];
@@ -296,7 +296,7 @@ void PlayArtSetPlayerColors(PlayArtPlay_t *record, PlayArtState_t *state, PlayAr
                     r = (unsigned char)lbl_803EB3B8; g = (unsigned char)lbl_803EB3C0; b = (unsigned char)lbl_803EB3BC;
                     for (i = 0; i <= 2; ++i) {
                         if (slots[i][0] == index) {
-                            if (fn_800F06F4(0, queue, 19, 0xFFFF) != 0xFFFF || fn_800F06F4(0, queue, 21, 0xFFFF) != 0xFFFF) {
+                            if (PlyrStateQueueFind(0, queue, 19, 0xFFFF) != 0xFFFF || PlyrStateQueueFind(0, queue, 21, 0xFFFF) != 0xFFFF) {
                                 switch (i) {
                                 case 0: r = (unsigned char)lbl_803EB3E8; g = (unsigned char)lbl_803EB3EC; b = (unsigned char)lbl_803EB3F0; break;
                                 case 1: r = (unsigned char)lbl_803EB3F4; g = (unsigned char)lbl_803EB3F8; b = (unsigned char)lbl_803EB3FC; break;
@@ -402,7 +402,7 @@ void PlayArtDraw(int code, float x, float y, float, float)
 {
     UISGameSetDrawMode(5);
     int flag = 1;
-    if ((!GameModeTypeIsSpecial() && fn_801486A0() != 3 && fn_800B65A0(0) != 0xFF && fn_800B65A0(1) != 0xFF) || fn_800BA6F8()) {
+    if ((!GameModeTypeIsSpecial() && MiniGameGetType() != 3 && fn_800B65A0(0) != 0xFF && fn_800B65A0(1) != 0xFF) || fn_800BA6F8()) {
         flag = 0;
     }
     switch ((unsigned int)code) {

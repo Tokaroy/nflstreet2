@@ -75,14 +75,15 @@ static inline void _DbOccpSetTrunc(TDbExpr_t *pExpr, TDbExpr_t *pSub)
     pExpr->mRight.mType = 16;
 }
 
-/* column op column */
-static inline void _DbOccpSetColCol(TDbExpr_t *pExpr, int op, unsigned long long colA, unsigned long long colB)
+/* column op column, both columns of one table */
+static inline void _DbOccpSetColCol(TDbExpr_t *pExpr, int op, unsigned int table, unsigned int colA,
+                                    unsigned int colB)
 {
     pExpr->mOp = op;
     pExpr->mLeft.mType = TDB_TYPE_COLUMN;
-    pExpr->mLeft.mValue.l = colA;
+    pExpr->mLeft.mValue.l = _DbOccpKey(table, colA);
     pExpr->mRight.mType = TDB_TYPE_COLUMN;
-    pExpr->mRight.mValue.l = colB;
+    pExpr->mRight.mValue.l = _DbOccpKey(table, colB);
 }
 
 /* column op integer */
@@ -267,7 +268,7 @@ int DbOccpQueryRushing(const char *pWhere, int b, unsigned long long orderKey, i
         aKeys[0] = DBOCCP_KEY(table, 0x63736370);
         _DbOccpSetTrunc(&aTerms[0], &scale);
         _DbOccpSetSubFloatP(&scale, 0x40010, &ratio, 10.0f);
-        _DbOccpSetColCol(&ratio, 0x100018, _DbOccpKey(table, 0x61797567), _DbOccpKey(table, 0x74617567));
+        _DbOccpSetColCol(&ratio, 0x100018, table, 0x61797567, 0x74617567);
         aKeys[1] = -1;
         _DbOccpSetTable(&aTables[0], table, 2, 0);
         _DbOccpSetTable(&aTables[1], -1, 2, 0);
@@ -307,11 +308,11 @@ int DbOccpQueryReceiving(const char *pWhere, int b, unsigned long long orderKey,
         aKeys[0] = DBOCCP_KEY(table, 0x61726370);
         _DbOccpSetTrunc(&aTerms[0], &scale0);
         _DbOccpSetSubFloat(&scale0, 0x40010, &ratio0, 10.0f);
-        _DbOccpSetColCol(&ratio0, 0x100018, _DbOccpKey(table, 0x61796367), _DbOccpKey(table, 0x61636367));
+        _DbOccpSetColCol(&ratio0, 0x100018, table, 0x61796367, 0x61636367);
         aKeys[1] = DBOCCP_KEY(table, 0x63726370);
         _DbOccpSetTrunc(&aTerms[1], &scale1);
         _DbOccpSetSubFloat(&scale1, 0x40010, &ratio1, 10.0f);
-        _DbOccpSetColCol(&ratio1, 0x100018, _DbOccpKey(table, 0x63796367), _DbOccpKey(table, 0x61636367));
+        _DbOccpSetColCol(&ratio1, 0x100018, table, 0x63796367, 0x61636367);
         aKeys[2] = -1;
         _DbOccpSetTable(&aTables[0], table, 2, 0);
         _DbOccpSetTable(&aTables[1], -1, 2, 0);
@@ -372,9 +373,9 @@ int DbOccpQueryDefense(const char *pWhere, int b, unsigned long long orderKey, i
         aKeys[0] = DBOCCP_KEY(table, 0x61696370);
         _DbOccpSetTrunc(&aTerms[0], &scale);
         _DbOccpSetSubFloatP(&scale, 0x40010, &ratio, 10.0f);
-        _DbOccpSetColCol(&ratio, 0x100018, _DbOccpKey(table, 0x79697367), _DbOccpKey(table, 0x6E697367));
+        _DbOccpSetColCol(&ratio, 0x100018, table, 0x79697367, 0x6E697367);
         aKeys[1] = DBOCCP_KEY(table, 0x74646370);
-        _DbOccpSetColCol(&aTerms[1], 0x4000D, _DbOccpKey(table, 0x74697367), _DbOccpKey(table, 0x74666C67));
+        _DbOccpSetColCol(&aTerms[1], 0x4000D, table, 0x74697367, 0x74666C67);
         aKeys[2] = -1;
         _DbOccpSetTable(&aTables[0], table, 2, 0);
         _DbOccpSetTable(&aTables[1], -1, 2, 0);
@@ -458,11 +459,11 @@ int DbOccpQueryPunting(const char *pWhere, int b, unsigned long long orderKey, i
         aKeys[0] = DBOCCP_KEY(table, 0x61756370);
         _DbOccpSetTrunc(&aTerms[0], &scale0);
         _DbOccpSetSubFloat(&scale0, 0x40010, &ratio0, 10.0f);
-        _DbOccpSetColCol(&ratio0, 0x100018, _DbOccpKey(table, 0x61797067), _DbOccpKey(table, 0x74617067));
+        _DbOccpSetColCol(&ratio0, 0x100018, table, 0x61797067, 0x74617067);
         aKeys[1] = DBOCCP_KEY(table, 0x6E756370);
         _DbOccpSetTrunc(&aTerms[1], &scale1);
         _DbOccpSetSubFloat(&scale1, 0x40010, &ratio1, 10.0f);
-        _DbOccpSetColCol(&ratio1, 0x100018, _DbOccpKey(table, 0x796E7067), _DbOccpKey(table, 0x74617067));
+        _DbOccpSetColCol(&ratio1, 0x100018, table, 0x796E7067, 0x74617067);
         aKeys[2] = -1;
         _DbOccpSetTable(&aTables[0], table, 2, 0);
         _DbOccpSetTable(&aTables[1], -1, 2, 0);
@@ -502,11 +503,11 @@ int DbOccpQueryReturns(const char *pWhere, int b, unsigned long long orderKey, i
         aKeys[0] = DBOCCP_KEY(table, 0x616B6370);
         _DbOccpSetTrunc(&aTerms[0], &scale0);
         _DbOccpSetSubFloat(&scale0, 0x40010, &ratio0, 10.0f);
-        _DbOccpSetColCol(&ratio0, 0x100018, _DbOccpKey(table, 0x796B7267), _DbOccpKey(table, 0x616B7267));
+        _DbOccpSetColCol(&ratio0, 0x100018, table, 0x796B7267, 0x616B7267);
         aKeys[1] = DBOCCP_KEY(table, 0x61706370);
         _DbOccpSetTrunc(&aTerms[1], &scale1);
         _DbOccpSetSubFloat(&scale1, 0x40010, &ratio1, 10.0f);
-        _DbOccpSetColCol(&ratio1, 0x100018, _DbOccpKey(table, 0x79707267), _DbOccpKey(table, 0x61707267));
+        _DbOccpSetColCol(&ratio1, 0x100018, table, 0x79707267, 0x61707267);
         aKeys[2] = -1;
         _DbOccpSetTable(&aTables[0], table, 2, 0);
         _DbOccpSetTable(&aTables[1], -1, 2, 0);

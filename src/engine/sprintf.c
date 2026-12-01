@@ -233,8 +233,8 @@ static char *_WriteString(const char *pString, char *pOut, char *pEnd, int width
 
 int vsnprintf(char *pBuffer, int size, const char *pFormat, va_list args)
 {
-    char *pOut = pBuffer;
-    char *pEnd = pBuffer + (size - 1);
+    char *pStart = pBuffer;
+    char *pEnd = pStart + (size - 1);
     char c;
     int leftAlign;
     int width;
@@ -242,19 +242,20 @@ int vsnprintf(char *pBuffer, int size, const char *pFormat, va_list args)
     int alt;
     int caseOffset;
     char pad;
+    int length;
 
-    if (pBuffer == NULL || size == 0 || pFormat == NULL) {
+    if (pStart == NULL || size == 0 || pFormat == NULL) {
         return -1;
     }
     c = *pFormat++;
-    while (c != 0 && pOut < pEnd) {
+    while (c != 0 && pBuffer < pEnd) {
         leftAlign = 0;
         if (c == '%') {
-            c = *pFormat++;
             alt = 0;
             width = 0;
             precision = -1;
             pad = ' ';
+            c = *pFormat++;
             if (c == '-') {
                 leftAlign = 1;
                 c = *pFormat++;
@@ -294,14 +295,14 @@ int vsnprintf(char *pBuffer, int size, const char *pFormat, va_list args)
             }
             switch (c) {
             case 'c':
-                *pOut++ = va_arg(args, int);
+                *pBuffer++ = va_arg(args, int);
                 break;
             case 's': {
                 const char *pString = va_arg(args, const char *);
                 if (pString != NULL) {
-                    pOut = _WriteString(pString, pOut, pEnd, width, precision, leftAlign);
+                    pBuffer = _WriteString(pString, pBuffer, pEnd, width, precision, leftAlign);
                 } else {
-                    pOut = _WriteString("(null)", pOut, pEnd, width, precision, leftAlign);
+                    pBuffer = _WriteString("(null)", pBuffer, pEnd, width, precision, leftAlign);
                 }
                 break;
             }
@@ -309,36 +310,42 @@ int vsnprintf(char *pBuffer, int size, const char *pFormat, va_list args)
                 alt = 1;
             case 'd':
             case 'i':
-                pOut = _WriteInt(va_arg(args, int), pOut, pEnd, pad, width, !alt);
+                alt = !alt;
+                pBuffer = _WriteInt(va_arg(args, int), pBuffer, pEnd, pad, width, alt);
                 break;
             case 'f':
-                pOut = _WriteFloat(va_arg(args, double), pOut, pEnd, width, precision);
+                pBuffer = _WriteFloat(va_arg(args, double), pBuffer, pEnd, width, precision);
                 break;
             case 'g':
             case 'G':
                 alt = 1;
             case 'e':
             case 'E':
-                pOut = _WriteSci(va_arg(args, double), pOut, pEnd, width, precision, caseOffset, !alt);
+                alt = !alt;
+                pBuffer = _WriteSci(va_arg(args, double), pBuffer, pEnd, width, precision, caseOffset, alt);
                 break;
             case 'x':
             case 'X':
             case 'p':
-                pOut = _WriteHex(va_arg(args, unsigned int), pOut, pEnd, width, pad, caseOffset);
+                pBuffer = _WriteHex(va_arg(args, unsigned int), pBuffer, pEnd, width, pad, caseOffset);
                 break;
             default:
                 if (c != 0) {
-                    *pOut++ = c;
+                    *pBuffer++ = c;
                 }
                 break;
             }
         } else if (c != 0) {
-            *pOut++ = c;
+            *pBuffer++ = c;
         }
         c = *pFormat++;
     }
-    *pOut = 0;
-    return pOut - pBuffer;
+    *pBuffer = 0;
+    length = pBuffer - pStart;
+    // FAKEMATCH: dead clear of pStart; its later last use makes cse keep pStart, not pBuffer, as the start
+    // pointer's canonical register (the target's NULL test, end pointer and first loop test use it)
+    pStart = NULL;
+    return length;
 }
 
 int snprintf(char *pBuffer, int size, const char *pFormat, ...)

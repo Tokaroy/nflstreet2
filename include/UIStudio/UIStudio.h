@@ -294,7 +294,7 @@ void UISInternalProcessEvent(UISInfoT *pInfo, UISRunStateT *pState, Int32 Arg2, 
 void UISInternalActivateControl(UISInfoT *pInfo, Int32 bArg1, Int16 Arg2, Int32 Arg3, Int32 Arg4, Uint16 Arg5,
                  Uint16 Arg6);
 void UISInternalActivateScreen(UISInfoT *pInfo, Int32 bArg1, Uint16 GroupID, Uint16 ScreenID);
-void fn_80219650(UISInfoT *pInfo, Uint16 *pGroupID, Uint16 *pScreenID);
+void UISGetActiveScreen(UISInfoT *pInfo, Uint16 *pGroupID, Uint16 *pScreenID);
 void UISUpdateVisibility(UISInfoT *pInfo, UISScreenT *pScreen, Int32 Type, void *pNode, Int32 bValue);
 
 /* UI Studio functions of UISStack.c, UISUtils.c and UISActionProcess.c called from other files. */

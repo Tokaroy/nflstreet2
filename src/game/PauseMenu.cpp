@@ -11,7 +11,7 @@
 #include <string.h>
 #include "game/fn_801D2B7C.h"
 #include "game/AnimPlayback.h"
-#include "game/fn_80218FC4.h"
+#include "game/UISLoadScreen.h"
 #include "game/SyncRandGetRange.h"
 #include "game/InGame.h"
 #include "game/PreSnapPhase.h"
@@ -25,7 +25,7 @@ struct GameCamera_t;
 class PreSnapPhase;
 
 /* mId is also read as one word, compared with 0x10002, 0x30001 and 0x30016;
-   mArgs holds mArgCount words for fn_80218FC4. */
+   mArgs holds mArgCount words for UISLoadScreen. */
 struct PauseState_t {
     int mUnknown0;
     int mState;
@@ -117,7 +117,7 @@ void RumbleShutdown(void);
 void RumbleEnable(int a);
 unsigned char RumbleIsEnabled(void);
 int ScreenTransGetMode(void);
-void fn_802195E4(void *p, unsigned short a, unsigned short b);
+void UISActivateScreen(void *p, unsigned short a, unsigned short b);
 }
 
 static PauseRequestFn_t *_Pause_apfnRequest = 0;
@@ -451,9 +451,9 @@ void PauseUpdate(void)
         switch (_Pause_State.mState) {
         case 1:
             BannerClear(7);
-            fn_80218FC4(gUISMainInfo, _Pause_State.mPair.mHigh, _Pause_State.mPair.mLow,
+            UISLoadScreen(gUISMainInfo, _Pause_State.mPair.mHigh, _Pause_State.mPair.mLow,
                         _Pause_State.mArgCount, _Pause_State.mArgs);
-            fn_802195E4(gUISMainInfo, _Pause_State.mPair.mHigh, _Pause_State.mPair.mLow);
+            UISActivateScreen(gUISMainInfo, _Pause_State.mPair.mHigh, _Pause_State.mPair.mLow);
             _Pause_State.mState = 2;
             break;
         case 2:

@@ -1,6 +1,7 @@
-/* Partial source for 0x80235010-0x802355E4 (neutral file name): the environment-map texture
-   coordinates of a geometry node, the swap-group walk that calls it, and the model object
-   state setters that src/engine/modelobj.c uses. */
+/* Low-level model objects: the shiny environment-map texture coordinates of a model's geometry
+   (recomputed from the camera eye position for the model's current swap state), and the set-up,
+   flag and swap-state setters of the model objects that src/engine/modelobj.c binds and draws
+   for the field's dynamic objects, the ball marker and the stadium's environment models. */
 
 #include <dolphin/os/OSCache.h>
 #include "engine/tmlib.h"
@@ -121,7 +122,7 @@ void ModelObjEnvMapTexCoords(TMRenderState_t *pState, TMGeomNode_t *pNode)
     DCFlushRange(pTex->mpData, pTex->mCount * sizeof(short));
 }
 
-void fn_80235328(TMModel_t *pModel, int key)
+void ModelObjEnvMapSwapState(TMModel_t *pModel, int key)
 {
     TMGeom_t *pGeom = pModel->mpGeom;
     TMRenderState_t *pState = &lbl_803E96E8;
@@ -141,29 +142,29 @@ void fn_80235328(TMModel_t *pModel, int key)
     }
 }
 
-void fn_802353CC(void *p)
+void ModelObjSetLightParamsNop(void *p)
 {
 }
 
-void fn_802353D0(void *p)
+void ModelObjSetLightColorsNop(void *p)
 {
 }
 
-void fn_802353D4(Object_80235588 *p, int flags)
+void ModelObjSetTextureFlagsNop(Object_80235588 *p, int flags)
 {
 }
 
-void fn_802353D8(Object_80235588 *p, int flags)
+void ModelObjSetFlags(Object_80235588 *p, int flags)
 {
     p->mUnknown0 |= flags;
 }
 
-void fn_802353E8(Object_80235588 *p, int flags)
+void ModelObjClearFlags(Object_80235588 *p, int flags)
 {
     p->mUnknown0 &= ~flags;
 }
 
-void fn_802353F8(Object_80235588 *p, int flags)
+void ModelObjSetSwapStateFromFlags(Object_80235588 *p, int flags)
 {
     int old = p->mUnknown4;
 
@@ -205,7 +206,7 @@ void fn_802353F8(Object_80235588 *p, int flags)
     }
 }
 
-void fn_80235510(Object_80235588 *p, int mode)
+void ModelObjSetSwapState(Object_80235588 *p, int mode)
 {
     int old = p->mUnknown4;
 
@@ -220,7 +221,7 @@ void fn_80235510(Object_80235588 *p, int mode)
     }
 }
 
-void fn_80235588(Object_80235588 *p, int a)
+void ModelObjInit(Object_80235588 *p, int a)
 {
     p->mUnknown0 = 0x4000;
     p->mUnknown4 = -1;

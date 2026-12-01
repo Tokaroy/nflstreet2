@@ -57,9 +57,9 @@ void ObjRemoveFromList(int handle, int item);
 void ObjSetPriority(int handle, int item, int a);
 void fn_80234DFC(int a, void *pB, int c, int d, const char *pName, int e);
 void fn_80234EA0(void *p, int a);
-void fn_802353D8(void *p, int flags);
-void fn_802353F8(void *p, int a);
-void fn_80235588(void *p, int a);
+void ModelObjSetFlags(void *p, int flags);
+void ModelObjSetSwapStateFromFlags(void *p, int a);
+void ModelObjInit(void *p, int a);
 void ModelObjReset(void *p);
 void ModelObjSetModel(void *p, int a);
 void ModelObjStoreMatrix(void *p, int a);
@@ -107,20 +107,20 @@ void FldObjInit(FldObj_t *pObject, int *pArgs)
         fn_80234DFC(pObject->mUnknown4AC[i], &pObject->mUnknown4C0[i], 0, 0, _FldObj_aLayers[i].mpName,
                     _FldObj_aLayers[i].mUnknown4);
         TMTexLibSetFilterParm((TMTexLib_t *)&pObject->mUnknown4C0[i], &_FldObj_TexFilter);
-        fn_80235588(&pObject->mUnknown2C[i], 6);
+        ModelObjInit(&pObject->mUnknown2C[i], 6);
         ModelObjSetModel(&pObject->mUnknown2C[i], pObject->mUnknown4AC[i]);
         ModelObjSetTextures(&pObject->mUnknown2C[i], &pObject->mUnknown4C0[i], 1);
-        fn_802353D8(&pObject->mUnknown2C[i], _FldObj_aLayers[i].mUnknown10);
+        ModelObjSetFlags(&pObject->mUnknown2C[i], _FldObj_aLayers[i].mUnknown10);
         ModelObjSetParamNop(&pObject->mUnknown2C[i], _FldObj_aLayers[i].mUnknown8);
         ModelObjSetFlagsNop(&pObject->mUnknown2C[i], _FldObj_aLayers[i].mUnknown18);
-        fn_802353F8(&pObject->mUnknown2C[i], 0);
+        ModelObjSetSwapStateFromFlags(&pObject->mUnknown2C[i], 0);
     }
-    fn_80235588(&pObject->mUnknown2C[5], 6);
+    ModelObjInit(&pObject->mUnknown2C[5], 6);
     ModelObjSetModel(&pObject->mUnknown2C[5], pObject->mUnknown4AC[4]);
     ModelObjSetTextures(&pObject->mUnknown2C[5], &pObject->mUnknown4C0[4], 1);
     ModelObjSetParamNop(&pObject->mUnknown2C[5], _FldObj_aLayers[4].mUnknown8);
-    fn_802353F8(&pObject->mUnknown2C[5], 0x20000000);
-    fn_802353D8(&pObject->mUnknown2C[5], 0x60040B);
+    ModelObjSetSwapStateFromFlags(&pObject->mUnknown2C[5], 0x20000000);
+    ModelObjSetFlags(&pObject->mUnknown2C[5], 0x60040B);
     ModelObjSetFlagsNop(&pObject->mUnknown2C[5], _FldObj_aLayers[4].mUnknown18);
 }
 

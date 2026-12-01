@@ -58,10 +58,10 @@ extern int LLFogEnable(int enable);
 /* Model objects are drawn only while this is set. */
 static int _ModelObj_bRenderEnabled = 1;
 typedef struct Owner_80235328 Owner_80235328;
-void fn_80235328(Owner_80235328 *pOwner, int key);
-void fn_802353D4(Object_80235588 *p, int flags);
-void fn_802353D8(Object_80235588 *p, int flags);
-void fn_802353E8(Object_80235588 *p, int flags);
+void ModelObjEnvMapSwapState(Owner_80235328 *pOwner, int key);
+void ModelObjSetTextureFlagsNop(Object_80235588 *p, int flags);
+void ModelObjSetFlags(Object_80235588 *p, int flags);
+void ModelObjClearFlags(Object_80235588 *p, int flags);
 void ModelObjRender(Object_80235588 *p, int handle, int lightMask);
 
 void ModelObjReset(Object_80235588 *p)
@@ -81,14 +81,14 @@ void ModelObjSetModel(Object_80235588 *p, void *pData)
         if (pData != 0) {
             TMModelBindModelRes(&p->mUnknown100, pData);
         }
-        fn_802353E8(p, 0x8000);
-        fn_802353E8(p, 0x10000);
+        ModelObjClearFlags(p, 0x8000);
+        ModelObjClearFlags(p, 0x10000);
         if (p->mUnknown100.mpUnknown8 != 0) {
             if (p->mUnknown100.mpUnknown8->mUnknown16 & 2) {
-                fn_802353D8(p, 0x8000);
+                ModelObjSetFlags(p, 0x8000);
             }
             if (p->mUnknown100.mpUnknown8->mUnknown16 & 4) {
-                fn_802353D8(p, 0x10000);
+                ModelObjSetFlags(p, 0x10000);
             }
             TMClipResetExtent(p->mUnknown152);
             TMModelAddExtent(&p->mUnknown100, p->mUnknown152, -1, -1);
@@ -197,7 +197,7 @@ void ModelObjRender(Object_80235588 *p, int handle, int lightMask)
         TMRenderBindModel(&p->mUnknown100);
         TMRenderBindMaterialList(p->mUnknown92);
         if (p->mUnknown0 & 0x800000) {
-            fn_80235328((Owner_80235328 *)&p->mUnknown100, p->mUnknown4);
+            ModelObjEnvMapSwapState((Owner_80235328 *)&p->mUnknown100, p->mUnknown4);
         }
         if (p->mUnknown100.mUnknown20 == 0 || p->mUnknown4 == -1) {
             TMRenderGeomAll();
@@ -236,7 +236,7 @@ void ModelObjSetTextures(Object_80235588 *p, ModelObjTextureElement_t *pElement,
             }
         }
         p->mpUnknown88 = pElement;
-        fn_802353D4(p, 8);
+        ModelObjSetTextureFlagsNop(p, 8);
     }
 }
 
@@ -251,7 +251,7 @@ void ModelObjSetParamNop(Object_80235588 *p, int a)
 
 void ModelObjSetFixedDepth(int a, Object_80235588 *p, float value)
 {
-    fn_802353D8(p, 0x80000);
+    ModelObjSetFlags(p, 0x80000);
     p->mUnknown72 = value;
 }
 
@@ -272,10 +272,10 @@ void ModelObjSetFlagsNop(Object_80235588 *p, int a)
 void ModelObjSetDepthOffset(Object_80235588 *p, float value)
 {
     if (!(value <= 0.0f)) {
-        fn_802353D8(p, 0x40000);
+        ModelObjSetFlags(p, 0x40000);
         p->mUnknown188 = value;
     } else {
-        fn_802353E8(p, 0x40000);
+        ModelObjClearFlags(p, 0x40000);
     }
 }
 

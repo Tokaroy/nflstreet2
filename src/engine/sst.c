@@ -468,6 +468,7 @@ int SNDSTRMI_create(void *opts, int numRequests, int numPackets, void *memory, i
     int n;
     int i = 0;
     float vol;
+    int remaining;
 
     SNDSYS_entercritical();
     for (; i < lbl_803A6C24.m1C.m22; i++) {
@@ -482,8 +483,8 @@ found:
     channel = (SndStreamChannel_t *)memory;
     fxlevels = (float *)(channel + 1);
     memory = (unsigned char *)memory + sizeof(SndStreamChannel_t) + lbl_8030002C * sizeof(float);
-    size -= sizeof(SndStreamChannel_t);
-    size -= lbl_8030002C * sizeof(float);
+    remaining = size - sizeof(SndStreamChannel_t);
+    size = remaining - lbl_8030002C * sizeof(float);
     id = i;
     memset(channel, 0, sizeof(SndStreamChannel_t));
     requests = (SndStreamRequest_t *)memory;

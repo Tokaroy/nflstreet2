@@ -15,11 +15,11 @@ Int32 *UISAddThreadActionAt(UISInfoT *pInfo, Int32 *p, UISThreadActionT *pAction
     *p = Type;
     *--p = GroupID;
     *--p = ScreenID;
-    pDst = (UISThreadActionT *)(p - 5);
-    *pDst = *pAction;
     p -= 5;
-    *--p = Count;
+    pDst = (UISThreadActionT *)p;
     p--;
+    *pDst = *pAction;
+    *p-- = Count;
     if (pArgs != 0) {
         for (i = Count - 1; i >= 0; i--) {
             *p-- = pArgs[i];

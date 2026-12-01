@@ -186,9 +186,9 @@ void UnlockListClose(DbCursor *pObject);
 void UnlockListReadItem(DbCursor *pObject, UnlockItem_t *pRecord);
 void fn_800A2F3C(int a);
 int fn_800A3444(void);
-int fn_801485D4(void);
-int fn_801486A0(void);
-void fn_80148AF8(MiniGameC *pObject);
+int MiniGameIsEnabled(void);
+int MiniGameGetType(void);
+void MiniGameSetDepthCallbacks(MiniGameC *pObject);
 int GameModeTypeIsSpecial(void);
 void PositionAbbrevFormat(int a, char *pText);
 int ScrmGetOffenseTeam(void);
@@ -230,7 +230,7 @@ int PerPollSingleDevice(int a);
 unsigned int PerGetNumDevices(void);
 int PerGetDeviceStatus(int a);
 void PerCheckConnectAll(void);
-void fn_80219650(void *p, unsigned short *pA, unsigned short *pB);
+void UISGetActiveScreen(void *p, unsigned short *pA, unsigned short *pB);
 int UIGLibraryLoadItem(void *pObject, int a, int b);
 void UIGLibraryUnLoadItem(void *pObject, int a, int b);
 void *UIGLibraryGetGlobal(int index);
@@ -239,8 +239,8 @@ void DbOcmtClear(void);
 void DbOptionsSetTpom(int tag, int a);
 int DbNiomIsModeActive(void);
 int DbNiomEndMode(void);
-void fn_8022A490(int a);
-int fn_8022A508(int a, int b, int c, int d, int e);
+void DbMttsResetSlots(int a);
+int DbMttsSetSlotTeam(int a, int b, int c, int d, int e);
 int DbUtilRandomRange(unsigned int low, unsigned int high);
 void DbFnigSetHomeOffPlaybook(int a);
 void DbFnigSetHomeDefPlaybook(int a);
@@ -250,7 +250,7 @@ int DbUserGetId(int index);
 int DbUserFindIndex(int a);
 int DbUserGetCurrent(void);
 
-extern char lbl_802EBE24[];
+extern char File_TemplateStr[];
 extern void *gUISMainInfo;
 
 int MsgMainMenuHandleMessage(unsigned int id, MenuArg_t *pArgs, int count, int *pResult);
@@ -455,7 +455,7 @@ void MsgMainMenuLeave(int mode)
         }
         if (save) {
             request.mSize = 0x96000;
-            request.mpName = lbl_802EBE24;
+            request.mpName = File_TemplateStr;
             request.mCount = 1;
             if (DbNiomIsModeActive()) {
                 SndgMusicPumpFrame(0);
@@ -471,7 +471,7 @@ void MsgMainMenuLeave(int mode)
                     TDbCompilePerformOp(0, "update 'FNIG' set 'YTPG' = \x82\n", _MsgMainMenu_iPlayType);
                 }
                 DbOptionsSetTpom(0x544E464F, 2);
-                fn_8022A490(2);
+                DbMttsResetSlots(2);
                 break;
             case 7:
             case 8:
@@ -488,7 +488,7 @@ void MsgMainMenuLeave(int mode)
                 SndgMusicPumpFrame(0);
                 DbOptionsSetTpom(0x544E464F, 2);
                 SndgMusicPumpFrame(0);
-                fn_8022A490(2);
+                DbMttsResetSlots(2);
                 break;
             }
         } else if (_MsgMainMenu_bEditOpen) {
@@ -668,7 +668,7 @@ int MsgMainMenuIsShown(void)
     unsigned short b = 0;
     int result;
 
-    fn_80219650(gUISMainInfo, &a, &b);
+    UISGetActiveScreen(gUISMainInfo, &a, &b);
     result = 0;
     if (a == 0 && b == 1 && _MsgMainMenu_bEntered) {
         result = _MsgMainMenu_iBusy == 0;
@@ -684,7 +684,7 @@ void MsgMainMenuSetResult(int value)
 void MsgPlayerSelectInit(void)
 {
     GameTextSetSetupActive(0);
-    switch (fn_801486A0()) {
+    switch (MiniGameGetType()) {
     case 0:
     case 1:
         _MsgPlayerSelect_bTwoSides = 0;
@@ -698,7 +698,7 @@ void MsgPlayerSelectInit(void)
         }
         break;
     }
-    switch (fn_801486A0()) {
+    switch (MiniGameGetType()) {
     case 2:
     case 3:
         _MsgPlayerSelect_uSideLimit = 2;
@@ -842,7 +842,7 @@ void MsgPlayerSelectGetLayout(int *pA, int *pB)
         *pB = 1;
         break;
     case 9:
-        if (fn_801486A0() == 2) {
+        if (MiniGameGetType() == 2) {
             *pB = 1;
         } else {
             *pB = 0;
@@ -977,7 +977,7 @@ void MsgPlayerSelectApply(void)
     UserProfileDeselect(0);
     if (GameModeTypeGet() != 6 && GameModeTypeGet() != 8 && GameModeTypeGet() != 7 && GameModeTypeGet() != 11) {
         UserProfileDeselect(1);
-        if (fn_801486A0() != 0 && fn_801486A0() != 1) {
+        if (MiniGameGetType() != 0 && MiniGameGetType() != 1) {
             for (i = 0; i <= 3; i++) {
                 if (_MsgPlayerSelect_auPadRole[i] == 1 && _MsgPlayerSelect_auProfile[i] <= 1) {
                     if (_MsgPlayerSelect_auPadSide[i] == 0) {
@@ -1029,7 +1029,7 @@ void MsgPlayerSelectUpdateOwners(void)
     unsigned char j;
     unsigned char n;
 
-    switch (fn_801486A0()) {
+    switch (MiniGameGetType()) {
     case 0:
     case 1:
         for (i = 0; i <= 3; i++) {
@@ -1093,7 +1093,7 @@ int MsgPlayerSelectGetSide(int index)
             result = 0;
             break;
         }
-        switch (fn_801486A0()) {
+        switch (MiniGameGetType()) {
         case 0:
         case 1:
             if (_MsgPlayerSelect_auPadRole[index] == 1) {
@@ -2620,7 +2620,7 @@ int MsgTeamSelectInit(int *pCount1, int *pCount0, int *pMode, int *pFlag)
     unsigned int i;
     unsigned int j;
 
-    mode = fn_801486A0();
+    mode = MiniGameGetType();
     if (GameModeTypeGet() == 6) {
         _MsgTeamSelect_aiSavedTeam[0] = _MsgTeamSelect_aiTeam[0];
         _MsgTeamSelect_aiSavedTeam[1] = _MsgTeamSelect_aiTeam[1];
@@ -2630,8 +2630,8 @@ int MsgTeamSelectInit(int *pCount1, int *pCount0, int *pMode, int *pFlag)
     if (pFlag) {
         *pFlag = 1;
     }
-    if (fn_801485D4()) {
-        fn_80148AF8(MiniGameGetCurrent());
+    if (MiniGameIsEnabled()) {
+        MiniGameSetDepthCallbacks(MiniGameGetCurrent());
     }
 
     switch (mode) {
@@ -2864,8 +2864,8 @@ void MsgTeamSelectExit(void)
     if (MsgGameGetSetupState() == 1) {
         GameInfoSet(0, id0);
         GameInfoSet(1, id1);
-        fn_8022A508(0, id0, id0, 0, value0);
-        fn_8022A508(1, id1, id1, 0, value1);
+        DbMttsSetSlotTeam(0, id0, id0, 0, value0);
+        DbMttsSetSlotTeam(1, id1, id1, 0, value1);
         DbFnigSetHomeOffPlaybook(0);
         DbFnigSetHomeDefPlaybook(0);
         DbFnigSetAwayOffPlaybook(0);
@@ -3190,7 +3190,7 @@ void MsgStadiumInit(int *pCount, int *pCurrent, int *pResult)
         *pCurrent = 11;
         _MsgStadium_iCurrent = 11;
     }
-    switch (fn_801486A0()) {
+    switch (MiniGameGetType()) {
     case 0:
     case 1:
     case 2:
@@ -3207,7 +3207,7 @@ void MsgStadiumExit(int id, int unused)
     if (MsgGameGetSetupState() == 1) {
         fn_800A2F3C(id);
         FELoopStartGame();
-    } else if (fn_801486A0() != 15) {
+    } else if (MiniGameGetType() != 15) {
         MsgTeamPickFreePool();
     }
     fn_801D2BD0(_MsgStadium_pEntries);
@@ -3341,7 +3341,7 @@ int MsgStartScreenIsShown(void)
 {
     unsigned short a = 0;
     unsigned short b = 0;
-    fn_80219650(gUISMainInfo, &a, &b);
+    UISGetActiveScreen(gUISMainInfo, &a, &b);
     return a == 0 && b == 3 && _MsgStartScreen_bShown;
 }
 

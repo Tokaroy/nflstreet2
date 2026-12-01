@@ -14,7 +14,7 @@
 #include "game/Vec3Magnitude.h"
 #include "game/Vec2Distance.h"
 #include "game/SyncRandGetRange.h"
-#include "game/fn_801BE60C.h"
+#include "game/AnimStCalls.h"
 #include "game/Lookup_8012078C.h"
 #include "game/Message_800F01CC.h"
 #include <string.h>
@@ -46,25 +46,25 @@ int PlayerActionAnimIsPassReady(Object_80039F5C *p);
 int PlayerActionAiConsiderDive(Object_80039F5C *p);
 int PlyrContactSendPush(Object_80039F5C *p, Object_80039F5C *pOther);
 int PlyrTryQueueMsg62(Object_80039F5C *p, int a, short b);
-int fn_80110C10(Object_80039F5C *p);
+int CarrierSpinGetFacing(Object_80039F5C *p);
 int fn_80110C68(Object_80039F5C *p);
-void fn_80111354(Object_80039F5C *p);
+void AssignTrySendKnock(Object_80039F5C *p);
 int fn_80112C04(Object_80039F5C *p, Ball_t *pBall, int *pAngle, float *pValue);
-unsigned int fn_8011E188(void);
-int fn_8011F1A4(void);
-int fn_8011F1CC(void);
-int fn_8011F32C(void);
-unsigned int fn_8011F4C8(void);
-int fn_80120794(Object_800B26B0 *pMotion, Vector_80039F5C *pTarget, Vector_80039F5C *pDir, float speed, float length,
+unsigned int AssignEngageSysGetFrames(void);
+int AssignIsPlayType11To18(void);
+int AssignPlayHasSlots(void);
+int AssignIsPlayType21(void);
+unsigned int AssignPlayInfoGetSpotIndex(void);
+int AssignGetPursuitHeading(Object_800B26B0 *pMotion, Vector_80039F5C *pTarget, Vector_80039F5C *pDir, float speed, float length,
                 int angle, float distance);
-int fn_80124714(Object_80039F5C *p, Object_80039F5C *pOther, Object_80039F5C **pOut);
+int AssignIsLaneClear(Object_80039F5C *p, Object_80039F5C *pOther, Object_80039F5C **pOut);
 int PursueShouldPlayBall(Object_80039F5C *p);
 void PursueTryMoves(Object_80039F5C *p, Object_80039F5C *pOther, Vector_80039F5C pos, float distance, int forced);
 void PursueAvoidPlayers(Object_80039F5C *p, PursueState_t *pState, float distance);
 Object_80039F5C *PursueGetTarget(void);
 int PursueGetTackleChance(Object_80039F5C *p, Object_80039F5C *pOther, Vector_80039F5C pos, float distance, int *pOut);
 int BallStateGet(Ball_t *pBall, int *pOut);
-int fn_801486A0(void);
+int MiniGameGetType(void);
 float PlayTrackGetPlayIdRate(void);
 float PlayTrackGetResult5Rate(void);
 float PlyrMoveGetRatedSpeed(Object_80039F5C *p, float a, float b);
@@ -102,14 +102,14 @@ int fn_800ABDA4(int team);
 int PursueGetTackleChance(Object_80039F5C *p, Object_80039F5C *other, Vector_80039F5C pos, float distance, int *pOut);
 int PlyrTackleStart(Object_80039F5C *p, int a, int b);
 int fn_8011E88C(Object_80039F5C *p);
-int fn_8011F1A4(void);
-unsigned int fn_8011F4C8(void);
+int AssignIsPlayType11To18(void);
+unsigned int AssignPlayInfoGetSpotIndex(void);
 Object_80039F5C *PursueGetTarget(void);
 int PlyrEngageTryShed(Object_80039F5C *p, int mode);
 int fn_800F2C1C(Object_80039F5C *p, int a);
-Object_80039F5C *fn_80124C28(Object_80039F5C *p, float *pOut, int angle, float length, float width, int facing);
-int fn_8011E9B4(Object_80039F5C *p);
-void fn_8011E240(Object_80039F5C *p);
+Object_80039F5C *AssignFindNearestAhead(Object_80039F5C *p, float *pOut, int angle, float length, float width, int facing);
+int AssignEngageIsEngaged(Object_80039F5C *p);
+void AssignEngageEnd(Object_80039F5C *p);
 float SyncRandGetFloat(int stream);
 }
 
@@ -117,7 +117,7 @@ extern "C" {
 int fn_800A8444(int team);
 int GamebreakerGetReadyType(int team);
 float SyncRandGetFloat(int stream);
-int fn_801486A0(void);
+int MiniGameGetType(void);
 }
 
 static unsigned int _Pursue_auCloseTargetIds[4] = {96, 93, 174, 186};
@@ -178,7 +178,7 @@ extern "C" signed char PursueGetTackleDelay(Object_80039F5C *p)
     } else {
         value = PursueScaleRating(126, 0, PursueClampRating(pRatings[5], 0, 255), 255);
     }
-    if (fn_801486A0() == 2 && ScrmGetActivePlayerCount(p->mIdBytes[2]) == 1) {
+    if (MiniGameGetType() == 2 && ScrmGetActivePlayerCount(p->mIdBytes[2]) == 1) {
         value = (int)(value / 10.0f);
     }
     return value < 0 ? 0 : (value > 126 ? 126 : value);
@@ -193,7 +193,7 @@ extern "C" int PursueShouldPlayBall(Object_80039F5C *p)
     float playerDelta[2];
     Ball_t *ball = BallGetCurrent();
     if (BallStateGet(ball, &info) == 3) {
-        Record_8011F518 *record = fn_8011F518();
+        Record_8011F518 *record = AssignPlayInfoGetPassRecord();
         if (record->mUnknown4 == 11 || record->mUnknown4 == 9) {
             Object_80039F5C *other = fn_8009BCE8(&record->mUnknown0);
             BallGetPosition(ball, &position);
@@ -273,9 +273,9 @@ extern "C" void PursueTryMoves(Object_80039F5C *p, Object_80039F5C *other, Vecto
         if (block->mUnknown0 == 4 && !fn_8011E88C(p)) {
             int odds = 35;
             if (!ScrmTestPlayFlag(0)) {
-                if (fn_8011F1A4()) {
+                if (AssignIsPlayType11To18()) {
                     if (!forced) {
-                        if (distance < 10.0f || (fn_8011F1A4() && fn_8011F4C8() > 3)) {
+                        if (distance < 10.0f || (AssignIsPlayType11To18() && AssignPlayInfoGetSpotIndex() > 3)) {
                             odds = 80;
                             if (PursueGetTarget() != BallGetCurrentHolder()) odds = 0;
                         } else odds = 0;
@@ -303,9 +303,9 @@ extern "C" void PursueTryMoves(Object_80039F5C *p, Object_80039F5C *other, Vecto
     if (done) return;
     Ball_t *ball = BallGetCurrent();
     if (BallStateGet(ball, 0) == 4) {
-        Record_8011F4F8 *record = fn_8011F4F8(BallGetIndex(ball));
+        Record_8011F4F8 *record = AssignPlayInfoGetBallRelease(BallGetIndex(ball));
         int ballAngle;
-        if (other && (fn_801BE648(other->mpUnknown792) == 69 || fn_801BE648(other->mpUnknown792) == 178) &&
+        if (other && (AnimStGetCurrentState(other->mpUnknown792) == 69 || AnimStGetCurrentState(other->mpUnknown792) == 178) &&
             (record->mUnknown1D <= 1 || record->mUnknown1D == 6 || record->mUnknown1D == 7)) {
             position = other->mMotion.mPos;
             position.mZ = 6.0f;
@@ -335,7 +335,7 @@ extern "C" void PursueTryMoves(Object_80039F5C *p, Object_80039F5C *other, Vecto
         if (angle > 0x471C72) {
             int mode = ((state->mUnknown8 - motion->mFacing) & 0xFFFFFF) > 0x800000;
             if (angle <= 0x5FFFFF) PlyrEngageTryShed(p, mode);
-            else fn_8011E240(reference);
+            else AssignEngageEnd(reference);
         }
     }
 }
@@ -350,13 +350,13 @@ extern "C" void PursueAvoidPlayers(Object_80039F5C *p, PursueState_t *state, flo
     target.mX = target.mY = target.mZ = 0.0f;
     if (p->mUnknown1032 == 4) return;
     float distance;
-    Object_80039F5C *other = fn_80124C28(p, &distance, 0x38E38E, 3.0f, 0.5f, state->mUnknown8);
+    Object_80039F5C *other = AssignFindNearestAhead(p, &distance, 0x38E38E, 3.0f, 0.5f, state->mUnknown8);
     if (!other) return;
     float limit = 3.0f;
     if (distance >= limit) return;
     if (other == BallGetCurrentHolder() && !ScrmIsNotReplay()) return;
     int inside = 0;
-    int mode = fn_8011E9B4(other);
+    int mode = AssignEngageIsEngaged(other);
     if (other->mIdBytes[2] == p->mIdBytes[2] && !mode) limit *= 0.5f;
     if (distance >= limit) return;
     float delta[2];
@@ -413,8 +413,8 @@ extern "C" void PursueAvoidPlayers(Object_80039F5C *p, PursueState_t *state, flo
 
 extern "C" void PursueCloseOnTarget(Object_80039F5C *p, PursueState_t *pState, float distance, Object_80039F5C *pOther)
 {
-    if (p->mUnknown1032 != 4 && pOther != 0 && distance < 4.0f && fn_801BE648(pOther->mpUnknown792) != 69
-        && fn_801BE648(pOther->mpUnknown792) != 178
+    if (p->mUnknown1032 != 4 && pOther != 0 && distance < 4.0f && AnimStGetCurrentState(pOther->mpUnknown792) != 69
+        && AnimStGetCurrentState(pOther->mpUnknown792) != 178
         && (MathAngleDiff(p->mMotion.mFacing, pOther->mMotion.mFacing) > 0x355555 || PlayerActionAnimIsPassReady(pOther) != 0)) {
         Vec2_t delta;
         int angle;
@@ -500,8 +500,8 @@ extern "C" int PursueSteerKind0(Object_80039F5C *p, Object_80039F5C *pOther, Pur
         if (distance > 3.0f) {
             pState->mUnknown16 = 1;
         }
-        if (!(pOther->mFlags & 0x8000) || fn_801BE648(pOther->mpUnknown792) == 69
-            || fn_801BE648(pOther->mpUnknown792) == 178) {
+        if (!(pOther->mFlags & 0x8000) || AnimStGetCurrentState(pOther->mpUnknown792) == 69
+            || AnimStGetCurrentState(pOther->mpUnknown792) == 178) {
             pState->mUnknown16 = 1;
             if (((angle - target) & 0xFFFFFF) > 0x800000) {
                 angle = (angle + diff / 2) & 0xFFFFFF;
@@ -528,9 +528,9 @@ extern "C" int PursueSteerKind0(Object_80039F5C *p, Object_80039F5C *pOther, Pur
 
 extern "C" void PursueSquareHeading(Object_80039F5C *p, int *pAngle, Vector_80039F5C pos, int angle2)
 {
-    if (ScrmTestPlayFlag(0) == 0 && fn_8011F1A4() != 0 && fn_8011F4C8() > 3
-        && ((fn_8011F1A4() != 0 && (fn_8011F4C8() & 1) == 0 && MathAngleDiff(*pAngle, 0) <= 0x3FFFFF)
-            || (fn_8011F1A4() != 0 && (fn_8011F4C8() & 1) && MathAngleDiff(*pAngle, 0) > 0x400000))) {
+    if (ScrmTestPlayFlag(0) == 0 && AssignIsPlayType11To18() != 0 && AssignPlayInfoGetSpotIndex() > 3
+        && ((AssignIsPlayType11To18() != 0 && (AssignPlayInfoGetSpotIndex() & 1) == 0 && MathAngleDiff(*pAngle, 0) <= 0x3FFFFF)
+            || (AssignIsPlayType11To18() != 0 && (AssignPlayInfoGetSpotIndex() & 1) && MathAngleDiff(*pAngle, 0) > 0x400000))) {
         FieldPoint_t point;
 
         point = ScrmGetBallSpot();
@@ -550,7 +550,7 @@ extern "C" void PursueSquareHeading(Object_80039F5C *p, int *pAngle, Vector_8003
 extern "C" int PursueSteerKind2(Object_80039F5C *p, Object_80039F5C *pOther, PursueState_t *pState, Lookup_8012078C *pContext,
                            int angle, Vector_80039F5C pos, float distance, int angle2)
 {
-    int mode = fn_801486A0();
+    int mode = MiniGameGetType();
     Object_800B26B0 *pMotion = &p->mMotion;
 
     if (pOther != 0) {
@@ -604,7 +604,7 @@ extern "C" int PursueSteerKind3(Object_80039F5C *p, Object_80039F5C *pOther, Pur
         int flag;
         float dy;
 
-        if (distance > 5.5f && fn_8011F32C() != 0) {
+        if (distance > 5.5f && AssignIsPlayType21() != 0) {
             pState->mUnknown16 = 1;
         }
         Vec2Sub(&delta, &pOther->mMotion.mPos, pMotion);
@@ -651,7 +651,7 @@ extern "C" int PursueSteerKind3(Object_80039F5C *p, Object_80039F5C *pOther, Pur
             }
         }
     }
-    if (done == 0 && fn_8011E188() < _Pursue_fKind3SidelineTime) {
+    if (done == 0 && AssignEngageSysGetFrames() < _Pursue_fKind3SidelineTime) {
         if ((pMotion->mPos.mX > 0.0f && MathAngleDiff(angle, 0x800000) <= 0x3FFFFF)
             || (pMotion->mPos.mX < 0.0f && MathAngleDiff(angle, 0) <= 0x3FFFFF)) {
             if (pMotion->mPos.mX > 0.0f) {
@@ -765,7 +765,7 @@ extern "C" void PursueAdjustHeading(Object_80039F5C *p, PursueState_t *pState, O
     if (pOther != 0) {
         int turn = 0;
 
-        switch (fn_801BE648(pOther->mpUnknown792)) {
+        switch (AnimStGetCurrentState(pOther->mpUnknown792)) {
         case 67:
         case 225:
         case 227:
@@ -829,7 +829,7 @@ extern "C" int PursueIsInCarrierWindow(Object_80039F5C *p, Object_80039F5C *pOth
         } else {
             reach = 0;
         }
-        anim = fn_801BE648(pCarrier->mpUnknown792);
+        anim = AnimStGetCurrentState(pCarrier->mpUnknown792);
         if (pCarrier != 0 && anim != 84 && anim != 69 && anim != 178 && anim != 77
             && (unsigned int)pCarrier->mMotion.mUnknown32 <= 0x800000) {
             Vec2_t delta;
@@ -1013,7 +1013,7 @@ extern "C" void PursueTryBlockReaction(Object_80039F5C *p, Object_80039F5C *pOth
     if (SyncRandGetRange(0, 100) < 75) {
         Vec2Sub(&delta, &p->mMotion.mPos, &pTarget->mMotion.mPos);
         if (MathAngleDiff(MathArcTan2(delta.mY, delta.mX), pTarget->mMotion.mUnknown32) <= 0x3FFFFF) {
-            fn_80111354(p);
+            AssignTrySendKnock(p);
         }
     } else if (SyncRandGetRange(0, 100) < 50) {
         Vec2Sub(&delta, &p->mMotion.mPos, &pTarget->mMotion.mPos);
@@ -1202,7 +1202,7 @@ extern "C" void PursueLeadTarget(Object_800B26B0 *pMotion, Vector_80039F5C targe
 extern "C" void PursueMatchTarget(Object_80039F5C *p, Object_80039F5C *pOther, Vec2_t *pVelocity, int *pAngle,
                             float *pSpeed, Vector_80039F5C *pTarget, float distance)
 {
-    if (fn_801BE648(pOther->mpUnknown792) == 74) {
+    if (AnimStGetCurrentState(pOther->mpUnknown792) == 74) {
         if (distance < 10.0f) {
             Object_800B26B0 *pMotion = &p->mMotion;
             Vec2_t velocity;
@@ -1237,7 +1237,7 @@ extern "C" void PursueMatchTarget(Object_80039F5C *p, Object_80039F5C *pOther, V
 
         if (id == 35) {
             if (fn_80110C68(pOther) != 0) {
-                *pAngle = fn_80110C10(pOther);
+                *pAngle = CarrierSpinGetFacing(pOther);
             }
         } else if (id == 34) {
             *pAngle = pOther->mMotion.mFacing;
@@ -1292,10 +1292,10 @@ extern "C" int PursueUpdate(Object_80039F5C *p)
 
     pMotion = &p->mMotion;
     pState = (PursueState_t *)&p->mUnknown336;
-    if (fn_801486A0() == 0) {
+    if (MiniGameGetType() == 0) {
         memset(&message, 0, sizeof(message));
         message.mId = 97;
-        fn_800F053C(0, p->mpState, &message, p);
+        PlyrStateQueueSet(0, p->mpState, &message, p);
         return 0;
     }
     if (fn_8009FB60(p) != 0) {
@@ -1350,7 +1350,7 @@ extern "C" int PursueUpdate(Object_80039F5C *p)
                             memset(&message, 0, sizeof(message));
                             message.mId = 57;
                             message.mUnknown1[0] = BallGetIndex(pBall);
-                            fn_800F053C(0, p->mpState, &message, p);
+                            PlyrStateQueueSet(0, p->mpState, &message, p);
                             return 1;
                         }
                     }
@@ -1364,12 +1364,12 @@ extern "C" int PursueUpdate(Object_80039F5C *p)
         angle = MathArcTan2(velocity.mY, velocity.mX);
         distance = Vec2Distance(pMotion, &pos);
     }
-    pLookup = fn_8012078C();
-    if ((p->mFlags & 0x4000) == 0 && (fn_801486A0() != 0 || p->mUnknown8 == 0xFF)) {
+    pLookup = AssignPursueGet();
+    if ((p->mFlags & 0x4000) == 0 && (MiniGameGetType() != 0 || p->mUnknown8 == 0xFF)) {
         if (fn_800A5DD0(p) == 0 && pOther != 0 && p->mIdBytes[2] == ScrmGetOffenseTeam()) {
             memset(&message, 0, sizeof(message));
             message.mId = 33;
-            fn_800F053C(0, p->mpState, &message, p);
+            PlyrStateQueueSet(0, p->mpState, &message, p);
             return 0;
         }
         if (--pState->mUnknown15 <= 0) {
@@ -1386,13 +1386,13 @@ extern "C" int PursueUpdate(Object_80039F5C *p)
             pState->mUnknown12 = (255 - p->mRatings[5]) >> 4;
             pState->mUnknown12 = GameSkillScalePursueDelay(p, pState->mUnknown12);
             pState->mUnknown12 = fn_8009AF00(p->mIdBytes[2], pState->mUnknown12);
-            if (fn_801486A0() == 2 && ScrmGetActivePlayerCount(p->mIdBytes[2]) == 1) {
+            if (MiniGameGetType() == 2 && ScrmGetActivePlayerCount(p->mIdBytes[2]) == 1) {
                 pState->mUnknown12 = (int)(pState->mUnknown12 * 0.1f);
             }
             if (pOther != 0 && fn_800B65A0(p->mIdBytes[2]) != 0xFF && fn_800B65A0(pOther->mIdBytes[2]) == 0xFF
                 && ScrmGetPlayTurnovers() == 0) {
                 pState->mUnknown12 -= (signed char)MIN(pState->mUnknown12, pState->mUnknown12 * PlayTrackGetPlayIdRate());
-                if (fn_8011F1CC() != 0 && (pOther->mFlags & 0x8000) != 0) {
+                if (AssignPlayHasSlots() != 0 && (pOther->mFlags & 0x8000) != 0) {
                     pState->mUnknown12 -= (signed char)MIN(pState->mUnknown12, pState->mUnknown12 * PlayTrackGetResult5Rate());
                 }
             }
@@ -1405,7 +1405,7 @@ extern "C" int PursueUpdate(Object_80039F5C *p)
             dirLength = Vec2Magnitude(&dir);
             dirAngle = MathArcTan2(dir.mY, dir.mX);
             if (pOther != 0) {
-                if (fn_801486A0() == 2) {
+                if (MiniGameGetType() == 2) {
                     if (dirLength < PlyrMoveGetRatedSpeed(pOther, 0.4f, 1.0f)) {
                         ok = distance <= 3.0f;
                     }
@@ -1414,7 +1414,7 @@ extern "C" int PursueUpdate(Object_80039F5C *p)
                 }
             }
             if (ok) {
-                facing = fn_80120794(pMotion, &pos, &dir, speed, dirLength, dirAngle, distance);
+                facing = AssignGetPursuitHeading(pMotion, &pos, &dir, speed, dirLength, dirAngle, distance);
             } else {
                 Vec2_t delta;
 
@@ -1442,7 +1442,7 @@ extern "C" int PursueUpdate(Object_80039F5C *p)
     if (fn_800A5C04(p, pState->mUnknown8, pState->mUnknown8) != 0) {
         result = 0;
     } else {
-        if ((p->mFlags & 0x4000) == 0 && (fn_801486A0() != 0 || p->mUnknown8 == 0xFF)) {
+        if ((p->mFlags & 0x4000) == 0 && (MiniGameGetType() != 0 || p->mUnknown8 == 0xFF)) {
             if (PursueUpdateHold(p, pState, pos) != 0) {
                 p->mUnknown512.mUnknown15 = pState->mUnknown16;
                 if (pState->mUnknown4 > 0.0f) {
@@ -1507,9 +1507,9 @@ extern "C" int PursueGetTackleChance(Object_80039F5C *p, Object_80039F5C *pOther
     int result = 0;
 
     *pOut = _Pursue_iTackleChance;
-    if (pOther == 0 || fn_80124714(p, pOther, 0) != 0) {
+    if (pOther == 0 || AssignIsLaneClear(p, pOther, 0) != 0) {
         if (pOther != 0 && pOther->mIdBytes[2] != p->mIdBytes[2] && (pOther->mFlags & 0x10000) != 0
-            && distance < _Pursue_fTackleRange * 0.5f && fn_801486A0() != 0) {
+            && distance < _Pursue_fTackleRange * 0.5f && MiniGameGetType() != 0) {
             result = 1;
             *pOut = PursueGetCloseTackleChance(pOther);
         } else if (pOther == 0 || pOther->mIdBytes[2] == p->mIdBytes[2]) {
@@ -1524,7 +1524,7 @@ extern "C" int PursueGetTackleChance(Object_80039F5C *p, Object_80039F5C *pOther
                 unsigned int odds = _Pursue_uTackleOdds;
                 int boosted = 0;
 
-                if (fn_8011F1CC() != 0 && (pOther->mUnknown2914 == 0 || pOther->mpState->mId == 18)) {
+                if (AssignPlayHasSlots() != 0 && (pOther->mUnknown2914 == 0 || pOther->mpState->mId == 18)) {
                     odds += (unsigned int)(odds * PlayTrackGetResult5Rate());
                     boosted = 1;
                 }

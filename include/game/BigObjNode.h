@@ -17,8 +17,8 @@ struct BigObjEmitter_t {
 
 /* Element of the list at +312 of BigObjInst (include/game/BigObjInst.h),
    linked through mpNext and matched by its name. mId is -1 for none; its low
-   halfword is the animation key passed to fn_801BE068 and the word is
-   compared with fn_801BE648's result. */
+   halfword is the animation key passed to AnimStStartState and the word is
+   compared with AnimStGetCurrentState's result. */
 struct BigObjNode_t {
     char mName[64];
     int mId;

@@ -3,6 +3,7 @@
    clears their lock and new flags in the user's profile, and creates or deletes the store's own
    team. */
 #include "game/DbCursor.h"
+#include "game/DbFilterColumn.h"
 #include "game/DbQueryTable.h"
 #include <string.h>
 #include "game/fn_801D2B7C.h"
@@ -142,15 +143,15 @@ int StoreGetItem(int index, int id, int byRow, int *pId, int *pPrice,
         if (pDescriptor->mTable == 0x52414547) {
             pFilter = &both;
             both.Set(11, &priceFilter, &categoryFilter);
-            categoryFilter.Set(6, MakeColumnKey(pDescriptor->mTable, 0x49525453), 3, index);
+            DbFilterSetColumn(&categoryFilter, 6, pDescriptor->mTable, 0x49525453, 3, index);
         } else if (pDescriptor->mTable == 0x4F544154) {
             int category = StoreGetTattooLocation(index);
             pFilter = &both;
             both.Set(11, &priceFilter, &categoryFilter);
-            categoryFilter.Set(6, MakeColumnKey(pDescriptor->mTable, 0x4C544154), 3, category);
+            DbFilterSetColumn(&categoryFilter, 6, pDescriptor->mTable, 0x4C544154, 3, category);
         }
     } else {
-        priceFilter.Set(6, MakeColumnKey(pDescriptor->mTable, pDescriptor->mIdColumn), 3, id);
+        DbFilterSetColumn(&priceFilter, 6, pDescriptor->mTable, pDescriptor->mIdColumn, 3, id);
     }
     tables[0].Set(pDescriptor->mTable, 2, pFilter);
     tables[1].Set(-1);
@@ -214,12 +215,12 @@ int StoreCountItems(int index)
     if (pDescriptor->mTable == 0x52414547) {
         pFilter = &both;
         both.Set(11, &priceFilter, &categoryFilter);
-        categoryFilter.Set(6, MakeColumnKey(pDescriptor->mTable, 0x49525453), 3, index);
+        DbFilterSetColumn(&categoryFilter, 6, pDescriptor->mTable, 0x49525453, 3, index);
     } else if (pDescriptor->mTable == 0x4F544154) {
         int category = StoreGetTattooLocation(index);
         pFilter = &both;
         both.Set(11, &priceFilter, &categoryFilter);
-        categoryFilter.Set(6, MakeColumnKey(pDescriptor->mTable, 0x4C544154), 3, category);
+        DbFilterSetColumn(&categoryFilter, 6, pDescriptor->mTable, 0x4C544154, 3, category);
     }
     if (TDbTblGetCount(0x54415453, pDescriptor->mTable, pFilter, &count) == 0) {
         result = count;

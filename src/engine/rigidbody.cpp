@@ -19,8 +19,8 @@ void QuatToMatrix(float *pMatrix, Vec4_801DE1E0 *pQuat);
 
 // A body of positive mass starts awake with the inverse of its mass and of its principal inertia
 // moments; a body of zero mass is immovable. Pose and momenta start at rest at the origin.
-RigidBody::RigidBody(Vec3_801DE1E0 *pInertia, ShapeCollection *pShapes, void *pOwner, float mass,
-                     float restLimit)
+RigidBody::RigidBody(float mass, Vec3_801DE1E0 *pInertia, float restLimit, ShapeCollection *pShapes,
+                     void *pOwner)
 {
     mRestLimit = restLimit;
     mUnknown04C = 0.0f;

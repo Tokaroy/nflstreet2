@@ -48,10 +48,10 @@ void MatPush(void);
 void MatPop(void);
 void MatTranslate(void *p);
 void TMRenderReset(void);
-void fn_802353D8(Object_80235588 *p, int flags);
-void fn_802353F8(Object_80235588 *p, int flags);
-void fn_80235510(Object_80235588 *p, int a);
-void fn_80235588(Object_80235588 *p, int a);
+void ModelObjSetFlags(Object_80235588 *p, int flags);
+void ModelObjSetSwapStateFromFlags(Object_80235588 *p, int flags);
+void ModelObjSetSwapState(Object_80235588 *p, int a);
+void ModelObjInit(Object_80235588 *p, int a);
 void ModelObjReset(Object_80235588 *p);
 void ModelObjSetModel(Object_80235588 *p, int handle);
 void ModelObjStoreMatrix(Object_80235588 *p, int handle);
@@ -93,16 +93,16 @@ void EnvSkyInit(EnvSkyObj_t *pInstance)
     int handle = pInstance->mUnknown14;
     char *pElement = pInstance->mUnknown18;
 
-    fn_80235588(pLayer, 0);
+    ModelObjInit(pLayer, 0);
     ModelObjSetModel(pLayer, handle);
     ModelObjSetTextures(pLayer, pElement, 1);
-    fn_802353F8(pLayer, 0);
-    fn_802353D8(pLayer, 0x400008);
-    fn_80235588(&pInstance->mUnknown108, 0);
+    ModelObjSetSwapStateFromFlags(pLayer, 0);
+    ModelObjSetFlags(pLayer, 0x400008);
+    ModelObjInit(&pInstance->mUnknown108, 0);
     ModelObjSetModel(&pInstance->mUnknown108, handle);
     ModelObjSetTextures(&pInstance->mUnknown108, pElement, 1);
-    fn_802353F8(&pInstance->mUnknown108, 0x2000000);
-    fn_802353D8(&pInstance->mUnknown108, 0x40020A);
+    ModelObjSetSwapStateFromFlags(&pInstance->mUnknown108, 0x2000000);
+    ModelObjSetFlags(&pInstance->mUnknown108, 0x40020A);
     EnvApplyFog();
 }
 
@@ -204,88 +204,88 @@ void EnvLayersInit(EnvObj *pObject)
 {
     unsigned int i;
 
-    fn_80235588(&pObject->mUnknown24[2], 6);
+    ModelObjInit(&pObject->mUnknown24[2], 6);
     ModelObjSetModel(&pObject->mUnknown24[2], pObject->mUnknown20);
     ModelObjSetTextures(&pObject->mUnknown24[2], pObject->mUnknownE64, 1);
     ModelObjSetParamNop(&pObject->mUnknown24[2], 4);
-    fn_802353D8(&pObject->mUnknown24[2], 0x303);
+    ModelObjSetFlags(&pObject->mUnknown24[2], 0x303);
     ModelObjSetFlagsNop(&pObject->mUnknown24[2], 0x60);
-    fn_802353F8(&pObject->mUnknown24[2], 0);
+    ModelObjSetSwapStateFromFlags(&pObject->mUnknown24[2], 0);
 
-    fn_80235588(&pObject->mUnknown24[5], 6);
+    ModelObjInit(&pObject->mUnknown24[5], 6);
     ModelObjSetModel(&pObject->mUnknown24[5], pObject->mUnknown20);
     ModelObjSetTextures(&pObject->mUnknown24[5], pObject->mUnknownE64, 1);
     ModelObjSetParamNop(&pObject->mUnknown24[5], 4);
-    fn_802353D8(&pObject->mUnknown24[5], 0x303);
+    ModelObjSetFlags(&pObject->mUnknown24[5], 0x303);
     ModelObjSetFlagsNop(&pObject->mUnknown24[5], 0x60);
-    fn_802353F8(&pObject->mUnknown24[5], 0x200);
+    ModelObjSetSwapStateFromFlags(&pObject->mUnknown24[5], 0x200);
 
-    fn_80235588(&pObject->mUnknown24[6], 6);
+    ModelObjInit(&pObject->mUnknown24[6], 6);
     ModelObjSetModel(&pObject->mUnknown24[6], pObject->mUnknown20);
     ModelObjSetTextures(&pObject->mUnknown24[6], pObject->mUnknownE64, 1);
     ModelObjSetParamNop(&pObject->mUnknown24[6], 4);
-    fn_802353D8(&pObject->mUnknown24[6], 0x303);
+    ModelObjSetFlags(&pObject->mUnknown24[6], 0x303);
     ModelObjSetFlagsNop(&pObject->mUnknown24[6], 0x60);
-    fn_802353F8(&pObject->mUnknown24[6], 0x400);
+    ModelObjSetSwapStateFromFlags(&pObject->mUnknown24[6], 0x400);
 
-    fn_80235588(&pObject->mUnknown24[3], 6);
+    ModelObjInit(&pObject->mUnknown24[3], 6);
     ModelObjSetModel(&pObject->mUnknown24[3], pObject->mUnknown20);
     ModelObjSetTextures(&pObject->mUnknown24[3], pObject->mUnknownE64, 1);
     ModelObjSetParamNop(&pObject->mUnknown24[3], 4);
     ModelObjSetFlagsNop(&pObject->mUnknown24[3], 0x10);
-    fn_802353F8(&pObject->mUnknown24[3], 1);
+    ModelObjSetSwapStateFromFlags(&pObject->mUnknown24[3], 1);
     ModelObjSetDepthOffset(&pObject->mUnknown24[3], 1.0f);
-    fn_802353D8(&pObject->mUnknown24[3], 0x303);
+    ModelObjSetFlags(&pObject->mUnknown24[3], 0x303);
 
-    fn_80235588(&pObject->mUnknown24[0], 6);
+    ModelObjInit(&pObject->mUnknown24[0], 6);
     ModelObjSetModel(&pObject->mUnknown24[0], pObject->mUnknown20);
     ModelObjSetTextures(&pObject->mUnknown24[0], pObject->mUnknownE64, 1);
     ModelObjSetParamNop(&pObject->mUnknown24[0], 4);
     ModelObjSetFlagsNop(&pObject->mUnknown24[0], 0x60);
-    fn_802353F8(&pObject->mUnknown24[0], 0x2000000);
-    fn_802353D8(&pObject->mUnknown24[0], 0x303);
+    ModelObjSetSwapStateFromFlags(&pObject->mUnknown24[0], 0x2000000);
+    ModelObjSetFlags(&pObject->mUnknown24[0], 0x303);
 
-    fn_80235588(&pObject->mUnknown24[4], 6);
+    ModelObjInit(&pObject->mUnknown24[4], 6);
     ModelObjSetModel(&pObject->mUnknown24[4], pObject->mUnknown20);
     ModelObjSetTextures(&pObject->mUnknown24[4], pObject->mUnknownE64, 1);
     ModelObjSetParamNop(&pObject->mUnknown24[4], 4);
     ModelObjSetFlagsNop(&pObject->mUnknown24[4], 0x60);
-    fn_802353F8(&pObject->mUnknown24[4], 0x4000000);
-    fn_802353D8(&pObject->mUnknown24[4], 0x303);
+    ModelObjSetSwapStateFromFlags(&pObject->mUnknown24[4], 0x4000000);
+    ModelObjSetFlags(&pObject->mUnknown24[4], 0x303);
 
-    fn_80235588(&pObject->mUnknown24[1], 6);
+    ModelObjInit(&pObject->mUnknown24[1], 6);
     ModelObjSetModel(&pObject->mUnknown24[1], pObject->mUnknown20);
     ModelObjSetTextures(&pObject->mUnknown24[1], pObject->mUnknownE64, 1);
     ModelObjSetParamNop(&pObject->mUnknown24[1], 4);
     ModelObjSetFlagsNop(&pObject->mUnknown24[1], 0x60);
-    fn_802353F8(&pObject->mUnknown24[1], 0x2000);
-    fn_802353D8(&pObject->mUnknown24[1], 0x800303);
+    ModelObjSetSwapStateFromFlags(&pObject->mUnknown24[1], 0x2000);
+    ModelObjSetFlags(&pObject->mUnknown24[1], 0x800303);
 
-    fn_80235588(&pObject->mUnknown24[7], 6);
+    ModelObjInit(&pObject->mUnknown24[7], 6);
     ModelObjSetModel(&pObject->mUnknown24[7], pObject->mUnknown20);
     ModelObjSetTextures(&pObject->mUnknown24[7], pObject->mUnknownE64, 1);
     ModelObjSetParamNop(&pObject->mUnknown24[7], 4);
-    fn_802353F8(&pObject->mUnknown24[7], 0x10000000);
-    fn_802353D8(&pObject->mUnknown24[7], 0x100502);
+    ModelObjSetSwapStateFromFlags(&pObject->mUnknown24[7], 0x10000000);
+    ModelObjSetFlags(&pObject->mUnknown24[7], 0x100502);
 
-    fn_80235588(&pObject->mUnknown24[8], 6);
+    ModelObjInit(&pObject->mUnknown24[8], 6);
     ModelObjSetModel(&pObject->mUnknown24[8], pObject->mUnknown20);
     ModelObjSetTextures(&pObject->mUnknown24[8], pObject->mUnknownE64, 1);
     ModelObjSetParamNop(&pObject->mUnknown24[8], 4);
-    fn_802353F8(&pObject->mUnknown24[8], 0x20000000);
-    fn_802353D8(&pObject->mUnknown24[8], 0x20050A);
+    ModelObjSetSwapStateFromFlags(&pObject->mUnknown24[8], 0x20000000);
+    ModelObjSetFlags(&pObject->mUnknown24[8], 0x20050A);
 
     for (i = 0; i < 9; i++) {
         ModelObjSetAmbientColor(&pObject->mUnknown24[i], 0, 1.0f, 1.0f, 1.0f, 0.51f);
         ModelObjSetAmbientColor(&pObject->mUnknown24[i], 1, 1.0f, 1.0f, 1.0f, 0.51f);
     }
     for (i = 0; i < 10; i++) {
-        fn_80235588(&pObject->mUnknown6E4[i], 6);
+        ModelObjInit(&pObject->mUnknown6E4[i], 6);
         ModelObjSetModel(&pObject->mUnknown6E4[i], pObject->mUnknown20);
         ModelObjSetTextures(&pObject->mUnknown6E4[i], pObject->mUnknownE64, 1);
         ModelObjSetParamNop(&pObject->mUnknown6E4[i], 4);
-        fn_80235510(&pObject->mUnknown6E4[i], i + 7);
-        fn_802353D8(&pObject->mUnknown6E4[i], 0x24050A);
+        ModelObjSetSwapState(&pObject->mUnknown6E4[i], i + 7);
+        ModelObjSetFlags(&pObject->mUnknown6E4[i], 0x24050A);
         ModelObjSetAmbientColor(&pObject->mUnknown6E4[i], 0, 1.0f, 1.0f, 1.0f, 0.51f);
         ModelObjSetAmbientColor(&pObject->mUnknown6E4[i], 1, 1.0f, 1.0f, 1.0f, 0.51f);
     }

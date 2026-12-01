@@ -122,7 +122,7 @@ void *MemReallocMem(void *pAddr, int size, int ident, int flags);
 unsigned long OSGetSoundMode(void);
 void SNDSYS_linkmaincpumixer(void);
 int SNDAEMS_removemodulebank(int handle);
-int fn_802697D8(void *pData, char *pName, int b, void *(*pAlloc)(void *, int, int));
+int SNDAEMS_addmodulebank(void *pData, char *pName, int b, void *(*pAlloc)(void *, int, int));
 int SNDautovol(int handle, int time, int vol);
 int SNDbankadd(int *handle, BankVer_t *bank);
 int SNDBANK_asyncloadmem(int *pHandle, void *pData);
@@ -902,10 +902,10 @@ SndAemsBankInfo_t *SndAemsLoadBankWithStream(ResFile_t *pRes, unsigned int index
             pBank->mFile.pRes = pStreamRes;
             pBank->mFile.mIndex = streamIndex;
             pName = SndAemsAllocFileDesc(&pBank->mFile);
-            pBank->mHandle = fn_802697D8(pBank->pData, pName, 0, _SndAemsBankAlloc);
+            pBank->mHandle = SNDAEMS_addmodulebank(pBank->pData, pName, 0, _SndAemsBankAlloc);
             _SndAemsBankRealloc(pBank);
         } else {
-            pBank->mHandle = fn_802697D8(pBank->pData, 0, 0, _SndAemsBankAlloc);
+            pBank->mHandle = SNDAEMS_addmodulebank(pBank->pData, 0, 0, _SndAemsBankAlloc);
             _SndAemsBankRealloc(pBank);
         }
     }

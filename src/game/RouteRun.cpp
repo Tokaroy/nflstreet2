@@ -10,11 +10,11 @@
 #include "game/AudmonEvent.h"
 #include "game/Ball.h"
 #include <string.h>
-#include "game/fn_800F06F4.h"
+#include "game/PlyrStateQueueFind.h"
 #include "game/ScrmGetTeamPlayerCount.h"
 #include "game/Vec3Magnitude.h"
 #include "game/SyncRandGetRange.h"
-#include "game/fn_801BE60C.h"
+#include "game/AnimStCalls.h"
 
 #define MIN(a, b) ((a) <= (b) ? (a) : (b))
 #define MAX(a, b) ((a) >= (b) ? (a) : (b))
@@ -44,12 +44,12 @@ void fn_8009CE88(Object_80039F5C *p, int *pRecord, int a);
 void fn_8009CEE4(Object_80039F5C *p, int ref, int joint, int a, int b);
 int fn_8009F0B8(Object_80039F5C *p, int angle);
 void fn_800F0BF8(Object_80039F5C *p, int a, int angle);
-int fn_800FD2AC(Object_80039F5C *p);
-int fn_800FD41C(Object_80039F5C *p);
+int PlyrRunLegEnter(Object_80039F5C *p);
+int PlyrRunLegUpdate(Object_80039F5C *p);
 int PlyrTryQueueMsg62(Object_80039F5C *p, int a, short b);
 int fn_80112928(Object_80039F5C *p);
-Object_80039F5C *fn_801244F0(Object_80039F5C *p, int team, unsigned char a, unsigned char count, float *pOut, int b);
-Object_80039F5C *fn_801245DC(Object_80039F5C *p, int team, unsigned char a, unsigned char count, int angle, float *pOut, int b);
+Object_80039F5C *AssignFindNearestPlayer(Object_80039F5C *p, int team, unsigned char a, unsigned char count, float *pOut, int b);
+Object_80039F5C *AssignFindNearestInCone(Object_80039F5C *p, int team, unsigned char a, unsigned char count, int angle, float *pOut, int b);
 int ScrmGetDefenseTeam(void);
 int ScrmTestPlayFlag(int bit);
 float ScrmGetSidelineX(void);
@@ -62,7 +62,7 @@ float SyncRandGetFloat(int stream);
 float Vec2Distance(Vector_80039F5C *pA, Vector_80039F5C *pB);
 void Vec3ClosestPointOnSegment(Vector_80039F5C *pA, Vector_80039F5C *pB, Vector_80039F5C *pPoint, Vector_80039F5C *pOut, float *pDist,
                  float *pT);
-void fn_800FD724(Object_80039F5C *p);
+void PlyrRunLegSaveRemaining(Object_80039F5C *p);
 }
 
 static float _RouteRun_fEdgeMargin = 4.0f;
@@ -241,7 +241,7 @@ extern "C" int RouteRunPostTurn(Object_80039F5C *p, RouteRunBlock_t *pBlock)
 {
     int result = 0;
 
-    if (fn_801BE648(p->mpUnknown792) == 86) {
+    if (AnimStGetCurrentState(p->mpUnknown792) == 86) {
         fn_800F0BF8(p, 4, pBlock->mUnknown16);
         result = 1;
     }
@@ -252,10 +252,10 @@ extern "C" int RouteRunIsOpen(Object_80039F5C *p)
 {
     float dist;
 
-    if (fn_801245DC(p, p->mIdBytes[2] ^ 1, 0, ScrmGetTeamPlayerCount(p->mIdBytes[2] ^ 1), 0x11C71C, &dist, 1) && dist < 5.0f) {
+    if (AssignFindNearestInCone(p, p->mIdBytes[2] ^ 1, 0, ScrmGetTeamPlayerCount(p->mIdBytes[2] ^ 1), 0x11C71C, &dist, 1) && dist < 5.0f) {
         return 0;
     }
-    if (fn_801244F0(p, p->mIdBytes[2] ^ 1, 0, ScrmGetTeamPlayerCount(p->mIdBytes[2] ^ 1), &dist, 0) && dist < 2.5f) {
+    if (AssignFindNearestPlayer(p, p->mIdBytes[2] ^ 1, 0, ScrmGetTeamPlayerCount(p->mIdBytes[2] ^ 1), &dist, 0) && dist < 2.5f) {
         return 0;
     }
     return 1;
@@ -291,7 +291,7 @@ extern "C" int RouteRunEnter(Object_80039F5C *p)
     float margin;
 
     fn_8009A8D4(pBlock->mUnknown36);
-    result = fn_800FD2AC(p);
+    result = PlyrRunLegEnter(p);
     pBlock->mUnknown12 = MIN(pBlock->mUnknown12, 1.0f);
     moved = 0;
     if (fabs(pBlock->mUnknown0) > ScrmGetSidelineX() - 3.0f) {
@@ -349,14 +349,14 @@ extern "C" int RouteRunUpdate(Object_80039F5C *p)
 
         memset(&message, 0, 4);
         message.mId = 33;
-        fn_800F053C(0, p->mpState, &message, p);
+        PlyrStateQueueSet(0, p->mpState, &message, p);
         return 1;
     }
     if (!RouteRunSidestepDefender(p, pBlock)) {
         RouteRunAvoidDefenders(p, pBlock);
     }
     RouteRunAvoidWalls(p, pBlock);
-    result = fn_800FD41C(p);
+    result = PlyrRunLegUpdate(p);
     if (RouteRunCanSprint(p, pBlock)) {
         int move = 1;
 
@@ -379,7 +379,7 @@ extern "C" int RouteRunUpdate(Object_80039F5C *p)
                 result = 1;
             }
         }
-        if (!result && pBlock->mUnknown60 == 0 && p->mUnknown16 != 2 && fn_800F06F4(0, p->mpState, 19, 1) == 0xFFFF) {
+        if (!result && pBlock->mUnknown60 == 0 && p->mUnknown16 != 2 && PlyrStateQueueFind(0, p->mpState, 19, 1) == 0xFFFF) {
             Vector_80039F5C delta;
             float dist;
 
@@ -421,6 +421,6 @@ extern "C" int RouteRunUpdate(Object_80039F5C *p)
 extern "C" int RouteRunExit(Object_80039F5C *p)
 {
     fn_8009CE88(p, &p->mUnknown16, 8);
-    fn_800FD724(p);
+    PlyrRunLegSaveRemaining(p);
     return 1;
 }

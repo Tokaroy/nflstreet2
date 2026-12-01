@@ -345,7 +345,6 @@ char *_WriteString(const char *pString, char *pDst, char *pEnd, Int32 Width, Int
 Int32 UISSprintf(char *pDst, Uint32 Size, const char *pFormat, Int32 a, Int32 *pArgs)
 {
     Int32 *pParam;
-    char *pOut;
     char *pStart;
     char *pEnd;
     char *pString;
@@ -356,15 +355,15 @@ Int32 UISSprintf(char *pDst, Uint32 Size, const char *pFormat, Int32 a, Int32 *p
     Int32 Case;
     char Pad;
     char c;
+    Int32 Length;
 
-    pOut = pDst;
-    pStart = pOut;
+    pStart = pDst;
     bLeft = 0;
     pEnd = pStart + Size;
     if (pStart == NULL || Size == 0 || pFormat == NULL) {
         return -1;
     }
-    if ((c = *pFormat++) != 0 && pOut < pEnd) {
+    if ((c = *pFormat++) != 0 && pDst < pEnd) {
         pParam = pArgs;
         do {
         if (c == '%') {
@@ -402,43 +401,47 @@ Int32 UISSprintf(char *pDst, Uint32 Size, const char *pFormat, Int32 a, Int32 *p
             }
             switch (c) {
             case 'c':
-                *pOut++ = *pParam++;
+                *pDst++ = *pParam++;
                 break;
             case 's':
                 pString = ((UIGTextBuffer_t *)*pParam++)->pText;
                 if (pString != NULL) {
-                    pOut = _WriteString(pString, pOut, pEnd, Width, Precision, bLeft);
+                    pDst = _WriteString(pString, pDst, pEnd, Width, Precision, bLeft);
                 } else {
-                    pOut = _WriteString("(null)", pOut, pEnd, Width, Precision, bLeft);
+                    pDst = _WriteString("(null)", pDst, pEnd, Width, Precision, bLeft);
                 }
                 break;
             case 'u':
                 bUnsigned = 1;
             case 'd':
             case 'i':
-                pOut = _WriteInt(*pParam++, pOut, pEnd, Pad, Width, bUnsigned ^ 1);
+                pDst = _WriteInt(*pParam++, pDst, pEnd, Pad, Width, bUnsigned ^ 1);
                 break;
             case 'f':
-                pOut = _WriteFloat(pOut, pEnd, Width, Precision, *(Float32 *)pParam++);
+                pDst = _WriteFloat(pDst, pEnd, Width, Precision, *(Float32 *)pParam++);
                 break;
             case 'X':
             case 'p':
             case 'x':
-                pOut = _WriteHex(*pParam++, pOut, pEnd, Width, Pad, Case);
+                pDst = _WriteHex(*pParam++, pDst, pEnd, Width, Pad, Case);
                 break;
             default:
                 if (c != 0) {
-                    *pOut++ = c;
+                    *pDst++ = c;
                 }
                 break;
             }
         } else if (c != 0) {
-            *pOut++ = c;
+            *pDst++ = c;
         }
-        } while ((c = *pFormat++) != 0 && pOut < pEnd);
+        } while ((c = *pFormat++) != 0 && pDst < pEnd);
     }
-    *pOut = 0;
-    return pOut - pStart;
+    *pDst = 0;
+    Length = pDst - pStart;
+    // FAKEMATCH: dead clear of pStart; its later last use makes cse keep pStart, not pDst, as the start
+    // pointer's canonical register (the target's NULL test, end pointer and first loop test use it)
+    pStart = NULL;
+    return Length;
 }
 
 void UISStringFormat(void *p, UIGTextBuffer_t *pDst, UIGTextBuffer_t *pFormat, Int32 a, Int32 *pArgs)

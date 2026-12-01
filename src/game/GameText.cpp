@@ -82,10 +82,10 @@ int TDbTblDefaultDbGet(void);
 int MsgGameGetPlayerPortrait(int id);
 void *UIGLibraryGetGlobal(int index);
 int UIGLibraryUnLoadItem(void *pObject, int a, int b);
-int fn_8022E558(void);
-int fn_8022E560(void);
+int DbFnigGetHomeTeam(void);
+int DbFnigGetAwayTeam(void);
 int UISLoadModalScreen(void *p, int a, int b, int c, Entry_80219044 **ppEntries);
-void fn_8021956C(void *p, int a, int b, int c);
+void UISUnloadScreen(void *p, int a, int b, int c);
 void FileDebugProcess(void);
 void SndgUpdate(int a);
 void UISGamePresentFrame(void);
@@ -198,19 +198,19 @@ int GameTextFindTeamByCity(int city)
 
 int GameTextGetAwayTeam(void)
 {
-    return fn_8022E560();
+    return DbFnigGetAwayTeam();
 }
 
 int GameTextGetHomeTeam(void)
 {
-    return fn_8022E558();
+    return DbFnigGetHomeTeam();
 }
 
 void GameTextFormatScore(int team, char *pText, int length)
 {
     int score = 0;
     char text[4];
-    if (fn_8022E560() == team) {
+    if (DbFnigGetAwayTeam() == team) {
         TDbCompilePerformOp(0, "select 'CSAG' into \x82 from 'FNIG'\n", &score);
     } else {
         TDbCompilePerformOp(0, "select 'CSHG' into \x82 from 'FNIG'\n", &score);
@@ -582,7 +582,7 @@ void GameTextShowBusyDialog(int show, const char *pText, int a, int b)
                 return;
             }
         }
-        fn_8021956C(gUISSub2Info, 1, 3, 1);
+        UISUnloadScreen(gUISSub2Info, 1, 3, 1);
     }
 }
 
@@ -732,14 +732,14 @@ int GameTextShowRosterFill(int player, int team, int stage)
             sprintf(text, "Filling team rosters");
         }
         if (_GameText_nBusyDialogs != 0 && --_GameText_nBusyDialogs == 0) {
-            fn_8021956C(gUISSub2Info, 1, 3, 1);
+            UISUnloadScreen(gUISSub2Info, 1, 3, 1);
         }
         GameTextShowBusyDialog(1, text, _GameText_bSavedArgA, 2);
         break;
     }
     case 2:
         if (_GameText_nBusyDialogs != 0 && --_GameText_nBusyDialogs == 0) {
-            fn_8021956C(gUISSub2Info, 1, 3, 1);
+            UISUnloadScreen(gUISSub2Info, 1, 3, 1);
         }
         if (_GameText_bDialogSaved == 1) {
             GameTextShowBusyDialog(1, _GameText_szSavedDialogText, _GameText_bSavedArgA, _GameText_bSavedArgB);

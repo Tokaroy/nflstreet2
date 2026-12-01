@@ -4,7 +4,7 @@
 #include "game/LevelData.h"
 #include "game/LevelSurface.h"
 #include "game/fn_801D2B7C.h"
-#include "game/fn_80218FC4.h"
+#include "game/UISLoadScreen.h"
 
 
 
@@ -21,8 +21,8 @@ int ScrmIsFieldFlipped(void);
 void *fn_801D2BB0(int a, int size, int c, int d);
 int MathArcTan2(float y, float x);
 unsigned int strlen(const char *pText);
-void fn_802195E4(void *p, short a, short b);
-void fn_80219650(void *p, unsigned short *pA, unsigned short *pB);
+void UISActivateScreen(void *p, short a, short b);
+void UISGetActiveScreen(void *p, unsigned short *pA, unsigned short *pB);
 
 extern void *gUISMainInfo;
 
@@ -188,8 +188,8 @@ void MsgBoxShow(const char *pTitle, const char *pText, const char *pButtons)
     _MsgBox_apText[0] = &_MsgBox_aText[0];
     _MsgBox_apText[1] = &_MsgBox_aText[1];
     _MsgBox_apText[2] = &_MsgBox_aText[2];
-    fn_80218FC4(gUISMainInfo, 1, 3, 3, (int *)_MsgBox_apText);
-    fn_802195E4(gUISMainInfo, 1, 3);
+    UISLoadScreen(gUISMainInfo, 1, 3, 3, (int *)_MsgBox_apText);
+    UISActivateScreen(gUISMainInfo, 1, 3);
 }
 
 int MsgBoxIsClosed(void)
@@ -197,7 +197,7 @@ int MsgBoxIsClosed(void)
     unsigned short group;
     unsigned short screen;
 
-    fn_80219650(gUISMainInfo, &group, &screen);
+    UISGetActiveScreen(gUISMainInfo, &group, &screen);
     return group != 1 || screen != 3;
 }
 }

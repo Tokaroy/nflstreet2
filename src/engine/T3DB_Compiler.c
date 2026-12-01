@@ -599,9 +599,12 @@ int _T3DBParse_SubEquivalent(TDbParseInfo_801FC9D4 *pInfo, TDbLexer_t *pLexer, i
     result = _T3DBParse_Value(pInfo, pLexer, result, &pExpr->mRight);
     if ((pExpr->mLeft.mType == TDB_TYPE_COLUMN && (int)pExpr->mLeft.mValue.l == -1) ||
         (pExpr->mRight.mType == TDB_TYPE_COLUMN && (int)pExpr->mRight.mValue.l == -1)) {
-        pExpr->mLeft.mValue.u = pExpr->mRight.mValue.u = 1;
+        /* FAKEMATCH: the constant 1 in a block local, for the target's register order of the three constants (1, 3, 0 in r11, r9, r0). */
+        unsigned int one = 1;
+
         pExpr->mOp = 0;
-        pExpr->mLeft.mType = pExpr->mRight.mType = TDB_TYPE_UINT;
+        pExpr->mRight.mType = pExpr->mLeft.mType = TDB_TYPE_UINT;
+        pExpr->mRight.mValue.u = pExpr->mLeft.mValue.u = one;
     }
     return result;
 }

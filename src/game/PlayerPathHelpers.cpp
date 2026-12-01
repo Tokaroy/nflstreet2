@@ -20,7 +20,7 @@ void fn_8009CE88(Object_80039F5C *p, int *pRecord, int a);
 int ScrmGetDefenseTeam(void);
 void fn_8009BD60(Object_80039F5C *p);
 FieldPoint_t ScrmGetTeamSetupSpot(int team);
-int fn_801BE068(void *, void *, void *, unsigned short, float, void *);
+int AnimStStartState(void *, void *, void *, unsigned short, float, void *);
 }
 
 extern "C" int PlayerPathIsLaneClear(Object_80039F5C *p, FieldPoint_t *pTarget)
@@ -51,7 +51,7 @@ extern "C" void PlayerPathStartSideAnim(Object_80039F5C *p, int a, int b)
         p->mUnknown1008.mUnknown1 = 3;
     }
     p->mFlags &= ~4;
-    fn_801BE068(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 189, 1.0f, p);
+    AnimStStartState(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 189, 1.0f, p);
 }
 
 extern "C" void PlayerReleaseFlaggedJointCtrls(Object_80039F5C *p)

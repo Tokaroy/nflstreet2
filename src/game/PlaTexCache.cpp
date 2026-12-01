@@ -62,7 +62,7 @@ void SortArray(int a, void *pBase, int count, int size,
                  int b, int c, int d);
 void fn_802347EC(void *pData, ModelTexSlot_t *pDesc, int a, int b);
 
-extern char lbl_802EC080[];
+extern char File_PlaPartsTexStr[];
 }
 
 #define TEXTURE_SLOT_NAMES                                                                  \
@@ -302,7 +302,7 @@ void PlaTexCacheOpenArchive(int mode)
         saved0 = ResSetMemFlags(mode);
         saved1 = FileSetMemAllocFlags(mode);
     }
-    _PlaTexCache_pArchive = ResOpenDevice(lbl_802EC080, 44);
+    _PlaTexCache_pArchive = ResOpenDevice(File_PlaPartsTexStr, 44);
     if (FELoopIsMainFEActive() == 0) {
         ResSetMemFlags(saved0);
         FileSetMemAllocFlags(saved1);

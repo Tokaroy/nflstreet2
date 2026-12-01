@@ -7,8 +7,8 @@
 extern "C" {
 int DbFnigSetHomeTeam(int value);
 int DbFnigSetAwayTeam(int value);
-int fn_8022E558(void);
-int fn_8022E560(void);
+int DbFnigGetHomeTeam(void);
+int DbFnigGetAwayTeam(void);
 }
 
 static int _GameInfo_aColumnTags[3] = { 0x47544847, 0x47544147, 0x47545047 };
@@ -67,9 +67,9 @@ void GameInfoSet(int index, int value)
 int GameInfoGet(int index)
 {
     if (index == 0) {
-        return fn_8022E558();
+        return DbFnigGetHomeTeam();
     } else if (index == 1) {
-        return fn_8022E560();
+        return DbFnigGetAwayTeam();
     }
     return _GameInfo_aRecord[index].mValue;
 }

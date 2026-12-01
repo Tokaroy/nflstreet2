@@ -5,7 +5,7 @@
 #include "game/AudmonEvent.h"
 #include "game/ScrmGetTeamPlayerCount.h"
 #include "game/Vec3Magnitude.h"
-#include "game/fn_801BE60C.h"
+#include "game/AnimStCalls.h"
 #include <math.h>
 
 struct PlyrAlignApproachState_t {
@@ -37,7 +37,7 @@ void PlyrAlignStartShuffle(Object_80039F5C *, PlyrAlignApproachState_t *, int, f
 void fn_800C89F0(Object_80039F5C *, int, int, int, float);
 int ScrmGetDefenseTeam(void);
 int ScrmGetOffenseTeam(void);
-int fn_80124CE4(Object_80039F5C *, int, void *, int, float, int, float);
+int AssignFindNearestInLane(Object_80039F5C *, int, void *, int, float, int, float);
 int PlayerActionIsNearLine(Object_80039F5C *);
 void PlayerPathStartSideAnim(Object_80039F5C *, int, int);
 int PlayerPathIsLaneClear(Object_80039F5C *, FieldPoint_t *);
@@ -145,7 +145,7 @@ void PlyrAlignMoveToTarget(Object_80039F5C *player, FieldPoint_t *target, int an
     unsigned int count = ScrmGetTeamPlayerCount(ScrmGetDefenseTeam());
     for (unsigned char i = 0; i < count; ++i) {
       int value;
-      if (fn_80124CE4(player, player->mIdBytes[2], &value, 0x155555, 5.0f,
+      if (AssignFindNearestInLane(player, player->mIdBytes[2], &value, 0x155555, 5.0f,
                       facing, 1.0f)) {
         if (MathAngleDiff(facing, 0) <= 0x2AAAA9) {
           player->mUnknown512.mUnknown4 += (int)(lbl_803EAD48 * 46603.379f);
@@ -161,7 +161,7 @@ void PlyrAlignMoveToTarget(Object_80039F5C *player, FieldPoint_t *target, int an
     return;
   }
   {
-    int current = fn_801BE648(player->mpUnknown792);
+    int current = AnimStGetCurrentState(player->mpUnknown792);
     if (!(player->mMotion.mPos.mY >=
           ScrmGetTeamSetupSpot(player->mIdBytes[2]).mY + 0.15625f + lbl_803EAD38)) {
       if (current != 86) {
@@ -189,9 +189,9 @@ void PlyrAlignMoveToTarget(Object_80039F5C *player, FieldPoint_t *target, int an
         MathAngleDiff(player->mMotion.mFacing, 0xC00000) <= 0x18E38D &&
         (current == 74 || current == 160 || current == 73) &&
         !PlayerActionIsNearLine(player)) {
-      fn_801BE068(player->mpUnknown792, player->mpUnknown796,
+      AnimStStartState(player->mpUnknown792, player->mpUnknown796,
                   player->mpUnknown800, 73, 1.0f, player);
-      fn_801BE068(player->mpUnknown792, player->mpUnknown796,
+      AnimStStartState(player->mpUnknown792, player->mpUnknown796,
                   player->mpUnknown800, 85, 1.0f, player);
     }
     state->unk_0x1 = 0;
@@ -210,7 +210,7 @@ void PlyrAlignUpdateLane(Object_80039F5C *player) {
     break;
   }
   case 3: {
-    if (fn_801BE648(player->mpUnknown792) != 28) {
+    if (AnimStGetCurrentState(player->mpUnknown792) != 28) {
       PlayerPathStartSideAnim(player, 1, 1);
       break;
     }

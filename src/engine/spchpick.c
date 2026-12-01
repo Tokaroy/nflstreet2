@@ -396,10 +396,11 @@ int iSPCH_ChooseSamples(SpchSentencePick_t *work, unsigned char *sentence,
                 }
             }
         }
+        unsigned char *samples = (unsigned char *)bank + 12;
         if (!chosen && fallback != -1) {
             if (iSPCH_AddSampleToValidPicks((SpchValidPicksView_t *)work, fallback)) chosen++;
             if (post) {
-                parameters = (unsigned char *)bank + 12 + fallback * stride;
+                parameters = samples + fallback * stride;
                 iSPCH_PostMatchParmValue(sentence, phrase, parameters + 2);
             }
         }
@@ -793,10 +794,10 @@ int iSPCH_MakeSampleRequests(VoxEvent_t *event, unsigned char *sentence, SpchEve
                 int offset = start;
                 int stride = bank->mUnknown8 * ((bank->mUnknown7 + 1) << 8);
                 if (pick->mSubBank != -1) offset += pick->mSubBank * stride;
+                total += size;
                 request.mBank = handle;
                 request.mStart = offset;
                 request.mSize = size;
-                total += size;
                 request.mKey = *key;
                 request.mGame = game;
                 request.mChannel = channel;

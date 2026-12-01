@@ -13,8 +13,8 @@ int DbUslpFinish(void);
 short DbUslpGetSlotPlayer(unsigned char index);
 int DbOpenDepthChartCursor(int a, int b, int mode);
 int DbCloseDepthChartCursor(void);
-int fn_8022E558(void);
-int fn_8022E560(void);
+int DbFnigGetHomeTeam(void);
+int DbFnigGetAwayTeam(void);
 
 void SubDepthWriteTeam(int team, PlayBookFormation_t *pTeam);
 
@@ -68,9 +68,9 @@ void SubDepthWriteTeam(int team, PlayBookFormation_t *pTeam)
         pairs[i][1] = pTeam->mUnknown8.mUnknown84[0][i].mUnknown3 - 1;
     }
     if (team == 0) {
-        handle = fn_8022E558();
+        handle = DbFnigGetHomeTeam();
     } else {
-        handle = fn_8022E560();
+        handle = DbFnigGetAwayTeam();
     }
     DbOpenDepthChartCursor(handle, 0x3FF, 1);
     DbUslpFillSlots(handle, pTeam->mUnknown8.mUnknown4, pTeam->mUnknown4, &pairs[0][0], 1);

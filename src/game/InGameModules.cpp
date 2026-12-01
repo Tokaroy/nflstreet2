@@ -108,18 +108,18 @@ void fn_800C9D6C(unsigned char a, unsigned char b);
 void fn_800C9E40(void);
 void fn_800C9E4C(unsigned char a, unsigned char b);
 void PlyrAnimReplayRegister(void);
-void fn_800EFD70(int a);
-void fn_800EFDD8(void);
-void fn_800F164C(int a);
-void fn_800F16F4(void);
-void fn_80118704(void);
-void fn_8011876C(void);
-void fn_8011DF3C(void);
-void fn_8011DF8C(void);
-void fn_8011F0D8(void);
-void fn_8011F174(void);
-void fn_8012055C(int a);
-void fn_8012060C(void);
+void PlyrStateQueueInit(int a);
+void PlyrStateQueueShutdown(void);
+void AssignInputInit(int a);
+void AssignInputShutdown(void);
+void AssignZoneShiftInit(void);
+void AssignZoneShiftShutdown(void);
+void AssignEngageSysInit(void);
+void AssignEngageSysShutdown(void);
+void AssignPlayInfoInit(void);
+void AssignPlayInfoShutdown(void);
+void AssignPursueInit(int a);
+void AssignPursueShutdown(void);
 void CamGameStart(void *pObject);
 void CollTypesRegister(void);
 void CollTypesUnregister(void);
@@ -132,10 +132,10 @@ void ParticlesShutdown(void);
 void ScreenTintInit(int a);
 void ScreenTintShutdown(int a);
 void PassIconStateStart(void);
-int fn_801485D4(void);
-int fn_801485F4(void);
-void fn_80148644(void);
-int fn_801486A0(void);
+int MiniGameIsEnabled(void);
+int MiniGameStart(void);
+void MiniGameStop(void);
+int MiniGameGetType(void);
 int TutorialIsActive(void);
 void TutorialLessonStart(void);
 void TutorialLessonStop(void);
@@ -255,15 +255,15 @@ const char *Ass::GetName() { return "Ass"; }
 
 int Ass::Init()
 {
-    fn_800EFD70(33);
-    fn_80118704();
+    PlyrStateQueueInit(33);
+    AssignZoneShiftInit();
     return 1;
 }
 
 int Ass::Shutdown()
 {
-    fn_8011876C();
-    fn_800EFDD8();
+    AssignZoneShiftShutdown();
+    PlyrStateQueueShutdown();
     return 1;
 }
 
@@ -276,13 +276,13 @@ const char *AssJoy::GetName() { return "AssJoy"; }
 
 int AssJoy::Init()
 {
-    fn_800F164C(10);
+    AssignInputInit(10);
     return 1;
 }
 
 int AssJoy::Shutdown()
 {
-    fn_800F16F4();
+    AssignInputShutdown();
     return 1;
 }
 
@@ -297,7 +297,7 @@ int Ball::Init()
 {
     int mode = 1;
 
-    if (fn_801486A0() == 1) {
+    if (MiniGameGetType() == 1) {
         mode = 3;
     }
     BallsStart(mode);
@@ -375,13 +375,13 @@ const char *Block::GetName() { return "Block"; }
 
 int Block::Init()
 {
-    fn_8011DF3C();
+    AssignEngageSysInit();
     return 1;
 }
 
 int Block::Shutdown()
 {
-    fn_8011DF8C();
+    AssignEngageSysShutdown();
     return 1;
 }
 
@@ -880,13 +880,13 @@ const char *PlayInfo::GetName() { return "PlayInfo"; }
 
 int PlayInfo::Init()
 {
-    fn_8011F0D8();
+    AssignPlayInfoInit();
     return 1;
 }
 
 int PlayInfo::Shutdown()
 {
-    fn_8011F174();
+    AssignPlayInfoShutdown();
     return 1;
 }
 
@@ -1066,13 +1066,13 @@ const char *Pursuit::GetName() { return "Pursuit"; }
 
 int Pursuit::Init()
 {
-    fn_8012055C(7);
+    AssignPursueInit(7);
     return 1;
 }
 
 int Pursuit::Shutdown()
 {
-    fn_8012060C();
+    AssignPursueShutdown();
     return 1;
 }
 
@@ -1337,7 +1337,7 @@ static void _TurboGetTeamSizes(unsigned char *pA, unsigned char *pB)
     unsigned char a;
     unsigned char b;
 
-    switch (fn_801486A0()) {
+    switch (MiniGameGetType()) {
     case 0:
     case 1:
         a = ScrmGetActivePlayerCount(0);
@@ -1444,16 +1444,16 @@ const char *MiniGame::GetName() { return "MiniGame"; }
 
 int MiniGame::Init()
 {
-    if (fn_801485D4()) {
-        fn_801485F4();
+    if (MiniGameIsEnabled()) {
+        MiniGameStart();
     }
     return 1;
 }
 
 int MiniGame::Shutdown()
 {
-    if (fn_801485D4()) {
-        fn_80148644();
+    if (MiniGameIsEnabled()) {
+        MiniGameStop();
     }
     return 1;
 }

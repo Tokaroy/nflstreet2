@@ -11,7 +11,7 @@ struct FontParams_t {
 static FontParams_t _Font_Params = {11, 1, 1, 640, 480};
 
 extern "C" {
-extern char lbl_802EBE50[];
+extern char File_IconsStr[];
 
 int FontInit(void *);
 void FileInitErrorMessages(const char *, int);
@@ -28,7 +28,7 @@ const char *Font::GetName() { return "Font"; }
 int Font::Init()
 {
     FontInit(&_Font_Params);
-    FileInitErrorMessages(lbl_802EBE50, 3);
+    FileInitErrorMessages(File_IconsStr, 3);
     return 1;
 }
 

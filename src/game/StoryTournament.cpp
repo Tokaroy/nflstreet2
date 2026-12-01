@@ -113,7 +113,7 @@ static int _StoryTournament_aiGameRow[15] = {0, 0, 1, 0, 1, 2, 3, 0, 1, 2, 3, 4,
 
 extern "C" {
 void StoryTournamentGetTeamName(int id, char *pName, int size);
-int StoryTournamentFindNextRow(int team, int lvlt);
+int StoryTournamentFindFeederRow(int team, int lvlt);
 void StoryTournamentCloseDbs(void);
 void StoryTournamentOpenDbs(void);
 void StoryTournamentFetchSkill(void);
@@ -146,21 +146,21 @@ void StoryTournamentGetTeamName(int id, char *pName, int size)
     }
 }
 
-/* Row of the next round's game that the team won, or 0. */
-int StoryTournamentFindNextRow(int team, int lvlt)
+/* Row of the previous round's (LVLT + 1) game that the team won, or 0. */
+int StoryTournamentFindFeederRow(int team, int lvlt)
 {
     int dit1;
     int dit2;
     int tniw;
-    int next;
+    int feeder;
     int count;
     int row;
 
     if (lvlt <= 3) {
-        next = lvlt + 1;
-        count = 1 << next;
+        feeder = lvlt + 1;
+        count = 1 << feeder;
         for (row = 0; row < count; row++) {
-            if (TournamentGetMatch(next, row, &dit1, &dit2, &tniw)) {
+            if (TournamentGetMatch(feeder, row, &dit1, &dit2, &tniw)) {
                 if ((dit1 == team && tniw == 1) || (dit2 == team && tniw == 2)) {
                     return row;
                 }
@@ -374,7 +374,7 @@ int StoryTournamentIsWon(void)
     return done;
 }
 
-/* Finds the player's game in the earliest round that has games. */
+/* Finds the player's game in the current round (the lowest LVLT that has games). */
 void StoryTournamentFindUserGame(int *pDit1, int *pDit2, int *pLvlt)
 {
     int tniw;
@@ -466,7 +466,10 @@ void StoryTournamentPlaceDrafted(int a, int *pList, int count, Object_8008044C *
                 }
             } else {
                 for (j = 7; j <= 13; j++) {
-                    if (id == pSlots[j]) {
+                    // FAKEMATCH: the slot value is copied through two locals; only this double copy gives the target's compare operand order (cmpw r0,r31 at 0x80061354). The logic is unchanged.
+                    int slotId = pSlots[j];
+                    int candidate = slotId;
+                    if (candidate == id) {
                         tmp = pSlots[slot];
                         pSlots[slot] = pSlots[j];
                         pSlots[j] = tmp;
@@ -610,7 +613,7 @@ void StoryTournamentGetGame(int game, int *pDit1, int *pUnknown5, int *pDit2, in
             }
         }
         if (found && lvlt < _StoryTournament_aiGameLevel[14]) {
-            if (StoryTournamentFindNextRow(dit1, lvlt) < StoryTournamentFindNextRow(dit2, lvlt)) {
+            if (StoryTournamentFindFeederRow(dit1, lvlt) < StoryTournamentFindFeederRow(dit2, lvlt)) {
                 *pDit2 = dit1;
                 *pDit1 = dit2;
             }

@@ -2,14 +2,14 @@
 
 #include "game/PassIconObj.h"
 #include "game/PlayBookGetPlay.h"
-#include "game/fn_800F06F4.h"
+#include "game/PlyrStateQueueFind.h"
 #include "game/Object_80039F5C.h"
 #include "game/fn_800AD9B4.h"
 
 extern "C" {
 void *PassIconStateGetFlags(int value);
-int fn_8011E9D8(State_80039F5C *pState);
-int fn_8011F1F4(void);
+int AssignIsBlockBeforeRoute(State_80039F5C *pState);
+int AssignIsPlayType14(void);
 int PlayBookGetReceiver(int team, int index, unsigned char *pOut);
 int ScrmGetOffenseTeam(void);
 int ScrmIsFieldFlipped(void);
@@ -38,7 +38,7 @@ static int _PassIconIsEligible(Object_80039F5C *pPlayer)
             result = 0;
             break;
         default:
-            result = fn_8011E9D8(pPlayer->mpState) == 0;
+            result = AssignIsBlockBeforeRoute(pPlayer->mpState) == 0;
             break;
         }
         if (result) {
@@ -47,7 +47,7 @@ static int _PassIconIsEligible(Object_80039F5C *pPlayer)
                 if (pOther != 0) {
                     PlayBookPlay_t *pRecord = PlayBookGetPlay(ScrmGetOffenseTeam());
                     void *pResult = PlayAlignGetRoute(pRecord, ScrmGetOffenseTeam(), i);
-                    if (fn_800F06F4(0, pResult, 0x12, 0xFFFF) != 0xFFFF && pPlayer == pOther
+                    if (PlyrStateQueueFind(0, pResult, 0x12, 0xFFFF) != 0xFFFF && pPlayer == pOther
                         && pPlayer->mUnknown2914 == 0) {
                         result = 0;
                     }
@@ -123,7 +123,7 @@ int PassIconGetSlot(int index, int force)
     }
     if (slot == 0xFF || found == 0) {
         int mode = fn_800AD9B4();
-        if (mode == 2 || (mode == 3 && fn_8011F1F4() != 0)) {
+        if (mode == 2 || (mode == 3 && AssignIsPlayType14() != 0)) {
             if (slot == 0xFF) {
                 slot = _PassIcon_DefaultSlots[index];
             }
@@ -134,7 +134,7 @@ int PassIconGetSlot(int index, int force)
     if ((*pFlags & 4) && force == 0) {
         slot = 0xFF;
     }
-    if (fn_8011F1F4() == 0 && pPlayer != 0 && _PassIconIsEligible(pPlayer) == 0) {
+    if (AssignIsPlayType14() == 0 && pPlayer != 0 && _PassIconIsEligible(pPlayer) == 0) {
         slot = 0xFF;
     }
     return slot;

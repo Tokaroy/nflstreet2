@@ -500,33 +500,10 @@
       ],
       "evidence": "evidence.tsv compiler/source-form llsystem.c: whole-file -O2 with -fno-common emits the two actual global BSS objects natively instead of COMMON; -fdata-sections emits nine initialized SDA objects separately, without assigning their intervening zero gaps. All original scalar/global access forms and retained code bytes must remain exact. No storage map or per-function option; original flags not recovered."
     },
-    "llsystem_c_holdouts": {
-      "flags": [
-        "-O2",
-        "-fno-common",
-        "-fdata-sections",
-        "-ffunction-sections"
-      ],
-      "include_dirs": [
-        "include/libc"
-      ],
-      "evidence": "evidence.tsv llsystem.c compiler row and the HOLDOUT source-form row of SysStartTimer; same whole-file flags as llsystem_c_data plus -ffunction-sections for the existing documented holdouts mechanism. Original SysStartTimer bytes remain linked; SysInitRealTimeClock links from source (lane-2 holdout PR)."
-    },
     "uigcurve_native_c": {
       "flags": [
         "-O2",
         "-fno-common"
-      ],
-      "evidence": "evidence.tsv compiler 0x80222EC4-0x80223B00 native uigcurve storage",
-      "include_dirs": [
-        "include/libc"
-      ]
-    },
-    "uigcurve_holdouts_c": {
-      "flags": [
-        "-O2",
-        "-fno-common",
-        "-ffunction-sections"
       ],
       "evidence": "evidence.tsv compiler 0x80222EC4-0x80223B00 native uigcurve storage",
       "include_dirs": [
@@ -561,15 +538,11 @@
     },
     "gModelObjEyePos": {
       "address": "0x802FB458",
-      "evidence": "evidence.tsv data and name rows for 0x802FB458: the eye-position vector modelobj.c writes and cu_80235010.c reads; unlinked .data whose owner is open, original bytes."
+      "evidence": "evidence.tsv data and name rows for 0x802FB458: the eye-position vector modelobj.c writes and llmodelobj.c reads; unlinked .data whose owner is open, original bytes."
     },
     "__OSBusClock": {
       "address": "0x800000F8",
       "evidence": "evidence.tsv external row for 0x800000F8 (__OSBusClock)."
-    },
-    "ReadBitStream__FP11BitStream_tUi": {
-      "address": "0x80190F18",
-      "evidence": "evidence.tsv external row 0x80190F18 (ReadBitStream__FP11BitStream_tUi), name row 0x80190F18 and type row BitStream_t."
     },
     "_stack_addr": {
       "address": "0x803FE4C0",
@@ -611,14 +584,6 @@
       "address": "0x8023E838",
       "evidence": "Actual complete startup C call at8023E824 reaches original84-byte ctor-table loop entry8023E838, known table802CC668. Logical SDK spelling from coherent OOT6e449e; void(void) call signature. Original target debug name not claimed; original body remains linked, no fake definition."
     },
-    "OpenBitStream__FP11BitStream_tPv15BitStreamMode_t": {
-      "address": "0x80190ED4",
-      "evidence": "evidence.tsv external row 0x80190ED4 (OpenBitStream__FP11BitStream_tPv15BitStreamMode_t), name row 0x80190ED4 and type row BitStream_t."
-    },
-    "CloseBitStream__FP11BitStream_t": {
-      "address": "0x80190EF0",
-      "evidence": "evidence.tsv external row 0x80190EF0 (CloseBitStream__FP11BitStream_t), name row 0x80190EF0 and type row BitStream_t."
-    },
     "_ctors": {
       "address": "0x802CC668",
       "evidence": "evidence.tsv external row 0x802CC668: constructor table formed by lis/addi at 0x8023E848/0x8023E84C in __init_cpp; needed to relocate the src/dolphin/os/__ppc_eabi_init.c comparison bodies."
@@ -626,18 +591,6 @@
     "_dtors": {
       "address": "0x802CC670",
       "evidence": "evidence.tsv external row 0x802CC670: destructor table formed by lis/addi at 0x8023E8BC/0x8023E8C0 in exit; needed to relocate the src/dolphin/os/__ppc_eabi_init.c comparison bodies."
-    },
-    "StevQueryRowCount": {
-      "address": "0x8018EA3C",
-      "evidence": "evidence.tsv function/name rows for 0x8018EA3C (target extent, inferred name); the function keeps its original bytes until its draft in comparisons.json is linked."
-    },
-    "StevQueryDiveCount": {
-      "address": "0x8018EAAC",
-      "evidence": "evidence.tsv function/name rows for 0x8018EAAC (target extent, inferred name); the function keeps its original bytes until its draft in comparisons.json is linked."
-    },
-    "SstlFetchEntry": {
-      "address": "0x8018EB20",
-      "evidence": "evidence.tsv function/name rows for 0x8018EB20 (target extent, inferred name); the function keeps its original bytes until its draft in comparisons.json is linked."
     },
     "SstlRebuildForTeam": {
       "address": "0x8018EF6C",
@@ -679,10 +632,6 @@
       "address": "0x8008593C",
       "evidence": "evidence.tsv function and name rows for 0x8008593C, the documented holdout of src/game/FormationLineupEdit.cpp keeping its original bytes."
     },
-    "SFILTER_remove": {
-      "address": "0x80279DF8",
-      "evidence": "evidence.tsv function/name/source-form rows for 0x80279DF8; registered holdout of src/engine/sfilter.c. Its original code stays linked; called by src/engine/smixhip.c."
-    },
     "calcFIRCoeffs": {
       "address": "0x80279E74",
       "evidence": "evidence.tsv function and name rows for 0x80279E74 (calcFIRCoeffs, sfir.c, registered in comparisons.json, original bytes linked); referenced by the linked src/engine/sfhpffir8.c (SFILTER_modifyHPFFIR8)."
@@ -699,25 +648,9 @@
       "address": "0x80273648",
       "evidence": "evidence.tsv function and name rows for 0x80273648 (SNDPLATFORM_init, a registered holdout of src/engine/snddrv.c, original bytes linked); called by name from src/engine/ssysinit.c (n1e naming wave)."
     },
-    "iSNDserve": {
-      "address": "0x802739F8",
-      "evidence": "evidence.tsv function and name rows for 0x802739F8 (iSNDserve, a registered holdout of src/engine/snddrv.c, original bytes linked); called by name from src/engine/sserver.c (n1e naming wave)."
-    },
     "STREAM_kill": {
       "address": "0x801F7208",
       "evidence": "evidence.tsv function and name rows for 0x801F7208 (STREAM_kill, a registered holdout of src/engine/stream.c, original bytes linked); called by name from src/engine/sst.c (n1e naming wave)."
-    },
-    "TDbTblDefaultDbPush": {
-      "address": "0x801F9430",
-      "evidence": "evidence.tsv function and name rows for 0x801F9430 (TDbTblDefaultDbPush, a registered holdout of src/engine/t3db.c, original bytes linked); called by name from src/engine/cu_802336C4.c, src/engine/dbcache.c, src/engine/dbmanager.c, src/engine/dbuser.c, src/game/SysModules.cpp (n1e naming wave)."
-    },
-    "TDbIdxCreate": {
-      "address": "0x801F9E84",
-      "evidence": "evidence.tsv function and name rows for 0x801F9E84 (TDbIdxCreate, a registered holdout of src/engine/t3db.c, original bytes linked); called by name from src/engine/T3DB_Compiler.c (n1e naming wave)."
-    },
-    "_TDbQryUpdateExpr": {
-      "address": "0x8020AE88",
-      "evidence": "evidence.tsv function and name rows for 0x8020AE88 (_TDbQryUpdateExpr, a registered holdout of src/engine/t3db_query.c, original bytes linked); called by name from src/engine/t3db.c (n1e naming wave)."
     },
     "DbManagerMode2Leave": {
       "address": "0x802331BC",
@@ -751,46 +684,6 @@
       "address": "0x803ED681",
       "evidence": "Linker-defined end of .sbss: __start forms it with lis/ori at 0x80003134-0x80003164 and passes the span to memset; no object storage claimed."
     },
-    "DbMttsBeginGame": {
-      "address": "0x8022C02C",
-      "evidence": "evidence.tsv function and name rows at 0x8022C02C. src/engine/dbfnig.c calls the original-byte DbMttsBeginGame provider (src/engine/dbmtts.c is a registered comparison)."
-    },
-    "DbMttsResumeGame": {
-      "address": "0x8022C098",
-      "evidence": "evidence.tsv function and name rows at 0x8022C098. src/engine/dbfnig.c calls the original-byte DbMttsResumeGame provider (src/engine/dbmtts.c is a registered comparison)."
-    },
-    "DbMttsGetPlayerColumn": {
-      "address": "0x8022B414",
-      "evidence": "evidence.tsv function and name rows at 0x8022B414. src/game/MiniGames.cpp and src/game/ScrmRules.cpp call the original-byte DbMttsGetPlayerColumn provider (src/engine/dbmtts.c is a registered comparison, not linked; r1b naming)."
-    },
-    "DbMttsUpdatePlayerColumn": {
-      "address": "0x8022B580",
-      "evidence": "evidence.tsv function and name rows at 0x8022B580. src/game/ScrmRules.cpp calls the original-byte DbMttsUpdatePlayerColumn provider (src/engine/dbmtts.c is a registered comparison, not linked; r1b naming)."
-    },
-    "DbMttsGetTeamColumn": {
-      "address": "0x8022B7A4",
-      "evidence": "evidence.tsv function and name rows at 0x8022B7A4. src/game/Challenge.cpp, src/game/ChallengeGoals.cpp, src/game/InGameScreens.cpp, src/game/MiniGames.cpp and src/game/ScrmRules.cpp call the original-byte DbMttsGetTeamColumn provider (src/engine/dbmtts.c is a registered comparison, not linked; r1b naming)."
-    },
-    "DbMttsUpdateTeamColumn": {
-      "address": "0x8022B8C8",
-      "evidence": "evidence.tsv function and name rows at 0x8022B8C8. src/game/ScrmRules.cpp calls the original-byte DbMttsUpdateTeamColumn provider (src/engine/dbmtts.c is a registered comparison, not linked; r1b naming)."
-    },
-    "DbMttsReadSlots": {
-      "address": "0x8022AB6C",
-      "evidence": "evidence.tsv function and name rows at 0x8022AB6C. src/engine/dbniom.c calls the original-byte DbMttsReadSlots provider (src/engine/dbmtts.c is a registered comparison, not linked; PR #1520 naming)."
-    },
-    "DbMttsSetPlayerColumn": {
-      "address": "0x8022B2CC",
-      "evidence": "evidence.tsv function and name rows at 0x8022B2CC. src/game/ScrmRules.cpp calls the original-byte DbMttsSetPlayerColumn provider (src/engine/dbmtts.c is a registered comparison, not linked; PR #1520 naming)."
-    },
-    "DbMttsAddTeamPassStat": {
-      "address": "0x8022BAB4",
-      "evidence": "evidence.tsv function and name rows at 0x8022BAB4. src/game/ScrmRules.cpp calls the original-byte DbMttsAddTeamPassStat provider (src/engine/dbmtts.c is a registered comparison, not linked; PR #1520 naming)."
-    },
-    "DbMttsAddTeamRushStat": {
-      "address": "0x8022BD30",
-      "evidence": "evidence.tsv function and name rows at 0x8022BD30. src/game/ScrmRules.cpp calls the original-byte DbMttsAddTeamRushStat provider (src/engine/dbmtts.c is a registered comparison, not linked; PR #1520 naming)."
-    },
     "__CTOR_LIST__": {
       "address": "0x80289A20",
       "evidence": "evidence.tsv external and name rows at 0x80289A20: the 0xFFFFFFFF-headed .ctors list that libgcc2_main.c's __do_global_ctors walks; the linker-built section keeps its original bytes."
@@ -818,14 +711,6 @@
     "_DbSrpt_szDeclareTeamIdsQuery": {
       "address": "0x802B3888",
       "evidence": "evidence.tsv data and name rows for 0x802B3888 (original .rodata query literal used by src/engine/dbsrpt.c, which references it through an extern; its bytes stay original)."
-    },
-    "SNDI_parsetimbre": {
-      "address": "0x80270E04",
-      "evidence": "evidence.tsv function and related name rows at 0x80270E04 (SNDI_parsetimbre, the registered holdout of src/engine/stpparse.c, original bytes linked). sbremove.c, sresopat.c and stagpat.c call it by name through the sndbank.h prototype."
-    },
-    "SNDSTRMI_create": {
-      "address": "0x8026DE00",
-      "evidence": "evidence.tsv function and name rows for 0x8026DE00 (SNDSTRMI_create, a registered holdout of src/engine/sst.c, original bytes linked); called by name from src/engine/sstcrtap.c."
     }
   },
   "units": [
@@ -1253,6 +1138,19 @@
       ]
     },
     {
+      "source": "src/game/bitstream.cpp",
+      "profile": "game_cpp",
+      "evidence": "evidence.tsv unit row 0x80190ED4-0x80191200 (src/game/bitstream.cpp), its four function and name rows, and its compiler, type and source-form rows.",
+      "sections": [
+        {
+          "section": ".text",
+          "placement": ".text",
+          "start": "0x80190ED4",
+          "end": "0x80191200"
+        }
+      ]
+    },
+    {
       "source": "src/game/Loading.cpp",
       "profile": "game_cpp",
       "evidence": "evidence.tsv unit row 0x80193FB0-0x80194B6C (src/game/Loading.cpp) and its data rows.",
@@ -1330,7 +1228,7 @@
     {
       "source": "src/engine/Memory.c",
       "profile": "engine_c_holdouts",
-      "evidence": "evidence.tsv unit row 0x801D134C-0x801D34C4 (src/engine/Memory.c), its compiler, type, source-form and function rows; linked with holdouts (owner ruling of 2026-11-20): 37 of 39 functions exact, the holdouts _ShortenBlock and MemInitHeap keep the original bytes. It links its 52-byte .sdata run 0x803EBCC4-0x803EBCF8 (the fifteen _Mem_* state objects, NASCAR 2005 names, their data rows); the strings stay external at their original addresses. Its .bss _Mem_pAddrToHeap 0x80384BC0-0x80384CC0 is linked from the compiled object and its COMMON lock _Mem_Crit 0x803E92AC-0x803E92CC is placed by the storage map (their data rows; COMMON ruling (a) of #1329).",
+      "evidence": "evidence.tsv unit row 0x801D134C-0x801D34C4 (src/engine/Memory.c), its compiler, type, source-form and function rows; linked with holdouts (owner ruling of 2026-11-20): 38 of 39 functions exact, the holdout _ShortenBlock keeps the original bytes (MemInitHeap exact since wave m1 lane m1c). It links its 52-byte .sdata run 0x803EBCC4-0x803EBCF8 (the fifteen _Mem_* state objects, NASCAR 2005 names, their data rows); the strings stay external at their original addresses. Its .bss _Mem_pAddrToHeap 0x80384BC0-0x80384CC0 is linked from the compiled object and its COMMON lock _Mem_Crit 0x803E92AC-0x803E92CC is placed by the storage map (their data rows; COMMON ruling (a) of #1329).",
       "sections": [
         {
           "section": ".text",
@@ -1342,12 +1240,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x801D18A0",
-          "end": "0x801D2130"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x801D2478",
           "end": "0x801D34C4"
         },
         {
@@ -1368,13 +1260,9 @@
           {
             "function": "_ShortenBlock",
             "evidence": "evidence.tsv source-form 0x801D177C-0x801D18A0"
-          },
-          {
-            "function": "MemInitHeap",
-            "evidence": "evidence.tsv source-form 0x801D2130-0x801D2478"
           }
         ],
-        "evidence": "round-3 lane-6 merge notes (PR #1452 holdouts table): src/engine/Memory.c holds out fn_801D177C, fn_801D18A0, fn_801D1C14, fn_801D2130 and fn_801D2478 (fn_801D2478, MemCustomHeap, exact since #1492; fn_801D2130 named MemInitHeap in round 5 lane 3)."
+        "evidence": "round-3 lane-6 merge notes (PR #1452 holdouts table): src/engine/Memory.c holds out fn_801D177C, fn_801D18A0, fn_801D1C14, fn_801D2130 and fn_801D2478 (fn_801D2478, MemCustomHeap, exact since #1492; fn_801D2130 named MemInitHeap in round 5 lane 3 and exact since wave m1 lane m1c; _ShortenBlock remains)."
       },
       "storage": [
         {
@@ -1548,19 +1436,13 @@
     },
     {
       "source": "src/Common/UIStudio/UIStudio.c",
-      "profile": "uistudio_fastmath_holdouts",
-      "evidence": "evidence.tsv unit row 0x802176E8-0x8021A068 (src/Common/UIStudio/UIStudio.c), its compiler, data, function and source-form rows; linked with holdouts (owner ruling of 2026-11-20): 38 of 39 functions exact, the holdout _DetermineVisibility keeps the original bytes. Its .rodata 0x802B1D40-0x802B1DF0, .sdata 0x803EBF28-0x803EBF2C and .sbss 0x803ECFE8-0x803ECFF0 are linked whole.",
+      "profile": "uistudio_fastmath",
+      "evidence": "evidence.tsv unit row 0x802176E8-0x8021A068 (src/Common/UIStudio/UIStudio.c), its compiler, data, function and source-form rows; all 39 functions exact (UISFindStaticObject since holdouts lane 3 of 2026-11-27; _ParseVisibility and PatchScrData since round 6 lane 6 of 2026-11-27; _DetermineVisibility since PR #1515, form supplied by @mitsevox's reviewers). Its .rodata 0x802B1D40-0x802B1DF0, .sdata 0x803EBF28-0x803EBF2C and .sbss 0x803ECFE8-0x803ECFF0 are linked whole.",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x802176E8",
-          "end": "0x802178E4"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x80217A7C",
           "end": "0x8021A068"
         },
         {
@@ -1581,16 +1463,7 @@
           "start": "0x803ECFE8",
           "end": "0x803ECFF0"
         }
-      ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "_DetermineVisibility",
-            "evidence": "evidence.tsv source-form 0x802178E4-0x80217A7C"
-          }
-        ],
-        "evidence": "wave e2 lane e2d merge notes (draft PR #1467 holdouts table): src/Common/UIStudio/UIStudio.c holds out _DetermineVisibility (UISFindStaticObject exact and linked since holdouts lane 3 of 2026-11-27; _ParseVisibility and PatchScrData since round 6 lane 6 of 2026-11-27)."
-      }
+      ]
     },
     {
       "source": "src/Common/UIStudio/UISEvent.c",
@@ -2848,12 +2721,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x800E7B90",
-          "end": "0x800E7E78"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800E8098",
           "end": "0x800E815C"
         },
         {
@@ -2866,12 +2733,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x800E8ED4",
-          "end": "0x800E954C"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800E96EC",
           "end": "0x800EA6F0"
         },
         {
@@ -2914,10 +2775,6 @@
             "evidence": "evidence.tsv source-form 0x800E7588-0x800E7B90"
           },
           {
-            "function": "PlyrTackleAimAtCarrier",
-            "evidence": "evidence.tsv source-form 0x800E7E78-0x800E8098"
-          },
-          {
             "function": "PlyrTackleStart",
             "evidence": "evidence.tsv source-form 0x800E815C-0x800E8420"
           },
@@ -2930,15 +2787,11 @@
             "evidence": "evidence.tsv source-form 0x800E8E04-0x800E8ED4"
           },
           {
-            "function": "PlyrContactSendHitFrom",
-            "evidence": "evidence.tsv source-form 0x800E954C-0x800E96EC"
-          },
-          {
             "function": "PlyrContactHitWall",
             "evidence": "evidence.tsv source-form 0x800EA6F0-0x800EAC9C"
           }
         ],
-        "evidence": "comparisons.json partials of src/game/PlyrTackle.cpp: the 19 functions whose compiled bytes differ from the target keep the original bytes; each names its HOLDOUT: source-form row (owner rulings of 2026-11-19 and 2026-11-20)."
+        "evidence": "comparisons.json partials of src/game/PlyrTackle.cpp: the 7 functions whose compiled bytes differ from the target keep the original bytes (PlyrTackleAimAtCarrier exact and linked since wave k1 lane c, PlyrContactSendHitFrom since the permuter N2 batch); each names its HOLDOUT: source-form row (owner rulings of 2026-11-19 and 2026-11-20)."
       }
     },
     {
@@ -3179,6 +3032,12 @@
           "placement": ".text",
           "start": "0x8019A9A0",
           "end": "0x8019AD24"
+        },
+        {
+          "section": ".data",
+          "placement": ".data4",
+          "start": "0x802EE488",
+          "end": "0x802EE948"
         }
       ]
     },
@@ -3722,7 +3581,7 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x80086C10",
-          "end": "0x80086D0C"
+          "end": "0x80087128"
         },
         {
           "section": ".text",
@@ -3757,10 +3616,6 @@
       ],
       "holdouts": {
         "functions": [
-          {
-            "function": "StoreGetItem",
-            "evidence": "evidence.tsv source-form 0x80086D0C-0x80087128"
-          },
           {
             "function": "StoreCountItems",
             "evidence": "evidence.tsv source-form 0x80087128-0x800872E8"
@@ -3992,6 +3847,18 @@
           "placement": ".data2",
           "start": "0x80289B18",
           "end": "0x80289B1C"
+        },
+        {
+          "section": ".rodata",
+          "placement": ".data3",
+          "start": "0x802AE978",
+          "end": "0x802AE9F4"
+        },
+        {
+          "section": ".sdata",
+          "placement": ".data5",
+          "start": "0x803EB878",
+          "end": "0x803EB8C8"
         }
       ]
     },
@@ -4133,7 +4000,7 @@
     {
       "source": "src/engine/dbyalp.c",
       "profile": "engine_c",
-      "evidence": "evidence.tsv provisional unit row 0x802297D8-0x80229E88 (src/engine/dbyalp.c), its function, name and data rows and the compiler and source-form rows of the range it was split from (src/engine/cu_802297D8.c). The file defines its whole native .rodata 0x802B2430-0x802B2CA0, including the literals and pool of its discarded file statics.",
+      "evidence": "evidence.tsv provisional unit row 0x802297D8-0x80229E88 (src/engine/dbyalp.c), its function, name and data rows and the compiler and source-form rows of the range it was split from (src/engine/cu_802297D8.c). The file defines its whole native .rodata 0x802B2430-0x802B2CA0, including the literals and pool of its discarded file statics. Its two COMMON weight tables gDbYalpCropWeights 0x803A1C60-0x803A20A4 and gDbYalpRobpWeights 0x803A20A4-0x803A237C are placed by the storage map (their data rows; COMMON ruling (a) of #1329).",
       "link_roots": {
         "symbols": [
           "DbYalpLoadWeightTable",
@@ -4178,6 +4045,18 @@
           "start": "0x802B2430",
           "end": "0x802B2CA0"
         }
+      ],
+      "storage": [
+        {
+          "symbol": "gDbYalpCropWeights",
+          "start": "0x803A1C60",
+          "end": "0x803A20A4"
+        },
+        {
+          "symbol": "gDbYalpRobpWeights",
+          "start": "0x803A20A4",
+          "end": "0x803A237C"
+        }
       ]
     },
     {
@@ -4202,6 +4081,19 @@
           "placement": ".data4",
           "start": "0x802FA180",
           "end": "0x802FA600"
+        }
+      ]
+    },
+    {
+      "source": "src/engine/dbmtts.c",
+      "profile": "engine_c",
+      "evidence": "evidence.tsv provisional unit row 0x8022A428-0x8022C0E0 (src/engine/dbmtts.c), its function, name and data rows and the compiler and source-form rows of the range it was split from (src/engine/cu_802297D8.c); the whole file linked (wave m1 lane m1d, 2026-11-28: linked with holdouts, then its holdouts fn_8022A624 and fn_8022B02C made exact). The bodies compile no data section; statics, tables and strings are referenced through neutral external labels and keep their original bytes.",
+      "sections": [
+        {
+          "section": ".text",
+          "placement": ".text",
+          "start": "0x8022A428",
+          "end": "0x8022C0E0"
         }
       ]
     },
@@ -4246,6 +4138,12 @@
           "placement": ".data5",
           "start": "0x803EC0A0",
           "end": "0x803EC0AC"
+        },
+        {
+          "section": ".rodata",
+          "placement": ".data3",
+          "start": "0x802B5C1C",
+          "end": "0x802B5C8C"
         }
       ]
     },
@@ -4368,18 +4266,12 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x802311C8",
-          "end": "0x80231570"
+          "end": "0x80231798"
         },
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x80231A84",
-          "end": "0x80231B04"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x80231DAC",
           "end": "0x80232054"
         },
         {
@@ -4410,16 +4302,8 @@
       "holdouts": {
         "functions": [
           {
-            "function": "DbOccpQueryRushing",
-            "evidence": "evidence.tsv source-form 0x80231570-0x80231798"
-          },
-          {
             "function": "DbOccpQueryReceiving",
             "evidence": "evidence.tsv source-form 0x80231798-0x80231A84"
-          },
-          {
-            "function": "DbOccpQueryDefense",
-            "evidence": "evidence.tsv source-form 0x80231B04-0x80231DAC"
           },
           {
             "function": "DbOccpQueryPunting",
@@ -4430,7 +4314,7 @@
             "evidence": "evidence.tsv source-form 0x80232340-0x80232628"
           }
         ],
-        "evidence": "w2b merge notes (PR #1488 holdouts table): src/engine/dboccp.c holds out DbOccpQueryRushing, DbOccpQueryReceiving, DbOccpQueryDefense, DbOccpQueryPunting, DbOccpQueryReturns (lane 7, 2026-11-27: DbOccpQueryPassing and DbOccpQueryBlocking exact and linked; r5 lane 4, 2026-11-27: DbOccpQueryKicking exact and linked)."
+        "evidence": "w2b merge notes (PR #1488 holdouts table): src/engine/dboccp.c holds out DbOccpQueryReceiving, DbOccpQueryPunting, DbOccpQueryReturns (lane 7, 2026-11-27: DbOccpQueryPassing and DbOccpQueryBlocking exact and linked; r5 lane 4, 2026-11-27: DbOccpQueryKicking exact and linked; wave m1 lane m1d, 2026-11-28: DbOccpQueryRushing and DbOccpQueryDefense exact and linked)."
       },
       "link_roots": {
         "discarded": [
@@ -4569,9 +4453,9 @@
       }
     },
     {
-      "source": "src/engine/cu_80235010.c",
+      "source": "src/engine/llmodelobj.c",
       "profile": "engine_c_fastmath",
-      "evidence": "evidence.tsv provisional unit row 0x80235010-0x802355E4 (src/engine/cu_80235010.c, split from cu_802336C4.c in r1a), its function, name and source-form rows and the data row of its whole .rodata 0x802B7188-0x802B7198; every function exact.",
+      "evidence": "evidence.tsv provisional unit row 0x80235010-0x802355E4 (src/engine/llmodelobj.c, split from cu_802336C4.c in r1a), its function, name and source-form rows and the data row of its whole .rodata 0x802B7188-0x802B7198; every function exact.",
       "sections": [
         {
           "section": ".text",
@@ -5652,6 +5536,25 @@
         ],
         "evidence": "merge notes of #1370 (w1) holdouts table: src/engine/stagpat.c holds out SNDBANKI_playtimbre; its HOLDOUT: row evidence.tsv source-form 0x80270518-0x80270B10 lists the forms tried and the RTL-dump finding."
       }
+    },
+    {
+      "source": "src/engine/stpparse.c",
+      "profile": "sound_cxx",
+      "evidence": "evidence.tsv unit row 0x80270E04-0x802714A8 (src/engine/stpparse.c), the function and name rows of SNDI_parsetimbre, the snddefaultenvelope data row 0x8030003C-0x80300044, the source-form row (statement order from the Xbox NFLBig.xbe counterpart 0x29B470) and the sound_cxx compiler row; its one function is exact and linked (rw2b).",
+      "sections": [
+        {
+          "section": ".text",
+          "placement": ".text",
+          "start": "0x80270E04",
+          "end": "0x802714A8"
+        },
+        {
+          "section": ".data",
+          "placement": ".data4",
+          "start": "0x8030003C",
+          "end": "0x80300044"
+        }
+      ]
     },
     {
       "source": "src/engine/svol.c",
@@ -6932,7 +6835,7 @@
           "section": ".rodata",
           "placement": ".data3",
           "start": "0x802A585C",
-          "end": "0x802A5880"
+          "end": "0x802A58A4"
         },
         {
           "section": ".sdata",
@@ -7179,7 +7082,7 @@
     {
       "source": "src/engine/vram.c",
       "profile": "engine_c",
-      "evidence": "evidence.tsv unit row 0x80228E44-0x80228F78 (src/engine/vram.c) and its data rows.",
+      "evidence": "evidence.tsv unit row 0x80228E44-0x80228F78 (src/engine/vram.c) and its data rows; its COMMON _Vram_pHeaps 0x803A1C00-0x803A1C40 is placed by the storage map (its data row; COMMON ruling (a) of #1329).",
       "sections": [
         {
           "section": ".text",
@@ -7192,6 +7095,39 @@
           "placement": ".data5",
           "start": "0x803EBFA8",
           "end": "0x803EBFB8"
+        },
+        {
+          "section": ".data",
+          "placement": ".data4",
+          "start": "0x802FA020",
+          "end": "0x802FA02C"
+        }
+      ],
+      "storage": [
+        {
+          "symbol": "_Vram_pHeaps",
+          "start": "0x803A1C00",
+          "end": "0x803A1C40"
+        }
+      ]
+    },
+    {
+      "source": "src/engine/llvram.c",
+      "profile": "engine_c",
+      "evidence": "evidence.tsv unit row 0x802FA02C-0x802FA180 (src/engine/llvram.c) and its data and name rows: the code-less file of the VRAM library layout tables, its .data _Vram_Map_PSMT4.._Vram_Map_PSMCT32 and _Vram_pGSVramMapping, and its COMMON _Vram_GSTexFlush 0x803A1C40-0x803A1C60 placed by the storage map (its data row; COMMON ruling (a) of #1329).",
+      "sections": [
+        {
+          "section": ".data",
+          "placement": ".data4",
+          "start": "0x802FA02C",
+          "end": "0x802FA180"
+        }
+      ],
+      "storage": [
+        {
+          "symbol": "_Vram_GSTexFlush",
+          "start": "0x803A1C40",
+          "end": "0x803A1C60"
         }
       ]
     },
@@ -8088,18 +8024,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x8002D0AC",
-          "end": "0x8002D4A0"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x8002DC00",
-          "end": "0x8002F74C"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x8002F9D8",
           "end": "0x80030D50"
         },
         {
@@ -8142,14 +8066,6 @@
           {
             "function": "ReplayIsShowing",
             "evidence": "evidence.tsv source-form 0x8002D060-0x8002D0AC"
-          },
-          {
-            "function": "ReplayTestConditions",
-            "evidence": "evidence.tsv source-form 0x8002D4A0-0x8002DC00"
-          },
-          {
-            "function": "ReplayCamProcess",
-            "evidence": "evidence.tsv source-form 0x8002F74C-0x8002F9D8"
           }
         ],
         "evidence": "merge notes of the pull request that links the file (x1 wave tracking table)"
@@ -8437,19 +8353,13 @@
     },
     {
       "source": "src/game/GearDb.cpp",
-      "profile": "game_cpp_holdouts",
-      "evidence": "evidence.tsv unit row 0x8007BA48-0x8007C7E8 (src/game/GearDb.cpp), its function, name and data rows; linked with holdouts (owner ruling of 2026-11-20), the one holdout GearDbUpgradeItem keeping its original bytes.",
+      "profile": "game_cpp",
+      "evidence": "evidence.tsv unit row 0x8007BA48-0x8007C7E8 (src/game/GearDb.cpp), its function, name and data rows; the whole file linked (its last holdout GearDbUpgradeItem exact since wave cl1, 2026-11-29).",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x8007BA48",
-          "end": "0x8007BF60"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x8007C46C",
           "end": "0x8007C7E8"
         },
         {
@@ -8464,16 +8374,7 @@
           "start": "0x802D6558",
           "end": "0x802D6690"
         }
-      ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "GearDbUpgradeItem",
-            "evidence": "evidence.tsv source-form 0x8007BF60-0x8007C46C"
-          }
-        ],
-        "evidence": "merge notes of the pull request that links the file (round 2 lane 2 holdout table)"
-      }
+      ]
     },
     {
       "source": "src/game/SpchIGSystem.cpp",
@@ -8751,6 +8652,25 @@
           "placement": ".bss",
           "start": "0x803650A8",
           "end": "0x80365128"
+        }
+      ]
+    },
+    {
+      "source": "src/game/renderbindef.cpp",
+      "profile": "game_cpp",
+      "evidence": "evidence.tsv unit row 0x802ED510-0x802EDCD0 (src/game/renderbindef.cpp) and its data and name rows: the code-less file of the game render bins, its .rodata bin names and .data RenderBin_GameDefs (#1528 ruling 1, slot proof in the unit row).",
+      "sections": [
+        {
+          "section": ".rodata",
+          "placement": ".data3",
+          "start": "0x802AD850",
+          "end": "0x802AD904"
+        },
+        {
+          "section": ".data",
+          "placement": ".data4",
+          "start": "0x802ED510",
+          "end": "0x802EDCD0"
         }
       ]
     },
@@ -9051,12 +8971,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x801488D4",
-          "end": "0x80149154"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x801492C4",
           "end": "0x8014CCE8"
         },
         {
@@ -9135,12 +9049,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x8015264C",
-          "end": "0x80154528"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x80154588",
           "end": "0x801564DC"
         },
         {
@@ -9196,8 +9104,8 @@
       },
       "folded": {
         "symbols": {
-          "_._15Record_8005CE10": "0x8005D580",
-          "_vt.15Record_8005CE10": "0x8028EAD0"
+          "_._22QuickStrikeScoreRecord": "0x8005D580",
+          "_vt.22QuickStrikeScoreRecord": "0x8028EAD0"
         },
         "evidence": "evidence.tsv linker row MiniGames Record_8005CE10 fold: under -fno-weak the inline Record_8005CE10 destructor and vtable are local to this file and to src/game/InGameScreens.cpp; the target keeps InGameScreens.cpp's destructor 0x8005D580 and vtable 0x8028EAD0 for both files' references, has no destructor in this file, and keeps this file's vtable copy 0x802A3060 unreferenced."
       },
@@ -9208,11 +9116,7 @@
             "evidence": "evidence.tsv source-form 0x80148814-0x801488D4"
           },
           {
-            "function": "vfn_16__9MiniGameCPCi",
-            "evidence": "evidence.tsv source-form 0x80149154-0x801492C4"
-          },
-          {
-            "function": "fn_8014CCE8",
+            "function": "MiniGame4On4GetTeamStats",
             "evidence": "evidence.tsv source-form 0x8014CCE8-0x8014CF44"
           },
           {
@@ -9224,19 +9128,19 @@
             "evidence": "evidence.tsv source-form 0x8014DDCC-0x8014E220"
           },
           {
-            "function": "vfn_12__21MiniGameCrushCarrierC",
+            "function": "UpdateRecords__21MiniGameCrushCarrierC",
             "evidence": "evidence.tsv source-form 0x8014F19C-0x8014F36C"
           },
           {
-            "function": "vfn_31__21MiniGameCrushCarrierCiiiP15Object_80039F5Cii",
+            "function": "IsBestPlayerStat__21MiniGameCrushCarrierCiiiP15Object_80039F5Cii",
             "evidence": "evidence.tsv source-form 0x8014FDD0-0x8014FF2C"
           },
           {
-            "function": "fn_8014FF34",
+            "function": "MiniGameCrushCarrierGetUserRank",
             "evidence": "evidence.tsv source-form 0x8014FF34-0x8014FFC4"
           },
           {
-            "function": "fn_801502B4",
+            "function": "MiniGameJumpBallEndRound",
             "evidence": "evidence.tsv source-form 0x801502B4-0x8015034C"
           },
           {
@@ -9252,20 +9156,16 @@
             "evidence": "evidence.tsv source-form 0x80150AC4-0x80150DFC"
           },
           {
-            "function": "fn_80151B20",
+            "function": "MiniGameJumpBallIsTied",
             "evidence": "evidence.tsv source-form 0x80151B20-0x80151BCC"
           },
           {
-            "function": "fn_8015228C",
+            "function": "MiniGameJumpBallPickBallAhead",
             "evidence": "evidence.tsv source-form 0x8015228C-0x80152400"
           },
           {
-            "function": "vfn_12__17MiniGameJumpBallC",
+            "function": "UpdateRecords__17MiniGameJumpBallC",
             "evidence": "evidence.tsv source-form 0x8015247C-0x8015264C"
-          },
-          {
-            "function": "vfn_07__18MiniGameOpenFieldCii",
-            "evidence": "evidence.tsv source-form 0x80154528-0x80154588"
           }
         ],
         "evidence": "merge notes of the pull request that links the file (round 3 lane 5 holdout table)"
@@ -10180,19 +10080,13 @@
     },
     {
       "source": "src/game/StoryTournament.cpp",
-      "profile": "game_cpp_holdouts",
-      "evidence": "evidence.tsv unit row 0x80060948-0x80061F04 (src/game/StoryTournament.cpp) and its data rows; linked with holdouts (owner ruling of 2026-11-20), the one holdout StoryTournamentPlaceDrafted keeping its original bytes.",
+      "profile": "game_cpp",
+      "evidence": "evidence.tsv unit row 0x80060948-0x80061F04 (src/game/StoryTournament.cpp) and its data rows; the whole file linked (its last holdout StoryTournamentPlaceDrafted exact since the permuter N1 batch, 2026-11-28).",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x80060948",
-          "end": "0x80061274"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x80061390",
           "end": "0x80061F04"
         },
         {
@@ -10231,16 +10125,7 @@
           "start": "0x80289BD0",
           "end": "0x80289BD4"
         }
-      ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "StoryTournamentPlaceDrafted",
-            "evidence": "evidence.tsv source-form 0x80061274-0x80061390"
-          }
-        ],
-        "evidence": "merge notes of the pull request that links the file (round 2 lane 2 holdout table)"
-      }
+      ]
     },
     {
       "source": "src/game/PlayerLook.cpp",
@@ -10304,7 +10189,7 @@
     {
       "source": "src/game/DynObj.cpp",
       "profile": "game_cpp_holdouts",
-      "evidence": "evidence.tsv unit row 0x8004A2F4-0x80051E14 (src/game/DynObj.cpp), the exact .rodata (0x8028D7A0-0x8028DD70, its pools and the three class vtables), .data (0x802CFBCC-0x802D4B14, the big-object name and function tables and the skeleton cache), .sdata (0x803EA4D0-0x803EA53C), .bss (0x803084B8-0x80309CB4), .sbss (0x803EC7D0-0x803EC7E8), .ctors and .dtors words, each data object with its data row; linked with holdouts (owner ruling of 2026-11-20): 110 of 121 functions exact, the holdouts keep the original bytes.",
+      "evidence": "evidence.tsv unit row 0x8004A2F4-0x80051E14 (src/game/DynObj.cpp), the exact .rodata (0x8028D7A0-0x8028DD70, its pools and the three class vtables), .data (0x802CFBCC-0x802D4B14, the big-object name and function tables and the skeleton cache), .sdata (0x803EA4D0-0x803EA53C), .bss (0x803084B8-0x80309CB4), .sbss (0x803EC7D0-0x803EC7E8), .ctors and .dtors words, each data object with its data row; linked with holdouts (owner ruling of 2026-11-20): 115 of 121 functions exact, the holdouts keep the original bytes.",
       "sections": [
         {
           "section": ".text",
@@ -10316,36 +10201,12 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x8004AD3C",
-          "end": "0x8004BD20"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x8004C204",
-          "end": "0x8004C844"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x8004CAA8",
-          "end": "0x8004CBEC"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x8004CE6C",
           "end": "0x8004D3A8"
         },
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x8004D498",
-          "end": "0x8004F2D0"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x8004F3A4",
           "end": "0x8004F56C"
         },
         {
@@ -10353,6 +10214,12 @@
           "placement": ".text",
           "start": "0x8004F710",
           "end": "0x8004F754"
+        },
+        {
+          "section": ".text",
+          "placement": ".text",
+          "start": "0x8004FF8C",
+          "end": "0x800502C0"
         },
         {
           "section": ".text",
@@ -10410,24 +10277,8 @@
             "evidence": "evidence.tsv source-form 0x8004ABF4-0x8004AD3C"
           },
           {
-            "function": "BigObjParseSwapEvent",
-            "evidence": "evidence.tsv source-form 0x8004BD20-0x8004C204"
-          },
-          {
-            "function": "BigObjHit",
-            "evidence": "evidence.tsv source-form 0x8004C844-0x8004CAA8"
-          },
-          {
-            "function": "BigObjEmitParticles",
-            "evidence": "evidence.tsv source-form 0x8004CBEC-0x8004CE6C"
-          },
-          {
             "function": "ObjParseOpen",
             "evidence": "evidence.tsv source-form 0x8004D3A8-0x8004D498"
-          },
-          {
-            "function": "PhysAddCapsule",
-            "evidence": "evidence.tsv source-form 0x8004F2D0-0x8004F3A4"
           },
           {
             "function": "PhysSetShapeNames",
@@ -10438,10 +10289,6 @@
             "evidence": "evidence.tsv source-form 0x8004F754-0x8004FF8C"
           },
           {
-            "function": "PhysAddPlayers",
-            "evidence": "evidence.tsv source-form 0x8004FF8C-0x800502C0"
-          },
-          {
             "function": "PhysAddBall",
             "evidence": "evidence.tsv source-form 0x800502C0-0x800504EC"
           },
@@ -10450,7 +10297,7 @@
             "evidence": "evidence.tsv source-form 0x800504EC-0x800508A0"
           }
         ],
-        "evidence": "fd1a merge notes (swarm fd1 tracking table) and the fd1 fix round (PR #1394): src/game/DynObj.cpp holds out the 11 functions listed here, each with its HOLDOUT: source-form row in evidence.tsv (16 until round 3 lane 2, PR #1451, made BigObjHitStatic, DynObjChildSpawn, DynObjParseRender and PhysUpdatePlayers exact and linked them; 12 until wave p1 lane b made PhysPushPlayer exact and linked it)."
+        "evidence": "fd1a merge notes (swarm fd1 tracking table) and the fd1 fix round (PR #1394): src/game/DynObj.cpp holds out the 6 functions listed here, each with its HOLDOUT: source-form row in evidence.tsv (16 until round 3 lane 2, PR #1451, made BigObjHitStatic, DynObjChildSpawn, DynObjParseRender and PhysUpdatePlayers exact and linked them; 12 until wave p1 lane b made PhysPushPlayer exact and linked it; 11 until wave k1 lane c made BigObjHit and BigObjEmitParticles exact and linked them; 9 until wave m1 lane b made BigObjParseSwapEvent, PhysAddCapsule and PhysAddPlayers exact and linked them)."
       }
     },
     {
@@ -11667,6 +11514,50 @@
           "placement": ".data5",
           "start": "0x803EB6E8",
           "end": "0x803EB6F0"
+        }
+      ]
+    },
+    {
+      "source": "src/game/files.cpp",
+      "profile": "game_cpp",
+      "evidence": "evidence.tsv unit row 0x802EBDA0-0x802EC0AC (src/game/files.cpp) and its data and name rows: the code-less file of the game resource file names (NASCAR 2005 files.cpp counterpart; #1528 ruling 1).",
+      "sections": [
+        {
+          "section": ".data",
+          "placement": ".data4",
+          "start": "0x802EBDA0",
+          "end": "0x802EC0AC"
+        },
+        {
+          "section": ".sdata",
+          "placement": ".data5",
+          "start": "0x803EB6F0",
+          "end": "0x803EB700"
+        }
+      ]
+    },
+    {
+      "source": "src/game/hack.cpp",
+      "profile": "game_cpp",
+      "evidence": "evidence.tsv unit row 0x802EC0AC-0x802EC104 (src/game/hack.cpp) and its data, name and source-form rows: the code-less file of the development hacks (NASCAR 2005 hack.cpp counterpart; #1528 rulings 1 and 2).",
+      "sections": [
+        {
+          "section": ".rodata",
+          "placement": ".data3",
+          "start": "0x802AB858",
+          "end": "0x802AB8AC"
+        },
+        {
+          "section": ".data",
+          "placement": ".data4",
+          "start": "0x802EC0AC",
+          "end": "0x802EC104"
+        },
+        {
+          "section": ".sdata",
+          "placement": ".data5",
+          "start": "0x803EB700",
+          "end": "0x803EB71C"
         }
       ]
     },
@@ -13111,12 +13002,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x8008E978",
-          "end": "0x8008FF44"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x80090244",
           "end": "0x80090558"
         },
         {
@@ -13183,12 +13068,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x8009D1AC",
-          "end": "0x8009DBB4"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x8009DD10",
           "end": "0x800A0134"
         },
         {
@@ -13201,18 +13080,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x800A4790",
-          "end": "0x800A5A8C"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800A5C04",
-          "end": "0x800A7FE0"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800A8224",
           "end": "0x800A8954"
         },
         {
@@ -13249,42 +13116,18 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x800B6988",
-          "end": "0x800B7378"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800B76E8",
-          "end": "0x800B78DC"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800B7E60",
           "end": "0x800B8028"
         },
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x800B81A4",
-          "end": "0x800BA3F0"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800BA570",
           "end": "0x800BB5DC"
         },
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x800BB694",
-          "end": "0x800BC5DC"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800BC83C",
           "end": "0x800BE808"
         },
         {
@@ -13320,7 +13163,7 @@
         {
           "section": ".text",
           "placement": ".text",
-          "start": "0x800C3610",
+          "start": "0x800C34B0",
           "end": "0x800C3BEC"
         },
         {
@@ -13405,10 +13248,6 @@
       "holdouts": {
         "functions": [
           {
-            "function": "PlayResultSeqStart",
-            "evidence": "evidence.tsv source-form 0x8008FF44-0x80090244"
-          },
-          {
             "function": "AnimSeqPushPlayersFromArea",
             "evidence": "evidence.tsv source-form 0x80090558-0x80090BDC"
           },
@@ -13465,24 +13304,12 @@
             "evidence": "evidence.tsv source-form 0x8009D0AC-0x8009D1AC"
           },
           {
-            "function": "DefCoverComputeStrongSide",
-            "evidence": "evidence.tsv source-form 0x8009DBB4-0x8009DD10"
-          },
-          {
             "function": "DefPredGetRatingScale",
             "evidence": "evidence.tsv source-form 0x800A0134-0x800A0230"
           },
           {
             "function": "DefReactGetInterceptAngle",
             "evidence": "evidence.tsv source-form 0x800A46D8-0x800A4790"
-          },
-          {
-            "function": "fn_800A5A8C",
-            "evidence": "evidence.tsv source-form 0x800A5A8C-0x800A5C04"
-          },
-          {
-            "function": "GamebreakerUpdateCutscene",
-            "evidence": "evidence.tsv source-form 0x800A7FE0-0x800A8224"
           },
           {
             "function": "fn_800A8954",
@@ -13509,32 +13336,12 @@
             "evidence": "evidence.tsv source-form 0x800B6868-0x800B6988"
           },
           {
-            "function": "PlyrCtrlIsInPursuitWindow",
-            "evidence": "evidence.tsv source-form 0x800B7378-0x800B76E8"
-          },
-          {
-            "function": "PlyrCtrlDefenseInput",
-            "evidence": "evidence.tsv source-form 0x800B78DC-0x800B7CA4"
-          },
-          {
-            "function": "PlyrCtrlOffenseInput",
-            "evidence": "evidence.tsv source-form 0x800B7CA4-0x800B7E60"
-          },
-          {
             "function": "fn_800B8028",
             "evidence": "evidence.tsv source-form 0x800B8028-0x800B81A4"
           },
           {
-            "function": "fn_800BA3F0",
-            "evidence": "evidence.tsv source-form 0x800BA3F0-0x800BA570"
-          },
-          {
             "function": "PreGameIntroShowPlayers",
             "evidence": "evidence.tsv source-form 0x800BB5DC-0x800BB694"
-          },
-          {
-            "function": "OnEnter__12PreGamePhasef",
-            "evidence": "evidence.tsv source-form 0x800BC5DC-0x800BC83C"
           },
           {
             "function": "PreSnapEnterLookMode",
@@ -13561,10 +13368,6 @@
             "evidence": "evidence.tsv source-form 0x800C3404-0x800C34B0"
           },
           {
-            "function": "GameStartSetupClock",
-            "evidence": "evidence.tsv source-form 0x800C34B0-0x800C3610"
-          },
-          {
             "function": "fn_800C3BEC",
             "evidence": "evidence.tsv source-form 0x800C3BEC-0x800C4184"
           },
@@ -13589,7 +13392,7 @@
             "evidence": "evidence.tsv source-form 0x800CDE50-0x800CE158"
           }
         ],
-        "evidence": "comparisons.json partials of src/game/cu_8008E978.cpp: the 46 functions whose compiled bytes differ from the target keep the original bytes; each names its HOLDOUT: source-form row (owner rulings of 2026-11-19 and 2026-11-20)."
+        "evidence": "comparisons.json partials of src/game/cu_8008E978.cpp: the 36 functions whose compiled bytes differ from the target keep the original bytes; each names its HOLDOUT: source-form row (owner rulings of 2026-11-19 and 2026-11-20)."
       },
       "link_roots": {
         "discarded": [
@@ -13844,6 +13647,19 @@
           "placement": ".data4",
           "start": "0x802EA490",
           "end": "0x802EA934"
+        }
+      ]
+    },
+    {
+      "source": "src/game/PlayerStatColumns.cpp",
+      "profile": "game_cpp",
+      "evidence": "evidence.tsv unit row 0x802A6400-0x802A6AB8 (src/game/PlayerStatColumns.cpp) and its data, name, type and source-form rows: the code-less file of the player statistics screen columns (#1528 rulings 6 and 1, slot proof in the unit row; ruling 2 FAKEMATCH stand-in for two literals).",
+      "sections": [
+        {
+          "section": ".rodata",
+          "placement": ".data3",
+          "start": "0x802A6400",
+          "end": "0x802A6AB8"
         }
       ]
     },
@@ -14379,12 +14195,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x800EFC68",
-          "end": "0x800F1858"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800F1C68",
           "end": "0x800F30AC"
         },
         {
@@ -14421,12 +14231,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x800F6C90",
-          "end": "0x800F7314"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800F7B64",
           "end": "0x800F8828"
         },
         {
@@ -14517,12 +14321,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x801050DC",
-          "end": "0x80106C24"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x801074B4",
           "end": "0x80109E48"
         },
         {
@@ -14595,12 +14393,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x80121BE8",
-          "end": "0x80121CB0"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x80122670",
           "end": "0x801227DC"
         },
         {
@@ -14655,10 +14447,6 @@
       "holdouts": {
         "functions": [
           {
-            "function": "fn_800F1858",
-            "evidence": "evidence.tsv source-form 0x800F1858-0x800F1C68"
-          },
-          {
             "function": "fn_800F30AC",
             "evidence": "evidence.tsv source-form 0x800F30AC-0x800F3284"
           },
@@ -14667,31 +14455,23 @@
             "evidence": "evidence.tsv source-form 0x800F3344-0x800F3838"
           },
           {
-            "function": "fn_800F4AD4",
+            "function": "JumpBallChaseUpdate",
             "evidence": "evidence.tsv source-form 0x800F4AD4-0x800F4E14"
           },
           {
-            "function": "fn_800F6370",
+            "function": "PlyrMoveToSpotUpdate",
             "evidence": "evidence.tsv source-form 0x800F6370-0x800F6790"
           },
           {
-            "function": "fn_800F69C0",
+            "function": "AssignTurnAwayFromPlayers",
             "evidence": "evidence.tsv source-form 0x800F69C0-0x800F6AD8"
           },
           {
-            "function": "fn_800F6B2C",
+            "function": "AssignSteerClampToField",
             "evidence": "evidence.tsv source-form 0x800F6B2C-0x800F6C90"
           },
           {
-            "function": "fn_800F7314",
-            "evidence": "evidence.tsv source-form 0x800F7314-0x800F7798"
-          },
-          {
-            "function": "fn_800F7798",
-            "evidence": "evidence.tsv source-form 0x800F7798-0x800F7B64"
-          },
-          {
-            "function": "fn_800F8828",
+            "function": "AssignBlockApplySideFlag",
             "evidence": "evidence.tsv source-form 0x800F8828-0x800F88E4"
           },
           {
@@ -14699,7 +14479,7 @@
             "evidence": "evidence.tsv source-form 0x800FA098-0x800FA0DC"
           },
           {
-            "function": "fn_800FA300",
+            "function": "AssignBlockUpdate",
             "evidence": "evidence.tsv source-form 0x800FA300-0x800FAD10"
           },
           {
@@ -14727,11 +14507,11 @@
             "evidence": "evidence.tsv source-form 0x800FCE58-0x800FCFC0"
           },
           {
-            "function": "fn_800FD2AC",
+            "function": "PlyrRunLegEnter",
             "evidence": "evidence.tsv source-form 0x800FD2AC-0x800FD3F0"
           },
           {
-            "function": "fn_800FDAC8",
+            "function": "PlyrLineUpUpdate",
             "evidence": "evidence.tsv source-form 0x800FDAC8-0x800FDFD8"
           },
           {
@@ -14739,15 +14519,15 @@
             "evidence": "evidence.tsv source-form 0x800FEB60-0x800FEDBC"
           },
           {
-            "function": "fn_800FF094",
+            "function": "PlyrGotoPointUpdate",
             "evidence": "evidence.tsv source-form 0x800FF094-0x800FF538"
           },
           {
-            "function": "fn_80100BF8",
+            "function": "AssignPassApplyError",
             "evidence": "evidence.tsv source-form 0x80100BF8-0x80100EA0"
           },
           {
-            "function": "fn_80101CB4",
+            "function": "PlyrBallReleaseEnter",
             "evidence": "evidence.tsv source-form 0x80101CB4-0x801021C0"
           },
           {
@@ -14755,12 +14535,8 @@
             "evidence": "evidence.tsv source-form 0x80103F80-0x80104328"
           },
           {
-            "function": "fn_80104D98",
+            "function": "PitchStartAnim",
             "evidence": "evidence.tsv source-form 0x80104D98-0x801050DC"
-          },
-          {
-            "function": "fn_80106C24",
-            "evidence": "evidence.tsv source-form 0x80106C24-0x801074B4"
           },
           {
             "function": "fn_80109E48",
@@ -14771,7 +14547,7 @@
             "evidence": "evidence.tsv source-form 0x8010BED4-0x8010BF5C"
           },
           {
-            "function": "fn_8010F43C",
+            "function": "PlyrTrackTargetEnter",
             "evidence": "evidence.tsv source-form 0x8010F43C-0x8010F654"
           },
           {
@@ -14779,19 +14555,19 @@
             "evidence": "evidence.tsv source-form 0x801100E8-0x801101DC"
           },
           {
-            "function": "fn_80110B00",
+            "function": "CarrierSpinInput",
             "evidence": "evidence.tsv source-form 0x80110B00-0x80110C10"
           },
           {
-            "function": "fn_80113C20",
+            "function": "PlyrHitImpactEnter",
             "evidence": "evidence.tsv source-form 0x80113C20-0x80113E74"
           },
           {
-            "function": "fn_80114EE4",
+            "function": "PlyrHitGetPowerRatio",
             "evidence": "evidence.tsv source-form 0x80114EE4-0x80114F64"
           },
           {
-            "function": "fn_8011569C",
+            "function": "AssignZoneComputeSpot",
             "evidence": "evidence.tsv source-form 0x8011569C-0x801163B4"
           },
           {
@@ -14799,11 +14575,11 @@
             "evidence": "evidence.tsv source-form 0x80116410-0x801167C4"
           },
           {
-            "function": "fn_801167C4",
+            "function": "AssignZoneIsTargetCovered",
             "evidence": "evidence.tsv source-form 0x801167C4-0x80116880"
           },
           {
-            "function": "fn_8011BAE0",
+            "function": "AssignEngageGetFocusPoint",
             "evidence": "evidence.tsv source-form 0x8011BAE0-0x8011BCDC"
           },
           {
@@ -14811,7 +14587,7 @@
             "evidence": "evidence.tsv source-form 0x8011BCDC-0x8011C4E0"
           },
           {
-            "function": "fn_8011E484",
+            "function": "AssignEngageCanContact",
             "evidence": "evidence.tsv source-form 0x8011E484-0x8011E7CC"
           },
           {
@@ -14819,19 +14595,15 @@
             "evidence": "evidence.tsv source-form 0x80121918-0x80121BE8"
           },
           {
-            "function": "fn_80121CB0",
-            "evidence": "evidence.tsv source-form 0x80121CB0-0x80122670"
-          },
-          {
-            "function": "fn_801227DC",
+            "function": "AssignGapScore",
             "evidence": "evidence.tsv source-form 0x801227DC-0x80123024"
           },
           {
-            "function": "fn_8012510C",
+            "function": "AssignDirGetBestHeading",
             "evidence": "evidence.tsv source-form 0x8012510C-0x801251FC"
           }
         ],
-        "evidence": "comparisons.json partials of src/game/Assign.cpp: the 44 functions whose compiled bytes differ from the target keep the original bytes; each names its HOLDOUT: source-form row (owner rulings of 2026-11-19 and 2026-11-20)."
+        "evidence": "comparisons.json partials of src/game/Assign.cpp: the 41 functions whose compiled bytes differ from the target keep the original bytes; each names its HOLDOUT: source-form row (owner rulings of 2026-11-19 and 2026-11-20)."
       },
       "link_roots": {
         "discarded": [
@@ -15272,6 +15044,12 @@
           "placement": ".data5",
           "start": "0x803EBBE8",
           "end": "0x803EBBEC"
+        },
+        {
+          "section": ".data",
+          "placement": ".data4",
+          "start": "0x802F4A00",
+          "end": "0x802F4A0C"
         }
       ]
     },
@@ -16885,6 +16663,12 @@
           "placement": ".data5",
           "start": "0x803EBD50",
           "end": "0x803EBD54"
+        },
+        {
+          "section": ".data",
+          "placement": ".data4",
+          "start": "0x802F94A0",
+          "end": "0x802F94AC"
         }
       ],
       "storage": [
@@ -17173,7 +16957,7 @@
           "section": ".data",
           "placement": ".data4",
           "start": "0x802F48C0",
-          "end": "0x802F4980"
+          "end": "0x802F4A00"
         }
       ]
     },
@@ -18806,7 +18590,7 @@
           "section": ".rodata",
           "placement": ".data3",
           "start": "0x802A8340",
-          "end": "0x802A8400"
+          "end": "0x802A8738"
         },
         {
           "section": ".sdata",
@@ -18819,6 +18603,12 @@
           "placement": ".bss",
           "start": "0x80362F84",
           "end": "0x80363180"
+        },
+        {
+          "section": ".data",
+          "placement": ".data4",
+          "start": "0x802EACD4",
+          "end": "0x802EAD64"
         }
       ]
     },
@@ -18962,24 +18752,21 @@
     },
     {
       "source": "src/game/StevTable.cpp",
-      "profile": "game_cpp",
-      "evidence": "evidence.tsv unit row 0x8018EC68-0x8018EF6C (src/game/StevTable.cpp) and its data rows.",
+      "profile": "game_cpp_holdouts",
+      "evidence": "evidence.tsv unit row 0x8018EA3C-0x8018EF6C (src/game/StevTable.cpp) and its data rows; linked with holdouts (owner ruling of 2026-11-20): every function exact except the holdout, whose range keeps the original bytes.",
       "link_roots": {
-        "symbols": [
-          "StevReadRow",
-          "StevFindNets",
-          "StevGetRow",
-          "StevCountDiveRows",
-          "StevCountRows",
-          "StevClose",
-          "StevOpen"
-        ],
         "discarded": [
           "SelectTopVetsNets"
         ],
-        "evidence": "evidence.tsv linker row 0x802AB1B0-0x802AB210: the target keeps every listed function, all reached from outside the unit or from each other; one cursor query function has no code in the target, while its strings remain in the unit's rodata."
+        "evidence": "evidence.tsv linker row 0x802AB1B0-0x802AB210: one cursor query function has no code in the target, while its strings remain in the unit's rodata."
       },
       "sections": [
+        {
+          "section": ".text",
+          "placement": ".text",
+          "start": "0x8018EA3C",
+          "end": "0x8018EB20"
+        },
         {
           "section": ".text",
           "placement": ".text",
@@ -18989,7 +18776,7 @@
         {
           "section": ".rodata",
           "placement": ".data3",
-          "start": "0x802AB08C",
+          "start": "0x802AAF9C",
           "end": "0x802AB254"
         },
         {
@@ -18998,7 +18785,16 @@
           "start": "0x803EB6D0",
           "end": "0x803EB6D4"
         }
-      ]
+      ],
+      "holdouts": {
+        "functions": [
+          {
+            "function": "SstlFetchEntry",
+            "evidence": "evidence.tsv source-form 0x8018EB20-0x8018EC68"
+          }
+        ],
+        "evidence": "k1f merge notes (PR #1503): src/game/StevTable.cpp holds out SstlFetchEntry 0x8018EB20."
+      }
     },
     {
       "source": "src/game/Cheat.cpp",
@@ -19654,19 +19450,13 @@
     },
     {
       "source": "src/game/PlyrRender.cpp",
-      "profile": "game_cpp_holdouts",
-      "evidence": "evidence.tsv provisional unit row 0x801A14D8-0x801A4AD4 (src/game/PlyrRender.cpp), its exact function extents, the data rows 0x802AE098-0x802AE528 (.rodata), 0x802F2934-0x802F3488 (.data), 0x80365AB4-0x80365DC0 (.bss), 0x803EB7E8-0x803EB830 (.sdata) and 0x803ECC00-0x803ECC14 (.sbss) and the linker row of the discarded _PlyrHeadSetModelNow; linked with holdouts (owner ruling of 2026-11-20), its one holdout keeping its original bytes; every data section linked whole.",
+      "profile": "game_cpp",
+      "evidence": "evidence.tsv provisional unit row 0x801A14D8-0x801A4AD4 (src/game/PlyrRender.cpp), its exact function extents, the data rows 0x802AE098-0x802AE528 (.rodata), 0x802F2934-0x802F3488 (.data), 0x80365AB4-0x80365DC0 (.bss), 0x803EB7E8-0x803EB830 (.sdata) and 0x803ECC00-0x803ECC14 (.sbss) and the linker row of the discarded _PlyrHeadSetModelNow; the whole file linked (its last holdout PlyrRenderCalcLight exact since wave cl1 lane cl1d, 2026-11-29); every data section linked whole.",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x801A14D8",
-          "end": "0x801A1650"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x801A1978",
           "end": "0x801A4AD4"
         },
         {
@@ -19701,19 +19491,50 @@
         }
       ],
       "link_roots": {
+        "symbols": [
+          "PlyrRenderLoadShadowTexture",
+          "PlyrRenderUnloadShadowTexture",
+          "PlyrRenderVptCallback",
+          "PlyrRenderCalcLight",
+          "PlyrRenderDrawModel",
+          "PlyrHeadDrawFace",
+          "PlyrHeadDrawFaceAlpha",
+          "PlyrRenderDrawAfterimages",
+          "PlyrHeadBlendFace",
+          "PlyrRenderPoseModel",
+          "PlyrRenderGetHideFlags",
+          "PlyrRenderInitPart",
+          "PlyrHeadInitFacePart",
+          "PlyrHeadBuildModel",
+          "PlyrHeadFreeModel",
+          "PlyrRenderBindParts",
+          "PlyrRenderInitLod",
+          "PlyrRenderUpdateLods",
+          "PlyrRenderFreeLod",
+          "PlyrRenderAddSlot",
+          "PlyrRenderLoadTexMtx",
+          "PlyrHeadGetEyeOffsets",
+          "PlyrHeadOnModelLoaded",
+          "PlyrRenderInit",
+          "PlyrRenderNewFrame",
+          "PlyrRenderShutdown",
+          "PlyrRenderInitPlayer",
+          "PlyrRenderDrawPlayer",
+          "PlyrRenderFreePlayer",
+          "PlyrRenderDrawShadows",
+          "PlyrRenderDrawClippedShadows",
+          "PlyrRenderDrawTrails",
+          "PlyrRenderSetViewport",
+          "PlyrRenderSetHideFlagged",
+          "PlyrRenderBindPartTable",
+          "PlyrRenderUnbindPartTable",
+          "PlyrHeadSetModel",
+          "PlyrHeadProcessModel"
+        ],
         "discarded": [
           "_PlyrHeadSetModelNow"
         ],
-        "evidence": "evidence.tsv linker row 0x802AE51C (_PlyrHeadSetModelNow): file-static function SN's linker discarded; only its 4096.0f pool remains, with its Xbox counterpart NFLBig.xbe 0x1EA2F0."
-      },
-      "holdouts": {
-        "functions": [
-          {
-            "function": "PlyrRenderCalcLight",
-            "evidence": "evidence.tsv source-form 0x801A1650-0x801A1978"
-          }
-        ],
-        "evidence": "merge notes of the pull request that links the file (x1 wave tracking table)"
+        "evidence": "The unit's exact target function rows identify all 38 entry points retained by the target; evidence.tsv linker row 0x802AE51C (_PlyrHeadSetModelNow): file-static function SN's linker discarded; only its 4096.0f pool remains, with its Xbox counterpart NFLBig.xbe 0x1EA2F0."
       }
     },
     {
@@ -19926,12 +19747,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x8007FC70",
-          "end": "0x80080084"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x80080138",
           "end": "0x800808F8"
         },
         {
@@ -19952,10 +19767,6 @@
           {
             "function": "PlayerRecordFindFreeIds",
             "evidence": "evidence.tsv source-form 0x8007FA48-0x8007FC70"
-          },
-          {
-            "function": "PlayerRecordWriteById",
-            "evidence": "evidence.tsv source-form 0x80080084-0x80080138"
           }
         ],
         "evidence": "merge notes of the pull request that links the file (round 2 lane 2 holdout table)"
@@ -22471,12 +22282,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x802069BC",
-          "end": "0x8020AE88"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x8020B094",
           "end": "0x8020B564"
         },
         {
@@ -22497,13 +22302,9 @@
           {
             "function": "_TDbQryScoreIndex",
             "evidence": "evidence.tsv source-form 0x802067D4-0x802069BC"
-          },
-          {
-            "function": "_TDbQryUpdateExpr",
-            "evidence": "evidence.tsv source-form 0x8020AE88-0x8020B094"
           }
         ],
-        "evidence": "x1b merge notes (swarm x1 tracking table): src/engine/t3db_query.c holds out fn_802067D4, fn_8020AE88."
+        "evidence": "x1b merge notes (swarm x1 tracking table): src/engine/t3db_query.c holds out fn_802067D4 (_TDbQryScoreIndex); fn_8020AE88 (_TDbQryUpdateExpr) is exact since wave m1 lane m1d (2026-11-28)."
       }
     },
     {
@@ -23011,25 +22812,13 @@
     },
     {
       "source": "src/engine/physshape.cpp",
-      "profile": "game_cpp_holdouts",
-      "evidence": "evidence.tsv unit row 0x801E2CB4-0x801E7034 (src/engine/physshape.cpp), its function, name and source-form rows, and the data rows 0x802B1290-0x802B1480 (.rodata: pools and the four shape vtables) and 0x802F94E4-0x802F9508 (.data: the shape-pair test table); linked with holdouts (owner ruling of 2026-11-20): 36 of 39 functions exact, the three holdouts keep the original bytes.",
+      "profile": "game_cpp",
+      "evidence": "evidence.tsv unit row 0x801E2CB4-0x801E7034 (src/engine/physshape.cpp), its function, name and source-form rows, and the data rows 0x802B1290-0x802B1480 (.rodata: pools and the four shape vtables) and 0x802F94E4-0x802F9508 (.data: the shape-pair test table); the whole file linked (its last holdout BoxShape::SegmentHits exact since wave m1 lane m1d, 2026-11-28).",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x801E2CB4",
-          "end": "0x801E3EC0"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x801E4088",
-          "end": "0x801E47B8"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x801E4D40",
           "end": "0x801E7034"
         },
         {
@@ -23044,36 +22833,17 @@
           "start": "0x802F94E4",
           "end": "0x802F9508"
         }
-      ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "0x801E3EC0",
-            "evidence": "evidence.tsv source-form 0x801E3EC0-0x801E4088"
-          },
-          {
-            "function": "0x801E47B8",
-            "evidence": "evidence.tsv source-form 0x801E47B8-0x801E4D40"
-          }
-        ],
-        "evidence": "w1a merge notes (swarm w1 tracking table), updated by the merge notes of the wave p1 lane p1g pull request (SphereShape::Draw now exact): src/engine/physshape.cpp holds out SphereShape::TestPoint and BoxShape::SegmentHits."
-      }
+      ]
     },
     {
       "source": "src/engine/physcollide.cpp",
-      "profile": "game_cpp_holdouts",
-      "evidence": "evidence.tsv unit row 0x801E739C-0x801E8478 (src/engine/physcollide.cpp), its function, name and source-form rows and the data row 0x802B1498-0x802B1548 (.rodata: pools and the two vtables); linked with holdouts (owner ruling of 2026-11-20): 10 of 11 functions exact, ContactSystem::ResolveContact keeps the original bytes.",
+      "profile": "game_cpp",
+      "evidence": "evidence.tsv unit row 0x801E739C-0x801E8478 (src/engine/physcollide.cpp), its function, name and source-form rows and the data row 0x802B1498-0x802B1548 (.rodata: pools and the two vtables); the whole file linked (its last holdout ContactSystem::ResolveContact exact since wave m1 lane m1d, 2026-11-28).",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x801E739C",
-          "end": "0x801E7E38"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x801E8444",
           "end": "0x801E8478"
         },
         {
@@ -23082,16 +22852,7 @@
           "start": "0x802B1498",
           "end": "0x802B1548"
         }
-      ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "0x801E7E38",
-            "evidence": "evidence.tsv source-form 0x801E7E38-0x801E8444"
-          }
-        ],
-        "evidence": "w1a merge notes (swarm w1 tracking table): src/engine/physcollide.cpp holds out ContactSystem::ResolveContact."
-      }
+      ]
     },
     {
       "source": "src/engine/physcollection.cpp",
@@ -23124,7 +22885,7 @@
       "evidence": "evidence.tsv unit row 0x801E9538-0x801E9F70 (src/engine/rigidbody.cpp), its compiler, function, name, source-form, type and field rows, data rows 0x802B1690-0x802B1708 and linker row 0x802B16CC-0x802B16D8; all twenty functions exact, with the file .rodata (head and tail literal pools, the pool of the discarded GetBodyKineticEnergy and the body vtable) linked.",
       "link_roots": {
         "symbols": [
-          "__9RigidBodyP13Vec3_801DE1E0P15ShapeCollectionPvff",
+          "__9RigidBodyfP13Vec3_801DE1E0fP15ShapeCollectionPv",
           "GetState__9RigidBodyPf",
           "SetState__9RigidBodyPf",
           "GetDerivative__9RigidBodyPvPf",
@@ -23431,6 +23192,19 @@
           "placement": ".data4",
           "start": "0x8030199C",
           "end": "0x803019B8"
+        }
+      ]
+    },
+    {
+      "source": "src/dolphin/os/OSFatal.c",
+      "profile": "dolphin_release",
+      "evidence": "evidence.tsv unit row 0x803BA898-0x803BAB70 (src/dolphin/os/OSFatal.c) and its data and name rows: the code-less file of the SDK fatal-error screen statics FatalParam and FatalContext, whose functions are not in the executable (#1528 rulings 1 and 3).",
+      "sections": [
+        {
+          "section": ".bss",
+          "placement": ".bss",
+          "start": "0x803BA898",
+          "end": "0x803BAB70"
         }
       ]
     },
@@ -23935,7 +23709,7 @@
     {
       "source": "src/engine/sst.c",
       "profile": "sound_cxx_holdouts",
-      "evidence": "evidence.tsv unit row 0x8026D200-0x8026E4C0 (src/engine/sst.c, NASCAR 2005 sst.c), its function, name, data and source-form rows (own .rodata 0x802B7910-0x802B7938 and .data 0x802FFFFC-0x80300020) and the sound_cxx compiler row 0x8026E4C0-0x80270494; linked with holdouts (owner ruling of 2026-11-20, config README Holdouts): 18 of 20 functions exact, the holdouts SNDSTRMI_parsedata and SNDSTRMI_create keep the original bytes and stay registered partials; the whole .rodata and .data are linked.",
+      "evidence": "evidence.tsv unit row 0x8026D200-0x8026E4C0 (src/engine/sst.c, NASCAR 2005 sst.c), its function, name, data and source-form rows (own .rodata 0x802B7910-0x802B7938 and .data 0x802FFFFC-0x80300020) and the sound_cxx compiler row 0x8026E4C0-0x80270494; linked with holdouts (owner ruling of 2026-11-20, config README Holdouts): 19 of 20 functions exact, the holdout SNDSTRMI_parsedata keeps the original bytes and stays a registered partial; the whole .rodata and .data are linked.",
       "sections": [
         {
           "section": ".text",
@@ -23947,12 +23721,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x8026DAE4",
-          "end": "0x8026DE00"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x8026E160",
           "end": "0x8026E4C0"
         },
         {
@@ -23973,13 +23741,9 @@
           {
             "function": "SNDSTRMI_parsedata__FP18SndStreamChannel_tP16SndStreamChunk_t",
             "evidence": "evidence.tsv source-form 0x8026D9CC-0x8026DAE4"
-          },
-          {
-            "function": "SNDSTRMI_create",
-            "evidence": "evidence.tsv source-form 0x8026DE00-0x8026E160"
           }
         ],
-        "evidence": "src/engine/sst.c holds out SNDSTRMI_parsedata and SNDSTRMI_create (round 6 lane 5 link; SNDSTRMI_calcdatarate exact in the same PR); their HOLDOUT: source-form rows in evidence.tsv list the forms tried and the RTL-dump findings."
+        "evidence": "src/engine/sst.c holds out SNDSTRMI_parsedata (round 6 lane 5 link; SNDSTRMI_calcdatarate exact in the same PR, SNDSTRMI_create exact since wave m1 lane m1c); its HOLDOUT: source-form row in evidence.tsv lists the forms tried and the RTL-dump findings."
       }
     },
     {
@@ -24744,25 +24508,16 @@
     },
     {
       "source": "src/engine/sfilter.c",
-      "profile": "sound_cxx_holdouts",
-      "evidence": "evidence.tsv provisional unit row 0x80279D90-0x80279E74, function and name rows, and sound_cxx compiler and source-form rows. SFILTER_add links exactly; SFILTER_remove remains a measured holdout. This file emits no native data.",
+      "profile": "sound_cxx",
+      "evidence": "evidence.tsv provisional unit row 0x80279D90-0x80279E74, function and name rows, and sound_cxx compiler and source-form rows. SFILTER_add and SFILTER_remove (exact since lane k1e, 2026-11-27) link from source. This file emits no native data.",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x80279D90",
-          "end": "0x80279DF8"
+          "end": "0x80279E74"
         }
-      ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "SFILTER_remove",
-            "evidence": "evidence.tsv source-form 0x80279DF8-0x80279E74"
-          }
-        ],
-        "evidence": "evidence.tsv source-form 0x80279DF8-0x80279E74 describes the loop shape difference."
-      }
+      ]
     },
     {
       "source": "src/engine/sfir8.c",
@@ -25619,13 +25374,13 @@
     },
     {
       "source": "src/engine/saemsamb.c",
-      "profile": "sound_cxx_holdouts",
-      "evidence": "evidence.tsv unit, function, name, data and source-form rows for saemsamb.c, with the sound_cxx compiler row. The native static initializer and wrapper, constructor word and 56 bytes of module state are linked. SNDAEMS_addmodulebank is a measured holdout and keeps its original bytes.",
+      "profile": "sound_cxx",
+      "evidence": "evidence.tsv unit, function, name, data and source-form rows for saemsamb.c, with the sound_cxx compiler row. The whole file is linked: SNDAEMS_addmodulebank (exact since wave m1 lane m1c), the native static initializer and wrapper, the constructor word and the 56 bytes of module state.",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
-          "start": "0x80269990",
+          "start": "0x802697D8",
           "end": "0x802699F4"
         },
         {
@@ -25640,16 +25395,7 @@
           "start": "0x80289B4C",
           "end": "0x80289B50"
         }
-      ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "SNDAEMS_addmodulebank",
-            "evidence": "evidence.tsv source-form 0x802697D8-0x80269990"
-          }
-        ],
-        "evidence": "evidence.tsv source-form 0x802697D8-0x80269990 records the measured branch difference."
-      }
+      ]
     },
     {
       "source": "src/engine/saemstimupdt.c",
@@ -25881,18 +25627,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x800E034C",
-          "end": "0x800E1954"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800E2550",
-          "end": "0x800E2ABC"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800E2F20",
           "end": "0x800E2FE4"
         },
         {
@@ -25911,14 +25645,6 @@
           {
             "function": "PlayerActionDropBallGetSpeed",
             "evidence": "evidence.tsv source-form 0x800E02D0-0x800E034C"
-          },
-          {
-            "function": "PlayerActionAlignDefender",
-            "evidence": "evidence.tsv source-form 0x800E1954-0x800E2550"
-          },
-          {
-            "function": "PlayerActionPickLaneTarget",
-            "evidence": "evidence.tsv source-form 0x800E2ABC-0x800E2F20"
           }
         ],
         "evidence": "merge notes of the pull request that links the file (x1 wave tracking table)"
@@ -26075,8 +25801,8 @@
       },
       "kept_locals": {
         "symbols": {
-          "_._15Record_8005CE10": "0x8005D580",
-          "_vt.15Record_8005CE10": "0x8028EAD0"
+          "_._22QuickStrikeScoreRecord": "0x8005D580",
+          "_vt.22QuickStrikeScoreRecord": "0x8028EAD0"
         },
         "evidence": "evidence.tsv linker row MiniGames Record_8005CE10 fold: the target keeps this file's Record_8005CE10 destructor 0x8005D580 and vtable 0x8028EAD0 for its own references and for src/game/MiniGames.cpp's (its vtable copy 0x802A3060 holds 0x8005D580 at 0x802A306C; 0x80156400 stores 0x8028EAD0 at 0x80156454); MiniGames.cpp's folded map resolves to them through __folded_<name>."
       }
@@ -26187,7 +25913,7 @@
     {
       "source": "src/engine/snddrv.c",
       "profile": "sound_cxx_holdouts",
-      "evidence": "evidence.tsv unit row 0x8027257C-0x802753F0 (src/engine/snddrv.c), its compiler rows and the data rows of its data sections (.rodata; .data 0x80300850-0x8030085C everyother, curTick, araminited and .bss 0x803A8D40-0x803B4E20 ptr and the driver state snddrv, da1a and p1a; their data rows); linked with holdouts (owner ruling of 2026-11-20, config README Holdouts): the 3 non-exact functions keep the original bytes and stay registered partials in comparisons.json.",
+      "evidence": "evidence.tsv unit row 0x8027257C-0x802753F0 (src/engine/snddrv.c), its compiler rows and the data rows of its data sections (.rodata; .data 0x80300850-0x8030085C everyother, curTick, araminited and .bss 0x803A8D40-0x803B4E20 ptr and the driver state snddrv, da1a and p1a; their data rows); linked with holdouts (owner ruling of 2026-11-20, config README Holdouts): the 2 non-exact functions keep the original bytes and stay registered partials in comparisons.json (iSNDserve exact since wave m1 lane m1c).",
       "sections": [
         {
           "section": ".text",
@@ -26205,12 +25931,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x80273960",
-          "end": "0x802739F8"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x80273D7C",
           "end": "0x802753F0"
         },
         {
@@ -26241,10 +25961,6 @@
           {
             "function": "SNDPLATFORM_init",
             "evidence": "evidence.tsv source-form 0x80273648-0x80273960"
-          },
-          {
-            "function": "iSNDserve",
-            "evidence": "evidence.tsv source-form 0x802739F8-0x80273D7C"
           }
         ],
         "evidence": "merge notes of the x1 wave (lane x1d) holdouts table; each HOLDOUT: row lists the forms tried and the RTL-dump finding."
@@ -26563,12 +26279,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x801FC9D4",
-          "end": "0x801FE534"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x801FE5E0",
           "end": "0x801FFEE4"
         },
         {
@@ -26587,38 +26297,22 @@
       "holdouts": {
         "functions": [
           {
-            "function": "_T3DBParse_SubEquivalent",
-            "evidence": "evidence.tsv source-form 0x801FE534-0x801FE5E0"
-          },
-          {
             "function": "_T3DBFillPartialTableColRefs",
             "evidence": "evidence.tsv source-form 0x801FFEE4-0x801FFFC4"
           }
         ],
-        "evidence": "x1b merge notes (swarm x1 tracking table) and the lane-2 holdout PR: src/engine/T3DB_Compiler.c holds out _T3DBParse_SubEquivalent and _T3DBFillPartialTableColRefs (TDbSQLDestroyCursor and _T3DBParse_OrderBy are exact and linked)."
+        "evidence": "x1b merge notes (swarm x1 tracking table) and the lane-2 holdout PR: src/engine/T3DB_Compiler.c holds out _T3DBFillPartialTableColRefs (TDbSQLDestroyCursor and _T3DBParse_OrderBy are exact and linked; _T3DBParse_SubEquivalent is exact since wave m1 lane m1d, 2026-11-28)."
       }
     },
     {
       "source": "src/engine/t3db.c",
-      "profile": "engine_c_holdouts",
-      "evidence": "evidence.tsv unit row of src/engine/t3db.c and its function, name, compiler and source-form rows; linked with holdouts (owner ruling of 2026-11-20): every function exact except the holdouts, whose ranges keep the original bytes and stay registered partials in comparisons.json; every data section the file compiles is linked whole.",
+      "profile": "engine_c",
+      "evidence": "evidence.tsv unit row of src/engine/t3db.c and its function, name, compiler and source-form rows; the whole file linked (its last holdout TDbIdxCreate exact since wave cl1 lane cl1d, 2026-11-29); every data section the file compiles is linked whole.",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x801F8878",
-          "end": "0x801F9430"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x801F9574",
-          "end": "0x801F9E84"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x801F9FA4",
           "end": "0x801FA870"
         },
         {
@@ -26634,19 +26328,6 @@
           "end": "0x803EBE98"
         }
       ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "TDbTblDefaultDbPush",
-            "evidence": "evidence.tsv source-form 0x801F9430-0x801F9574"
-          },
-          {
-            "function": "TDbIdxCreate",
-            "evidence": "evidence.tsv source-form 0x801F9E84-0x801F9FA4"
-          }
-        ],
-        "evidence": "x1b merge notes (swarm x1 tracking table): src/engine/t3db.c holds out fn_801F9430, fn_801F9E84."
-      },
       "storage": [
         {
           "symbol": "_tDbDefaultDbStack",
@@ -26914,19 +26595,13 @@
     },
     {
       "source": "src/game/Scrimmage.cpp",
-      "profile": "game_cpp_holdouts",
-      "evidence": "evidence.tsv unit row 0x8016DB94-0x8016FB10 (src/game/Scrimmage.cpp), its exact function extents and data rows; linked with holdouts (owner ruling of 2026-11-20), each holdout keeping its original bytes.",
+      "profile": "game_cpp",
+      "evidence": "evidence.tsv unit row 0x8016DB94-0x8016FB10 (src/game/Scrimmage.cpp), its exact function extents and data rows; the whole file linked (its last holdout ScrmSnapBall exact since the permuter N1 batch, 2026-11-28).",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x8016DB94",
-          "end": "0x8016E15C"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x8016E498",
           "end": "0x8016FB10"
         },
         {
@@ -26936,21 +26611,38 @@
           "end": "0x802A4EA8"
         }
       ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "ScrmSnapBall",
-            "evidence": "evidence.tsv source-form 0x8016E15C-0x8016E498"
-          }
-        ],
-        "evidence": "merge notes of the pull request that links the file (x1 wave tracking table)"
-      },
       "link_roots": {
+        "symbols": [
+          "ScrmAlignTeam",
+          "ScrmPlayerToHuddle",
+          "ScrmTeamToHuddle",
+          "ScrmIsHuddleFormed",
+          "ScrmTeamPlaceInHuddle",
+          "ScrmPlayerSendLineUp",
+          "ScrmTeamSendLineUp",
+          "ScrmLogSnap",
+          "ScrmGetSnapFlag",
+          "ScrmSnapBall",
+          "ScrmStartPlay",
+          "ScrmCanSnap",
+          "ScrmOffenseIsSet",
+          "ScrmOffenseAllPlaced",
+          "ScrmOffenseAnyPlaced",
+          "ScrmCarrierInEndZone",
+          "ScrmUpdateBallCarrier",
+          "ScrmSpotReset",
+          "ScrmSpotRecordHit",
+          "ScrmSpotCheckRetreat",
+          "ScrmSpotUpdate",
+          "ScrmSpotMark",
+          "ScrmSpotGetLine",
+          "ScrmSpotGetFirstHit"
+        ],
         "discarded": [
           "ScrmDefenseIsStill",
           "ScrmDefenseIsStillNearLine"
         ],
-        "evidence": "evidence.tsv linker rows of the file-static functions of src/game/Scrimmage.cpp that the target linker discarded (comparisons.json discarded); only their pools remain"
+        "evidence": "The unit's exact target function rows identify all 24 entry points retained by the target; the file-static functions ScrmDefenseIsStill and ScrmDefenseIsStillNearLine have no code in the target (evidence.tsv source-form row 0x8016EADC-0x8016EB50), only their pools remain in .rodata 0x802A4E70-0x802A4E80."
       }
     },
     {
@@ -27324,19 +27016,13 @@
     },
     {
       "source": "src/game/ScrmRules.cpp",
-      "profile": "game_cpp_holdouts",
-      "evidence": "evidence.tsv provisional unit row 0x80176F18-0x8017CB40 for src/game/ScrmRules.cpp (was src/game/cu_80176F18.cpp), its exact function extents, the exact data rows of its .rodata, .data (0x802E9ADC-0x802E9AF4, _ScrmStat_aTeamBaseline), .sdata, .bss and .ctors, and the exact .sbss data rows 0x803ECB24-0x803ECB28, 0x803ECB28-0x803ECB2C and 0x803ECB34-0x803ECB38 of the storage map; linked with holdouts (owner ruling of 2026-11-20). Its three .sbss file statics are placed one by one by the storage map (owner ruling of 2026-11-20 on #1368, questions 1 and 5: https://github.com/mitsevox/nflstreet2/pull/1368#issuecomment-7048591206), because the target interleaves them with src/game/Possession.cpp's words 0x803ECB2C and 0x803ECB30; the two discarded file-static functions keep only their constant pools.",
+      "profile": "game_cpp",
+      "evidence": "evidence.tsv provisional unit row 0x80176F18-0x8017CB40 for src/game/ScrmRules.cpp (was src/game/cu_80176F18.cpp), its exact function extents, the exact data rows of its .rodata, .data (0x802E9ADC-0x802E9AF4, _ScrmStat_aTeamBaseline), .sdata, .bss and .ctors, and the exact .sbss data rows 0x803ECB24-0x803ECB28, 0x803ECB28-0x803ECB2C and 0x803ECB34-0x803ECB38 of the storage map. Its three .sbss file statics are placed one by one by the storage map (owner ruling of 2026-11-20 on #1368, questions 1 and 5: https://github.com/mitsevox/nflstreet2/pull/1368#issuecomment-7048591206), because the target interleaves them with src/game/Possession.cpp's words 0x803ECB2C and 0x803ECB30; the two discarded file-static functions keep only their constant pools.",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x80176F18",
-          "end": "0x80179F2C"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x8017B83C",
           "end": "0x8017CB40"
         },
         {
@@ -27388,20 +27074,189 @@
         }
       ],
       "link_roots": {
+        "symbols": [
+          "ScrmGetBoundaryWallFlags",
+          "ScrmCollectBoundaryWalls",
+          "ScrmClampSpot",
+          "GetScoreLimit__11ScrmRuleSet",
+          "GetWinner__11ScrmRuleSet",
+          "AwardWin__11ScrmRuleSeti",
+          "IsNearWin__11ScrmRuleSeti",
+          "IsOpponentNearWin__11ScrmRuleSeti",
+          "GetScoreType__11ScrmRuleSet",
+          "GetScore__11ScrmRuleSeti",
+          "IsTimed__11ScrmRuleSet",
+          "IsWinAwarded__11ScrmRuleSet",
+          "GetGameTime__11ScrmRuleSet",
+          "ResetPlaySpot__11ScrmRuleSet",
+          "GetTeamSize__11ScrmRuleSet",
+          "AllowsAudibles__11ScrmRuleSet",
+          "AllowsPrediction__11ScrmRuleSet",
+          "ResetGame__11ScrmRuleSeti",
+          "UsesBothTeams__11ScrmRuleSet",
+          "EndPlay__11ScrmRuleSet",
+          "GetScoreLimit__16ScrmStyleRuleSet",
+          "GetWinner__16ScrmStyleRuleSet",
+          "IsNearWin__16ScrmStyleRuleSeti",
+          "GetScoreType__16ScrmStyleRuleSet",
+          "GetScore__16ScrmStyleRuleSeti",
+          "ScrmInit",
+          "ScrmShutdown",
+          "ScrmResetGame",
+          "ScrmUpdate",
+          "ScrmGetPlayTurnovers",
+          "ScrmSetPlayTurnovers",
+          "ScrmChangePossession",
+          "ScrmSaveFieldFlip",
+          "ScrmRestoreFieldFlip",
+          "ScrmFlipForDrive",
+          "ScrmMirrorField",
+          "ScrmGetDown",
+          "ScrmGetPlayDown",
+          "ScrmSetDown",
+          "ScrmSetPlayDown",
+          "ScrmGetBallSpot",
+          "ScrmGetTeamSetupSpot",
+          "ScrmGetPlayStartSpot",
+          "ScrmGetMarkerSpot",
+          "ScrmSetBallSpot",
+          "ScrmSetMarkerSpot",
+          "ScrmGetYardsToGo",
+          "ScrmSetDeadBallSpot",
+          "ScrmGetDeadBallSpot",
+          "ScrmGetLineToGain",
+          "ScrmGetPrevLineToGain",
+          "ScrmSetFirstDownLine",
+          "ScrmSetLineToGain",
+          "ScrmGetOffenseTeam",
+          "ScrmGetDefenseTeam",
+          "ScrmSetOffenseTeam",
+          "ScrmGetSnapOffense",
+          "ScrmSetSnapOffense",
+          "ScrmGetSnapDefense",
+          "ScrmEndPlay",
+          "ScrmTestPlayFlag",
+          "ScrmSetPlayFlag",
+          "ScrmResetPlay",
+          "ScrmIsFieldFlipped",
+          "ScrmHasFieldFlippedInPlay",
+          "ScrmClassifyPosition",
+          "ScrmSetTackler",
+          "ScrmGetTackler",
+          "ScrmGetTacklerInfo",
+          "ScrmIsNotReplay",
+          "ScrmGetInfo",
+          "ScrmGetTeamScore",
+          "ScrmSetTeamScore",
+          "ScrmGetRuleScore",
+          "ScrmClearDriveBallPlaced",
+          "ScrmGetPlayResult",
+          "ScrmSetPlayResult",
+          "ScrmGetScoreGoal",
+          "PlaceBallForDrive__11ScrmRuleSeti",
+          "ScrmQuarterEnd",
+          "ScrmSetSidelineX",
+          "ScrmGetSidelineX",
+          "ScrmSetGoalLineY",
+          "ScrmSetFirstDownInterval",
+          "ScrmGetGoalLineY",
+          "ScrmSetEndLineY",
+          "ScrmGetEndLineY",
+          "ScrmSetSpotLimitX",
+          "ScrmGetSpotLimitX",
+          "ScrmGetDistanceToBounds",
+          "ScrmGetWinner",
+          "ScrmAwardWin",
+          "ScrmLoadFieldDimensions",
+          "ScrmIsNearWin",
+          "ScrmIsOpponentNearWin",
+          "ScrmIsTimed",
+          "ScrmGetGameTime",
+          "ScrmUsesBothTeams",
+          "ScrmPlaceBallForDrive",
+          "ScrmGetTeamPlayerCount",
+          "ScrmGetActivePlayerCount",
+          "ScrmGetRosterPlayerCount",
+          "ScrmAllowsAudibles",
+          "ScrmAllowsPrediction",
+          "ScrmSetDriveStartDistance",
+          "ScrmGetDriveCount",
+          "ScrmGetGoalTotal",
+          "ScrmGetGoalCount",
+          "ScrmSetRuleSet",
+          "ScrmResetPlaySpot",
+          "ScrmGetSetupDepth",
+          "ScrmSetSetupDepth",
+          "ScrmGetConversionKind",
+          "ScrmSetConversionKind",
+          "ScrmClearConversion",
+          "ScrmPlaceConversionBall",
+          "ScrmSnapPlayHasSlots",
+          "ScrmStatSaveOriginal",
+          "ScrmStatGetPlayerHandle",
+          "ScrmStatGetPlayerTeamHandle",
+          "ScrmStatAddPlayer",
+          "ScrmStatAddHandle",
+          "ScrmStatAddPlayerTeam",
+          "ScrmStatAddTeam",
+          "ScrmStatAddTeamPass",
+          "ScrmStatAddTeamRush",
+          "ScrmStatAddPassing",
+          "ScrmStatAddReceiving",
+          "ScrmStatAddRushing",
+          "ScrmStatAddInterceptionReturn",
+          "ScrmStatAddPunt",
+          "ScrmStatAddPuntReturn",
+          "ScrmStatAddKickReturn",
+          "ScrmStatAddAssist",
+          "ScrmStatTallyPlay",
+          "ScrmStatTallyConversion",
+          "ScrmStatTallyTeamPlay",
+          "ScrmStatPlayHook",
+          "ScrmStatEndPlay",
+          "ScrmStatAddPossessionTime",
+          "ScrmStatAddDriveStart",
+          "ScrmStatAddLongPlay",
+          "ScrmStatAddLongScore",
+          "ScrmStatAddPenalty",
+          "ScrmStatBeginTally",
+          "ScrmStatAddTeamStyleGain",
+          "ScrmStatAddTeamStylePoints",
+          "ScrmStatAddTeamPitches",
+          "ScrmStatAddTeamStylePass",
+          "ScrmStatAddTeamVariantCatch",
+          "ScrmStatAddTeamWp",
+          "ScrmStatAddTeamSs",
+          "ScrmStatAddTeamSd",
+          "ScrmStatAddTeamSh",
+          "ScrmStatAddTeamWh",
+          "ScrmStatAddTeamStylePitch",
+          "ScrmStatAddTeamQbStopStreak",
+          "ScrmStatAddTeamUserQbStopStreak",
+          "ScrmStatAddTeamVt",
+          "ScrmStatAddTeamCatchStreak",
+          "ScrmStatAddTeamOg",
+          "ScrmStatAddTeamMoveScore",
+          "ScrmStatAddTeamStyleCatchStreak",
+          "ScrmStatAddTeamSv",
+          "ScrmStatAddTeamWt",
+          "ScrmStatAddTeamPitchChain",
+          "ScrmStatAddTeamInterceptMove",
+          "ScrmStatAddTeamStyleCatch",
+          "ScrmStatAddTeamNinjaCatch",
+          "ScrmStatAddHotspotCapture",
+          "ScrmStatAddTeamStrip",
+          "ScrmStatAddTeamGiveaway",
+          "ScrmStatSetEventCallback",
+          "GetGoalLimit__11ScrmRuleSet",
+          "GetGoalTotal__11ScrmRuleSeti",
+          "GetGoalCount__11ScrmRuleSeti"
+        ],
         "discarded": [
           "IsShortOfLineToGain",
           "RoundToNearestInt"
         ],
-        "evidence": "evidence.tsv linker rows 0x802A55E8-0x802A55EC (IsShortOfLineToGain) and 0x802A55F0-0x802A55F8 (RoundToNearestInt): file-static functions SN's linker discarded whose constant pools remain, with their Xbox and PS2 counterparts."
-      },
-      "holdouts": {
-        "functions": [
-          {
-            "function": "ScrmStatTallyPlay",
-            "evidence": "evidence.tsv source-form 0x80179F2C-0x8017B83C"
-          }
-        ],
-        "evidence": "merge notes of the pull request that links the file (t1 holdout table)"
+        "evidence": "evidence.tsv function rows of the 176 global functions the target keeps (each reached from outside the unit or from each other) and linker rows 0x802A55E8-0x802A55EC (IsShortOfLineToGain) and 0x802A55F0-0x802A55F8 (RoundToNearestInt): file-static functions SN's linker discarded whose constant pools remain, with their Xbox and PS2 counterparts."
       }
     },
     {
@@ -27836,6 +27691,12 @@
           "placement": ".bss",
           "start": "0x803B53EC",
           "end": "0x803B53FC"
+        },
+        {
+          "section": ".rodata",
+          "placement": ".data3",
+          "start": "0x802C20B0",
+          "end": "0x802C217C"
         }
       ],
       "holdouts": {
@@ -27930,14 +27791,14 @@
     },
     {
       "source": "src/game/PlayerGearRecords.cpp",
-      "profile": "game_cpp_holdouts",
-      "evidence": "evidence.tsv whole800817CC-80081C10 provisional unit, native table extent and RTL-backed writer HOLDOUT. Exact reader and complete data link; no artificial source split.",
+      "profile": "game_cpp",
+      "evidence": "evidence.tsv whole 0x800817CC-0x80081C10 provisional unit, native table extent and complete data; the whole file linked (its last holdout PlayerDbWriteGear exact since wave cl1, 2026-11-29).",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x800817CC",
-          "end": "0x8008199C"
+          "end": "0x80081C10"
         },
         {
           "section": ".data",
@@ -27945,16 +27806,7 @@
           "start": "0x802D6898",
           "end": "0x802D68D0"
         }
-      ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "PlayerDbWriteGear",
-            "evidence": "evidence.tsv source-form 0x8008199C-0x80081C10"
-          }
-        ],
-        "evidence": "Complete628-byte writer remains original after distinct query-scope/lifetime/declaration/store/helper hypotheses and ProDG RTL analysis; direct natural source retained."
-      }
+      ]
     },
     {
       "source": "src/engine/sndvd.c",
@@ -28295,19 +28147,13 @@
     },
     {
       "source": "src/engine/llsystem.c",
-      "profile": "llsystem_c_holdouts",
-      "evidence": "evidence.tsv llsystem.c complete unit, names, layouts, native storage and compiler rows. Two code runs link 23 exact functions; one complete registered partial (SysStartTimer) retains original code. Whole native readonly28B, BSS36B and nine initialized SDA objects24B link without a storage map. All24functions and owned data are named; both historical file edges remain provisional.",
+      "profile": "llsystem_c_data",
+      "evidence": "evidence.tsv llsystem.c complete unit, names, layouts, native storage and compiler rows. The whole file links from source: all 24 functions are exact (SysStartTimer since wave cl1 lane cl1d, 2026-11-29). Whole native readonly28B, BSS36B and nine initialized SDA objects24B link without a storage map. All24functions and owned data are named; both historical file edges remain provisional.",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x801F7DF4",
-          "end": "0x801F7EF8"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x801F7F60",
           "end": "0x801F8878"
         },
         {
@@ -28376,41 +28222,17 @@
           "start": "0x803EBE68",
           "end": "0x803EBE69"
         }
-      ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "SysStartTimer",
-            "evidence": "evidence.tsv source-form 0x801F7EF8-0x801F7F60"
-          }
-        ],
-        "evidence": "llsystem.c timer-start holdout (SysStartTimer) is listed for tracking in the merge notes; the calendar initialization SysInitRealTimeClock is exact and linked (lane-2 holdout PR)."
-      }
+      ]
     },
     {
       "source": "src/engine/uigcurve.c",
-      "profile": "uigcurve_holdouts_c",
-      "evidence": "evidence.tsv whole provisional UI curve-node unit, native BSS and constant pool; one complete 440-byte offset-builder holdout remains measured.",
-      "holdouts": {
-        "functions": [
-          {
-            "function": "_UIGCurveBuildOffset",
-            "evidence": "evidence.tsv source-form 0x8022306C-0x80223224"
-          }
-        ],
-        "evidence": "Whole440-byte offset builder remains measured and tracked in the PR holdout table."
-      },
+      "profile": "uigcurve_native_c",
+      "evidence": "evidence.tsv whole provisional UI curve-node unit, native BSS and constant pool; the whole file linked (its last holdout _UIGCurveBuildOffset exact since the permuter N1 batch, 2026-11-28).",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x80222EC4",
-          "end": "0x8022306C"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x80223224",
           "end": "0x80223B00"
         },
         {
@@ -28732,15 +28554,15 @@
           "DbFnigSetHomeDefPlaybook",
           "DbFnigSetAwayOffPlaybook",
           "DbFnigSetAwayDefPlaybook",
-          "fn_8022DD4C",
-          "fn_8022DD80",
+          "DbFnigSetCshg",
+          "DbFnigSetCsag",
           "DbFnigWriteBlock",
           "DbUpdateSettingsRecord",
           "DbFnigCopyGamePlayers",
           "DbRunUpdateChain",
           "DbRunLoadChain",
-          "fn_8022E558",
-          "fn_8022E560"
+          "DbFnigGetHomeTeam",
+          "DbFnigGetAwayTeam"
         ],
         "discarded": [
           "DbFnigSetDotg",
@@ -28842,25 +28664,13 @@
     },
     {
       "source": "src/engine/animst.c",
-      "profile": "engine_c_fastmath_holdouts",
-      "evidence": "evidence.tsv unit row of src/engine/animst.c (0x801BDA30-0x801BE82C) and the data rows of its whole data sections; linked with holdouts (owner ruling of 2026-11-20): 19 of 21 functions exact, the 2 holdouts keep the original bytes. Its .bss (_AnimSt_pStatAnimList 0x8037EC7C-0x8037F860) and .sbss (_AnimSt_NumObjTypes 0x803ECEBC-0x803ECEC0) are linked from the compiled object (their data rows).",
+      "profile": "engine_c_fastmath",
+      "evidence": "evidence.tsv unit row of src/engine/animst.c (0x801BDA30-0x801BE82C) and the data rows of its whole data sections; the whole file linked (its last holdouts AnimStStartState and AnimStProcess exact since wave m1 lane m1d, 2026-11-28). Its .bss (_AnimSt_pStatAnimList 0x8037EC7C-0x8037F860), .sdata (_AnimSt_pObjTypeStateDefs 0x803EBB98-0x803EBB9C) and .sbss (_AnimSt_NumObjTypes 0x803ECEBC-0x803ECEC0) are linked from the compiled object (their data rows).",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x801BDA30",
-          "end": "0x801BE068"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x801BE3C0",
-          "end": "0x801BE420"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x801BE594",
           "end": "0x801BE82C"
         },
         {
@@ -28876,25 +28686,18 @@
           "end": "0x8037F860"
         },
         {
+          "section": ".sdata",
+          "placement": ".data5",
+          "start": "0x803EBB98",
+          "end": "0x803EBB9C"
+        },
+        {
           "section": ".sbss",
           "placement": ".sbss",
           "start": "0x803ECEBC",
           "end": "0x803ECEC0"
         }
-      ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "fn_801BE068",
-            "evidence": "evidence.tsv source-form 0x801BE068-0x801BE3C0"
-          },
-          {
-            "function": "fn_801BE420",
-            "evidence": "evidence.tsv source-form 0x801BE420-0x801BE594"
-          }
-        ],
-        "evidence": "lane-6 round-2 merge notes (PR #1442 holdouts table): src/engine/cu_801BDA30.c holds out fn_801BE068, fn_801BE420."
-      }
+      ]
     },
     {
       "source": "src/engine/animtran.c",
@@ -29193,7 +28996,7 @@
     {
       "source": "src/engine/lzh.c",
       "profile": "engine_c_holdouts",
-      "evidence": "evidence.tsv unit row of src/engine/lzh.c (0x802821E8-0x802856D8); no data sections (its data is referenced through extern labels); linked with holdouts (owner ruling of 2026-11-20): 32 of 37 functions exact, the 5 holdouts keep the original bytes.",
+      "evidence": "evidence.tsv unit row of src/engine/lzh.c (0x802821E8-0x802856D8); linked with holdouts (owner ruling of 2026-11-20): 32 of 37 functions exact, the 5 holdouts keep the original bytes. Its data sections are linked from the compiled object (da2 wave, lane da2b): .rodata 0x802C2848-0x802C292C (the four code sets and the length/position tables), .bss 0x803B53FC-0x803BA580 (its last object _LZH_UnusedTail 0x803B7ED4-0x803BA580 placed under #1528 ruling 5), .sdata 0x803EC584-0x803EC588 and .sbss 0x803ED420-0x803ED4B8 (their data rows; NASCAR 2005 names and sizes).",
       "sections": [
         {
           "section": ".text",
@@ -29230,6 +29033,30 @@
           "placement": ".text",
           "start": "0x802851E8",
           "end": "0x802856D8"
+        },
+        {
+          "section": ".rodata",
+          "placement": ".data3",
+          "start": "0x802C2848",
+          "end": "0x802C292C"
+        },
+        {
+          "section": ".bss",
+          "placement": ".bss",
+          "start": "0x803B53FC",
+          "end": "0x803BA580"
+        },
+        {
+          "section": ".sdata",
+          "placement": ".data5",
+          "start": "0x803EC584",
+          "end": "0x803EC588"
+        },
+        {
+          "section": ".sbss",
+          "placement": ".sbss",
+          "start": "0x803ED420",
+          "end": "0x803ED4B8"
         }
       ],
       "holdouts": {
@@ -29267,12 +29094,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x801AF75C",
-          "end": "0x801B0050"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x801B01E8",
           "end": "0x801B0EA4"
         },
         {
@@ -29297,15 +29118,11 @@
       "holdouts": {
         "functions": [
           {
-            "function": "iSPCH_ChooseSamples",
-            "evidence": "evidence.tsv source-form 0x801B0050-0x801B01E8"
-          },
-          {
             "function": "iSPCH_MakeSampleRequests",
             "evidence": "evidence.tsv source-form 0x801B0EA4-0x801B10AC"
           }
         ],
-        "evidence": "PR1447 merge notes list all12 full measured partials; existing owner holdouts ruling2026-11-20. Entire native data sections kept."
+        "evidence": "PR1447 merge notes list all12 full measured partials; existing owner holdouts ruling2026-11-20. Entire native data sections kept. iSPCH_ChooseSamples is exact since wave m1 lane m1d (2026-11-28); iSPCH_MakeSampleRequests remains."
       }
     },
     {
@@ -29426,7 +29243,7 @@
     {
       "source": "src/Common/UIStudio/UISUtils.c",
       "profile": "engine_c_holdouts",
-      "evidence": "evidence.tsv unit row 0x8021C5EC-0x8021D880 (src/Common/UIStudio/UISUtils.c), its compiler, function and data rows; linked with holdouts (owner ruling of 2026-11-20): 22 of 24 functions exact, the holdouts _WriteFloat, UISSprintf keep the original bytes. Its .bss (the two colour vectors 0x8039F858-0x8039F878) is linked from the compiled object (data row).",
+      "evidence": "evidence.tsv unit row 0x8021C5EC-0x8021D880 (src/Common/UIStudio/UISUtils.c), its compiler, function and data rows; linked with holdouts (owner ruling of 2026-11-20): 23 of 24 functions exact, the holdout _WriteFloat keeps the original bytes (UISSprintf exact since wave m1 lane m1c). Its .bss (the two colour vectors 0x8039F858-0x8039F878) is linked from the compiled object (data row).",
       "sections": [
         {
           "section": ".text",
@@ -29438,12 +29255,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x8021CDAC",
-          "end": "0x8021CF38"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x8021D1FC",
           "end": "0x8021D880"
         },
         {
@@ -29464,13 +29275,9 @@
           {
             "function": "_WriteFloat",
             "evidence": "evidence.tsv source-form 0x8021CB68-0x8021CDAC"
-          },
-          {
-            "function": "UISSprintf",
-            "evidence": "evidence.tsv source-form 0x8021CF38-0x8021D1FC"
           }
         ],
-        "evidence": "wave w2 lane w2a merge notes (PR #1484 holdouts table): src/Common/UIStudio/UISUtils.c holds out _WriteFloat, UISSprintf (_WriteString matched in round 5)."
+        "evidence": "wave w2 lane w2a merge notes (PR #1484 holdouts table): src/Common/UIStudio/UISUtils.c holds out _WriteFloat (_WriteString matched in round 5, UISSprintf in wave m1 lane m1c)."
       }
     },
     {
@@ -29506,30 +29313,21 @@
     },
     {
       "source": "src/Common/UIStudio/UISActionProcess.c",
-      "profile": "engine_c_holdouts",
-      "evidence": "evidence.tsv unit row 0x8021D888-0x8021DE9C (src/Common/UIStudio/UISActionProcess.c), its compiler, function and data rows; linked with holdouts (owner ruling of 2026-11-20): 6 of 7 functions exact, the holdouts UISAddThreadActionAt keep the original bytes.",
+      "profile": "engine_c",
+      "evidence": "evidence.tsv unit row 0x8021D888-0x8021DE9C (src/Common/UIStudio/UISActionProcess.c), its compiler, function and data rows; the whole file linked: all 7 functions exact (its last holdout UISAddThreadActionAt since wave cl1 lane cl1d, 2026-11-29).",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
-          "start": "0x8021D904",
+          "start": "0x8021D888",
           "end": "0x8021DE9C"
         }
-      ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "UISAddThreadActionAt",
-            "evidence": "evidence.tsv source-form 0x8021D888-0x8021D904"
-          }
-        ],
-        "evidence": "wave w2 lane w2a merge notes (PR #1484 holdouts table): src/Common/UIStudio/UISActionProcess.c holds out UISAddThreadActionAt."
-      }
+      ]
     },
     {
       "source": "src/engine/sprintf.c",
       "profile": "engine_c_holdouts",
-      "evidence": "evidence.tsv provisional unit row 0x801C20F0-0x801C2EB4 (src/engine/sprintf.c), its engine_c compiler row, function and name rows and the exact data row for its .rodata 0x802AF018-0x802AF058; linked with holdouts (owner ruling of 2026-11-20): _WriteInt (r6 lane 4, FAKEMATCH source-form row 0x801C20F0), _WriteHex, _WriteString, snprintf and sprintf exact and linked with the whole .rodata, the holdouts _WriteFloat, _WriteSci and vsnprintf keep the original bytes. Callers name snprintf and sprintf (wave r1 lane r1b caller rename).",
+      "evidence": "evidence.tsv provisional unit row 0x801C20F0-0x801C2EB4 (src/engine/sprintf.c), its engine_c compiler row, function and name rows and the exact data row for its .rodata 0x802AF018-0x802AF058; linked with holdouts (owner ruling of 2026-11-20): _WriteInt (r6 lane 4, FAKEMATCH source-form row 0x801C20F0), _WriteHex, _WriteString, vsnprintf (wave m1 lane m1c, FAKEMATCH source-form row 0x801C289C), snprintf and sprintf exact and linked with the whole .rodata, the holdouts _WriteFloat and _WriteSci keep the original bytes. Callers name snprintf and sprintf (wave r1 lane r1b caller rename).",
       "sections": [
         {
           "section": ".text",
@@ -29541,12 +29339,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x801C2728",
-          "end": "0x801C289C"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x801C2D88",
           "end": "0x801C2EB4"
         },
         {
@@ -29565,13 +29357,9 @@
           {
             "function": "_WriteSci",
             "evidence": "evidence.tsv source-form 0x801C2428-0x801C2728"
-          },
-          {
-            "function": "vsnprintf",
-            "evidence": "evidence.tsv source-form 0x801C289C-0x801C2D88"
           }
         ],
-        "evidence": "e2b HOLDOUT rows (wave e2 lane e2b, PR #1465) and r1b merge notes: src/engine/sprintf.c holds out _WriteFloat, _WriteSci and vsnprintf (_WriteInt linked in r6 lane 4)."
+        "evidence": "e2b HOLDOUT rows (wave e2 lane e2b, PR #1465) and r1b merge notes: src/engine/sprintf.c holds out _WriteFloat and _WriteSci (_WriteInt linked in r6 lane 4, vsnprintf in wave m1 lane m1c)."
       }
     },
     {

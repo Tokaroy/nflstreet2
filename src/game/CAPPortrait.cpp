@@ -48,16 +48,16 @@ void fn_80233760(void *pObject, short *pValues, int count);
 void fn_802347EC(void *pData, ModelTexSlot_t *pDesc, int a, int b);
 void fn_80234844(ModelTexSlot_t *pDesc);
 
-extern char lbl_802EC038[];
-extern char lbl_802EC044[];
-extern char lbl_802EC050[];
-extern char lbl_802EC080[];
+extern char File_PlafaceStr[];
+extern char File_PlahairStr[];
+extern char File_PlarosterhairStr[];
+extern char File_PlaPartsTexStr[];
 }
 
 static PortraitSlotTable_t *_Portrait_pSlots = 0;
 static AnimSkeleton_t *(*_Portrait_apGetSkeleton[2])(void) = { PlyrObjsGetBodySkeleton, PlyrObjsGetSkel19 };
 static int _Portrait_aiSkeletonParam[2] = { 15, 32 };
-static const char *_Portrait_apszArchives[2] = { lbl_802EC038, lbl_802EC044 };
+static const char *_Portrait_apszArchives[2] = { File_PlafaceStr, File_PlahairStr };
 static ModelLod_802DF190 _Portrait_aLod0[2] = { { 0.5f, 1000, 100000, 0xFFFF }, { 0.0f, 0, 0, 0xFFFF } };
 static ModelLod_802DF190 _Portrait_aLod1[2] = { { 0.5f, 1000, 100000, 0xFFFF }, { 0.0f, 0, 0, 0xFFFF } };
 static ModelLod_802DF190 *_Portrait_apLods[2] = { _Portrait_aLod0, _Portrait_aLod1 };
@@ -100,7 +100,7 @@ void PortraitLoadParts(PortraitJob_t *pObject)
     int loaded = 0;
 
     if (pArchive == 0) {
-        pArchive = ResOpenDevice(lbl_802EC080, 44);
+        pArchive = ResOpenDevice(File_PlaPartsTexStr, 44);
         loaded = 1;
     }
 
@@ -181,7 +181,7 @@ void PortraitLoadModels(PortraitJob_t *pObject)
             void *pArchive;
 
             if (i == 1 && (unsigned int)id > 50000) {
-                pArchive = ResOpenDevice(lbl_802EC050, 44);
+                pArchive = ResOpenDevice(File_PlarosterhairStr, 44);
                 id -= 50000;
             } else {
                 pArchive = ResOpenDevice(_Portrait_apszArchives[i], 44);

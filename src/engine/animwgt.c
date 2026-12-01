@@ -141,7 +141,7 @@ int AnimWgtShutdown(void)
     return 0;
 }
 
-void AnimWgtSet(AnimWgt_t *p, int type, float a, void *pSource, float b)
+void AnimWgtSet(AnimWgt_t *p, float a, float b, int type, void *pSource)
 {
     if (a != -1.0f)
         p->mUnknown0 = a;
@@ -164,7 +164,7 @@ void AnimWgtProcess(AnimWgt_t *p, float step)
         _AnimWgt_pFunctions[p->mUnknown8](p, step);
 }
 
-void AnimWgtSetLinear(AnimWgt_t *p, unsigned int frames, float from, float to)
+void AnimWgtSetLinear(AnimWgt_t *p, float from, float to, unsigned int frames)
 {
     AnimWgtLinear_t data;
 
@@ -173,7 +173,7 @@ void AnimWgtSetLinear(AnimWgt_t *p, unsigned int frames, float from, float to)
         from = p->mUnknown0;
     data.mUnknown4 = frames;
     data.mUnknown0 = from;
-    AnimWgtSet(p, 1, from, &data, to);
+    AnimWgtSet(p, from, to, 1, &data);
 }
 
 void AnimWgtSetLinearInAndOut(AnimWgt_t *p, unsigned char frames, unsigned char hold, float from, float to)
@@ -193,5 +193,5 @@ void AnimWgtSetLinearInAndOut(AnimWgt_t *p, unsigned char frames, unsigned char 
     data.mUnknown9 = 0;
     data.mUnknown8 = frames;
     data.mUnknown4 = frames;
-    AnimWgtSet(p, 3, from, &data, to);
+    AnimWgtSet(p, from, to, 3, &data);
 }

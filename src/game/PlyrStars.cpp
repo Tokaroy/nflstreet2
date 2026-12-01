@@ -75,8 +75,8 @@ int MathArcTan2(float, float);
 void Vec4Mat44Mul(void *, void *);
 void TMRenderBindTexture(int, int, int);
 void TMRenderSetZRange(float, float);
-void fn_802353D8(void *, int);
-void fn_80235588(void *, int);
+void ModelObjSetFlags(void *, int);
+void ModelObjInit(void *, int);
 void ModelObjReset(void *);
 void ModelObjSetModel(void *, int);
 void ModelObjSetShader(void *, const char *);
@@ -172,11 +172,11 @@ void PlyrStarCreate(PlyrStar_t *item, PlyrStarDesc_t *desc) {
         item->mUnknown20 |= 1;
         item->mUnknownFC = desc->mUnknownC->mUnknownFC;
     }
-    fn_80235588(item->mUnknown3C, 6);
+    ModelObjInit(item->mUnknown3C, 6);
     ModelObjSetModel(item->mUnknown3C, item->mUnknownFC);
     ModelObjSetParamNop(item->mUnknown3C, 3);
     ModelObjSetModeNop(item->mUnknown3C, 128);
-    fn_802353D8(item->mUnknown3C, 0x401002);
+    ModelObjSetFlags(item->mUnknown3C, 0x401002);
     ModelObjSetShader(item->mUnknown3C, "Flat");
 }
 void PlyrStarDestroy(PlyrStar_t *item) {
@@ -311,10 +311,10 @@ int PlyrStarGetReplayBits(void) {
 void PlyrStarWriteReplay(PlyrStar_t *item, BitStream_t *stream) {
     if (item) {
         unsigned char active = (item->mUnknown20 >> 1) & 1;
-        fn_80191068(stream, active, 1);
-        fn_80191068(stream, PlyrGetIndex(item->mUnknown100), 5);
+        WriteBitStream(stream, active, 1);
+        WriteBitStream(stream, PlyrGetIndex(item->mUnknown100), 5);
     } else
-        fn_80191068(stream, 0, 6);
+        WriteBitStream(stream, 0, 6);
 }
 void PlyrStarReadReplay(PlyrStar_t *item, BitStream_t *a, BitStream_t *b, BitStream_t *c, BitStream_t *d,
                  float blend) {

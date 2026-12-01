@@ -209,8 +209,8 @@ void PlayResultAddScore(int, signed char);
 float fn_800A32B4(void);
 void GamebreakerUpdateActive(void);
 void fn_800A7B5C(void);
-Object_80039F5C *fn_801244F0(Object_80039F5C *, int, unsigned char, unsigned char, float *, int);
-Object_80039F5C *fn_801245DC(Object_80039F5C *, int, unsigned char, unsigned char, int, float *, int);
+Object_80039F5C *AssignFindNearestPlayer(Object_80039F5C *, int, unsigned char, unsigned char, float *, int);
+Object_80039F5C *AssignFindNearestInCone(Object_80039F5C *, int, unsigned char, unsigned char, int, float *, int);
 float ScrmGetGoalLineY(void);
 FieldPoint_t ScrmGetPlayStartSpot(void);
 int ScrmGetTeamScore(int);
@@ -249,7 +249,7 @@ int fn_800A8740(void);
 int GamebreakerGetSavedState(unsigned char index);
 void fn_800AE7F0(int a, int b, Object_80039F5C *p);
 void GameEventPostTackle(Object_80039F5C *p, Object_80039F5C *pOther);
-int fn_801486A0(void);
+int MiniGameGetType(void);
 void TutorialSetMoveDone(int a, int b);
 int PlayAlignHasSlots(PlayBookPlay_t *pRecord);
 int ScrmGetPlayTurnovers(void);
@@ -270,7 +270,7 @@ void ScrmStatAddTeamInterceptMove(unsigned short team, int value);
 void ScrmStatAddTeamStyleCatch(unsigned short team, int value);
 void ScrmStatAddTeamNinjaCatch(unsigned short team, int value);
 void ScrmStatAddTeamStrip(int team, int value);
-unsigned short fn_801BE648(void *p);
+unsigned short AnimStGetCurrentState(void *p);
 int SyncStateCompareBytes(const void *pA, const void *pB, unsigned int size);
 int Crc32Update(const void *p, int size, int seed);
 
@@ -711,7 +711,7 @@ extern "C" void StyleTrackerApplyAward(int side, int id, int scaled, int subtrac
                     StyleTrackerShowAward(side, message, value, arg);
                     StyleTrackerShowTotal(side, StyleTrackerGetTotal(side));
                 }
-                if (fn_801486A0() == 3 && text != 0) PlayResultAddScore(ScrmGetSnapOffense(), (signed char)text);
+                if (MiniGameGetType() == 3 && text != 0) PlayResultAddScore(ScrmGetSnapOffense(), (signed char)text);
             } else StyleTrackerTraceEvent(76);
         } else StyleTrackerTraceEvent(77);
     }
@@ -793,7 +793,7 @@ extern "C" void StyleTrackerAccumulateRunTime(void) {
     Object_80039F5C *p = _StyleTracker_pState->mpRunPlayer;
     int team = p->mIdBytes[2] ^ 1;
     float distance;
-    fn_801244F0(p, team, 0, ScrmGetTeamPlayerCount(team), &distance, 0);
+    AssignFindNearestPlayer(p, team, 0, ScrmGetTeamPlayerCount(team), &distance, 0);
     unsigned int limit;
     if (distance < 5.0f) limit = 1;
     else if (distance < 10.0f) limit = 3;
@@ -1014,7 +1014,7 @@ extern "C" int StyleTrackerCanAwardCombo(int a) {
     } else if (_StyleTracker_pState->mPlayYardage > 0) {
         result = 1;
     }
-    if (fn_801486A0() == 0) {
+    if (MiniGameGetType() == 0) {
         result = a == 1;
     }
     return result;
@@ -1103,7 +1103,7 @@ extern "C" void StyleTrackerAwardVictory(int team, unsigned int value) {
     } else {
         percent = value * 100 / limit;
     }
-    if (ChallengeIsActive() == 0 && fn_801486A0() != 5) {
+    if (ChallengeIsActive() == 0 && MiniGameGetType() != 5) {
         if (GamebreakerAnyFlagCleared() != 0 && fn_800A8444((unsigned char)team) != 0) {
             StyleTrackerAwardEvent(team, 107, percent);
         } else {
@@ -1675,8 +1675,8 @@ extern "C" void StyleTrackerOnFailedConversion(void) {
 
 extern "C" void StyleTrackerOnFumbleRecovery(Object_80039F5C *p) {
     StyleTrackerTraceEvent(31);
-    if (p != 0 && ScrmIsNotReplay() == 0 && fn_801BE648(p->mpUnknown792) != 234 &&
-        fn_801BE648(p->mpUnknown792) != 238) {
+    if (p != 0 && ScrmIsNotReplay() == 0 && AnimStGetCurrentState(p->mpUnknown792) != 234 &&
+        AnimStGetCurrentState(p->mpUnknown792) != 238) {
         if (ScrmGetPlayTurnovers() == 0 && p->mIdBytes[2] == ScrmGetSnapDefense() && _StyleTracker_pState->mSavedRunAwardPending != 0 &&
             _StyleTracker_pState->mSavedRunAward != 0) {
             _StyleTracker_pState->mApplySavedRunBonus = 1;
@@ -1757,7 +1757,7 @@ extern "C" void StyleTrackerOnPumpFake(Object_80039F5C *p) {
         if (PlayerMoveGetKind(p) == 0) TutorialSetMoveDone(3, 1);
         int team = p->mIdBytes[2] ^ 1;
         float distance;
-        fn_801244F0(p, team, 0, ScrmGetTeamPlayerCount(team), &distance, 0);
+        AssignFindNearestPlayer(p, team, 0, ScrmGetTeamPlayerCount(team), &distance, 0);
         if (_StyleTracker_pState->mRules[6].mOpponentDistance == 0.0f || !(distance > _StyleTracker_pState->mRules[6].mOpponentDistance)) {
             if (_StyleTracker_pState->mFakeout) {
                 _StyleTracker_pState->mFakeout = 0;
@@ -1842,7 +1842,7 @@ extern "C" void StyleTrackerBeginJuke(Object_80039F5C *p, int kind) {
         } else {
             int team = p->mIdBytes[2] ^ 1;
             float distance;
-            if (fn_801245DC(p, team, 0, ScrmGetTeamPlayerCount(team), (int)((float)(unsigned int)_StyleTracker_pState->mRules[id].mOpponentAngle * 46603.37890625f), &distance, 0) && !(distance > _StyleTracker_pState->mRules[id].mOpponentDistance)) accept = 1;
+            if (AssignFindNearestInCone(p, team, 0, ScrmGetTeamPlayerCount(team), (int)((float)(unsigned int)_StyleTracker_pState->mRules[id].mOpponentAngle * 46603.37890625f), &distance, 0) && !(distance > _StyleTracker_pState->mRules[id].mOpponentDistance)) accept = 1;
         }
         if (accept == 0 && kind != 0) {
             if (PlayerMoveGetKind(p) == 0) TutorialSetMoveDone(4, 1);
@@ -1944,7 +1944,7 @@ extern "C" void StyleTrackerBeginSpin(Object_80039F5C *p, int kind, unsigned cha
         } else {
             int team = p->mIdBytes[2] ^ 1;
             float distance;
-            if (fn_801245DC(p, team, 0, ScrmGetTeamPlayerCount(team), (int)((float)(unsigned int)_StyleTracker_pState->mRules[id].mOpponentAngle * 46603.37890625f), &distance, 0) && !(distance > _StyleTracker_pState->mRules[id].mOpponentDistance)) accept = 1;
+            if (AssignFindNearestInCone(p, team, 0, ScrmGetTeamPlayerCount(team), (int)((float)(unsigned int)_StyleTracker_pState->mRules[id].mOpponentAngle * 46603.37890625f), &distance, 0) && !(distance > _StyleTracker_pState->mRules[id].mOpponentDistance)) accept = 1;
         }
         if (accept == 0) {
             if (PlayerMoveGetKind(p) == 0) TutorialSetMoveDone(7, 1);
@@ -2173,7 +2173,7 @@ extern "C" void StyleTrackerAwardDive(Object_80039F5C *p, int kind, unsigned cha
         fn_800AE7F0(12, p->mIdBytes[2], p);
         int team = p->mIdBytes[2] ^ 1;
         float distance;
-        fn_801244F0(p, team, 0, ScrmGetTeamPlayerCount(team), &distance, 0);
+        AssignFindNearestPlayer(p, team, 0, ScrmGetTeamPlayerCount(team), &distance, 0);
         if (p->mpState->mId == 12 && p->mUnknown355[0] == 0) return;
         if (_StyleTracker_pState->mRules[id].mOpponentDistance != 0.0f && distance > _StyleTracker_pState->mRules[id].mOpponentDistance) return;
         StyleTrackerProcessEvent(id, p->mIdBytes[2], 1);
@@ -2213,9 +2213,9 @@ extern "C" void StyleTrackerBeginHurdle(Object_80039F5C *p, int kind, unsigned c
         } else {
             float distance;
             int team = p->mIdBytes[2] ^ 1;
-            if (fn_801245DC(p, team, 0, ScrmGetTeamPlayerCount(team), (int)((float)(unsigned int)_StyleTracker_pState->mRules[id].mOpponentAngle * 46603.37890625f), &distance, 0) && !(distance > _StyleTracker_pState->mRules[id].mOpponentDistance)) accept = 1;
+            if (AssignFindNearestInCone(p, team, 0, ScrmGetTeamPlayerCount(team), (int)((float)(unsigned int)_StyleTracker_pState->mRules[id].mOpponentAngle * 46603.37890625f), &distance, 0) && !(distance > _StyleTracker_pState->mRules[id].mOpponentDistance)) accept = 1;
             if (accept == 0) {
-                if (fn_801245DC(p, p->mIdBytes[2], 0, ScrmGetTeamPlayerCount(p->mIdBytes[2]), (int)((float)(unsigned int)_StyleTracker_pState->mRules[id].mOpponentAngle * 46603.37890625f), &distance, 0) && !(distance > _StyleTracker_pState->mRules[id].mOpponentDistance)) accept = 1;
+                if (AssignFindNearestInCone(p, p->mIdBytes[2], 0, ScrmGetTeamPlayerCount(p->mIdBytes[2]), (int)((float)(unsigned int)_StyleTracker_pState->mRules[id].mOpponentAngle * 46603.37890625f), &distance, 0) && !(distance > _StyleTracker_pState->mRules[id].mOpponentDistance)) accept = 1;
             }
         }
     }
@@ -2445,7 +2445,7 @@ extern "C" void StyleTrackerBeginDefensiveMove(Object_80039F5C *p, int flag) {
             _StyleTracker_pState->mpDefensiveMovePlayer = p;
             _StyleTracker_pState->mDefensiveMoveActive = 1;
             _StyleTracker_pState->mStyleDefensiveMove = flag;
-            if (flag != 0 && fn_801BE648(p->mpUnknown792) != 246 && fn_801BE648(p->mpUnknown792) != 242) {
+            if (flag != 0 && AnimStGetCurrentState(p->mpUnknown792) != 246 && AnimStGetCurrentState(p->mpUnknown792) != 242) {
                 TutorialSetMoveDone(39, 1);
             }
             StyleTrackerProcessEvent(81, p->mIdBytes[2], 1);
@@ -2625,7 +2625,7 @@ extern "C" void StyleTrackerHandleAudioEvent(AudmonEvent_t *pRecord) {
 
 extern "C" void StyleTrackerReset(void) {
     int changed = 0;
-    int mode = fn_801486A0();
+    int mode = MiniGameGetType();
     if (mode == 0) {
         if (_StyleTracker_iDatabaseVariant != 1) { _StyleTracker_iDatabaseVariant = 1; changed = 1; }
     } else if (_StyleTracker_iDatabaseVariant != 0) { _StyleTracker_iDatabaseVariant = 0; changed = 1; }

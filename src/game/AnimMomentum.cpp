@@ -9,7 +9,7 @@
 #include "game/Object_80039F5C.h"
 #include "game/AnimMomentumActor.h"
 #include "game/Block_801BE60C.h"
-#include "game/fn_801BE60C.h"
+#include "game/AnimStCalls.h"
 
 extern "C" {
 float PlyrSurfaceGetMomentum(AnimMomentumActor_t *p);
@@ -111,10 +111,10 @@ extern "C" void AnimMomentumUpdateLinked(AnimMomentum_t *p, AnimMomentumActor_t 
         AnimSeq_t *pBlock = &pRecord->mUnknown4C;
         if (p->mUnknown17 == 255) return;
         if ((pOther->mUnknownC & 8) && p->mUnknown16) return;
-        unsigned short id = fn_801BE648(pOther->mpUnknown318);
+        unsigned short id = AnimStGetCurrentState(pOther->mpUnknown318);
         Object_80039F5C *pThird = fn_8009BCE8(&pOther->mUnknown150);
         if (!pThird) return;
-        Block_801BE60C *pResult = fn_801BE60C(pThird->mpUnknown792, id);
+        Block_801BE60C *pResult = AnimStGetStateData(pThird->mpUnknown792, id);
         if (!pResult) return;
         AnimMomentum_t *pState = &pResult->mUnknown20;
         int flag;

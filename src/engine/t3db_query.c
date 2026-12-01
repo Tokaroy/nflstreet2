@@ -2358,7 +2358,7 @@ int _TDbQryUpdateExpr(int unused, TDbStmt_80205754 *pStmt, unsigned long long *p
     TDbValue_t value;
     TDbLitRef_t lits[33];
     unsigned int mask[8];
-    unsigned int count;
+    unsigned int count = 0;
     unsigned int i;
     int err = 0;
 

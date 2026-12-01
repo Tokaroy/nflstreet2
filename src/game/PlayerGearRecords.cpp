@@ -38,33 +38,31 @@ extern "C" int PlayerDbReadGear(Object_8008044C *object, PlayerGear_t *info)
     return result;
 }
 
-static inline void _PlayerGearWriteColumns(Object_8008044C *object, DbExpression *pExpression, DbColumnValue *list)
+static inline void _PlayerGearWriteColumns(Object_8008044C *object, DbColumnValue *list)
 {
+    DbExpression expression;
     DbQueryResult result;
     DbTableRef tables[2];
     DbColumnValue key[2];
     key[0].Set(-1, object->mUnknown12, 0);
     key[1].SetEnd();
     TDbQryRetrieve(object->mUnknown0, 0, 0, key);
-    unsigned int table = object->mUnknown8;
     unsigned int keyColumn = object->mUnknown12;
-    pExpression->Set(((unsigned long long)table << 32) | keyColumn, 0x10003, key[0].mValue);
+    expression.Set(((unsigned long long)object->mUnknown8 << 32) | keyColumn, 0x10003, key[0].mValue);
     tables[0].Set(object->mUnknown8);
     tables[1].Set(-1);
-    TDbQrySetFirstRow(object->mUnknown4, tables, pExpression, list, &result, 0);
+    TDbQrySetFirstRow(object->mUnknown4, tables, &expression, list, &result, 0);
 }
 
 extern "C" void PlayerDbWriteGear(Object_8008044C *object, PlayerGear_t *info)
 {
     DbColumnValue columns[15];
-    DbColumnValue *list = columns;
-    DbExpression expression;
     for (int i = 0; i < 14; ++i) {
         columns[i].mValue = info->mValues[i];
         columns[i].Set(0x59414C50, _PlayerGear_aColumnTags[i]);
     }
     columns[14].SetEnd();
-    _PlayerGearWriteColumns(object, &expression, list);
+    _PlayerGearWriteColumns(object, columns);
     DbCursorSetInt(object, 0x4C554C50, info->mUnknown00);
     DbCursorSetInt(object, 0x4C574C50, info->mUnknown01);
     DbCursorSetInt(object, 0x524F4850, info->mUnknown02);
@@ -74,7 +72,9 @@ extern "C" void PlayerDbWriteGear(Object_8008044C *object, PlayerGear_t *info)
     DbCursorSetInt(object, 0x43444850, info->mUnknown0B);
     DbCursorSetInt(object, 0x54415250, info->mUnknown04);
     DbCursorSetInt(object, 0x4F544150, info->mUnknown05);
-    DbCursorSetInt(object, 0x544C5250, static_cast<unsigned char>(info->mUnknown06[0]));
+    // FAKEMATCH: this & 0xFF mask (a cast gives the same lbz) only adds transient insns that set
+    // the gcse expression-hash size, which orders the tied expression/tables address pseudos.
+    DbCursorSetInt(object, 0x544C5250, info->mUnknown06[0] & 0xFF);
     DbCursorSetInt(object, 0x4F544C50, static_cast<unsigned char>(info->mUnknown06[1]));
     DbCursorSetInt(object, 0x4F544250, info->mUnknown08);
     DbCursorSetInt(object, 0x4D545350, info->mUnknown0C);

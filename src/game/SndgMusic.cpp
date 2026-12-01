@@ -65,9 +65,9 @@ struct PathfinderStatus_t {
 extern "C" {
 extern void *gUISMainInfo;
 extern void *gUISSubInfo;
-extern char lbl_802EBF88[];
+extern char File_PathfindStr[];
 int FELoopIsMainFEActive(void);
-int fn_801486A0(void);
+int MiniGameGetType(void);
 void SndgUpdate(int a);
 void SndgPathFadeTrack(int a, int b, unsigned int c);
 void SndgPathSetStreamValue(int a, int b);
@@ -96,7 +96,7 @@ void *ResOpenDevice(const char *pName, int flags);
 void ResClose(void *p);
 int SndEnabled(void);
 unsigned long long SysTimeToMilliseconds(SysTime_t *p);
-void fn_80219650(void *p, unsigned short *a, unsigned short *b);
+void UISGetActiveScreen(void *p, unsigned short *a, unsigned short *b);
 
 static unsigned int _SndgMusic_uVolume = 100;
 static SndgMusicState_t *_SndgMusic_pState = 0;
@@ -404,7 +404,7 @@ void SndgMusicPublishSongText(void)
     } else {
         unsigned short a, b;
         if (gUISMainInfo) {
-            fn_80219650(gUISMainInfo, &a, &b);
+            UISGetActiveScreen(gUISMainInfo, &a, &b);
             if (a == 5 && b == 1) {
                 return;
             }
@@ -442,7 +442,7 @@ void SndgMusicFlushSongText(void)
 {
     if (_SndgMusic_bTextPending) {
         int ready = 0;
-        if (FELoopIsMainFEActive() || !fn_801486A0() || fn_801486A0() == 1 || fn_800AD9B4() != 3) {
+        if (FELoopIsMainFEActive() || !MiniGameGetType() || MiniGameGetType() == 1 || fn_800AD9B4() != 3) {
             ready = 1;
         }
         if (ready) {
@@ -472,7 +472,7 @@ void SndgMusicInit(void)
     }
     PlaylistDbClose(&cursor);
     if (SndEnabled()) {
-        _SndgMusic_pState->mpUnknown20 = ResOpenDevice(lbl_802EBF88, 44);
+        _SndgMusic_pState->mpUnknown20 = ResOpenDevice(File_PathfindStr, 44);
         _SndgMusic_pState->mUnknown24 = SndgPathLoadMap(_SndgMusic_pState->mpUnknown20, 1);
         SndgPathCreateTrack(_SndgMusic_pState->mpUnknown20, 2, 0x11000001, 2.0f);
         SndgPathAddCallback(SndgMusicTrackCallback);

@@ -348,15 +348,14 @@ void PlyrRenderVptCallback(Viewport_t *pObject)
 
 int PlyrRenderCalcLight(Object_8003DEC4 *pPlayer)
 {
-    float r = 1.0f;
-    float g = r;
-    float b = r;
+    float r, g, b;
     int flash = 0;
     int light;
     float block[4];
     PlyrRenderVec3_t scale;
     PlyrRenderVec3_t color;
 
+    r = g = b = 1.0f;
     if (pPlayer->mUnknown20 & 0x20000) {
         flash = pPlayer->mUnknown5188.mUnknown564 < 12.0f;
     }
@@ -364,8 +363,10 @@ int PlyrRenderCalcLight(Object_8003DEC4 *pPlayer)
         if (((LightSource_t *)pPlayer->mUnknown972)->mUnknownC != pPlayer->mUnknown5188.mUnknown580 ||
             ((LightSource_t *)pPlayer->mUnknown972)->mUnknown10 != pPlayer->mUnknown5188.mUnknown584 ||
             ((LightSource_t *)pPlayer->mUnknown972)->mUnknown14 != pPlayer->mUnknown5188.mUnknown588) {
+            // FAKEMATCH: the volatile read reloads the +0x19C4 colour here, as the target does,
+            // instead of gcse reusing the load of the change test above
             pPlayer->mUnknown5188.mUnknown590 =
-                (pPlayer->mUnknown5188.mUnknown580 - pPlayer->mUnknown5188.mUnknown590) *
+                (*(volatile float *)&pPlayer->mUnknown5188.mUnknown580 - pPlayer->mUnknown5188.mUnknown590) *
                     (pPlayer->mUnknown5188.mUnknown5A0 * (1.0f / 15.0f)) +
                 pPlayer->mUnknown5188.mUnknown590;
             pPlayer->mUnknown5188.mUnknown594 =
@@ -384,11 +385,11 @@ int PlyrRenderCalcLight(Object_8003DEC4 *pPlayer)
         if (pPlayer->mUnknown5188.mUnknown5A0 < 15) {
             float t = pPlayer->mUnknown5188.mUnknown5A0++;
 
-            r = (pPlayer->mUnknown5188.mUnknown580 - pPlayer->mUnknown5188.mUnknown590) * (1.0f / 15.0f) * t +
+            r = (pPlayer->mUnknown5188.mUnknown580 - pPlayer->mUnknown5188.mUnknown590) * (t * (1.0f / 15.0f)) +
                 pPlayer->mUnknown5188.mUnknown590;
-            g = (pPlayer->mUnknown5188.mUnknown584 - pPlayer->mUnknown5188.mUnknown594) * (1.0f / 15.0f) * t +
+            g = (pPlayer->mUnknown5188.mUnknown584 - pPlayer->mUnknown5188.mUnknown594) * (t * (1.0f / 15.0f)) +
                 pPlayer->mUnknown5188.mUnknown594;
-            b = (pPlayer->mUnknown5188.mUnknown588 - pPlayer->mUnknown5188.mUnknown598) * (1.0f / 15.0f) * t +
+            b = (pPlayer->mUnknown5188.mUnknown588 - pPlayer->mUnknown5188.mUnknown598) * (t * (1.0f / 15.0f)) +
                 pPlayer->mUnknown5188.mUnknown598;
         } else {
             r = pPlayer->mUnknown5188.mUnknown580;
@@ -413,7 +414,9 @@ int PlyrRenderCalcLight(Object_8003DEC4 *pPlayer)
         b *= pPlayer->mUnknown5188.mUnknown574;
     }
     if (flash) {
-        Vec3Lerp(&color, _PlyrRender_aGlowColorFrom, _PlyrRender_aGlowColorTo, StyleTrackerGetMeterFraction(pPlayer->mUnknown4968));
+        float fraction = StyleTrackerGetMeterFraction(pPlayer->mUnknown4968);
+
+        Vec3Lerp(&color, _PlyrRender_aGlowColorFrom, _PlyrRender_aGlowColorTo, fraction);
         r = color.x;
         g = color.y;
         b = color.z;

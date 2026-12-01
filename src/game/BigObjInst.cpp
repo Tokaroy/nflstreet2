@@ -6,7 +6,7 @@
 #include "game/SyncStateRegister.h"
 #include "game/fn_800AD9B4.h"
 #include "game/fn_801D2B7C.h"
-#include "game/fn_801BE60C.h"
+#include "game/AnimStCalls.h"
 #include <string.h>
 
 struct BigObjPool_t {
@@ -30,7 +30,7 @@ void AnimChanProcess(void *a, void *b, float c, BigObjInst *pObject);
 int AnimMotCreateWeightList(void *a, void *b, void *c);
 int AnimMotBlendRootAngle(void *a, void *b, int c, void *d, int e, int f);
 int AnimMotBlendRootOffset(void *a, void *b, int c, void *d, int e, int f);
-void fn_801BE420(void *a, void *b, void *c, BigObjInst *pObject, float d);
+void AnimStProcess(void *a, void *b, void *c, BigObjInst *pObject, float d);
 void QuatFromEulerYZX(float *pOut, int x, int y, int z);
 int Crc32Update(const void *p, int size, int seed);
 void *SyncStateGetData(void *pHandle);
@@ -181,13 +181,13 @@ int BigObjInstSimulateAll(float dt)
                 }
                 pExtra->mUnknown1708 |= 16;
             }
-            fn_801BE420(pExtra->mUnknown1300, pExtra->mUnknown48, pExtra->mUnknown60, pObject, dt);
+            AnimStProcess(pExtra->mUnknown1300, pExtra->mUnknown48, pExtra->mUnknown60, pObject, dt);
             AnimChanProcess(pExtra->mUnknown48, pExtra->mUnknown60, dt, pObject);
             a = AnimMotCreateWeightList(pExtra->mUnknown48, pExtra->mUnknown60, pExtra->mUnknown1300);
             BigObjAnimBlend(pExtra, BigObjGet(i), a);
             pExtra->mSpin.mUnknown0 = AnimMotBlendRootAngle(pExtra->mUnknown48, pExtra->mUnknown60, a, &pExtra->mSpin.mUnknown4, 0xFFFF, 1);
             pExtra->mSpin.mUnknown1 = AnimMotBlendRootOffset(pExtra->mUnknown48, pExtra->mUnknown60, a, pExtra->mUnknown40,
-                                             fn_801BE648(pObject->mUnknown428->mUnknown1300), 1);
+                                             AnimStGetCurrentState(pObject->mUnknown428->mUnknown1300), 1);
             BigObjAnimBlendRoot(BigObjGet(i), pExtra->mUnknown60, pExtra->mUnknown52, pExtra->mUnknown1300);
         }
     }

@@ -8,9 +8,9 @@
 #include "engine/DbNiomModeFuncs.h"
 #include "game/TDbCompilePerformOp.h"
 
-int fn_8022A59C(int a, void **ppOut);
+int DbMttsOpenCursor(int a, void **ppOut);
 int DbMttsReadSlots(void *p, int a, int b);
-int fn_8022AC80(void *p);
+int DbMttsCloseCursor(void *p);
 int DbNiomCloseCursor(void);
 
 static int (*_DbNiom_pEndFunc)(void) = 0;
@@ -102,7 +102,7 @@ int DbNiomOpenCursor(int a)
     int err = 0;
 
     if (_DbNiom_pCursor == 0) {
-        err = fn_8022A59C(a, &_DbNiom_pCursor);
+        err = DbMttsOpenCursor(a, &_DbNiom_pCursor);
         if (err != 0) {
             DbNiomCloseCursor();
         }
@@ -120,7 +120,7 @@ int DbNiomCloseCursor(void)
     int err = 0;
 
     if (_DbNiom_pCursor != 0) {
-        err = fn_8022AC80(_DbNiom_pCursor);
+        err = DbMttsCloseCursor(_DbNiom_pCursor);
         _DbNiom_pCursor = 0;
     }
     return err;

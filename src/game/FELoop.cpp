@@ -13,7 +13,7 @@
 #include "game/StoryTournament.h"
 #include "game/GameModeType.h"
 #include "game/MemCardUtil.h"
-#include "game/fn_80218FC4.h"
+#include "game/UISLoadScreen.h"
 #include "game/UISProcessHint.h"
 
 extern "C" {
@@ -69,8 +69,8 @@ void GlibSyncFrame(void);
 int GlibGetWidescreenMode(void);
 void MemCardMgrUpdate(void);
 void ResTrackLabel(const char *pText);
-void fn_8021956C(void *p, int a, int b, int c);
-void fn_80219650(void *p, unsigned short *pA, unsigned short *pB);
+void UISUnloadScreen(void *p, int a, int b, int c);
+void UISGetActiveScreen(void *p, unsigned short *pA, unsigned short *pB);
 int DbNiomIsModeActive(void);
 int DbNiomEndMode(void);
 void DbNiomModeResume(void);
@@ -102,8 +102,8 @@ static void _FELoopEnterDefault()
     } else {
         args[1] = 101;
     }
-    fn_80218FC4(p, 0, 2, 2, args);
-    fn_80218FC4(gUISSubInfo, 1, 5, 0, 0);
+    UISLoadScreen(p, 0, 2, 2, args);
+    UISLoadScreen(gUISSubInfo, 1, 5, 0, 0);
 }
 
 static void _FELoopEnterMode0()
@@ -115,8 +115,8 @@ static void _FELoopEnterMode0()
     p = gUISMainInfo;
     args[0] = 0;
     args[1] = 100;
-    fn_80218FC4(p, 0, 2, 2, args);
-    fn_80218FC4(gUISSubInfo, 1, 5, 0, 0);
+    UISLoadScreen(p, 0, 2, 2, args);
+    UISLoadScreen(gUISSubInfo, 1, 5, 0, 0);
 }
 
 static void _FELoopEnterMode8()
@@ -126,8 +126,8 @@ static void _FELoopEnterMode8()
     FELoopRefreshModeType();
     args[0] = 1;
     MsgMainMenuGoTo(8);
-    fn_80218FC4(gUISMainInfo, 11, 1, 1, args);
-    fn_80218FC4(gUISSubInfo, 1, 5, 0, 0);
+    UISLoadScreen(gUISMainInfo, 11, 1, 1, args);
+    UISLoadScreen(gUISSubInfo, 1, 5, 0, 0);
 }
 
 static void _FELoopEnterMode6()
@@ -137,8 +137,8 @@ static void _FELoopEnterMode6()
     FELoopRefreshModeType();
     args[0] = 1;
     MsgMainMenuGoTo(6);
-    fn_80218FC4(gUISMainInfo, 8, 2, 1, args);
-    fn_80218FC4(gUISSubInfo, 1, 5, 0, 0);
+    UISLoadScreen(gUISMainInfo, 8, 2, 1, args);
+    UISLoadScreen(gUISSubInfo, 1, 5, 0, 0);
 }
 
 static void _FELoopEnterMode7()
@@ -148,8 +148,8 @@ static void _FELoopEnterMode7()
     FELoopRefreshModeType();
     args[0] = StoryEventsIsWonPickupEvent() ? 401 : 1;
     MsgMainMenuGoTo(7);
-    fn_80218FC4(gUISMainInfo, 12, 0, 1, args);
-    fn_80218FC4(gUISSubInfo, 1, 5, 0, 0);
+    UISLoadScreen(gUISMainInfo, 12, 0, 1, args);
+    UISLoadScreen(gUISSubInfo, 1, 5, 0, 0);
 }
 
 static void _FELoopEnterMode10()
@@ -159,8 +159,8 @@ static void _FELoopEnterMode10()
     FELoopRefreshModeType();
     args[0] = 123;
     MsgMainMenuGoTo(7);
-    fn_80218FC4(gUISMainInfo, 12, 0, 1, args);
-    fn_80218FC4(gUISSubInfo, 1, 5, 0, 0);
+    UISLoadScreen(gUISMainInfo, 12, 0, 1, args);
+    UISLoadScreen(gUISSubInfo, 1, 5, 0, 0);
 }
 
 static void _FELoopEnterMode10Alt()
@@ -170,8 +170,8 @@ static void _FELoopEnterMode10Alt()
     FELoopRefreshModeType();
     args[0] = 604;
     MsgMainMenuGoTo(7);
-    fn_80218FC4(gUISMainInfo, 12, 0, 1, args);
-    fn_80218FC4(gUISSubInfo, 1, 5, 0, 0);
+    UISLoadScreen(gUISMainInfo, 12, 0, 1, args);
+    UISLoadScreen(gUISSubInfo, 1, 5, 0, 0);
 }
 
 static void _FELoopEnterMode11()
@@ -181,8 +181,8 @@ static void _FELoopEnterMode11()
     FELoopRefreshModeType();
     args[0] = 1;
     MsgMainMenuGoTo(11);
-    fn_80218FC4(gUISMainInfo, 7, 17, 1, args);
-    fn_80218FC4(gUISSubInfo, 1, 5, 0, 0);
+    UISLoadScreen(gUISMainInfo, 7, 17, 1, args);
+    UISLoadScreen(gUISSubInfo, 1, 5, 0, 0);
 }
 
 static void _FELoopEnterMode9()
@@ -192,8 +192,8 @@ static void _FELoopEnterMode9()
     FELoopRefreshModeType();
     args[0] = 700;
     MsgMainMenuGoTo(9);
-    fn_80218FC4(gUISMainInfo, 13, 0, 1, args);
-    fn_80218FC4(gUISSubInfo, 1, 5, 0, 0);
+    UISLoadScreen(gUISMainInfo, 13, 0, 1, args);
+    UISLoadScreen(gUISSubInfo, 1, 5, 0, 0);
 }
 
 static void _FELoopEnterMode2()
@@ -203,8 +203,8 @@ static void _FELoopEnterMode2()
     FELoopRefreshModeType();
     args[0] = 1;
     args[1] = 109;
-    fn_80218FC4(gUISMainInfo, 0, 2, 2, args);
-    fn_80218FC4(gUISSubInfo, 1, 5, 0, 0);
+    UISLoadScreen(gUISMainInfo, 0, 2, 2, args);
+    UISLoadScreen(gUISSubInfo, 1, 5, 0, 0);
 }
 
 static void _FELoopEnterModeScreen(int mode)
@@ -315,7 +315,7 @@ void FELoopStartGame()
         DbManagerEnterMode2(&record0, &record1);
         SndgMusicPumpFrame(1);
         GameInfoRead();
-        fn_8021956C(gUISSubInfo, 1, 5, 1);
+        UISUnloadScreen(gUISSubInfo, 1, 5, 1);
         SndgMusicPumpFrame(1);
         gGSFlowManager.QueueTransition(2, 12);
     }
@@ -377,7 +377,7 @@ unsigned char FELoop::Update()
     PlyrObjsDrawShadows();
     FEPlyrLoadUpdate();
     gFMCAPPORT.Update();
-    fn_80219650(gUISMainInfo, &a, &b);
+    UISGetActiveScreen(gUISMainInfo, &a, &b);
     if (a == 0 && b == 7) {
         MsgTeamSelectNull();
     }

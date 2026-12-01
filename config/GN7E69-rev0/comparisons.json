@@ -2290,284 +2290,6 @@
       ]
     },
     {
-      "source": "src/game/StoryTournament.cpp",
-      "profile": "game_cpp",
-      "evidence": "evidence.tsv unit row 0x80060948-0x80061F04 (src/game/StoryTournament.cpp), its exact function rows 0x80060948-0x80061520 and data rows. The source is linked with holdouts (units.json, owner ruling of 2026-11-20); the non-exact StoryTournamentPlaceDrafted stays registered here as its partial (source-form row 0x80061274-0x80061390).",
-      "sections": [
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x80060948",
-          "end": "0x80061F04"
-        },
-        {
-          "section": ".rodata",
-          "placement": ".data3",
-          "start": "0x8028F4C8",
-          "end": "0x8028F58C"
-        },
-        {
-          "section": ".data",
-          "placement": ".data4",
-          "start": "0x802D4E28",
-          "end": "0x802D4EB0"
-        },
-        {
-          "section": ".sdata",
-          "placement": ".data5",
-          "start": "0x803EA5E8",
-          "end": "0x803EA600"
-        },
-        {
-          "section": ".bss",
-          "placement": ".bss",
-          "start": "0x8030A2BC",
-          "end": "0x8030A3B0"
-        },
-        {
-          "section": ".ctors",
-          "placement": ".data2",
-          "start": "0x80289A90",
-          "end": "0x80289A94"
-        },
-        {
-          "section": ".dtors",
-          "placement": ".data2",
-          "start": "0x80289BD0",
-          "end": "0x80289BD4"
-        }
-      ],
-      "functions": [
-        {
-          "symbol": "StoryTournamentGetTeamName",
-          "start": "0x80060948",
-          "end": "0x800609EC"
-        },
-        {
-          "symbol": "StoryTournamentFindNextRow",
-          "start": "0x800609EC",
-          "end": "0x80060A9C"
-        },
-        {
-          "symbol": "StoryTournamentCloseDbs",
-          "start": "0x80060A9C",
-          "end": "0x80060B0C"
-        },
-        {
-          "symbol": "StoryTournamentOpenDbs",
-          "start": "0x80060B0C",
-          "end": "0x80060BB4"
-        },
-        {
-          "symbol": "StoryTournamentFetchSkill",
-          "start": "0x80060BB4",
-          "end": "0x80060BE0"
-        },
-        {
-          "symbol": "StoryTournamentPurgeRosters",
-          "start": "0x80060BE0",
-          "end": "0x80060C14"
-        },
-        {
-          "symbol": "StoryTournamentGetGameSlot",
-          "start": "0x80060C14",
-          "end": "0x80060C50"
-        },
-        {
-          "symbol": "StoryTournamentPickWinner",
-          "start": "0x80060C50",
-          "end": "0x80060C94"
-        },
-        {
-          "symbol": "StoryTournamentGetUserTeam",
-          "start": "0x80060C94",
-          "end": "0x80060CD4"
-        },
-        {
-          "symbol": "StoryTournamentDrawBracket",
-          "start": "0x80060CD4",
-          "end": "0x80060E7C"
-        },
-        {
-          "symbol": "StoryTournamentAdvanceRound",
-          "start": "0x80060E7C",
-          "end": "0x8006102C"
-        },
-        {
-          "symbol": "StoryTournamentIsWon",
-          "start": "0x8006102C",
-          "end": "0x80061088"
-        },
-        {
-          "symbol": "StoryTournamentFindUserGame",
-          "start": "0x80061088",
-          "end": "0x80061154"
-        },
-        {
-          "symbol": "StoryTournamentRestoreOptions",
-          "start": "0x80061154",
-          "end": "0x800611C0"
-        },
-        {
-          "symbol": "StoryTournamentSetOptions",
-          "start": "0x800611C0",
-          "end": "0x80061274"
-        },
-        {
-          "symbol": "StoryTournamentPlaceDrafted",
-          "start": "0x80061274",
-          "end": "0x80061390"
-        },
-        {
-          "symbol": "StoryTournamentLoadCpuTeam",
-          "start": "0x80061390",
-          "end": "0x80061408"
-        },
-        {
-          "symbol": "StoryTournamentLoadUserTeam",
-          "start": "0x80061408",
-          "end": "0x80061520"
-        }
-      ]
-    },
-    {
-      "source": "src/game/GearDb.cpp",
-      "profile": "game_cpp",
-      "evidence": "evidence.tsv unit row 0x8007BA48-0x8007C7E8 (src/game/GearDb.cpp), its function, name and data rows. The source is linked with holdouts (units.json, owner ruling of 2026-11-20); the non-exact GearDbUpgradeItem stays registered here as its partial (source-form row 0x8007BF60-0x8007C46C).",
-      "sections": [
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x8007BA48",
-          "end": "0x8007C7E8"
-        },
-        {
-          "section": ".rodata",
-          "placement": ".data3",
-          "start": "0x80291BCC",
-          "end": "0x80291D18"
-        },
-        {
-          "section": ".data",
-          "placement": ".data4",
-          "start": "0x802D6558",
-          "end": "0x802D6690"
-        }
-      ],
-      "functions": [
-        {
-          "symbol": "GearDbOpen",
-          "start": "0x8007BA48",
-          "end": "0x8007BA88"
-        },
-        {
-          "symbol": "GearDbOpenType",
-          "start": "0x8007BA88",
-          "end": "0x8007BB04"
-        },
-        {
-          "symbol": "GearDbClose",
-          "start": "0x8007BB04",
-          "end": "0x8007BB24"
-        },
-        {
-          "symbol": "GearDbGetKey",
-          "start": "0x8007BB24",
-          "end": "0x8007BB4C"
-        },
-        {
-          "symbol": "GearDbSeekKey",
-          "start": "0x8007BB4C",
-          "end": "0x8007BB84"
-        },
-        {
-          "symbol": "GearDbSeekTypeId",
-          "start": "0x8007BB84",
-          "end": "0x8007BBFC"
-        },
-        {
-          "symbol": "GearDbSeekId",
-          "start": "0x8007BBFC",
-          "end": "0x8007BC34"
-        },
-        {
-          "symbol": "GearDbReadRow",
-          "start": "0x8007BC34",
-          "end": "0x8007BDF8"
-        },
-        {
-          "symbol": "GearDbGetGrsi",
-          "start": "0x8007BDF8",
-          "end": "0x8007BE20"
-        },
-        {
-          "symbol": "GearDbGetName",
-          "start": "0x8007BE20",
-          "end": "0x8007BE54"
-        },
-        {
-          "symbol": "GearDbGetId",
-          "start": "0x8007BE54",
-          "end": "0x8007BE7C"
-        },
-        {
-          "symbol": "GearDbGetType",
-          "start": "0x8007BE7C",
-          "end": "0x8007BEA4"
-        },
-        {
-          "symbol": "GearDbGetGsti",
-          "start": "0x8007BEA4",
-          "end": "0x8007BECC"
-        },
-        {
-          "symbol": "GearDbFindIdByGbst",
-          "start": "0x8007BECC",
-          "end": "0x8007BF14"
-        },
-        {
-          "symbol": "GearDbGetSlotType",
-          "start": "0x8007BF14",
-          "end": "0x8007BF28"
-        },
-        {
-          "symbol": "GearDbGetTypeSlot",
-          "start": "0x8007BF28",
-          "end": "0x8007BF3C"
-        },
-        {
-          "symbol": "GearDbHasBoosts",
-          "start": "0x8007BF3C",
-          "end": "0x8007BF60"
-        },
-        {
-          "symbol": "GearDbUpgradeItem",
-          "start": "0x8007BF60",
-          "end": "0x8007C46C"
-        },
-        {
-          "symbol": "GearDbGetCurrentKey",
-          "start": "0x8007C46C",
-          "end": "0x8007C538"
-        },
-        {
-          "symbol": "GearDbIsItemUnlocked",
-          "start": "0x8007C538",
-          "end": "0x8007C67C"
-        },
-        {
-          "symbol": "GearDbIsNumberItem",
-          "start": "0x8007C67C",
-          "end": "0x8007C690"
-        },
-        {
-          "symbol": "GearDbReadBoosts",
-          "start": "0x8007C690",
-          "end": "0x8007C7E8"
-        }
-      ]
-    },
-    {
       "source": "src/game/PlyrTackle.cpp",
       "profile": "game_cpp",
       "evidence": "evidence.tsv unit row 0x800E3CC0-0x800EAD44 (src/game/PlyrTackle.cpp) and its data rows. The 14 comparison sources of the range are merged into this one translation unit (all 62 functions in address order, the four previously unwritten bodies included); the source is linked with holdouts (units.json), and the non-exact functions stay registered here as its partials.",
@@ -2913,7 +2635,7 @@
     {
       "source": "src/game/StevTable.cpp",
       "profile": "game_cpp",
-      "evidence": "evidence.tsv unit row 0x8018EC68-0x8018EF6C (src/game/StevTable.cpp), source-form row 0x8018EA3C-0x8018EF6C, exact function rows 0x8018EA3C-0x8018EC68 and the exact .rodata slice row 0x802AAF9C-0x802AB08C. Draft comparisons only; the full native placements are kept for relocation, only the unlinked .rodata slice is measured, and original bytes remain linked for the 3 unlinked functions until a bounded replacement range passes the matching-integrity and complete-build requirements.",
+      "evidence": "evidence.tsv unit row 0x8018EA3C-0x8018EF6C (src/game/StevTable.cpp), source-form rows 0x8018EA3C-0x8018EF6C and 0x8018EB20-0x8018EC68 (HOLDOUT). The file is linked with one holdout: SstlFetchEntry 0x8018EB20-0x8018EC68 keeps the original bytes and is compared here; everything else in these placements is linked.",
       "sections": [
         {
           "section": ".text",
@@ -2935,16 +2657,6 @@
         }
       ],
       "functions": [
-        {
-          "symbol": "StevQueryRowCount",
-          "start": "0x8018EA3C",
-          "end": "0x8018EAAC"
-        },
-        {
-          "symbol": "StevQueryDiveCount",
-          "start": "0x8018EAAC",
-          "end": "0x8018EB20"
-        },
         {
           "symbol": "SstlFetchEntry",
           "start": "0x8018EB20",
@@ -3425,117 +3137,117 @@
       ],
       "functions": [
         {
-          "symbol": "fn_800EFC68",
+          "symbol": "PlyrStateQueuePop",
           "start": "0x800EFC68",
           "end": "0x800EFCD0"
         },
         {
-          "symbol": "fn_800EFCD0",
+          "symbol": "PlyrStateQueueEnterHead",
           "start": "0x800EFCD0",
           "end": "0x800EFD70"
         },
         {
-          "symbol": "fn_800EFD70",
+          "symbol": "PlyrStateQueueInit",
           "start": "0x800EFD70",
           "end": "0x800EFDD8"
         },
         {
-          "symbol": "fn_800EFDD8",
+          "symbol": "PlyrStateQueueShutdown",
           "start": "0x800EFDD8",
           "end": "0x800EFE0C"
         },
         {
-          "symbol": "fn_800EFE0C",
+          "symbol": "PlyrStateQueueRegister",
           "start": "0x800EFE0C",
           "end": "0x800EFE1C"
         },
         {
-          "symbol": "fn_800EFE1C",
+          "symbol": "PlyrStateQueueClear",
           "start": "0x800EFE1C",
           "end": "0x800EFE60"
         },
         {
-          "symbol": "fn_800EFE60",
+          "symbol": "PlyrStateQueueExitAndClear",
           "start": "0x800EFE60",
           "end": "0x800EFEF8"
         },
         {
-          "symbol": "fn_800EFEF8",
+          "symbol": "PlyrStateQueueFlush",
           "start": "0x800EFEF8",
           "end": "0x800EFFA0"
         },
         {
-          "symbol": "fn_800EFFA0",
+          "symbol": "PlyrStateQueueUpdate",
           "start": "0x800EFFA0",
           "end": "0x800F00D4"
         },
         {
-          "symbol": "fn_800F00D4",
+          "symbol": "PlyrStateQueuePush",
           "start": "0x800F00D4",
           "end": "0x800F01CC"
         },
         {
-          "symbol": "fn_800F01CC",
+          "symbol": "PlyrStateQueueInsertNext",
           "start": "0x800F01CC",
           "end": "0x800F0278"
         },
         {
-          "symbol": "fn_800F0278",
+          "symbol": "PlyrStateQueueInsertAt",
           "start": "0x800F0278",
           "end": "0x800F03D8"
         },
         {
-          "symbol": "fn_800F03D8",
+          "symbol": "PlyrStateQueueAppend",
           "start": "0x800F03D8",
           "end": "0x800F0490"
         },
         {
-          "symbol": "fn_800F0490",
+          "symbol": "PlyrStateQueueRemove",
           "start": "0x800F0490",
           "end": "0x800F053C"
         },
         {
-          "symbol": "fn_800F053C",
+          "symbol": "PlyrStateQueueSet",
           "start": "0x800F053C",
           "end": "0x800F05E4"
         },
         {
-          "symbol": "fn_800F05E4",
+          "symbol": "PlyrStateQueueReplaceHead",
           "start": "0x800F05E4",
           "end": "0x800F067C"
         },
         {
-          "symbol": "fn_800F067C",
+          "symbol": "PlyrStateQueueForceHead",
           "start": "0x800F067C",
           "end": "0x800F06F4"
         },
         {
-          "symbol": "fn_800F06F4",
+          "symbol": "PlyrStateQueueFind",
           "start": "0x800F06F4",
           "end": "0x800F0770"
         },
         {
-          "symbol": "fn_800F0770",
+          "symbol": "PlyrStateQueueCallHandler",
           "start": "0x800F0770",
           "end": "0x800F08F8"
         },
         {
-          "symbol": "fn_800F08F8",
+          "symbol": "PlyrStateHandlerFalse",
           "start": "0x800F08F8",
           "end": "0x800F0900"
         },
         {
-          "symbol": "fn_800F0900",
+          "symbol": "PlyrStateExitDefault",
           "start": "0x800F0900",
           "end": "0x800F0908"
         },
         {
-          "symbol": "fn_800F0908",
+          "symbol": "PlyrStateNotifyDefault",
           "start": "0x800F0908",
           "end": "0x800F0910"
         },
         {
-          "symbol": "fn_800F0910",
+          "symbol": "PlyrStateMirrorMessage",
           "start": "0x800F0910",
           "end": "0x800F0960"
         },
@@ -3570,117 +3282,117 @@
           "end": "0x800F0E2C"
         },
         {
-          "symbol": "fn_800F0E2C",
+          "symbol": "AssignInputSyncCompare",
           "start": "0x800F0E2C",
           "end": "0x800F0EC0"
         },
         {
-          "symbol": "fn_800F0EC0",
+          "symbol": "AssignInputSyncFree",
           "start": "0x800F0EC0",
           "end": "0x800F0EFC"
         },
         {
-          "symbol": "fn_800F0EFC",
+          "symbol": "AssignInputSyncAlloc",
           "start": "0x800F0EFC",
           "end": "0x800F0FA0"
         },
         {
-          "symbol": "fn_800F0FA0",
+          "symbol": "AssignInputMaskHeld",
           "start": "0x800F0FA0",
           "end": "0x800F0FD0"
         },
         {
-          "symbol": "fn_800F0FD0",
+          "symbol": "AssignInputRead",
           "start": "0x800F0FD0",
           "end": "0x800F15B0"
         },
         {
-          "symbol": "fn_800F15B0",
+          "symbol": "AssignInputSyncSave",
           "start": "0x800F15B0",
           "end": "0x800F1604"
         },
         {
-          "symbol": "fn_800F1604",
+          "symbol": "AssignInputSyncLoad",
           "start": "0x800F1604",
           "end": "0x800F1638"
         },
         {
-          "symbol": "fn_800F1638",
+          "symbol": "AssignInputSyncGetSize",
           "start": "0x800F1638",
           "end": "0x800F164C"
         },
         {
-          "symbol": "fn_800F164C",
+          "symbol": "AssignInputInit",
           "start": "0x800F164C",
           "end": "0x800F16F4"
         },
         {
-          "symbol": "fn_800F16F4",
+          "symbol": "AssignInputShutdown",
           "start": "0x800F16F4",
           "end": "0x800F1700"
         },
         {
-          "symbol": "fn_800F1700",
+          "symbol": "AssignInputUpdateAll",
           "start": "0x800F1700",
           "end": "0x800F177C"
         },
         {
-          "symbol": "fn_800F177C",
+          "symbol": "AssignInputGet",
           "start": "0x800F177C",
           "end": "0x800F1800"
         },
         {
-          "symbol": "fn_800F1800",
+          "symbol": "AssignInputDisable",
           "start": "0x800F1800",
           "end": "0x800F181C"
         },
         {
-          "symbol": "fn_800F181C",
+          "symbol": "AssignInputSetMapping",
           "start": "0x800F181C",
           "end": "0x800F1858"
         },
         {
-          "symbol": "fn_800F1858",
+          "symbol": "AssignBlockEngageBegin",
           "start": "0x800F1858",
           "end": "0x800F1C68"
         },
         {
-          "symbol": "fn_800F1C68",
+          "symbol": "CarrierJukeBeginMove",
           "start": "0x800F1C68",
           "end": "0x800F1EE0"
         },
         {
-          "symbol": "fn_800F1EE0",
+          "symbol": "CarrierJukeCanStart",
           "start": "0x800F1EE0",
           "end": "0x800F1FDC"
         },
         {
-          "symbol": "fn_800F1FDC",
+          "symbol": "CarrierJukePickSide",
           "start": "0x800F1FDC",
           "end": "0x800F21E0"
         },
         {
-          "symbol": "fn_800F21E0",
+          "symbol": "CarrierJukePickKind",
           "start": "0x800F21E0",
           "end": "0x800F22D8"
         },
         {
-          "symbol": "fn_800F22D8",
+          "symbol": "CarrierJukeStart",
           "start": "0x800F22D8",
           "end": "0x800F23EC"
         },
         {
-          "symbol": "fn_800F23EC",
+          "symbol": "CarrierJukeEnter",
           "start": "0x800F23EC",
           "end": "0x800F24D8"
         },
         {
-          "symbol": "fn_800F24D8",
+          "symbol": "CarrierJukeUpdate",
           "start": "0x800F24D8",
           "end": "0x800F268C"
         },
         {
-          "symbol": "fn_800F268C",
+          "symbol": "CarrierJukeInput",
           "start": "0x800F268C",
           "end": "0x800F2828"
         },
@@ -3730,12 +3442,12 @@
           "end": "0x800F2EC8"
         },
         {
-          "symbol": "fn_800F2EC8",
+          "symbol": "JumpBallChaseFindRival",
           "start": "0x800F2EC8",
           "end": "0x800F2FB8"
         },
         {
-          "symbol": "fn_800F2FB8",
+          "symbol": "JumpBallChaseGetBall",
           "start": "0x800F2FB8",
           "end": "0x800F30AC"
         },
@@ -3745,7 +3457,7 @@
           "end": "0x800F3284"
         },
         {
-          "symbol": "fn_800F3284",
+          "symbol": "JumpBallChaseResetBlock",
           "start": "0x800F3284",
           "end": "0x800F3344"
         },
@@ -3760,17 +3472,17 @@
           "end": "0x800F39FC"
         },
         {
-          "symbol": "fn_800F39FC",
+          "symbol": "JumpBallChaseGetBallInfo",
           "start": "0x800F39FC",
           "end": "0x800F3A6C"
         },
         {
-          "symbol": "fn_800F3A6C",
+          "symbol": "JumpBallChaseGetGeometry",
           "start": "0x800F3A6C",
           "end": "0x800F3B54"
         },
         {
-          "symbol": "fn_800F3B54",
+          "symbol": "JumpBallChaseCheckInFront",
           "start": "0x800F3B54",
           "end": "0x800F3D38"
         },
@@ -3780,7 +3492,7 @@
           "end": "0x800F3F90"
         },
         {
-          "symbol": "fn_800F3F90",
+          "symbol": "JumpBallChaseGetReceiverSpot",
           "start": "0x800F3F90",
           "end": "0x800F4038"
         },
@@ -3790,27 +3502,27 @@
           "end": "0x800F4690"
         },
         {
-          "symbol": "fn_800F4690",
+          "symbol": "JumpBallChaseApplySteer",
           "start": "0x800F4690",
           "end": "0x800F4838"
         },
         {
-          "symbol": "fn_800F4838",
+          "symbol": "JumpBallChaseSteerToSpot",
           "start": "0x800F4838",
           "end": "0x800F4918"
         },
         {
-          "symbol": "fn_800F4918",
+          "symbol": "JumpBallChaseTryCatch",
           "start": "0x800F4918",
           "end": "0x800F4A74"
         },
         {
-          "symbol": "fn_800F4A74",
+          "symbol": "JumpBallChaseEnter",
           "start": "0x800F4A74",
           "end": "0x800F4AD4"
         },
         {
-          "symbol": "fn_800F4AD4",
+          "symbol": "JumpBallChaseUpdate",
           "start": "0x800F4AD4",
           "end": "0x800F4E14"
         },
@@ -3820,7 +3532,7 @@
           "end": "0x800F4E88"
         },
         {
-          "symbol": "fn_800F4E88",
+          "symbol": "PlyrMoveToSpotIsPast",
           "start": "0x800F4E88",
           "end": "0x800F4F08"
         },
@@ -3835,7 +3547,7 @@
           "end": "0x800F5AD4"
         },
         {
-          "symbol": "fn_800F5AD4",
+          "symbol": "PlyrMoveToSpotShouldBlock",
           "start": "0x800F5AD4",
           "end": "0x800F5CBC"
         },
@@ -3850,62 +3562,62 @@
           "end": "0x800F6158"
         },
         {
-          "symbol": "fn_800F6158",
+          "symbol": "PlyrMoveToSpotEnter",
           "start": "0x800F6158",
           "end": "0x800F62A4"
         },
         {
-          "symbol": "fn_800F62A4",
+          "symbol": "PlyrMoveToSpotOrBlockEnter",
           "start": "0x800F62A4",
           "end": "0x800F6370"
         },
         {
-          "symbol": "fn_800F6370",
+          "symbol": "PlyrMoveToSpotUpdate",
           "start": "0x800F6370",
           "end": "0x800F6790"
         },
         {
-          "symbol": "fn_800F6790",
+          "symbol": "PlyrMoveToSpotExit",
           "start": "0x800F6790",
           "end": "0x800F67CC"
         },
         {
-          "symbol": "fn_800F67CC",
+          "symbol": "PlyrMoveToSpotMirrorMessage",
           "start": "0x800F67CC",
           "end": "0x800F67E8"
         },
         {
-          "symbol": "fn_800F67E8",
+          "symbol": "AssignBlockCountOnTarget",
           "start": "0x800F67E8",
           "end": "0x800F6878"
         },
         {
-          "symbol": "fn_800F6878",
+          "symbol": "AssignIsTargetBreakingUpfield",
           "start": "0x800F6878",
           "end": "0x800F69C0"
         },
         {
-          "symbol": "fn_800F69C0",
+          "symbol": "AssignTurnAwayFromPlayers",
           "start": "0x800F69C0",
           "end": "0x800F6AD8"
         },
         {
-          "symbol": "fn_800F6AD8",
+          "symbol": "AssignSteerDeadZone",
           "start": "0x800F6AD8",
           "end": "0x800F6B2C"
         },
         {
-          "symbol": "fn_800F6B2C",
+          "symbol": "AssignSteerClampToField",
           "start": "0x800F6B2C",
           "end": "0x800F6C90"
         },
         {
-          "symbol": "fn_800F6C90",
+          "symbol": "AssignSteerDepthPastLine",
           "start": "0x800F6C90",
           "end": "0x800F6D40"
         },
         {
-          "symbol": "fn_800F6D40",
+          "symbol": "AssignSteerDepthToTarget",
           "start": "0x800F6D40",
           "end": "0x800F6E30"
         },
@@ -3915,7 +3627,7 @@
           "end": "0x800F70D0"
         },
         {
-          "symbol": "fn_800F70D0",
+          "symbol": "AssignSteerDepthWithMargin",
           "start": "0x800F70D0",
           "end": "0x800F722C"
         },
@@ -3925,12 +3637,12 @@
           "end": "0x800F7314"
         },
         {
-          "symbol": "fn_800F7314",
+          "symbol": "AssignSteerNonLateralTarget",
           "start": "0x800F7314",
           "end": "0x800F7798"
         },
         {
-          "symbol": "fn_800F7798",
+          "symbol": "AssignSteerFollowLateralTarget",
           "start": "0x800F7798",
           "end": "0x800F7B64"
         },
@@ -3950,7 +3662,7 @@
           "end": "0x800F846C"
         },
         {
-          "symbol": "fn_800F846C",
+          "symbol": "AssignBlockSteerToLine",
           "start": "0x800F846C",
           "end": "0x800F8588"
         },
@@ -3960,7 +3672,7 @@
           "end": "0x800F8828"
         },
         {
-          "symbol": "fn_800F8828",
+          "symbol": "AssignBlockApplySideFlag",
           "start": "0x800F8828",
           "end": "0x800F88E4"
         },
@@ -3975,7 +3687,7 @@
           "end": "0x800F8D24"
         },
         {
-          "symbol": "fn_800F8D24",
+          "symbol": "AssignBlockIdleUpdate",
           "start": "0x800F8D24",
           "end": "0x800F8D2C"
         },
@@ -3990,17 +3702,17 @@
           "end": "0x800F930C"
         },
         {
-          "symbol": "fn_800F930C",
+          "symbol": "AssignBlockAngleBackUpdate",
           "start": "0x800F930C",
           "end": "0x800F93D0"
         },
         {
-          "symbol": "fn_800F93D0",
+          "symbol": "AssignGetCoveringDefender",
           "start": "0x800F93D0",
           "end": "0x800F9440"
         },
         {
-          "symbol": "fn_800F9440",
+          "symbol": "AssignSetCoverTarget",
           "start": "0x800F9440",
           "end": "0x800F9480"
         },
@@ -4010,7 +3722,7 @@
           "end": "0x800F9688"
         },
         {
-          "symbol": "fn_800F9688",
+          "symbol": "AssignFindUnblockedSlotPlayer",
           "start": "0x800F9688",
           "end": "0x800F97A8"
         },
@@ -4025,7 +3737,7 @@
           "end": "0x800F9AF0"
         },
         {
-          "symbol": "fn_800F9AF0",
+          "symbol": "AssignGetSlotPlayer",
           "start": "0x800F9AF0",
           "end": "0x800F9BD8"
         },
@@ -4050,7 +3762,7 @@
           "end": "0x800FA014"
         },
         {
-          "symbol": "fn_800FA014",
+          "symbol": "AssignBlockRefreshTarget",
           "start": "0x800FA014",
           "end": "0x800FA098"
         },
@@ -4060,17 +3772,17 @@
           "end": "0x800FA0DC"
         },
         {
-          "symbol": "fn_800FA0DC",
+          "symbol": "AssignBlockEnter",
           "start": "0x800FA0DC",
           "end": "0x800FA300"
         },
         {
-          "symbol": "fn_800FA300",
+          "symbol": "AssignBlockUpdate",
           "start": "0x800FA300",
           "end": "0x800FAD10"
         },
         {
-          "symbol": "fn_800FAD10",
+          "symbol": "AssignBlockMirrorMessage",
           "start": "0x800FAD10",
           "end": "0x800FAD2C"
         },
@@ -4090,7 +3802,7 @@
           "end": "0x800FB768"
         },
         {
-          "symbol": "fn_800FB768",
+          "symbol": "AssignCoverTickSortSlots",
           "start": "0x800FB768",
           "end": "0x800FB824"
         },
@@ -4110,7 +3822,7 @@
           "end": "0x800FBAA8"
         },
         {
-          "symbol": "fn_800FBAA8",
+          "symbol": "AssignCoverReset",
           "start": "0x800FBAA8",
           "end": "0x800FBB70"
         },
@@ -4120,32 +3832,32 @@
           "end": "0x800FBF74"
         },
         {
-          "symbol": "fn_800FBF74",
+          "symbol": "AssignFindDefenderOnReceiver",
           "start": "0x800FBF74",
           "end": "0x800FC014"
         },
         {
-          "symbol": "fn_800FC014",
+          "symbol": "AssignGetCoverSlot",
           "start": "0x800FC014",
           "end": "0x800FC070"
         },
         {
-          "symbol": "fn_800FC070",
+          "symbol": "AssignGetCoverReceiver",
           "start": "0x800FC070",
           "end": "0x800FC0C4"
         },
         {
-          "symbol": "fn_800FC0C4",
+          "symbol": "AssignGetReceiverSlot",
           "start": "0x800FC0C4",
           "end": "0x800FC128"
         },
         {
-          "symbol": "fn_800FC128",
+          "symbol": "AssignCountBlockersRightOf",
           "start": "0x800FC128",
           "end": "0x800FC1DC"
         },
         {
-          "symbol": "fn_800FC1DC",
+          "symbol": "AssignCountBlockersLeftOf",
           "start": "0x800FC1DC",
           "end": "0x800FC290"
         },
@@ -4190,52 +3902,52 @@
           "end": "0x800FD178"
         },
         {
-          "symbol": "fn_800FD178",
+          "symbol": "PlyrRunLegClampToField",
           "start": "0x800FD178",
           "end": "0x800FD2AC"
         },
         {
-          "symbol": "fn_800FD2AC",
+          "symbol": "PlyrRunLegEnter",
           "start": "0x800FD2AC",
           "end": "0x800FD3F0"
         },
         {
-          "symbol": "fn_800FD3F0",
+          "symbol": "PlyrRunLegExit",
           "start": "0x800FD3F0",
           "end": "0x800FD41C"
         },
         {
-          "symbol": "fn_800FD41C",
+          "symbol": "PlyrRunLegUpdate",
           "start": "0x800FD41C",
           "end": "0x800FD580"
         },
         {
-          "symbol": "fn_800FD580",
+          "symbol": "PlyrRunLegSteer",
           "start": "0x800FD580",
           "end": "0x800FD650"
         },
         {
-          "symbol": "fn_800FD650",
+          "symbol": "PlyrRunLegNotify",
           "start": "0x800FD650",
           "end": "0x800FD68C"
         },
         {
-          "symbol": "fn_800FD68C",
+          "symbol": "PlyrRunLegEncode",
           "start": "0x800FD68C",
           "end": "0x800FD708"
         },
         {
-          "symbol": "fn_800FD708",
+          "symbol": "PlyrRunLegMirrorMessage",
           "start": "0x800FD708",
           "end": "0x800FD724"
         },
         {
-          "symbol": "fn_800FD724",
+          "symbol": "PlyrRunLegSaveRemaining",
           "start": "0x800FD724",
           "end": "0x800FD7D0"
         },
         {
-          "symbol": "fn_800FD7D0",
+          "symbol": "AssignGetFormationAngle",
           "start": "0x800FD7D0",
           "end": "0x800FD828"
         },
@@ -4245,22 +3957,22 @@
           "end": "0x800FD978"
         },
         {
-          "symbol": "fn_800FD978",
+          "symbol": "PlyrLineUpStartMove",
           "start": "0x800FD978",
           "end": "0x800FDA58"
         },
         {
-          "symbol": "fn_800FDA58",
+          "symbol": "PlyrLineUpEnter",
           "start": "0x800FDA58",
           "end": "0x800FDAC8"
         },
         {
-          "symbol": "fn_800FDAC8",
+          "symbol": "PlyrLineUpUpdate",
           "start": "0x800FDAC8",
           "end": "0x800FDFD8"
         },
         {
-          "symbol": "fn_800FDFD8",
+          "symbol": "PlyrLineUpInput",
           "start": "0x800FDFD8",
           "end": "0x800FE03C"
         },
@@ -4270,12 +3982,12 @@
           "end": "0x800FE41C"
         },
         {
-          "symbol": "fn_800FE41C",
+          "symbol": "AssignAvoidGetPosition",
           "start": "0x800FE41C",
           "end": "0x800FE430"
         },
         {
-          "symbol": "fn_800FE430",
+          "symbol": "AssignAvoidGetVelocity",
           "start": "0x800FE430",
           "end": "0x800FE444"
         },
@@ -4290,7 +4002,7 @@
           "end": "0x800FE910"
         },
         {
-          "symbol": "fn_800FE910",
+          "symbol": "AssignAvoidGetGoalDistTime",
           "start": "0x800FE910",
           "end": "0x800FE9B4"
         },
@@ -4310,17 +4022,17 @@
           "end": "0x800FEFD4"
         },
         {
-          "symbol": "fn_800FEFD4",
+          "symbol": "PlyrGotoPointEnter",
           "start": "0x800FEFD4",
           "end": "0x800FF094"
         },
         {
-          "symbol": "fn_800FF094",
+          "symbol": "PlyrGotoPointUpdate",
           "start": "0x800FF094",
           "end": "0x800FF538"
         },
         {
-          "symbol": "fn_800FF538",
+          "symbol": "PlyrMoveToPointNotify",
           "start": "0x800FF538",
           "end": "0x800FF598"
         },
@@ -4330,22 +4042,22 @@
           "end": "0x800FF6D8"
         },
         {
-          "symbol": "fn_800FF6D8",
+          "symbol": "PlyrSnapToMovePoint",
           "start": "0x800FF6D8",
           "end": "0x800FF7A8"
         },
         {
-          "symbol": "fn_800FF7A8",
+          "symbol": "PlyrLinemanSetEnter",
           "start": "0x800FF7A8",
           "end": "0x800FF7F4"
         },
         {
-          "symbol": "fn_800FF7F4",
+          "symbol": "PlyrLinemanSetUpdate",
           "start": "0x800FF7F4",
           "end": "0x800FF860"
         },
         {
-          "symbol": "fn_800FF860",
+          "symbol": "PlyrLinemanSetExit",
           "start": "0x800FF860",
           "end": "0x800FF868"
         },
@@ -4360,7 +4072,7 @@
           "end": "0x800FF8FC"
         },
         {
-          "symbol": "fn_800FF8FC",
+          "symbol": "PlyrEscortGetOffset",
           "start": "0x800FF8FC",
           "end": "0x800FFA10"
         },
@@ -4380,37 +4092,37 @@
           "end": "0x800FFDFC"
         },
         {
-          "symbol": "fn_800FFDFC",
+          "symbol": "PlyrEscortEnter",
           "start": "0x800FFDFC",
           "end": "0x800FFE30"
         },
         {
-          "symbol": "fn_800FFE30",
+          "symbol": "PlyrEscortUpdate",
           "start": "0x800FFE30",
           "end": "0x800FFF78"
         },
         {
-          "symbol": "fn_800FFF78",
+          "symbol": "PlyrEscortExit",
           "start": "0x800FFF78",
           "end": "0x800FFFA0"
         },
         {
-          "symbol": "fn_800FFFA0",
+          "symbol": "PlyrEscortMirrorMessage",
           "start": "0x800FFFA0",
           "end": "0x800FFFB0"
         },
         {
-          "symbol": "fn_800FFFB0",
+          "symbol": "PlyrBallReleaseHasBall",
           "start": "0x800FFFB0",
           "end": "0x80100024"
         },
         {
-          "symbol": "fn_80100024",
+          "symbol": "AssignPassIsLaneClear",
           "start": "0x80100024",
           "end": "0x801000EC"
         },
         {
-          "symbol": "fn_801000EC",
+          "symbol": "AssignIsInBlockState",
           "start": "0x801000EC",
           "end": "0x8010016C"
         },
@@ -4420,32 +4132,32 @@
           "end": "0x80100370"
         },
         {
-          "symbol": "fn_80100370",
+          "symbol": "AssignPassPredictReceiver",
           "start": "0x80100370",
           "end": "0x801007A4"
         },
         {
-          "symbol": "fn_801007A4",
+          "symbol": "AssignPassGetTargetPoint",
           "start": "0x801007A4",
           "end": "0x80100AA0"
         },
         {
-          "symbol": "fn_80100AA0",
+          "symbol": "AssignPassGetAccuracyScales",
           "start": "0x80100AA0",
           "end": "0x80100B0C"
         },
         {
-          "symbol": "fn_80100B0C",
+          "symbol": "AssignRandomAngle",
           "start": "0x80100B0C",
           "end": "0x80100B34"
         },
         {
-          "symbol": "fn_80100B34",
+          "symbol": "AssignPassGetErrorRadius",
           "start": "0x80100B34",
           "end": "0x80100BF8"
         },
         {
-          "symbol": "fn_80100BF8",
+          "symbol": "AssignPassApplyError",
           "start": "0x80100BF8",
           "end": "0x80100EA0"
         },
@@ -4455,7 +4167,7 @@
           "end": "0x80101064"
         },
         {
-          "symbol": "fn_80101064",
+          "symbol": "AssignPassRecordPressure",
           "start": "0x80101064",
           "end": "0x80101130"
         },
@@ -4465,77 +4177,77 @@
           "end": "0x80101408"
         },
         {
-          "symbol": "fn_80101408",
+          "symbol": "AssignPassGetSidelinePoint",
           "start": "0x80101408",
           "end": "0x801014C8"
         },
         {
-          "symbol": "fn_801014C8",
+          "symbol": "AssignPassGetEndZonePoint",
           "start": "0x801014C8",
           "end": "0x80101568"
         },
         {
-          "symbol": "fn_80101568",
+          "symbol": "AssignPassGetReceiverLead",
           "start": "0x80101568",
           "end": "0x801016A4"
         },
         {
-          "symbol": "fn_801016A4",
+          "symbol": "AssignPassGetFacingTarget",
           "start": "0x801016A4",
           "end": "0x8010176C"
         },
         {
-          "symbol": "fn_8010176C",
+          "symbol": "AssignPassSetAnimCode",
           "start": "0x8010176C",
           "end": "0x801018B4"
         },
         {
-          "symbol": "fn_801018B4",
+          "symbol": "AssignPassPickAnim",
           "start": "0x801018B4",
           "end": "0x80101AE0"
         },
         {
-          "symbol": "fn_80101AE0",
+          "symbol": "AssignGetPassAccuracy",
           "start": "0x80101AE0",
           "end": "0x80101B7C"
         },
         {
-          "symbol": "fn_80101B7C",
+          "symbol": "PlyrBallReleaseStartAnim",
           "start": "0x80101B7C",
           "end": "0x80101C40"
         },
         {
-          "symbol": "fn_80101C40",
+          "symbol": "PlyrBallReleasePickSide",
           "start": "0x80101C40",
           "end": "0x80101CB4"
         },
         {
-          "symbol": "fn_80101CB4",
+          "symbol": "PlyrBallReleaseEnter",
           "start": "0x80101CB4",
           "end": "0x801021C0"
         },
         {
-          "symbol": "fn_801021C0",
+          "symbol": "PlyrBallReleaseUpdate",
           "start": "0x801021C0",
           "end": "0x80102470"
         },
         {
-          "symbol": "fn_80102470",
+          "symbol": "PlyrBallReleaseExit",
           "start": "0x80102470",
           "end": "0x801024FC"
         },
         {
-          "symbol": "fn_801024FC",
+          "symbol": "PlyrBallReleaseStart",
           "start": "0x801024FC",
           "end": "0x80102664"
         },
         {
-          "symbol": "fn_80102664",
+          "symbol": "PlyrBallReleaseInput",
           "start": "0x80102664",
           "end": "0x8010279C"
         },
         {
-          "symbol": "fn_8010279C",
+          "symbol": "QbPassInput",
           "start": "0x8010279C",
           "end": "0x80102A78"
         },
@@ -4555,12 +4267,12 @@
           "end": "0x80103CB0"
         },
         {
-          "symbol": "fn_80103CB0",
+          "symbol": "PlyrBallReleasePerform",
           "start": "0x80103CB0",
           "end": "0x80103D6C"
         },
         {
-          "symbol": "fn_80103D6C",
+          "symbol": "AssignIsPassTarget",
           "start": "0x80103D6C",
           "end": "0x80103DD8"
         },
@@ -4595,7 +4307,7 @@
           "end": "0x80104720"
         },
         {
-          "symbol": "fn_80104720",
+          "symbol": "PitchPickSide",
           "start": "0x80104720",
           "end": "0x801047C8"
         },
@@ -4605,112 +4317,112 @@
           "end": "0x80104814"
         },
         {
-          "symbol": "fn_80104814",
+          "symbol": "AssignClampTargetBehindBall",
           "start": "0x80104814",
           "end": "0x801048B4"
         },
         {
-          "symbol": "fn_801048B4",
+          "symbol": "AssignClampTargetInsideSideline",
           "start": "0x801048B4",
           "end": "0x80104944"
         },
         {
-          "symbol": "fn_80104944",
+          "symbol": "AssignScatterByRating",
           "start": "0x80104944",
           "end": "0x80104A08"
         },
         {
-          "symbol": "fn_80104A08",
+          "symbol": "PitchScatterTarget",
           "start": "0x80104A08",
           "end": "0x80104B24"
         },
         {
-          "symbol": "fn_80104B24",
+          "symbol": "AssignNudgeUpfield",
           "start": "0x80104B24",
           "end": "0x80104B3C"
         },
         {
-          "symbol": "fn_80104B3C",
+          "symbol": "AssignGetLeadVelocity",
           "start": "0x80104B3C",
           "end": "0x80104C3C"
         },
         {
-          "symbol": "fn_80104C3C",
+          "symbol": "AssignPredictPosition",
           "start": "0x80104C3C",
           "end": "0x80104C9C"
         },
         {
-          "symbol": "fn_80104C9C",
+          "symbol": "PitchGetBallSpeed",
           "start": "0x80104C9C",
           "end": "0x80104D98"
         },
         {
-          "symbol": "fn_80104D98",
+          "symbol": "PitchStartAnim",
           "start": "0x80104D98",
           "end": "0x801050DC"
         },
         {
-          "symbol": "fn_801050DC",
+          "symbol": "AssignGetBallTimeToPoint",
           "start": "0x801050DC",
           "end": "0x80105168"
         },
         {
-          "symbol": "fn_80105168",
+          "symbol": "PitchGetCatchPoint",
           "start": "0x80105168",
           "end": "0x8010531C"
         },
         {
-          "symbol": "fn_8010531C",
+          "symbol": "PitchIsTargetFree",
           "start": "0x8010531C",
           "end": "0x80105384"
         },
         {
-          "symbol": "fn_80105384",
+          "symbol": "PitchFindTarget",
           "start": "0x80105384",
           "end": "0x80105630"
         },
         {
-          "symbol": "fn_80105630",
+          "symbol": "PitchTrackReach",
           "start": "0x80105630",
           "end": "0x80105898"
         },
         {
-          "symbol": "fn_80105898",
+          "symbol": "PitchEnter",
           "start": "0x80105898",
           "end": "0x80105AF4"
         },
         {
-          "symbol": "fn_80105AF4",
+          "symbol": "PitchUpdate",
           "start": "0x80105AF4",
           "end": "0x80105DF0"
         },
         {
-          "symbol": "fn_80105DF0",
+          "symbol": "PitchMirrorMessage",
           "start": "0x80105DF0",
           "end": "0x80105E90"
         },
         {
-          "symbol": "fn_80105E90",
+          "symbol": "PitchIsTargetValid",
           "start": "0x80105E90",
           "end": "0x80105FF8"
         },
         {
-          "symbol": "fn_80105FF8",
+          "symbol": "PitchIsReadyToRelease",
           "start": "0x80105FF8",
           "end": "0x801061E8"
         },
         {
-          "symbol": "fn_801061E8",
+          "symbol": "PitchReleaseBall",
           "start": "0x801061E8",
           "end": "0x801064A4"
         },
         {
-          "symbol": "fn_801064A4",
+          "symbol": "PitchStart",
           "start": "0x801064A4",
           "end": "0x80106580"
         },
         {
-          "symbol": "fn_80106580",
+          "symbol": "PitchStartFromAction",
           "start": "0x80106580",
           "end": "0x80106618"
         },
@@ -4720,17 +4432,17 @@
           "end": "0x80106678"
         },
         {
-          "symbol": "fn_80106678",
+          "symbol": "AssignSetPassRecord",
           "start": "0x80106678",
           "end": "0x801066D0"
         },
         {
-          "symbol": "fn_801066D0",
+          "symbol": "PitchIsLaneClear",
           "start": "0x801066D0",
           "end": "0x80106794"
         },
         {
-          "symbol": "fn_80106794",
+          "symbol": "PitchExit",
           "start": "0x80106794",
           "end": "0x801067D8"
         },
@@ -4745,12 +4457,12 @@
           "end": "0x80106A60"
         },
         {
-          "symbol": "fn_80106A60",
+          "symbol": "PlyrPlayBallReadThrow",
           "start": "0x80106A60",
           "end": "0x80106C24"
         },
         {
-          "symbol": "fn_80106C24",
+          "symbol": "AssignBlockUpdatePassCoverage",
           "start": "0x80106C24",
           "end": "0x801074B4"
         },
@@ -4760,72 +4472,72 @@
           "end": "0x80107680"
         },
         {
-          "symbol": "fn_80107680",
+          "symbol": "PlyrPlayBallGetBallInfo",
           "start": "0x80107680",
           "end": "0x801076F0"
         },
         {
-          "symbol": "fn_801076F0",
+          "symbol": "PlyrPlayBallGetGeometry",
           "start": "0x801076F0",
           "end": "0x801077D8"
         },
         {
-          "symbol": "fn_801077D8",
+          "symbol": "PlyrPlayBallCheckInFront",
           "start": "0x801077D8",
           "end": "0x801079BC"
         },
         {
-          "symbol": "fn_801079BC",
+          "symbol": "PlyrPlayBallGetLandingSpot",
           "start": "0x801079BC",
           "end": "0x80107A9C"
         },
         {
-          "symbol": "fn_80107A9C",
+          "symbol": "PlyrPlayBallGetFallSpot",
           "start": "0x80107A9C",
           "end": "0x80107D48"
         },
         {
-          "symbol": "fn_80107D48",
+          "symbol": "PlyrPlayBallGetCatchSpot",
           "start": "0x80107D48",
           "end": "0x80108074"
         },
         {
-          "symbol": "fn_80108074",
+          "symbol": "PlyrPlayBallGetReceiverSpot",
           "start": "0x80108074",
           "end": "0x8010810C"
         },
         {
-          "symbol": "fn_8010810C",
+          "symbol": "PlyrPlayBallSteerToSpot",
           "start": "0x8010810C",
           "end": "0x80108954"
         },
         {
-          "symbol": "fn_80108954",
+          "symbol": "PlyrPlayBallUpdateTurn",
           "start": "0x80108954",
           "end": "0x80108A94"
         },
         {
-          "symbol": "fn_80108A94",
+          "symbol": "PlyrPlayBallApplySteer",
           "start": "0x80108A94",
           "end": "0x80108C34"
         },
         {
-          "symbol": "fn_80108C34",
+          "symbol": "PlyrPlayBallShouldAttempt",
           "start": "0x80108C34",
           "end": "0x80108DF8"
         },
         {
-          "symbol": "fn_80108DF8",
+          "symbol": "PlyrPlayBallTryCatch",
           "start": "0x80108DF8",
           "end": "0x80109150"
         },
         {
-          "symbol": "fn_80109150",
+          "symbol": "PlyrPlayBallEnter",
           "start": "0x80109150",
           "end": "0x80109248"
         },
         {
-          "symbol": "fn_80109248",
+          "symbol": "PlyrPlayBallUpdate",
           "start": "0x80109248",
           "end": "0x801096D4"
         },
@@ -4835,7 +4547,7 @@
           "end": "0x80109968"
         },
         {
-          "symbol": "fn_80109968",
+          "symbol": "AssignIsNearlyStill",
           "start": "0x80109968",
           "end": "0x80109990"
         },
@@ -4850,7 +4562,7 @@
           "end": "0x80109C7C"
         },
         {
-          "symbol": "fn_80109C7C",
+          "symbol": "AssignIsRunning",
           "start": "0x80109C7C",
           "end": "0x80109CA0"
         },
@@ -4885,12 +4597,12 @@
           "end": "0x8010A1C4"
         },
         {
-          "symbol": "fn_8010A1C4",
+          "symbol": "AssignClearTeamMsg62",
           "start": "0x8010A1C4",
           "end": "0x8010A220"
         },
         {
-          "symbol": "fn_8010A220",
+          "symbol": "AssignClearAllMsg62",
           "start": "0x8010A220",
           "end": "0x8010A254"
         },
@@ -4925,27 +4637,27 @@
           "end": "0x8010AECC"
         },
         {
-          "symbol": "fn_8010AECC",
+          "symbol": "PlyrSnapperSetPlayAnim",
           "start": "0x8010AECC",
           "end": "0x8010AF48"
         },
         {
-          "symbol": "fn_8010AF48",
+          "symbol": "PlyrSnapperSetEnter",
           "start": "0x8010AF48",
           "end": "0x8010AFB8"
         },
         {
-          "symbol": "fn_8010AFB8",
+          "symbol": "PlyrSnapperSetUpdate",
           "start": "0x8010AFB8",
           "end": "0x8010B1B4"
         },
         {
-          "symbol": "fn_8010B1B4",
+          "symbol": "PlyrSnapperSetExit",
           "start": "0x8010B1B4",
           "end": "0x8010B1FC"
         },
         {
-          "symbol": "fn_8010B1FC",
+          "symbol": "PlyrSnapperSetStore",
           "start": "0x8010B1FC",
           "end": "0x8010B224"
         },
@@ -4970,7 +4682,7 @@
           "end": "0x8010B87C"
         },
         {
-          "symbol": "fn_8010B87C",
+          "symbol": "AssignIsPlayerAhead",
           "start": "0x8010B87C",
           "end": "0x8010B924"
         },
@@ -5010,7 +4722,7 @@
           "end": "0x8010BEA4"
         },
         {
-          "symbol": "fn_8010BEA4",
+          "symbol": "AssignResetAnimInUse",
           "start": "0x8010BEA4",
           "end": "0x8010BED4"
         },
@@ -5060,12 +4772,12 @@
           "end": "0x8010CEB8"
         },
         {
-          "symbol": "fn_8010CEB8",
+          "symbol": "AssignPushRunAhead",
           "start": "0x8010CEB8",
           "end": "0x8010CFD4"
         },
         {
-          "symbol": "fn_8010CFD4",
+          "symbol": "AssignSetRunSideCode",
           "start": "0x8010CFD4",
           "end": "0x8010D004"
         },
@@ -5080,67 +4792,67 @@
           "end": "0x8010D36C"
         },
         {
-          "symbol": "fn_8010D36C",
+          "symbol": "PlyrTakeSnapIsBallArriving",
           "start": "0x8010D36C",
           "end": "0x8010D434"
         },
         {
-          "symbol": "fn_8010D434",
+          "symbol": "PlyrTakeSnapStartCatch",
           "start": "0x8010D434",
           "end": "0x8010D508"
         },
         {
-          "symbol": "fn_8010D508",
+          "symbol": "PlyrTakeSnapSetup",
           "start": "0x8010D508",
           "end": "0x8010D6D4"
         },
         {
-          "symbol": "fn_8010D6D4",
+          "symbol": "PlyrTakeSnapEnter",
           "start": "0x8010D6D4",
           "end": "0x8010D734"
         },
         {
-          "symbol": "fn_8010D734",
+          "symbol": "PlyrTakeSnapUpdate",
           "start": "0x8010D734",
           "end": "0x8010D80C"
         },
         {
-          "symbol": "fn_8010D80C",
+          "symbol": "AssignCatchGetPoint",
           "start": "0x8010D80C",
           "end": "0x8010D82C"
         },
         {
-          "symbol": "fn_8010D82C",
+          "symbol": "AssignCatchGetTime",
           "start": "0x8010D82C",
           "end": "0x8010D834"
         },
         {
-          "symbol": "fn_8010D834",
+          "symbol": "PlyrTakeSnapSelectAnim",
           "start": "0x8010D834",
           "end": "0x8010D8F4"
         },
         {
-          "symbol": "fn_8010D8F4",
+          "symbol": "PlyrTrackTargetShouldEscort",
           "start": "0x8010D8F4",
           "end": "0x8010DA38"
         },
         {
-          "symbol": "fn_8010DA38",
+          "symbol": "AssignFindEscort",
           "start": "0x8010DA38",
           "end": "0x8010DAB4"
         },
         {
-          "symbol": "fn_8010DAB4",
+          "symbol": "PlyrTrackTargetLeadCarrier",
           "start": "0x8010DAB4",
           "end": "0x8010E15C"
         },
         {
-          "symbol": "fn_8010E15C",
+          "symbol": "PlyrTrackTargetAvoidTraffic",
           "start": "0x8010E15C",
           "end": "0x8010E59C"
         },
         {
-          "symbol": "fn_8010E59C",
+          "symbol": "PlyrTrackTargetPickSteer",
           "start": "0x8010E59C",
           "end": "0x8010EF40"
         },
@@ -5150,7 +4862,7 @@
           "end": "0x8010F058"
         },
         {
-          "symbol": "fn_8010F058",
+          "symbol": "PlyrTrackTargetCloseIn",
           "start": "0x8010F058",
           "end": "0x8010F1F4"
         },
@@ -5160,7 +4872,7 @@
           "end": "0x8010F43C"
         },
         {
-          "symbol": "fn_8010F43C",
+          "symbol": "PlyrTrackTargetEnter",
           "start": "0x8010F43C",
           "end": "0x8010F654"
         },
@@ -5170,22 +4882,22 @@
           "end": "0x8010FB10"
         },
         {
-          "symbol": "fn_8010FB10",
+          "symbol": "PlyrTrackTargetExit",
           "start": "0x8010FB10",
           "end": "0x8010FB4C"
         },
         {
-          "symbol": "fn_8010FB4C",
+          "symbol": "PlyrTrackTargetInput",
           "start": "0x8010FB4C",
           "end": "0x8010FC40"
         },
         {
-          "symbol": "fn_8010FC40",
+          "symbol": "PlyrPlayAnimEnter",
           "start": "0x8010FC40",
           "end": "0x8010FD8C"
         },
         {
-          "symbol": "fn_8010FD8C",
+          "symbol": "PlyrPlayAnimUpdate",
           "start": "0x8010FD8C",
           "end": "0x8010FD94"
         },
@@ -5205,7 +4917,7 @@
           "end": "0x801100A0"
         },
         {
-          "symbol": "fn_801100A0",
+          "symbol": "PlyrStateSetFlagEnter",
           "start": "0x801100A0",
           "end": "0x801100E8"
         },
@@ -5240,7 +4952,7 @@
           "end": "0x80110630"
         },
         {
-          "symbol": "fn_80110630",
+          "symbol": "AssignMoveKeyMatches",
           "start": "0x80110630",
           "end": "0x8011067C"
         },
@@ -5250,27 +4962,27 @@
           "end": "0x80110824"
         },
         {
-          "symbol": "fn_80110824",
+          "symbol": "CarrierSpinStart",
           "start": "0x80110824",
           "end": "0x801108D4"
         },
         {
-          "symbol": "fn_801108D4",
+          "symbol": "CarrierSpinEnter",
           "start": "0x801108D4",
           "end": "0x801109A4"
         },
         {
-          "symbol": "fn_801109A4",
+          "symbol": "CarrierSpinUpdate",
           "start": "0x801109A4",
           "end": "0x80110B00"
         },
         {
-          "symbol": "fn_80110B00",
+          "symbol": "CarrierSpinInput",
           "start": "0x80110B00",
           "end": "0x80110C10"
         },
         {
-          "symbol": "fn_80110C10",
+          "symbol": "CarrierSpinGetFacing",
           "start": "0x80110C10",
           "end": "0x80110C68"
         },
@@ -5295,37 +5007,37 @@
           "end": "0x80110FE4"
         },
         {
-          "symbol": "fn_80110FE4",
+          "symbol": "CarrierStiffArmCanStart",
           "start": "0x80110FE4",
           "end": "0x80111090"
         },
         {
-          "symbol": "fn_80111090",
+          "symbol": "CarrierStiffArmStart",
           "start": "0x80111090",
           "end": "0x80111104"
         },
         {
-          "symbol": "fn_80111104",
+          "symbol": "CarrierStiffArmEnter",
           "start": "0x80111104",
           "end": "0x801111E8"
         },
         {
-          "symbol": "fn_801111E8",
+          "symbol": "CarrierStiffArmUpdate",
           "start": "0x801111E8",
           "end": "0x801112D8"
         },
         {
-          "symbol": "fn_801112D8",
+          "symbol": "CarrierStiffArmExit",
           "start": "0x801112D8",
           "end": "0x80111314"
         },
         {
-          "symbol": "fn_80111314",
+          "symbol": "CarrierStiffArmInput",
           "start": "0x80111314",
           "end": "0x80111354"
         },
         {
-          "symbol": "fn_80111354",
+          "symbol": "AssignTrySendKnock",
           "start": "0x80111354",
           "end": "0x801113DC"
         },
@@ -5345,37 +5057,37 @@
           "end": "0x801115C0"
         },
         {
-          "symbol": "fn_801115C0",
+          "symbol": "CarrierTightropeIsOnLine",
           "start": "0x801115C0",
           "end": "0x8011165C"
         },
         {
-          "symbol": "fn_8011165C",
+          "symbol": "CarrierTightropePickSide",
           "start": "0x8011165C",
           "end": "0x8011168C"
         },
         {
-          "symbol": "fn_8011168C",
+          "symbol": "CarrierTightropeStart",
           "start": "0x8011168C",
           "end": "0x80111794"
         },
         {
-          "symbol": "fn_80111794",
+          "symbol": "CarrierTightropeEnter",
           "start": "0x80111794",
           "end": "0x801117F8"
         },
         {
-          "symbol": "fn_801117F8",
+          "symbol": "CarrierTightropeUpdate",
           "start": "0x801117F8",
           "end": "0x80111964"
         },
         {
-          "symbol": "fn_80111964",
+          "symbol": "CarrierTightropeExit",
           "start": "0x80111964",
           "end": "0x80111974"
         },
         {
-          "symbol": "fn_80111974",
+          "symbol": "CarrierTightropeInput",
           "start": "0x80111974",
           "end": "0x80111A28"
         },
@@ -5395,12 +5107,12 @@
           "end": "0x80111F80"
         },
         {
-          "symbol": "fn_80111F80",
+          "symbol": "PlyrChaseBallEnter",
           "start": "0x80111F80",
           "end": "0x80111FBC"
         },
         {
-          "symbol": "fn_80111FBC",
+          "symbol": "PlyrChaseBallUpdate",
           "start": "0x80111FBC",
           "end": "0x80112928"
         },
@@ -5460,32 +5172,32 @@
           "end": "0x801135E4"
         },
         {
-          "symbol": "fn_801135E4",
+          "symbol": "PlyrPointToMateEnter",
           "start": "0x801135E4",
           "end": "0x80113604"
         },
         {
-          "symbol": "fn_80113604",
+          "symbol": "PlyrPointToMateUpdate",
           "start": "0x80113604",
           "end": "0x80113680"
         },
         {
-          "symbol": "fn_80113680",
+          "symbol": "PlyrHitStrikeEnter",
           "start": "0x80113680",
           "end": "0x8011380C"
         },
         {
-          "symbol": "fn_8011380C",
+          "symbol": "PlyrHitStrikeUpdate",
           "start": "0x8011380C",
           "end": "0x80113AAC"
         },
         {
-          "symbol": "fn_80113AAC",
+          "symbol": "PlyrHitStrikeExit",
           "start": "0x80113AAC",
           "end": "0x80113B28"
         },
         {
-          "symbol": "fn_80113B28",
+          "symbol": "PlyrHitStrikeInput",
           "start": "0x80113B28",
           "end": "0x80113BCC"
         },
@@ -5500,7 +5212,7 @@
           "end": "0x80113C20"
         },
         {
-          "symbol": "fn_80113C20",
+          "symbol": "PlyrHitImpactEnter",
           "start": "0x80113C20",
           "end": "0x80113E74"
         },
@@ -5510,12 +5222,12 @@
           "end": "0x801147D4"
         },
         {
-          "symbol": "fn_801147D4",
+          "symbol": "PlyrHitImpactExit",
           "start": "0x801147D4",
           "end": "0x80114838"
         },
         {
-          "symbol": "fn_80114838",
+          "symbol": "PlyrHitImpactInput",
           "start": "0x80114838",
           "end": "0x80114A30"
         },
@@ -5545,22 +5257,22 @@
           "end": "0x80114DF4"
         },
         {
-          "symbol": "fn_80114DF4",
+          "symbol": "PlyrHitImpactRelease",
           "start": "0x80114DF4",
           "end": "0x80114E7C"
         },
         {
-          "symbol": "fn_80114E7C",
+          "symbol": "PlyrHitGetOpponent",
           "start": "0x80114E7C",
           "end": "0x80114EE4"
         },
         {
-          "symbol": "fn_80114EE4",
+          "symbol": "PlyrHitGetPowerRatio",
           "start": "0x80114EE4",
           "end": "0x80114F64"
         },
         {
-          "symbol": "fn_80114F64",
+          "symbol": "PlyrHitImpactPushBack",
           "start": "0x80114F64",
           "end": "0x80115248"
         },
@@ -5570,7 +5282,7 @@
           "end": "0x8011569C"
         },
         {
-          "symbol": "fn_8011569C",
+          "symbol": "AssignZoneComputeSpot",
           "start": "0x8011569C",
           "end": "0x801163B4"
         },
@@ -5585,17 +5297,17 @@
           "end": "0x801167C4"
         },
         {
-          "symbol": "fn_801167C4",
+          "symbol": "AssignZoneIsTargetCovered",
           "start": "0x801167C4",
           "end": "0x80116880"
         },
         {
-          "symbol": "fn_80116880",
+          "symbol": "AssignZoneGetOutsideX",
           "start": "0x80116880",
           "end": "0x80116984"
         },
         {
-          "symbol": "fn_80116984",
+          "symbol": "AssignZoneIsOutpaced",
           "start": "0x80116984",
           "end": "0x80116AB8"
         },
@@ -5605,17 +5317,17 @@
           "end": "0x80116B98"
         },
         {
-          "symbol": "fn_80116B98",
+          "symbol": "AssignZoneEnter",
           "start": "0x80116B98",
           "end": "0x80116C34"
         },
         {
-          "symbol": "fn_80116C34",
+          "symbol": "AssignZoneUpdate",
           "start": "0x80116C34",
           "end": "0x801170A0"
         },
         {
-          "symbol": "fn_801170A0",
+          "symbol": "AssignZoneMirrorMessage",
           "start": "0x801170A0",
           "end": "0x801170E8"
         },
@@ -5650,32 +5362,32 @@
           "end": "0x80118210"
         },
         {
-          "symbol": "fn_80118210",
+          "symbol": "AssignZoneUpperEnter",
           "start": "0x80118210",
           "end": "0x801182C8"
         },
         {
-          "symbol": "fn_801182C8",
+          "symbol": "AssignZoneUpperUpdate",
           "start": "0x801182C8",
           "end": "0x80118704"
         },
         {
-          "symbol": "fn_80118704",
+          "symbol": "AssignZoneShiftInit",
           "start": "0x80118704",
           "end": "0x8011875C"
         },
         {
-          "symbol": "fn_8011875C",
+          "symbol": "AssignZoneShiftReset",
           "start": "0x8011875C",
           "end": "0x8011876C"
         },
         {
-          "symbol": "fn_8011876C",
+          "symbol": "AssignZoneShiftShutdown",
           "start": "0x8011876C",
           "end": "0x80118778"
         },
         {
-          "symbol": "fn_80118778",
+          "symbol": "AssignZoneUpperMirrorMessage",
           "start": "0x80118778",
           "end": "0x801187CC"
         },
@@ -5690,97 +5402,97 @@
           "end": "0x8011893C"
         },
         {
-          "symbol": "fn_8011893C",
+          "symbol": "AssignEngageUpdateContact",
           "start": "0x8011893C",
           "end": "0x80118B4C"
         },
         {
-          "symbol": "fn_80118B4C",
+          "symbol": "AssignEngageTryShed",
           "start": "0x80118B4C",
           "end": "0x80119020"
         },
         {
-          "symbol": "fn_80119020",
+          "symbol": "AssignEngageTryWinBlock",
           "start": "0x80119020",
           "end": "0x80119478"
         },
         {
-          "symbol": "fn_80119478",
+          "symbol": "AssignEngageTryShedAll",
           "start": "0x80119478",
           "end": "0x801194F0"
         },
         {
-          "symbol": "fn_801194F0",
+          "symbol": "AssignEngageTryStartContact",
           "start": "0x801194F0",
           "end": "0x80119B98"
         },
         {
-          "symbol": "fn_80119B98",
+          "symbol": "AssignEngageTryDoubleTeam",
           "start": "0x80119B98",
           "end": "0x80119DB4"
         },
         {
-          "symbol": "fn_80119DB4",
+          "symbol": "AssignEngageComputeStrengths",
           "start": "0x80119DB4",
           "end": "0x8011A2C4"
         },
         {
-          "symbol": "fn_8011A2C4",
+          "symbol": "AssignEngageRollOutcome",
           "start": "0x8011A2C4",
           "end": "0x8011A608"
         },
         {
-          "symbol": "fn_8011A608",
+          "symbol": "AssignEngageTrySpecialMove",
           "start": "0x8011A608",
           "end": "0x8011A7B4"
         },
         {
-          "symbol": "fn_8011A7B4",
+          "symbol": "AssignEngagePickMoveTable",
           "start": "0x8011A7B4",
           "end": "0x8011A994"
         },
         {
-          "symbol": "fn_8011A994",
+          "symbol": "AssignEngageCanBlock",
           "start": "0x8011A994",
           "end": "0x8011AB38"
         },
         {
-          "symbol": "fn_8011AB38",
+          "symbol": "AssignEngageUpdateMoves",
           "start": "0x8011AB38",
           "end": "0x8011AFCC"
         },
         {
-          "symbol": "fn_8011AFCC",
+          "symbol": "AssignSortEntriesAscending",
           "start": "0x8011AFCC",
           "end": "0x8011B138"
         },
         {
-          "symbol": "fn_8011B138",
+          "symbol": "AssignSortEntriesDescending",
           "start": "0x8011B138",
           "end": "0x8011B2A4"
         },
         {
-          "symbol": "fn_8011B2A4",
+          "symbol": "AssignEngageIsDefenderEligible",
           "start": "0x8011B2A4",
           "end": "0x8011B4F8"
         },
         {
-          "symbol": "fn_8011B4F8",
+          "symbol": "AssignEngageScoreDefender",
           "start": "0x8011B4F8",
           "end": "0x8011B6E8"
         },
         {
-          "symbol": "fn_8011B6E8",
+          "symbol": "AssignEngageListDefenders",
           "start": "0x8011B6E8",
           "end": "0x8011B83C"
         },
         {
-          "symbol": "fn_8011B83C",
+          "symbol": "AssignEngageListBlockers",
           "start": "0x8011B83C",
           "end": "0x8011BAE0"
         },
         {
-          "symbol": "fn_8011BAE0",
+          "symbol": "AssignEngageGetFocusPoint",
           "start": "0x8011BAE0",
           "end": "0x8011BCDC"
         },
@@ -5795,12 +5507,12 @@
           "end": "0x8011CC10"
         },
         {
-          "symbol": "fn_8011CC10",
+          "symbol": "AssignEngageScorePair",
           "start": "0x8011CC10",
           "end": "0x8011D0BC"
         },
         {
-          "symbol": "fn_8011D0BC",
+          "symbol": "AssignEngageMatchBlockers",
           "start": "0x8011D0BC",
           "end": "0x8011D558"
         },
@@ -5810,27 +5522,27 @@
           "end": "0x8011D654"
         },
         {
-          "symbol": "fn_8011D654",
+          "symbol": "AssignEngageUncrossBlockers",
           "start": "0x8011D654",
           "end": "0x8011D8B4"
         },
         {
-          "symbol": "fn_8011D8B4",
+          "symbol": "AssignEntryListRemoveFirst",
           "start": "0x8011D8B4",
           "end": "0x8011D930"
         },
         {
-          "symbol": "fn_8011D930",
+          "symbol": "AssignEngageBuildLists",
           "start": "0x8011D930",
           "end": "0x8011D9B8"
         },
         {
-          "symbol": "fn_8011D9B8",
+          "symbol": "AssignEngagePickTargets",
           "start": "0x8011D9B8",
           "end": "0x8011DA40"
         },
         {
-          "symbol": "fn_8011DA40",
+          "symbol": "AssignEngageSysTick",
           "start": "0x8011DA40",
           "end": "0x8011DBC0"
         },
@@ -5845,17 +5557,17 @@
           "end": "0x8011DBC8"
         },
         {
-          "symbol": "fn_8011DBC8",
+          "symbol": "AssignEngageResetScales",
           "start": "0x8011DBC8",
           "end": "0x8011DBE0"
         },
         {
-          "symbol": "fn_8011DBE0",
+          "symbol": "AssignIsSameBlockAnim",
           "start": "0x8011DBE0",
           "end": "0x8011DC68"
         },
         {
-          "symbol": "fn_8011DC68",
+          "symbol": "AssignIsBlockMoveAnim",
           "start": "0x8011DC68",
           "end": "0x8011DCA8"
         },
@@ -5870,82 +5582,82 @@
           "end": "0x8011DF3C"
         },
         {
-          "symbol": "fn_8011DF3C",
+          "symbol": "AssignEngageSysInit",
           "start": "0x8011DF3C",
           "end": "0x8011DF8C"
         },
         {
-          "symbol": "fn_8011DF8C",
+          "symbol": "AssignEngageSysShutdown",
           "start": "0x8011DF8C",
           "end": "0x8011DF90"
         },
         {
-          "symbol": "fn_8011DF90",
+          "symbol": "AssignEngageSysReset",
           "start": "0x8011DF90",
           "end": "0x8011E068"
         },
         {
-          "symbol": "fn_8011E068",
+          "symbol": "AssignEngageSysStartPlay",
           "start": "0x8011E068",
           "end": "0x8011E13C"
         },
         {
-          "symbol": "fn_8011E13C",
+          "symbol": "AssignEngageSysUpdate",
           "start": "0x8011E13C",
           "end": "0x8011E188"
         },
         {
-          "symbol": "fn_8011E188",
+          "symbol": "AssignEngageSysGetFrames",
           "start": "0x8011E188",
           "end": "0x8011E194"
         },
         {
-          "symbol": "fn_8011E194",
+          "symbol": "AssignEngageSetFlags",
           "start": "0x8011E194",
           "end": "0x8011E1A8"
         },
         {
-          "symbol": "fn_8011E1A8",
+          "symbol": "AssignEngageClearFlags",
           "start": "0x8011E1A8",
           "end": "0x8011E1BC"
         },
         {
-          "symbol": "fn_8011E1BC",
+          "symbol": "AssignEngageStart",
           "start": "0x8011E1BC",
           "end": "0x8011E240"
         },
         {
-          "symbol": "fn_8011E240",
+          "symbol": "AssignEngageEnd",
           "start": "0x8011E240",
           "end": "0x8011E33C"
         },
         {
-          "symbol": "fn_8011E33C",
+          "symbol": "AssignEngageSetOpponent",
           "start": "0x8011E33C",
           "end": "0x8011E3A4"
         },
         {
-          "symbol": "fn_8011E3A4",
+          "symbol": "AssignEngageClear",
           "start": "0x8011E3A4",
           "end": "0x8011E3EC"
         },
         {
-          "symbol": "fn_8011E3EC",
+          "symbol": "AssignEngageSetMode",
           "start": "0x8011E3EC",
           "end": "0x8011E3F4"
         },
         {
-          "symbol": "fn_8011E3F4",
+          "symbol": "AssignEngageIsInContact",
           "start": "0x8011E3F4",
           "end": "0x8011E484"
         },
         {
-          "symbol": "fn_8011E484",
+          "symbol": "AssignEngageCanContact",
           "start": "0x8011E484",
           "end": "0x8011E7CC"
         },
         {
-          "symbol": "fn_8011E7CC",
+          "symbol": "AssignEngageAddScale",
           "start": "0x8011E7CC",
           "end": "0x8011E884"
         },
@@ -5960,17 +5672,17 @@
           "end": "0x8011E8A4"
         },
         {
-          "symbol": "fn_8011E8A4",
+          "symbol": "AssignEngageIsFree",
           "start": "0x8011E8A4",
           "end": "0x8011E8D8"
         },
         {
-          "symbol": "fn_8011E8D8",
+          "symbol": "AssignEngageRelease",
           "start": "0x8011E8D8",
           "end": "0x8011E938"
         },
         {
-          "symbol": "fn_8011E938",
+          "symbol": "AssignEngageSysSetFocus",
           "start": "0x8011E938",
           "end": "0x8011E95C"
         },
@@ -5980,12 +5692,12 @@
           "end": "0x8011E9B4"
         },
         {
-          "symbol": "fn_8011E9B4",
+          "symbol": "AssignEngageIsEngaged",
           "start": "0x8011E9B4",
           "end": "0x8011E9D8"
         },
         {
-          "symbol": "fn_8011E9D8",
+          "symbol": "AssignIsBlockBeforeRoute",
           "start": "0x8011E9D8",
           "end": "0x8011EAC0"
         },
@@ -6005,77 +5717,77 @@
           "end": "0x8011EFD4"
         },
         {
-          "symbol": "fn_8011EFD4",
+          "symbol": "AssignPlayInfoSyncCompare",
           "start": "0x8011EFD4",
           "end": "0x8011F068"
         },
         {
-          "symbol": "fn_8011F068",
+          "symbol": "AssignPlayInfoUpdateSpotX",
           "start": "0x8011F068",
           "end": "0x8011F0D8"
         },
         {
-          "symbol": "fn_8011F0D8",
+          "symbol": "AssignPlayInfoInit",
           "start": "0x8011F0D8",
           "end": "0x8011F174"
         },
         {
-          "symbol": "fn_8011F174",
+          "symbol": "AssignPlayInfoShutdown",
           "start": "0x8011F174",
           "end": "0x8011F1A4"
         },
         {
-          "symbol": "fn_8011F1A4",
+          "symbol": "AssignIsPlayType11To18",
           "start": "0x8011F1A4",
           "end": "0x8011F1CC"
         },
         {
-          "symbol": "fn_8011F1CC",
+          "symbol": "AssignPlayHasSlots",
           "start": "0x8011F1CC",
           "end": "0x8011F1F4"
         },
         {
-          "symbol": "fn_8011F1F4",
+          "symbol": "AssignIsPlayType14",
           "start": "0x8011F1F4",
           "end": "0x8011F228"
         },
         {
-          "symbol": "fn_8011F228",
+          "symbol": "AssignIsPlayType16",
           "start": "0x8011F228",
           "end": "0x8011F25C"
         },
         {
-          "symbol": "fn_8011F25C",
+          "symbol": "AssignIsPlayType4",
           "start": "0x8011F25C",
           "end": "0x8011F290"
         },
         {
-          "symbol": "fn_8011F290",
+          "symbol": "AssignIsPlayType18",
           "start": "0x8011F290",
           "end": "0x8011F2C4"
         },
         {
-          "symbol": "fn_8011F2C4",
+          "symbol": "AssignIsPlayType2",
           "start": "0x8011F2C4",
           "end": "0x8011F2F8"
         },
         {
-          "symbol": "fn_8011F2F8",
+          "symbol": "AssignIsPlayType5",
           "start": "0x8011F2F8",
           "end": "0x8011F32C"
         },
         {
-          "symbol": "fn_8011F32C",
+          "symbol": "AssignIsPlayType21",
           "start": "0x8011F32C",
           "end": "0x8011F354"
         },
         {
-          "symbol": "fn_8011F354",
+          "symbol": "AssignIsSnapPlayType21",
           "start": "0x8011F354",
           "end": "0x8011F37C"
         },
         {
-          "symbol": "fn_8011F37C",
+          "symbol": "AssignGetPlayFlag16",
           "start": "0x8011F37C",
           "end": "0x8011F3A8"
         },
@@ -6085,22 +5797,22 @@
           "end": "0x8011F45C"
         },
         {
-          "symbol": "fn_8011F45C",
+          "symbol": "AssignPlayInfoSetSpotIndex",
           "start": "0x8011F45C",
           "end": "0x8011F4C8"
         },
         {
-          "symbol": "fn_8011F4C8",
+          "symbol": "AssignPlayInfoGetSpotIndex",
           "start": "0x8011F4C8",
           "end": "0x8011F4D4"
         },
         {
-          "symbol": "fn_8011F4D4",
+          "symbol": "AssignPlayInfoGetSpotX",
           "start": "0x8011F4D4",
           "end": "0x8011F4E0"
         },
         {
-          "symbol": "fn_8011F4E0",
+          "symbol": "AssignPlayInfoGetCover",
           "start": "0x8011F4E0",
           "end": "0x8011F4EC"
         },
@@ -6110,7 +5822,7 @@
           "end": "0x8011F4F8"
         },
         {
-          "symbol": "fn_8011F4F8",
+          "symbol": "AssignPlayInfoGetBallRelease",
           "start": "0x8011F4F8",
           "end": "0x8011F50C"
         },
@@ -6120,112 +5832,112 @@
           "end": "0x8011F518"
         },
         {
-          "symbol": "fn_8011F518",
+          "symbol": "AssignPlayInfoGetPassRecord",
           "start": "0x8011F518",
           "end": "0x8011F524"
         },
         {
-          "symbol": "fn_8011F524",
+          "symbol": "AssignIsSnapPlayType2Or17",
           "start": "0x8011F524",
           "end": "0x8011F54C"
         },
         {
-          "symbol": "fn_8011F54C",
+          "symbol": "AssignGetKeyPlayer",
           "start": "0x8011F54C",
           "end": "0x8011F574"
         },
         {
-          "symbol": "fn_8011F574",
+          "symbol": "AssignPlayInfoResetPitchCounts",
           "start": "0x8011F574",
           "end": "0x8011F59C"
         },
         {
-          "symbol": "fn_8011F59C",
+          "symbol": "AssignPlayInfoGetPitchCount",
           "start": "0x8011F59C",
           "end": "0x8011F5AC"
         },
         {
-          "symbol": "fn_8011F5AC",
+          "symbol": "AssignPlayInfoAddPitch",
           "start": "0x8011F5AC",
           "end": "0x8011F5CC"
         },
         {
-          "symbol": "fn_8011F5CC",
+          "symbol": "AssignPursueAlloc",
           "start": "0x8011F5CC",
           "end": "0x8011F698"
         },
         {
-          "symbol": "fn_8011F698",
+          "symbol": "AssignPursueSyncAlloc",
           "start": "0x8011F698",
           "end": "0x8011F6BC"
         },
         {
-          "symbol": "fn_8011F6BC",
+          "symbol": "AssignPursueSyncFree",
           "start": "0x8011F6BC",
           "end": "0x8011F71C"
         },
         {
-          "symbol": "fn_8011F71C",
+          "symbol": "AssignPursueSyncCompare",
           "start": "0x8011F71C",
           "end": "0x8011F904"
         },
         {
-          "symbol": "fn_8011F904",
+          "symbol": "AssignPursueSyncSave",
           "start": "0x8011F904",
           "end": "0x8011F99C"
         },
         {
-          "symbol": "fn_8011F99C",
+          "symbol": "AssignPursueSyncLoad",
           "start": "0x8011F99C",
           "end": "0x8011FA54"
         },
         {
-          "symbol": "fn_8011FA54",
+          "symbol": "AssignPursueSyncGetSize",
           "start": "0x8011FA54",
           "end": "0x8011FA78"
         },
         {
-          "symbol": "fn_8011FA78",
+          "symbol": "AssignPursueCompareX",
           "start": "0x8011FA78",
           "end": "0x8011FAFC"
         },
         {
-          "symbol": "fn_8011FAFC",
+          "symbol": "AssignPursueCompareY",
           "start": "0x8011FAFC",
           "end": "0x8011FB80"
         },
         {
-          "symbol": "fn_8011FB80",
+          "symbol": "AssignPursueCompareEntry",
           "start": "0x8011FB80",
           "end": "0x8011FBA8"
         },
         {
-          "symbol": "fn_8011FBA8",
+          "symbol": "AssignPursueSwapByte",
           "start": "0x8011FBA8",
           "end": "0x8011FBBC"
         },
         {
-          "symbol": "fn_8011FBBC",
+          "symbol": "AssignPursueSwapEntry",
           "start": "0x8011FBBC",
           "end": "0x8011FBE0"
         },
         {
-          "symbol": "fn_8011FBE0",
+          "symbol": "AssignPursueFillDistances",
           "start": "0x8011FBE0",
           "end": "0x8011FCA4"
         },
         {
-          "symbol": "fn_8011FCA4",
+          "symbol": "AssignPursueSort",
           "start": "0x8011FCA4",
           "end": "0x8011FD64"
         },
         {
-          "symbol": "fn_8011FD64",
+          "symbol": "AssignPursueGetPositionGroup",
           "start": "0x8011FD64",
           "end": "0x8011FE0C"
         },
         {
-          "symbol": "fn_8011FE0C",
+          "symbol": "AssignPursueAssignKinds",
           "start": "0x8011FE0C",
           "end": "0x80120384"
         },
@@ -6235,32 +5947,32 @@
           "end": "0x8012055C"
         },
         {
-          "symbol": "fn_8012055C",
+          "symbol": "AssignPursueInit",
           "start": "0x8012055C",
           "end": "0x8012060C"
         },
         {
-          "symbol": "fn_8012060C",
+          "symbol": "AssignPursueShutdown",
           "start": "0x8012060C",
           "end": "0x80120618"
         },
         {
-          "symbol": "fn_80120618",
+          "symbol": "AssignPursueReset",
           "start": "0x80120618",
           "end": "0x80120720"
         },
         {
-          "symbol": "fn_80120720",
+          "symbol": "AssignPursueTick",
           "start": "0x80120720",
           "end": "0x8012078C"
         },
         {
-          "symbol": "fn_8012078C",
+          "symbol": "AssignPursueGet",
           "start": "0x8012078C",
           "end": "0x80120794"
         },
         {
-          "symbol": "fn_80120794",
+          "symbol": "AssignGetPursuitHeading",
           "start": "0x80120794",
           "end": "0x801208C8"
         },
@@ -6275,42 +5987,42 @@
           "end": "0x80120B4C"
         },
         {
-          "symbol": "fn_80120B4C",
+          "symbol": "AssignListClearValue",
           "start": "0x80120B4C",
           "end": "0x80120B84"
         },
         {
-          "symbol": "fn_80120B84",
+          "symbol": "AssignGapSortPoints",
           "start": "0x80120B84",
           "end": "0x80120CDC"
         },
         {
-          "symbol": "fn_80120CDC",
+          "symbol": "AssignGapClassifyPoint",
           "start": "0x80120CDC",
           "end": "0x80120D98"
         },
         {
-          "symbol": "fn_80120D98",
+          "symbol": "AssignGetJointBounds",
           "start": "0x80120D98",
           "end": "0x80120E98"
         },
         {
-          "symbol": "fn_80120E98",
+          "symbol": "AssignGapRemovePoint",
           "start": "0x80120E98",
           "end": "0x80120EF8"
         },
         {
-          "symbol": "fn_80120EF8",
+          "symbol": "AssignGapOrderPoints",
           "start": "0x80120EF8",
           "end": "0x80121264"
         },
         {
-          "symbol": "fn_80121264",
+          "symbol": "AssignGapCollectPoints",
           "start": "0x80121264",
           "end": "0x801218EC"
         },
         {
-          "symbol": "fn_801218EC",
+          "symbol": "AssignGapIsInside",
           "start": "0x801218EC",
           "end": "0x80121918"
         },
@@ -6325,147 +6037,147 @@
           "end": "0x80121CB0"
         },
         {
-          "symbol": "fn_80121CB0",
+          "symbol": "AssignGapAdjustHeading",
           "start": "0x80121CB0",
           "end": "0x80122670"
         },
         {
-          "symbol": "fn_80122670",
+          "symbol": "AssignGapBuildGaps",
           "start": "0x80122670",
           "end": "0x801227DC"
         },
         {
-          "symbol": "fn_801227DC",
+          "symbol": "AssignGapScore",
           "start": "0x801227DC",
           "end": "0x80123024"
         },
         {
-          "symbol": "fn_80123024",
+          "symbol": "AssignGapScoreAll",
           "start": "0x80123024",
           "end": "0x801230B8"
         },
         {
-          "symbol": "fn_801230B8",
+          "symbol": "AssignGapGetBest",
           "start": "0x801230B8",
           "end": "0x8012311C"
         },
         {
-          "symbol": "fn_8012311C",
+          "symbol": "AssignGapPlan",
           "start": "0x8012311C",
           "end": "0x80123174"
         },
         {
-          "symbol": "fn_80123174",
+          "symbol": "AssignGapGetBestOrNull",
           "start": "0x80123174",
           "end": "0x801231E4"
         },
         {
-          "symbol": "fn_801231E4",
+          "symbol": "AssignGapGetHeading",
           "start": "0x801231E4",
           "end": "0x80123254"
         },
         {
-          "symbol": "fn_80123254",
+          "symbol": "AssignDirCompareCost",
           "start": "0x80123254",
           "end": "0x8012327C"
         },
         {
-          "symbol": "fn_8012327C",
+          "symbol": "AssignDirCostFieldShape",
           "start": "0x8012327C",
           "end": "0x80123594"
         },
         {
-          "symbol": "fn_80123594",
+          "symbol": "AssignDirCostCrowd",
           "start": "0x80123594",
           "end": "0x8012368C"
         },
         {
-          "symbol": "fn_8012368C",
+          "symbol": "AssignDirCostLooseOpponents",
           "start": "0x8012368C",
           "end": "0x801237F4"
         },
         {
-          "symbol": "fn_801237F4",
+          "symbol": "AssignDirCostCone",
           "start": "0x801237F4",
           "end": "0x80123C2C"
         },
         {
-          "symbol": "fn_80123C2C",
+          "symbol": "AssignDirCostDefenseCone",
           "start": "0x80123C2C",
           "end": "0x80123E2C"
         },
         {
-          "symbol": "fn_80123E2C",
+          "symbol": "AssignDirCostNone",
           "start": "0x80123E2C",
           "end": "0x80123E30"
         },
         {
-          "symbol": "fn_80123E30",
+          "symbol": "AssignDirCostOpponents",
           "start": "0x80123E30",
           "end": "0x80123F48"
         },
         {
-          "symbol": "fn_80123F48",
+          "symbol": "AssignDirCostDefense",
           "start": "0x80123F48",
           "end": "0x801242E0"
         },
         {
-          "symbol": "fn_801242E0",
+          "symbol": "AssignDirGetSpreadCost",
           "start": "0x801242E0",
           "end": "0x8012430C"
         },
         {
-          "symbol": "fn_8012430C",
+          "symbol": "AssignDirEvaluate",
           "start": "0x8012430C",
           "end": "0x80124374"
         },
         {
-          "symbol": "fn_80124374",
+          "symbol": "AssignDirEvaluateVs",
           "start": "0x80124374",
           "end": "0x801243E0"
         },
         {
-          "symbol": "fn_801243E0",
+          "symbol": "AssignDirGetBestOctant",
           "start": "0x801243E0",
           "end": "0x801244F0"
         },
         {
-          "symbol": "fn_801244F0",
+          "symbol": "AssignFindNearestPlayer",
           "start": "0x801244F0",
           "end": "0x801245DC"
         },
         {
-          "symbol": "fn_801245DC",
+          "symbol": "AssignFindNearestInCone",
           "start": "0x801245DC",
           "end": "0x80124714"
         },
         {
-          "symbol": "fn_80124714",
+          "symbol": "AssignIsLaneClear",
           "start": "0x80124714",
           "end": "0x801248D4"
         },
         {
-          "symbol": "fn_801248D4",
+          "symbol": "AssignIsPathClear",
           "start": "0x801248D4",
           "end": "0x80124B1C"
         },
         {
-          "symbol": "fn_80124B1C",
+          "symbol": "AssignIsInLane",
           "start": "0x80124B1C",
           "end": "0x80124C28"
         },
         {
-          "symbol": "fn_80124C28",
+          "symbol": "AssignFindNearestAhead",
           "start": "0x80124C28",
           "end": "0x80124CE4"
         },
         {
-          "symbol": "fn_80124CE4",
+          "symbol": "AssignFindNearestInLane",
           "start": "0x80124CE4",
           "end": "0x80124E5C"
         },
         {
-          "symbol": "fn_80124E5C",
+          "symbol": "AssignFindNearestFreeInLane",
           "start": "0x80124E5C",
           "end": "0x80124FE0"
         },
@@ -6475,22 +6187,22 @@
           "end": "0x80125004"
         },
         {
-          "symbol": "fn_80125004",
+          "symbol": "AssignDirGetRankedCost",
           "start": "0x80125004",
           "end": "0x8012506C"
         },
         {
-          "symbol": "fn_8012506C",
+          "symbol": "AssignDirGetTotalCost",
           "start": "0x8012506C",
           "end": "0x801250B8"
         },
         {
-          "symbol": "fn_801250B8",
+          "symbol": "AssignDirGetTotalCostVs",
           "start": "0x801250B8",
           "end": "0x8012510C"
         },
         {
-          "symbol": "fn_8012510C",
+          "symbol": "AssignDirGetBestHeading",
           "start": "0x8012510C",
           "end": "0x801251FC"
         },
@@ -6535,37 +6247,37 @@
           "end": "0x80125594"
         },
         {
-          "symbol": "fn_80125594",
+          "symbol": "PlyrChaseCarrierIntercept",
           "start": "0x80125594",
           "end": "0x80125708"
         },
         {
-          "symbol": "fn_80125708",
+          "symbol": "PlyrChaseCarrierCutOff",
           "start": "0x80125708",
           "end": "0x80125B74"
         },
         {
-          "symbol": "fn_80125B74",
+          "symbol": "PlyrChaseCarrierSteer",
           "start": "0x80125B74",
           "end": "0x80125C28"
         },
         {
-          "symbol": "fn_80125C28",
+          "symbol": "PlyrChaseCarrierRollTackle",
           "start": "0x80125C28",
           "end": "0x80125D98"
         },
         {
-          "symbol": "fn_80125D98",
+          "symbol": "PlyrChaseCarrierTryTackle",
           "start": "0x80125D98",
           "end": "0x80125DF0"
         },
         {
-          "symbol": "fn_80125DF0",
+          "symbol": "PlyrChaseCarrierEnter",
           "start": "0x80125DF0",
           "end": "0x80125E20"
         },
         {
-          "symbol": "fn_80125E20",
+          "symbol": "PlyrChaseCarrierUpdate",
           "start": "0x80125E20",
           "end": "0x80125EC8"
         },
@@ -6575,7 +6287,7 @@
           "end": "0x80125F10"
         },
         {
-          "symbol": "_GLOBAL_.I.fn_800EFC68",
+          "symbol": "_GLOBAL_.I.PlyrStateQueuePop",
           "start": "0x80125F10",
           "end": "0x80125F3C"
         }
@@ -6584,969 +6296,6 @@
         "_StrippedScaleByEight",
         "_StrippedClampNonNegative",
         "_StrippedScaleTenPlusFive"
-      ]
-    },
-    {
-      "source": "src/game/ScrmRules.cpp",
-      "profile": "game_cpp",
-      "evidence": "evidence.tsv provisional unit row for src/game/ScrmRules.cpp (was src/game/cu_80176F18.cpp, replacing candidate cu_80176F18), individual exact function extents, exact data rows for its .rodata literals and vtables, its .data table 0x802E9ADC-0x802E9AF4 (_ScrmStat_aTeamBaseline), .sdata, .bss and .sbss objects and .ctors word, the compiler, type, source-form, name and linker rows (the linker rows record the two functions the target discarded, file-static in the source and unregistered). The .sbss entry 0x803ECB24-0x803ECB38 is a bounding range for the storage list, which places the unit's three .sbss objects individually; its words 0x803ECB2C and 0x803ECB30 belong to src/game/Possession.cpp and are not claimed. The source is linked with holdouts (units.json, with the same three .sbss statics in its storage map); the non-exact function stays registered here as its partial.",
-      "sections": [
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x80176F18",
-          "end": "0x8017CB40"
-        },
-        {
-          "section": ".rodata",
-          "placement": ".data3",
-          "start": "0x802A5578",
-          "end": "0x802A57A0"
-        },
-        {
-          "section": ".data",
-          "placement": ".data4",
-          "start": "0x802E9ADC",
-          "end": "0x802E9AF4"
-        },
-        {
-          "section": ".sdata",
-          "placement": ".data5",
-          "start": "0x803EB440",
-          "end": "0x803EB45C"
-        },
-        {
-          "section": ".bss",
-          "placement": ".bss",
-          "start": "0x80361F88",
-          "end": "0x80362598"
-        },
-        {
-          "section": ".sbss",
-          "placement": ".sbss",
-          "start": "0x803ECB24",
-          "end": "0x803ECB38"
-        },
-        {
-          "section": ".ctors",
-          "placement": ".data2",
-          "start": "0x80289AF0",
-          "end": "0x80289AF4"
-        }
-      ],
-      "functions": [
-        {
-          "symbol": "ScrmGetBoundaryWallFlags",
-          "start": "0x80176F18",
-          "end": "0x8017710C"
-        },
-        {
-          "symbol": "ScrmCollectBoundaryWalls",
-          "start": "0x8017710C",
-          "end": "0x801772F4"
-        },
-        {
-          "symbol": "ScrmClampSpot",
-          "start": "0x801772F4",
-          "end": "0x80177410"
-        },
-        {
-          "symbol": "GetScoreLimit__11ScrmRuleSet",
-          "start": "0x80177410",
-          "end": "0x80177434"
-        },
-        {
-          "symbol": "GetWinner__11ScrmRuleSet",
-          "start": "0x80177434",
-          "end": "0x801774C0"
-        },
-        {
-          "symbol": "AwardWin__11ScrmRuleSeti",
-          "start": "0x801774C0",
-          "end": "0x8017755C"
-        },
-        {
-          "symbol": "IsNearWin__11ScrmRuleSeti",
-          "start": "0x8017755C",
-          "end": "0x80177600"
-        },
-        {
-          "symbol": "IsOpponentNearWin__11ScrmRuleSeti",
-          "start": "0x80177600",
-          "end": "0x80177638"
-        },
-        {
-          "symbol": "GetScoreType__11ScrmRuleSet",
-          "start": "0x80177638",
-          "end": "0x80177640"
-        },
-        {
-          "symbol": "GetScore__11ScrmRuleSeti",
-          "start": "0x80177640",
-          "end": "0x80177664"
-        },
-        {
-          "symbol": "IsTimed__11ScrmRuleSet",
-          "start": "0x80177664",
-          "end": "0x8017766C"
-        },
-        {
-          "symbol": "IsWinAwarded__11ScrmRuleSet",
-          "start": "0x8017766C",
-          "end": "0x80177674"
-        },
-        {
-          "symbol": "GetGameTime__11ScrmRuleSet",
-          "start": "0x80177674",
-          "end": "0x8017767C"
-        },
-        {
-          "symbol": "ResetPlaySpot__11ScrmRuleSet",
-          "start": "0x8017767C",
-          "end": "0x801776D0"
-        },
-        {
-          "symbol": "GetTeamSize__11ScrmRuleSet",
-          "start": "0x801776D0",
-          "end": "0x801776D8"
-        },
-        {
-          "symbol": "AllowsAudibles__11ScrmRuleSet",
-          "start": "0x801776D8",
-          "end": "0x80177720"
-        },
-        {
-          "symbol": "AllowsPrediction__11ScrmRuleSet",
-          "start": "0x80177720",
-          "end": "0x80177768"
-        },
-        {
-          "symbol": "ResetGame__11ScrmRuleSeti",
-          "start": "0x80177768",
-          "end": "0x801777F4"
-        },
-        {
-          "symbol": "UsesBothTeams__11ScrmRuleSet",
-          "start": "0x801777F4",
-          "end": "0x801777FC"
-        },
-        {
-          "symbol": "EndPlay__11ScrmRuleSet",
-          "start": "0x801777FC",
-          "end": "0x801778EC"
-        },
-        {
-          "symbol": "GetScoreLimit__16ScrmStyleRuleSet",
-          "start": "0x801778EC",
-          "end": "0x80177910"
-        },
-        {
-          "symbol": "GetWinner__16ScrmStyleRuleSet",
-          "start": "0x80177910",
-          "end": "0x80177930"
-        },
-        {
-          "symbol": "IsNearWin__16ScrmStyleRuleSeti",
-          "start": "0x80177930",
-          "end": "0x801779AC"
-        },
-        {
-          "symbol": "GetScoreType__16ScrmStyleRuleSet",
-          "start": "0x801779AC",
-          "end": "0x801779B4"
-        },
-        {
-          "symbol": "GetScore__16ScrmStyleRuleSeti",
-          "start": "0x801779B4",
-          "end": "0x801779D8"
-        },
-        {
-          "symbol": "ScrmInit",
-          "start": "0x801779D8",
-          "end": "0x80177B54"
-        },
-        {
-          "symbol": "ScrmShutdown",
-          "start": "0x80177B54",
-          "end": "0x80177B7C"
-        },
-        {
-          "symbol": "ScrmResetGame",
-          "start": "0x80177B7C",
-          "end": "0x80177BCC"
-        },
-        {
-          "symbol": "ScrmUpdate",
-          "start": "0x80177BCC",
-          "end": "0x80177C38"
-        },
-        {
-          "symbol": "ScrmGetPlayTurnovers",
-          "start": "0x80177C38",
-          "end": "0x80177C44"
-        },
-        {
-          "symbol": "ScrmSetPlayTurnovers",
-          "start": "0x80177C44",
-          "end": "0x80177C50"
-        },
-        {
-          "symbol": "ScrmChangePossession",
-          "start": "0x80177C50",
-          "end": "0x80177D54"
-        },
-        {
-          "symbol": "ScrmSaveFieldFlip",
-          "start": "0x80177D54",
-          "end": "0x80177D78"
-        },
-        {
-          "symbol": "ScrmRestoreFieldFlip",
-          "start": "0x80177D78",
-          "end": "0x80177D88"
-        },
-        {
-          "symbol": "ScrmFlipForDrive",
-          "start": "0x80177D88",
-          "end": "0x80177E6C"
-        },
-        {
-          "symbol": "ScrmMirrorField",
-          "start": "0x80177E6C",
-          "end": "0x80177F70"
-        },
-        {
-          "symbol": "ScrmGetDown",
-          "start": "0x80177F70",
-          "end": "0x80177F7C"
-        },
-        {
-          "symbol": "ScrmGetPlayDown",
-          "start": "0x80177F7C",
-          "end": "0x80177F88"
-        },
-        {
-          "symbol": "ScrmSetDown",
-          "start": "0x80177F88",
-          "end": "0x80177FD4"
-        },
-        {
-          "symbol": "ScrmSetPlayDown",
-          "start": "0x80177FD4",
-          "end": "0x80177FE0"
-        },
-        {
-          "symbol": "ScrmGetBallSpot",
-          "start": "0x80177FE0",
-          "end": "0x80177FFC"
-        },
-        {
-          "symbol": "ScrmGetTeamSetupSpot",
-          "start": "0x80177FFC",
-          "end": "0x80178070"
-        },
-        {
-          "symbol": "ScrmGetPlayStartSpot",
-          "start": "0x80178070",
-          "end": "0x8017808C"
-        },
-        {
-          "symbol": "ScrmGetMarkerSpot",
-          "start": "0x8017808C",
-          "end": "0x801780A8"
-        },
-        {
-          "symbol": "ScrmSetBallSpot",
-          "start": "0x801780A8",
-          "end": "0x8017813C"
-        },
-        {
-          "symbol": "ScrmSetMarkerSpot",
-          "start": "0x8017813C",
-          "end": "0x80178194"
-        },
-        {
-          "symbol": "ScrmGetYardsToGo",
-          "start": "0x80178194",
-          "end": "0x80178264"
-        },
-        {
-          "symbol": "ScrmSetDeadBallSpot",
-          "start": "0x80178264",
-          "end": "0x8017827C"
-        },
-        {
-          "symbol": "ScrmGetDeadBallSpot",
-          "start": "0x8017827C",
-          "end": "0x80178298"
-        },
-        {
-          "symbol": "ScrmGetLineToGain",
-          "start": "0x80178298",
-          "end": "0x801782A4"
-        },
-        {
-          "symbol": "ScrmGetPrevLineToGain",
-          "start": "0x801782A4",
-          "end": "0x801782B0"
-        },
-        {
-          "symbol": "ScrmSetFirstDownLine",
-          "start": "0x801782B0",
-          "end": "0x801782F4"
-        },
-        {
-          "symbol": "ScrmSetLineToGain",
-          "start": "0x801782F4",
-          "end": "0x80178308"
-        },
-        {
-          "symbol": "ScrmGetOffenseTeam",
-          "start": "0x80178308",
-          "end": "0x80178320"
-        },
-        {
-          "symbol": "ScrmGetDefenseTeam",
-          "start": "0x80178320",
-          "end": "0x8017833C"
-        },
-        {
-          "symbol": "ScrmSetOffenseTeam",
-          "start": "0x8017833C",
-          "end": "0x80178348"
-        },
-        {
-          "symbol": "ScrmGetSnapOffense",
-          "start": "0x80178348",
-          "end": "0x80178354"
-        },
-        {
-          "symbol": "ScrmSetSnapOffense",
-          "start": "0x80178354",
-          "end": "0x80178360"
-        },
-        {
-          "symbol": "ScrmGetSnapDefense",
-          "start": "0x80178360",
-          "end": "0x80178370"
-        },
-        {
-          "symbol": "ScrmEndPlay",
-          "start": "0x80178370",
-          "end": "0x801783AC"
-        },
-        {
-          "symbol": "ScrmTestPlayFlag",
-          "start": "0x801783AC",
-          "end": "0x801783D0"
-        },
-        {
-          "symbol": "ScrmSetPlayFlag",
-          "start": "0x801783D0",
-          "end": "0x8017840C"
-        },
-        {
-          "symbol": "ScrmResetPlay",
-          "start": "0x8017840C",
-          "end": "0x801784C4"
-        },
-        {
-          "symbol": "ScrmIsFieldFlipped",
-          "start": "0x801784C4",
-          "end": "0x801784E8"
-        },
-        {
-          "symbol": "ScrmHasFieldFlippedInPlay",
-          "start": "0x801784E8",
-          "end": "0x80178508"
-        },
-        {
-          "symbol": "ScrmClassifyPosition",
-          "start": "0x80178508",
-          "end": "0x80178718"
-        },
-        {
-          "symbol": "ScrmSetTackler",
-          "start": "0x80178718",
-          "end": "0x8017876C"
-        },
-        {
-          "symbol": "ScrmGetTackler",
-          "start": "0x8017876C",
-          "end": "0x80178794"
-        },
-        {
-          "symbol": "ScrmGetTacklerInfo",
-          "start": "0x80178794",
-          "end": "0x801787A0"
-        },
-        {
-          "symbol": "ScrmIsNotReplay",
-          "start": "0x801787A0",
-          "end": "0x801787D0"
-        },
-        {
-          "symbol": "ScrmGetInfo",
-          "start": "0x801787D0",
-          "end": "0x801787DC"
-        },
-        {
-          "symbol": "ScrmGetTeamScore",
-          "start": "0x801787DC",
-          "end": "0x801787FC"
-        },
-        {
-          "symbol": "ScrmSetTeamScore",
-          "start": "0x801787FC",
-          "end": "0x8017881C"
-        },
-        {
-          "symbol": "ScrmGetRuleScore",
-          "start": "0x8017881C",
-          "end": "0x8017885C"
-        },
-        {
-          "symbol": "ScrmClearDriveBallPlaced",
-          "start": "0x8017885C",
-          "end": "0x8017886C"
-        },
-        {
-          "symbol": "ScrmGetPlayResult",
-          "start": "0x8017886C",
-          "end": "0x80178878"
-        },
-        {
-          "symbol": "ScrmSetPlayResult",
-          "start": "0x80178878",
-          "end": "0x801788D8"
-        },
-        {
-          "symbol": "ScrmGetScoreGoal",
-          "start": "0x801788D8",
-          "end": "0x8017894C"
-        },
-        {
-          "symbol": "PlaceBallForDrive__11ScrmRuleSeti",
-          "start": "0x8017894C",
-          "end": "0x801789F8"
-        },
-        {
-          "symbol": "ScrmQuarterEnd",
-          "start": "0x801789F8",
-          "end": "0x801789FC"
-        },
-        {
-          "symbol": "ScrmSetSidelineX",
-          "start": "0x801789FC",
-          "end": "0x80178A08"
-        },
-        {
-          "symbol": "ScrmGetSidelineX",
-          "start": "0x80178A08",
-          "end": "0x80178A14"
-        },
-        {
-          "symbol": "ScrmSetGoalLineY",
-          "start": "0x80178A14",
-          "end": "0x80178A20"
-        },
-        {
-          "symbol": "ScrmSetFirstDownInterval",
-          "start": "0x80178A20",
-          "end": "0x80178A2C"
-        },
-        {
-          "symbol": "ScrmGetGoalLineY",
-          "start": "0x80178A2C",
-          "end": "0x80178A38"
-        },
-        {
-          "symbol": "ScrmSetEndLineY",
-          "start": "0x80178A38",
-          "end": "0x80178A44"
-        },
-        {
-          "symbol": "ScrmGetEndLineY",
-          "start": "0x80178A44",
-          "end": "0x80178A50"
-        },
-        {
-          "symbol": "ScrmSetSpotLimitX",
-          "start": "0x80178A50",
-          "end": "0x80178A5C"
-        },
-        {
-          "symbol": "ScrmGetSpotLimitX",
-          "start": "0x80178A5C",
-          "end": "0x80178A68"
-        },
-        {
-          "symbol": "ScrmGetDistanceToBounds",
-          "start": "0x80178A68",
-          "end": "0x80178AE0"
-        },
-        {
-          "symbol": "ScrmGetWinner",
-          "start": "0x80178AE0",
-          "end": "0x80178B1C"
-        },
-        {
-          "symbol": "ScrmAwardWin",
-          "start": "0x80178B1C",
-          "end": "0x80178B5C"
-        },
-        {
-          "symbol": "ScrmLoadFieldDimensions",
-          "start": "0x80178B5C",
-          "end": "0x80178BA4"
-        },
-        {
-          "symbol": "ScrmIsNearWin",
-          "start": "0x80178BA4",
-          "end": "0x80178BE4"
-        },
-        {
-          "symbol": "ScrmIsOpponentNearWin",
-          "start": "0x80178BE4",
-          "end": "0x80178C24"
-        },
-        {
-          "symbol": "ScrmIsTimed",
-          "start": "0x80178C24",
-          "end": "0x80178C60"
-        },
-        {
-          "symbol": "ScrmGetGameTime",
-          "start": "0x80178C60",
-          "end": "0x80178C9C"
-        },
-        {
-          "symbol": "ScrmUsesBothTeams",
-          "start": "0x80178C9C",
-          "end": "0x80178CD8"
-        },
-        {
-          "symbol": "ScrmPlaceBallForDrive",
-          "start": "0x80178CD8",
-          "end": "0x80178D18"
-        },
-        {
-          "symbol": "ScrmGetTeamPlayerCount",
-          "start": "0x80178D18",
-          "end": "0x80178D70"
-        },
-        {
-          "symbol": "ScrmGetActivePlayerCount",
-          "start": "0x80178D70",
-          "end": "0x80178DC8"
-        },
-        {
-          "symbol": "ScrmGetRosterPlayerCount",
-          "start": "0x80178DC8",
-          "end": "0x80178E10"
-        },
-        {
-          "symbol": "ScrmAllowsAudibles",
-          "start": "0x80178E10",
-          "end": "0x80178E4C"
-        },
-        {
-          "symbol": "ScrmAllowsPrediction",
-          "start": "0x80178E4C",
-          "end": "0x80178E88"
-        },
-        {
-          "symbol": "ScrmSetDriveStartDistance",
-          "start": "0x80178E88",
-          "end": "0x80178E94"
-        },
-        {
-          "symbol": "ScrmGetDriveCount",
-          "start": "0x80178E94",
-          "end": "0x80178EA0"
-        },
-        {
-          "symbol": "ScrmGetGoalTotal",
-          "start": "0x80178EA0",
-          "end": "0x80178EE0"
-        },
-        {
-          "symbol": "ScrmGetGoalCount",
-          "start": "0x80178EE0",
-          "end": "0x80178F20"
-        },
-        {
-          "symbol": "ScrmSetRuleSet",
-          "start": "0x80178F20",
-          "end": "0x80178F90"
-        },
-        {
-          "symbol": "ScrmResetPlaySpot",
-          "start": "0x80178F90",
-          "end": "0x80178FCC"
-        },
-        {
-          "symbol": "ScrmGetSetupDepth",
-          "start": "0x80178FCC",
-          "end": "0x801790D0"
-        },
-        {
-          "symbol": "ScrmSetSetupDepth",
-          "start": "0x801790D0",
-          "end": "0x80179138"
-        },
-        {
-          "symbol": "ScrmGetConversionKind",
-          "start": "0x80179138",
-          "end": "0x80179144"
-        },
-        {
-          "symbol": "ScrmSetConversionKind",
-          "start": "0x80179144",
-          "end": "0x80179150"
-        },
-        {
-          "symbol": "ScrmClearConversion",
-          "start": "0x80179150",
-          "end": "0x8017916C"
-        },
-        {
-          "symbol": "ScrmPlaceConversionBall",
-          "start": "0x8017916C",
-          "end": "0x80179244"
-        },
-        {
-          "symbol": "ScrmSnapPlayHasSlots",
-          "start": "0x80179244",
-          "end": "0x8017926C"
-        },
-        {
-          "symbol": "ScrmStatSaveOriginal",
-          "start": "0x8017926C",
-          "end": "0x8017932C"
-        },
-        {
-          "symbol": "ScrmStatGetPlayerHandle",
-          "start": "0x8017932C",
-          "end": "0x80179358"
-        },
-        {
-          "symbol": "ScrmStatGetPlayerTeamHandle",
-          "start": "0x80179358",
-          "end": "0x8017937C"
-        },
-        {
-          "symbol": "ScrmStatAddPlayer",
-          "start": "0x8017937C",
-          "end": "0x80179430"
-        },
-        {
-          "symbol": "ScrmStatAddHandle",
-          "start": "0x80179430",
-          "end": "0x801794B4"
-        },
-        {
-          "symbol": "ScrmStatAddPlayerTeam",
-          "start": "0x801794B4",
-          "end": "0x801794F0"
-        },
-        {
-          "symbol": "ScrmStatAddTeam",
-          "start": "0x801794F0",
-          "end": "0x8017952C"
-        },
-        {
-          "symbol": "ScrmStatAddTeamPass",
-          "start": "0x8017952C",
-          "end": "0x80179594"
-        },
-        {
-          "symbol": "ScrmStatAddTeamRush",
-          "start": "0x80179594",
-          "end": "0x801795EC"
-        },
-        {
-          "symbol": "ScrmStatAddPassing",
-          "start": "0x801795EC",
-          "end": "0x801796C8"
-        },
-        {
-          "symbol": "ScrmStatAddReceiving",
-          "start": "0x801796C8",
-          "end": "0x80179874"
-        },
-        {
-          "symbol": "ScrmStatAddRushing",
-          "start": "0x80179874",
-          "end": "0x80179A54"
-        },
-        {
-          "symbol": "ScrmStatAddInterceptionReturn",
-          "start": "0x80179A54",
-          "end": "0x80179AF0"
-        },
-        {
-          "symbol": "ScrmStatAddPunt",
-          "start": "0x80179AF0",
-          "end": "0x80179C74"
-        },
-        {
-          "symbol": "ScrmStatAddPuntReturn",
-          "start": "0x80179C74",
-          "end": "0x80179D98"
-        },
-        {
-          "symbol": "ScrmStatAddKickReturn",
-          "start": "0x80179D98",
-          "end": "0x80179EBC"
-        },
-        {
-          "symbol": "ScrmStatAddAssist",
-          "start": "0x80179EBC",
-          "end": "0x80179F2C"
-        },
-        {
-          "symbol": "ScrmStatTallyPlay",
-          "start": "0x80179F2C",
-          "end": "0x8017B83C"
-        },
-        {
-          "symbol": "ScrmStatTallyConversion",
-          "start": "0x8017B83C",
-          "end": "0x8017BD70"
-        },
-        {
-          "symbol": "ScrmStatTallyTeamPlay",
-          "start": "0x8017BD70",
-          "end": "0x8017C1EC"
-        },
-        {
-          "symbol": "ScrmStatPlayHook",
-          "start": "0x8017C1EC",
-          "end": "0x8017C1F0"
-        },
-        {
-          "symbol": "ScrmStatEndPlay",
-          "start": "0x8017C1F0",
-          "end": "0x8017C25C"
-        },
-        {
-          "symbol": "ScrmStatAddPossessionTime",
-          "start": "0x8017C25C",
-          "end": "0x8017C298"
-        },
-        {
-          "symbol": "ScrmStatAddDriveStart",
-          "start": "0x8017C298",
-          "end": "0x8017C2F0"
-        },
-        {
-          "symbol": "ScrmStatAddLongPlay",
-          "start": "0x8017C2F0",
-          "end": "0x8017C344"
-        },
-        {
-          "symbol": "ScrmStatAddLongScore",
-          "start": "0x8017C344",
-          "end": "0x8017C3E4"
-        },
-        {
-          "symbol": "ScrmStatAddPenalty",
-          "start": "0x8017C3E4",
-          "end": "0x8017C4B8"
-        },
-        {
-          "symbol": "ScrmStatBeginTally",
-          "start": "0x8017C4B8",
-          "end": "0x8017C5A0"
-        },
-        {
-          "symbol": "ScrmStatAddTeamStyleGain",
-          "start": "0x8017C5A0",
-          "end": "0x8017C5CC"
-        },
-        {
-          "symbol": "ScrmStatAddTeamStylePoints",
-          "start": "0x8017C5CC",
-          "end": "0x8017C5F8"
-        },
-        {
-          "symbol": "ScrmStatAddTeamPitches",
-          "start": "0x8017C5F8",
-          "end": "0x8017C648"
-        },
-        {
-          "symbol": "ScrmStatAddTeamStylePass",
-          "start": "0x8017C648",
-          "end": "0x8017C674"
-        },
-        {
-          "symbol": "ScrmStatAddTeamVariantCatch",
-          "start": "0x8017C674",
-          "end": "0x8017C6A0"
-        },
-        {
-          "symbol": "ScrmStatAddTeamWp",
-          "start": "0x8017C6A0",
-          "end": "0x8017C6CC"
-        },
-        {
-          "symbol": "ScrmStatAddTeamSs",
-          "start": "0x8017C6CC",
-          "end": "0x8017C724"
-        },
-        {
-          "symbol": "ScrmStatAddTeamSd",
-          "start": "0x8017C724",
-          "end": "0x8017C750"
-        },
-        {
-          "symbol": "ScrmStatAddTeamSh",
-          "start": "0x8017C750",
-          "end": "0x8017C7A8"
-        },
-        {
-          "symbol": "ScrmStatAddTeamWh",
-          "start": "0x8017C7A8",
-          "end": "0x8017C7D4"
-        },
-        {
-          "symbol": "ScrmStatAddTeamStylePitch",
-          "start": "0x8017C7D4",
-          "end": "0x8017C800"
-        },
-        {
-          "symbol": "ScrmStatAddTeamQbStopStreak",
-          "start": "0x8017C800",
-          "end": "0x8017C82C"
-        },
-        {
-          "symbol": "ScrmStatAddTeamUserQbStopStreak",
-          "start": "0x8017C82C",
-          "end": "0x8017C858"
-        },
-        {
-          "symbol": "ScrmStatAddTeamVt",
-          "start": "0x8017C858",
-          "end": "0x8017C884"
-        },
-        {
-          "symbol": "ScrmStatAddTeamCatchStreak",
-          "start": "0x8017C884",
-          "end": "0x8017C8B0"
-        },
-        {
-          "symbol": "ScrmStatAddTeamOg",
-          "start": "0x8017C8B0",
-          "end": "0x8017C8DC"
-        },
-        {
-          "symbol": "ScrmStatAddTeamMoveScore",
-          "start": "0x8017C8DC",
-          "end": "0x8017C908"
-        },
-        {
-          "symbol": "ScrmStatAddTeamStyleCatchStreak",
-          "start": "0x8017C908",
-          "end": "0x8017C934"
-        },
-        {
-          "symbol": "ScrmStatAddTeamSv",
-          "start": "0x8017C934",
-          "end": "0x8017C960"
-        },
-        {
-          "symbol": "ScrmStatAddTeamWt",
-          "start": "0x8017C960",
-          "end": "0x8017C98C"
-        },
-        {
-          "symbol": "ScrmStatAddTeamPitchChain",
-          "start": "0x8017C98C",
-          "end": "0x8017C9B8"
-        },
-        {
-          "symbol": "ScrmStatAddTeamInterceptMove",
-          "start": "0x8017C9B8",
-          "end": "0x8017C9E4"
-        },
-        {
-          "symbol": "ScrmStatAddTeamStyleCatch",
-          "start": "0x8017C9E4",
-          "end": "0x8017CA10"
-        },
-        {
-          "symbol": "ScrmStatAddTeamNinjaCatch",
-          "start": "0x8017CA10",
-          "end": "0x8017CA3C"
-        },
-        {
-          "symbol": "ScrmStatAddHotspotCapture",
-          "start": "0x8017CA3C",
-          "end": "0x8017CA68"
-        },
-        {
-          "symbol": "ScrmStatAddTeamStrip",
-          "start": "0x8017CA68",
-          "end": "0x8017CA94"
-        },
-        {
-          "symbol": "ScrmStatAddTeamGiveaway",
-          "start": "0x8017CA94",
-          "end": "0x8017CAC0"
-        },
-        {
-          "symbol": "ScrmStatSetEventCallback",
-          "start": "0x8017CAC0",
-          "end": "0x8017CAC8"
-        },
-        {
-          "symbol": "__static_initialization_and_destruction_0",
-          "start": "0x8017CAC8",
-          "end": "0x8017CAFC"
-        },
-        {
-          "symbol": "GetGoalLimit__11ScrmRuleSet",
-          "start": "0x8017CAFC",
-          "end": "0x8017CB04"
-        },
-        {
-          "symbol": "GetGoalTotal__11ScrmRuleSeti",
-          "start": "0x8017CB04",
-          "end": "0x8017CB0C"
-        },
-        {
-          "symbol": "GetGoalCount__11ScrmRuleSeti",
-          "start": "0x8017CB0C",
-          "end": "0x8017CB14"
-        },
-        {
-          "symbol": "_GLOBAL_.I.ScrmGetBoundaryWallFlags",
-          "start": "0x8017CB14",
-          "end": "0x8017CB40"
-        }
-      ],
-      "storage": [
-        {
-          "symbol": "_Drive_aStatEvents",
-          "start": "0x80361F88",
-          "end": "0x80362598"
-        },
-        {
-          "symbol": "_Drive_ScrimmageRules",
-          "start": "0x803ECB24",
-          "end": "0x803ECB28"
-        },
-        {
-          "symbol": "_Drive_AltScrimmageRules",
-          "start": "0x803ECB28",
-          "end": "0x803ECB2C"
-        },
-        {
-          "symbol": "_Drive_pPlayResult",
-          "start": "0x803ECB34",
-          "end": "0x803ECB38"
-        }
       ]
     },
     {
@@ -10012,41 +8761,6 @@
       ]
     },
     {
-      "source": "src/game/bitstream.cpp",
-      "profile": "game_cpp",
-      "evidence": "evidence.tsv unit row 0x80190ED4-0x80191200 (src/game/bitstream.cpp), its four exact function extents, the related NASCAR 2005 name rows for the first three functions and the compiler and source-form rows. The file has no data sections. Draft comparisons only; the original assembly remains linked.",
-      "sections": [
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x80190ED4",
-          "end": "0x80191200"
-        }
-      ],
-      "functions": [
-        {
-          "symbol": "OpenBitStream__FP11BitStream_tPv15BitStreamMode_t",
-          "start": "0x80190ED4",
-          "end": "0x80190EF0"
-        },
-        {
-          "symbol": "CloseBitStream__FP11BitStream_t",
-          "start": "0x80190EF0",
-          "end": "0x80190F18"
-        },
-        {
-          "symbol": "ReadBitStream__FP11BitStream_tUi",
-          "start": "0x80190F18",
-          "end": "0x80191068"
-        },
-        {
-          "symbol": "fn_80191068",
-          "start": "0x80191068",
-          "end": "0x80191200"
-        }
-      ]
-    },
-    {
       "source": "src/game/TeamDb.cpp",
       "profile": "game_cpp",
       "evidence": "evidence.tsv unit row 0x800834CC-0x800850E8 (src/game/TeamDb.cpp), its individual exact function extents and its .rodata/.data/.sdata/.sbss data rows. The source is linked with holdouts (units.json); the one non-exact function stays registered here as its partial.",
@@ -11350,32 +10064,6 @@
           "symbol": "PlyrAlignMoveToTarget",
           "start": "0x800E2FE4",
           "end": "0x800E36DC"
-        }
-      ]
-    },
-    {
-      "source": "src/game/PlayerGearRecords.cpp",
-      "profile": "game_cpp",
-      "evidence": "evidence.tsv PlayerGearRecords.cpp whole provisional unit and writer HOLDOUT. Reader464bytes and complete native56-byte table link; complete628-byte writer remains original and measured partial.",
-      "sections": [
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800817CC",
-          "end": "0x80081C10"
-        },
-        {
-          "section": ".data",
-          "placement": ".data4",
-          "start": "0x802D6898",
-          "end": "0x802D68D0"
-        }
-      ],
-      "functions": [
-        {
-          "symbol": "PlayerDbWriteGear",
-          "start": "0x8008199C",
-          "end": "0x80081C10"
         }
       ]
     },
@@ -18898,379 +17586,6 @@
       ]
     },
     {
-      "source": "src/Common/UIStudio/UIStudio.c",
-      "profile": "uistudio_fastmath",
-      "evidence": "evidence.tsv provisional unit row 0x802176E8-0x8021A068 for ../../../Source/Common/UIStudio/UIStudio.c, exact whole-function rows and neutral name rows for the 23 draft bodies, and the file compiler row. The drafts use no static data; the .rodata block data_802B1D40 and all other functions remain original and unmeasured.",
-      "sections": [
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x802176E8",
-          "end": "0x8021A068"
-        },
-        {
-          "section": ".rodata",
-          "placement": ".data3",
-          "start": "0x802B1D40",
-          "end": "0x802B1DF0"
-        },
-        {
-          "section": ".sbss",
-          "placement": ".sbss",
-          "start": "0x803ECFE8",
-          "end": "0x803ECFF0"
-        },
-        {
-          "section": ".sdata",
-          "placement": ".data5",
-          "start": "0x803EBF28",
-          "end": "0x803EBF2C"
-        }
-      ],
-      "functions": [
-        {
-          "symbol": "_ParseTransforms",
-          "start": "0x80217C38",
-          "end": "0x80217D30"
-        },
-        {
-          "symbol": "_UISKillRateFncsInScreen",
-          "start": "0x802182E4",
-          "end": "0x80218364"
-        },
-        {
-          "symbol": "UISGetMemSize",
-          "start": "0x802188A0",
-          "end": "0x802188D4"
-        },
-        {
-          "symbol": "UISShutdown",
-          "start": "0x80218A34",
-          "end": "0x80218AA8"
-        },
-        {
-          "symbol": "UISRegisterMessageFnc",
-          "start": "0x80218AA8",
-          "end": "0x80218AB0"
-        },
-        {
-          "symbol": "UISRegisterResourceFncs",
-          "start": "0x80218AB0",
-          "end": "0x80218ABC"
-        },
-        {
-          "symbol": "UISRegisterShutdownFnc",
-          "start": "0x80218ABC",
-          "end": "0x80218AC4"
-        },
-        {
-          "symbol": "UISRegisterTransformFncs",
-          "start": "0x80218AC4",
-          "end": "0x80218ACC"
-        },
-        {
-          "symbol": "UISRegisterScreenActivatedFnc",
-          "start": "0x80218ACC",
-          "end": "0x80218AD4"
-        },
-        {
-          "symbol": "UISRegisterPluginFnc",
-          "start": "0x80218AD4",
-          "end": "0x80218AF0"
-        },
-        {
-          "symbol": "UISSetGlobalScript",
-          "start": "0x80218CB8",
-          "end": "0x80218D20"
-        },
-        {
-          "symbol": "_UISInternalReInitScreen",
-          "start": "0x80218D20",
-          "end": "0x80218DDC"
-        },
-        {
-          "symbol": "fn_80218FC4",
-          "start": "0x80218FC4",
-          "end": "0x80219044"
-        },
-        {
-          "symbol": "UISLoadModalScreen",
-          "start": "0x80219044",
-          "end": "0x80219070"
-        },
-        {
-          "symbol": "fn_8021956C",
-          "start": "0x8021956C",
-          "end": "0x802195E4"
-        },
-        {
-          "symbol": "fn_802195E4",
-          "start": "0x802195E4",
-          "end": "0x80219650"
-        },
-        {
-          "symbol": "fn_80219650",
-          "start": "0x80219650",
-          "end": "0x802196B4"
-        },
-        {
-          "symbol": "UISInternalProcessEvent",
-          "start": "0x80219854",
-          "end": "0x8021992C"
-        },
-        {
-          "symbol": "UISIdleProcess",
-          "start": "0x80219A54",
-          "end": "0x80219AF8"
-        },
-        {
-          "symbol": "UISFindStaticObject",
-          "start": "0x80219AF8",
-          "end": "0x80219BA0"
-        },
-        {
-          "symbol": "UISUpdateVisibility",
-          "start": "0x80219F84",
-          "end": "0x8021A020"
-        },
-        {
-          "symbol": "UISIsActiveScreenEnabled",
-          "start": "0x8021A020",
-          "end": "0x8021A060"
-        },
-        {
-          "symbol": "UISIsShuttingDown",
-          "start": "0x8021A060",
-          "end": "0x8021A068"
-        },
-        {
-          "symbol": "UISDrawObjects",
-          "start": "0x8021992C",
-          "end": "0x80219A54"
-        },
-        {
-          "symbol": "_ParseInitialize",
-          "start": "0x802176E8",
-          "end": "0x802178E4"
-        },
-        {
-          "symbol": "_DetermineVisibility",
-          "start": "0x802178E4",
-          "end": "0x80217A7C"
-        },
-        {
-          "symbol": "_ParseVisibility",
-          "start": "0x80217A7C",
-          "end": "0x80217C38"
-        },
-        {
-          "symbol": "_ParseObjects",
-          "start": "0x80217D30",
-          "end": "0x802180A0"
-        },
-        {
-          "symbol": "_ParseMaps",
-          "start": "0x802180A0",
-          "end": "0x802182E4"
-        },
-        {
-          "symbol": "_ParseRateFncs",
-          "start": "0x80218364",
-          "end": "0x8021861C"
-        },
-        {
-          "symbol": "PatchScrData",
-          "start": "0x8021861C",
-          "end": "0x802188A0"
-        },
-        {
-          "symbol": "UISInit",
-          "start": "0x802188D4",
-          "end": "0x80218A34"
-        },
-        {
-          "symbol": "UISProcessEvent",
-          "start": "0x802196B4",
-          "end": "0x80219854"
-        },
-        {
-          "symbol": "UISInternalLoadScreen",
-          "start": "0x80218AF0",
-          "end": "0x80218CB8"
-        },
-        {
-          "symbol": "_UISInternalLoad",
-          "start": "0x80218DDC",
-          "end": "0x80218FC4"
-        },
-        {
-          "symbol": "UISInternalUnloadModal",
-          "start": "0x80219070",
-          "end": "0x802191F0"
-        },
-        {
-          "symbol": "UISInternalUnloadScreen",
-          "start": "0x802191F0",
-          "end": "0x8021956C"
-        },
-        {
-          "symbol": "UISInternalActivateScreen",
-          "start": "0x80219E18",
-          "end": "0x80219F84"
-        },
-        {
-          "symbol": "UISInternalActivateControl",
-          "start": "0x80219BA0",
-          "end": "0x80219E18"
-        }
-      ]
-    },
-    {
-      "source": "src/engine/dbmtts.c",
-      "profile": "engine_c",
-      "evidence": "evidence.tsv provisional unit row 0x8022A428-0x8022C0E0 (src/engine/dbmtts.c), its function, name and data rows and the compiler and source-form rows of the range it was split from (src/engine/cu_802297D8.c). The draft bodies compile no data section; statics, tables and strings are referenced through neutral external labels. Draft comparisons only; original assembly remains linked.",
-      "sections": [
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x8022A428",
-          "end": "0x8022C0E0"
-        }
-      ],
-      "functions": [
-        {
-          "symbol": "DbMttsInsertSlot",
-          "start": "0x8022A428",
-          "end": "0x8022A490"
-        },
-        {
-          "symbol": "fn_8022A490",
-          "start": "0x8022A490",
-          "end": "0x8022A508"
-        },
-        {
-          "symbol": "fn_8022A508",
-          "start": "0x8022A508",
-          "end": "0x8022A558"
-        },
-        {
-          "symbol": "fn_8022A558",
-          "start": "0x8022A558",
-          "end": "0x8022A59C"
-        },
-        {
-          "symbol": "fn_8022A59C",
-          "start": "0x8022A59C",
-          "end": "0x8022A624"
-        },
-        {
-          "symbol": "fn_8022A624",
-          "start": "0x8022A624",
-          "end": "0x8022AB6C"
-        },
-        {
-          "symbol": "DbMttsReadSlots",
-          "start": "0x8022AB6C",
-          "end": "0x8022AC80"
-        },
-        {
-          "symbol": "fn_8022AC80",
-          "start": "0x8022AC80",
-          "end": "0x8022ACEC"
-        },
-        {
-          "symbol": "DbMttsInsertTeamRow",
-          "start": "0x8022ACEC",
-          "end": "0x8022AD64"
-        },
-        {
-          "symbol": "fn_8022AD64",
-          "start": "0x8022AD64",
-          "end": "0x8022AEFC"
-        },
-        {
-          "symbol": "fn_8022AEFC",
-          "start": "0x8022AEFC",
-          "end": "0x8022AF54"
-        },
-        {
-          "symbol": "fn_8022AF54",
-          "start": "0x8022AF54",
-          "end": "0x8022AF5C"
-        },
-        {
-          "symbol": "DbMttsInsertPlayerRow",
-          "start": "0x8022AF5C",
-          "end": "0x8022B02C"
-        },
-        {
-          "symbol": "fn_8022B02C",
-          "start": "0x8022B02C",
-          "end": "0x8022B200"
-        },
-        {
-          "symbol": "fn_8022B200",
-          "start": "0x8022B200",
-          "end": "0x8022B2CC"
-        },
-        {
-          "symbol": "DbMttsSetPlayerColumn",
-          "start": "0x8022B2CC",
-          "end": "0x8022B414"
-        },
-        {
-          "symbol": "DbMttsGetPlayerColumn",
-          "start": "0x8022B414",
-          "end": "0x8022B580"
-        },
-        {
-          "symbol": "DbMttsUpdatePlayerColumn",
-          "start": "0x8022B580",
-          "end": "0x8022B7A4"
-        },
-        {
-          "symbol": "DbMttsGetTeamColumn",
-          "start": "0x8022B7A4",
-          "end": "0x8022B8C8"
-        },
-        {
-          "symbol": "DbMttsUpdateTeamColumn",
-          "start": "0x8022B8C8",
-          "end": "0x8022BAB4"
-        },
-        {
-          "symbol": "DbMttsAddTeamPassStat",
-          "start": "0x8022BAB4",
-          "end": "0x8022BD30"
-        },
-        {
-          "symbol": "DbMttsAddTeamRushStat",
-          "start": "0x8022BD30",
-          "end": "0x8022BF60"
-        },
-        {
-          "symbol": "fn_8022BF60",
-          "start": "0x8022BF60",
-          "end": "0x8022BF68"
-        },
-        {
-          "symbol": "fn_8022BF68",
-          "start": "0x8022BF68",
-          "end": "0x8022C02C"
-        },
-        {
-          "symbol": "DbMttsBeginGame",
-          "start": "0x8022C02C",
-          "end": "0x8022C098"
-        },
-        {
-          "symbol": "DbMttsResumeGame",
-          "start": "0x8022C098",
-          "end": "0x8022C0E0"
-        }
-      ]
-    },
-    {
       "source": "src/engine/dbtatscopy.c",
       "profile": "engine_c",
       "evidence": "evidence.tsv provisional unit row 0x8022EBF0-0x8022EF14 (src/engine/dbtatscopy.c), its function and name rows and the compiler and source-form rows of the range it was split from (src/engine/cu_80229270.c). The draft bodies compile no data section; statics, tables and strings are referenced through neutral external labels. Draft comparisons only; original assembly remains linked.",
@@ -20824,42 +19139,42 @@
           "end": "0x801485B4"
         },
         {
-          "symbol": "fn_801485B4",
+          "symbol": "MiniGameEnable",
           "start": "0x801485B4",
           "end": "0x801485C0"
         },
         {
-          "symbol": "fn_801485C0",
+          "symbol": "MiniGameDisable",
           "start": "0x801485C0",
           "end": "0x801485D4"
         },
         {
-          "symbol": "fn_801485D4",
+          "symbol": "MiniGameIsEnabled",
           "start": "0x801485D4",
           "end": "0x801485EC"
         },
         {
-          "symbol": "fn_801485EC",
+          "symbol": "MiniGameSetType",
           "start": "0x801485EC",
           "end": "0x801485F4"
         },
         {
-          "symbol": "fn_801485F4",
+          "symbol": "MiniGameStart",
           "start": "0x801485F4",
           "end": "0x80148644"
         },
         {
-          "symbol": "fn_80148644",
+          "symbol": "MiniGameStop",
           "start": "0x80148644",
           "end": "0x80148698"
         },
         {
-          "symbol": "fn_80148698",
+          "symbol": "MiniGameAdjustRating",
           "start": "0x80148698",
           "end": "0x801486A0"
         },
         {
-          "symbol": "fn_801486A0",
+          "symbol": "MiniGameGetType",
           "start": "0x801486A0",
           "end": "0x801486A8"
         },
@@ -20879,7 +19194,7 @@
           "end": "0x801488D4"
         },
         {
-          "symbol": "fn_801488D4",
+          "symbol": "MiniGameSwapPlayers",
           "start": "0x801488D4",
           "end": "0x80148A58"
         },
@@ -20894,7 +19209,7 @@
           "end": "0x80148AD0"
         },
         {
-          "symbol": "vfn_03__9MiniGameC",
+          "symbol": "GetTotalPlayerCount__9MiniGameC",
           "start": "0x80148AD0",
           "end": "0x80148AD8"
         },
@@ -20914,17 +19229,17 @@
           "end": "0x80148AF0"
         },
         {
-          "symbol": "vfn_08__9MiniGameCi",
+          "symbol": "GetPlayType__9MiniGameCi",
           "start": "0x80148AF0",
           "end": "0x80148AF8"
         },
         {
-          "symbol": "fn_80148AF8",
+          "symbol": "MiniGameSetDepthCallbacks",
           "start": "0x80148AF8",
           "end": "0x80148B44"
         },
         {
-          "symbol": "vfn_10__9MiniGameCiPiT2",
+          "symbol": "FillDepthChart__9MiniGameCiPiT2",
           "start": "0x80148B44",
           "end": "0x80148B70"
         },
@@ -20939,32 +19254,32 @@
           "end": "0x80148BF0"
         },
         {
-          "symbol": "vfn_15__9MiniGameC",
+          "symbol": "UpdateCountdown__9MiniGameC",
           "start": "0x80148BF0",
           "end": "0x80148C4C"
         },
         {
-          "symbol": "vfn_23__9MiniGameCP17AutoDepthPlayer_tUi",
+          "symbol": "SelectDepthRecord__9MiniGameCP17AutoDepthPlayer_tUi",
           "start": "0x80148C4C",
           "end": "0x80148CA0"
         },
         {
-          "symbol": "vfn_24__9MiniGameCiUi",
+          "symbol": "SumPlayerColumn__9MiniGameCiUi",
           "start": "0x80148CA0",
           "end": "0x80148D20"
         },
         {
-          "symbol": "fn_80148D20",
+          "symbol": "MiniGameDepthRatePlayer",
           "start": "0x80148D20",
           "end": "0x80148DFC"
         },
         {
-          "symbol": "fn_80148DFC",
+          "symbol": "MiniGameDepthSelectPlayer",
           "start": "0x80148DFC",
           "end": "0x80149014"
         },
         {
-          "symbol": "fn_80149014__9MiniGameC",
+          "symbol": "IsTutorial__9MiniGameC",
           "start": "0x80149014",
           "end": "0x80149040"
         },
@@ -20974,12 +19289,7 @@
           "end": "0x80149154"
         },
         {
-          "symbol": "vfn_16__9MiniGameCPCi",
-          "start": "0x80149154",
-          "end": "0x801492C4"
-        },
-        {
-          "symbol": "vfn_17__9MiniGameCPCi",
+          "symbol": "AssignTeamAwards__9MiniGameCPCi",
           "start": "0x801492C4",
           "end": "0x801493E0"
         },
@@ -20989,12 +19299,12 @@
           "end": "0x80149518"
         },
         {
-          "symbol": "vfn_19__9MiniGameCiiPci",
+          "symbol": "GetTeamAwardText__9MiniGameCiiPci",
           "start": "0x80149518",
           "end": "0x80149588"
         },
         {
-          "symbol": "vfn_25__9MiniGameCii",
+          "symbol": "GetAwardCount__9MiniGameCii",
           "start": "0x80149588",
           "end": "0x801495E0"
         },
@@ -21009,42 +19319,42 @@
           "end": "0x8014993C"
         },
         {
-          "symbol": "vfn_29__9MiniGameCi",
+          "symbol": "GetAwardTitle__9MiniGameCi",
           "start": "0x8014993C",
           "end": "0x80149998"
         },
         {
-          "symbol": "vfn_28__9MiniGameCi",
+          "symbol": "GetAwardWinnerCount__9MiniGameCi",
           "start": "0x80149998",
           "end": "0x801499A8"
         },
         {
-          "symbol": "vfn_30__9MiniGameCiiiP15Object_80039F5C",
+          "symbol": "GetPlayerStat__9MiniGameCiiiP15Object_80039F5C",
           "start": "0x801499A8",
           "end": "0x80149DA4"
         },
         {
-          "symbol": "vfn_31__9MiniGameCiiiP15Object_80039F5Cii",
+          "symbol": "IsBestPlayerStat__9MiniGameCiiiP15Object_80039F5Cii",
           "start": "0x80149DA4",
           "end": "0x80149F40"
         },
         {
-          "symbol": "vfn_32__9MiniGameCii",
+          "symbol": "CheckTeamAward__9MiniGameCii",
           "start": "0x80149F40",
           "end": "0x8014A1B8"
         },
         {
-          "symbol": "vfn_33__9MiniGameCii",
+          "symbol": "GetTeamStat__9MiniGameCii",
           "start": "0x8014A1B8",
           "end": "0x8014A5B4"
         },
         {
-          "symbol": "vfn_34__9MiniGameCiiii",
+          "symbol": "IsBetterTeamStat__9MiniGameCiiii",
           "start": "0x8014A5B4",
           "end": "0x8014A6A0"
         },
         {
-          "symbol": "fn_8014A6A0",
+          "symbol": "MiniGameDepthEnsureOffense",
           "start": "0x8014A6A0",
           "end": "0x8014A8D8"
         },
@@ -21189,17 +19499,17 @@
           "end": "0x8014B528"
         },
         {
-          "symbol": "vfn_01__16MiniGame2MinuteC",
+          "symbol": "Start__16MiniGame2MinuteC",
           "start": "0x8014B528",
           "end": "0x8014B7D4"
         },
         {
-          "symbol": "vfn_02__16MiniGame2MinuteC",
+          "symbol": "Stop__16MiniGame2MinuteC",
           "start": "0x8014B7D4",
           "end": "0x8014B890"
         },
         {
-          "symbol": "vfn_08__16MiniGame2MinuteCi",
+          "symbol": "GetPlayType__16MiniGame2MinuteCi",
           "start": "0x8014B890",
           "end": "0x8014B898"
         },
@@ -21209,7 +19519,7 @@
           "end": "0x8014B8D4"
         },
         {
-          "symbol": "vfn_10__16MiniGame2MinuteCiPiT2",
+          "symbol": "FillDepthChart__16MiniGame2MinuteCiPiT2",
           "start": "0x8014B8D4",
           "end": "0x8014B930"
         },
@@ -21219,17 +19529,17 @@
           "end": "0x8014BA20"
         },
         {
-          "symbol": "fn_8014BA20",
+          "symbol": "MiniGame2MinuteGetTeamStats",
           "start": "0x8014BA20",
           "end": "0x8014BB4C"
         },
         {
-          "symbol": "vfn_32__16MiniGame2MinuteCii",
+          "symbol": "CheckTeamAward__16MiniGame2MinuteCii",
           "start": "0x8014BB4C",
           "end": "0x8014BC40"
         },
         {
-          "symbol": "vfn_33__16MiniGame2MinuteCii",
+          "symbol": "GetTeamStat__16MiniGame2MinuteCii",
           "start": "0x8014BC40",
           "end": "0x8014BC88"
         },
@@ -21239,17 +19549,17 @@
           "end": "0x8014BC90"
         },
         {
-          "symbol": "fn_8014BC90",
+          "symbol": "MiniGame4On4IsPassOnly",
           "start": "0x8014BC90",
           "end": "0x8014BC98"
         },
         {
-          "symbol": "fn_8014BC98",
+          "symbol": "MiniGame4On4DepthEnsureOffense",
           "start": "0x8014BC98",
           "end": "0x8014BED8"
         },
         {
-          "symbol": "fn_8014BED8",
+          "symbol": "MiniGame4On4DepthEnsureDefense",
           "start": "0x8014BED8",
           "end": "0x8014C118"
         },
@@ -21314,7 +19624,7 @@
           "end": "0x8014C690"
         },
         {
-          "symbol": "vfn_01__13MiniGame4On4C",
+          "symbol": "Start__13MiniGame4On4C",
           "start": "0x8014C690",
           "end": "0x8014C808"
         },
@@ -21344,7 +19654,7 @@
           "end": "0x8014C9B0"
         },
         {
-          "symbol": "vfn_02__13MiniGame4On4C",
+          "symbol": "Stop__13MiniGame4On4C",
           "start": "0x8014C9B0",
           "end": "0x8014CA78"
         },
@@ -21364,17 +19674,17 @@
           "end": "0x8014CA90"
         },
         {
-          "symbol": "vfn_03__13MiniGame4On4C",
+          "symbol": "GetTotalPlayerCount__13MiniGame4On4C",
           "start": "0x8014CA90",
           "end": "0x8014CA98"
         },
         {
-          "symbol": "vfn_08__13MiniGame4On4Ci",
+          "symbol": "GetPlayType__13MiniGame4On4Ci",
           "start": "0x8014CA98",
           "end": "0x8014CAD4"
         },
         {
-          "symbol": "vfn_10__13MiniGame4On4CiPiT2",
+          "symbol": "FillDepthChart__13MiniGame4On4CiPiT2",
           "start": "0x8014CAD4",
           "end": "0x8014CB30"
         },
@@ -21384,7 +19694,7 @@
           "end": "0x8014CCE8"
         },
         {
-          "symbol": "fn_8014CCE8",
+          "symbol": "MiniGame4On4GetTeamStats",
           "start": "0x8014CCE8",
           "end": "0x8014CF44"
         },
@@ -21394,17 +19704,17 @@
           "end": "0x8014CF80"
         },
         {
-          "symbol": "vfn_32__13MiniGame4On4Cii",
+          "symbol": "CheckTeamAward__13MiniGame4On4Cii",
           "start": "0x8014CF80",
           "end": "0x8014CFDC"
         },
         {
-          "symbol": "vfn_33__13MiniGame4On4Cii",
+          "symbol": "GetTeamStat__13MiniGame4On4Cii",
           "start": "0x8014CFDC",
           "end": "0x8014D014"
         },
         {
-          "symbol": "vfn_07__13MiniGame4On4Cii",
+          "symbol": "SetOption__13MiniGame4On4Cii",
           "start": "0x8014D014",
           "end": "0x8014D024"
         },
@@ -21414,12 +19724,12 @@
           "end": "0x8014D210"
         },
         {
-          "symbol": "fn_8014D210",
+          "symbol": "MiniGameCrushCarrierAddScore",
           "start": "0x8014D210",
           "end": "0x8014D298"
         },
         {
-          "symbol": "fn_8014D298",
+          "symbol": "MiniGameCrushCarrierStyleAward",
           "start": "0x8014D298",
           "end": "0x8014D67C"
         },
@@ -21434,12 +19744,12 @@
           "end": "0x8014DA20"
         },
         {
-          "symbol": "fn_8014DA20__28MiniGameCrushCarrierPreGameC",
+          "symbol": "ReloadAllPlayers__28MiniGameCrushCarrierPreGameC",
           "start": "0x8014DA20",
           "end": "0x8014DA90"
         },
         {
-          "symbol": "fn_8014DA90__21MiniGameCrushCarrierC",
+          "symbol": "RestorePlayerOrder__21MiniGameCrushCarrierC",
           "start": "0x8014DA90",
           "end": "0x8014DB24"
         },
@@ -21554,7 +19864,7 @@
           "end": "0x8014EDBC"
         },
         {
-          "symbol": "fn_8014EDBC",
+          "symbol": "MiniGameCrushCarrierGetTime",
           "start": "0x8014EDBC",
           "end": "0x8014EDC4"
         },
@@ -21564,17 +19874,17 @@
           "end": "0x8014EE1C"
         },
         {
-          "symbol": "vfn_01__21MiniGameCrushCarrierC",
+          "symbol": "Start__21MiniGameCrushCarrierC",
           "start": "0x8014EE1C",
           "end": "0x8014EFC0"
         },
         {
-          "symbol": "vfn_02__21MiniGameCrushCarrierC",
+          "symbol": "Stop__21MiniGameCrushCarrierC",
           "start": "0x8014EFC0",
           "end": "0x8014F104"
         },
         {
-          "symbol": "fn_8014F104",
+          "symbol": "MiniGameCrushCarrierGetData",
           "start": "0x8014F104",
           "end": "0x8014F10C"
         },
@@ -21584,7 +19894,7 @@
           "end": "0x8014F120"
         },
         {
-          "symbol": "vfn_10__21MiniGameCrushCarrierCiPiT2",
+          "symbol": "FillDepthChart__21MiniGameCrushCarrierCiPiT2",
           "start": "0x8014F120",
           "end": "0x8014F168"
         },
@@ -21594,7 +19904,7 @@
           "end": "0x8014F19C"
         },
         {
-          "symbol": "vfn_12__21MiniGameCrushCarrierC",
+          "symbol": "UpdateRecords__21MiniGameCrushCarrierC",
           "start": "0x8014F19C",
           "end": "0x8014F36C"
         },
@@ -21604,27 +19914,27 @@
           "end": "0x8014F3DC"
         },
         {
-          "symbol": "fn_8014F3DC",
+          "symbol": "MiniGameCrushCarrierSetTime",
           "start": "0x8014F3DC",
           "end": "0x8014F3E4"
         },
         {
-          "symbol": "fn_8014F3E4",
+          "symbol": "MiniGameCrushCarrierGetScoreInfo",
           "start": "0x8014F3E4",
           "end": "0x8014F448"
         },
         {
-          "symbol": "fn_8014F448",
+          "symbol": "MiniGameCrushCarrierGetLeader",
           "start": "0x8014F448",
           "end": "0x8014F474"
         },
         {
-          "symbol": "fn_8014F474",
+          "symbol": "MiniGameCrushCarrierFindScore",
           "start": "0x8014F474",
           "end": "0x8014F4D8"
         },
         {
-          "symbol": "fn_8014F4D8",
+          "symbol": "MiniGameCrushCarrierAddStat",
           "start": "0x8014F4D8",
           "end": "0x8014F57C"
         },
@@ -21634,12 +19944,12 @@
           "end": "0x8014FBB4"
         },
         {
-          "symbol": "vfn_30__21MiniGameCrushCarrierCiiiP15Object_80039F5C",
+          "symbol": "GetPlayerStat__21MiniGameCrushCarrierCiiiP15Object_80039F5C",
           "start": "0x8014FBB4",
           "end": "0x8014FDD0"
         },
         {
-          "symbol": "vfn_31__21MiniGameCrushCarrierCiiiP15Object_80039F5Cii",
+          "symbol": "IsBestPlayerStat__21MiniGameCrushCarrierCiiiP15Object_80039F5Cii",
           "start": "0x8014FDD0",
           "end": "0x8014FF2C"
         },
@@ -21649,22 +19959,22 @@
           "end": "0x8014FF34"
         },
         {
-          "symbol": "fn_8014FF34",
+          "symbol": "MiniGameCrushCarrierGetUserRank",
           "start": "0x8014FF34",
           "end": "0x8014FFC4"
         },
         {
-          "symbol": "fn_8014FFC4",
+          "symbol": "MiniGameJumpBallPickLandingSpot",
           "start": "0x8014FFC4",
           "end": "0x8015005C"
         },
         {
-          "symbol": "fn_8015005C",
+          "symbol": "MiniGameJumpBallSortScoreUp",
           "start": "0x8015005C",
           "end": "0x8015013C"
         },
         {
-          "symbol": "fn_8015013C",
+          "symbol": "MiniGameJumpBallAddCatch",
           "start": "0x8015013C",
           "end": "0x801501CC"
         },
@@ -21679,7 +19989,7 @@
           "end": "0x801502B4"
         },
         {
-          "symbol": "fn_801502B4",
+          "symbol": "MiniGameJumpBallEndRound",
           "start": "0x801502B4",
           "end": "0x8015034C"
         },
@@ -21819,52 +20129,52 @@
           "end": "0x80151858"
         },
         {
-          "symbol": "vfn_01__17MiniGameJumpBallC",
+          "symbol": "Start__17MiniGameJumpBallC",
           "start": "0x80151858",
           "end": "0x80151A28"
         },
         {
-          "symbol": "vfn_02__17MiniGameJumpBallC",
+          "symbol": "Stop__17MiniGameJumpBallC",
           "start": "0x80151A28",
           "end": "0x80151B20"
         },
         {
-          "symbol": "fn_80151B20",
+          "symbol": "MiniGameJumpBallIsTied",
           "start": "0x80151B20",
           "end": "0x80151BCC"
         },
         {
-          "symbol": "fn_80151BCC",
+          "symbol": "MiniGameJumpBallClampLineup",
           "start": "0x80151BCC",
           "end": "0x80151CCC"
         },
         {
-          "symbol": "fn_80151CCC",
+          "symbol": "MiniGameJumpBallEliminate",
           "start": "0x80151CCC",
           "end": "0x80151D9C"
         },
         {
-          "symbol": "fn_80151D9C",
+          "symbol": "MiniGameJumpBallCheckRoundEnd",
           "start": "0x80151D9C",
           "end": "0x80152068"
         },
         {
-          "symbol": "fn_80152068",
+          "symbol": "MiniGameJumpBallGetLandingSpot",
           "start": "0x80152068",
           "end": "0x801520C4"
         },
         {
-          "symbol": "fn_801520C4",
+          "symbol": "MiniGameJumpBallPickBall",
           "start": "0x801520C4",
           "end": "0x8015228C"
         },
         {
-          "symbol": "fn_8015228C",
+          "symbol": "MiniGameJumpBallPickBallAhead",
           "start": "0x8015228C",
           "end": "0x80152400"
         },
         {
-          "symbol": "vfn_10__17MiniGameJumpBallCiPiT2",
+          "symbol": "FillDepthChart__17MiniGameJumpBallCiPiT2",
           "start": "0x80152400",
           "end": "0x80152448"
         },
@@ -21874,12 +20184,12 @@
           "end": "0x8015247C"
         },
         {
-          "symbol": "vfn_12__17MiniGameJumpBallC",
+          "symbol": "UpdateRecords__17MiniGameJumpBallC",
           "start": "0x8015247C",
           "end": "0x8015264C"
         },
         {
-          "symbol": "fn_8015264C",
+          "symbol": "MiniGameJumpBallGetLeader",
           "start": "0x8015264C",
           "end": "0x8015267C"
         },
@@ -21889,47 +20199,47 @@
           "end": "0x801526EC"
         },
         {
-          "symbol": "fn_801526EC",
+          "symbol": "MiniGameJumpBallResetScores",
           "start": "0x801526EC",
           "end": "0x801527B8"
         },
         {
-          "symbol": "fn_801527B8",
+          "symbol": "MiniGameJumpBallGetCameraSpot",
           "start": "0x801527B8",
           "end": "0x801527E0"
         },
         {
-          "symbol": "fn_801527E0",
+          "symbol": "MiniGameJumpBallBenchUnused",
           "start": "0x801527E0",
           "end": "0x8015286C"
         },
         {
-          "symbol": "fn_8015286C",
+          "symbol": "MiniGameJumpBallGetPlayer",
           "start": "0x8015286C",
           "end": "0x8015289C"
         },
         {
-          "symbol": "vfn_23__17MiniGameJumpBallCP17AutoDepthPlayer_tUi",
+          "symbol": "SelectDepthRecord__17MiniGameJumpBallCP17AutoDepthPlayer_tUi",
           "start": "0x8015289C",
           "end": "0x801528E0"
         },
         {
-          "symbol": "fn_801528E0",
+          "symbol": "MiniGameJumpBallGetPassSpot",
           "start": "0x801528E0",
           "end": "0x80152940"
         },
         {
-          "symbol": "fn_80152940",
+          "symbol": "MiniGameJumpBallGetEntryInfo",
           "start": "0x80152940",
           "end": "0x801529C0"
         },
         {
-          "symbol": "fn_801529C0",
+          "symbol": "MiniGameJumpBallGetUserRank",
           "start": "0x801529C0",
           "end": "0x80152A54"
         },
         {
-          "symbol": "vfn_30__17MiniGameJumpBallCiiiP15Object_80039F5C",
+          "symbol": "GetPlayerStat__17MiniGameJumpBallCiiiP15Object_80039F5C",
           "start": "0x80152A54",
           "end": "0x80152B98"
         },
@@ -21949,22 +20259,22 @@
           "end": "0x8015304C"
         },
         {
-          "symbol": "vfn_22__17MiniGameJumpBallCi",
+          "symbol": "AllowsPause__17MiniGameJumpBallCi",
           "start": "0x8015304C",
           "end": "0x801530FC"
         },
         {
-          "symbol": "fn_801530FC",
+          "symbol": "MiniGameJumpBallGetTable",
           "start": "0x801530FC",
           "end": "0x8015310C"
         },
         {
-          "symbol": "fn_8015310C",
+          "symbol": "MiniGameJumpBallAllBallsThrown",
           "start": "0x8015310C",
           "end": "0x80153168"
         },
         {
-          "symbol": "fn_80153168",
+          "symbol": "MiniGameJumpBallSetBallThrown",
           "start": "0x80153168",
           "end": "0x80153174"
         },
@@ -22129,12 +20439,12 @@
           "end": "0x8015426C"
         },
         {
-          "symbol": "vfn_01__18MiniGameOpenFieldC",
+          "symbol": "Start__18MiniGameOpenFieldC",
           "start": "0x8015426C",
           "end": "0x80154468"
         },
         {
-          "symbol": "vfn_02__18MiniGameOpenFieldC",
+          "symbol": "Stop__18MiniGameOpenFieldC",
           "start": "0x80154468",
           "end": "0x80154520"
         },
@@ -22144,17 +20454,17 @@
           "end": "0x80154528"
         },
         {
-          "symbol": "vfn_07__18MiniGameOpenFieldCii",
+          "symbol": "SetOption__18MiniGameOpenFieldCii",
           "start": "0x80154528",
           "end": "0x80154588"
         },
         {
-          "symbol": "vfn_09__18MiniGameOpenFieldCi",
+          "symbol": "GetAssignDirections__18MiniGameOpenFieldCi",
           "start": "0x80154588",
           "end": "0x801545D4"
         },
         {
-          "symbol": "vfn_10__18MiniGameOpenFieldCiPiT2",
+          "symbol": "FillDepthChart__18MiniGameOpenFieldCiPiT2",
           "start": "0x801545D4",
           "end": "0x80154638"
         },
@@ -22164,7 +20474,7 @@
           "end": "0x801548EC"
         },
         {
-          "symbol": "vfn_35__18MiniGameOpenFieldCii",
+          "symbol": "UpdateScoreRows__18MiniGameOpenFieldCii",
           "start": "0x801548EC",
           "end": "0x80154A88"
         },
@@ -22179,12 +20489,12 @@
           "end": "0x80154F70"
         },
         {
-          "symbol": "vfn_30__18MiniGameOpenFieldCiiiP15Object_80039F5C",
+          "symbol": "GetPlayerStat__18MiniGameOpenFieldCiiiP15Object_80039F5C",
           "start": "0x80154F70",
           "end": "0x80154FC0"
         },
         {
-          "symbol": "fn_80154FC0",
+          "symbol": "MiniGameOpenFieldGetTeammate",
           "start": "0x80154FC0",
           "end": "0x80155004"
         },
@@ -22194,7 +20504,7 @@
           "end": "0x80155128"
         },
         {
-          "symbol": "fn_80155128",
+          "symbol": "MiniGameOpenFieldGetData",
           "start": "0x80155128",
           "end": "0x80155130"
         },
@@ -22264,7 +20574,7 @@
           "end": "0x801556D0"
         },
         {
-          "symbol": "fn_801556D0",
+          "symbol": "MiniGameQuickStrikeLogScore",
           "start": "0x801556D0",
           "end": "0x8015576C"
         },
@@ -22284,47 +20594,47 @@
           "end": "0x8015583C"
         },
         {
-          "symbol": "vfn_01__20MiniGameQuickStrikeC",
+          "symbol": "Start__20MiniGameQuickStrikeC",
           "start": "0x8015583C",
           "end": "0x801558FC"
         },
         {
-          "symbol": "vfn_02__20MiniGameQuickStrikeC",
+          "symbol": "Stop__20MiniGameQuickStrikeC",
           "start": "0x801558FC",
           "end": "0x801559B8"
         },
         {
-          "symbol": "vfn_08__20MiniGameQuickStrikeCi",
+          "symbol": "GetPlayType__20MiniGameQuickStrikeCi",
           "start": "0x801559B8",
           "end": "0x80155A7C"
         },
         {
-          "symbol": "fn_80155A7C",
+          "symbol": "MiniGameQuickStrikeAddScore",
           "start": "0x80155A7C",
           "end": "0x80155BF4"
         },
         {
-          "symbol": "fn_80155BF4",
+          "symbol": "MiniGameQuickStrikeAddConversion",
           "start": "0x80155BF4",
           "end": "0x80155C44"
         },
         {
-          "symbol": "fn_80155C44",
+          "symbol": "MiniGameQuickStrikeGetScoreRecord",
           "start": "0x80155C44",
           "end": "0x80155CF0"
         },
         {
-          "symbol": "fn_80155CF0",
+          "symbol": "MiniGameQuickStrikeGetTeamScore",
           "start": "0x80155CF0",
           "end": "0x80155D38"
         },
         {
-          "symbol": "fn_80155D38",
+          "symbol": "MiniGameQuickStrikeGetScoreCount",
           "start": "0x80155D38",
           "end": "0x80155D7C"
         },
         {
-          "symbol": "fn_80155D7C",
+          "symbol": "MiniGameQuickStrikeClearScores",
           "start": "0x80155D7C",
           "end": "0x80155E28"
         },
@@ -22334,17 +20644,17 @@
           "end": "0x80155F48"
         },
         {
-          "symbol": "vfn_07__9MiniGameCii",
+          "symbol": "SetOption__9MiniGameCii",
           "start": "0x80155F48",
           "end": "0x80155F4C"
         },
         {
-          "symbol": "vfn_09__9MiniGameCi",
+          "symbol": "GetAssignDirections__9MiniGameCi",
           "start": "0x80155F4C",
           "end": "0x80155F54"
         },
         {
-          "symbol": "vfn_12__9MiniGameC",
+          "symbol": "UpdateRecords__9MiniGameC",
           "start": "0x80155F54",
           "end": "0x80155F74"
         },
@@ -22364,7 +20674,7 @@
           "end": "0x80155F90"
         },
         {
-          "symbol": "vfn_22__9MiniGameCi",
+          "symbol": "AllowsPause__9MiniGameCi",
           "start": "0x80155F90",
           "end": "0x80155F98"
         },
@@ -22673,389 +20983,6 @@
           "start": "0x801564B0",
           "end": "0x801564DC"
         }
-      ]
-    },
-    {
-      "source": "src/game/Scrimmage.cpp",
-      "profile": "game_cpp",
-      "evidence": "evidence.tsv provisional unit row 0x8016DB94-0x8016FB10 (src/game/Scrimmage.cpp) and its source-form rows. The unreferenced .rodata words 0x802A4E70-0x802A4E80 (0.0f, then 4.0f, 3.0f, 0.0f) are the pools of two functions the target linker discarded, rebuilt from their Xbox prototype NFLBig.xbe counterparts 0x1247F0 and 0x1248C0 (between the counterparts 0x124760 of fn_8016EADC and 0x1249E0 of fn_8016EB50) and listed as discarded here (compiled, not registered or measured), so the compiled .rodata matches 0x802A4E38-0x802A4EA8 byte for byte. Full function comparisons include partial fn_8016E15C. The source is linked with holdouts (units.json); the non-exact functions stay registered here as its partials.",
-      "sections": [
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x8016DB94",
-          "end": "0x8016FB10"
-        },
-        {
-          "section": ".rodata",
-          "placement": ".data3",
-          "start": "0x802A4E38",
-          "end": "0x802A4EA8"
-        }
-      ],
-      "functions": [
-        {
-          "symbol": "ScrmAlignTeam",
-          "start": "0x8016DB94",
-          "end": "0x8016DBE4"
-        },
-        {
-          "symbol": "ScrmPlayerToHuddle",
-          "start": "0x8016DBE4",
-          "end": "0x8016DCD4"
-        },
-        {
-          "symbol": "ScrmTeamToHuddle",
-          "start": "0x8016DCD4",
-          "end": "0x8016DD60"
-        },
-        {
-          "symbol": "ScrmIsHuddleFormed",
-          "start": "0x8016DD60",
-          "end": "0x8016DDDC"
-        },
-        {
-          "symbol": "ScrmTeamPlaceInHuddle",
-          "start": "0x8016DDDC",
-          "end": "0x8016DF34"
-        },
-        {
-          "symbol": "ScrmPlayerSendLineUp",
-          "start": "0x8016DF34",
-          "end": "0x8016E008"
-        },
-        {
-          "symbol": "ScrmTeamSendLineUp",
-          "start": "0x8016E008",
-          "end": "0x8016E064"
-        },
-        {
-          "symbol": "ScrmLogSnap",
-          "start": "0x8016E064",
-          "end": "0x8016E154"
-        },
-        {
-          "symbol": "ScrmGetSnapFlag",
-          "start": "0x8016E154",
-          "end": "0x8016E15C"
-        },
-        {
-          "symbol": "ScrmSnapBall",
-          "start": "0x8016E15C",
-          "end": "0x8016E498"
-        },
-        {
-          "symbol": "ScrmStartPlay",
-          "start": "0x8016E498",
-          "end": "0x8016E764"
-        },
-        {
-          "symbol": "ScrmCanSnap",
-          "start": "0x8016E764",
-          "end": "0x8016E928"
-        },
-        {
-          "symbol": "ScrmOffenseIsSet",
-          "start": "0x8016E928",
-          "end": "0x8016EA68"
-        },
-        {
-          "symbol": "ScrmOffenseAllPlaced",
-          "start": "0x8016EA68",
-          "end": "0x8016EADC"
-        },
-        {
-          "symbol": "ScrmOffenseAnyPlaced",
-          "start": "0x8016EADC",
-          "end": "0x8016EB50"
-        },
-        {
-          "symbol": "ScrmCarrierInEndZone",
-          "start": "0x8016EB50",
-          "end": "0x8016EC40"
-        },
-        {
-          "symbol": "ScrmUpdateBallCarrier",
-          "start": "0x8016EC40",
-          "end": "0x8016F6A4"
-        },
-        {
-          "symbol": "ScrmSpotReset",
-          "start": "0x8016F6A4",
-          "end": "0x8016F6F4"
-        },
-        {
-          "symbol": "ScrmSpotRecordHit",
-          "start": "0x8016F6F4",
-          "end": "0x8016F780"
-        },
-        {
-          "symbol": "ScrmSpotCheckRetreat",
-          "start": "0x8016F780",
-          "end": "0x8016F7F8"
-        },
-        {
-          "symbol": "ScrmSpotUpdate",
-          "start": "0x8016F7F8",
-          "end": "0x8016F99C"
-        },
-        {
-          "symbol": "ScrmSpotMark",
-          "start": "0x8016F99C",
-          "end": "0x8016FAB4"
-        },
-        {
-          "symbol": "ScrmSpotGetLine",
-          "start": "0x8016FAB4",
-          "end": "0x8016FAD8"
-        },
-        {
-          "symbol": "ScrmSpotGetFirstHit",
-          "start": "0x8016FAD8",
-          "end": "0x8016FB10"
-        }
-      ],
-      "discarded": [
-        "ScrmDefenseIsStill",
-        "ScrmDefenseIsStillNearLine"
-      ]
-    },
-    {
-      "source": "src/game/PlyrRender.cpp",
-      "profile": "game_cpp",
-      "evidence": "evidence.tsv provisional unit row 0x801A14D8-0x801A4AD4 (src/game/PlyrRender.cpp), its source-form and type rows, the exact function extents, the .rodata, .data, .bss, .sdata and .sbss data rows and the linker row of the discarded _PlyrHeadSetModelNow. The source is linked with holdouts (units.json); the non-exact functions stay registered here as its partials.",
-      "sections": [
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x801A14D8",
-          "end": "0x801A4AD4"
-        },
-        {
-          "section": ".rodata",
-          "placement": ".data3",
-          "start": "0x802AE098",
-          "end": "0x802AE528"
-        },
-        {
-          "section": ".data",
-          "placement": ".data4",
-          "start": "0x802F2934",
-          "end": "0x802F3488"
-        },
-        {
-          "section": ".bss",
-          "placement": ".bss",
-          "start": "0x80365AB4",
-          "end": "0x80365DC0"
-        },
-        {
-          "section": ".sdata",
-          "placement": ".data5",
-          "start": "0x803EB7E8",
-          "end": "0x803EB830"
-        },
-        {
-          "section": ".sbss",
-          "placement": ".sbss",
-          "start": "0x803ECC00",
-          "end": "0x803ECC14"
-        }
-      ],
-      "functions": [
-        {
-          "symbol": "PlyrRenderLoadShadowTexture",
-          "start": "0x801A14D8",
-          "end": "0x801A1578"
-        },
-        {
-          "symbol": "PlyrRenderUnloadShadowTexture",
-          "start": "0x801A1578",
-          "end": "0x801A15C4"
-        },
-        {
-          "symbol": "PlyrRenderVptCallback",
-          "start": "0x801A15C4",
-          "end": "0x801A1650"
-        },
-        {
-          "symbol": "PlyrRenderCalcLight",
-          "start": "0x801A1650",
-          "end": "0x801A1978"
-        },
-        {
-          "symbol": "PlyrRenderDrawModel",
-          "start": "0x801A1978",
-          "end": "0x801A1C10"
-        },
-        {
-          "symbol": "PlyrHeadDrawFace",
-          "start": "0x801A1C10",
-          "end": "0x801A1D80"
-        },
-        {
-          "symbol": "PlyrHeadDrawFaceAlpha",
-          "start": "0x801A1D80",
-          "end": "0x801A1DEC"
-        },
-        {
-          "symbol": "PlyrRenderDrawAfterimages",
-          "start": "0x801A1DEC",
-          "end": "0x801A201C"
-        },
-        {
-          "symbol": "PlyrHeadBlendFace",
-          "start": "0x801A201C",
-          "end": "0x801A209C"
-        },
-        {
-          "symbol": "PlyrRenderPoseModel",
-          "start": "0x801A209C",
-          "end": "0x801A28E8"
-        },
-        {
-          "symbol": "PlyrRenderGetHideFlags",
-          "start": "0x801A28E8",
-          "end": "0x801A299C"
-        },
-        {
-          "symbol": "PlyrRenderInitPart",
-          "start": "0x801A299C",
-          "end": "0x801A29F8"
-        },
-        {
-          "symbol": "PlyrHeadInitFacePart",
-          "start": "0x801A29F8",
-          "end": "0x801A2A88"
-        },
-        {
-          "symbol": "PlyrHeadBuildModel",
-          "start": "0x801A2A88",
-          "end": "0x801A2E90"
-        },
-        {
-          "symbol": "PlyrHeadFreeModel",
-          "start": "0x801A2E90",
-          "end": "0x801A2EC8"
-        },
-        {
-          "symbol": "PlyrRenderBindParts",
-          "start": "0x801A2EC8",
-          "end": "0x801A31F0"
-        },
-        {
-          "symbol": "PlyrRenderInitLod",
-          "start": "0x801A31F0",
-          "end": "0x801A323C"
-        },
-        {
-          "symbol": "PlyrRenderUpdateLods",
-          "start": "0x801A323C",
-          "end": "0x801A3260"
-        },
-        {
-          "symbol": "PlyrRenderFreeLod",
-          "start": "0x801A3260",
-          "end": "0x801A3284"
-        },
-        {
-          "symbol": "PlyrRenderAddSlot",
-          "start": "0x801A3284",
-          "end": "0x801A32AC"
-        },
-        {
-          "symbol": "PlyrRenderLoadTexMtx",
-          "start": "0x801A32AC",
-          "end": "0x801A3300"
-        },
-        {
-          "symbol": "PlyrHeadGetEyeOffsets",
-          "start": "0x801A3300",
-          "end": "0x801A34A4"
-        },
-        {
-          "symbol": "PlyrHeadOnModelLoaded",
-          "start": "0x801A34A4",
-          "end": "0x801A34B0"
-        },
-        {
-          "symbol": "PlyrRenderInit",
-          "start": "0x801A34B0",
-          "end": "0x801A3514"
-        },
-        {
-          "symbol": "PlyrRenderNewFrame",
-          "start": "0x801A3514",
-          "end": "0x801A3520"
-        },
-        {
-          "symbol": "PlyrRenderShutdown",
-          "start": "0x801A3520",
-          "end": "0x801A3588"
-        },
-        {
-          "symbol": "PlyrRenderInitPlayer",
-          "start": "0x801A3588",
-          "end": "0x801A3C40"
-        },
-        {
-          "symbol": "PlyrRenderDrawPlayer",
-          "start": "0x801A3C40",
-          "end": "0x801A3F48"
-        },
-        {
-          "symbol": "PlyrRenderFreePlayer",
-          "start": "0x801A3F48",
-          "end": "0x801A3FFC"
-        },
-        {
-          "symbol": "PlyrRenderDrawShadows",
-          "start": "0x801A3FFC",
-          "end": "0x801A42D4"
-        },
-        {
-          "symbol": "PlyrRenderDrawClippedShadows",
-          "start": "0x801A42D4",
-          "end": "0x801A45CC"
-        },
-        {
-          "symbol": "PlyrRenderDrawTrails",
-          "start": "0x801A45CC",
-          "end": "0x801A4650"
-        },
-        {
-          "symbol": "PlyrRenderSetViewport",
-          "start": "0x801A4650",
-          "end": "0x801A4688"
-        },
-        {
-          "symbol": "PlyrRenderSetHideFlagged",
-          "start": "0x801A4688",
-          "end": "0x801A4690"
-        },
-        {
-          "symbol": "PlyrRenderBindPartTable",
-          "start": "0x801A4690",
-          "end": "0x801A46BC"
-        },
-        {
-          "symbol": "PlyrRenderUnbindPartTable",
-          "start": "0x801A46BC",
-          "end": "0x801A46E0"
-        },
-        {
-          "symbol": "PlyrHeadSetModel",
-          "start": "0x801A46E0",
-          "end": "0x801A472C"
-        },
-        {
-          "symbol": "PlyrHeadProcessModel",
-          "start": "0x801A472C",
-          "end": "0x801A4AD4"
-        }
-      ],
-      "discarded": [
-        "_PlyrHeadSetModelNow"
       ]
     },
     {
@@ -23551,6 +21478,12 @@
           "placement": ".bss",
           "start": "0x803B53EC",
           "end": "0x803B53FC"
+        },
+        {
+          "section": ".rodata",
+          "placement": ".data3",
+          "start": "0x802C20B0",
+          "end": "0x802C217C"
         }
       ],
       "functions": [
@@ -23664,144 +21597,6 @@
           "symbol": "DSIHandler",
           "start": "0x801AE018",
           "end": "0x801AE28C"
-        }
-      ]
-    },
-    {
-      "source": "src/engine/animst.c",
-      "profile": "engine_c_fastmath",
-      "evidence": "evidence.tsv unit row 0x801BDA30-0x801BE82C (src/engine/animst.c, was src/engine/cu_801BDA30.c), function rows, data row 0x802AEE38-0x802AEE68 and compiler row engine_c_fastmath; Linked with holdouts: fn_801BE068 and fn_801BE420 keep the original bytes. Data rows 0x8037EC7C-0x8037F860 (.bss) and 0x803ECEBC-0x803ECEC0 (.sbss).",
-      "sections": [
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x801BDA30",
-          "end": "0x801BE82C"
-        },
-        {
-          "section": ".rodata",
-          "placement": ".data3",
-          "start": "0x802AEE38",
-          "end": "0x802AEE68"
-        },
-        {
-          "section": ".bss",
-          "placement": ".bss",
-          "start": "0x8037EC7C",
-          "end": "0x8037F860"
-        },
-        {
-          "section": ".sbss",
-          "placement": ".sbss",
-          "start": "0x803ECEBC",
-          "end": "0x803ECEC0"
-        }
-      ],
-      "functions": [
-        {
-          "symbol": "_AnimStCallSelectAnimFunc",
-          "start": "0x801BDA30",
-          "end": "0x801BDAC0"
-        },
-        {
-          "symbol": "_AnimStOrganizeInfo",
-          "start": "0x801BDAC0",
-          "end": "0x801BDBD4"
-        },
-        {
-          "symbol": "_AnimStEndState",
-          "start": "0x801BDBD4",
-          "end": "0x801BDC3C"
-        },
-        {
-          "symbol": "_AnimStGetFreeSlotIndex",
-          "start": "0x801BDC3C",
-          "end": "0x801BDF38"
-        },
-        {
-          "symbol": "_AnimStMakeUniqueTransitionState",
-          "start": "0x801BDF38",
-          "end": "0x801BDF90"
-        },
-        {
-          "symbol": "fn_801BDF90",
-          "start": "0x801BDF90",
-          "end": "0x801BDFF8"
-        },
-        {
-          "symbol": "fn_801BDFF8",
-          "start": "0x801BDFF8",
-          "end": "0x801BE030"
-        },
-        {
-          "symbol": "fn_801BE030",
-          "start": "0x801BE030",
-          "end": "0x801BE040"
-        },
-        {
-          "symbol": "AnimStInitStructure",
-          "start": "0x801BE040",
-          "end": "0x801BE068"
-        },
-        {
-          "symbol": "fn_801BE068",
-          "start": "0x801BE068",
-          "end": "0x801BE3C0"
-        },
-        {
-          "symbol": "fn_801BE3C0",
-          "start": "0x801BE3C0",
-          "end": "0x801BE420"
-        },
-        {
-          "symbol": "fn_801BE420",
-          "start": "0x801BE420",
-          "end": "0x801BE594"
-        },
-        {
-          "symbol": "AnimStGetStateSlot",
-          "start": "0x801BE594",
-          "end": "0x801BE5D0"
-        },
-        {
-          "symbol": "AnimStGetStateWeight",
-          "start": "0x801BE5D0",
-          "end": "0x801BE60C"
-        },
-        {
-          "symbol": "fn_801BE60C",
-          "start": "0x801BE60C",
-          "end": "0x801BE648"
-        },
-        {
-          "symbol": "fn_801BE648",
-          "start": "0x801BE648",
-          "end": "0x801BE67C"
-        },
-        {
-          "symbol": "fn_801BE67C",
-          "start": "0x801BE67C",
-          "end": "0x801BE72C"
-        },
-        {
-          "symbol": "fn_801BE72C",
-          "start": "0x801BE72C",
-          "end": "0x801BE760"
-        },
-        {
-          "symbol": "fn_801BE760",
-          "start": "0x801BE760",
-          "end": "0x801BE798"
-        },
-        {
-          "symbol": "AnimStSetStateDelay",
-          "start": "0x801BE798",
-          "end": "0x801BE7C8"
-        },
-        {
-          "symbol": "AnimStGetStateDelay",
-          "start": "0x801BE7C8",
-          "end": "0x801BE82C"
         }
       ]
     },
@@ -24196,56 +21991,6 @@
           "symbol": "UISAreEventsEnabled",
           "start": "0x8021D828",
           "end": "0x8021D880"
-        }
-      ]
-    },
-    {
-      "source": "src/Common/UIStudio/UISActionProcess.c",
-      "profile": "engine_c",
-      "evidence": "evidence.tsv unit, compiler and function rows 0x8021D888-0x8021DE9C (src/Common/UIStudio/UISActionProcess.c); the file is linked with holdouts (units.json) and these comparisons register the holdouts UISAddThreadActionAt as partials (HOLDOUT source-form rows) and keep the exact functions measured.",
-      "sections": [
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x8021D888",
-          "end": "0x8021DE9C"
-        }
-      ],
-      "functions": [
-        {
-          "symbol": "UISAddThreadActionAt",
-          "start": "0x8021D888",
-          "end": "0x8021D904"
-        },
-        {
-          "symbol": "UISAddThreadAction",
-          "start": "0x8021D904",
-          "end": "0x8021D968"
-        },
-        {
-          "symbol": "_UISCanDoUnloadAction",
-          "start": "0x8021D968",
-          "end": "0x8021D9D4"
-        },
-        {
-          "symbol": "UISThreadProcessHints",
-          "start": "0x8021D9D4",
-          "end": "0x8021DAA4"
-        },
-        {
-          "symbol": "_UISDoThreadAction",
-          "start": "0x8021DAA4",
-          "end": "0x8021DD50"
-        },
-        {
-          "symbol": "_UISDoThreadControlAction",
-          "start": "0x8021DD50",
-          "end": "0x8021DDF4"
-        },
-        {
-          "symbol": "UISProcessThreadAction",
-          "start": "0x8021DDF4",
-          "end": "0x8021DE9C"
         }
       ]
     },
@@ -26027,369 +23772,6 @@
       ]
     },
     {
-      "source": "src/engine/llsystem.c",
-      "profile": "llsystem_c_data",
-      "evidence": "evidence.tsv llsystem.c complete unit and the HOLDOUT source-form row of SysStartTimer. Registered: SysStartTimer (holdout) and SysInitRealTimeClock (exact since the lane-2 holdout PR, linked); the other 23 functions (SysInitRealTimeClock included) and all88 native data bytes link. The base comparison profile differs from the linked holdouts profile solely by -ffunction-sections. No function or data slice is omitted.",
-      "sections": [
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x801F7DF4",
-          "end": "0x801F8878"
-        },
-        {
-          "section": ".rodata",
-          "placement": ".data3",
-          "start": "0x802B1AD0",
-          "end": "0x802B1AEC"
-        },
-        {
-          "section": ".bss",
-          "placement": ".bss",
-          "start": "0x8039B418",
-          "end": "0x8039B43C"
-        },
-        {
-          "section": ".sdata._Sys_CriticalSectionCount",
-          "placement": ".data5",
-          "start": "0x803EBE50",
-          "end": "0x803EBE54"
-        },
-        {
-          "section": ".sdata._Sys_MainThreadID",
-          "placement": ".data5",
-          "start": "0x803EBE54",
-          "end": "0x803EBE58"
-        },
-        {
-          "section": ".sdata._Sys_ClockVsyncTicks",
-          "placement": ".data5",
-          "start": "0x803EBE58",
-          "end": "0x803EBE5C"
-        },
-        {
-          "section": ".sdata._Sys_ClockUnixSeconds",
-          "placement": ".data5",
-          "start": "0x803EBE5C",
-          "end": "0x803EBE60"
-        },
-        {
-          "section": ".sdata._Sys_PreviousResetState",
-          "placement": ".data5",
-          "start": "0x803EBE60",
-          "end": "0x803EBE61"
-        },
-        {
-          "section": ".sdata._Sys_ResetEnabled",
-          "placement": ".data5",
-          "start": "0x803EBE61",
-          "end": "0x803EBE62"
-        },
-        {
-          "section": ".sdata._Sys_ResetPending",
-          "placement": ".data5",
-          "start": "0x803EBE62",
-          "end": "0x803EBE63"
-        },
-        {
-          "section": ".sdata._Sys_ResetCallback",
-          "placement": ".data5",
-          "start": "0x803EBE64",
-          "end": "0x803EBE68"
-        },
-        {
-          "section": ".sdata._Sys_MutexNeedsInit",
-          "placement": ".data5",
-          "start": "0x803EBE68",
-          "end": "0x803EBE69"
-        }
-      ],
-      "functions": [
-        {
-          "symbol": "SysStartTimer",
-          "start": "0x801F7EF8",
-          "end": "0x801F7F60"
-        },
-        {
-          "symbol": "SysInitRealTimeClock",
-          "start": "0x801F8248",
-          "end": "0x801F8574"
-        }
-      ]
-    },
-    {
-      "source": "src/engine/t3db.c",
-      "profile": "engine_c",
-      "evidence": "evidence.tsv provisional unit row 0x801F8878-0x801FA870 (src/engine/t3db.c), its compiler row, exact function rows and NASCAR 2005 candidate name rows. Draft comparisons only; original assembly remains linked; data is referenced through neutral external labels.",
-      "sections": [
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x801F8878",
-          "end": "0x801FA870"
-        },
-        {
-          "section": ".rodata",
-          "placement": ".data3",
-          "start": "0x802B1AEC",
-          "end": "0x802B1AF0"
-        },
-        {
-          "section": ".sdata",
-          "placement": ".data5",
-          "start": "0x803EBE70",
-          "end": "0x803EBE98"
-        }
-      ],
-      "functions": [
-        {
-          "symbol": "_TDbTblDefaultDbFind",
-          "start": "0x801F8878",
-          "end": "0x801F88F0"
-        },
-        {
-          "symbol": "_TDbTblFindDbTable",
-          "start": "0x801F88F0",
-          "end": "0x801F89B8"
-        },
-        {
-          "symbol": "_TDbQryRefGet",
-          "start": "0x801F89B8",
-          "end": "0x801F8A0C"
-        },
-        {
-          "symbol": "TDbSetDefaultInitParms",
-          "start": "0x801F8A0C",
-          "end": "0x801F8A54"
-        },
-        {
-          "symbol": "TDbInit",
-          "start": "0x801F8A54",
-          "end": "0x801F8C64"
-        },
-        {
-          "symbol": "TDbShutdown",
-          "start": "0x801F8C64",
-          "end": "0x801F8CE8"
-        },
-        {
-          "symbol": "TDbFindUnusedDbId",
-          "start": "0x801F8CE8",
-          "end": "0x801F8D60"
-        },
-        {
-          "symbol": "TDbCreate",
-          "start": "0x801F8D60",
-          "end": "0x801F8EEC"
-        },
-        {
-          "symbol": "TDbDestroy",
-          "start": "0x801F8EEC",
-          "end": "0x801F9014"
-        },
-        {
-          "symbol": "TDbExists",
-          "start": "0x801F9014",
-          "end": "0x801F9064"
-        },
-        {
-          "symbol": "TDbLoadFromFile",
-          "start": "0x801F9064",
-          "end": "0x801F9134"
-        },
-        {
-          "symbol": "TDbLoad",
-          "start": "0x801F9134",
-          "end": "0x801F91AC"
-        },
-        {
-          "symbol": "TDbSave",
-          "start": "0x801F91AC",
-          "end": "0x801F9228"
-        },
-        {
-          "symbol": "TDbLoadAsync",
-          "start": "0x801F9228",
-          "end": "0x801F92EC"
-        },
-        {
-          "symbol": "TDbSaveAsync",
-          "start": "0x801F92EC",
-          "end": "0x801F93AC"
-        },
-        {
-          "symbol": "_TDbAsyncRun",
-          "start": "0x801F93AC",
-          "end": "0x801F9430"
-        },
-        {
-          "symbol": "TDbTblDefaultDbPush",
-          "start": "0x801F9430",
-          "end": "0x801F9574"
-        },
-        {
-          "symbol": "TDbTblDefaultDbPop",
-          "start": "0x801F9574",
-          "end": "0x801F95C8"
-        },
-        {
-          "symbol": "TDbTblDefaultDbGet",
-          "start": "0x801F95C8",
-          "end": "0x801F9608"
-        },
-        {
-          "symbol": "TDbTblInfoGetFixedRows",
-          "start": "0x801F9608",
-          "end": "0x801F967C"
-        },
-        {
-          "symbol": "TDbTblDestroy",
-          "start": "0x801F967C",
-          "end": "0x801F9718"
-        },
-        {
-          "symbol": "TDbInsertRow",
-          "start": "0x801F9718",
-          "end": "0x801F97D0"
-        },
-        {
-          "symbol": "TDbTblRowCopyTrig",
-          "start": "0x801F97D0",
-          "end": "0x801F9858"
-        },
-        {
-          "symbol": "TDbQryRowCopyTrig",
-          "start": "0x801F9858",
-          "end": "0x801F9908"
-        },
-        {
-          "symbol": "TDbQryDeleteRow",
-          "start": "0x801F9908",
-          "end": "0x801F9980"
-        },
-        {
-          "symbol": "TDbTblFindUnusedId",
-          "start": "0x801F9980",
-          "end": "0x801F9A90"
-        },
-        {
-          "symbol": "TDbTblExists",
-          "start": "0x801F9A90",
-          "end": "0x801F9AB8"
-        },
-        {
-          "symbol": "TDbTblColEnum",
-          "start": "0x801F9AB8",
-          "end": "0x801F9BB4"
-        },
-        {
-          "symbol": "TDbTblColGetInfo",
-          "start": "0x801F9BB4",
-          "end": "0x801F9C68"
-        },
-        {
-          "symbol": "TDbTblColExists",
-          "start": "0x801F9C68",
-          "end": "0x801F9CC0"
-        },
-        {
-          "symbol": "TDbTblInfoGetMaxRows",
-          "start": "0x801F9CC0",
-          "end": "0x801F9D0C"
-        },
-        {
-          "symbol": "TDbTblInfoSetPersistent",
-          "start": "0x801F9D0C",
-          "end": "0x801F9D70"
-        },
-        {
-          "symbol": "TDbTblGetCount",
-          "start": "0x801F9D70",
-          "end": "0x801F9E84"
-        },
-        {
-          "symbol": "TDbIdxCreate",
-          "start": "0x801F9E84",
-          "end": "0x801F9FA4"
-        },
-        {
-          "symbol": "TDbIdxDestroy",
-          "start": "0x801F9FA4",
-          "end": "0x801FA038"
-        },
-        {
-          "symbol": "TDbIdxExists",
-          "start": "0x801FA038",
-          "end": "0x801FA0BC"
-        },
-        {
-          "symbol": "_TDbQrySelect",
-          "start": "0x801FA0BC",
-          "end": "0x801FA148"
-        },
-        {
-          "symbol": "TDbQryDestroy",
-          "start": "0x801FA148",
-          "end": "0x801FA1C0"
-        },
-        {
-          "symbol": "TDbQryGetCount",
-          "start": "0x801FA1C0",
-          "end": "0x801FA228"
-        },
-        {
-          "symbol": "TDbQryRetrieve",
-          "start": "0x801FA228",
-          "end": "0x801FA290"
-        },
-        {
-          "symbol": "TDbQryGetSingleRow",
-          "start": "0x801FA290",
-          "end": "0x801FA3A0"
-        },
-        {
-          "symbol": "TDbQrySetRow",
-          "start": "0x801FA3A0",
-          "end": "0x801FA428"
-        },
-        {
-          "symbol": "TDbQrySetFirstRow",
-          "start": "0x801FA428",
-          "end": "0x801FA4B0"
-        },
-        {
-          "symbol": "TDbQryUpdateExpr",
-          "start": "0x801FA4B0",
-          "end": "0x801FA5EC"
-        },
-        {
-          "symbol": "TDbQryCreateTbl",
-          "start": "0x801FA5EC",
-          "end": "0x801FA68C"
-        },
-        {
-          "symbol": "TDbRegisterHandler",
-          "start": "0x801FA68C",
-          "end": "0x801FA740"
-        },
-        {
-          "symbol": "TDbUnregisterHandler",
-          "start": "0x801FA740",
-          "end": "0x801FA7B0"
-        },
-        {
-          "symbol": "TDbQryUpdateWithHandler",
-          "start": "0x801FA7B0",
-          "end": "0x801FA844"
-        },
-        {
-          "symbol": "TDbQryColStats",
-          "start": "0x801FA844",
-          "end": "0x801FA870"
-        }
-      ]
-    },
-    {
       "source": "src/engine/charik.c",
       "profile": "engine_c",
       "evidence": "evidence.tsv provisional unit row 0x801C3EFC-0x801C4960 (src/engine/charik.c), its compiler and type rows, exact function rows and the exact data row for its .rodata 0x802AF0F0-0x802AF100. Draft comparisons only; the solver switches 0x803EBBD8/0x803EBBD9, the .sdata tuning floats 0x803EBBDC-0x803EBBE4, the axis vectors 0x802F489C/0x802F48A8 and the matrix, vector and quaternion helpers stay external; original assembly remains linked.",
@@ -27524,7 +24906,7 @@
           "end": "0x8005D580"
         },
         {
-          "symbol": "_._15Record_8005CE10",
+          "symbol": "_._22QuickStrikeScoreRecord",
           "start": "0x8005D580",
           "end": "0x8005D5B4"
         },
@@ -28118,32 +25500,6 @@
       ]
     },
     {
-      "source": "src/engine/stpparse.c",
-      "profile": "sound_cxx",
-      "evidence": "evidence.tsv provisional unit row 0x80270E04-0x802714A8, function and name rows of SNDI_parsetimbre, snddefaultenvelope data row 0x8030003C-0x80300044 and the sound_cxx compiler row.",
-      "sections": [
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x80270E04",
-          "end": "0x802714A8"
-        },
-        {
-          "section": ".data",
-          "placement": ".data4",
-          "start": "0x8030003C",
-          "end": "0x80300044"
-        }
-      ],
-      "functions": [
-        {
-          "symbol": "SNDI_parsetimbre",
-          "start": "0x80270E04",
-          "end": "0x802714A8"
-        }
-      ]
-    },
-    {
       "source": "src/engine/spktplay.c",
       "profile": "sound_cxx",
       "evidence": "evidence.tsv unit row 0x80278A68-0x80279648 (src/engine/spktplay.c), its function, name and data rows and the sound_cxx compiler evidence. SNDPKTPLAY_start remains a comparison while its original bytes link; evidence.tsv source-form 0x80278BF0-0x80279048.",
@@ -28172,26 +25528,6 @@
           "symbol": "SNDPKTPLAY_start",
           "start": "0x80278BF0",
           "end": "0x80279048"
-        }
-      ]
-    },
-    {
-      "source": "src/engine/sfilter.c",
-      "profile": "sound_cxx",
-      "evidence": "Registers only SFILTER_remove, the partial whose original bytes remain linked. See the unit row and holdout source-form row in evidence.tsv. SFILTER_add links from untouched compiler instructions through the approved holdout profile.",
-      "sections": [
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x80279D90",
-          "end": "0x80279E74"
-        }
-      ],
-      "functions": [
-        {
-          "symbol": "SFILTER_remove",
-          "start": "0x80279DF8",
-          "end": "0x80279E74"
         }
       ]
     },
@@ -28234,38 +25570,6 @@
           "symbol": "SNDAEMSI_resolvemodulebank",
           "start": "0x802694AC",
           "end": "0x802697D8"
-        }
-      ]
-    },
-    {
-      "source": "src/engine/saemsamb.c",
-      "profile": "sound_cxx",
-      "evidence": "evidence.tsv provisional unit and source-form rows 0x802697D8-0x80269990, sound_cxx and constructor and sndaems data rows. Compares the one non-exact add function that retains original bytes. The linked native initializer and wrapper provide the original .ctors entry and BSS state.",
-      "sections": [
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x802697D8",
-          "end": "0x802699F4"
-        },
-        {
-          "section": ".bss",
-          "placement": ".bss",
-          "start": "0x803A6BCC",
-          "end": "0x803A6C04"
-        },
-        {
-          "section": ".ctors",
-          "placement": ".data2",
-          "start": "0x80289B4C",
-          "end": "0x80289B50"
-        }
-      ],
-      "functions": [
-        {
-          "symbol": "SNDAEMS_addmodulebank",
-          "start": "0x802697D8",
-          "end": "0x80269990"
         }
       ]
     },
@@ -28434,6 +25738,30 @@
           "placement": ".text",
           "start": "0x802821E8",
           "end": "0x802856D8"
+        },
+        {
+          "section": ".rodata",
+          "placement": ".data3",
+          "start": "0x802C2848",
+          "end": "0x802C292C"
+        },
+        {
+          "section": ".bss",
+          "placement": ".bss",
+          "start": "0x803B53FC",
+          "end": "0x803BA580"
+        },
+        {
+          "section": ".sdata",
+          "placement": ".data5",
+          "start": "0x803EC584",
+          "end": "0x803EC588"
+        },
+        {
+          "section": ".sbss",
+          "placement": ".sbss",
+          "start": "0x803ED420",
+          "end": "0x803ED4B8"
         }
       ],
       "functions": [
@@ -29112,336 +26440,6 @@
           "symbol": "SNDSTRMI_create",
           "start": "0x8026DE00",
           "end": "0x8026E160"
-        }
-      ]
-    },
-    {
-      "source": "src/engine/physshape.cpp",
-      "profile": "game_cpp",
-      "evidence": "evidence.tsv unit row 0x801E2CB4-0x801E7034 (src/engine/physshape.cpp) and its function rows; all 39 bodies compared with the full .rodata 0x802B1290-0x802B1480 and .data 0x802F94E4-0x802F9508 (data rows); 36 exact and linked, the holdouts SphereShape::TestPoint, BoxShape::SegmentHits and SphereShape::Draw keep the original bytes.",
-      "sections": [
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x801E2CB4",
-          "end": "0x801E7034"
-        },
-        {
-          "section": ".rodata",
-          "placement": ".data3",
-          "start": "0x802B1290",
-          "end": "0x802B1480"
-        },
-        {
-          "section": ".data",
-          "placement": ".data4",
-          "start": "0x802F94E4",
-          "end": "0x802F9508"
-        }
-      ],
-      "functions": [
-        {
-          "symbol": "__14CollisionShapeffi",
-          "start": "0x801E2CB4",
-          "end": "0x801E2CD4"
-        },
-        {
-          "symbol": "_._14CollisionShape",
-          "start": "0x801E2CD4",
-          "end": "0x801E2D08"
-        },
-        {
-          "symbol": "GetMaterial__14CollisionShapePfT1PA3_fP13Vec3_801DE1E0",
-          "start": "0x801E2D08",
-          "end": "0x801E2D1C"
-        },
-        {
-          "symbol": "ShapeCollide__FP14CollisionShapePA3_fT0T1P13Vec3_801DE1E0",
-          "start": "0x801E2D1C",
-          "end": "0x801E2DA4"
-        },
-        {
-          "symbol": "SegmentPointParam__FP13Vec3_801DE1E0N20",
-          "start": "0x801E2DA4",
-          "end": "0x801E2E78"
-        },
-        {
-          "symbol": "ClosestSegmentParams__FP13Vec3_801DE1E0N30PfT4",
-          "start": "0x801E2E78",
-          "end": "0x801E3024"
-        },
-        {
-          "symbol": "ClosestLineParams__FP13Vec3_801DE1E0N30PfT4",
-          "start": "0x801E3024",
-          "end": "0x801E3144"
-        },
-        {
-          "symbol": "__12CapsuleShapeP13Vec3_801DE1E0T1fff",
-          "start": "0x801E3144",
-          "end": "0x801E31D4"
-        },
-        {
-          "symbol": "GetBounds__12CapsuleShapeP11BoundingBox",
-          "start": "0x801E31D4",
-          "end": "0x801E32B8"
-        },
-        {
-          "symbol": "TestPoint__12CapsuleShapeP13Vec3_801DE1E0PA3_fT1N21Pff",
-          "start": "0x801E32B8",
-          "end": "0x801E3610"
-        },
-        {
-          "symbol": "GetWorldSegment__12CapsuleShapePA3_fP13Vec3_801DE1E0N22",
-          "start": "0x801E3610",
-          "end": "0x801E3690"
-        },
-        {
-          "symbol": "GetSupportWeight__12CapsuleShapeP13Vec3_801DE1E0T1PA3_f",
-          "start": "0x801E3690",
-          "end": "0x801E3710"
-        },
-        {
-          "symbol": "ClosestSurfacePoint__12CapsuleShapeP13Vec3_801DE1E0N41PUc",
-          "start": "0x801E3710",
-          "end": "0x801E39B0"
-        },
-        {
-          "symbol": "ProjectsInside__12CapsuleShapeP13Vec3_801DE1E0N31",
-          "start": "0x801E39B0",
-          "end": "0x801E3A88"
-        },
-        {
-          "symbol": "RingPoints__12CapsuleShapeP13Vec3_801DE1E0N51Uif",
-          "start": "0x801E3A88",
-          "end": "0x801E3DD8"
-        },
-        {
-          "symbol": "__11SphereShapeP13Vec3_801DE1E0fff",
-          "start": "0x801E3DD8",
-          "end": "0x801E3E48"
-        },
-        {
-          "symbol": "GetBounds__11SphereShapeP11BoundingBox",
-          "start": "0x801E3E48",
-          "end": "0x801E3EC0"
-        },
-        {
-          "symbol": "TestPoint__11SphereShapeP13Vec3_801DE1E0PA3_fT1N21Pff",
-          "start": "0x801E3EC0",
-          "end": "0x801E4088"
-        },
-        {
-          "symbol": "__8BoxShapeP13Vec3_801DE1E0fffff",
-          "start": "0x801E4088",
-          "end": "0x801E4118"
-        },
-        {
-          "symbol": "GetBounds__8BoxShapeP11BoundingBox",
-          "start": "0x801E4118",
-          "end": "0x801E4180"
-        },
-        {
-          "symbol": "TestPoint__8BoxShapeP13Vec3_801DE1E0PA3_fT1N21Pff",
-          "start": "0x801E4180",
-          "end": "0x801E47B8"
-        },
-        {
-          "symbol": "SegmentHits__8BoxShapeP13Vec3_801DE1E0N21Uii",
-          "start": "0x801E47B8",
-          "end": "0x801E4D40"
-        },
-        {
-          "symbol": "QuadHits__8BoxShapeP13Vec3_801DE1E0T1Ui",
-          "start": "0x801E4D40",
-          "end": "0x801E4E04"
-        },
-        {
-          "symbol": "GetCornersIn__8BoxShapePA3_fP8BoxShapeT1P13Vec3_801DE1E0",
-          "start": "0x801E4E04",
-          "end": "0x801E501C"
-        },
-        {
-          "symbol": "ClosestSurfacePoint__8BoxShapeP13Vec3_801DE1E0PA3_fT1T1",
-          "start": "0x801E501C",
-          "end": "0x801E5378"
-        },
-        {
-          "symbol": "_ShapeCollideSphereSphere__FP14CollisionShapePA3_fT0T1P13Vec3_801DE1E0",
-          "start": "0x801E5378",
-          "end": "0x801E54BC"
-        },
-        {
-          "symbol": "_ShapeCollideSphereBox__FP14CollisionShapePA3_fT0T1P13Vec3_801DE1E0",
-          "start": "0x801E54BC",
-          "end": "0x801E55D8"
-        },
-        {
-          "symbol": "_ShapeCollideSphereCapsule__FP14CollisionShapePA3_fT0T1P13Vec3_801DE1E0",
-          "start": "0x801E55D8",
-          "end": "0x801E5704"
-        },
-        {
-          "symbol": "_ShapeCollideCapsuleBox__FP14CollisionShapePA3_fT0T1P13Vec3_801DE1E0",
-          "start": "0x801E5704",
-          "end": "0x801E5D48"
-        },
-        {
-          "symbol": "_ShapeCollideBoxBox__FP14CollisionShapePA3_fT0T1P13Vec3_801DE1E0",
-          "start": "0x801E5D48",
-          "end": "0x801E620C"
-        },
-        {
-          "symbol": "_ShapeCollideCapsuleCapsule__FP14CollisionShapePA3_fT0T1P13Vec3_801DE1E0",
-          "start": "0x801E620C",
-          "end": "0x801E6724"
-        },
-        {
-          "symbol": "Draw__11SphereShapePA3_Cfiii",
-          "start": "0x801E6724",
-          "end": "0x801E69D0"
-        },
-        {
-          "symbol": "Draw__12CapsuleShapePA3_Cfiii",
-          "start": "0x801E69D0",
-          "end": "0x801E6CE0"
-        },
-        {
-          "symbol": "Draw__8BoxShapePA3_Cfiii",
-          "start": "0x801E6CE0",
-          "end": "0x801E6FBC"
-        },
-        {
-          "symbol": "_._12CapsuleShape",
-          "start": "0x801E6FBC",
-          "end": "0x801E6FDC"
-        },
-        {
-          "symbol": "_._11SphereShape",
-          "start": "0x801E6FDC",
-          "end": "0x801E6FFC"
-        },
-        {
-          "symbol": "GetSupportWeight__11SphereShapeP13Vec3_801DE1E0T1PA3_f",
-          "start": "0x801E6FFC",
-          "end": "0x801E7008"
-        },
-        {
-          "symbol": "_._8BoxShape",
-          "start": "0x801E7008",
-          "end": "0x801E7028"
-        },
-        {
-          "symbol": "GetSupportWeight__8BoxShapeP13Vec3_801DE1E0T1PA3_f",
-          "start": "0x801E7028",
-          "end": "0x801E7034"
-        }
-      ]
-    },
-    {
-      "source": "src/engine/physcollide.cpp",
-      "profile": "game_cpp",
-      "evidence": "evidence.tsv unit row 0x801E739C-0x801E8478 (src/engine/physcollide.cpp) and its function rows; all 11 bodies compared with the full .rodata 0x802B1498-0x802B1548 (data row); 10 exact and linked, the holdout ContactSystem::ResolveContact keeps the original bytes.",
-      "sections": [
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x801E739C",
-          "end": "0x801E8478"
-        },
-        {
-          "section": ".rodata",
-          "placement": ".data3",
-          "start": "0x802B1498",
-          "end": "0x802B1548"
-        }
-      ],
-      "functions": [
-        {
-          "symbol": "__13ContactSystemUiUiffP16CollisionHandler",
-          "start": "0x801E739C",
-          "end": "0x801E7440"
-        },
-        {
-          "symbol": "_._13ContactSystem",
-          "start": "0x801E7440",
-          "end": "0x801E74D8"
-        },
-        {
-          "symbol": "AddBody__13ContactSystemP9RigidBody",
-          "start": "0x801E74D8",
-          "end": "0x801E7530"
-        },
-        {
-          "symbol": "RemoveBody__13ContactSystemP9RigidBody",
-          "start": "0x801E7530",
-          "end": "0x801E7564"
-        },
-        {
-          "symbol": "Update__13ContactSystemf",
-          "start": "0x801E7564",
-          "end": "0x801E7624"
-        },
-        {
-          "symbol": "CollidePair__13ContactSystemP9RigidBodyT1f",
-          "start": "0x801E7624",
-          "end": "0x801E7794"
-        },
-        {
-          "symbol": "Respond__13ContactSystemfP9RigidBodyT2UiP11BodyContacti",
-          "start": "0x801E7794",
-          "end": "0x801E7CFC"
-        },
-        {
-          "symbol": "ApplyRollingFriction__13ContactSystemP9RigidBodyfP13Vec3_801DE1E0T3",
-          "start": "0x801E7CFC",
-          "end": "0x801E7DFC"
-        },
-        {
-          "symbol": "SetCorrectionLimits__13ContactSystemP13Vec3_801DE1E0T1",
-          "start": "0x801E7DFC",
-          "end": "0x801E7E38"
-        },
-        {
-          "symbol": "ResolveContact__13ContactSystemfP9RigidBodyT2P11BodyContactP13Vec3_801DE1E0N55",
-          "start": "0x801E7E38",
-          "end": "0x801E8444"
-        },
-        {
-          "symbol": "_._15CollisionSystem",
-          "start": "0x801E8444",
-          "end": "0x801E8478"
-        }
-      ]
-    },
-    {
-      "source": "src/engine/uigcurve.c",
-      "profile": "uigcurve_native_c",
-      "evidence": "evidence.tsv whole uigcurve.c unit and HOLDOUT _UIGCurveBuildOffset source-form row; all eleven functions remain represented by the linked unit plus this complete 440-byte comparison.",
-      "sections": [
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x80222EC4",
-          "end": "0x80223B00"
-        },
-        {
-          "section": ".rodata",
-          "placement": ".data3",
-          "start": "0x802B1FC0",
-          "end": "0x802B1FF8"
-        },
-        {
-          "section": ".bss",
-          "placement": ".bss",
-          "start": "0x8039FDB8",
-          "end": "0x803A0400"
-        }
-      ],
-      "functions": [
-        {
-          "symbol": "_UIGCurveBuildOffset",
-          "start": "0x8022306C",
-          "end": "0x80223224"
         }
       ]
     },

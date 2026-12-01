@@ -20,8 +20,8 @@ public:
    the collision shapes that follow it. */
 class RigidBody : public IntegrableSystem {
 public:
-    RigidBody(Vec3_801DE1E0 *pInertia, ShapeCollection *pShapes, void *pOwner, float mass,
-              float restLimit);
+    RigidBody(float mass, Vec3_801DE1E0 *pInertia, float restLimit, ShapeCollection *pShapes,
+              void *pOwner);
     virtual ~RigidBody();
     virtual int GetState(float *pState);
     virtual int SetState(float *pState);

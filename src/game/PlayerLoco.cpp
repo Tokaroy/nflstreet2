@@ -12,7 +12,7 @@
 #include "game/Table_80089904.h"
 #include "game/Ball.h"
 #include "game/AnimChanStartAnim.h"
-#include "game/fn_801BE60C.h"
+#include "game/AnimStCalls.h"
 #include "game/fn_800AD9B4.h"
 #include "game/Vec3Magnitude.h"
 
@@ -41,7 +41,7 @@ int PlayerMoveGetKind(Object_80039F5C *p);
 int PlayerMoveIsVariantPending(Object_80039F5C *p);
 }
 
-/* Payload that fn_801BE60C returns for this handler's key: the channel index
+/* Payload that AnimStGetStateData returns for this handler's key: the channel index
    that AnimChanStartAnim returns and the state AnimMomentumInit and AnimMomentumUpdate update. */
 struct PlayerLocoMomentumPayload_t {
     int mEntry;
@@ -51,11 +51,11 @@ struct PlayerLocoMomentumPayload_t {
 extern "C" int PlayerLocoHandleMomentumState(Table_80089904 *pTable, unsigned short key, void *pRecord,
                                              AnimChannel_t *pEntries, Object_80039F5C *p, unsigned int phase)
 {
-    PlayerLocoMomentumPayload_t *pPayload = (PlayerLocoMomentumPayload_t *)fn_801BE60C(p->mpUnknown792, key);
+    PlayerLocoMomentumPayload_t *pPayload = (PlayerLocoMomentumPayload_t *)AnimStGetStateData(p->mpUnknown792, key);
 
     switch (phase) {
     case 0: {
-        fn_801BE760(p->mpUnknown792, key, 1);
+        AnimStSetStateFlags(p->mpUnknown792, key, 1);
         unsigned char side = p == BallGetCurrentHolder() ? 1 : 2;
         int i = PlayerAnimTablePickBest(pTable, &side);
         AnimFileGetStateAnimList(p->mpUnknown796->mUnknown2, pTable->mEntries[i].mUnknown2 & 0x7FFF, pTable);

@@ -145,12 +145,12 @@ int DbFnigSetColumn(int column, int value)
     return TDbCompilePerformOp(0, "update 'FNIG' set \x8c = \x82\n", column, value);
 }
 
-int fn_8022DD4C(int value)
+int DbFnigSetCshg(int value)
 {
     return TDbCompilePerformOp(0, "update 'FNIG' set 'CSHG' = \x82\n", value);
 }
 
-int fn_8022DD80(int value)
+int DbFnigSetCsag(int value)
 {
     return TDbCompilePerformOp(0, "update 'FNIG' set 'CSAG' = \x82\n", value);
 }
@@ -455,12 +455,12 @@ int DbRunLoadChain(void)
     return err;
 }
 
-int fn_8022E558(void)
+int DbFnigGetHomeTeam(void)
 {
     return _DbFnig_iHomeTeam;
 }
 
-int fn_8022E560(void)
+int DbFnigGetAwayTeam(void)
 {
     return _DbFnig_iAwayTeam;
 }

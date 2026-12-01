@@ -95,7 +95,7 @@ struct AnimSeqncrStatic_t {
 typedef int (*BigObjAnimHandlerFunc)(BigObjAnimVariantTable_t *pTable, unsigned short c, void *a, void *b,
                                 BigObjInst *pObject, int skip);
 
-/* Handler set registered with fn_801BE030: a count and the handler array. */
+/* Handler set registered with AnimStSetUpObjectType: a count and the handler array. */
 struct BigObjAnimHandlerSet_t {
     unsigned short mCount;
     BigObjAnimHandlerFunc *mpHandlers;
@@ -157,8 +157,8 @@ int fn_800C47C4(void);
 void ParticleSysSetEffectFile(int type, int index);
 int ResFindIndexByName(int set, const char *pName);
 void BigObjEmitParticles(void *pData, float t, BigObjInst *pObject, BigObj_t *pOwner);
-int fn_801BE068(void *pA, void *pB, void *pC, unsigned short key, float value, void *p);
-unsigned short fn_801BE648(void *p);
+int AnimStStartState(void *pA, void *pB, void *pC, unsigned short key, float value, void *p);
+unsigned short AnimStGetCurrentState(void *p);
 void BigObjUpdatePartTimers(BigObj_t *pOwner);
 void DynObjSetPartState(BigObj_t *pOwner, int a, int b);
 void PhysSetBodyPose(int id, float *pA, float *pB);
@@ -180,7 +180,7 @@ short *BigObjAnimAllocSamples(int count);
 void AnimChanInitChannels(void *p, void *q);
 int AnimFileLoadResident(int id, int a);
 int AnimFileGetSlotFromFileNum(int a, int b);
-void fn_801BE030(int type, BigObjAnimHandlerSet_t *pTable);
+void AnimStSetUpObjectType(int type, BigObjAnimHandlerSet_t *pTable);
 void AnimStInitStructure(void *p);
 AnimSeqncrStatic_t *AnimSeqncrGetStaticPtr(Actor_801C009C *pActor, int index);
 int MathArcTan2(float y, float x);
@@ -662,7 +662,7 @@ void BigObjAnimInitObject(BigObjInst *pObject, int index)
 void BigObjAnimRegisterHandlers(void)
 {
     BigObjAnimInitHandlers(_BigObjAnim_aHandlers, 102);
-    fn_801BE030(10, &_BigObjAnim_sHandlerSet);
+    AnimStSetUpObjectType(10, &_BigObjAnim_sHandlerSet);
 }
 
 void BigObjAnimWritePose(AnimPose_t *pPose, BitStream_t *pStream, unsigned int count)
@@ -679,16 +679,16 @@ void BigObjAnimWritePose(AnimPose_t *pPose, BitStream_t *pStream, unsigned int c
         bits |= (unsigned long long)(pValue[2] >> 4) << 24;
         bits |= (unsigned long long)(pValue[3] >> 4) << 12;
         bits |= (unsigned long long)(pValue[4] >> 4);
-        fn_80191068(pStream, bits, 60);
+        WriteBitStream(pStream, bits, 60);
         pValue += 5;
     }
     bits = 0;
     for (i = 0; i < rest; i++) {
         bits |= (unsigned long long)(pValue[i] >> 4) << (rest - 1 - i) * 12;
     }
-    fn_80191068(pStream, bits, rest * 12);
+    WriteBitStream(pStream, bits, rest * 12);
     ReplayWritePacked3(pStream, pPose->mUnknown8, 16, 512.0f);
-    fn_80191068(pStream, pPose->mUnknown32 >> 8, 16);
+    WriteBitStream(pStream, pPose->mUnknown32 >> 8, 16);
 }
 
 void BigObjAnimReplayBlend(BigObj_t *pObject, BigObjInst *pLinked, BitStream_t *pStream0, BitStream_t *pStream1,
@@ -788,11 +788,11 @@ void BigObjAnimLoadResident(int a)
 
 void BigObjAnimClearFlags(BigObjPhysics_t *pExtra) { pExtra->mUnknown1708 &= ~0x78; }
 
-/* Clears flag bits 0x78 of the Extra block and restarts its fn_801BE068 entry. */
+/* Clears flag bits 0x78 of the Extra block and restarts its AnimStStartState entry. */
 static inline void _BigObjAnimRestartKey(BigObjInst *pObject, unsigned short key, float value)
 {
     BigObjAnimClearFlags(pObject->mUnknown428);
-    fn_801BE068(pObject->mUnknown428->mUnknown1300, pObject->mUnknown428->mUnknown48, pObject->mUnknown428->mUnknown60,
+    AnimStStartState(pObject->mUnknown428->mUnknown1300, pObject->mUnknown428->mUnknown48, pObject->mUnknown428->mUnknown60,
                 key, value, pObject);
 }
 
@@ -981,7 +981,7 @@ int BigObjOnAnimEvent(BigObjInst *pObject, BigObj_t *pOwner, int mode)
                     continue;
                 }
                 if (!pObject->mUnknown381) {
-                    if (pNode->mId != -1 && fn_801BE648(pObject->mUnknown428->mUnknown1300) == pObject->mUnknown196) {
+                    if (pNode->mId != -1 && AnimStGetCurrentState(pObject->mUnknown428->mUnknown1300) == pObject->mUnknown196) {
                         pExtra->mUnknown1704 = pObject->mUnknown424;
                         pExtra->mUnknown1705 = _BigObj_aOctantStates[(((MathArcTan2(pObject->mUnknown352, pObject->mUnknown348) -
                                                                (pObject->mState.mUnknown24 + 0x400000)) &
@@ -1153,14 +1153,14 @@ void BigObjParseSwapEvent(int handle, BigObjInst *pObject)
 
     memset(pNode, 0, sizeof(BigObjNode_t));
     pNode->mpNext = pObject->mUnknown312;
+    pNode->mId = -1;
+    pNode->mUnknown104 = -1;
     pNode->mUnknown108 = -1;
     pNode->mUnknown112 = 0.0f;
     pNode->mUnknown124 = 0;
-    pNode->mUnknown128 = 0;
-    pNode->mId = -1;
-    pNode->mUnknown104 = -1;
     pNode->mUnknown116 = 0;
     pNode->mUnknown120 = 0;
+    pNode->mUnknown128 = 0;
     strcpy(pNode->mName, "");
     pObject->mUnknown312 = pNode;
     if (ObjParseGetString(handle, "name", text, 64)) {
@@ -1498,16 +1498,18 @@ void BigObjHit(BigObj_t *pItem, float *pPos, float *pDir, const char *pName, int
         float scale;
 
         pObject->mUnknown376 = pHitter->mId;
-        scale = pObject->mUnknown372 * (1.0f / 70.0f);
         if (pHitter->mChannel != 0xFF) {
+            scale = pObject->mUnknown372 * (1.0f / 70.0f);
             int hi = _BigObjHit_uRumbleMax;
             int lo = _BigObjHit_uRumbleMin;
-            float volume = (hi - lo) * scale + lo;
+            float max = hi;
+            float low = lo;
+            scale = (hi - lo) * scale + low;
 
-            if (volume > hi) {
-                volume = hi;
+            if (scale > max) {
+                scale = max;
             }
-            RumbleStart(pHitter->mChannel, (unsigned char)(int)volume, _BigObjHit_uRumbleTime);
+            RumbleStart(pHitter->mChannel, (unsigned char)(int)scale, _BigObjHit_uRumbleTime);
         }
     } else {
         pObject->mUnknown376 = 0;
@@ -1628,9 +1630,9 @@ void ModelObjSetAmbientColor(void *, int, float, float, float, float);
 void ModelObjStoreMatrix(void *, int); void ModelObjDraw(void *, int);
 int ResLoad(void *, int, int);
 void ModelObjRelocateModelRes(int); void fn_80234DCC(int, void *, const char *, int);
-void fn_80235588(void *, int); void ModelObjReset(void *);
+void ModelObjInit(void *, int); void ModelObjReset(void *);
 void ModelObjSetModel(void *, int); void ModelObjSetTexturesDefault(void *, void *);
-void ModelObjSetModeNop(void *, int); void fn_802353D8(void *, int); void fn_802353F8(void *, int);
+void ModelObjSetModeNop(void *, int); void ModelObjSetFlags(void *, int); void ModelObjSetSwapStateFromFlags(void *, int);
 void fn_80234EA0(void *, int); void ResUnLoad(void *, int);
 void DynObjLoadSkeleton(void *, int, BigObj_t *);
 void DynObjRenderInit(void *, int, DynObj *);
@@ -1651,6 +1653,8 @@ void BigObjEmitParticles(void *pData, float time, BigObjInst *pObject, BigObj_t 
             p->mUnknown8++;
             Quat_801EB488 rotation;
             Vector_80039F5C position;
+            Vector_80039F5C offset;
+            ParticleSpawnRecord_t record;
             if (p->mUnknown40) {
                 Vector_80039F5C direction;
                 direction.mX = -pObject->mUnknown348;
@@ -1659,14 +1663,15 @@ void BigObjEmitParticles(void *pData, float time, BigObjInst *pObject, BigObj_t 
                 int angle = MathArcTan2(direction.mZ, direction.mX);
                 int heading = MathArcTan2(direction.mY, direction.mX);
                 QuatFromEulerYZX(&rotation, angle, heading, 0);
-                position = pObject->mUnknown360;
+                position.mX = pObject->mUnknown360.mX;
+                position.mY = pObject->mUnknown360.mY;
+                position.mZ = pObject->mUnknown360.mZ;
             } else {
                 QuatFromEuler(&rotation, (int)(p->mUnknown24[2] * 46603.3789f),
                             (int)(p->mUnknown24[1] * 46603.3789f), (int)(p->mUnknown24[0] * 46603.3789f));
                 QuatMultiply(&rotation, &rotation, &pObject->mState.mUnknown88);
                 MatPushUnit();
                 MatRotQuat(&rotation);
-                Vector_80039F5C offset;
                 Vec3Mat33Mul(&offset, p->mUnknown12);
                 MatPop();
                 position.mX = pObject->mState.mUnknown0;
@@ -1675,15 +1680,14 @@ void BigObjEmitParticles(void *pData, float time, BigObjInst *pObject, BigObj_t 
                 Vec3Add(&position, &position, &offset);
             }
             ParticlesSpawnAt(p->mUnknown0, &position.mX, &rotation.mX, (ParticleSource_t *)pOwner->mUnknown332);
-            ParticleSpawnRecord_t record;
             record.mId = p->mUnknown0;
-            record.mPos[0] = position.mX;
-            record.mPos[1] = position.mY;
-            record.mPos[2] = position.mZ;
             record.mRot[0] = rotation.mX;
             record.mRot[1] = rotation.mY;
             record.mRot[2] = rotation.mZ;
             record.mRot[3] = rotation.mW;
+            record.mPos[0] = position.mX;
+            record.mPos[1] = position.mY;
+            record.mPos[2] = position.mZ;
             record.mpSource = (ParticleSource_t *)pOwner->mUnknown332;
             ParticleSysReplayRecordSpawn(record);
         }
@@ -1810,6 +1814,7 @@ int ObjParseOpen(void *pData, char *pName)
     int id = ResFindIndexByName((int)pData, pName);
     if (id == -1) return -1;
     int index = ObjParseFind(pName);
+    int result;
     if (index == -1) {
         strcpy(_ObjParse_pFiles[_ObjParse_iFileCount].mName, pName);
         void *p = ResLoadToBuffer(pData, id, _ObjParse_pBufferNext);
@@ -1817,9 +1822,12 @@ int ObjParseOpen(void *pData, char *pName)
         _ObjParse_pFiles[_ObjParse_iFileCount].mpCursor = p;
         _ObjParse_pBufferNext = _ObjParse_pBufferNext + ResGetSize(pData, id) + 4;
         _ObjParse_pFiles[_ObjParse_iFileCount].mId = id;
-        index = _ObjParse_iFileCount++;
-    } else _ObjParse_pFiles[index].mpCursor = _ObjParse_pFiles[index].mpData;
-    return index;
+        result = _ObjParse_iFileCount++;
+    } else {
+        _ObjParse_pFiles[index].mpCursor = _ObjParse_pFiles[index].mpData;
+        result = index;
+    }
+    return result;
 }
 
 void ObjParseRewind(int handle) { _ObjParse_pFiles[handle].mpCursor = _ObjParse_pFiles[handle].mpData; }
@@ -1931,10 +1939,10 @@ void DynObjLoadModel(void *pData, int handle, BigObj_t *pObject)
         fn_80234DCC(pInstance->mpCache->mHandle, pInstance->mpCache->mUnknown260, "Objects", 3);
     }
     Object_80235588 *pRender = &pInstance->mRender;
-    fn_80235588(pRender, 6);
+    ModelObjInit(pRender, 6);
     ModelObjSetModel(pRender, pInstance->mpCache->mHandle);
     ModelObjSetTexturesDefault(pRender, pInstance->mpCache->mUnknown260);
-    ModelObjSetModeNop(pRender, 8); fn_802353D8(pRender, 3); fn_802353F8(pRender, 0);
+    ModelObjSetModeNop(pRender, 8); ModelObjSetFlags(pRender, 3); ModelObjSetSwapStateFromFlags(pRender, 0);
     p->mUnknownE8.mWord = 1;
     if (ObjParseGetString(handle, "tideEnvMapRef", name, 256)) p->mUnknownE8.mWord = 2;
     p->mUnknown14 = DynObjDrawModel;
@@ -2245,8 +2253,8 @@ void PhysPushPlayer(float step, RigidBody *pBody, unsigned int index, RigidBody 
         float length = (speed + speed) * step;
         if (!(length >= 0.002f)) length = 0.002f;
         Vec3Scale(&delta, &velocity, -(length / speed));
-        pShape->TestPoint((Vec3_801DE1E0 *)&pContacts[i].mPoint, pBody->mTransform, (Vec3_801DE1E0 *)&delta, (Vec3_801DE1E0 *)&normal, (Vec3_801DE1E0 *)&point, &distance, length);
-        int code = fn_801BE648(p->mpUnknown792);
+        pShape->TestPoint((Vec3_801DE1E0 *)&pContacts[i].mPoint, pBody->mTransform, (Vec3_801DE1E0 *)&delta, length, (Vec3_801DE1E0 *)&normal, (Vec3_801DE1E0 *)&point, &distance);
+        int code = AnimStGetCurrentState(p->mpUnknown792);
         int state = p->mpState->mId;
         if ((code == 0xB5 || code == 0xBA || code == 0xC5 || code == 0xC3 || code == 0xC4 ||
              code == 0xD2 || code == 0xE0 || code == 0xE5 || code == 0xE4 || code == 0xE6 ||
@@ -2435,7 +2443,7 @@ void PhysAddCapsule(int handle, ShapeCollection *pSet, BigObjInst *pObject,
 {
     float y = pA->mY; pA->mY = -pA->mZ; pA->mZ = y;
     y = pB->mY; pB->mY = -pB->mZ; pB->mZ = y;
-    _Phys_apObjectShapes[_Phys_iShapeCount] = new (0) CapsuleShape((Vec3_801DE1E0 *)pA, (Vec3_801DE1E0 *)pB, friction, bounce, radius);
+    _Phys_apObjectShapes[_Phys_iShapeCount] = new (0) CapsuleShape(friction, bounce, (Vec3_801DE1E0 *)pA, (Vec3_801DE1E0 *)pB, radius);
     pSet->AddShape(_Phys_apObjectShapes[_Phys_iShapeCount++]);
 }
 void PhysAddBox(int handle, ShapeCollection *pSet, BigObjInst *pObject,
@@ -2446,7 +2454,7 @@ void PhysAddBox(int handle, ShapeCollection *pSet, BigObjInst *pObject,
     Vector_80039F5C center;
     Vec3Add(&center, pA, pB);
     Vec3Scale(&center, &center, 0.5f);
-    _Phys_apObjectShapes[_Phys_iShapeCount] = new (0) BoxShape((Vec3_801DE1E0 *)&center, friction, bounce,
+    _Phys_apObjectShapes[_Phys_iShapeCount] = new (0) BoxShape(friction, bounce, (Vec3_801DE1E0 *)&center,
                                      fabsf(pA->mX - center.mX), fabsf(pA->mY - center.mY), fabsf(pA->mZ - center.mZ));
     pSet->AddShape(_Phys_apObjectShapes[_Phys_iShapeCount++]);
 }
@@ -2454,7 +2462,7 @@ void PhysAddSphere(int handle, ShapeCollection *pSet, BigObjInst *pObject,
                  Vector_80039F5C *pPoint, float friction, float bounce, float radius)
 {
     float y = pPoint->mY; pPoint->mY = -pPoint->mZ; pPoint->mZ = y;
-    _Phys_apObjectShapes[_Phys_iShapeCount] = new (0) SphereShape((Vec3_801DE1E0 *)pPoint, friction, bounce, radius);
+    _Phys_apObjectShapes[_Phys_iShapeCount] = new (0) SphereShape(friction, bounce, (Vec3_801DE1E0 *)pPoint, radius);
     pSet->AddShape(_Phys_apObjectShapes[_Phys_iShapeCount++]);
 }
 void PhysSetShapeNames(PhysBodyOwner_t *p, char (*pNames)[32], unsigned int count)
@@ -2465,11 +2473,13 @@ void PhysSetShapeNames(PhysBodyOwner_t *p, char (*pNames)[32], unsigned int coun
         char *unique[20];
         unsigned char names = 1;
         unsigned char i = 1;
+        int bytes = 0;
         map[0] = 0;
-        int bytes = strlen(pNames[0]) + 1;
+        bytes += strlen(pNames[0]) + 1;
         for (; i < count; i++) {
+            unsigned char j = 0;
             int found = 0;
-            for (unsigned char j = 0; j < names; j++) {
+            for (; j < names; j++) {
                 if (!strcmp(pNames[j], pNames[i])) {
                     map[i] = j; found = 1; break;
                 }
@@ -2503,10 +2513,10 @@ void PhysFreeShapeNames(PhysBodyOwner_t *p)
 void PhysLoadObject(int handle, BigObj_t *pObject, int objectIndex)
 {
     BigObjInst *pState = pObject->mUnknown472;
-    float mass = 0.0f;
-    pState->mUnknown382 = 0;
     pState->mUnknown408 = 0.0f;
     pState->mUnknown412 = 0.0f;
+    pState->mUnknown382 = 0;
+    float mass = 0.0f;
     ObjParseRewind(handle);
     if (ObjParseFindPath(handle, "physics")) mass = ObjParseGetFloat(handle, "mass");
     ObjParseRewind(handle);
@@ -2575,13 +2585,12 @@ void PhysLoadObject(int handle, BigObj_t *pObject, int objectIndex)
             if (!(mass <= 0.0f)) _Phys_aBodyOwners[_Phys_iBodyCount].mKind = 3;
             else _Phys_aBodyOwners[_Phys_iBodyCount].mKind = 4;
             _Phys_aBodyOwners[_Phys_iBodyCount].mpObject = pObject;
-            _Phys_aBodyOwners[_Phys_iBodyCount].mUnknown2 = 1;
             _Phys_aBodyOwners[_Phys_iBodyCount].mUnknown16 = objectIndex;
             _Phys_aBodyOwners[_Phys_iBodyCount].mType = _Phys_iBodyCount;
-            _Phys_aBodyOwners[_Phys_iBodyCount].mUnknown22 = -1;
             _Phys_aBodyOwners[_Phys_iBodyCount].mUnknown20 = -1;
-            pBody = new (0) RigidBody((Vec3_801DE1E0 *)&inertia, pSet, &_Phys_aBodyOwners[_Phys_iBodyCount], mass,
-                                      ObjParseGetFloat(handle, "dThres"));
+            _Phys_aBodyOwners[_Phys_iBodyCount].mUnknown22 = -1;
+            _Phys_aBodyOwners[_Phys_iBodyCount].mUnknown2 = 1;
+            pBody = new (0) RigidBody(mass, (Vec3_801DE1E0 *)&inertia, ObjParseGetFloat(handle, "dThres"), pSet, &_Phys_aBodyOwners[_Phys_iBodyCount]);
             if (ObjParseGetVector(handle, "iVel", &initial.mX)) SetBodyLinearVelocity(pBody, &initial);
             else {
                 velocity.mX = 0.0f;
@@ -2604,12 +2613,12 @@ void PhysLoadObject(int handle, BigObj_t *pObject, int objectIndex)
             inertia.mZ = 0.6640654802322388f;
             _Phys_aBodyOwners[_Phys_iBodyCount].mKind = 5;
             _Phys_aBodyOwners[_Phys_iBodyCount].mpObject = pObject;
-            _Phys_aBodyOwners[_Phys_iBodyCount].mUnknown2 = 1;
-            _Phys_aBodyOwners[_Phys_iBodyCount].mType = _Phys_iBodyCount;
             _Phys_aBodyOwners[_Phys_iBodyCount].mUnknown16 = objectIndex;
-            _Phys_aBodyOwners[_Phys_iBodyCount].mUnknown22 = -1;
+            _Phys_aBodyOwners[_Phys_iBodyCount].mType = _Phys_iBodyCount;
             _Phys_aBodyOwners[_Phys_iBodyCount].mUnknown20 = -1;
-            pBody = new (0) RigidBody((Vec3_801DE1E0 *)&inertia, pSet, &_Phys_aBodyOwners[_Phys_iBodyCount], mass, 2.0f);
+            _Phys_aBodyOwners[_Phys_iBodyCount].mUnknown22 = -1;
+            _Phys_aBodyOwners[_Phys_iBodyCount].mUnknown2 = 1;
+            pBody = new (0) RigidBody(mass, (Vec3_801DE1E0 *)&inertia, 2.0f, pSet, &_Phys_aBodyOwners[_Phys_iBodyCount]);
             velocity.mX = 0.0f;
             velocity.mY = 0.0f;
             velocity.mZ = 0.0f;
@@ -2661,24 +2670,24 @@ void PhysAddPlayers(void)
             float height = PlayerDbGetHeight(&query) * 0.02631579f;
             float mass = 150.0f;
             int slot = team * 7 + index;
-            inertia.mX = mass * height * height * (1.0f / 12.0f) + mass * (radius * 0.5f) * (radius * 0.5f);
+            inertia.mX = mass * height * height * (1.0f / 12.0f) + mass * radius * radius * 0.25f;
             inertia.mY = mass * radius * radius * 0.5f;
             inertia.mZ = inertia.mX;
             a.mX = a.mZ = 0.0f;
             a.mY = height * 0.5f;
             b.mX = b.mZ = 0.0f;
             b.mY = -a.mY;
-            _Phys_apPlayerShapes[slot] = new (0) CapsuleShape((Vec3_801DE1E0 *)&a, (Vec3_801DE1E0 *)&b, 0.5f, 0.6f, radius);
+            _Phys_apPlayerShapes[slot] = new (0) CapsuleShape(0.5f, 0.6f, (Vec3_801DE1E0 *)&a, (Vec3_801DE1E0 *)&b, radius);
             ShapeCollection *pSet = new (0) ShapeCollection(1, 1);
             pSet->AddShape(_Phys_apPlayerShapes[slot]);
-            _Phys_aBodyOwners[_Phys_iBodyCount].mpBlock = pBlock;
             _Phys_aBodyOwners[_Phys_iBodyCount].mKind = 1;
             _Phys_aBodyOwners[_Phys_iBodyCount].mpObject = 0;
+            _Phys_aBodyOwners[_Phys_iBodyCount].mpBlock = pBlock;
             _Phys_aBodyOwners[_Phys_iBodyCount].mUnknown2 = 1;
-            _Phys_aBodyOwners[_Phys_iBodyCount].mUnknown20 = -1;
             _Phys_aBodyOwners[_Phys_iBodyCount].mType = _Phys_iBodyCount;
+            _Phys_aBodyOwners[_Phys_iBodyCount].mUnknown20 = -1;
             _Phys_aBodyOwners[_Phys_iBodyCount].mUnknown22 = slot;
-            RigidBody *pBody = new (0) RigidBody((Vec3_801DE1E0 *)&inertia, pSet, &_Phys_aBodyOwners[_Phys_iBodyCount], mass, 0.4f);
+            RigidBody *pBody = new (0) RigidBody(mass, (Vec3_801DE1E0 *)&inertia, 0.4f, pSet, &_Phys_aBodyOwners[_Phys_iBodyCount]);
             velocity.mZ = velocity.mY = velocity.mX = 0.0f;
             force.mZ = force.mY = force.mX = 0.0f;
             QuatFromEuler(&rotation, 0, 0, 0);
@@ -2708,7 +2717,7 @@ void PhysAddBall(void)
     inertia.mZ = mass * radius * radius * 0.5f;
     center.mX = center.mY = center.mZ = 0.0f;
     center2.mX = center2.mY = center2.mZ = 0.0f;
-    _Phys_pBallShape = new (0) SphereShape((Vec3_801DE1E0 *)&center, 0.1f, 1.0f, 0.15f);
+    _Phys_pBallShape = new (0) SphereShape(0.1f, 1.0f, (Vec3_801DE1E0 *)&center, 0.15f);
     ShapeCollection *pSet = new (0) ShapeCollection(1, 1);
     pSet->AddShape(_Phys_pBallShape);
     _Phys_aBodyOwners[_Phys_iBodyCount].mpBlock = 0;
@@ -2718,7 +2727,7 @@ void PhysAddBall(void)
     _Phys_aBodyOwners[_Phys_iBodyCount].mUnknown2 = 1;
     _Phys_aBodyOwners[_Phys_iBodyCount].mUnknown20 = -1;
     _Phys_aBodyOwners[_Phys_iBodyCount].mType = _Phys_iBodyCount;
-    RigidBody *pBody = new (0) RigidBody((Vec3_801DE1E0 *)&inertia, pSet, &_Phys_aBodyOwners[_Phys_iBodyCount], mass, 0.4f);
+    RigidBody *pBody = new (0) RigidBody(mass, (Vec3_801DE1E0 *)&inertia, 0.4f, pSet, &_Phys_aBodyOwners[_Phys_iBodyCount]);
     velocity.mZ = velocity.mY = velocity.mX = 0.0f;
     force.mZ = force.mY = force.mX = 0.0f;
     SetBodyPosition(pBody, (Vec3_801DE1E0 *)&position);
@@ -2753,7 +2762,7 @@ void PhysInit(void)
     inertia.mX = (sizeY * sizeY + sizeZ * sizeZ) * mass * (1.0f / 12.0f);
     inertia.mY = (sizeX * sizeX + sizeZ * sizeZ) * mass * (1.0f / 12.0f);
     inertia.mZ = (sizeX * sizeX + sizeY * sizeY) * mass * (1.0f / 12.0f);
-    _Phys_pGroundShape = new (0) BoxShape((Vec3_801DE1E0 *)&center, 0.85f, 0.4f, 300.0f, 300.0f, 1.0f);
+    _Phys_pGroundShape = new (0) BoxShape(0.85f, 0.4f, (Vec3_801DE1E0 *)&center, 300.0f, 300.0f, 1.0f);
     ShapeCollection *pShapes = new (0) ShapeCollection(1, 3);
     pShapes->AddShape(_Phys_pGroundShape);
     _Phys_aBodyOwners[_Phys_iBodyCount].mpObject = 0;
@@ -2762,7 +2771,7 @@ void PhysInit(void)
     _Phys_aBodyOwners[_Phys_iBodyCount].mUnknown22 = -1;
     _Phys_aBodyOwners[_Phys_iBodyCount].mUnknown20 = -1;
     _Phys_aBodyOwners[_Phys_iBodyCount].mUnknown2 = 1;
-    RigidBody *pBody = new (0) RigidBody((Vec3_801DE1E0 *)&inertia, pShapes, &_Phys_aBodyOwners[_Phys_iBodyCount], 0.0f, 0.4f);
+    RigidBody *pBody = new (0) RigidBody(0.0f, (Vec3_801DE1E0 *)&inertia, 0.4f, pShapes, &_Phys_aBodyOwners[_Phys_iBodyCount]);
     position.mX = 0.0f;
     position.mY = 0.0f;
     position.mZ = -1.0f;

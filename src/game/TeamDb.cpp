@@ -6,6 +6,7 @@
 #include <string.h>
 
 #include "game/DbCursor.h"
+#include "game/DbFilterColumn.h"
 #include "game/Query_8008352C.h"
 #include "game/Object_8008044C.h"
 #include "game/AutoDepth.h"
@@ -35,7 +36,7 @@ void *UIGLibraryGetGlobal(int index);
 int UIGLibraryLoadItem(void *pObject, int a, int b);
 int UIGLibraryUnLoadItem(void *pObject, int a, int b);
 int DbFindUnusedPlayerIds(int handle, int table, int *pIds, unsigned short *pCount);
-int fn_8022A508(int a, int b, int c, int d, int e);
+int DbMttsSetSlotTeam(int a, int b, int c, int d, int e);
 int DbFindUnusedTeamIds(int handle, int table, int *pIds, unsigned short *pCount);
 int DbUtilRandomRange(unsigned int low, unsigned int high);
 void DbFnigSetHomeOffPlaybook(int a);
@@ -190,16 +191,6 @@ static inline void _FilterSetNodes(DbFilter *pFilter, int kind, DbFilter *pLeft,
     pFilter->mUnknown16.mValue.mNode = pRight;
 }
 
-static inline void _FilterSetColumn(DbFilter *pFilter, int kind, unsigned int table, unsigned int column,
-                                    int valueKind, int value)
-{
-    pFilter->mUnknown32 = 0x10003;
-    pFilter->mUnknown0.mKind = kind;
-    pFilter->mUnknown0.mValue.mLong = ((long long)table << 32) | column;
-    pFilter->mUnknown16.mKind = valueKind;
-    pFilter->mUnknown16.mValue.mInt = value;
-}
-
 void PlaylistDbDeleteRow(DbCursor *pObject)
 {
     int info[4];
@@ -214,7 +205,7 @@ void PlaylistDbDeleteRow(DbCursor *pObject)
     pObject->Read(list);
     int value = list[0].mValue;
 
-    _FilterSetColumn(&arg, 6, pObject->mUnknown8, pObject->mUnknown12, info[0], value);
+    DbFilterSetColumn(&arg, 6, pObject->mUnknown8, pObject->mUnknown12, info[0], value);
     TDbQryDeleteRow(pObject->mUnknown4, (DbQueryTable *)pObject->mUnknown20, &arg, &result, 0);
 }
 
@@ -247,7 +238,7 @@ void TeamDbOpenByDgid(DbCursor *pObject, void *pColumns, int tag, int value)
 {
     DbFilter arg;
 
-    _FilterSetColumn(&arg, 6, 0x4D414554, 0x44494744, 3, value);
+    DbFilterSetColumn(&arg, 6, 0x4D414554, 0x44494744, 3, value);
     DbCursorOpen(pObject, 0x4D414554, 0x44494754, pColumns, &arg, tag);
 }
 
@@ -256,7 +247,7 @@ void TeamDbOpenTypeZero(DbCursor *pObject, void *pColumns, int tag)
     DbFilter arg;
     int value = 0;
 
-    _FilterSetColumn(&arg, 6, 0x4D414554, 0x50595454, 3, value);
+    DbFilterSetColumn(&arg, 6, 0x4D414554, 0x50595454, 3, value);
     DbCursorOpen(pObject, 0x4D414554, 0x44494754, pColumns, &arg, tag);
 }
 
@@ -685,12 +676,12 @@ void TeamDbLoadSideWithCopies(int team, int *pList, int side, int count)
     TeamDbClose(&query);
     if (side == 0) {
         GameInfoSet(0, team);
-        fn_8022A508(0, team, team, type, -1);
+        DbMttsSetSlotTeam(0, team, team, type, -1);
         DbFnigSetHomeOffPlaybook(0);
         DbFnigSetHomeDefPlaybook(0);
     } else {
         GameInfoSet(1, team);
-        fn_8022A508(1, team, team, type, -1);
+        DbMttsSetSlotTeam(1, team, team, type, -1);
         DbFnigSetAwayOffPlaybook(0);
         DbFnigSetAwayDefPlaybook(0);
     }
@@ -717,12 +708,12 @@ void TeamDbLoadSide(int team, int *pList, int side, int count)
     TeamDbClose(&query);
     if (side == 0) {
         GameInfoSet(0, team);
-        fn_8022A508(0, team, team, type, -1);
+        DbMttsSetSlotTeam(0, team, team, type, -1);
         DbFnigSetHomeOffPlaybook(0);
         DbFnigSetHomeDefPlaybook(0);
     } else {
         GameInfoSet(1, team);
-        fn_8022A508(1, team, team, type, -1);
+        DbMttsSetSlotTeam(1, team, team, type, -1);
         DbFnigSetAwayOffPlaybook(0);
         DbFnigSetAwayDefPlaybook(0);
     }

@@ -2,7 +2,7 @@
    the slot's team details) and the module that keeps the per-player and per-team column sets:
    it fills and updates the 'MTTS' rows, walks them against the 'MAET' teams, reads and writes
    one column of a 'DIGP' or 'DIGT' row by its column code, and runs the game start and resume
-   hooks of the module. Partial source; not yet linked. */
+   hooks of the module. */
 
 #include "engine/dbteams.h"
 #include "engine/tdbext.h"
@@ -26,7 +26,7 @@ struct CardStreamTarget;
 struct SaveStreamOps_t;
 #include "engine/DbUserEntry.h"
 extern char lbl_802B5C8C[];
-extern char lbl_803A1C60[];
+extern char gDbYalpCropWeights[];
 extern char *_DbEvas_pFileName;
 extern int _DbEvas_iMode;
 extern int _DbEvas_iSize;
@@ -104,7 +104,7 @@ typedef struct DbMttsCursor_t {
     int mUnknown4;
 } DbMttsCursor_t;
 
-int fn_8022A624(DbMttsCursor_t *p, struct QueryCursor cursor, unsigned int tables, int flags);
+int DbMttsApplySlotTeams(DbMttsCursor_t *p, struct QueryCursor cursor, unsigned int tables, int flags);
 extern int DbCacheGetTableId(int index);
 extern int DbCacheCopyRows(unsigned short id, int key, int value, int db, int mode,
                            unsigned int tableMask, int flags);
@@ -153,17 +153,17 @@ typedef struct DbSrptRow_t {
 } DbSrptRow_t;
 
 /* Ends a column list for TDbInsertRow. */
-static inline void fn_801F9718_SetEnd(TDbCol_801F9718 *pCol)
+static inline void _DbMttsEndColumnList(TDbCol_801F9718 *pCol)
 {
     pCol->mCol = -1;
     pCol->mUnk4 = -1;
     pCol->mUnk0 = 0;
 }
 
-typedef struct Callbacks_8022B02C {
+typedef struct DbMttsCallbacks_t {
     int (*mpUnknown0)(int a, int b, int c, int d);
     int (*mpUnknown4)(int a, int b, int c, int d);
-} Callbacks_8022B02C;
+} DbMttsCallbacks_t;
 
 typedef struct DbSrptCallbacks_t {
     int (*mpUnknown0)(int a, int b, int c, int d);
@@ -206,11 +206,11 @@ extern int (*_DbSrpt_pBeginGameFunc)(int a, int b, int c, int d);
 extern int (*_DbSrpt_pResumeGameFunc)(int a, int b, int c, int d);
 
 int DbNiomCloseCursor(void);
-int fn_8022A59C(int a, DbMttsCursor_t **ppOut);
+int DbMttsOpenCursor(int a, DbMttsCursor_t **ppOut);
 int DbMttsReadSlots(DbMttsCursor_t *p, int a, int b);
-int fn_8022AC80(DbMttsCursor_t *p);
-int fn_8022BF60(void);
-int fn_8022BF68(void);
+int DbMttsCloseCursor(DbMttsCursor_t *p);
+int DbMttsResumeGameTables(void);
+int DbMttsClearGameTables(void);
 void DbUtilRandomInit(void);
 void DbUtilRandomShutdown(void);
 int DbUtilRandomRange(unsigned int low, unsigned int high);
@@ -417,18 +417,18 @@ int DbYalpBeginGame(void);
 int DbYalpResumeGame(void);
 void DbSplpModuleShutdown(void);
 int DbMttsInsertSlot(int a);
-int fn_8022A490(unsigned int count);
-int fn_8022A508(int a, int b, int c, int d, int e);
-int fn_8022A558(int a, int b, int c, int d);
+int DbMttsResetSlots(unsigned int count);
+int DbMttsSetSlotTeam(int a, int b, int c, int d, int e);
+int DbMttsSetSlotDetails(int a, int b, int c, int d);
 int DbMttsInsertTeamRow(int key, int unused, int col, int value, int index);
-int fn_8022AD64(int db, TDbCol_801F9718 **ppCols, unsigned char *pCount);
-int fn_8022AEFC(unsigned int value);
-int fn_8022AF54(int a, int b);
+int DbMttsBuildColumnList(int db, TDbCol_801F9718 **ppCols, unsigned char *pCount);
+int DbMttsGetColumnUpdateKind(unsigned int value);
+int DbMttsHandleTableFull(int a, int b);
 int DbMttsInsertPlayerRow(int key, int unused, int col, int value, int set, int index);
-int fn_8022B02C(Callbacks_8022B02C *pCallbacks);
-void fn_8022B200(void);
-int fn_8022BF60(void);
-int fn_8022BF68(void);
+int DbMttsModuleInit(DbMttsCallbacks_t *pCallbacks);
+void DbMttsModuleShutdown(void);
+int DbMttsResumeGameTables(void);
+int DbMttsClearGameTables(void);
 int DbMttsBeginGame(int a, int b, int c, int d);
 int DbMttsResumeGame(int a, int b, int c, int d);
 int DbSrptDeleteCursorTeams(struct QueryCursor cursor, int a);
@@ -486,12 +486,12 @@ int DbFnigSetHomeOffPlaybook(int value);
 int DbFnigSetHomeDefPlaybook(int value);
 int DbFnigSetAwayOffPlaybook(int value);
 int DbFnigSetAwayDefPlaybook(int value);
-int fn_8022DD4C(int value);
-int fn_8022DD80(int value);
+int DbFnigSetCshg(int value);
+int DbFnigSetCsag(int value);
 int DbFnigWriteBlock(int a, void *p);
 int DbFnigCopyGamePlayers(int a, int b);
-int fn_8022E558(void);
-int fn_8022E560(void);
+int DbFnigGetHomeTeam(void);
+int DbFnigGetAwayTeam(void);
 int DbLoadConferenceIds(void);
 void DbLeagueFreeConferences(void);
 int DbLoadDivisionIds(void);
@@ -540,7 +540,7 @@ int DbMttsInsertSlot(int a)
     return TDbCompilePerformOp(0, lbl_802B2F64, a, 1023, 1023, 31, -1, 3, 15, 7, -1, zero);
 }
 
-int fn_8022A490(unsigned int count)
+int DbMttsResetSlots(unsigned int count)
 {
     int err = TDbCompilePerformOp(0, lbl_802B3010);
 
@@ -559,17 +559,17 @@ int fn_8022A490(unsigned int count)
     return err;
 }
 
-int fn_8022A508(int a, int b, int c, int d, int e)
+int DbMttsSetSlotTeam(int a, int b, int c, int d, int e)
 {
     return TDbCompilePerformOp(0, lbl_802B30D0, b, c, d, e, a);
 }
 
-int fn_8022A558(int a, int b, int c, int d)
+int DbMttsSetSlotDetails(int a, int b, int c, int d)
 {
     return TDbCompilePerformOp(0, lbl_802B3180, b, c, d, a);
 }
 
-int fn_8022A59C(int a, DbMttsCursor_t **ppOut)
+int DbMttsOpenCursor(int a, DbMttsCursor_t **ppOut)
 {
     int err = DbLockAcquire();
     DbMttsCursor_t *p = DbUtilAlloc(8, 0);
@@ -582,7 +582,7 @@ int fn_8022A59C(int a, DbMttsCursor_t **ppOut)
     if (err == 0) {
         *ppOut = p;
     } else {
-        fn_8022AC80(p);
+        DbMttsCloseCursor(p);
         *ppOut = 0;
     }
     return err;
@@ -596,7 +596,7 @@ typedef void (*DbMttsSlotFunc)(int team, int type, unsigned int *pMask, int *pFl
    placeholder, copies the slot team's rows into the cache, writes the team and its
    applied table bits back to the slot, and fills the team's 'DIGC', 'DIGD' and 'NSID'
    defaults from 'MAET'. */
-int fn_8022A624(DbMttsCursor_t *p, struct QueryCursor cursor, unsigned int tables, int flags)
+int DbMttsApplySlotTeams(DbMttsCursor_t *p, struct QueryCursor cursor, unsigned int tables, int flags)
 {
     unsigned short n;
     unsigned short count;
@@ -656,8 +656,11 @@ int fn_8022A624(DbMttsCursor_t *p, struct QueryCursor cursor, unsigned int table
         opened = err == 0;
     }
     if (err == 0) {
+        // FAKEMATCH: the first fetch output's address in a pointer local set before the row loop, so loop.c keeps the target's hoisted addresses; the same output is passed.
+        int *pSlot = &slot;
+
         do {
-            err = TDbCompilePerformOp(0, lbl_802B32D8, &cursor, &slot, &team, &oldTeam, &type, &res,
+            err = TDbCompilePerformOp(0, lbl_802B32D8, &cursor, pSlot, &team, &oldTeam, &type, &res,
                                       &digc, &digd, &nsid, &applied);
             if (err != 0) {
                 break;
@@ -738,7 +741,7 @@ int fn_8022A624(DbMttsCursor_t *p, struct QueryCursor cursor, unsigned int table
             if (err != 0) {
                 break;
             }
-            err = fn_8022A558(slot, digc, digd, nsid);
+            err = DbMttsSetSlotDetails(slot, digc, digd, nsid);
             if (err != 0) {
                 break;
             }
@@ -777,7 +780,7 @@ int DbMttsReadSlots(DbMttsCursor_t *p, int a, int b)
     cursor.mUnknown12 = 0;
     err = TDbCompilePerformOp(0, lbl_802B3524, &cursor);
     if (err == 0) {
-        err = fn_8022A624(p, cursor, a, b);
+        err = DbMttsApplySlotTeams(p, cursor, a, b);
     }
     if (QUERY_STATUS_ACCEPTED(err) == 1) {
         if (cursor.mUnknown0 != 0) {
@@ -791,7 +794,7 @@ int DbMttsReadSlots(DbMttsCursor_t *p, int a, int b)
     return err;
 }
 
-int fn_8022AC80(DbMttsCursor_t *p)
+int DbMttsCloseCursor(DbMttsCursor_t *p)
 {
     int err = 0;
 
@@ -820,11 +823,11 @@ int DbMttsInsertTeamRow(int key, int unused, int col, int value, int index)
     aCols[1].mCol = col;
     aCols[1].mUnk4 = table;
     aCols[1].mUnk0 = value;
-    fn_801F9718_SetEnd(&aCols[2]);
+    _DbMttsEndColumnList(&aCols[2]);
     return TDbInsertRow(0, table, aCols, 0, 0);
 }
 
-int fn_8022AD64(int db, TDbCol_801F9718 **ppCols, unsigned char *pCount)
+int DbMttsBuildColumnList(int db, TDbCol_801F9718 **ppCols, unsigned char *pCount)
 {
     TDbColInfo_801F9AB8 aInfo[254];
     unsigned int count;
@@ -855,7 +858,7 @@ int fn_8022AD64(int db, TDbCol_801F9718 **ppCols, unsigned char *pCount)
                 n++;
             }
         }
-        fn_801F9718_SetEnd(&(*ppCols)[n]);
+        _DbMttsEndColumnList(&(*ppCols)[n]);
     }
     if (status == 0) {
         *pCount = n;
@@ -865,7 +868,7 @@ int fn_8022AD64(int db, TDbCol_801F9718 **ppCols, unsigned char *pCount)
     return status;
 }
 
-int fn_8022AEFC(unsigned int value)
+int DbMttsGetColumnUpdateKind(unsigned int value)
 {
     int c = value >> 24;
     int result = 255;
@@ -881,7 +884,7 @@ int fn_8022AEFC(unsigned int value)
     return result;
 }
 
-int fn_8022AF54(int a, int b)
+int DbMttsHandleTableFull(int a, int b)
 {
     return 0;
 }
@@ -900,10 +903,10 @@ int DbMttsInsertPlayerRow(int key, int unused, int col, int value, int set, int 
     aCols[1].mCol = col;
     aCols[1].mUnk4 = table;
     aCols[1].mUnk0 = value;
-    fn_801F9718_SetEnd(&aCols[2]);
+    _DbMttsEndColumnList(&aCols[2]);
     err = TDbInsertRow(0, table, aCols, 0, 0);
     if (err == 19) {
-        err = fn_8022AF54(set, index);
+        err = DbMttsHandleTableFull(set, index);
         if (err == 0) {
             err = TDbInsertRow(0, table, aCols, 0, 0);
         }
@@ -911,13 +914,15 @@ int DbMttsInsertPlayerRow(int key, int unused, int col, int value, int set, int 
     return err;
 }
 
-int fn_8022B02C(Callbacks_8022B02C *pCallbacks)
+int DbMttsModuleInit(DbMttsCallbacks_t *pCallbacks)
 {
     int status = 0;
     int table;
     unsigned char i;
     unsigned char j;
     unsigned char count;
+    TDbCol_801F9718 **ppCols;
+    unsigned char *pCount;
 
     for (i = 0; i < 1; i++) {
         count = lbl_803EC014[i];
@@ -932,16 +937,13 @@ int fn_8022B02C(Callbacks_8022B02C *pCallbacks)
         count = lbl_803EC014[i];
         for (j = 0; j < count; j++) {
             table = lbl_803EC010[i][j];
-            {
-                TDbCol_801F9718 **ppCols = &lbl_803EC018[i][j];
-                unsigned char *pCount = &lbl_803EC01C[i][j];
-
-                if (TDbTblExists(0, table) == 0) {
-                    status = fn_8022AD64(table, ppCols, pCount);
-                } else {
-                    *ppCols = 0;
-                    *pCount = 0;
-                }
+            ppCols = &lbl_803EC018[i][j];
+            pCount = &lbl_803EC01C[i][j];
+            if (TDbTblExists(0, table) == 0) {
+                status = DbMttsBuildColumnList(table, ppCols, pCount);
+            } else {
+                *ppCols = 0;
+                *pCount = 0;
             }
             if (status != 0) {
                 break;
@@ -953,11 +955,10 @@ int fn_8022B02C(Callbacks_8022B02C *pCallbacks)
     }
     if (status == 0) {
         for (i = 0; i < 1; i++) {
-            unsigned char *pCount = &lbl_803ED01C[i];
-
+            pCount = &lbl_803ED01C[i];
             table = lbl_803EC020[i];
             if (TDbTblExists(0, table) == 0) {
-                status = fn_8022AD64(table, &lbl_803EC024[i], pCount);
+                status = DbMttsBuildColumnList(table, &lbl_803EC024[i], pCount);
             } else {
                 *pCount = 0;
             }
@@ -976,7 +977,7 @@ int fn_8022B02C(Callbacks_8022B02C *pCallbacks)
     return status;
 }
 
-void fn_8022B200(void)
+void DbMttsModuleShutdown(void)
 {
     unsigned char i;
     unsigned char j;
@@ -1081,7 +1082,7 @@ int DbMttsSetPlayerColumn(int key, unsigned int col, int value)
     if (index >= 0) {
         table = lbl_803EC010[0][index];
         _DbMttsSetCol(&aCols[0], value, table, col);
-        fn_801F9718_SetEnd(&aCols[1]);
+        _DbMttsEndColumnList(&aCols[1]);
         _DbMttsSetColUInt(&expr, 0x10003, table, 0x44494750, key);
         _DbMttsSetTable(&aTables[0], table, 2, &expr);
         _DbMttsSetTable(&aTables[1], -1, 2, 0);
@@ -1121,7 +1122,7 @@ int DbMttsGetPlayerColumn(int key, unsigned int col, int *pOut)
         aCols[0].mUnk0 = 0;
         aCols[0].mUnk4 = table;
         aCols[0].mCol = col;
-        fn_801F9718_SetEnd(&aCols[1]);
+        _DbMttsEndColumnList(&aCols[1]);
         _DbMttsSetColUInt(&expr, 0x10003, table, 0x44494750, key);
         _DbMttsSetTable(&aTables[0], table, 2, &expr);
         _DbMttsSetTable(&aTables[1], -1, 2, 0);
@@ -1170,7 +1171,7 @@ int DbMttsUpdatePlayerColumn(int key, unsigned int col, int value)
         _DbMttsSetColUInt(&expr, 0x10003, table, 0x44494750, key);
         _DbMttsSetTable(&aTables[0], table, 2, &expr);
         _DbMttsSetTable(&aTables[1], -1, 2, 0);
-        switch (fn_8022AEFC(col)) {
+        switch (DbMttsGetColumnUpdateKind(col)) {
         case 0:
             aKeys[0] = _DbColKey(table, col);
             aKeys[1] = -1;
@@ -1179,7 +1180,7 @@ int DbMttsUpdatePlayerColumn(int key, unsigned int col, int value)
             break;
         case 2:
             _DbMttsSetCol(&aCols[0], value, table, col);
-            fn_801F9718_SetEnd(&aCols[1]);
+            _DbMttsEndColumnList(&aCols[1]);
             err = TDbQrySetFirstRow(0, aTables, 0, aCols, 0, 0);
             break;
         case 3:
@@ -1218,7 +1219,7 @@ int DbMttsGetTeamColumn(int value, int col, int *pOut)
     aCols[0].mUnk0 = err;
     aCols[0].mUnk4 = table;
     aCols[0].mCol = col;
-    fn_801F9718_SetEnd(&aCols[1]);
+    _DbMttsEndColumnList(&aCols[1]);
     _DbMttsSetColUInt(&expr, 0x10003, table, 0x44494754, value);
     _DbMttsSetTable(&aTables[0], table, 2, &expr);
     _DbMttsSetTable(&aTables[1], -1, 2, 0);
@@ -1254,7 +1255,7 @@ int DbMttsUpdateTeamColumn(int key, unsigned int col, int value)
     _DbMttsSetColUInt(&expr, 0x10003, table, 0x44494754, key);
     _DbMttsSetTable(&aTables[0], table, 2, &expr);
     _DbMttsSetTable(&aTables[1], -1, 2, 0);
-    switch (fn_8022AEFC(col)) {
+    switch (DbMttsGetColumnUpdateKind(col)) {
     case 0:
         aKeys[0] = _DbColKey(table, col);
         aKeys[1] = -1;
@@ -1263,7 +1264,7 @@ int DbMttsUpdateTeamColumn(int key, unsigned int col, int value)
         break;
     case 2:
         _DbMttsSetCol(&aCols[0], value, table, col);
-        fn_801F9718_SetEnd(&aCols[1]);
+        _DbMttsEndColumnList(&aCols[1]);
         err = TDbQrySetFirstRow(0, aTables, 0, aCols, 0, 0);
         break;
     case 3:
@@ -1333,7 +1334,7 @@ int DbMttsAddTeamPassStat(int key, int a, int margin, int b)
         aCols[4].mUnk4 = 0x52505354;
         aCols[4].mCol = 0x706F7374;
         aCols[4].mUnk0 = b;
-        fn_801F9718_SetEnd(&aCols[5]);
+        _DbMttsEndColumnList(&aCols[5]);
         err = TDbInsertRow(0, 0x52505354, aCols, 0, 0);
     }
     return err;
@@ -1378,18 +1379,18 @@ int DbMttsAddTeamRushStat(int key, int margin, int a)
         aCols[3].mUnk4 = 0x44525354;
         aCols[3].mCol = 0x726F7374;
         aCols[3].mUnk0 = a;
-        fn_801F9718_SetEnd(&aCols[4]);
+        _DbMttsEndColumnList(&aCols[4]);
         err = TDbInsertRow(0, 0x44525354, aCols, 0, 0);
     }
     return err;
 }
 
-int fn_8022BF60(void)
+int DbMttsResumeGameTables(void)
 {
     return 0;
 }
 
-int fn_8022BF68(void)
+int DbMttsClearGameTables(void)
 {
     int err = 0;
     unsigned char i;
@@ -1417,7 +1418,7 @@ int DbMttsBeginGame(int a, int b, int c, int d)
     int err = 0;
 
     if (c == 0) {
-        err = fn_8022BF68();
+        err = DbMttsClearGameTables();
     }
     if (err == 0 && lbl_803EC028 != 0) {
         err = lbl_803EC028(a, b, c, d);
@@ -1433,7 +1434,7 @@ int DbMttsResumeGame(int a, int b, int c, int d)
         err = lbl_803EC02C(a, b, c, d);
     }
     if (err == 0) {
-        err = fn_8022BF60();
+        err = DbMttsResumeGameTables();
     }
     return err;
 }

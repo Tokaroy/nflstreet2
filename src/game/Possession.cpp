@@ -3,7 +3,7 @@
 #include "game/Vec2Distance.h"
 #include "game/StyleTracker.h"
 #include "game/ScrmGetBallSpot.h"
-#include "game/fn_800F06F4.h"
+#include "game/PlyrStateQueueFind.h"
 #include "game/fn_800AD9B4.h"
 #include "game/ScrmGetTeamPlayerCount.h"
 #include "game/GameModeType.h"
@@ -24,7 +24,7 @@
 #include "game/SyncStateRegister.h"
 #include "game/ScrmPlayResult.h"
 #include "game/State_803EB098.h"
-#include "game/fn_801BE60C.h"
+#include "game/AnimStCalls.h"
 #include <stdio.h>
 #include <string.h>
 #include "game/fn_800B65A0.h"
@@ -106,8 +106,8 @@ void PlyrBallHandUpdate(Object_80039F5C *p);
 int PlayerActionIsUserCatch(Object_80039F5C *p);
 int PlayerActionIsCatchBlocked(Object_80039F5C *p);
 void fn_801039D8(Object_80039F5C *p);
-int fn_8011E9B4(Object_80039F5C *p);
-Object_80039F5C *fn_801244F0(Object_80039F5C *p, int team, unsigned char a, unsigned char count, float *pOut, int b);
+int AssignEngageIsEngaged(Object_80039F5C *p);
+Object_80039F5C *AssignFindNearestPlayer(Object_80039F5C *p, int team, unsigned char a, unsigned char count, float *pOut, int b);
 void *BallGetCurrent(void);
 int BallGetIndex(void *pBall);
 void BallRelease(void *pBall, int a, int b);
@@ -138,8 +138,8 @@ void CamGameSetModeAll(int a);
 void CamGameResumeAll(void);
 void PassIconsHide(void);
 void PassIconsClearReplayFlag(void);
-int fn_801485D4(void);
-int fn_801486A0(void);
+int MiniGameIsEnabled(void);
+int MiniGameGetType(void);
 int TutorialIsActive(void);
 void TutorialSetMoveDone(int a, int b);
 float ScrmSpotGetLine(void);
@@ -457,7 +457,7 @@ int PossCanFumble(Object_80039F5C *p)
     if (GamebreakerGetFumbleFlag(p->mId >> 8 & 0xFF) == 2) {
         allowed = 0;
     }
-    if (fn_801BE648(p->mpUnknown792) == 0xEA) {
+    if (AnimStGetCurrentState(p->mpUnknown792) == 0xEA) {
         allowed = 0;
     }
     if ((p->mId >> 8 & 0xFF) == ScrmGetOffenseTeam() && p == BallGetCurrentHolder() && p->mMotion.mPos.mY >= ScrmGetGoalLineY()) {
@@ -532,7 +532,7 @@ void PossClassifyCatch(Object_80039F5C *p, int *pFlags, int *pAngle, int move, i
     BallGetVelocity(BallGetCurrent(), &velocity);
     *pAngle = 0;
     *pFlags = 0;
-    switch (fn_801BE648(p->mpUnknown792)) {
+    switch (AnimStGetCurrentState(p->mpUnknown792)) {
     case 0x43:
     case 0xE1:
     case 0xE3:
@@ -606,7 +606,7 @@ unsigned short PossApplyCoverage(Object_80039F5C *p, float *pChance)
     for (; i < n && count <= 3; i++) {
         Object_80039F5C *pOther = PlyrGet((p->mId >> 8 & 0xFF) ^ 1, i);
 
-        if (Vec2Distance(&pOther->mMotion.mPos, &p->mMotion.mPos) < 2.5f && !fn_8011E9B4(pOther)) {
+        if (Vec2Distance(&pOther->mMotion.mPos, &p->mMotion.mPos) < 2.5f && !AssignEngageIsEngaged(pOther)) {
             short *pRatings = pOther->mRatings;
             float value = (pRatings[8] + pRatings[5] / 2) / 382.0f;
             unsigned int state;
@@ -678,7 +678,7 @@ float PossCalcCatchChance(Object_80039F5C *p, Object_80039F5C *pReceiver, int fl
 
     BallGetVelocity(BallGetCurrent(), &velocity);
     PossCalcBallTerms(p, &a, &b, angle);
-    if (fn_801486A0() == 1) {
+    if (MiniGameGetType() == 1) {
         rating = p->mRatings[8] >= p->mRatings[3] ? p->mRatings[8] : p->mRatings[3];
     } else if ((p->mId >> 8 & 0xFF) == ScrmGetOffenseTeam()) {
         rating = p->mRatings[3];
@@ -687,7 +687,7 @@ float PossCalcCatchChance(Object_80039F5C *p, Object_80039F5C *pReceiver, int fl
     }
     scale = rating;
     scale /= 255.0f;
-    if (offense || fn_801486A0() == 1) {
+    if (offense || MiniGameGetType() == 1) {
         chance = 0.3f + (1.05f - 0.3f) * scale;
     } else if ((ScrmTestPlayFlag(0xB) || ScrmTestPlayFlag(0xC)) && velocity.mZ < 0.0f) {
         chance = 0.25f + 0.55f * scale;
@@ -706,14 +706,14 @@ float PossCalcCatchChance(Object_80039F5C *p, Object_80039F5C *pReceiver, int fl
                 : GamebreakerGetPickFlag(p->mId >> 8 & 0xFF) == 2 && fn_800A851C(p->mId >> 8 & 0xFF, p)) {
         chance = chance < 1.0f ? 1.0f : chance;
     }
-    if (fn_801486A0() == 1) {
+    if (MiniGameGetType() == 1) {
         chance = GameSkillOffsetCatchChance(p, chance);
     } else if (offense) {
         chance = GameSkillBoostCatchChance(p->mId >> 8 & 0xFF, chance);
     } else {
         chance = GameSkillScaleCatchChance(p, chance);
     }
-    if (fn_800B65A0(p->mId >> 8 & 0xFF) != 0xFF && TutorialIsActive() && !fn_801485D4()) {
+    if (fn_800B65A0(p->mId >> 8 & 0xFF) != 0xFF && TutorialIsActive() && !MiniGameIsEnabled()) {
         chance = 1.0f;
     }
     chance = chance < 0.0f ? 0.0f : (chance > 1.0f ? 1.0f : chance);
@@ -781,7 +781,7 @@ int PossTryCatch(void *pBall, Object_80039F5C *p, unsigned int move)
     int angle;
     Vector_80039F5C pos;
 
-    if (pBall == BallGetCurrent() || fn_801486A0() == 1) {
+    if (pBall == BallGetCurrent() || MiniGameGetType() == 1) {
         if ((p->mId & 0xFF) == 1) {
             float chance;
 
@@ -852,7 +852,7 @@ int PossTryCatch(void *pBall, Object_80039F5C *p, unsigned int move)
 int PossTryReceivePitch(void *pBall, Object_80039F5C *p)
 {
     int caught = 0;
-    Record_8011F518 *pPitch = fn_8011F518();
+    Record_8011F518 *pPitch = AssignPlayInfoGetPassRecord();
 
     if (pBall == BallGetCurrent() && !ScrmIsNotReplay()) {
         Object_80039F5C *pReceiver = BallGetTarget(pBall);
@@ -893,7 +893,7 @@ void PossTryJarBall(Object_80039F5C *p)
     int contact;
     float ratingScale;
 
-    switch (fn_801BE648(p->mpUnknown792)) {
+    switch (AnimStGetCurrentState(p->mpUnknown792)) {
     case 0x5F:
     case 0xA4:
     case 0xAC:
@@ -931,7 +931,7 @@ void PossTryJarBall(Object_80039F5C *p)
                 hitterScale /= 127.5f;
                 hitterScale *= 0.75f;
                 chance += chance * hitterScale;
-                if (fn_801BE648(p->mpUnknown792) == 0x5F && pHitter->mUnknown1218 == 2) {
+                if (AnimStGetCurrentState(p->mpUnknown792) == 0x5F && pHitter->mUnknown1218 == 2) {
                     Vector_80039F5C toBall;
                     Point2_t toHitter;
                     int ballAngle;
@@ -1009,7 +1009,7 @@ void PossTryFumble(Object_80039F5C *p, Object_80039F5C *pTackler)
     Block_801718E8 *pBlock = 0;
     int forced = 0;
 
-    if (fn_801486A0() == 0 && BallGetCurrentHolder() == p && !ScrmIsNotReplay()
+    if (MiniGameGetType() == 0 && BallGetCurrentHolder() == p && !ScrmIsNotReplay()
         && ((p->mFlags & 0x10000) || p->mpState->mId == 0x10) && !p->mUnknown1219) {
         forced = 1;
     }
@@ -1063,7 +1063,7 @@ void PossTryFumble(Object_80039F5C *p, Object_80039F5C *pTackler)
             if (!styling && p->mpState->mId == 0x10) {
                 styling = p->mUnknown360;
             }
-            if (styling && fn_801BE648(p->mpUnknown792) == 0xE3) {
+            if (styling && AnimStGetCurrentState(p->mpUnknown792) == 0xE3) {
                 styling = 0;
             }
             if (styling) {
@@ -1108,7 +1108,7 @@ void PossTryFumble(Object_80039F5C *p, Object_80039F5C *pTackler)
             Record_8011F4F8 *pRequest;
 
             state = BallStateGetPrev(pBall, &unknown);
-            pRequest = fn_8011F4F8(BallGetIndex(pBall));
+            pRequest = AssignPlayInfoGetBallRelease(BallGetIndex(pBall));
             if (handoff == 0 && (p->mFlags & 0x2000) && pRequest->mUnknownB) {
                 fn_801039D8(p);
             } else if (handoff == 0) {
@@ -1177,8 +1177,8 @@ void PossStartFumble(void)
     BallSetVelocity(pBall, &velocity);
     BallLaunchWithVelocity(pBall, &velocity, 1, 2.0f, 1.0f);
     CamGameSetModeAll(1);
-    anim = fn_801BE648(pForcer ? pForcer->mpUnknown792 : pCarrier->mpUnknown792);
-    if (fn_801486A0() == 0) {
+    anim = AnimStGetCurrentState(pForcer ? pForcer->mpUnknown792 : pCarrier->mpUnknown792);
+    if (MiniGameGetType() == 0) {
         switch (anim) {
         case 0xEA:
             HudShowCallout("Gimme That!");
@@ -1237,11 +1237,11 @@ void PossGiveBall(Object_80039F5C *p, void *pBall)
     result = BallStateGetPrev(pBall, &status);
     if ((p->mId >> 8 & 0xFF) == ScrmGetOffenseTeam()) {
         if (result == 4) {
-            int special = fn_801BE648(p->mpUnknown792) == 0xE1;
+            int special = AnimStGetCurrentState(p->mpUnknown792) == 0xE1;
             StyleTrackerSetCatchFlags(PlayerActionIsUserCatch(p), special, PlayerMoveGetKind(p));
             fn_800A8954(7, p->mId >> 8 & 0xFF, p);
         }
-        if (result == 3 && fn_8011F518()) {
+        if (result == 3 && AssignPlayInfoGetPassRecord()) {
             StyleTrackerFinishPitch(ScrmGetOffenseTeam(), 0, 0);
         }
         if (result == 5 && status == 1) {
@@ -1262,7 +1262,7 @@ void PossGiveBall(Object_80039F5C *p, void *pBall)
         }
         if (stolen) {
             if (result == 4) {
-                if (fn_801486A0() != 1) {
+                if (MiniGameGetType() != 1) {
                     if (PlayerActionIsUserCatch(p)) {
                         HudShowAlert("User Pick");
                         StyleTrackerOnInterception(1, p);
@@ -1272,7 +1272,7 @@ void PossGiveBall(Object_80039F5C *p, void *pBall)
                     }
                 }
                 fn_800A8954(9, p->mId >> 8 & 0xFF, p);
-                if (fn_801BE648(p->mpUnknown792) == 0xE1) {
+                if (AnimStGetCurrentState(p->mpUnknown792) == 0xE1) {
                     AudmonEventPostId(0x37, &p->mpUnknown4->mUnknown4, p->mId, 0, 0, 0);
                 }
                 PossLogBallResult(p);
@@ -1316,20 +1316,20 @@ void PossGiveBall(Object_80039F5C *p, void *pBall)
             resolved = 1;
         }
     } else {
-        Record_8011F518 *pPitch = fn_8011F518();
+        Record_8011F518 *pPitch = AssignPlayInfoGetPassRecord();
         if (pPitch->mUnknown4 == 0xB || pPitch->mUnknown4 == 9 || stolen) {
             resolved = 1;
         }
     }
-    if (fn_801486A0() == 1) {
+    if (MiniGameGetType() == 1) {
         resolved = 0;
-        if (fn_800F06F4(0, p->mpState, 0x5F, 0xFFFF) == 0xFFFF) {
+        if (PlyrStateQueueFind(0, p->mpState, 0x5F, 0xFFFF) == 0xFFFF) {
             memset(&message, 0, 4);
             message.mId = 0x5F;
             if (p->mpState->mId == 0x1C) {
-                fn_800F01CC(0, p->mpState, &message, p);
+                PlyrStateQueueInsertNext(0, p->mpState, &message, p);
             } else {
-                fn_800F053C(0, p->mpState, &message, p);
+                PlyrStateQueueSet(0, p->mpState, &message, p);
             }
         }
     }
@@ -1342,14 +1342,14 @@ void PossGiveBall(Object_80039F5C *p, void *pBall)
             memset(&message, 0, 4);
             if (pMate == p) {
                 message.mId = 1;
-            } else if (fn_801486A0()) {
+            } else if (MiniGameGetType()) {
                 message.mId = 0x21;
             }
             switch (pMate->mpState->mId) {
             case 0x1F:
             case 0x21:
                 if (pMate->mUnknown1032 != 4) {
-                    fn_800F053C(0, pMate->mpState, &message, pMate);
+                    PlyrStateQueueSet(0, pMate->mpState, &message, pMate);
                 }
                 break;
             case 0x20:
@@ -1357,15 +1357,15 @@ void PossGiveBall(Object_80039F5C *p, void *pBall)
                     break;
                 }
             case 0x1C:
-                fn_800F01CC(0, pMate->mpState, &message, pMate);
+                PlyrStateQueueInsertNext(0, pMate->mpState, &message, pMate);
                 break;
             default:
-                fn_800F053C(0, pMate->mpState, &message, pMate);
+                PlyrStateQueueSet(0, pMate->mpState, &message, pMate);
                 break;
             }
         }
     }
-    if (!(p->mFlags & 0x400) && fn_801486A0() && fn_801486A0() != 1) {
+    if (!(p->mFlags & 0x400) && MiniGameGetType() && MiniGameGetType() != 1) {
         int port = fn_800B65A0(p->mId >> 8 & 0xFF);
         if (port != 0xFF) {
             fn_800B6714(p, port);
@@ -1555,7 +1555,7 @@ int PossCheckBallOut(void *pBall, Point2_t *pPos)
                                 pEntry = fn_800B15FC();
                                 pEntry->mUnknown14 = 0x3C;
                                 other = (pCarrier->mId >> 8 & 0xFF) ^ 1;
-                                pOpponent = fn_801244F0(pCarrier, other, 0, ScrmGetTeamPlayerCount(other), &dist, 0);
+                                pOpponent = AssignFindNearestPlayer(pCarrier, other, 0, ScrmGetTeamPlayerCount(other), &dist, 0);
                                 fn_8009BD2C(pOpponent, &pEntry->mUnknown0);
                                 if (pOpponent) {
                                     pEntry->mUnknown4 = pOpponent->mUnknown8 != 0xFF;
@@ -2012,7 +2012,7 @@ int ClockRuleCanEndPeriod(void)
     if (fn_800BA6F8() || mode == 3 || (!(unsigned char)fn_800B9A90(lbl_803EAB84) && mode != 2)) {
         allow = 0;
     }
-    if (fn_801486A0() == 3 && fn_8009D990(1) != 0) {
+    if (MiniGameGetType() == 3 && fn_8009D990(1) != 0) {
         allow = 0;
     }
     if (state == 2 || state == 4 || state == 5) {

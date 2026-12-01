@@ -55,7 +55,7 @@ struct SaveComment {
 extern "C" {
 
 extern SaveStreamOps_t gChecksumCRC32StreamType;
-extern char lbl_802EBE50[];
+extern char File_IconsStr[];
 
 void MemCardMgrInit(void);
 void MemCardMgrSetFileTypes(SaveFileDesc *, int);
@@ -161,7 +161,7 @@ void MemCardFilesInit(void)
 {
     unsigned int i;
 
-    _MemCardFiles_pResDevice = ResOpenDevice(lbl_802EBE50, 0x2C);
+    _MemCardFiles_pResDevice = ResOpenDevice(File_IconsStr, 0x2C);
     MemCardMgrInit();
     MemCardMgrEnablePolling(0);
     for (i = 0; i <= 3; i++) {

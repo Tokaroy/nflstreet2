@@ -26,6 +26,7 @@
 #include <string.h>
 #include "engine/dslist.h"
 #include "game/Vec2Add.h"
+#include "game/bitstream.h"
 
 #define ABS(x) ((x) < 0 ? -(x) : (x))
 #define CLAMP(x, lo, hi) ((x) < (lo) ? (lo) : ((x) > (hi) ? (hi) : (x)))
@@ -74,6 +75,15 @@ struct ReplayScriptConds_t {
     int mUnknown08;
 };
 
+/* Two-float field point of ReplayCamProcess (the focus clamped to the field). */
+struct ReplayPoint_t {
+    float mX;
+    float mY;
+
+    // FAKEMATCH: the empty destructor makes g++ keep the point in the frame (BLKmode), as the target does
+    ~ReplayPoint_t() {}
+};
+
 /* 0x14-byte focus block of the replay camera at 0x8030660C (cleared as a
    whole by ReplayCamStart); mPos is the focus point. */
 struct ReplayFocus_t {
@@ -82,21 +92,12 @@ struct ReplayFocus_t {
     int mUnknown10;
 };
 
-/* 16-byte bit stream opened on a frame buffer by fn_80190ED4 (buffer, mode,
-   bit position, 0x3F) and closed by fn_80190EF0. */
-struct Type_80190ED4 {
-    char *mpBuffer;
-    int mMode;
-    int mUnknown08;
-    int mUnknown0C;
-};
-
 /* 12-byte replay channel record of the _Replay_pChannels pool, registered by
    ReplayRegisterChannel: write and read callbacks and the record size in bits. */
 struct ReplayChannel_t {
-    void (*mpWrite)(Type_80190ED4 *pStream);
-    void (*mpRead)(Type_80190ED4 *pStream0, Type_80190ED4 *pStream1, Type_80190ED4 *pStream2,
-                   Type_80190ED4 *pStream3, float t);
+    void (*mpWrite)(BitStream_t *pStream);
+    void (*mpRead)(BitStream_t *pStream0, BitStream_t *pStream1, BitStream_t *pStream2,
+                   BitStream_t *pStream3, float t);
     unsigned int mSize;
 };
 
@@ -192,10 +193,6 @@ void DebugWindowClose(void);
 unsigned char GameEventFlagsSetFlag0(unsigned char value);
 unsigned char GameEventFlagsSetFlag1(unsigned char value);
 void UISGameHandleInput(int a, unsigned int id, float value);
-void fn_80190ED4(Type_80190ED4 *pStream, char *pBuffer, int mode);
-int fn_80190EF0(Type_80190ED4 *pStream);
-unsigned long long fn_80190F18(void *pStream, int bits);
-void fn_80191068(void *pStream, unsigned long long value, int bits);
 int ScreenTransCanCapture(int id);
 void ReplayAuxRamStoreFrame(char *pSrc, int index, int size);
 char *ReplayAuxRamGetScratch(int index, int size);
@@ -214,7 +211,7 @@ void *fn_801D2B7C(int size, int a, int b);
 int fn_801D2BD0(void *p);
 void RemapCopyTable(int a, int b);
 int SysGetSystemTime(void);
-void fn_80219650(void *p, unsigned short *pA, unsigned short *pB);
+void UISGetActiveScreen(void *p, unsigned short *pA, unsigned short *pB);
 void UISProcessEvent(void *p, int a, int b, int c, float *pD, unsigned char e);
 void Vec2Rotate(FieldPoint_t *pOut, FieldPoint_t *pIn, int angle);
 float Vec3Distance(Vector_80039F5C *pPos, Vector_80039F5C *pOther);
@@ -641,7 +638,7 @@ extern "C" void ReplayUpdateUserPlay(Type_803EA368 *p)
         p->mUnknownD94 |= 0x200;
     }
     if (_Replay_bSuspended == 0) {
-        fn_80219650(gUISMainInfo, &a, &b);
+        UISGetActiveScreen(gUISMainInfo, &a, &b);
         if (fn_800B81A4() != 0xFF) {
             p->mUnknownD94 |= 0x200;
         }
@@ -1049,7 +1046,7 @@ extern "C" void ReplayHandleInput(Type_803EA368 *p, int a, unsigned int id, floa
             unsigned short s1;
 
             ReplayCamHandleInput(p->mpUnknownDA0, a, id, value);
-            fn_80219650(gUISMainInfo, &s0, &s1);
+            UISGetActiveScreen(gUISMainInfo, &s0, &s1);
             UISGameHandleInput(a, id, value);
         }
         if (id == 0 && _Replay_iPlayFrames > 29) {
@@ -1387,17 +1384,22 @@ extern "C" int ReplayTestConditions(ReplayCond_t *pCond)
     int sum = 0;
     int minGap = -3600;
     int maxGap = 7200;
-    unsigned char ordered = 0;
     int minDy = -150;
     int maxDy = 150;
+    unsigned char ordered = 0;
     int ok = 1;
     int needMatch = 0;
     int matched = 0;
-    int hasCall = 0;
-    int flag = 0;
-    int callA = 0;
-    int callB = 0;
+    int hasCall;
     unsigned char value374 = 0;
+    int flag;
+    int callA;
+    int callB;
+
+    hasCall = 0;
+    flag = 0;
+    callA = 0;
+    callB = 0;
 
     for (; pCond->mOp != -1; pCond++) {
         if (!ok) {
@@ -1468,7 +1470,9 @@ extern "C" int ReplayTestConditions(ReplayCond_t *pCond)
             } else {
                 float pos[3] = { 0.0f };
 
-                if (ReplayEventGetPos(gpReplay, last, pos) == -1 || pos[0] < pCond->mArg) {
+                if (ReplayEventGetPos(gpReplay, last, pos) == -1) {
+                    ok = 0;
+                } else if (pos[0] < pCond->mArg) {
                     ok = 0;
                 }
             }
@@ -1479,7 +1483,9 @@ extern "C" int ReplayTestConditions(ReplayCond_t *pCond)
             } else {
                 float pos[3] = { 0.0f };
 
-                if (ReplayEventGetPos(gpReplay, last, pos) == -1 || pos[0] > pCond->mArg) {
+                if (ReplayEventGetPos(gpReplay, last, pos) == -1) {
+                    ok = 0;
+                } else if (pos[0] > pCond->mArg) {
                     ok = 0;
                 }
             }
@@ -1490,7 +1496,9 @@ extern "C" int ReplayTestConditions(ReplayCond_t *pCond)
             } else {
                 float pos[3] = { 0.0f };
 
-                if (ReplayEventGetPos(gpReplay, last, pos) == -1 || pos[1] < pCond->mArg) {
+                if (ReplayEventGetPos(gpReplay, last, pos) == -1) {
+                    ok = 0;
+                } else if (pos[1] < pCond->mArg) {
                     ok = 0;
                 }
             }
@@ -1501,7 +1509,9 @@ extern "C" int ReplayTestConditions(ReplayCond_t *pCond)
             } else {
                 float pos[3] = { 0.0f };
 
-                if (ReplayEventGetPos(gpReplay, last, pos) == -1 || pos[1] > pCond->mArg) {
+                if (ReplayEventGetPos(gpReplay, last, pos) == -1) {
+                    ok = 0;
+                } else if (pos[1] > pCond->mArg) {
                     ok = 0;
                 }
             }
@@ -2367,13 +2377,12 @@ extern "C" void ReplayCamProcess(GameCamera_t *pCamera)
 {
     ReplayCamProcessStub();
     if (!_Replay_bFreeCam) {
-        FieldPoint_t clamped;
-        float y;
+        ReplayPoint_t clamped;
         clamped.mX = CLAMP(_Replay_Focus.mPos.mX, -ScrmGetSidelineX(), ScrmGetSidelineX());
-        clamped.mY = y = CLAMP(_Replay_Focus.mPos.mY, -ScrmGetEndLineY(), ScrmGetEndLineY());
-        if (clamped.mX != _Replay_Focus.mPos.mX || y != _Replay_Focus.mPos.mY) {
+        clamped.mY = CLAMP(_Replay_Focus.mPos.mY, -ScrmGetEndLineY(), ScrmGetEndLineY());
+        if (clamped.mX != _Replay_Focus.mPos.mX || clamped.mY != _Replay_Focus.mPos.mY) {
             _Replay_Focus.mPos.mX = clamped.mX;
-            _Replay_Focus.mPos.mY = y;
+            _Replay_Focus.mPos.mY = clamped.mY;
             _Replay_pTarget = 0;
             _Replay_bTargetIsBall = 0;
             ReplayCursorSetVisible(1);
@@ -2572,15 +2581,15 @@ extern "C" void ReplayBufferWriteFrame(int index)
     char *pBuffer = ReplayAuxRamGetScratch(index, _Replay_uFrameSize);
 
     if (pBuffer != 0) {
-        Type_80190ED4 stream;
+        BitStream_t stream;
         ReplayChannel_t *pEntry;
 
-        fn_80190ED4(&stream, pBuffer, 1);
+        OpenBitStream(&stream, pBuffer, kBitStreamWrite);
         for (pEntry = (ReplayChannel_t *)DSGetListNode(_Replay_pChannels, 0); pEntry != 0;
              pEntry = (ReplayChannel_t *)DSNextListNode(_Replay_pChannels, pEntry)) {
             pEntry->mpWrite(&stream);
         }
-        fn_80190EF0(&stream);
+        CloseBitStream(&stream);
         ReplayAuxRamStoreFrame(pBuffer, index, _Replay_uFrameSize);
     }
 }
@@ -2649,9 +2658,9 @@ extern "C" void ReplayBufferGetFrames(Type_803EA368 *pGame, char **ppCur, char *
 
 extern "C" void ReplayReadFrameStub(void) {}
 
-extern "C" void ReplayReadPacked2(void *pStream, float *pValues, int bits, float scale)
+extern "C" void ReplayReadPacked2(BitStream_t *pStream, float *pValues, int bits, float scale)
 {
-    long long value = fn_80190F18(pStream, bits * 2);
+    long long value = ReadBitStream(pStream, bits * 2);
     float x = (int)((value << (64 - bits * 2)) >> (64 - bits));
     float y = (int)((value << (64 - bits)) >> (64 - bits));
 
@@ -2660,9 +2669,9 @@ extern "C" void ReplayReadPacked2(void *pStream, float *pValues, int bits, float
     pValues[1] = y * scale;
 }
 
-extern "C" void ReplayReadPacked3(void *pStream, float *pValues, int bits, float scale)
+extern "C" void ReplayReadPacked3(BitStream_t *pStream, float *pValues, int bits, float scale)
 {
-    long long value = fn_80190F18(pStream, bits * 3);
+    long long value = ReadBitStream(pStream, bits * 3);
     float x = (int)((value << (64 - bits * 3)) >> (64 - bits));
     float y = (int)((value << (64 - bits * 2)) >> (64 - bits));
     float z = (int)((value << (64 - bits)) >> (64 - bits));
@@ -2673,9 +2682,9 @@ extern "C" void ReplayReadPacked3(void *pStream, float *pValues, int bits, float
     pValues[2] = z * scale;
 }
 
-extern "C" void ReplayReadPacked4(void *pStream, float *pValues, int bits, float scale)
+extern "C" void ReplayReadPacked4(BitStream_t *pStream, float *pValues, int bits, float scale)
 {
-    long long value = fn_80190F18(pStream, bits * 4);
+    long long value = ReadBitStream(pStream, bits * 4);
     float x = (int)((value << (64 - bits * 4)) >> (64 - bits));
     float y = (int)((value << (64 - bits * 3)) >> (64 - bits));
     float z = (int)((value << (64 - bits * 2)) >> (64 - bits));
@@ -2688,26 +2697,26 @@ extern "C" void ReplayReadPacked4(void *pStream, float *pValues, int bits, float
     pValues[3] = w * scale;
 }
 
-extern "C" void ReplayWritePacked2(void *pStream, float *pValues, int bits, float scale)
+extern "C" void ReplayWritePacked2(BitStream_t *pStream, float *pValues, int bits, float scale)
 {
     unsigned long long mask = (1ULL << bits) - 1;
     unsigned long long x = ((long long)(int)(pValues[0] * scale) & mask) << bits;
     unsigned long long y = (long long)(int)(pValues[1] * scale) & mask;
 
-    fn_80191068(pStream, x | y, bits * 2);
+    WriteBitStream(pStream, x | y, bits * 2);
 }
 
-extern "C" void ReplayWritePacked3(void *pStream, float *pValues, int bits, float scale)
+extern "C" void ReplayWritePacked3(BitStream_t *pStream, float *pValues, int bits, float scale)
 {
     unsigned long long mask = (1ULL << bits) - 1;
     unsigned long long x = ((long long)(int)(pValues[0] * scale) & mask) << bits * 2;
     unsigned long long y = ((long long)(int)(pValues[1] * scale) & mask) << bits;
     unsigned long long z = (long long)(int)(pValues[2] * scale) & mask;
 
-    fn_80191068(pStream, x | y | z, bits * 3);
+    WriteBitStream(pStream, x | y | z, bits * 3);
 }
 
-extern "C" void ReplayWritePacked4(void *pStream, float *pValues, int bits, float scale)
+extern "C" void ReplayWritePacked4(BitStream_t *pStream, float *pValues, int bits, float scale)
 {
     unsigned long long mask = (1ULL << bits) - 1;
     unsigned long long x = ((long long)(int)(pValues[0] * scale) & mask) << bits * 3;
@@ -2715,7 +2724,7 @@ extern "C" void ReplayWritePacked4(void *pStream, float *pValues, int bits, floa
     unsigned long long z = ((long long)(int)(pValues[2] * scale) & mask) << bits;
     unsigned long long w = (long long)(int)(pValues[3] * scale) & mask;
 
-    fn_80191068(pStream, x | y | z | w, bits * 4);
+    WriteBitStream(pStream, x | y | z | w, bits * 4);
 }
 
 extern "C" void ReplayBufferReset(void)
@@ -2778,17 +2787,17 @@ extern "C" void ReplayReadFrame(Type_803EA368 *pGame)
     char *pNext;
     char *pPrev;
     char *pNext2;
-    Type_80190ED4 streams[4];
+    BitStream_t streams[4];
     ReplayChannel_t *pRecord;
 
     ReplayBufferGetFrames(pGame, &pCur, &pNext, &pPrev, &pNext2, &_Replay_fFrameBlend);
-    fn_80190ED4(&streams[0], pCur, 0);
-    fn_80190ED4(&streams[1], pNext, 0);
+    OpenBitStream(&streams[0], pCur, kBitStreamRead);
+    OpenBitStream(&streams[1], pNext, kBitStreamRead);
     if (pPrev) {
-        fn_80190ED4(&streams[2], pPrev, 0);
+        OpenBitStream(&streams[2], pPrev, kBitStreamRead);
     }
     if (pNext2) {
-        fn_80190ED4(&streams[3], pNext2, 0);
+        OpenBitStream(&streams[3], pNext2, kBitStreamRead);
     }
     for (pRecord = (ReplayChannel_t *)DSGetListNode(_Replay_pChannels, 0); pRecord;
          pRecord = (ReplayChannel_t *)DSNextListNode(_Replay_pChannels, pRecord)) {
@@ -2804,19 +2813,19 @@ extern "C" void ReplayReadFrame(Type_803EA368 *pGame)
             pRecord->mpRead(&streams[1], &streams[0], &streams[2], &streams[3], _Replay_fFrameBlend);
         }
     }
-    fn_80190EF0(&streams[0]);
-    fn_80190EF0(&streams[1]);
+    CloseBitStream(&streams[0]);
+    CloseBitStream(&streams[1]);
     if (pPrev) {
-        fn_80190EF0(&streams[2]);
+        CloseBitStream(&streams[2]);
     }
     if (pNext2) {
-        fn_80190EF0(&streams[3]);
+        CloseBitStream(&streams[3]);
     }
     ReplayReadFrameStub();
 }
 
-extern "C" void ReplayRegisterChannel(void (*pWrite)(Type_80190ED4 *),
-                            void (*pRead)(Type_80190ED4 *, Type_80190ED4 *, Type_80190ED4 *, Type_80190ED4 *, float),
+extern "C" void ReplayRegisterChannel(void (*pWrite)(BitStream_t *),
+                            void (*pRead)(BitStream_t *, BitStream_t *, BitStream_t *, BitStream_t *, float),
                             unsigned int size, const char *pName)
 {
     ReplayChannel_t *pRecord = (ReplayChannel_t *)DSNewListNode(_Replay_pChannels);

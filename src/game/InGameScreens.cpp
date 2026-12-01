@@ -21,11 +21,11 @@
 #include "game/TDbCompilePerformOp.h"
 #include "game/fn_801D2B7C.h"
 
-#include "game/fn_80218FC4.h"
+#include "game/UISLoadScreen.h"
 #include <string.h>
 #include <string.h>
 
-/* Filled by fn_80152940 for one index; mpObject points to an object whose
+/* Filled by MiniGameJumpBallGetEntryInfo for one index; mpObject points to an object whose
    halfword at 0xB5C is passed to MsgGameGetPlayerPortrait. */
 struct Object_80056584 {
     char mUnknown0[0xB5C];
@@ -220,10 +220,10 @@ int ScrmGetTeamScore(int team);
 int ScrmGetGoalCount(int team);
 int ScrmGetWinner(void);
 void *DbUserGetCurrent(void);
-extern char lbl_8031BDD4[];
+extern char gMiniGameJumpBall[];
 extern void *gUISMainInfo;
 
-void fn_80152940(char *pObject, int index, MiniGameSlotInfo_t *pInfo);
+void MiniGameJumpBallGetEntryInfo(char *pObject, int index, MiniGameSlotInfo_t *pInfo);
 int snprintf(char *pBuffer, int size, const char *pFormat, ...);
 void GameTextFormatInitialAndName(Object_80056584 *pObject, char *pOut, int b);
 int MsgGameGetPlayerPortrait(int id);
@@ -231,7 +231,7 @@ int HudLookupColor(int key, unsigned char *pRed, unsigned char *pGreen, unsigned
 void GameTextQueuePlayerPortraits(void);
 void fn_800C1CA0(void);
 void PauseRequestClose(void);
-int fn_801486A0(void);
+int MiniGameGetType(void);
 int ScrmGetOffenseTeam(void);
 int ScrmGetConversionKind(void);
 int PlayBookGetDatabase(int team);
@@ -262,7 +262,7 @@ void fn_800B3C54(void);
 int GameTextGetPadPlayer(int value);
 void PlayBookToggleFlip(unsigned char team);
 int ChallengeIsActive(void);
-int fn_801485D4(void);
+int MiniGameIsEnabled(void);
 int InGameIsStopped(void);
 int PauseIsOpen(void);
 unsigned char ReplayIsShowing(void *p);
@@ -478,7 +478,7 @@ void GameStatsCheckRecords(unsigned char *anyExceeded)
                                                    (stricmp(holder, names[_InGameScreens_aRecords[i].side]) || current == other);
                     }
                 }
-                if (_InGameScreens_aRecords[i].exceeded && i <= 15 && !fn_801485D4())
+                if (_InGameScreens_aRecords[i].exceeded && i <= 15 && !MiniGameIsEnabled())
                     *anyExceeded = 1;
                 if (_InGameScreens_aRecords[i].type != 6) {
                     RecordsSeekRow(_InGameScreens_aRecords[i].type, 9);
@@ -662,7 +662,7 @@ void InGameJumpBallGetSlot(int index, char *pOut, int b, char *pText0, int size0
 {
     MiniGameSlotInfo_t info;
 
-    fn_80152940(lbl_8031BDD4, index, &info);
+    MiniGameJumpBallGetEntryInfo(gMiniGameJumpBall, index, &info);
     snprintf(pText0, size0, "%d", info.mUnknown4);
     snprintf(pText1, size1, "%d", info.mUnknown12);
     snprintf(pText2, size2, "%d", info.mUnknown16);
@@ -714,7 +714,7 @@ int InGameJumpBallMsg(unsigned int id, MenuArg_t *pArgs, int unused, int *pResul
 
 int InGamePlayCallUsesProfileOrder(void)
 {
-    switch (fn_801486A0()) {
+    switch (MiniGameGetType()) {
     case 3:
     case 4:
         return 0;
@@ -900,7 +900,7 @@ int InGamePlayCallGetUserTeam(void)
 {
     int value = -1;
 
-    if (fn_801486A0() == 3) {
+    if (MiniGameGetType() == 3) {
         value = ScrmGetDefenseTeam();
         _InGameScreens_pPlayCall->mUnknown4F = value;
     } else if (_InGameScreens_pPlayCall->mUnknown4F != 2) {
@@ -991,8 +991,8 @@ void InGamePlayCallOpen(int *pSide, int *pTable, int *pMode, int *pFlag, int *pT
                 break;
             }
         }
-    } else if (fn_801485D4() && fn_800B65A0(ScrmGetOffenseTeam()) != 0xFF) {
-        switch (MiniGameGetCurrent()->vfn_08(0)) {
+    } else if (MiniGameIsEnabled() && fn_800B65A0(ScrmGetOffenseTeam()) != 0xFF) {
+        switch (MiniGameGetCurrent()->GetPlayType(0)) {
         case 0:
             break;
         case 1:
@@ -1310,7 +1310,7 @@ void InGamePlayCallCreate(void)
     unsigned char team;
     unsigned char index;
 
-    switch (fn_801486A0()) {
+    switch (MiniGameGetType()) {
     case 0:
     case 1:
         return;
@@ -1318,7 +1318,7 @@ void InGamePlayCallCreate(void)
     _InGameScreens_pPlayCall = (State_803EA58C *)fn_801D2BB0(0x40, sizeof(State_803EA58C), 0, 0);
     memset(_InGameScreens_pPlayCall, 0, sizeof(State_803EA58C));
     if (fn_800BA6F8() == 0 &&
-        (GameModeTypeIsSpecial() != 0 || fn_800B65A0(0) == 0xFF || fn_800B65A0(1) == 0xFF || fn_801486A0() == 3)) {
+        (GameModeTypeIsSpecial() != 0 || fn_800B65A0(0) == 0xFF || fn_800B65A0(1) == 0xFF || MiniGameGetType() == 3)) {
         _InGameScreens_pPlayCall->mUnknown4E = 4;
         if (GameModeTypeIsSpecial()) {
             if (InGamePlayCallGetDefault()) {
@@ -1539,7 +1539,7 @@ void InGamePlayCallSetMode(int a, int b)
 
 int InGamePauseGetModeFlags(int *pA, int *pB)
 {
-    int mode = fn_801486A0();
+    int mode = MiniGameGetType();
     int active = 1;
 
     if (mode == 15) {
@@ -1563,7 +1563,7 @@ void InGamePauseGetRules(int *pCount, char *pTitle, int titleSize, char *pLine1,
                  char *pLine3, int size3, char *pLine4, int size4, char *pLine5, int size5, char *pLine6, int size6,
                  char *pLine7, int size7, char *pLine8, int size8)
 {
-    switch (fn_801486A0()) {
+    switch (MiniGameGetType()) {
     case 4:
         strnzcpy(pTitle, "4 on 4", titleSize);
         strnzcpy(pLine1, "- Ball starts on the 5 yard line", size1);
@@ -1985,7 +1985,7 @@ void InGameGetPadOrder(int *pList)
         int id = GameTextFindPlayerPad(i);
         if (id != -1) {
             unsigned int side = fn_800B6644(id);
-            if ((unsigned int)fn_801486A0() > 1) {
+            if ((unsigned int)MiniGameGetType() > 1) {
                 if (side == 1) {
                     pList[low++] = i;
                 } else if (side == 0) {
@@ -2165,7 +2165,7 @@ void InGameGetPadRatings(float *pValues)
         if (id != -1) {
             int team = fn_800B6644(id);
             if (team != 255) {
-                if ((unsigned int)fn_801486A0() > 1) {
+                if ((unsigned int)MiniGameGetType() > 1) {
                     if (team == 1) {pValues[lo] = fn_800C9CF0(1, lo); lo++;}
                     else if (team == 0) {pValues[hi] = fn_800C9CF0(0, 3 - hi); hi--;}
                 } else {
@@ -2186,7 +2186,7 @@ void InGameGetHudOffsets(int *pA, int *pB, int *pC, int *pD)
 void InGameFormatClock(char *pText, int *pRed, int *pGreen, int *pBlue)
 {
     int key;
-    int mode = fn_801486A0();
+    int mode = MiniGameGetType();
     if (mode == 2 || mode == 4) key = 5;
     else { key = 4; if (ScrmIsTimed()) key = 1; }
     unsigned int time = fn_8009D990(key);
@@ -2214,7 +2214,7 @@ void InGameGetAudibles(unsigned int team, int *pEnabled, MenuText_t **pNames, in
 {
     MenuText_t *pText = *ppText;
     for (unsigned int i = 0; i < 4; i++) {
-        int mode = fn_801486A0();
+        int mode = MiniGameGetType();
         pEnabled[i] = mode != 2 || i < 2;
         if (pEnabled[i] == 1) {
             PlayBookPlay_t *pRecord = PlayBookGetAudiblePlay((unsigned char)team, i);
@@ -2257,7 +2257,7 @@ int InGameHudMsg(unsigned int id, MenuArg_t *pArgs, int unused, int *pResult)
     case 0x80000005: InGameGetHudOffsets(pArgs[0].pi,pArgs[1].pi,pArgs[2].pi,pArgs[3].pi); break;
     case 0x80000007:
         if (ChallengeIsActive()) *pResult = ChalGetCurrent()->mUnknown1A4;
-        else {int mode = fn_801486A0(); if (mode == 2 || mode == 4) *pResult = 1; else *pResult = ScrmIsTimed();}
+        else {int mode = MiniGameGetType(); if (mode == 2 || mode == 4) *pResult = 1; else *pResult = ScrmIsTimed();}
         break;
     case 0x80000006: InGameFormatClock(pArgs[0].pParams->mpText,0,0,0); break;
     case 0x80000009:
@@ -2277,7 +2277,7 @@ int InGameClockMsg(unsigned int id, MenuArg_t *pArgs, int unused, int *pResult)
     case 0x80000001: break;
     case 0x80000003: InGameGetPadOrder((int *)(pArgs[0].i + (*pArgs[0].pi + 1) * 4)); break;
     case 0x80000005: InGameGetPadRatings((float *)(pArgs[0].i + (*pArgs[0].pi + 1) * 4)); break;
-    case 0x80000002: {int mode=fn_801486A0(); if(mode==2||mode==4) *pResult=1; else *pResult=ScrmIsTimed();} break;
+    case 0x80000002: {int mode=MiniGameGetType(); if(mode==2||mode==4) *pResult=1; else *pResult=ScrmIsTimed();} break;
     case 0x80000004: InGameFormatClock(pArgs[0].pParams->mpText,pArgs[1].pi,pArgs[2].pi,pArgs[3].pi); break;
     case 0x80000006: {MenuText_t *pText=pArgs[4].pParams;
         InGameGetAudibles(pArgs[0].i,(int *)(pArgs[1].i+(*pArgs[1].pi+1)*4),
@@ -2577,10 +2577,10 @@ void InGameRewardGetTexts(int *pResult,MenuText_t **pNames)
 }
 
 /* Shared with the 28-byte records initialized by fn_80156400. */
-class Record_8005CE10 {
+class QuickStrikeScoreRecord {
 public:
-    Record_8005CE10() : mOrdinal(0), mEvent(11), mPlayer(32767), mConversion(11), mOther(32767), mFlag(0) {}
-    virtual ~Record_8005CE10() {}
+    QuickStrikeScoreRecord() : mOrdinal(0), mEvent(11), mPlayer(32767), mConversion(11), mOther(32767), mFlag(0) {}
+    virtual ~QuickStrikeScoreRecord() {}
     unsigned int mOrdinal;
     int mEvent;
     int mPlayer;
@@ -2629,12 +2629,12 @@ int ScrmGetGoalTotal(int team);
 int MiniGameOpenFieldGetPlayerColor(MiniGameC *,int,int);
 int ScrmGetActivePlayerCount(int team);
 int GameInfoGet(int team);
-void fn_8014F3E4(MiniGameC *,int,Stats_8005C4A4 *);
-void fn_8014BA20(MiniGameC *,int,Stats_8005C844 *);
-void fn_8014CCE8(MiniGameC *,int,Stats_8005CAE4 *);
-void fn_80155CF0(MiniGameC *,int,int *,int *);
-void fn_80155C44(MiniGameC *,int,int,Record_8005CE10 *);
-int fn_80155D38(MiniGameC *,int);
+void MiniGameCrushCarrierGetScoreInfo(MiniGameC *,int,Stats_8005C4A4 *);
+void MiniGame2MinuteGetTeamStats(MiniGameC *,int,Stats_8005C844 *);
+void MiniGame4On4GetTeamStats(MiniGameC *,int,Stats_8005CAE4 *);
+void MiniGameQuickStrikeGetTeamScore(MiniGameC *,int,int *,int *);
+void MiniGameQuickStrikeGetScoreRecord(MiniGameC *,int,int,QuickStrikeScoreRecord *);
+int MiniGameQuickStrikeGetScoreCount(MiniGameC *,int);
 
 void InGameRewardSetNameText(MenuArg_t *p) {strncpy(p->pParams->mpText,"Name: FIX ME",p->pParams->mLength);}
 void InGameRewardSetOtherNameText(MenuArg_t *p) {strncpy(p->pParams->mpText,"Name: FIX ME",p->pParams->mLength);}
@@ -2676,9 +2676,9 @@ int InGameOverlayOpen(int value) {
     if(_InGameScreens_iOverlayScreen==3) {
         _InGameScreens_iOverlayScreen=value;
         switch(value) {
-        case 0:fn_80218FC4(gUISMainInfo,3,9,0,0);_InGameScreens_iOverlayState=0;break;
-        case 1:fn_80218FC4(gUISMainInfo,3,12,0,0);_InGameScreens_iOverlayState=0;break;
-        case 2:fn_80218FC4(gUISMainInfo,3,23,0,0);_InGameScreens_iOverlayState=0;break;
+        case 0:UISLoadScreen(gUISMainInfo,3,9,0,0);_InGameScreens_iOverlayState=0;break;
+        case 1:UISLoadScreen(gUISMainInfo,3,12,0,0);_InGameScreens_iOverlayState=0;break;
+        case 2:UISLoadScreen(gUISMainInfo,3,23,0,0);_InGameScreens_iOverlayState=0;break;
         default:ok=0;break;
         }
     } else ok=0;
@@ -2742,7 +2742,7 @@ int InGamePlayerStatsMsg(unsigned int id,MenuArg_t *p,int unused,int *result) {
 }
 void InGameGetTimedStats(int team,char *name,int nameSize,char *first,int firstSize,char *time,int timeSize,char *last,int lastSize,int *color,int unused,char *text,int textSize,int *result) {
     unsigned char foundTeam=0,foundIndex=0;bool found=false;
-    Stats_8005C4A4 stats;fn_8014F3E4(MiniGameGetCurrent(),team,&stats);
+    Stats_8005C4A4 stats;MiniGameCrushCarrierGetScoreInfo(MiniGameGetCurrent(),team,&stats);
     unsigned int minutes=stats.mTime/60,seconds=stats.mTime%60;
     snprintf(first,firstSize,"%d",stats.mUnknown4);
     if(seconds<10)snprintf(time,timeSize,"%d:0%d",minutes,seconds);else snprintf(time,timeSize,"%d:%d",minutes,seconds);
@@ -2769,10 +2769,10 @@ int InGameTimedStatsMsg(unsigned int id,MenuArg_t *p,int unused,int *result) {
     }return 1;
 }
 void InGameGetOffenseTotals(int team,int *value,char *score,char *first,char *second,char *third,int *values,unsigned char scoreSize,unsigned char textSize) {
-    Stats_8005C844 stats;fn_8014BA20(MiniGameGetCurrent(),team,&stats);
+    Stats_8005C844 stats;MiniGame2MinuteGetTeamStats(MiniGameGetCurrent(),team,&stats);
     values[0]=stats.mValues[1];values[1]=stats.mValues[2];values[2]=stats.mValues[3];
     snprintf(score,scoreSize,"%d",stats.mValues[0]);if(!team)*value=GameInfoGet(0);else *value=GameInfoGet(1);
-    MiniGameGetCurrent()->vfn_19(team,0,first,textSize);MiniGameGetCurrent()->vfn_19(team,1,second,textSize);MiniGameGetCurrent()->vfn_19(team,2,third,textSize);
+    MiniGameGetCurrent()->GetTeamAwardText(team,0,first,textSize);MiniGameGetCurrent()->GetTeamAwardText(team,1,second,textSize);MiniGameGetCurrent()->GetTeamAwardText(team,2,third,textSize);
 }
 int InGameOffenseTotalsMsg(unsigned int id,MenuArg_t *p,int unused,int *result) {
     switch(id) {
@@ -2792,9 +2792,9 @@ int InGameOffenseTotalsMsg(unsigned int id,MenuArg_t *p,int unused,int *result) 
 void InGameGetDefenseTotals(int team,int *value,char *score,char *first,char *second,char *third,unsigned char scoreSize,unsigned char textSize,int *values) {
     Stats_8005CAE4 stats;
     DbCursor cursor;
-    fn_8014CCE8(MiniGameGetCurrent(),team,&stats);
+    MiniGame4On4GetTeamStats(MiniGameGetCurrent(),team,&stats);
     snprintf(score,scoreSize,"%d",stats.mValues[0]);if(!team)*value=GameInfoGet(0);else *value=GameInfoGet(1);
-    MiniGameGetCurrent()->vfn_19(team,0,first,textSize);MiniGameGetCurrent()->vfn_19(team,1,second,textSize);MiniGameGetCurrent()->vfn_19(team,2,third,textSize);
+    MiniGameGetCurrent()->GetTeamAwardText(team,0,first,textSize);MiniGameGetCurrent()->GetTeamAwardText(team,1,second,textSize);MiniGameGetCurrent()->GetTeamAwardText(team,2,third,textSize);
     values[0]=stats.mValues[1];values[1]=stats.mValues[2];values[2]=stats.mValues[3];
 }
 int InGameDefenseTotalsMsg(unsigned int id,MenuArg_t *p,int unused,int *result) {
@@ -2812,10 +2812,10 @@ int InGameDefenseTotalsMsg(unsigned int id,MenuArg_t *p,int unused,int *result) 
     return 1;
 }
 void InGameFormatPossessionCount(int team,int *other,char *text,int size) {
-    DbCursor query; int value;fn_80155CF0(MiniGameGetCurrent(),team,other,&value);snprintf(text,size,"%d",value);
+    DbCursor query; int value;MiniGameQuickStrikeGetTeamScore(MiniGameGetCurrent(),team,other,&value);snprintf(text,size,"%d",value);
 }
 void InGameFormatPossession(int team,int index,char *ordinal,int ordinalSize,char *text,int size) {
-    Record_8005CE10 record;fn_80155C44(MiniGameGetCurrent(),team,index,&record);
+    QuickStrikeScoreRecord record;MiniGameQuickStrikeGetScoreRecord(MiniGameGetCurrent(),team,index,&record);
     unsigned int value=record.mOrdinal;
     Object_80039F5C *p=PlyrFindById(record.mPlayer),*other=PlyrFindById(record.mOther);
     if(record.mEvent==11) {*ordinal=0;*text=0;}
@@ -2837,7 +2837,7 @@ void InGameFormatPossession(int team,int index,char *ordinal,int ordinalSize,cha
 }
 int InGameScoringSummaryMsg(unsigned int id,MenuArg_t *p,int unused,int *result) {
     switch(id) {
-    case 0x80000002:InGameFormatPossessionCount((unsigned char)p[0].i,p[1].pi,p[2].pParams->mpText,p[2].pParams->mLength);*result=fn_80155D38(MiniGameGetCurrent(),(unsigned char)p[0].i);break;
+    case 0x80000002:InGameFormatPossessionCount((unsigned char)p[0].i,p[1].pi,p[2].pParams->mpText,p[2].pParams->mLength);*result=MiniGameQuickStrikeGetScoreCount(MiniGameGetCurrent(),(unsigned char)p[0].i);break;
     case 0x80000003:InGameFormatPossession((unsigned char)p[0].i,(unsigned char)p[1].i,p[2].pParams->mpText,p[2].pParams->mLength,p[3].pParams->mpText,p[3].pParams->mLength);break;
     case 0x80000001:if(p[0].i==1)fn_800C1CA0();PauseRequestClose();break;
     default:return 0;

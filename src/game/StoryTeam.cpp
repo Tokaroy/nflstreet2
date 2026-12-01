@@ -230,7 +230,7 @@ void StoryPlayerSetDefaults(Object_8008044C *pObject)
     DbCursorSetValue((DbCursor *)pObject, 0x54425950, 2);
 }
 
-extern char lbl_802EBE24[];
+extern char File_TemplateStr[];
 
 void StoryPlayerResetById(int id)
 {
@@ -273,7 +273,7 @@ void StoryTeamCreatePlayer(int index, int value)
     if (!busy) {
         request.mMode = 0;
         request.mSize = 0x96000;
-        request.mpName = lbl_802EBE24;
+        request.mpName = File_TemplateStr;
         request.mCount = 1;
         DbManagerInit(&request);
     }

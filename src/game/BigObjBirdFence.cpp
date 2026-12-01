@@ -20,9 +20,9 @@ void BigObjClearFlag(BigObj_t *pItem);
 void BigObjSetFlag(BigObj_t *pItem);
 void AudmonEventPostId(int type, Vector_80039F5C *pPos, int id, int a, int b, int c);
 int ScrmIsFieldFlipped(void);
-int fn_801BE068(void *pA, void *pB, void *pC, unsigned short key, float value, void *p);
-unsigned short fn_801BE648(void *p);
-void fn_801BE67C(void *pA, void *pB, void *pC, void *p);
+int AnimStStartState(void *pA, void *pB, void *pC, unsigned short key, float value, void *p);
+unsigned short AnimStGetCurrentState(void *p);
+void AnimStCutToCurrentState(void *pA, void *pB, void *pC, void *p);
 char *strncpy(char *pDest, const char *pSource, int count);
 int strcmp(const char *pText0, const char *pText1);
 char *strstr(char *pText, const char *pPattern);
@@ -34,7 +34,7 @@ static inline void StartAnim(BigObjInst *pObject, unsigned short key, float valu
 {
     BigObjAnimClearFlags(pObject->mUnknown428);
     BigObjPhysics_t *pExtra = pObject->mUnknown428;
-    fn_801BE068(pExtra->mUnknown1300, pExtra->mUnknown48, pExtra->mUnknown60, key, value, pObject);
+    AnimStStartState(pExtra->mUnknown1300, pExtra->mUnknown48, pExtra->mUnknown60, key, value, pObject);
 }
 
 extern "C" {
@@ -57,7 +57,7 @@ int BigObjBirdUpdate(BigObjInst *pObject, BigObj_t *pItem, int mode)
         pObject->mState.mUnknown24 = pObject->mState.mUnknown132;
         pExtra->mUnknown56 = pObject->mState.mUnknown132;
         if (pObject->mUnknown196 != -1 &&
-            fn_801BE648(pObject->mUnknown428->mUnknown1300) != pObject->mUnknown196) {
+            AnimStGetCurrentState(pObject->mUnknown428->mUnknown1300) != pObject->mUnknown196) {
             StartAnim(pObject, pObject->mUnknown196, 1.0f);
         }
         DynObjSetPartState(pItem, 0, 0);
@@ -74,7 +74,7 @@ int BigObjBirdUpdate(BigObjInst *pObject, BigObj_t *pItem, int mode)
             pExtra->mUnknown1708 &= ~1;
         }
         if (pObject->mUnknown380 &&
-            fn_801BE648(pObject->mUnknown428->mUnknown1300) == pObject->mUnknown196) {
+            AnimStGetCurrentState(pObject->mUnknown428->mUnknown1300) == pObject->mUnknown196) {
             if (pObject->mState.mGroup != -1) {
                 BigObjClearFlag(BigObjFindLinkedByGroup(pObject->mState.mGroup));
             } else {
@@ -131,7 +131,7 @@ void BigObjFenceSwing(BigObj_t *pItem, BigObjNode_t *pNode)
                     strupr(name);
                     if (strstr(name, "LEFT")) {
                         if (pOther->mId != -1 &&
-                            fn_801BE648(pPair->mpRight->mUnknown472->mUnknown428->mUnknown1300) !=
+                            AnimStGetCurrentState(pPair->mpRight->mUnknown472->mUnknown428->mUnknown1300) !=
                                 pOther->mId) {
                             BigObjInst *pObject = pPair->mpRight->mUnknown472;
                             pObject->mUnknown428->mUnknown1704 = pObject->mUnknown424;
@@ -159,7 +159,7 @@ void BigObjFenceSwing(BigObj_t *pItem, BigObjNode_t *pNode)
                 strupr(name);
                 if (strstr(name, "RIGHT")) {
                     if (pOther->mId != -1 &&
-                        fn_801BE648(pPair->mpLeft->mUnknown472->mUnknown428->mUnknown1300) !=
+                        AnimStGetCurrentState(pPair->mpLeft->mUnknown472->mUnknown428->mUnknown1300) !=
                             pOther->mId) {
                         BigObjInst *pObject = pPair->mpLeft->mUnknown472;
                         pObject->mUnknown428->mUnknown1704 = pObject->mUnknown424;
@@ -188,7 +188,7 @@ int BigObjFenceUpdate(BigObjInst *pObject, BigObj_t *pItem, int mode)
                 pExtra->mUnknown1704 = 1;
                 StartAnim(pObject, pObject->mUnknown196, 1.0f);
                 BigObjPhysics_t *pAnim = pObject->mUnknown428;
-                fn_801BE67C(pAnim->mUnknown1300, pAnim->mUnknown48, pAnim->mUnknown60, pObject);
+                AnimStCutToCurrentState(pAnim->mUnknown1300, pAnim->mUnknown48, pAnim->mUnknown60, pObject);
             }
             pExtra->mUnknown1708 &= ~1;
         }
@@ -210,7 +210,7 @@ int BigObjFenceUpdate(BigObjInst *pObject, BigObj_t *pItem, int mode)
                 if (strcmp(pNode->mName, pObject->mUnknown316) == 0) {
                     if (pObject->mUnknown381 == 0) {
                         if (pNode->mId != -1 &&
-                            fn_801BE648(pObject->mUnknown428->mUnknown1300) == pObject->mUnknown196) {
+                            AnimStGetCurrentState(pObject->mUnknown428->mUnknown1300) == pObject->mUnknown196) {
                             BigObjFenceSwing(pItem, pNode);
                         }
                         BigObjEmitParticles(pNode->mUnknown128, pObject->mUnknown372, pObject, pItem);

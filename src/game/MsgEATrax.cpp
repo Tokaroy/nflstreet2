@@ -27,7 +27,7 @@ struct MsgEATraxPlaylist_t {
 };
 
 extern "C" {
-extern char lbl_802EBFCC[];
+extern char File_UisoundStr[];
 
 void SndgPathResumeTrack(int a);
 void SndgSetVolumeOption(unsigned int index, unsigned int value);
@@ -286,7 +286,7 @@ int MsgEATraxToggleSong(int a, int b)
 
 void MsgEATraxEnter(void)
 {
-    _MsgEATrax_hSoundRes = ResOpenDevice(lbl_802EBFCC, 44);
+    _MsgEATrax_hSoundRes = ResOpenDevice(File_UisoundStr, 44);
     SndgSetVolumeOption(2, 100);
     if (SndgMusicIsPaused()) {
         SndgMusicResume();

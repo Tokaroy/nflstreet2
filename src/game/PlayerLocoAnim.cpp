@@ -15,14 +15,14 @@
 #include "game/Ball.h"
 #include "game/fn_800AD9B4.h"
 #include "game/SyncRandGetRange.h"
-#include "game/fn_801BE60C.h"
+#include "game/AnimStCalls.h"
 #include "game/ScrmPlayResult.h"
 #include <math.h>
 
 extern "C" {
 
 struct PlayerLocoTrimKey_t { unsigned short mUnknown0; unsigned short mUnknown2; };
-int fn_801486A0(void);
+int MiniGameGetType(void);
 int PassIconsAreShown(void);
 int ScrmIsNotReplay(void);
 int PlayerMoveGetKind(Object_80039F5C *p);
@@ -85,7 +85,7 @@ int PlayerLocoGetSecondaryCategory(Object_80039F5C *p, Object_80039F5C *pOther, 
 {
     int result = value;
     if (p->mIdBytes[3] == 1) {
-        if (pOther == p || (fn_801486A0() == 1 && BallFindHeldBy(p))) {
+        if (pOther == p || (MiniGameGetType() == 1 && BallFindHeldBy(p))) {
             switch (p->mUnknown528.mUnknown15) {
             case 10: case 11: result = 34; goto finish;
             case 20: case 21:
@@ -112,7 +112,7 @@ int PlayerLocoGetSecondaryCategory(Object_80039F5C *p, Object_80039F5C *pOther, 
                 p->mUnknown2914 != 1 && p->mUnknown2914 != 3) goto finish;
             if (PlayerActionAnimIsPassReady(p)) {
                 int direction = MathArcTan2(p->mMotion.mUnknown44, p->mMotion.mUnknown40) & 0xFFFFFF;
-                Block_801BE60C *block = fn_801BE60C(p->mpUnknown792, 74);
+                Block_801BE60C *block = AnimStGetStateData(p->mpUnknown792, 74);
                 int angle;
                 if (p->mUnknown2913 == 0) {
                     angle = block->mUnknown3D == 9 ? 95 : 85;
@@ -244,7 +244,7 @@ int PlayerLocoGetStartSide(Object_80039F5C *p, int check, int value)
 int PlayerLocoNotInState84(Object_80039F5C *p)
 {
     int result = 1;
-    if (fn_801BE648(p->mpUnknown792) == 84) {
+    if (AnimStGetCurrentState(p->mpUnknown792) == 84) {
         result = 0;
     }
     return result;
@@ -277,10 +277,10 @@ int PlayerLocoCyclePhase(Table_80089904 *table, unsigned short key, FEPlyrModel_
     int index;
     int mode;
     Object_80039F5C *other;
-    Block_801BE60C *block = fn_801BE60C(p->mpUnknown792, key);
+    Block_801BE60C *block = AnimStGetStateData(p->mpUnknown792, key);
     switch (phase) {
     case 0: {
-        fn_801BE760(p->mpUnknown792, key, 1);
+        AnimStSetStateFlags(p->mpUnknown792, key, 1);
         mode = PlayerLocoGetStartSide(p, 1, 0);
         other = BallGetCurrentHolder();
         int team = ScrmGetOffenseTeam();
@@ -336,7 +336,7 @@ int PlayerLocoCyclePhase(Table_80089904 *table, unsigned short key, FEPlyrModel_
     case 1:
         break;
     case 2: {
-        if (fn_801BE648(p->mpUnknown792) != key) return 0;
+        if (AnimStGetCurrentState(p->mpUnknown792) != key) return 0;
         other = BallGetCurrentHolder();
         if ((signed char)block->mUnknown3A[1] <= 0) {
             mode = AnimChanIsMirrored(&entries[block->mUnknown0]);
@@ -515,13 +515,13 @@ unsigned short PlayerLocoSelectTurnEntry(Table_80089904 *table, Object_80039F5C 
 int PlayerLocoTurnPhase(Table_80089904 *table, unsigned short key, FEPlyrModel_t *record,
                         AnimChannel_t *entries, Object_80039F5C *p, unsigned int phase)
 {
-    LocoTurnBlock_t *block = (LocoTurnBlock_t *)fn_801BE60C(p->mpUnknown792, key);
+    LocoTurnBlock_t *block = (LocoTurnBlock_t *)AnimStGetStateData(p->mpUnknown792, key);
     int turn;
     float scale;
 
     switch (phase) {
     case 0: {
-        fn_801BE760(p->mpUnknown792, key, 1);
+        AnimStSetStateFlags(p->mpUnknown792, key, 1);
         int index = PlayerLocoSelectTurnEntry(table, p, &turn, &scale, &block->mUnknownC);
         block->mUnknown4 = AnimChanStartAnim(record, entries, table->mEntries[index].mUnknown0,
                                        table->mEntries[index].mUnknown2, key, p, 1.0f);
@@ -531,7 +531,7 @@ int PlayerLocoTurnPhase(Table_80089904 *table, unsigned short key, FEPlyrModel_t
         break;
     }
     case 2:
-        if (fn_801BE648(p->mpUnknown792) != key) {
+        if (AnimStGetCurrentState(p->mpUnknown792) != key) {
             return 0;
         }
         p->mMotion.mFacing = (p->mMotion.mFacing + block->mUnknown8) & 0xFFFFFF;
@@ -554,10 +554,10 @@ int PlayerLocoTurnPhase(Table_80089904 *table, unsigned short key, FEPlyrModel_t
 int PlayerLocoMoveCmdPhase(Table_80089904 *table, unsigned short key, FEPlyrModel_t *record,
                  AnimChannel_t *entries, Object_80039F5C *p, unsigned int phase)
 {
-    Block_801BE60C *block = fn_801BE60C(p->mpUnknown792, key);
+    Block_801BE60C *block = AnimStGetStateData(p->mpUnknown792, key);
     switch (phase) {
     case 0: {
-        fn_801BE760(p->mpUnknown792, key, 1);
+        AnimStSetStateFlags(p->mpUnknown792, key, 1);
         block->mUnknown1 = p->mUnknown1008.mUnknown0;
         block->mUnknown2 = p->mUnknown1008.mUnknown1;
         int index = fn_8009C4B0(table, &p->mUnknown1008);
@@ -640,11 +640,11 @@ void PlayerLocoSwitchBlendPair(LocoBlendSet_t *pObject, Block_801BE60C *pBlock, 
     pBlock->mUnknown1 = second;
 
     AnimChanSwitchAnim(a, pEntries, pBlock->mUnknown0, b, pObject->mUnknown24[index].mUnknown8, d, pRecord);
-    AnimWgtSet(&pEntries[pBlock->mUnknown0].mUnknown30, 0, 0.0f, 0, 0.0f);
-    AnimWgtSetLinear(&pEntries[pBlock->mUnknown0].mUnknown30, flag, -1.0f, 1.0f);
+    AnimWgtSet(&pEntries[pBlock->mUnknown0].mUnknown30, 0.0f, 0.0f, 0, 0);
+    AnimWgtSetLinear(&pEntries[pBlock->mUnknown0].mUnknown30, -1.0f, 1.0f, flag);
     AnimChanSwitchAnim(a, pEntries, pBlock->mUnknown1, b, pObject->mUnknown24[index + 1].mUnknown8, d, pRecord);
-    AnimWgtSet(&pEntries[pBlock->mUnknown1].mUnknown30, 0, 0.0f, 0, 0.0f);
-    AnimWgtSetLinear(&pEntries[pBlock->mUnknown1].mUnknown30, flag, -1.0f, 1.0f);
+    AnimWgtSet(&pEntries[pBlock->mUnknown1].mUnknown30, 0.0f, 0.0f, 0, 0);
+    AnimWgtSetLinear(&pEntries[pBlock->mUnknown1].mUnknown30, -1.0f, 1.0f, flag);
 }
 
 float PlayerLocoUpdateBlendWeights(int index, Block_801BE60C *pBlock, LocoBlendSet_t *pObject, AnimChannel_t *pEntries,
@@ -679,8 +679,8 @@ float PlayerLocoUpdateBlendWeights(int index, Block_801BE60C *pBlock, LocoBlendS
             second = b + (a - first);
         }
     }
-    AnimWgtSet(&pEntries[pBlock->mUnknown0].mUnknown30, 0, first, 0, first);
-    AnimWgtSet(&pEntries[pBlock->mUnknown1].mUnknown30, 0, second, 0, second);
+    AnimWgtSet(&pEntries[pBlock->mUnknown0].mUnknown30, first, first, 0, 0);
+    AnimWgtSet(&pEntries[pBlock->mUnknown1].mUnknown30, second, second, 0, 0);
     return result;
 }
 
@@ -695,8 +695,8 @@ void PlayerLocoFadeOldPair(Block_801BE60C *pBlock, void *a, AnimChannel_t *pEntr
 
     if (pBlock->mUnknown2 != 255) {
         if (weight != 0.0f) {
-            AnimWgtSet(&pEntries[pBlock->mUnknown2].mUnknown30, 0, weight * pBlock->mUnknown8, 0,
-                        weight * pBlock->mUnknown8);
+            AnimWgtSet(&pEntries[pBlock->mUnknown2].mUnknown30, weight * pBlock->mUnknown8,
+                        weight * pBlock->mUnknown8, 0, 0);
         } else {
             AnimChanStopAnim((AnimHeader_t *)a, pEntries, pBlock->mUnknown2);
             pBlock->mUnknown2 = 255;
@@ -704,8 +704,8 @@ void PlayerLocoFadeOldPair(Block_801BE60C *pBlock, void *a, AnimChannel_t *pEntr
     }
     if (pBlock->mUnknown3 != 255) {
         if (weight != 0.0f) {
-            AnimWgtSet(&pEntries[pBlock->mUnknown3].mUnknown30, 0, weight * (1.0f - pBlock->mUnknown8), 0,
-                        weight * (1.0f - pBlock->mUnknown8));
+            AnimWgtSet(&pEntries[pBlock->mUnknown3].mUnknown30, weight * (1.0f - pBlock->mUnknown8),
+                        weight * (1.0f - pBlock->mUnknown8), 0, 0);
         } else {
             AnimChanStopAnim((AnimHeader_t *)a, pEntries, pBlock->mUnknown3);
             pBlock->mUnknown3 = 255;

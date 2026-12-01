@@ -11,7 +11,7 @@
 #include "game/FEPlyrLoad.h"
 #include "game/GameOptions.h"
 #include "game/UISProcessHint.h"
-#include "game/fn_801BE60C.h"
+#include "game/AnimStCalls.h"
 #include <string.h>
 
 /* Object returned by ObjNew. */
@@ -78,10 +78,10 @@ void MotionIntegrate(Object_800B267C *pObject);
 void MotionApplyInput(Object_800B267C *pObject, unsigned char *a);
 int fn_800C47C4(void);
 void fn_800D7A0C(FEPlyrModel_t *pRecord, int a);
-void fn_800EFD70(int a);
-void fn_800EFDD8(void);
+void PlyrStateQueueInit(int a);
+void PlyrStateQueueShutdown(void);
 struct State_80039F5C;
-void fn_800EFFA0(int a, State_80039F5C *pQueue, FEPlyrModel_t *pRecord, int c);
+void PlyrStateQueueUpdate(int a, State_80039F5C *pQueue, FEPlyrModel_t *pRecord, int c);
 void PlaTexCacheUpdate(void);
 void PlyrMoveCmdClear(void *pObject);
 void UISGameSetDrawMode(int a);
@@ -90,7 +90,7 @@ void AnimChanProcess(AnimHeader_t *pObject, void *a, float b, FEPlyrModel_t *pRe
 int AnimMotCreateWeightList(AnimHeader_t *pObject, void *a, void *b);
 int AnimMotBlendRootAngle(AnimHeader_t *pObject, void *a, int b, void *c, int d, int e);
 int AnimMotBlendRootOffset(AnimHeader_t *pObject, void *a, int b, void *c, int d, int e);
-void fn_801BE420(void *a, AnimHeader_t *pObject, void *b, FEPlyrModel_t *pRecord, float c);
+void AnimStProcess(void *a, AnimHeader_t *pObject, void *b, FEPlyrModel_t *pRecord, float c);
 void GlibSetZBufferEnable(int a);
 float MathTan(int a);
 int MathRLerp(int a, int b, float c);
@@ -180,7 +180,7 @@ static void _FEPlyrUpdatePartAnims(FEPlyrModel_t *pRecord, Object_8003DEC4 *pObj
     }
     for (i = 0; i < 2; i++) {
         if (pObject->mUnknown20 & 0x20) {
-            fn_801BE420(pRecord->mUnknown4528[i], &pRecord->mUnknown4008[i], pRecord->mUnknown4032[i], pRecord, step);
+            AnimStProcess(pRecord->mUnknown4528[i], &pRecord->mUnknown4008[i], pRecord->mUnknown4032[i], pRecord, step);
             AnimChanProcess(&pRecord->mUnknown4008[i], pRecord->mUnknown4032[i], step, pRecord);
             PlyrPoseBlendRawEntries(pObject, AnimMotCreateWeightList(&pRecord->mUnknown4008[i], pRecord->mUnknown4032[i], pRecord->mUnknown4528[i]), i);
         } else if (PlyrHandUpdateBlend(pObject->mUnknown116, i)) {
@@ -194,21 +194,21 @@ static void _FEPlyrUpdateAnims(FEPlyrModel_t *pRecord, float step)
     Object_8003DEC4 *pObject = pRecord->mUnknown4;
     int result;
 
-    fn_800EFFA0(0, (State_80039F5C *)pRecord->mUnknown3048, pRecord, 0);
+    PlyrStateQueueUpdate(0, (State_80039F5C *)pRecord->mUnknown3048, pRecord, 0);
     if (pObject->mUnknown20 & 0x10) {
-        fn_801BE420(pRecord->mUnknown3604, &pRecord->mUnknown3096, pRecord->mUnknown3108, pRecord, step);
+        AnimStProcess(pRecord->mUnknown3604, &pRecord->mUnknown3096, pRecord->mUnknown3108, pRecord, step);
         AnimChanProcess(&pRecord->mUnknown3096, pRecord->mUnknown3108, step, pRecord);
         result = AnimMotCreateWeightList(&pRecord->mUnknown3096, pRecord->mUnknown3108, pRecord->mUnknown3604);
         PlyrPoseSetBlend(pObject, result);
     }
     _FEPlyrUpdatePartAnims(pRecord, pObject, step);
-    fn_801BE420(pRecord->mUnknown2496, &pRecord->mUnknown1244, pRecord->mUnknown1256, pRecord, step);
+    AnimStProcess(pRecord->mUnknown2496, &pRecord->mUnknown1244, pRecord->mUnknown1256, pRecord, step);
     AnimChanProcess(&pRecord->mUnknown1244, pRecord->mUnknown1256, step, pRecord);
     result = AnimMotCreateWeightList(&pRecord->mUnknown1244, pRecord->mUnknown1256, pRecord->mUnknown2496);
     PlyrPoseBlendEntries(pObject, result);
     pRecord->mUnknown544 = AnimMotBlendRootAngle(&pRecord->mUnknown1244, pRecord->mUnknown1256, result, pRecord->mUnknown548, 0xFFFF, 1);
     pRecord->mUnknown545 = AnimMotBlendRootOffset(&pRecord->mUnknown1244, pRecord->mUnknown1256, result, pRecord->mUnknown552,
-                                       fn_801BE648(pRecord->mUnknown792), (pRecord->mUnknown12 & 0x200) == 0);
+                                       AnimStGetCurrentState(pRecord->mUnknown792), (pRecord->mUnknown12 & 0x200) == 0);
     PlyrPoseBlendRootAngles(pObject, pRecord->mUnknown1256, pRecord->mUnknown1244.mUnknown4, pRecord->mUnknown2496);
 }
 
@@ -355,7 +355,7 @@ void FEPlyrInit(int count)
     VptPerspective(_FEPlyr_Projection, 45.0f, 4.0f / 3.0f, 1.0f, 200.0f);
     fn_8008FCB4(0);
     PlayerAnimLoadFrontEndFiles();
-    fn_800EFD70(0x21);
+    PlyrStateQueueInit(0x21);
     PlyrObjsCreate(_FEPlyr_iCount, 0, 1);
     PlyrObjsSetDrawFlag(0);
     for (i = 0; i < _FEPlyr_iCount; i++) {
@@ -380,7 +380,7 @@ void FEPlyrShutdown(void)
     _FEPlyr_bActive = 0;
     FEPlyrLoadShutdown();
     PlyrObjsDestroy(0);
-    fn_800EFDD8();
+    PlyrStateQueueShutdown();
     PlayerAnimUnloadFrontEndFiles();
     fn_8008FD88(1);
     PlayerCursorClose(&_FEPlyr_PlayerCursor);
@@ -445,7 +445,7 @@ void FEPlyrPlayAnim(int index, int a, int b)
     if (a == 82) {
         pRecord->mUnknown1008 = 6;
     }
-    fn_801BE068(pRecord->mUnknown792, pRecord->mUnknown796, pRecord->mUnknown800, a, 1.0f, pRecord);
+    AnimStStartState(pRecord->mUnknown792, pRecord->mUnknown796, pRecord->mUnknown800, a, 1.0f, pRecord);
 }
 
 void FEPlyrSetPose(int index, unsigned int value)
@@ -653,8 +653,8 @@ void FEPlyrPlayPairAnim(void)
     FEPlyrSetPose(_FEPlyr_iFrontIndex, 2);
     FEPlyrSetPose(_FEPlyr_iBackIndex, 2);
     FEPlyrResetPoseTransitions();
-    fn_801BE068(pFirst->mUnknown792, pFirst->mUnknown796, pFirst->mUnknown800, 214, 1.0f, pFirst);
-    fn_801BE068(pSecond->mUnknown792, pSecond->mUnknown796, pSecond->mUnknown800, 214, 1.0f, pSecond);
+    AnimStStartState(pFirst->mUnknown792, pFirst->mUnknown796, pFirst->mUnknown800, 214, 1.0f, pFirst);
+    AnimStStartState(pSecond->mUnknown792, pSecond->mUnknown796, pSecond->mUnknown800, 214, 1.0f, pSecond);
 }
 
 void FEPlyrSetPairSlot(int a, int b)

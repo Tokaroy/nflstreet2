@@ -31,9 +31,9 @@ struct UISGameRepeat_t {
 
 extern "C" {
 extern char gMainFEGroup[];
-extern char lbl_802EBE5C[];
-extern char lbl_802EBE78[];
-extern char lbl_802EBE98[];
+extern char File_UisAllStr[];
+extern char File_UisPopsStr[];
+extern char File_UisFontStr[];
 extern float gFrameTimeScale;
 
 double fabs(double);
@@ -113,7 +113,7 @@ void UISRegisterScreenActivatedFnc(void *p, void (*pCallback)());
 void UISRegisterPluginFnc(void *p, int index, void (*pCallback)());
 void UISSetGlobalScript(void *p, int a);
 void UISDrawObjects(void *p, int a);
-void fn_80219650(void *p, unsigned short *pA, unsigned short *pB);
+void UISGetActiveScreen(void *p, unsigned short *pA, unsigned short *pB);
 void UISProcessEvent(void *p, int a, int b, int c, float *pD, unsigned char e);
 void UISIdleProcess(void *p, int a);
 int UISFindStaticObject(void *p, int a, int b, int c);
@@ -161,8 +161,8 @@ void *gUISSub2Info = 0;
 void *gUISSubInfo = 0;
 }
 int gUISGameUnusedWord2 = 0;
-static char *_UISGame_pszAllFile = lbl_802EBE5C;
-char *gUISGameFontFile = lbl_802EBE98;
+static char *_UISGame_pszAllFile = File_UisAllStr;
+char *gUISGameFontFile = File_UisFontStr;
 static int _UISGame_iLastPad = -1;
 
 static char *_UISGame_apszKeyFiles[15];
@@ -438,7 +438,7 @@ int UISGameRepeatInput(int *pA, unsigned int *pId, float *pValue)
     }
     if (id - 12 <= 1 && result == 1) {
         result = 0;
-        fn_80219650(gUISMainInfo, &unknown0, &unknown1);
+        UISGetActiveScreen(gUISMainInfo, &unknown0, &unknown1);
         if (unknown0 == 3) {
             result = unknown1 == 2;
         }
@@ -598,13 +598,13 @@ void UISGameInit(void)
         for (i = 0; i < 15; i++) {
             _UISGame_apszKeyFiles[i] = 0;
         }
-        _UISGame_apszKeyFiles[1] = lbl_802EBE78;
+        _UISGame_apszKeyFiles[1] = File_UisPopsStr;
         desc.mUnknown12 = _UISGame_apszKeyFiles;
     } else if (flag) {
         for (i = 0; i < 15; i++) {
             _UISGame_apszKeyFiles[i] = 0;
         }
-        _UISGame_apszKeyFiles[1] = lbl_802EBE78;
+        _UISGame_apszKeyFiles[1] = File_UisPopsStr;
         desc.mUnknown12 = _UISGame_apszKeyFiles;
     } else {
         desc.mUnknown12 = 0;
@@ -776,7 +776,7 @@ void UISGameHandleInput(int a, unsigned int id, float value)
         }
         if (id == 8) {
             if (value == 1.0f && UISHeldObjIsEnabled()) {
-                fn_80219650(gUISMainInfo, &unknown0, &unknown1);
+                UISGetActiveScreen(gUISMainInfo, &unknown0, &unknown1);
                 if (UISAreEventsEnabled(gUISMainInfo, unknown0, unknown1) && UISIsActiveScreenEnabled(gUISMainInfo)) {
                     int result;
 
@@ -911,3 +911,48 @@ void UISGameSetDrawMode(int a)
     GlibRenderSelectBin(GlibRenderGetBin(14));
 }
 }
+
+/* The 15 UI Studio group files, one per slot of the game's resource bank (UISGameInit
+   creates it with 15 slots); no retained code reads this list. */
+static char *_UISGame_apszGroupFiles[15] = {
+    "uis_grp_MAIN.dat",
+    "uis_grp_POPUPS.dat",
+    "uis_grp_DEBUG.dat",
+    "uis_grp_INGAME.dat",
+    "uis_grp_IVIEW.dat",
+    "uis_grp_OPTIONS.dat",
+    "uis_grp_MEMORYCARDS.dat",
+    "uis_grp_TUTORIALS.dat",
+    "uis_grp_NFLCHALLENGE.dat",
+    "uis_grp_ONLINE.dat",
+    "uis_grp_INGAME_ONLINE.dat",
+    "uis_grp_GAUNTLET.dat",
+    "uis_grp_STORYMODE.dat",
+    "uis_grp_MINIGAMES.dat",
+    "uis_grp_GLOBALSCRIPT.dat",
+};
+
+/* The 21 UI Studio library files of the model library bank (UISModelRegister). */
+char *gUISGameLibFiles[21] = {
+    "uis_lib_sounds.dat",
+    "uis_lib_common.dat",
+    "uis_lib_fonts.dat",
+    "uis_lib_buttons.dat",
+    "uis_lib_teamlogos.dat",
+    "uis_lib_colorstyles.dat",
+    "uis_lib_controllers.dat",
+    "uis_lib_frontend.dat",
+    "uis_lib_field_select.dat",
+    "uis_lib_playermodel.dat",
+    "uis_lib_portraits.dat",
+    "uis_lib_ingame.dat",
+    "uis_lib_createateam.dat",
+    "uis_lib_fesounds.dat",
+    "uis_lib_challenge.dat",
+    "uis_lib_onlinereport.dat",
+    "uis_lib_movies.dat",
+    "uis_lib_minigamepics.dat",
+    "uis_lib_videos.dat",
+    "uis_lib_citymap.dat",
+    "uis_lib_posters.dat",
+};

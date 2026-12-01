@@ -12,7 +12,7 @@
 #include "game/BigObjInst.h"
 #include "game/BigObjNode.h"
 #include <string.h>
-#include "game/fn_801BE60C.h"
+#include "game/AnimStCalls.h"
 #include "game/fn_800B65A0.h"
 #include "game/Record_8011F4F8.h"
 #include "game/Ball.h"
@@ -67,7 +67,7 @@ static int _Hotspot_iPendingNext = 0;
 
 int fn_800AD9B4(void);
 Object_80039F5C *BallGetCurrentHolder(void);
-int fn_801486A0(void);
+int MiniGameGetType(void);
 int ScrmGetPlayTurnovers(void);
 void BigObjEmitParticles(void *, float, BigObjInst *, BigObj_t *);
 void DynObjSetPartState(BigObj_t *, int, int);
@@ -77,7 +77,7 @@ void TeamUnlock(int, int);
 void TeamDbOpenQuery(DbCursor *, int);
 void fn_8009BD2C(Object_80039F5C *, int *);
 int fn_800A3444(void);
-int fn_801485D4(void);
+int MiniGameIsEnabled(void);
 int TutorialIsActive(void);
 void TutorialSetMoveDone(int, int);
 int ScrmIsFieldFlipped(void);
@@ -101,7 +101,7 @@ int HotspotClassifyPlay(HotspotPlay_t *pPlay)
     BigObj_t *pObject = pPlay->mpObject;
     int found = 0;
     int *pRef = &pPlay->mRef;
-    int state = fn_801486A0();
+    int state = MiniGameGetType();
     if (state == 0 || state == 2 || state == 3 || state == 1) {
         return 0;
     }
@@ -110,7 +110,7 @@ int HotspotClassifyPlay(HotspotPlay_t *pPlay)
         return 0;
     }
     Object_80039F5C *pPlayer = fn_8009BCE8(pRef);
-    unsigned short type = fn_801BE648(pPlayer->mpUnknown792);
+    unsigned short type = AnimStGetCurrentState(pPlayer->mpUnknown792);
     if (type == 181) {
         if (pPlayer->mpState->mId == 17) {
             int *pMate = &pPlayer->mUnknown336;
@@ -144,7 +144,7 @@ int HotspotClassifyPlay(HotspotPlay_t *pPlay)
             }
         }
     } else if (type == 235) {
-        if (fn_8011F4F8(BallGetIndex(BallGetCurrent()))->mUnknown1D != 4) {
+        if (AssignPlayInfoGetBallRelease(BallGetIndex(BallGetCurrent()))->mUnknown1D != 4) {
             pPlay->mKind = phase;
             found = 1;
         }
@@ -177,7 +177,7 @@ void HotspotRecordCapture(HotspotPlay_t *pPlay)
 {
     unsigned int index = fn_800A3444();
     int db = UserProfileGetSelected(_PlayerRefTeam(pPlay->mRef));
-    if (fn_801485D4() == 0 && TutorialIsActive() == 0 && db != -1 && index <= 9) {
+    if (MiniGameIsEnabled() == 0 && TutorialIsActive() == 0 && db != -1 && index <= 9) {
         int handle = DbUserGetDb(DbUserGetId(db));
         int bit = 1 << index;
         DbTableCursor cursor;
@@ -394,7 +394,7 @@ int BigObjHotspotFrameUpdate(BigObjInst *pInst, BigObj_t *pOwner, int mode)
                 if (HotspotClassifyPlay(&play) && HotspotIsNewOwner(&play)) {
                     if (fn_800B65A0(_PlayerRefTeam(pInst->mUnknown376)) != 255) {
                         Object_80039F5C *pPlayer = fn_8009BCE8(&pInst->mUnknown376);
-                        if (fn_801BE648(pPlayer->mpUnknown792) == 228 || fn_801BE648(pPlayer->mpUnknown792) == 229) {
+                        if (AnimStGetCurrentState(pPlayer->mpUnknown792) == 228 || AnimStGetCurrentState(pPlayer->mpUnknown792) == 229) {
                             TutorialSetMoveDone(44, 1);
                         }
                     }
@@ -425,7 +425,7 @@ void HotspotFrameTouch(BigObj_t *pObject, Object_80039F5C *pPlayer)
     play.mpNode = pNode;
     if (HotspotClassifyPlay(&play) && HotspotIsNewOwner(&play)) {
         if (fn_800B65A0(_PlayerRefTeam(ref)) != 255) {
-            if (fn_801BE648(pPlayer->mpUnknown792) == 228 || fn_801BE648(pPlayer->mpUnknown792) == 229) {
+            if (AnimStGetCurrentState(pPlayer->mpUnknown792) == 228 || AnimStGetCurrentState(pPlayer->mpUnknown792) == 229) {
                 TutorialSetMoveDone(44, 1);
             }
         }

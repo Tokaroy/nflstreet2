@@ -11,13 +11,13 @@
 #include "game/Record_800B15FC.h"
 #include "game/AudmonEvent.h"
 #include "game/fn_800AD9B4.h"
-#include "game/fn_801BE60C.h"
+#include "game/AnimStCalls.h"
 #include "game/Vec2Add.h"
 #include "engine/llquat.h"
 #include "game/Vec3Magnitude.h"
 
 /* One of the four 100-byte records that the player object's +792 pointer
-   holds (see include/game/fn_801BE60C.h). */
+   holds (see include/game/AnimStCalls.h). */
 struct PlyrAnimRecord_t {
     char unk_0x0[4];
     unsigned short mKey;
@@ -52,7 +52,7 @@ int ScrmGetOffenseTeam(void);
 int ScrmTestPlayFlag(int bit);
 void ScrmSetPlayFlag(int bit, int on);
 int ScrmIsNotReplay(void);
-int fn_801486A0(void);
+int MiniGameGetType(void);
 int MathAngleDiff(int a, int b);
 void MatPushUnit(void);
 void MatPop(void);
@@ -878,7 +878,7 @@ int BallCanPlayerTouch(Ball_t *pBall, Object_80039F5C *p, unsigned int type, int
         }
         break;
     }
-    if ((p->mFlags & 0x800) && !fn_801486A0() && (unsigned int)(p->mpState->mId - 10) <= 1) {
+    if ((p->mFlags & 0x800) && !MiniGameGetType() && (unsigned int)(p->mpState->mId - 10) <= 1) {
         result = 0;
     }
     return result;
@@ -922,7 +922,7 @@ void BallStateStepTimed(Ball_t *pBall, float dt)
 
     BallStepDefault(pBall, dt);
     pBall->mState.mUnknownC0 = SyncTimeGetGameTime();
-    if (fn_801BE648(pHolder->mpUnknown792) == 0xE1) {
+    if (AnimStGetCurrentState(pHolder->mpUnknown792) == 0xE1) {
         fn_8009BF5C(pHolder, 0, &pos, 0);
         counting = pos.mZ <= 2.25f;
     }
@@ -962,7 +962,7 @@ void BallStateHeldExit(Ball_t *pBall)
 
 void BallStatePassHitGround(Ball_t *pBall, float dt)
 {
-    if (fn_800AD9B4() == 3 && (BallGetCurrent() == pBall || fn_801486A0() == 1)) {
+    if (fn_800AD9B4() == 3 && (BallGetCurrent() == pBall || MiniGameGetType() == 1)) {
         if (!ScrmTestPlayFlag(1)) {
             BallStateChange(pBall, 5, 0);
             PossEndIncompletePass();
@@ -982,7 +982,7 @@ void BallStatePitchHitGround(Ball_t *pBall, float dt)
 {
     BallSetTarget(pBall, 0);
     if (BallGetCurrent() == pBall && !ScrmIsNotReplay()) {
-        if (ScrmTestPlayFlag(1) || !fn_801486A0()) {
+        if (ScrmTestPlayFlag(1) || !MiniGameGetType()) {
             PossStartFumble();
         } else {
             PossEndIncompletePass();
@@ -1019,7 +1019,7 @@ int BallStateHandoffTouch(Ball_t *pBall, void *pData, unsigned int type)
                 fn_800B1508();
                 AudmonEventPostId(0x1E, &p->mMotion.mPos, p->mId, 1, 1, 0);
                 port = fn_800B65A0(p->mIdBytes[2]);
-                if (port != 0xFF && !(p->mFlags & 0x400) && fn_801486A0() != 0 && fn_801486A0() != 1) {
+                if (port != 0xFF && !(p->mFlags & 0x400) && MiniGameGetType() != 0 && MiniGameGetType() != 1) {
                     fn_800B6714(p, port);
                 }
             }
@@ -1039,7 +1039,7 @@ int BallStateLooseTouch(Ball_t *pBall, void *pData, unsigned int type)
     BallStateGet(pBall, &arg);
     if (mode == 3 && arg == 1) {
         if (BallCanPlayerTouch(pBall, p, type, 0) &&
-            (BallGetStateStartTick(pBall) + 60 < SyncTimeGetGameTime() || fn_801BE648(p->mpUnknown792) == 0x30)) {
+            (BallGetStateStartTick(pBall) + 60 < SyncTimeGetGameTime() || AnimStGetCurrentState(p->mpUnknown792) == 0x30)) {
             result = 1;
             PossGrabBall(p);
         } else {

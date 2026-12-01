@@ -696,7 +696,10 @@ int MemInitHeap(MemHeapDesc_t *pParams)
     if (_SplitBlock(pBlock, 16, 0, sizeof(MemHeap_t)) == 0) {
         return 0x10006;
     }
-    pHeap = (MemHeap_t *)(pStart + pBlock->mOffset);
+    // FAKEMATCH: dead clear of pBlock ends its equivalence with pStart, so the record address is formed from
+    // pStart (lha 0(r30), stwx through r30) as in the target
+    pBlock = 0;
+    pHeap = (MemHeap_t *)(pStart + ((MemBlock_t *)pStart)->mOffset);
     pBlock = (MemBlock_t *)pHeap - 1;
     pBlock->mState = 2;
     pBlock->mpHeap = pHeap;
@@ -710,9 +713,9 @@ int MemInitHeap(MemHeapDesc_t *pParams)
     pHeap->mpSelf = pHeap;
     pHeap->mSize = size;
     pHeap->mDebug = _Mem_uConsistCheck;
+    pHeap->mFill = _Mem_uMemoryFill;
     pHeap->mMinLargestFree = size;
     pHeap->mOwnsMemory = ownsMemory;
-    pHeap->mFill = _Mem_uMemoryFill;
     strcpy(pHeap->mName, pParams->mName);
     if (pBlock->mOffset > 0x6B) {
         pInfo = (MemDebugInfo_t *)((char *)pBlock - (pBlock->mOffset - 0xC));

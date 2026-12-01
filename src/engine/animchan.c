@@ -123,7 +123,7 @@ int AnimChanStartCopy(AnimHeader_t *pList, AnimChannel_t *pChannels, AnimChannel
 
 void AnimChanSetWeightFunction(AnimChannel_t *pChannel, int type, float a, void *pSource, float b)
 {
-    AnimWgtSet(&pChannel->mUnknown30, type, a, pSource, b);
+    AnimWgtSet(&pChannel->mUnknown30, a, b, type, pSource);
 }
 
 void AnimChanStopAnim(AnimHeader_t *pList, AnimChannel_t *pChannels, int index)

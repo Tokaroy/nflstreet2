@@ -22,7 +22,7 @@ int TDbQrySetFirstRow(int file, DbTableRef *pTables, DbExpression *pExpression,
 void SndgSetVolumeOption(int channel, unsigned char level);
 void SndgApplyVolumeOptions(void);
 int CamGetDisplayModeIndex(void);
-void fn_80219650(void *p, unsigned short *pA, unsigned short *pB);
+void UISGetActiveScreen(void *p, unsigned short *pA, unsigned short *pB);
 
 }
 
@@ -257,7 +257,7 @@ int GameOptionsGet(int id)
                 unsigned short state;
                 unsigned short other;
 
-                fn_80219650(gUISMainInfo, &state, &other);
+                UISGetActiveScreen(gUISMainInfo, &state, &other);
                 if (state == 5 || state == 0) {
                     allowed = 0;
                 }

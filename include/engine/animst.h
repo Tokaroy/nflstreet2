@@ -4,9 +4,6 @@
 #include "engine/animchan.h"
 #include "engine/animemot.h"
 
-/* 64-byte per-slot payload; its layout is the caller's (see fn_801BE60C). */
-struct Block_801BE60C;
-
 /* One of the four state slots: +0 key, +2 status, +4 flags, +6 state
    reference, +8 delay, +0xC payload, +0x4C weight fade. */
 typedef struct AnimStSlot_t {
@@ -53,11 +50,11 @@ void _AnimStOrganizeInfo(AnimStInfo_t *p);
 void _AnimStEndState(AnimStInfo_t *p, AnimHeader_t *pObject, AnimChannel_t *pChannels, int index,
                  void *pOwner);
 unsigned short _AnimStMakeUniqueTransitionState(AnimStInfo_t *p);
-int fn_801BE068(AnimStInfo_t *p, AnimHeader_t *pObject, AnimChannel_t *pChannels, unsigned short key,
-                float frames, void *pOwner);
-struct Block_801BE60C *fn_801BE60C(AnimStInfo_t *p, unsigned short key);
-unsigned short fn_801BE648(AnimStInfo_t *p);
-void fn_801BE760(AnimStInfo_t *p, unsigned short key, unsigned short flags);
+int AnimStStartState(AnimStInfo_t *p, AnimHeader_t *pObject, AnimChannel_t *pChannels, unsigned short key,
+                float weight, void *pOwner);
+void *AnimStGetStateData(AnimStInfo_t *p, unsigned short key);
+unsigned short AnimStGetCurrentState(AnimStInfo_t *p);
+void AnimStSetStateFlags(AnimStInfo_t *p, unsigned short key, unsigned short flags);
 void AnimStSetStateDelay(AnimStInfo_t *p, unsigned short key, float value);
 int _AnimTranGetStateTransitions(unsigned short type, unsigned short key);
 void _AnimTranDoTransition(AnimStInfo_t *p, AnimHeader_t *pObject, AnimChannel_t *pChannels, unsigned short key,

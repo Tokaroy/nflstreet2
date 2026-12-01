@@ -9,7 +9,7 @@
 #include "game/Object_801BC084.h"
 #include "game/Ball.h"
 #include "game/bitstream.h"
-#include "game/fn_801BE60C.h"
+#include "game/AnimStCalls.h"
 #include "game/AnimChanStartAnim.h"
 #include "game/Table_80089904.h"
 #include "engine/animchan.h"
@@ -73,7 +73,7 @@ extern "C" void PlyrAnimReplayWrite(BitStream_t *pStream)
     for (unsigned char team = 0; team <= 1; team++) {
         for (unsigned char i = 0; i <= 6; i++) {
             Object_80039F5C *pPlayer = PlyrGet(team, i);
-            unsigned int id = fn_801BE648(pPlayer->mpUnknown792);
+            unsigned int id = AnimStGetCurrentState(pPlayer->mpUnknown792);
             for (unsigned char k = 0; k < pPlayer->mpUnknown796->mUnknown4; k++) {
                 if (pPlayer->mpUnknown800[k].mUnknown8 == id) {
                     Object_801BC084 *pInfo = AnimFileGetPtrFromSlot(pPlayer->mpUnknown800[k].mUnknown6);
@@ -81,8 +81,8 @@ extern "C" void PlyrAnimReplayWrite(BitStream_t *pStream)
                     break;
                 }
             }
-            fn_80191068(pStream, id, 16);
-            fn_80191068(pStream, anim, 16);
+            WriteBitStream(pStream, id, 16);
+            WriteBitStream(pStream, anim, 16);
         }
     }
 }
@@ -130,7 +130,7 @@ static void _StrippedCheckDownOpcodes(int anim, int hasPosition, int hasDown, in
 extern "C" void PlyrBallHandUpdate(Object_80039F5C *p)
 {
     Ball_t *pBall = BallFindHeldBy(p);
-    unsigned short id = fn_801BE648(p->mpUnknown792);
+    unsigned short id = AnimStGetCurrentState(p->mpUnknown792);
 
     if (pBall) {
         if (p->mUnknown776) {
@@ -211,7 +211,7 @@ extern "C" void fn_800D7A0C(Object_80039F5C *p, int value)
 
 extern "C" void fn_800D7A18(Object_80039F5C *p)
 {
-    p->mUnknown778Unsigned = fn_801BE648(p->mpUnknown792);
+    p->mUnknown778Unsigned = AnimStGetCurrentState(p->mpUnknown792);
 }
 
 extern "C" void PlyrAnimTurnComputeStep(Object_80039F5C *p, Block_801BE60C *pBlock)
@@ -296,12 +296,12 @@ extern "C" void PlyrAnimRampLevels(Object_80039F5C *p, Block_801BE60C *pBlock)
 extern "C" int fn_800D7E9C(Table_80089904 *pTable, unsigned short key, void *pRecord, AnimChannel_t *pEntries,
                            Object_80039F5C *p, unsigned int phase)
 {
-    Block_801BE60C *pBlock = fn_801BE60C(p->mpUnknown792, key);
+    Block_801BE60C *pBlock = AnimStGetStateData(p->mpUnknown792, key);
     State_800D7A4C *pState = (State_800D7A4C *)&p->mUnknown336;
 
     switch (phase) {
     case 0: {
-        fn_801BE760(p->mpUnknown792, key, 1);
+        AnimStSetStateFlags(p->mpUnknown792, key, 1);
         int index = fn_8009C4B0(pTable, &p->mUnknown1008);
         float scale;
         pBlock->mUnknown4Word = AnimChanStartAnim(pRecord, pEntries, pTable->mEntries[index].mUnknown0,
@@ -342,7 +342,7 @@ extern "C" int fn_800D7E9C(Table_80089904 *pTable, unsigned short key, void *pRe
     case 1:
         break;
     case 2:
-        if (fn_801BE648(p->mpUnknown792) == key) {
+        if (AnimStGetCurrentState(p->mpUnknown792) == key) {
             PlyrAnimRampLevels(p, pBlock);
             if (pBlock->mUnknown0Word != 0) {
                 if (--pBlock->mUnknownCHalf > 0) {

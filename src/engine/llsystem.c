@@ -66,29 +66,34 @@ int SysShutdownPlatform(void)
 
 int SysStartTimer(SysTimer_t *pTimer)
 {
-    if (!(pTimer->mFlags & 4)) {
+    // FAKEMATCH: the volatile read keeps cse from reusing this flags load in the cases, so each
+    // case reloads the flags as the target's shared case tail does
+    unsigned short flags = *(volatile unsigned short *)&pTimer->mFlags;
+
+    if (!(flags & 4)) {
         if (pTimer->pFunc == 0) {
             pTimer->mCount = 1;
-            pTimer->mFlags |= 4;
+            pTimer->mFlags = flags | 4;
         } else {
             switch (pTimer->mUnk4) {
             case 0:
                 pTimer->mUnknown1C = 1;
-                break;
-            case 1:
-                pTimer->mUnknown1C = 1;
+                pTimer->mFlags |= 6;
                 break;
             case 2:
                 pTimer->mUnknown1C = 1;
+                pTimer->mFlags |= 6;
                 break;
             case 3:
                 pTimer->mUnknown1C = 1;
+                pTimer->mFlags |= 6;
                 break;
+            case 1:
             default:
                 pTimer->mUnknown1C = 1;
+                pTimer->mFlags |= 6;
                 break;
             }
-            pTimer->mFlags |= 6;
         }
     }
     return 0;

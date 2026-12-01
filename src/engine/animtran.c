@@ -38,7 +38,7 @@ void _AnimTranSetTransOutWgt(AnimStInfo_t *p, unsigned short key, int frames)
     for (i = 0; i < 4; i++) {
         if (p->mUnknown4[i].mUnknown0 == key
             || ((p->mUnknown4[i].mUnknown0 & 0x8000) && p->mUnknown4[i].mUnknown0 != 0xFFFF)) {
-            AnimWgtSetLinear(&p->mUnknown4[i].mUnknown4C, frames, -1.0f, 0.0f);
+            AnimWgtSetLinear(&p->mUnknown4[i].mUnknown4C, -1.0f, 0.0f, frames);
         }
     }
 }
@@ -59,9 +59,9 @@ static inline int _AnimTranPlayTransitionAnim(AnimStInfo_t *p, int i, AnimHeader
         unsigned int fade = duration * (1.0f - pTransition->mUnknown8) * 0.5f;
         unsigned int hold = (unsigned int)duration - fade * 2;
 
-        AnimWgtSetLinear(&p->mUnknown4[i].mUnknown4C, fade, -1.0f, 0.0f);
+        AnimWgtSetLinear(&p->mUnknown4[i].mUnknown4C, -1.0f, 0.0f, fade);
         AnimWgtSetLinearInAndOut(&p->mUnknown4[i + 1].mUnknown4C, fade, hold, -1.0f, 1.0f);
-        AnimWgtSetLinear(&p->mUnknown4[i + 2].mUnknown4C, fade, 0.0f, p->mUnknown4[i + 2].mUnknown4C.mUnknown4);
+        AnimWgtSetLinear(&p->mUnknown4[i + 2].mUnknown4C, 0.0f, p->mUnknown4[i + 2].mUnknown4C.mUnknown4, fade);
         duration = (float)hold + (float)fade;
         AnimStSetStateDelay(p, key, duration);
         AnimChanSetDelayByState(pObject, pRecords, key, duration);
@@ -117,7 +117,7 @@ void _AnimTranDoTransition(AnimStInfo_t *p, AnimHeader_t *pObject, AnimChannel_t
                 if (pTransition != 0) {
                     switch (pTransition->mUnknown4) {
                     case 0:
-                        AnimWgtSet(&p->mUnknown4[i].mUnknown4C, 0, 0.0f, 0, 0.0f);
+                        AnimWgtSet(&p->mUnknown4[i].mUnknown4C, 0.0f, 0.0f, 0, 0);
                         fallback = 0;
                         break;
                     case 1: {
@@ -126,13 +126,13 @@ void _AnimTranDoTransition(AnimStInfo_t *p, AnimHeader_t *pObject, AnimChannel_t
                                        pTransition->mUnknown6 * pRecords[to].mUnknown4C.mUnknown4 * pTransition->mUnknown8;
 
                         _AnimTranSetTransOutWgt(p, slotKey, (unsigned int)frames);
-                        AnimWgtSetLinear(&p->mUnknown4[i + 2].mUnknown4C, (unsigned int)frames, 0.0f,
-                                    p->mUnknown4[i + 2].mUnknown4C.mUnknown4);
+                        AnimWgtSetLinear(&p->mUnknown4[i + 2].mUnknown4C, 0.0f,
+                                    p->mUnknown4[i + 2].mUnknown4C.mUnknown4, (unsigned int)frames);
                         fallback = 0;
                         break;
                     }
                     case 2:
-                        AnimWgtSet(&p->mUnknown4[i].mUnknown4C, 0, 0.0f, 0, 0.0f);
+                        AnimWgtSet(&p->mUnknown4[i].mUnknown4C, 0.0f, 0.0f, 0, 0);
                         fallback = 0;
                         break;
                     case 3:
@@ -143,7 +143,7 @@ void _AnimTranDoTransition(AnimStInfo_t *p, AnimHeader_t *pObject, AnimChannel_t
             }
         }
         if (fallback == 1) {
-            AnimWgtSetLinear(&p->mUnknown4[i].mUnknown4C, 10, -1.0f, 0.0f);
+            AnimWgtSetLinear(&p->mUnknown4[i].mUnknown4C, -1.0f, 0.0f, 10);
         }
     }
 }

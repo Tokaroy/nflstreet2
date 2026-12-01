@@ -34,12 +34,12 @@ int SNDAEMS_addmodulebank(SndAemsModuleBank_t *data, char *name, int arg,
                           void *(*alloc)(void *, int, int))
 {
     SndAemsModuleBank_t *bank;
-    SndAemsModuleBank_t *moved;
     int resultA = 0;
     int resultB = 0;
     int size;
     int sizeB;
     int result;
+    int err;
 
     bank = data;
     if (sndaems.mpBeforeAddBank != 0) {
@@ -49,14 +49,14 @@ int SNDAEMS_addmodulebank(SndAemsModuleBank_t *data, char *name, int arg,
     if (data->mBankOffsetA != 0) {
         resultA = SNDbankadd(&data->mBankA, (BankVer_t *)((char *)data + data->mBankOffsetA));
         if (resultA < 0) {
-            result = resultA;
+            err = resultA;
             goto fail;
         }
     }
     if (data->mBankOffsetB != 0) {
         resultB = SNDbankadd(&data->mBankB, (BankVer_t *)((char *)data + data->mBankOffsetB));
         if (resultB < 0) {
-            result = resultB;
+            err = resultB;
             goto fail;
         }
     }
@@ -74,19 +74,18 @@ int SNDAEMS_addmodulebank(SndAemsModuleBank_t *data, char *name, int arg,
     size = result;
     result = (int)alloc(data, size + sizeB, data->mAllocArgument);
     if (result == 0) {
-        result = -6;
+        err = -6;
         goto fail;
     }
-    moved = (SndAemsModuleBank_t *)result;
-    if (moved != data) {
-        SNDI_memcpy(moved, data, data->mHeaderSize);
-        bank = moved;
+    if ((SndAemsModuleBank_t *)result != data) {
+        SNDI_memcpy((void *)result, data, data->mHeaderSize);
+        bank = (SndAemsModuleBank_t *)result;
+        if (resultA != 0) {
+            SNDbankheadercopy((char *)bank + bank->mHeaderSize, bank->mBankA);
+        }
     }
-    if (resultA != 0 && moved != data) {
-        SNDbankheadercopy((char *)bank + bank->mHeaderSize, bank->mBankA);
-    }
-    if (resultB > 0 && (moved != data || resultA == 7)) {
-        SNDbankheadercopy((char *)moved + size, bank->mBankB);
+    if (resultB > 0 && ((SndAemsModuleBank_t *)result != data || resultA == 7)) {
+        SNDbankheadercopy((char *)result + size, bank->mBankB);
     }
     SNDAEMSI_resolvemodulebank(bank, (char *)data + bank->mFixupHeaderOffset, name, arg);
     return bank->mHandle;
@@ -98,7 +97,7 @@ fail:
     if (resultB > 0) {
         SNDbankremove(data->mBankB);
     }
-    return result;
+    return err;
 }
 
 SndAemsState_t sndaems;

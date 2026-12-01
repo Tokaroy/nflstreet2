@@ -15,7 +15,7 @@
 #include "game/TimeScale.h"
 #include "game/DepthChartSide.h"
 #include "game/MemCardUtil.h"
-#include "game/fn_80218FC4.h"
+#include "game/UISLoadScreen.h"
 #include "game/AudmonEvent.h"
 #include <dolphin/os.h>
 
@@ -111,7 +111,7 @@ int PerGetDeviceData(int a, char *p);
 void PerCheckConnectSingle(unsigned char a);
 int PerIsDeviceConnected(unsigned char a);
 float RemapCheckEntry(int a, int b, char *p);
-void fn_8021956C(void *p, int a, int b, int c);
+void UISUnloadScreen(void *p, int a, int b, int c);
 void fn_802345C4(struct EngineParamWords *pDesc, int count);
 void LLCacheLockedDisable(void);
 void SyncTimeAdvance(int a);
@@ -311,7 +311,7 @@ int InGame::Init()
     UISGameLoadKeyItem(1, 3);
     UISGameLoadKeyItem(1, 0);
     AudmonEventPost(0x6A, 0);
-    fn_80218FC4(gUISSubInfo, 1, 5, 0, 0);
+    UISLoadScreen(gUISSubInfo, 1, 5, 0, 0);
     return _InGame_bRunning;
 }
 
@@ -407,7 +407,7 @@ int InGame::Shutdown()
     }
     UISGameFreeKeyItem(1, 0);
     UISGameFreeKeyItem(1, 3);
-    fn_8021956C(gUISSubInfo, 1, 5, 0);
+    UISUnloadScreen(gUISSubInfo, 1, 5, 0);
     EngineParamWords desc = { 6, 14 };
     fn_802345C4(&desc, 2);
     FormationLineupClearAll();
@@ -433,7 +433,7 @@ void InGamePause()
     InGameSetInputPaused(1);
     if (fn_800AD9B4() == 5) {
         fn_800B410C();
-        fn_8021956C(gUISMainInfo, 3, 2, 1);
+        UISUnloadScreen(gUISMainInfo, 3, 2, 1);
     }
 }
 

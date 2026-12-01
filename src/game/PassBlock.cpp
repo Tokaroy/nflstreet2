@@ -20,43 +20,43 @@ struct PassBlockControl_t {
 
 extern "C" {
 void PlyrSteerAroundBlocker(Object_80039F5C *, Object_80039F5C *, PassBlockControl_t *);
-int fn_8011E3F4(Object_80039F5C *);
-int fn_80124B1C(Object_80039F5C *, Object_80039F5C *, int, float, float);
-Object_80039F5C *fn_80124C28(Object_80039F5C *, float *, int, float, float, int);
+int AssignEngageIsInContact(Object_80039F5C *);
+int AssignIsInLane(Object_80039F5C *, Object_80039F5C *, int, float, float);
+Object_80039F5C *AssignFindNearestAhead(Object_80039F5C *, float *, int, float, float, int);
 
 extern float gPlyrMoveFwdSpeed;
-unsigned int fn_8011E188(void);
-void fn_8011E3EC(Object_80039F5C *, int);
-void fn_8011E1BC(Object_80039F5C *, Object_80039F5C *, int, int);
+unsigned int AssignEngageSysGetFrames(void);
+void AssignEngageSetMode(Object_80039F5C *, int);
+void AssignEngageStart(Object_80039F5C *, Object_80039F5C *, int, int);
 int ScrmIsNotReplay(void);
 int fn_8009FB60(Object_80039F5C *);
-int fn_8011F524(void);
-int fn_8011F2C4(void);
+int AssignIsSnapPlayType2Or17(void);
+int AssignIsPlayType2(void);
 int PlyrTryQueueMsg62(Object_80039F5C *, int, short);
 int ScrmUsesBothTeams(void);
 int fn_800BA6F8(void);
 int fn_800BAA24(void);
 void PassBlockSteer(Object_80039F5C *, Object_80039F5C *, PassBlockControl_t *, FieldPoint_t);
-int fn_8011E8A4(Object_80039F5C *);
+int AssignEngageIsFree(Object_80039F5C *);
 int fn_800B7E60(Object_80039F5C *);
 int fn_800B7F34(Object_80039F5C *);
 void fn_800B6E68(Object_80039F5C *, Input_800B6D34 *);
 
-void fn_8011E240(Object_80039F5C *);
+void AssignEngageEnd(Object_80039F5C *);
 float ScrmGetSidelineX(void);
 int MathArcTan2(float, float);
 int MathAngleDiff(int, int);
 float Vec2Distance(void *, void *);
 void Vec2Sub(void *, void *, void *);
 float Vec2Magnitude(void *);
-int fn_80120794(Object_800B26B0 *, Object_800B26B0 *, float *, float, float, int, float);
-int fn_8011F32C(void);
+int AssignGetPursuitHeading(Object_800B26B0 *, Object_800B26B0 *, float *, float, float, int, float);
+int AssignIsPlayType21(void);
 Object_80039F5C *BallGetCurrentTarget(void);
 Object_80039F5C *BallGetCurrentHolder(void);
 int ScrmTestPlayFlag(int);
-int fn_8011F2F8(void);
+int AssignIsPlayType5(void);
 void fn_800C89F0(Object_80039F5C *, int, int, int, float);
-int fn_80124714(Object_80039F5C *, Object_80039F5C *, Object_80039F5C **);
+int AssignIsLaneClear(Object_80039F5C *, Object_80039F5C *, Object_80039F5C **);
 int ScrmGetDefenseTeam(void);
 unsigned int SyncRandGetRange(unsigned int, unsigned int);
 unsigned char PlayBookGetReceiver(int, unsigned char, unsigned char *);
@@ -79,7 +79,7 @@ void PassBlockDropBack(Object_80039F5C *p, Object_80039F5C *other, PassBlockCont
         if (!(distance >= 3.25f)) {
             fallback = 0;
             aim->mUnknown10 = MathArcTan2(delta[1], delta[0]);
-            int angle = fn_80120794(motion, &other->mMotion,
+            int angle = AssignGetPursuitHeading(motion, &other->mMotion,
                 &other->mMotion.mUnknown40, motion->mUnknown28,
                 other->mMotion.mUnknown28, other->mMotion.mUnknown32, distance);
             if (AngleSub(motion->mFacing, angle) > 0x800000)
@@ -115,7 +115,7 @@ int PassBlockShouldEngage(Object_80039F5C *p, Object_80039F5C *ball, Object_8003
             Vec2Distance(&location, pos) < Vec2Distance(&location, otherPos)) {
             result = 1;
         } else if (!(pos->mY <= reference.mY - 9.0f) && !(pos->mY >= otherPos->mY + 1.0f) &&
-                   (otherPos->mY > reference.mY || distance < 3.5f || fn_8011F32C())) {
+                   (otherPos->mY > reference.mY || distance < 3.5f || AssignIsPlayType21())) {
             if (ball && !(ball->mMotion.mPos.mY <= reference.mY - 3.5f) &&
                 (ball->mMotion.mUnknown32 & 0xFFFFFF) > 0x800000) {
                 result = 1;
@@ -140,7 +140,7 @@ int PassBlockShouldEngage(Object_80039F5C *p, Object_80039F5C *ball, Object_8003
 void PassBlockFormPocket(Object_80039F5C *p, Object_80039F5C *ball, PassBlockControl_t *s, Vector_80039F5C location, FieldPoint_t point)
 {
     Vector_80039F5C *pos = &p->mMotion.mPos;
-    if (fn_8011F32C()) {
+    if (AssignIsPlayType21()) {
         s->mUnknown10 = 0x400000;
         s->mUnknown8 = 0.0f;
         return;
@@ -238,7 +238,7 @@ void PassBlockSteer(Object_80039F5C *p, Object_80039F5C *other, PassBlockControl
             location = ball->mMotion.mPos;
             reference[0] = location.mX;
             reference[1] = location.mY;
-            if (fn_8011E188() <= 59) reference[1] = point.mY - 8.0f;
+            if (AssignEngageSysGetFrames() <= 59) reference[1] = point.mY - 8.0f;
         } else {
             if (!(ball->mMotion.mPos.mX >= 0.0f)) location.mX = point.mX - 3.0f;
             else location.mX = point.mX + 3.0f;
@@ -256,10 +256,10 @@ void PassBlockSteer(Object_80039F5C *p, Object_80039F5C *other, PassBlockControl
     if (other && p->mUnknown1032 == 3 &&
         (other->mMotion.mUnknown44 > gPlyrMoveFwdSpeed * 0.5f || other->mMotion.mPos.mY - point.mY > 3.0f ||
          fabsf(s->mUnknown0 - motion->mPos.mX) > 1.5f || (short)p->mUnknown1134 > 60)) {
-        if (!fn_8011E3F4(p)) {
-            fn_8011E240(p);
+        if (!AssignEngageIsInContact(p)) {
+            AssignEngageEnd(p);
             other = 0;
-            fn_8011E1BC(p, 0, 0, 1);
+            AssignEngageStart(p, 0, 0, 1);
         }
     }
     if (other) {
@@ -267,7 +267,7 @@ void PassBlockSteer(Object_80039F5C *p, Object_80039F5C *other, PassBlockControl
         Vec2Sub(delta, &other->mMotion.mPos, &motion->mPos);
         int toward = MathArcTan2(delta[1], delta[0]);
         distance = Vec2Magnitude(delta);
-        s->mUnknownC = fn_80120794(motion, &other->mMotion,
+        s->mUnknownC = AssignGetPursuitHeading(motion, &other->mMotion,
             &other->mMotion.mUnknown40, motion->mUnknown28,
             other->mMotion.mUnknown28, other->mMotion.mUnknown32, distance);
         Vec2Sub(delta, &other->mMotion.mPos, reference);
@@ -282,14 +282,14 @@ void PassBlockSteer(Object_80039F5C *p, Object_80039F5C *other, PassBlockControl
                 fabsf(motion->mPos.mX - other->mMotion.mPos.mX) > 0.5f ||
                 MathAngleDiff(other->mMotion.mFacing, otherAngle) > 0x6E38E3) {
                 int turn;
-                if (fn_8011E188() <= 59 && MathAngleDiff(otherAngle, toward) > 0xAAAAA) {
+                if (AssignEngageSysGetFrames() <= 59 && MathAngleDiff(otherAngle, toward) > 0xAAAAA) {
                     Vec2Sub(delta, reference, &motion->mPos);
                     turn = MathArcTan2(delta[1], delta[0]);
                 } else turn = s->mUnknownC;
                 s->mUnknownC = ((turn - toward) & 0xFFFFFF) <= 0x7FFFFF ? s->mUnknown10 + 0x400000 : s->mUnknown10 - 0x400000;
                 if (!(distance >= 3.5f)) {
                     if (other->mMotion.mUnknown28 == 0.0f &&
-                        fn_80124B1C(p, other, 0x200000, distance + 1.0f, 0.5f)) {
+                        AssignIsInLane(p, other, 0x200000, distance + 1.0f, 0.5f)) {
                         s->mUnknown8 = 0.0f;
                         goto finish;
                     }
@@ -310,7 +310,7 @@ void PassBlockSteer(Object_80039F5C *p, Object_80039F5C *other, PassBlockControl
             goto finish;
         }
         float interceptionDistance;
-        candidate = fn_80124C28(p, &interceptionDistance, 0x2E38E3, distance, 0.2f, s->mUnknownC);
+        candidate = AssignFindNearestAhead(p, &interceptionDistance, 0x2E38E3, distance, 0.2f, s->mUnknownC);
         if (!candidate || candidate == other) {
             Vec2Sub(delta, &location, &motion->mPos);
             nearest = Vec2Magnitude(delta);
@@ -366,7 +366,7 @@ void PlyrSteerAroundBlocker(Object_80039F5C *p, Object_80039F5C *, PassBlockCont
     Object_80039F5C *other = fn_8009BCE8(&p->mUnknown1036);
     if (other) {
         Vector_80039F5C *pos = &p->mMotion.mPos;
-        int clear = fn_80124714(p, other, &target);
+        int clear = AssignIsLaneClear(p, other, &target);
         if (!clear) {
             float delta[2];
             Vec2Sub(delta, &target->mMotion.mPos, pos);
@@ -402,7 +402,7 @@ void PlyrSteerAroundBlocker(Object_80039F5C *p, Object_80039F5C *, PassBlockCont
 
 void PassBlockFlagDefenderAtLine(Object_80039F5C *p, Object_80039F5C *other)
 {
-    if (other && ScrmTestPlayFlag(13) && !ScrmTestPlayFlag(0) && !BallGetCurrentHolder() && fn_8011F2F8()) {
+    if (other && ScrmTestPlayFlag(13) && !ScrmTestPlayFlag(0) && !BallGetCurrentHolder() && AssignIsPlayType5()) {
         if (!(other->mMotion.mPos.mY - ScrmGetBallSpot().mY >= 2.5f))
             p->mUnknown1137 = 1;
     }
@@ -430,7 +430,7 @@ int PassBlockEnter(Object_80039F5C *p)
     s->mUnknown19 = 0;
     s->mUnknown1A = 0;
     s->mUnknown1B = p->mpState->mUnknown2;
-    if (fn_8011E188() <= 14) {
+    if (AssignEngageSysGetFrames() <= 14) {
         s->mUnknown1A = 1;
         if (!(values.mY - p->mMotion.mPos.mY >= 2.0f)) {
             float limit = p->mMotion.mPos.mY - _PassBlock_fDropDepth;
@@ -439,7 +439,7 @@ int PassBlockEnter(Object_80039F5C *p)
             s->mUnknown10 = p->mMotion.mFacing;
             s->mUnknownC = AngleSub(p->mMotion.mFacing, 0x800000);
         } else {
-            if (fn_8011F32C())
+            if (AssignIsPlayType21())
                 s->mUnknown4 = p->mMotion.mPos.mY;
             else
                 s->mUnknown4 = values.mY - 4.0f;
@@ -460,12 +460,12 @@ int PassBlockEnter(Object_80039F5C *p)
         p->mUnknown512.mUnknown0 = p->mMotion.mUnknown28 / gPlyrMoveFwdSpeed;
     }
     if (ScrmIsNotReplay()) {
-        fn_8011E3EC(p, 0);
-        fn_8011E240(p);
+        AssignEngageSetMode(p, 0);
+        AssignEngageEnd(p);
         return 1;
     }
-    if (*pRole != 3) fn_8011E1BC(p, 0, 0, 1);
-    fn_8011E3EC(p, 1);
+    if (*pRole != 3) AssignEngageStart(p, 0, 0, 1);
+    AssignEngageSetMode(p, 1);
     return 0;
 }
 
@@ -478,41 +478,41 @@ int PassBlockUpdate(Object_80039F5C *p)
     int result = 0;
     Message_800F01CC message;
     if (p == ball) {
-        fn_8011E3EC(p, 0);
-        fn_8011E240(p);
+        AssignEngageSetMode(p, 0);
+        AssignEngageEnd(p);
         memset(&message, 0, 4);
         message.mId = 1;
-        fn_800F053C(0, p->mpState, &message, p);
+        PlyrStateQueueSet(0, p->mpState, &message, p);
         return 1;
     }
     if (fn_8009FB60(p)) return 1;
     if (p->mIdBytes[2] == ScrmGetDefenseTeam()) {
-        fn_8011E3EC(p, 0);
-        fn_8011E240(p);
+        AssignEngageSetMode(p, 0);
+        AssignEngageEnd(p);
         memset(&message, 0, 4);
         message.mId = 2;
-        fn_800F053C(0, p->mpState, &message, p);
+        PlyrStateQueueSet(0, p->mpState, &message, p);
         return 1;
     }
-    if ((fn_8011F524() && !fn_8011F2C4()) || ScrmTestPlayFlag(0) || ScrmIsNotReplay()) {
+    if ((AssignIsSnapPlayType2Or17() && !AssignIsPlayType2()) || ScrmTestPlayFlag(0) || ScrmIsNotReplay()) {
         if (block->mUnknown0 != 4 && block->mUnknown0 != 7) {
-            fn_8011E3EC(p, 0);
-            fn_8011E240(p);
+            AssignEngageSetMode(p, 0);
+            AssignEngageEnd(p);
         }
         memset(&message, 0, 4);
         message.mId = 33;
-        fn_800F053C(0, p->mpState, &message, p);
+        PlyrStateQueueSet(0, p->mpState, &message, p);
         return 1;
     }
     if (ScrmIsNotReplay()) {
         if ((block->mUnknown0 != 4 && block->mUnknown0 != 7) || SyncRandGetRange(0, 100) <= 9) {
-            fn_8011E3EC(p, 0);
-            fn_8011E240(p);
+            AssignEngageSetMode(p, 0);
+            AssignEngageEnd(p);
         }
     } else if (!block->mUnknown0) {
-        fn_8011E240(p);
-        fn_8011E1BC(p, 0, 0, 1);
-        fn_8011E3EC(p, 1);
+        AssignEngageEnd(p);
+        AssignEngageStart(p, 0, 0, 1);
+        AssignEngageSetMode(p, 1);
     }
     PlyrTryQueueMsg62(p, 0, -1);
     if (!(p->mFlags & 0x4000)) {
@@ -542,9 +542,9 @@ int PassBlockUpdate(Object_80039F5C *p)
             p->mUnknown512.mUnknown0 = s->mUnknown8;
         }
     } else if (p->mpState[1].mId == 19) {
-        fn_8011E3EC(p, 0);
+        AssignEngageSetMode(p, 0);
         result = 1;
-        fn_8011E240(p);
+        AssignEngageEnd(p);
     }
     if (s->mUnknown18) {
         --s->mUnknown14;
@@ -553,9 +553,9 @@ int PassBlockUpdate(Object_80039F5C *p)
         if (s->mUnknown14 > 0 && !p->mpState->mUnknown1) p->mpState->mUnknown1 = 1;
         if (s->mUnknown14 <= 0 ||
             ((p->mFlags & 0x4000) && !(p->mMotion.mPos.mY <= ScrmGetBallSpot().mY))) {
-            fn_8011E3EC(p, 0);
+            AssignEngageSetMode(p, 0);
             result = 1;
-            fn_8011E240(p);
+            AssignEngageEnd(p);
         }
     }
     return result;
@@ -563,15 +563,15 @@ int PassBlockUpdate(Object_80039F5C *p)
 
 int PassBlockExit(Object_80039F5C *p)
 {
-    fn_8011E3EC(p, 0);
-    fn_8011E240(p);
+    AssignEngageSetMode(p, 0);
+    AssignEngageEnd(p);
     return 1;
 }
 
 int PassBlockInput(Object_80039F5C *p)
 {
     int result = 0;
-    if (fn_8011E8A4(p))
+    if (AssignEngageIsFree(p))
         result = fn_800B7E60(p);
     else {
         Block_8011E240 *block = &p->mBlock1032;
@@ -583,8 +583,8 @@ int PassBlockInput(Object_80039F5C *p)
             float delta[2];
             Vec2Sub(delta, &other->mMotion.mPos, &p->mMotion.mPos);
             if (MathAngleDiff(p->mUnknown512.mUnknown4, MathArcTan2(delta[1], delta[0])) > 0x600000) {
-                fn_8011E3EC(p, 0);
-                fn_8011E240(p);
+                AssignEngageSetMode(p, 0);
+                AssignEngageEnd(p);
                 goto done;
             }
             if (input.mUnknown92 & 1) block->mUnknown105 = 1;

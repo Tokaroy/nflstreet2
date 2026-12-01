@@ -6,7 +6,7 @@
 #include "game/AnimChanStartAnim.h"
 #include "game/SyncRandGetRange.h"
 #include "game/Table_80089904.h"
-#include "game/fn_801BE60C.h"
+#include "game/AnimStCalls.h"
 #include <string.h>
 
 struct FEPlyrPoseFileView_t {
@@ -217,7 +217,7 @@ void FEPlyrQueuePoseTransition(FEPlyrModel_t *pRecord, unsigned int value)
             _FEPlyrPose_aTransitions[index][0].mValue = value;
             _FEPlyrPose_aStackTops[index] = 1;
         }
-        fn_801BE068(pRecord->mUnknown792, pRecord->mUnknown796,
+        AnimStStartState(pRecord->mUnknown792, pRecord->mUnknown796,
                    pRecord->mUnknown800, 214, 1.0f, pRecord);
     }
 }
@@ -231,7 +231,7 @@ int FEPlyrPoseTransitionCallback(Table_80089904 *pTable, unsigned short event, v
     switch (phase) {
     case 0:
         AnimFileGetStateAnimList(((FEPlyrPoseFileView_t *)pRecord->mUnknown796)->mAnimFileId, 214, pTable);
-        fn_801BE760(pRecord->mUnknown792, event, 1);
+        AnimStSetStateFlags(pRecord->mUnknown792, event, 1);
         if (_FEPlyrPose_aStackTops[index] != -1) {
             choice = FEPlyrSelectPoseAnimation(pRecord, pTable, _FEPlyrPose_aTransitions[index][_FEPlyrPose_aStackTops[index]].mValue,
                                 _FEPlyrPose_aTransitions[index][_FEPlyrPose_aStackTops[index]].mType);
@@ -272,7 +272,7 @@ int FEPlyrPoseTransitionCallback(Table_80089904 *pTable, unsigned short event, v
             if (_FEPlyrPose_aPendingFlags[index] != 0) {
                 _FEPlyrPose_aPendingFlags[index] = 0;
                 _FEPlyrPose_aStackTops[index] = -1;
-                fn_801BE068(pRecord->mUnknown792, pRecord->mUnknown796,
+                AnimStStartState(pRecord->mUnknown792, pRecord->mUnknown796,
                            pRecord->mUnknown800, event, 1.0f, pRecord);
             }
         } else if (_FEPlyrPose_bIdleTimerStarted != 0) {
@@ -285,12 +285,12 @@ int FEPlyrPoseTransitionCallback(Table_80089904 *pTable, unsigned short event, v
                 _FEPlyrPose_aCurrentPoses[index] = _FEPlyrPose_aTransitions[index][_FEPlyrPose_aStackTops[index]].mType == 1
                     ? 2 : _FEPlyrPose_aTransitions[index][_FEPlyrPose_aStackTops[index]].mValue;
                 --_FEPlyrPose_aStackTops[index];
-                fn_801BE068(pRecord->mUnknown792, pRecord->mUnknown796,
+                AnimStStartState(pRecord->mUnknown792, pRecord->mUnknown796,
                            pRecord->mUnknown800, event, 1.0f, pRecord);
             } else {
                 _FEPlyrPose_aStackTops[index] = -1;
                 _FEPlyrPose_aCurrentPoses[index] = 2;
-                fn_801BE068(pRecord->mUnknown792, pRecord->mUnknown796,
+                AnimStStartState(pRecord->mUnknown792, pRecord->mUnknown796,
                            pRecord->mUnknown800, event, 1.0f, pRecord);
                 if (_FEPlyrPose_aCurrentPoses[index] == 2) {
                     _FEPlyrPose_bIdleTimerStarted = 0;

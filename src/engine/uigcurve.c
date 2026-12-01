@@ -76,7 +76,8 @@ void _UIGCurveBuildOffset(UIGCurvePoint_t *pA, UIGCurvePoint_t *pB, UIGCurvePoin
     float dx;
     float dy;
 
-    dx = pA->mX - pB->mX;
+    float x = pB->mX;
+    dx = pA->mX - x;
     dy = pA->mY - pB->mY;
     normal.mX = dy;
     normal.mY = dx;

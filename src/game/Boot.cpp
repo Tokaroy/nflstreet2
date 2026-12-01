@@ -7,7 +7,7 @@
 #include "game/MsgGame.h"
 #include "game/fn_801D2B7C.h"
 #include "game/ResOpenDevice.h"
-#include "game/fn_80218FC4.h"
+#include "game/UISLoadScreen.h"
 #include <string.h>
 #include <dolphin/os/OSResetSW.h>
 
@@ -19,7 +19,7 @@ RcmpCodec *MAD_CODEC_create();
 
 extern "C" {
 extern char lbl_800034A0[];
-extern char lbl_802EC09C[];
+extern char File_MoviedatStr[];
 extern void *gUISMainInfo;
 extern unsigned char Per_BtnMask[8];
 extern int Per_MaxAxis;
@@ -56,8 +56,8 @@ void STREAM_destroy(int a);
 int STREAM_taphandle(int a, int b);
 int STREAM_queuefile(int a, struct MovieStreamDesc_t *pDesc, int b, int c);
 int UISLoadModalScreen(void *p, int a, int b, int c, struct Entry_80219044 **ppEntries);
-void fn_802195E4(void *p, short a, short b);
-void fn_80219650(void *p, unsigned short *pA, unsigned short *pB);
+void UISActivateScreen(void *p, short a, short b);
+void UISGetActiveScreen(void *p, unsigned short *pA, unsigned short *pB);
 }
 
 /* Filled by PerGetDeviceData; the byte array at +8 is indexed by Per_MaxAxis + 1. */
@@ -84,7 +84,7 @@ static char _Boot_szInterlacedMode[] = "Screen display has been set to Interlace
 static char _Boot_szContinue[] = "|^Continue";
 
 extern "C" {
-/* Runs frames until the first id reported by fn_80219650 for p is no longer a. */
+/* Runs frames until the first id reported by UISGetActiveScreen for p is no longer a. */
 static void _BootWaitForScreen(void *p, unsigned short a, unsigned short b, int unused)
 {
     unsigned short current = a;
@@ -98,7 +98,7 @@ static void _BootWaitForScreen(void *p, unsigned short a, unsigned short b, int 
         VptProcessViewports();
         FileDebugProcess();
         GlibSwapBuffers();
-        fn_80219650(p, &current, &other);
+        UISGetActiveScreen(p, &current, &other);
     }
 }
 
@@ -137,8 +137,8 @@ static void _BootProgressiveCheck(void)
 
         MsgGameSetMemCardActive(1);
         p = gUISMainInfo;
-        fn_80218FC4(p, 1, 0xE, 0, 0);
-        fn_802195E4(p, 1, 0xE);
+        UISLoadScreen(p, 1, 0xE, 0, 0);
+        UISActivateScreen(p, 1, 0xE);
         _BootWaitForScreen(p, 1, 0xE, -1);
         _Boot_aMessageLines[0].mUnknown0 = 0;
         _Boot_aMessageLines[0].mpText = _Boot_szBlankLine;
@@ -189,8 +189,8 @@ void BootShowStartupScreens(void)
     GlibSetVsyncFlipEnable(1);
     _BootDelay();
     _BootProgressiveCheck();
-    fn_80218FC4(p, 1, 4, 0, 0);
-    fn_802195E4(p, 1, 4);
+    UISLoadScreen(p, 1, 4, 0, 0);
+    UISActivateScreen(p, 1, 4);
     _BootWaitForScreen(p, 1, 4, -1);
     GlibSetVsyncFlipEnable(0);
 }
@@ -326,7 +326,7 @@ static unsigned char _BootPlayMovie(int index, int a, int b, int c, int d, void 
     handle = STREAM_create(2, 2, 2, pBuffer, 0x100000);
     unknown0 = STREAM_taphandle(handle, 2);
     STREAM_setfilter(handle, 1, 0xFFFF, 0x4353, 2);
-    _Boot_pMovieFile = ResOpenDevice(lbl_802EC09C, 0x2C);
+    _Boot_pMovieFile = ResOpenDevice(File_MoviedatStr, 0x2C);
     desc.mpUnknown0 = _Boot_pMovieFile;
     desc.mUnknown4 = index;
     unknown1 = STREAM_queuefile(handle, &desc, 0, 0);

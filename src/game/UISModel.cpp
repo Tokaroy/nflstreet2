@@ -9,7 +9,7 @@
 
 extern "C" {
 ResBank_t *_UISModel_pLibCache = 0;
-extern char *lbl_802EAD10[];
+extern char *gUISGameLibFiles[];
 int FELoopIsMainFEActive(void);
 int ConGetCurrentContext(void);
 void MatSetStack(int);
@@ -27,9 +27,9 @@ void fn_80234DFC(int, void *, int, int, const char *, int);
 void fn_80234EA0(void *, int);
 void fn_80234EEC(void *, int, void *, unsigned char);
 void fn_80234F74(void *, int, void *, unsigned char, int);
-void fn_802353D8(void *, int);
-void fn_802353E8(void *, int);
-void fn_80235588(void *, int);
+void ModelObjSetFlags(void *, int);
+void ModelObjClearFlags(void *, int);
+void ModelObjInit(void *, int);
 void ModelObjReset(void *);
 void ModelObjSetModel(void *, int);
 void ModelObjStoreMatrix(void *, int);
@@ -53,14 +53,14 @@ void UISModelBind(UISModel_t *pObject, UISModelDesc_t *pDesc)
         if (ModelObjIsModelRes(pObject->mUnknown14) == 0) {
             pObject->mUnknown14 = 0;
         }
-        fn_80235588(&pObject->mUnknown48, 6);
+        ModelObjInit(&pObject->mUnknown48, 6);
         ModelObjSetModel(&pObject->mUnknown48, pObject->mUnknown14);
         fn_80234DFC(pObject->mUnknown14, pObject->mUnknown18, 0, 0, "UISModel", 0);
         ModelObjSetTexturesDefault(&pObject->mUnknown48, pObject->mUnknown18);
         if (FELoopIsMainFEActive()) {
             if (pObject->mUnknown1CE == 26) {
                 ModelObjSetDepthOffset(&pObject->mUnknown48, 15000.0f);
-                fn_802353E8(&pObject->mUnknown48, 0x4000);
+                ModelObjClearFlags(&pObject->mUnknown48, 0x4000);
             } else {
                 ModelObjSetDepthOffset(&pObject->mUnknown48, 0.0f);
             }
@@ -118,7 +118,7 @@ int UISModelDraw(UISModel_t *pObject, int value)
         if (pObject->mUnknown1E4 == 255) {
             ModelObjStoreMatrix(&pObject->mUnknown48, context);
             if (pObject->mUnknown1D4) {
-                fn_802353E8(&pObject->mUnknown48, 0x20000);
+                ModelObjClearFlags(&pObject->mUnknown48, 0x20000);
             }
             ModelObjRender(&pObject->mUnknown48, context, LLLightLoadSet(5));
         } else {
@@ -126,12 +126,12 @@ int UISModelDraw(UISModel_t *pObject, int value)
             ModelObjSetAmbientColor(&pObject->mUnknown48, context, 0.5f, 0.5f, 0.5f, 0.0f);
             ModelObjStoreMatrix(&pObject->mUnknown48, context);
             ModelObjDraw(&pObject->mUnknown48, context);
-            fn_802353D8(&pObject->mUnknown48, 0x100);
+            ModelObjSetFlags(&pObject->mUnknown48, 0x100);
             ModelObjSetAmbientColor(&pObject->mUnknown48, context, 0.5f, 0.5f, 0.5f, 0.2f);
-            fn_802353D8(&pObject->mUnknown48, 2);
+            ModelObjSetFlags(&pObject->mUnknown48, 2);
             ModelObjStoreMatrix(&pObject->mUnknown48, context);
             ModelObjDraw(&pObject->mUnknown48, context);
-            fn_802353E8(&pObject->mUnknown48, 0x100);
+            ModelObjClearFlags(&pObject->mUnknown48, 0x100);
             GXSetCullMode(GX_CULL_NONE);
         }
         MatSetStack(VptGetMatrixStack());
@@ -184,7 +184,7 @@ int UISModelRegister(void *pHandle, int count)
         ResBankDesc_t desc;
         desc.mUnknown0 = 1;
         desc.mUnknown4 = 21;
-        desc.mUnknown12 = lbl_802EAD10;
+        desc.mUnknown12 = gUISGameLibFiles;
         desc.mUnknown8 = 0;
         _UISModel_pLibCache = ResBankCreate(&desc);
         result = (int)_UISModel_pLibCache;

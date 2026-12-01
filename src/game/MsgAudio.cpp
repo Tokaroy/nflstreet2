@@ -39,10 +39,10 @@ void CamSetupAspect(void);
 void UISGameSetAspect(Viewport_t *pObject, int mode);
 Viewport_t *UISGameGetMainViewport(void);
 int SndStreamGetVol(int handle);
-void fn_80219650(void *p, unsigned short *pA, unsigned short *pB);
+void UISGetActiveScreen(void *p, unsigned short *pA, unsigned short *pB);
 
 extern void *gUISMainInfo;
-extern char lbl_802EBFCC[];
+extern char File_UisoundStr[];
 
 void OptAudioOnOptionChanged(int mode, int flag);
 }
@@ -205,7 +205,7 @@ void OptAudioOpen(void)
     _OptAudio_bMusicOn = 0;
     SndgMusicPause();
     _OptAudio_iSavedOption6 = GameOptionsGet(6);
-    _OptAudio_hSoundRes = ResOpenDevice(lbl_802EBFCC, 44);
+    _OptAudio_hSoundRes = ResOpenDevice(File_UisoundStr, 44);
     if (result != 0 || SpchIGIsChannelIdle(0) != 0) {
         _OptAudio_iStreamSet = 0;
     } else {
@@ -276,7 +276,7 @@ void OptAudioUpdate(int unknown)
     SndStreamFile_t pair;
 
     if (_OptAudio_iPreviewSample != -1) {
-        fn_80219650(gUISMainInfo, &a, &b);
+        UISGetActiveScreen(gUISMainInfo, &a, &b);
         if ((a == 5 && b == 5) || (a == 3 && b == 11)) {
             SndgChannelFadeStream(_OptAudio_uPreviewChannel, 0, 127);
             SndStreamGetStatus(SndgChannelGetStream(_OptAudio_uPreviewChannel), &status);

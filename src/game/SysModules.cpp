@@ -25,9 +25,9 @@ struct DbInitDesc_t {
 
 extern "C" {
 extern char _CamMainTypeDefs[];
-extern char lbl_802EBE24[];
-extern char lbl_802EBE34[];
-extern char lbl_802EBE40[];
+extern char File_TemplateStr[];
+extern char File_StreamedDbStr[];
+extern char File_DbTeamsStr[];
 extern PerDriver_t lbl_802F94D0;
 
 void MemCardFilesInit(void);
@@ -226,16 +226,16 @@ int DbGame::Init()
     void *data;
 
     DbNiomInit();
-    data = ResOpenDevice(lbl_802EBE24, 44);
-    DbEvasInit(0x3000, lbl_802EBE24, 4);
+    data = ResOpenDevice(File_TemplateStr, 44);
+    DbEvasInit(0x3000, File_TemplateStr, 4);
     DbEvasLoad();
-    DbTatsInit(0x96000, lbl_802EBE24, 2);
+    DbTatsInit(0x96000, File_TemplateStr, 2);
     DbTatsLoad();
-    DbTatsCopyInit(0x96000, lbl_802EBE24, 2);
-    DbFileInit(lbl_802EBE34);
-    DbUserInit(0x3000, lbl_802EBE24, 5);
+    DbTatsCopyInit(0x96000, File_TemplateStr, 2);
+    DbFileInit(File_StreamedDbStr);
+    DbUserInit(0x3000, File_TemplateStr, 5);
     DbUserOpenDatabases();
-    DbTeamsInit(lbl_802EBE40);
+    DbTeamsInit(File_DbTeamsStr);
     TDbTblDefaultDbPush(0x54415453, _DbGame_aOptionTables, _DbGame_aSaveTags);
     GameOptionsInit(1);
     ResClose(data);

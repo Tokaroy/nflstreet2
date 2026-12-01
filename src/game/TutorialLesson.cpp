@@ -24,7 +24,7 @@
 #include "game/AudmonEvent.h"
 #include "game/Ball.h"
 #include "game/ScrmGetTeamPlayerCount.h"
-#include "game/fn_80218FC4.h"
+#include "game/UISLoadScreen.h"
 #include "game/HudEvents.h"
 #include "game/LivePlayPhase.h"
 #include "game/PreGamePhase.h"
@@ -338,8 +338,8 @@ void fn_800BFAB4(PreSnapPhase *pObject);
 void fn_800C1CA0(void);
 void fn_800C1E50(void);
 void fn_800C87CC(int a, int b);
-void fn_800EFE60(int a, State_80039F5C *pQueue, Object_80039F5C *pObject);
-void fn_8011DF90(void);
+void PlyrStateQueueExitAndClear(int a, State_80039F5C *pQueue, Object_80039F5C *pObject);
+void AssignEngageSysReset(void);
 void BallPrimeKickUp(Ball_t *pBall);
 void BallRestAtAngles(Ball_t *pBall, int *pAngles);
 void BallSetSpinMode(Ball_t *pBall, int a);
@@ -349,14 +349,14 @@ void CamGameSelectCamera(int a);
 GameCamera_t *CamGameGetCamera(int index);
 void CamGameSetFocusAll(int a, int b);
 void CamGameSetModeAll(int a);
-void fn_801485B4(void);
-void fn_801485EC(int mode);
-int fn_801485F4(void);
-void fn_80148644(void);
-int fn_801486A0(void);
+void MiniGameEnable(void);
+void MiniGameSetType(int mode);
+int MiniGameStart(void);
+void MiniGameStop(void);
+int MiniGameGetType(void);
 MiniGameC * MiniGameGetCurrent(void);
 void MiniGameReloadPlayer(Object_80039F5C *pObject);
-void fn_8014F3DC(int a);
+void MiniGameCrushCarrierSetTime(int a);
 void RouteArrowSetEnabled(int a);
 void PlayBookLoadCurrentPlay(int team);
 void PlayBookLoadAudibleTable(void);
@@ -389,8 +389,8 @@ void RumbleEnable(unsigned char enabled);
 int snprintf(char *pBuffer, int size, const char *pFormat, ...);
 int sprintf(char *pBuffer, const char *pFormat, ...);
 unsigned int strlen(const char *pText);
-void fn_802195E4(void *p, short a, short b);
-void fn_80219650(void *p, unsigned short *pA, unsigned short *pB);
+void UISActivateScreen(void *p, short a, short b);
+void UISGetActiveScreen(void *p, unsigned short *pA, unsigned short *pB);
 void TutorialPostPrompt(int index, int value);
 void TutorialSetupRosters(void);
 void TutorialSetAnnounceStep(unsigned char value);
@@ -787,7 +787,7 @@ void TutorialSetupPlays(void)
     for (team = 0; team <= 1; team++) {
         for (i = 0; i <= 6; i++) {
             Object_80039F5C *pObject = PlyrGet((unsigned char)team, i);
-            fn_800EFE60(0, pObject->mQueue, pObject);
+            PlyrStateQueueExitAndClear(0, pObject->mQueue, pObject);
         }
     }
     side = TutorialGetStepSide(TutorialGetLesson(), TutorialGetStep());
@@ -956,7 +956,7 @@ int TutorialFinishCategory(void)
 {
     int done = 0;
     unsigned int lesson = TutorialGetLesson();
-    int mode = fn_801486A0();
+    int mode = MiniGameGetType();
 
     if (lesson != 5) {
         int modes[5] = { 2, 3, 0, 4, 15 };
@@ -972,26 +972,26 @@ int TutorialFinishCategory(void)
         RouteArrowSetEnabled(1);
         PlyrNameTagEnable(1);
         if (mode != 15) {
-            fn_801485B4();
-            fn_801485EC(mode);
+            MiniGameEnable();
+            MiniGameSetType(mode);
             switch (mode) {
             case 2:
                 SpchIGSetCommentaryOn(0);
-                MiniGameGetCurrent()->vfn_07(0, 1);
-                MiniGameGetCurrent()->vfn_07(1, 5);
+                MiniGameGetCurrent()->SetOption(0, 1);
+                MiniGameGetCurrent()->SetOption(1, 5);
                 break;
             case 0:
                 ClockRuleClearFlags(0x800);
                 fn_8009D8CC(1);
                 fn_8009D964(1, 0);
                 SpchIGSetCommentaryOn(0);
-                fn_8014F3DC(180);
+                MiniGameCrushCarrierSetTime(180);
                 break;
             case 4:
                 if (fn_800B65A0(ScrmGetDefenseTeam()) == 0xFF) {
                     ScrmChangePossession(0);
                 }
-                MiniGameGetCurrent()->vfn_07(0, 21);
+                MiniGameGetCurrent()->SetOption(0, 21);
                 PlayBookSetFormationType(1, 1);
                 PlayBookSetIndices(1, 0, 0, 0);
                 PlayBookLoadCurrentPlay(1);
@@ -1002,7 +1002,7 @@ int TutorialFinishCategory(void)
                 break;
             }
             TutorialSetupRosters();
-            fn_801485F4();
+            MiniGameStart();
             SndgMusicResume();
             SndgApplyVolumeOptions();
             SndgMusicResume();
@@ -1031,7 +1031,7 @@ int TutorialFinishCategory(void)
             fn_800AD910(0, 0.0f);
             HudStop();
             InGamePlayCallDestroy();
-            fn_80148644();
+            MiniGameStop();
             fn_800C1CA0();
             fn_800C1E50();
             FieldLinesEnable(1);
@@ -1803,7 +1803,7 @@ void TutorialPreGame::OnUpdate(float dt)
     unsigned short other;
     int busy;
 
-    fn_80219650(gUISMainInfo, &id, &other);
+    UISGetActiveScreen(gUISMainInfo, &id, &other);
     busy = 0;
     if (id == 1) {
         busy = other == 2;
@@ -2049,17 +2049,17 @@ void TutorialPostPlay::OnUpdate(float dt)
                 args[0] = key;
                 args[1] = 1;
                 _Tutorial_bKeyPromptShown = 1;
-                fn_80218FC4(gUISMainInfo, 1, 2, 2, args);
-                fn_802195E4(gUISMainInfo, 1, 2);
+                UISLoadScreen(gUISMainInfo, 1, 2, 2, args);
+                UISActivateScreen(gUISMainInfo, 1, 2);
             } else {
                 int busy = 0;
 
-                fn_80219650(gUISMainInfo, &id, &other);
+                UISGetActiveScreen(gUISMainInfo, &id, &other);
                 if (id == 1) {
                     busy = other == 2;
                 }
                 if (!busy) {
-                    fn_802195E4(gUISMainInfo, 1, 3);
+                    UISActivateScreen(gUISMainInfo, 1, 3);
                     _Tutorial_bKeyPromptShown = 0;
                 }
             }
@@ -2126,7 +2126,7 @@ void TutorialPostPlay::OnExit()
     int angles[3];
 
     PostPlayPhase::OnExit();
-    fn_8011DF90();
+    AssignEngageSysReset();
     if (BallGetCurrentHolder()) {
         BallReleaseStill(BallGetCurrent(), 5, 0);
     }

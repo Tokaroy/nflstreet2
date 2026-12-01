@@ -7,6 +7,7 @@
 #include "game/Object_8008044C.h"
 #include "game/PlayerCreateRecord.h"
 #include "game/DbQuery.h"
+#include "game/DbFilterColumn.h"
 #include "game/TDbCompilePerformOp.h"
 
 extern "C" {
@@ -196,8 +197,7 @@ extern "C" void PlayerRecordWriteById(int value, int handle, int table, DbColumn
     DbExpression node;
     tables[0].Set(table, 2, &node);
     tables[1].Set(-1);
-    unsigned long long column = 0x44494750;
-    node.Set(6, ((unsigned long long)table << 32) | column, 3, value);
+    DbFilterSetColumn(&node, 6, table, 0x44494750, 3, value);
     TDbQrySetFirstRow(handle, tables, 0, columns, &result, 0);
 }
 

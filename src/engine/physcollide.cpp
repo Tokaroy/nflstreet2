@@ -292,10 +292,10 @@ int ContactSystem::ResolveContact(float dt, RigidBody *pA, RigidBody *pB, BodyCo
         probeA.x = -probeB.x;
         probeA.y = -probeB.y;
         probeA.z = -probeB.z;
-        weightA = pShapeA->TestPoint(&pContact->mPoint, pA->mTransform, &probeA, &normalA, pPointA,
-                                     &depthA, length);
-        weightB = pShapeB->TestPoint(&pContact->mPoint, pB->mTransform, &probeB, &normalB, pPointB,
-                                     &depthB, length);
+        weightA = pShapeA->TestPoint(&pContact->mPoint, pA->mTransform, &probeA, length, &normalA,
+                                     pPointA, &depthA);
+        weightB = pShapeB->TestPoint(&pContact->mPoint, pB->mTransform, &probeB, length, &normalB,
+                                     pPointB, &depthB);
         if (weightA == weightB) {
             if ((unsigned int)pA->mState <= 1) {
                 weightA += 0.001f;

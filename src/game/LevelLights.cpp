@@ -10,8 +10,8 @@ void LightDirSetFromLevel(LightDirRecord *pObject);
 void LightDirRefreshFromLevel(LightDirRecord *pObject);
 void LightDirSetOppositeLevelFlat(LightDirRecord *pObject);
 
-void fn_802353CC(void *p);
-void fn_802353D0(void *p);
+void ModelObjSetLightParamsNop(void *p);
+void ModelObjSetLightColorsNop(void *p);
 int fn_800A3444(void);
 
 void LevelLightsInit(void);
@@ -996,8 +996,8 @@ void LevelLightsSelectFrontEnd(void)
 
 void LevelLightsApplyColors(void)
 {
-    fn_802353CC(_LevelLights_pColors + 64);
-    fn_802353D0(_LevelLights_pColors);
+    ModelObjSetLightParamsNop(_LevelLights_pColors + 64);
+    ModelObjSetLightColorsNop(_LevelLights_pColors);
 }
 
 }

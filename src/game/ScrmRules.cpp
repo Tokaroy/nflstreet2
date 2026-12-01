@@ -30,7 +30,7 @@
 #include "game/GameModeType.h"
 #include "game/TDbCompilePerformOp.h"
 #include "game/SyncStateRegister.h"
-#include "game/fn_801BE60C.h"
+#include "game/AnimStCalls.h"
 #include "game/fn_800B65A0.h"
 #include "game/Info_ScrmState.h"
 
@@ -140,13 +140,13 @@ int fn_800C8744(int team);
 void fn_800C87CC(int team, int value);
 void fn_800C9FC0(void);
 int PlayerMoveGetKind(Object_80039F5C *p);
-void fn_8011DF90(void);
-void fn_8011F574(void);
-void fn_80120618(void);
+void AssignEngageSysReset(void);
+void AssignPlayInfoResetPitchCounts(void);
+void AssignPursueReset(void);
 void CamGameSuspendAll(void);
 void CamGameResumeAll(void);
 CollideSet_t *StatcollGetSet(void);
-int fn_801486A0(void);
+int MiniGameGetType(void);
 int PlayAlignHasSlots(PlayBookPlay_t *pRecord);
 void ScrmSpotUpdate(void);
 int ScrmSpotGetFirstHit(float *pOut);
@@ -601,7 +601,7 @@ void ScrmRuleSet::EndPlay()
     if (mode == 5 && GameModeTypeIsSpecial()) {
         return;
     }
-    if (fn_801486A0() || ScrmGetPlayTurnovers() || ScrmTestPlayFlag(3)) {
+    if (MiniGameGetType() || ScrmGetPlayTurnovers() || ScrmTestPlayFlag(3)) {
         Record_800B15FC *p = fn_800B15FC();
         Object_80039F5C *pPlayer;
 
@@ -611,7 +611,7 @@ void ScrmRuleSet::EndPlay()
         fn_800A8954(0x16, ScrmGetOffenseTeam(), 0);
         HotspotClearQueue();
         pPlayer = BallGetCurrentHolder();
-        if (pPlayer && fn_801BE648(pPlayer->mpUnknown792) == 0xED) {
+        if (pPlayer && AnimStGetCurrentState(pPlayer->mpUnknown792) == 0xED) {
             StyleTrackerAwardDive(pPlayer, PlayerMoveGetKind(pPlayer), 0xFF);
         }
         fn_800AD910(4, 0.0f);
@@ -752,30 +752,30 @@ extern "C" void ScrmSetPlayTurnovers(int value)
 
 extern "C" void ScrmChangePossession(int a)
 {
-    switch (fn_801486A0()) {
+    switch (MiniGameGetType()) {
     case 3:
         _Scrm_pState->mPlayTurnovers++;
         ScrmSetOffenseTeam(_Scrm_pState->mOffenseTeam ^ 1);
         fn_800B1584(0x1E, 0);
-        fn_8011DF90();
+        AssignEngageSysReset();
         break;
     case 0:
         _Scrm_pState->mPlayTurnovers++;
         ScrmSetOffenseTeam(_Scrm_pState->mOffenseTeam ^ 1);
-        fn_8011DF90();
+        AssignEngageSysReset();
         ScrmEndPlay();
         break;
     case 1:
         break;
     default:
-        fn_80120618();
-        fn_8011F574();
+        AssignPursueReset();
+        AssignPlayInfoResetPitchCounts();
         if (++_Scrm_pState->mPlayTurnovers > 3) {
             _Scrm_pState->mPlayTurnovers = 2;
         }
         ScrmSetOffenseTeam(_Scrm_pState->mOffenseTeam ^ 1);
         ScrmFlipForDrive(a);
-        fn_8011DF90();
+        AssignEngageSysReset();
         ScrmSetPlayFlag(2, 0);
         _Scrm_pState->mDriveCount++;
         break;
@@ -1748,36 +1748,36 @@ extern "C" int ScrmStatTallyPlay(unsigned char *pOut)
     int zeroFlagA;
     int zeroFlagB;
 
-    markY = 0.0f;
-    startY = 0.0f;
-    ballY = 0.0f;
-    toGo = 0.0f;
-    mode = ScrmGetPlayDown();
     flips = 0;
-    id = 0;
-    carrier = 0;
-    receiver = 0;
-    kicker = 0;
-    result = 0;
     kickOut = 0;
     muffed = 0;
-    dpFlag = 0;
+    lateral = 0;
+    kicked = 0;
+    scored = 0;
     recovered = 0;
+    dpFlag = 0;
     flipped = 0;
     returned = 0;
     rdFlag = 0;
     taFlag = 0;
     state = 0;
-    caught = 0;
-    lateral = 0;
-    kicked = 0;
-    count = fn_800B15D4();
-    scored = 0;
+    markY = 0.0f;
+    startY = 0.0f;
+    ballY = 0.0f;
     catchY = 0.0f;
     catchX = 0.0f;
     sideX = 0.0f;
+    toGo = 0.0f;
+    mode = ScrmGetPlayDown();
+    id = 0;
+    carrier = 0;
+    receiver = 0;
+    kicker = 0;
+    result = 0;
+    caught = 0;
     zeroFlagA = 0;
     zeroFlagB = 0;
+    count = fn_800B15D4();
     turnovers = 0;
     kickTeam = 0xFF;
 
@@ -2275,7 +2275,7 @@ extern "C" int ScrmStatTallyPlay(unsigned char *pOut)
     case 0x79697367:
         ScrmStatAddInterceptionReturn(id, markY, ballY);
         if (ballY > ScrmGetGoalLineY() && mode != 6) {
-            if (fn_801486A0() != 3) {
+            if (MiniGameGetType() != 3) {
                 ScrmStatAddPlayer(id, 0x74697367, 1);
                 ScrmStatAddPlayerTeam(id, 0x72697374, 1);
                 ScrmStatAddPlayerTeam(id, 0x64647374, 1);

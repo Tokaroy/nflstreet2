@@ -24,14 +24,14 @@
 #include "game/Vec3Magnitude.h"
 #include "game/Vec2Distance.h"
 #include "game/SyncRandGetRange.h"
-#include "game/fn_801BE60C.h"
+#include "game/AnimStCalls.h"
 #include "game/fn_800B65A0.h"
-#include "game/fn_800F06F4.h"
+#include "game/PlyrStateQueueFind.h"
 #include <math.h>
 
 extern "C" {
 void fn_800A5A8C(int a, void *pA, void *pB);
-void fn_800F00D4(int a, State_80039F5C *pState, Message_800F01CC *pMessage, Object_80039F5C *p);
+void PlyrStateQueuePush(int a, State_80039F5C *pState, Message_800F01CC *pMessage, Object_80039F5C *p);
 float AnimSeqGetOpcodeTime(void *p, int key);
 float AnimSeqGetTimeToOpcode(AnimSeq_t *p, int key);
 int MathAngleDiff(int a, int b);
@@ -92,13 +92,13 @@ extern "C" void PlayerCutStartAnim(Object_80039F5C *p)
     p->mUnknown1008.mUnknown0 = p->mpState->mUnknown1;
     p->mUnknown1008.mUnknown1 = p->mpState->mUnknown2;
     if (p->mpState->mUnknown3[0] == 1) {
-        fn_801BE068(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 198, 1.0f, p);
+        AnimStStartState(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 198, 1.0f, p);
     } else if (p->mpState->mUnknown3[0] == 2) {
-        fn_801BE068(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 199, 1.0f, p);
+        AnimStStartState(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 199, 1.0f, p);
     } else if (fn_800B83F4(p)) {
-        fn_801BE068(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 239, 1.0f, p);
+        AnimStStartState(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 239, 1.0f, p);
     } else {
-        fn_801BE068(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 153, 1.0f, p);
+        AnimStStartState(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 153, 1.0f, p);
     }
     p->mUnknown512.mUnknown14 = 0;
     p->mFlags &= ~1;
@@ -148,7 +148,7 @@ extern "C" void PlayerCutPostChainedCut(Object_80039F5C *p, int value)
 
     message.mUnknown1[0] = p->mpState->mUnknown1;
     message.mUnknown1[2] = value;
-    fn_800F00D4(0, p->mpState, &message, p);
+    PlyrStateQueuePush(0, p->mpState, &message, p);
 }
 
 extern "C" void PlayerCutPostTurn(Object_80039F5C *p, int angle)
@@ -176,7 +176,7 @@ extern "C" void PlayerCutPostTurn(Object_80039F5C *p, int angle)
     case 0: case 16: default: return;
     }
     message.mId = 20;
-    fn_800F053C(0, p->mpState, &message, p);
+    PlyrStateQueueSet(0, p->mpState, &message, p);
 }
 
 extern "C" int PlayerCutEnter(Object_80039F5C *p)
@@ -189,7 +189,7 @@ extern "C" int PlayerCutEnter(Object_80039F5C *p)
     PlayerCutGetAnimOffset(p->mpState->mUnknown2, p->mpState->mUnknown1, state->mUnknown8 + state->mUnknown16,
                 &state->mUnknown0);
     Vec2Add(&state->mUnknown0, &state->mUnknown0, &p->mMotion.mPos);
-    if (fn_801BE648(p->mpUnknown792) == 153) {
+    if (AnimStGetCurrentState(p->mpUnknown792) == 153) {
         fn_800A5A8C(10, p, p);
     }
     return 0;
@@ -198,7 +198,7 @@ extern "C" int PlayerCutEnter(Object_80039F5C *p)
 extern "C" int PlayerCutUpdate(Object_80039F5C *p)
 {
     PlayerCutState_t *state = (PlayerCutState_t *)&p->mUnknown336;
-    int animation = fn_801BE648(p->mpUnknown792);
+    int animation = AnimStGetCurrentState(p->mpUnknown792);
     int held = (p->mFlags >> 14) & 1;
 
     if (held == 1) {
@@ -237,7 +237,7 @@ extern "C" int PlayerCutUpdate(Object_80039F5C *p)
 
             memset(&message, 0, 4);
             message.mId = 21;
-            fn_800F00D4(0, p->mpState, &message, p);
+            PlyrStateQueuePush(0, p->mpState, &message, p);
         }
         return 1;
     }

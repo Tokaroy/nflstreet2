@@ -187,6 +187,19 @@ int GearDbHasBoosts(DbCursor *pCursor)
     return GearDbReadBoosts(pCursor, 0);
 }
 
+/* Sets a filter comparing a table/column operand (the table tag in the key's high word) with an integer. */
+// FAKEMATCH: used only for the last filter setup of GearDbUpgradeItem; the right operand's kind is stored first
+// because that store order gives the target's scratch registers there (DbFilter::Set does not).
+static inline void GearFilterSetColumn(DbFilter *pFilter, int kind, unsigned int table, unsigned int column,
+                                       int valueKind, int value)
+{
+    pFilter->mUnknown16.mKind = valueKind;
+    pFilter->mUnknown32 = 0x10003;
+    pFilter->mUnknown0.mKind = kind;
+    pFilter->mUnknown0.mValue.mLong = ((long long)table << 32) | column;
+    pFilter->mUnknown16.mValue.mInt = value;
+}
+
 void GearDbUpgradeItem(int id)
 {
     int index = DbUserFindIndex(DbUserGetCurrent());
@@ -229,8 +242,7 @@ void GearDbUpgradeItem(int id)
                 rows.MoveNext();
             }
         }
-        second.Set(6, 0x504952474C504947LL, 2);
-        second.mUnknown16.mValue.mInt = next;
+        GearFilterSetColumn(&second, 6, 0x50495247, 0x4C504947, 2, next);
         {
             DbTableCursor rows(0x50495247, 0x594B5047, keys, &both, 0x54415453);
 

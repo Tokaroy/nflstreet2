@@ -11,7 +11,7 @@ struct DebugWindowMsg_t {
 extern "C" {
 extern void *gUISMainInfo;
 
-void fn_8021956C(void *p, int a, int b, int c);
+void UISUnloadScreen(void *p, int a, int b, int c);
 }
 
 static void (*_DebugWindow_pPrintLineFn)(int, int, int) = 0;
@@ -39,7 +39,7 @@ extern "C" unsigned char DebugWindowIsOpen(void);
 extern "C" void DebugWindowClose(void)
 {
     if (DebugWindowIsOpen()) {
-        fn_8021956C(gUISMainInfo, 2, 3, 1);
+        UISUnloadScreen(gUISMainInfo, 2, 3, 1);
         _DebugWindow_pPrintLineFn = 0;
         _DebugWindow_pPrintHelpLineFn = 0;
         _DebugWindow_bOpen = 0;

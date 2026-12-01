@@ -23,7 +23,7 @@ struct AnimMomentum_t {
     unsigned char mUnknown17;
 };
 
-/* Payload returned by fn_801BE60C. */
+/* Payload returned by AnimStGetStateData. */
 struct Block_801BE60C {
     /* PlayerActionAnimFacingCallback reads and writes +0 and +4 as words for its key; the
        other callers use the byte and float views. */

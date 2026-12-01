@@ -82,24 +82,24 @@ void FocusSlotsPickReceivers(void);
 void PlayerMoveResetAll(void);
 void PlayerActionAnimResetSteerFrames(void);
 void HuddleGetSpot(FieldPoint_t *pOut, int *pFacing, Object_80039F5C *p, int value);
-void fn_800EFE60(int a, State_80039F5C *pQueue, Object_80039F5C *pObject);
-void fn_800F00D4(int a, State_80039F5C *pState, Message_800F01CC *pMessage, Object_80039F5C *p);
+void PlyrStateQueueExitAndClear(int a, State_80039F5C *pQueue, Object_80039F5C *pObject);
+void PlyrStateQueuePush(int a, State_80039F5C *pState, Message_800F01CC *pMessage, Object_80039F5C *p);
 void fn_800FAD2C(void);
 void fn_800FAECC(int a);
-void fn_800FF6D8(Object_80039F5C *p);
-void fn_8010BEA4(void);
-void fn_8011875C(void);
-void fn_8011DF90(void);
-void fn_8011E068(void);
+void PlyrSnapToMovePoint(Object_80039F5C *p);
+void AssignResetAnimInUse(void);
+void AssignZoneShiftReset(void);
+void AssignEngageSysReset(void);
+void AssignEngageSysStartPlay(void);
 void fn_8011F3A8(void);
-void fn_8011F574(void);
-void fn_80120618(void);
+void AssignPlayInfoResetPitchCounts(void);
+void AssignPursueReset(void);
 void BallPrimeKickUp(Ball_t *pBall);
 int BallStateGet(Ball_t *pBall, int *pOut);
 int CamGameGetCurrentSlot(void);
 GameCamera_t *CamGameGetCamera(int index);
 void CamGameSetModeAll(int a);
-int fn_801486A0(void);
+int MiniGameGetType(void);
 void PlyrStarSetShown(int a, int b);
 void PlayAlignIssueTeamRoutes(PlayBookFormation_t *pObject, PlayBookPlay_t *pRecord, int team, int a);
 int PlayAlignIsPlayType11To18(PlayBookPlay_t *pRecord);
@@ -124,9 +124,9 @@ int fn_800A8444(int team);
 int GamebreakerGetSavedState(int team);
 void GameEventPostTackle(Object_80039F5C *p, Object_80039F5C *pOther);
 int PlayerMoveGetKind(Object_80039F5C *p);
-void fn_8011DF90(void);
-int fn_8011F1CC(void);
-int fn_8011F2C4(void);
+void AssignEngageSysReset(void);
+int AssignPlayHasSlots(void);
+int AssignIsPlayType2(void);
 void PassIconsHide(void);
 void PassIconsClearReplayFlag(void);
 void PossTryJarBall(Object_80039F5C *p);
@@ -177,13 +177,13 @@ extern "C" void ScrmPlayerToHuddle(Object_80039F5C *p)
     ballMessage.mId = 49;
     if (BallFindHeldBy(p) != 0) {
         if (BallGetCurrentHolder() == p) {
-            fn_800F053C(0, p->mpState, &ballMessage, p);
-            fn_800F03D8(0, p->mpState, &message, p);
+            PlyrStateQueueSet(0, p->mpState, &ballMessage, p);
+            PlyrStateQueueAppend(0, p->mpState, &message, p);
         } else {
             BallReleaseStill(BallFindHeldBy(p), 5, 0);
         }
     } else {
-        fn_800F053C(0, p->mpState, &message, p);
+        PlyrStateQueueSet(0, p->mpState, &message, p);
     }
 }
 
@@ -200,7 +200,7 @@ extern "C" void ScrmTeamToHuddle(int team)
             p->mFlags |= 0x10;
         }
     }
-    fn_8011DF90();
+    AssignEngageSysReset();
 }
 
 extern "C" int ScrmIsHuddleFormed(void)
@@ -243,13 +243,13 @@ extern "C" void ScrmTeamPlaceInHuddle(int team)
             pState->mFacing = facing;
             pState->mUnknown48 = 0;
             pState->mUnknown50 = 1;
-            fn_800FF6D8(p);
+            PlyrSnapToMovePoint(p);
             break;
         default:
             if (BallFindHeldBy(p) != 0 && BallGetCurrentHolder() == p) {
                 BallReleaseStill(BallFindHeldBy(p), 5, 0);
             }
-            fn_800EFE60(0, p->mpState, p);
+            PlyrStateQueueExitAndClear(0, p->mpState, p);
             ScrmPlayerToHuddle(p);
             HuddleGetSpot(&point, &facing, p, 1);
             pState = (ScrmHuddleSpot_t *)&p->mUnknown336;
@@ -258,7 +258,7 @@ extern "C" void ScrmTeamPlaceInHuddle(int team)
             pState->mFacing = facing;
             pState->mUnknown48 = 0;
             pState->mUnknown50 = 1;
-            fn_800FF6D8(p);
+            PlyrSnapToMovePoint(p);
             break;
         }
         p->mFlags |= 0x40000;
@@ -267,27 +267,27 @@ extern "C" void ScrmTeamPlaceInHuddle(int team)
 
 extern "C" void ScrmPlayerSendLineUp(Object_80039F5C *p)
 {
-    if (fn_801486A0() != 0 && fn_801486A0() != 1) {
+    if (MiniGameGetType() != 0 && MiniGameGetType() != 1) {
         if (ScrmGetOffenseTeam() == (p->mId >> 8 & 0xFF)) {
             if ((p->mId >> 16 & 0xFF) == 0) {
                 Message_800F01CC message;
 
                 memset(&message, 0, 4);
                 message.mId = 70;
-                fn_800F03D8(0, p->mpState, &message, p);
+                PlyrStateQueueAppend(0, p->mpState, &message, p);
             } else {
                 Message_800F01CC message;
 
                 memset(&message, 0, 4);
                 message.mId = 69;
-                fn_800F03D8(0, p->mpState, &message, p);
+                PlyrStateQueueAppend(0, p->mpState, &message, p);
             }
         } else {
             Message_800F01CC message;
 
             memset(&message, 0, 4);
             message.mId = 42;
-            fn_800F03D8(0, p->mpState, &message, p);
+            PlyrStateQueueAppend(0, p->mpState, &message, p);
         }
     }
 }
@@ -357,18 +357,18 @@ extern "C" void ScrmSnapBall(void)
             message.mUnknown1[0] = pPasser->mIdBytes[1];
             message.mUnknown1[1] = 14;
             message.mUnknown1[2] = 0;
-            fn_800F00D4(0, pCarrier->mpState, &message, pCarrier);
+            PlyrStateQueuePush(0, pCarrier->mpState, &message, pCarrier);
         } else {
             memset(&message, 0, 4);
             message.mId = 25;
             message.mUnknown1[0] = pPasser->mIdBytes[1];
             message.mUnknown1[1] = 8;
-            fn_800F00D4(0, pCarrier->mpState, &message, pCarrier);
+            PlyrStateQueuePush(0, pCarrier->mpState, &message, pCarrier);
         }
         memset(&message, 0, 4);
         message.mId = 56;
         message.mUnknown1[0] = ScrmGetSnapFlag(pCarrier);
-        fn_800F00D4(0, pPasser->mpState, &message, pPasser);
+        PlyrStateQueuePush(0, pPasser->mpState, &message, pPasser);
 
         defense = ScrmGetDefenseTeam();
         for (team = 0; team < 2; team++) {
@@ -384,7 +384,8 @@ extern "C" void ScrmSnapBall(void)
                     float delay = 0.025098039f;
 
                     delay += SyncRandGetRange(0, 8) * 0.01f;
-                    if (p->mIdBytes[2] == defense) {
+                    int isDefense = p->mIdBytes[2] == defense;
+                    if (isDefense != 0) {
                         delay += 0.075f;
                     } else {
                         delay += 0.025f;
@@ -392,7 +393,7 @@ extern "C" void ScrmSnapBall(void)
                     memset(&message, 0, 4);
                     message.mId = 51;
                     message.mUnknown1[0] = (int)(delay * 32.0f);
-                    fn_800F00D4(0, p->mpState, &message, p);
+                    PlyrStateQueuePush(0, p->mpState, &message, p);
                 }
             }
         }
@@ -408,7 +409,7 @@ extern "C" void ScrmStartPlay(void)
     unsigned int count;
     int side;
 
-    fn_8011F574();
+    AssignPlayInfoResetPitchCounts();
     PlayerMoveResetAll();
     BallGetPosition(BallGetCurrent(), &ballPos);
     PlyrMgrResetAll();
@@ -424,7 +425,7 @@ extern "C" void ScrmStartPlay(void)
     fn_8011F3A8();
     BallSetCurrentTarget(0);
     DefCoverStartPlay();
-    fn_8011875C();
+    AssignZoneShiftReset();
     fn_800FAD2C();
     PlayTrackUpdateSummary();
     fn_800FAECC(1);
@@ -449,7 +450,7 @@ extern "C" void ScrmStartPlay(void)
     PlyrCtrlSaveForPlay();
     ClockRuleSnap();
     ScrmSnapBall();
-    fn_8011E068();
+    AssignEngageSysStartPlay();
     PlyrMgrStepStates();
     ReplayHandleCommand(gpReplay, 1, 0);
     if (fn_800A937C() == 0 && fn_800A9680() == 0) {
@@ -457,7 +458,7 @@ extern "C" void ScrmStartPlay(void)
         ReplayEventAdd(gpReplay, 2, 0, &ballPos, 0);
     }
     ScrmLogSnap();
-    fn_80120618();
+    AssignPursueReset();
     fn_800C9FC0();
     FocusSlotsPickReceivers();
     if (ChallengeIsActive() != 0 && ChalGetCurrent()->mUnknown1A4 != 0 && GameClockIsTimerRunning(4) == 0) {
@@ -469,7 +470,7 @@ extern "C" void ScrmStartPlay(void)
 
     side = ScrmGetOffenseTeam();
     BallPrimeKickUp(BallGetCurrent());
-    fn_8010BEA4();
+    AssignResetAnimInUse();
     PlayerActionAnimResetSteerFrames();
     if (fn_800B65A0(side) != 0xFF && ScrmGetDown() != 0) {
         GameCamera_t *pCamera = CamGameGetCamera(CamGameGetCurrentSlot());
@@ -488,7 +489,7 @@ extern "C" void ScrmStartPlay(void)
 extern "C" int ScrmCanSnap(void)
 {
     bool allowed = true;
-    int mode = fn_801486A0();
+    int mode = MiniGameGetType();
     int result;
 
     switch (mode) {
@@ -697,7 +698,7 @@ extern "C" void ScrmUpdateBallCarrier(Object_80039F5C *p)
     if (!ScrmTestPlayFlag(0)) {
         int ref;
 
-        if (fn_801486A0() != 3) {
+        if (MiniGameGetType() != 3) {
             margin = 0.3f;
         }
         if (ballPos.mY > pos.mY + margin) {
@@ -711,7 +712,7 @@ extern "C" void ScrmUpdateBallCarrier(Object_80039F5C *p)
                     }
                     break;
                 case 25:
-                    if (fn_8011F518()->mUnknown4 == 8) {
+                    if (AssignPlayInfoGetPassRecord()->mUnknown4 == 8) {
                         crossed = 0;
                     }
                     break;
@@ -720,10 +721,10 @@ extern "C" void ScrmUpdateBallCarrier(Object_80039F5C *p)
                 }
             }
             if (p != 0 && p->mpState->mId == 15 &&
-                fn_8011F4F8(BallGetIndex(BallGetCurrent()))->mUnknown1D != 4) {
+                AssignPlayInfoGetBallRelease(BallGetIndex(BallGetCurrent()))->mUnknown1D != 4) {
                 crossed = 0;
             }
-            if (fn_801486A0() == 0) {
+            if (MiniGameGetType() == 0) {
                 crossed = 0;
             }
             if (crossed) {
@@ -738,7 +739,7 @@ extern "C" void ScrmUpdateBallCarrier(Object_80039F5C *p)
                 if (ScrmTestPlayFlag(4)) {
                     ScrmSetPlayFlag(4, 0);
                     ScrmChangePossession(0);
-                    fn_8011DF90();
+                    AssignEngageSysReset();
                 }
                 pRecord = fn_800B15FC();
                 fn_8009BD2C(p, &pRecord->mUnknown0);
@@ -784,7 +785,7 @@ extern "C" void ScrmUpdateBallCarrier(Object_80039F5C *p)
         if (GamebreakerGetSavedState(0) == 2 || GamebreakerGetSavedState(1) == 2) {
             conversion = 1;
         }
-        if ((fn_801486A0() == 4 || fn_801486A0() == 3) && fn_8011F1CC() != 0 && !ScrmTestPlayFlag(13) &&
+        if ((MiniGameGetType() == 4 || MiniGameGetType() == 3) && AssignPlayHasSlots() != 0 && !ScrmTestPlayFlag(13) &&
             !ScrmTestPlayFlag(1) && !ScrmTestPlayFlag(20) && !conversion) {
             return;
         }
@@ -849,7 +850,7 @@ extern "C" void ScrmUpdateBallCarrier(Object_80039F5C *p)
             }
             break;
         case 2:
-            if (fn_801486A0() == 2) {
+            if (MiniGameGetType() == 2) {
                 AudmonEventPostArgs(89, &ballPos, p->mIdBytes[2], 0, 0);
             }
             break;
@@ -943,7 +944,7 @@ extern "C" void ScrmUpdateBallCarrier(Object_80039F5C *p)
             pOwner->mFlags &= ~0x10000;
             ScrmSetTackler(0);
         }
-        if (p->mUnknown2914 == 0 || (fn_8011F2C4() != 0 && (p->mUnknown2914 == 1 || p->mUnknown2914 == 3))) {
+        if (p->mUnknown2914 == 0 || (AssignIsPlayType2() != 0 && (p->mUnknown2914 == 1 || p->mUnknown2914 == 3))) {
             if (!(p->mFlags & 0x8000)) {
                 FieldPoint_t los;
 

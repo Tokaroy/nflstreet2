@@ -19,8 +19,8 @@
 #include "game/fn_800B65A0.h"
 #include "game/Record_800B15FC.h"
 #include "game/Input_800B6D34.h"
-#include "game/fn_800F06F4.h"
-#include "game/fn_801BE60C.h"
+#include "game/PlyrStateQueueFind.h"
+#include "game/AnimStCalls.h"
 #include "game/PlyrCollide.h"
 #include "game/Ball.h"
 
@@ -67,7 +67,7 @@ void PassIconObjSetEnabled(int);
 void fn_800B8344(Object_80039F5C *);
 
 int PlyrTryQueueMsg62(Object_80039F5C *, int, short);
-void fn_8012430C(Directions_8012430C *, int, Object_80039F5C *);
+void AssignDirEvaluate(Directions_8012430C *, int, Object_80039F5C *);
 int MathAngleDiff(int, int);
 unsigned char QbPassRateReceiver(Object_80039F5C *, Object_80039F5C *, int *, int, unsigned char *, unsigned char *);
 int ScrmGetDown(void);
@@ -75,29 +75,29 @@ void PassLaneSolveTarget(Vec2_t *, Object_80039F5C *, Object_80039F5C *, int, in
 int TutorialIsActive(void);
 float ScrmGetGoalLineY(void);
 void Vec2FromAngle(Vec2_t *, int, float);
-void fn_800FD68C(Message_800F01CC *, void *, void *);
-void fn_800F00D4(int, State_80039F5C *, Message_800F01CC *, Object_80039F5C *);
+void PlyrRunLegEncode(Message_800F01CC *, void *, void *);
+void PlyrStateQueuePush(int, State_80039F5C *, Message_800F01CC *, Object_80039F5C *);
 void Vec2Sub(void *, void *, void *);
 int fn_80104688(Object_80039F5C *);
-void fn_801024FC(Object_80039F5C *, int, int, int, int);
+void PlyrBallReleaseStart(Object_80039F5C *, int, int, int, int);
 int QbPassHoldOrRun(Object_80039F5C *, float *, float *, unsigned char *);
 void PlayerActionAnimSteerPassReady(Object_80039F5C *, int, float);
 int ScrmTestPlayFlag(int);
 void DefPredApplyQbRunMod(void);
 void DefPredRefreshRatings(void);
 
-int fn_801486A0(void);
+int MiniGameGetType(void);
 int PassLaneGetReceiverRating(Object_80039F5C *, unsigned char *, unsigned char *);
-Object_80039F5C *fn_801244F0(Object_80039F5C *, int, unsigned char, unsigned char, float *, int);
+Object_80039F5C *AssignFindNearestPlayer(Object_80039F5C *, int, unsigned char, unsigned char, float *, int);
 int ScrmGetOffenseTeam(void);
 void PlayBookSetReceiverOption(int, unsigned char, unsigned char);
 
 int MathArcTan2(float, float);
 void SndgSpchSetPlayFlags(int);
 unsigned int fn_800ABDA4(int);
-Object_80039F5C *fn_80124E5C(Object_80039F5C *, int, float *, int, float, int, float);
+Object_80039F5C *AssignFindNearestFreeInLane(Object_80039F5C *, int, float *, int, float, int, float);
 float fn_80124FE0(Object_80039F5C *, int);
-float fn_80125004(Object_80039F5C *, int, int);
+float AssignDirGetRankedCost(Object_80039F5C *, int, int);
 float ScrmGetLineToGain(void);
 int ScrmGetTeamScore(int);
 int ScrmGetScoreGoal(int *);
@@ -108,7 +108,7 @@ float SyncRandGetFloat(int);
 
 int QbPassInSpecialMode(void)
 {
-    int mode = fn_801486A0();
+    int mode = MiniGameGetType();
     int low = 3;
     int result = 0;
     if (mode <= 4) result = mode >= low;
@@ -121,7 +121,7 @@ void QbPassScoreDirections(Object_80039F5C *p, float *values)
     int team = ScrmGetDefenseTeam();
     unsigned char count = ScrmGetTeamPlayerCount(ScrmGetDefenseTeam());
     float distance;
-    fn_801244F0(p, team, 0, count, &distance, 0);
+    AssignFindNearestPlayer(p, team, 0, count, &distance, 0);
     PlyrModeState_t *s = (PlyrModeState_t *)&p->mUnknown336;
     s->mUnknown3 = 0;
     if (values[0] > 2.0f || values[1] > 2.0f || values[2] > 2.0f || values[3] > 2.0f ||
@@ -158,7 +158,7 @@ void QbPassScoreDirections(Object_80039F5C *p, float *values)
 void QbPassCheckSpeech(Object_80039F5C *p)
 {
     float a = fn_80124FE0(p, 3);
-    float b = fn_80125004(p, 3, 1);
+    float b = AssignDirGetRankedCost(p, 3, 1);
     if (a > 7.0f || (!(a <= 5.0f) && !(b <= 5.0f)))
         SndgSpchSetPlayFlags(16);
 }
@@ -207,7 +207,7 @@ int QbPassShouldRun(Object_80039F5C *p)
             }
         }
         float distance;
-        fn_80124E5C(p, ScrmGetDefenseTeam(), &distance, (int)(_QbPass_fRunConeDegrees * 46603.37890625f), _QbPass_fRunConeRange, 0x400000, _QbPass_fRunConeLimit);
+        AssignFindNearestFreeInLane(p, ScrmGetDefenseTeam(), &distance, (int)(_QbPass_fRunConeDegrees * 46603.37890625f), _QbPass_fRunConeRange, 0x400000, _QbPass_fRunConeLimit);
         if (distance > limit) {
             s->mUnknown18 = 1;
             return 1;
@@ -253,7 +253,7 @@ void QbPassUpdateReceiverOptions(Object_80039F5C *p, PlyrModeState_t *s)
         switch (other->mpState->mId) {
         case 10: case 11: case 16: case 31: case 32: disabled = 1; break;
         case 3: case 51:
-            if (fn_800F06F4(0, other->mpState, 31, 0xFFFF) != 0xFFFF) disabled = 1;
+            if (PlyrStateQueueFind(0, other->mpState, 31, 0xFFFF) != 0xFFFF) disabled = 1;
             break;
         }
         if (other->mFlags & 0x800) disabled = 1;
@@ -277,7 +277,7 @@ int QbPassEnter(Object_80039F5C *player) {
         Message_800F01CC message;
         memset(&message, 0, 4);
         message.mId = 33;
-        fn_800F053C(0, player->mpState, &message, player);
+        PlyrStateQueueSet(0, player->mpState, &message, player);
         return 1;
     }
     PlyrModeState_t *state = (PlyrModeState_t *)&player->mUnknown336;
@@ -382,7 +382,7 @@ int QbPassUpdate(Object_80039F5C *player) {
             if (player->mUnknown2914)
                 state->mUnknown0 *= 2;
             int value = 0;
-            fn_8012430C(&values, 4, player);
+            AssignDirEvaluate(&values, 4, player);
             QbPassScoreDirections(player, values.mCost);
             if (player->mMotion.mPos.mY > ScrmGetBallSpot().mY - 1.5f)
                 weights = _QbPass_afDirWeights[4];
@@ -543,9 +543,9 @@ int QbPassUpdate(Object_80039F5C *player) {
                             Message_800F01CC message;
                             memset(&message, 0, 4);
                             message.mId = 19;
-                            fn_800FD68C(&message, &selected->mMotion.mPos, &offset);
+                            PlyrRunLegEncode(&message, &selected->mMotion.mPos, &offset);
                             message.mUnknown1[2] = 255;
-                            fn_800F00D4(0, selected->mpState, &message, selected);
+                            PlyrStateQueuePush(0, selected->mpState, &message, selected);
                         }
                         Vec2_t diff;
 
@@ -553,7 +553,7 @@ int QbPassUpdate(Object_80039F5C *player) {
                         Vec2Magnitude(&diff);
                         if (TutorialIsActive())
                             action = 5;
-                        fn_801024FC(player, 0, selected->mIdBytes[1], action, fn_80104688(player));
+                        PlyrBallReleaseStart(player, 0, selected->mIdBytes[1], action, fn_80104688(player));
                         return 1;
                     }
                 } else if (QbPassHoldOrRun(player, weights, values.mCost, indices))
@@ -561,7 +561,7 @@ int QbPassUpdate(Object_80039F5C *player) {
                 } else {
                     memset(&message, 0, 4);
                     message.mId = 1;
-                    fn_800F053C(0, player->mpState, &message, player);
+                    PlyrStateQueueSet(0, player->mpState, &message, player);
                     return 1;
                 }
             } else
@@ -593,7 +593,7 @@ int QbPassUpdate(Object_80039F5C *player) {
         DefPredRefreshRatings();
         memset(&message, 0, 4);
         message.mId = 1;
-        fn_800F053C(0, player->mpState, &message, player);
+        PlyrStateQueueSet(0, player->mpState, &message, player);
         return 1;
     }
     return 0;
@@ -631,15 +631,15 @@ int QbPassHoldOrRun(Object_80039F5C *p, float *values, float *costs, unsigned ch
         }
     }
     if (!SyncRandGetRange(0, 85) && !(s->mUnknown14 < 2.0f) && !(s->mUnknown14 > 3.0f)) {
-        fn_801024FC(p, 4, choices[selection], 12, 0);
+        PlyrBallReleaseStart(p, 4, choices[selection], 12, 0);
         return 1;
     }
-    if (fn_801486A0() != 4 && fn_801486A0() != 3 && (s->mUnknown18 || QbPassShouldRun(p))) {
+    if (MiniGameGetType() != 4 && MiniGameGetType() != 3 && (s->mUnknown18 || QbPassShouldRun(p))) {
         if (!(p->mMotion.mPos.mY <= ScrmGetBallSpot().mY - _QbPass_fRunLineMargin)) {
             Message_800F01CC m;
             memset(&m, 0, 4);
             m.mId = 1;
-            fn_800F053C(0, p->mpState, &m, p);
+            PlyrStateQueueSet(0, p->mpState, &m, p);
             return 1;
         }
         s->mUnknown8 = 0x400000;
@@ -658,7 +658,7 @@ unsigned char QbPassRateReceiver(Object_80039F5C *p, Object_80039F5C *other, int
             int team = p->mIdBytes[2] ^ 1;
             unsigned char n = ScrmGetTeamPlayerCount(team);
             float distance;
-            Object_80039F5C *nearest = fn_801244F0(p, team, 0, n, &distance, 0);
+            Object_80039F5C *nearest = AssignFindNearestPlayer(p, team, 0, n, &distance, 0);
             if (nearest && !(distance >= 4.0f) &&
                 (p->mMotion.mUnknown28 < gPlyrMoveFwdSpeed * 0.4f ||
                  MathAngleDiff(p->mMotion.mUnknown32, nearest->mMotion.mUnknown32) > 0x2AAAAA)) {

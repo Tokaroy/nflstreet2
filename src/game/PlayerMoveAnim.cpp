@@ -3,7 +3,7 @@
 
 #include "game/Object_80039F5C.h"
 #include "game/Ball.h"
-#include "game/fn_801BE60C.h"
+#include "game/AnimStCalls.h"
 
 extern "C" {
 int fn_800C4B6C(Object_80039F5C *p);
@@ -71,7 +71,7 @@ extern "C" int PlayerMoveAnimSelectByHeading(Object_80039F5C *p, int diff, unsig
     } else {
         if (diff <= 0x56C16B && pCur->mUnknown4 > 0x800000) {
             *pKey = 84;
-            if (fn_801BE648(p->mpUnknown792) == 84 && AnimStGetStateDelay(p->mpUnknown792, 84) != 0.0f) {
+            if (AnimStGetCurrentState(p->mpUnknown792) == 84 && AnimStGetStateDelay(p->mpUnknown792, 84) != 0.0f) {
                 pCur->mUnknown8 = p->mMotion.mFacing;
                 pCur->mUnknown0 = 0.0f;
             }
@@ -173,7 +173,7 @@ extern "C" void PlayerMoveAnimUpdateStand(Object_80039F5C *p)
     pNext->mUnknown8 = pCur->mUnknown8;
     pNext->mUnknown14 = pCur->mUnknown14;
 
-    key = fn_801BE648(p->mpUnknown792);
+    key = AnimStGetCurrentState(p->mpUnknown792);
     switch (key) {
     case 49:
     case 50:
@@ -193,8 +193,8 @@ extern "C" void PlayerMoveAnimUpdateStand(Object_80039F5C *p)
         key = 74;
         break;
     }
-    if (fn_801BE648(p->mpUnknown792) != key) {
-        fn_801BE068(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, key, 1.0f, p);
+    if (AnimStGetCurrentState(p->mpUnknown792) != key) {
+        AnimStStartState(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, key, 1.0f, p);
     }
 }
 
@@ -208,9 +208,9 @@ extern "C" void PlayerMoveAnimUpdateHold(Object_80039F5C *p)
     pNext->mUnknown8 = pCur->mUnknown4;
     pNext->mUnknown0 = pCur->mUnknown0;
 
-    fn_801BE648(p->mpUnknown792);
-    if (fn_801BE648(p->mpUnknown792) != 74) {
-        fn_801BE068(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 74, 1.0f, p);
+    AnimStGetCurrentState(p->mpUnknown792);
+    if (AnimStGetCurrentState(p->mpUnknown792) != 74) {
+        AnimStStartState(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 74, 1.0f, p);
     }
 }
 
@@ -221,7 +221,7 @@ extern "C" void PlayerMoveAnimUpdateMove(Object_80039F5C *p)
     int changed = 0;
     PlyrMoveCmd_t *pCur = &p->mUnknown512;
     PlyrMoveCmd_t *pNext = &p->mUnknown528;
-    unsigned short key = fn_801BE648(p->mpUnknown792);
+    unsigned short key = AnimStGetCurrentState(p->mpUnknown792);
     int diff = MathAngleDiff(pCur->mUnknown4, pCur->mUnknown8);
 
     if (p->mIdBytes[3] == 2) {
@@ -242,8 +242,8 @@ extern "C" void PlayerMoveAnimUpdateMove(Object_80039F5C *p)
     }
 
     if (PlayerMoveAnimCheckReverse(p, key) == 0) {
-        if (fn_801BE648(p->mpUnknown792) != key || changed) {
-            fn_801BE068(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, key, 1.0f, p);
+        if (AnimStGetCurrentState(p->mpUnknown792) != key || changed) {
+            AnimStStartState(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, key, 1.0f, p);
         }
     }
 }
@@ -262,7 +262,7 @@ extern "C" void PlayerMoveAnimUpdateLimited(Object_80039F5C *p)
 {
     PlyrMoveCmd_t *pCur = &p->mUnknown512;
     PlyrMoveCmd_t *pNext = &p->mUnknown528;
-    unsigned short key = fn_801BE648(p->mpUnknown792);
+    unsigned short key = AnimStGetCurrentState(p->mpUnknown792);
 
     switch (key) {
     case 49:
@@ -320,8 +320,8 @@ extern "C" void PlayerMoveAnimUpdateLimited(Object_80039F5C *p)
     pNext->mUnknown4 = pCur->mUnknown4;
     pNext->mUnknown8 = pCur->mUnknown8;
     pNext->mUnknown14 = pCur->mUnknown14;
-    if (fn_801BE648(p->mpUnknown792) != key) {
-        fn_801BE068(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, key, 1.0f, p);
+    if (AnimStGetCurrentState(p->mpUnknown792) != key) {
+        AnimStStartState(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, key, 1.0f, p);
     }
 }
 
@@ -335,8 +335,8 @@ extern "C" void PlayerMoveAnimUpdateDefault(Object_80039F5C *p)
     pNext->mUnknown8 = pCur->mUnknown8;
     pNext->mUnknown0 = pCur->mUnknown0;
 
-    if (fn_801BE648(p->mpUnknown792) != 74) {
-        fn_801BE068(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 74, 1.0f, p);
+    if (AnimStGetCurrentState(p->mpUnknown792) != 74) {
+        AnimStStartState(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 74, 1.0f, p);
     }
 }
 
@@ -353,8 +353,8 @@ extern "C" void PlayerMoveAnimUpdateSpecial(Object_80039F5C *p)
     switch (p->mIdBytes[3]) {
     case 1:
     case 2:
-        if (fn_801BE648(p->mpUnknown792) != 100) {
-            fn_801BE068(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 100, 1.0f, p);
+        if (AnimStGetCurrentState(p->mpUnknown792) != 100) {
+            AnimStStartState(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 100, 1.0f, p);
         }
         break;
     default:

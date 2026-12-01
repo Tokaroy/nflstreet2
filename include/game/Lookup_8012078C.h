@@ -2,14 +2,14 @@
 #define GAME_LOOKUP_8012078C_H
 
 /* Eight-byte entry of the third array: a distance and the player index it
-   belongs to (fn_8011FBE0). */
+   belongs to (AssignPursueFillDistances). */
 struct Entry_8011FBE0 {
     float mUnknown0;
     unsigned char mUnknown4;
 };
 
 /* 24-byte state allocated through SyncStateRegister under the id 'purs'
-   (fn_8012055C) and returned by fn_8012078C. Its four arrays each hold
+   (AssignPursueInit) and returned by AssignPursueGet. Its four arrays each hold
    mUnknown16 elements. */
 struct Lookup_8012078C {
     unsigned char *mpUnknown0;
@@ -23,6 +23,6 @@ struct Lookup_8012078C {
     char mUnknown21[3];
 };
 
-extern "C" Lookup_8012078C *fn_8012078C(void);
+extern "C" Lookup_8012078C *AssignPursueGet(void);
 
 #endif

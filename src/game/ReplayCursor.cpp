@@ -32,8 +32,8 @@ int ObjNewInList(int handle, int a, int b, int *pDesc);
 void ObjRemoveFromList(int handle, ReplayCursor_t *pObject);
 void ObjSetPriority(int handle, ReplayCursor_t *pObject, int b);
 void TMRenderBindTexture(int a, int b, int c);
-void fn_802353D8(void *p, int flags);
-void fn_80235588(void *p, int a);
+void ModelObjSetFlags(void *p, int flags);
+void ModelObjInit(void *p, int a);
 void ModelObjReset(void *p);
 void ModelObjSetModel(void *p, int a);
 void ModelObjStoreMatrix(void *p, int a);
@@ -56,10 +56,10 @@ void ReplayCursorObjInit(ReplayCursor_t *pObject, int *pArgs)
     pObject->mUnknown24 = pArgs[1];
     pObject->mUnknown220 = ResLoad(pObject->mUnknown20, pObject->mUnknown24, 1);
     ModelObjRelocateModelRes(pObject->mUnknown220);
-    fn_80235588(pObject->mUnknown28, 6);
+    ModelObjInit(pObject->mUnknown28, 6);
     ModelObjSetModel(pObject->mUnknown28, pObject->mUnknown220);
     ModelObjSetParamNop(pObject->mUnknown28, 3);
-    fn_802353D8(pObject->mUnknown28, 0x400008);
+    ModelObjSetFlags(pObject->mUnknown28, 0x400008);
 }
 
 void ReplayCursorObjRelease(ReplayCursor_t *pObject)
