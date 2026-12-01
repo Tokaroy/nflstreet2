@@ -76,7 +76,7 @@ static char *_WriteFloat(float value, char *pOut, char *pEnd, int width, int pre
         buf[count++] = '-';
     }
     if (width) {
-        i = (precision ? width - 1 : width) - (precision + count);
+        i = width - (precision + count + (precision != 0));
         for (; i > 0 && pOut < pEnd; i--) {
             *pOut++ = ' ';
         }

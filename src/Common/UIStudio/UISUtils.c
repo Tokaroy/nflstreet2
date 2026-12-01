@@ -253,13 +253,7 @@ char *_WriteFloat(char *pDst, char *pEnd, Int32 Width, Int32 Precision, Float32 
         Buffer[Length++] = '-';
     }
     if (Width != 0) {
-        Digit = Precision + Length;
-        if (Precision != 0) {
-            Count = Width - 1;
-            Count -= Digit;
-        } else {
-            Count = Width - Digit;
-        }
+        Count = Width - (Precision + Length + (Precision != 0));
         for (; Count > 0; Count--) {
             Buffer[Length++] = ' ';
         }

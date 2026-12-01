@@ -3278,7 +3278,7 @@ extern "C" int PlyrContactResolve(Object_80039F5C *p, int angle, int direction) 
 extern "C" void PlyrContactHitWall(Object_80039F5C *p) {
     int nearX = 0;
     int nearY = 0;
-    int index = 0;
+    int locked = 0;
     if (!PlyrIsIdleForCpu(p))
         return;
     if (LevelGetData()->mUnknown136) {
@@ -3313,11 +3313,11 @@ extern "C" void PlyrContactHitWall(Object_80039F5C *p) {
     Message_800F01CC message;
     int id;
     int kind;
-    float chance;
     memset(&message, 0, 4);
     if (BallGetCurrentHolder() == p) {
-        chance = p->mRatings[0] / 510.0f + 0.5f;
-        if (SyncRandGetFloat(0) < chance && !index) {
+        float chance = p->mRatings[0];
+        chance = chance / 510.0f + 0.5f;
+        if (SyncRandGetFloat(0) < chance && !locked) {
             id = 58;
             kind = 196;
         } else {
@@ -3325,8 +3325,9 @@ extern "C" void PlyrContactHitWall(Object_80039F5C *p) {
             kind = 197;
         }
     } else {
-        chance = p->mRatings[0] / 510.0f + 0.5f;
-        if (SyncRandGetFloat(0) < chance && !index) {
+        float chance = p->mRatings[0];
+        chance = chance / 510.0f + 0.5f;
+        if (SyncRandGetFloat(0) < chance && !locked) {
             id = 58;
             kind = 210;
         } else {
@@ -3339,10 +3340,15 @@ extern "C" void PlyrContactHitWall(Object_80039F5C *p) {
     p->mUnknown1008.mUnknown0 = 8;
     if (kind == 196) {
         if (nearX) {
-            if (MathAngleDiff(p->mMotion.mFacing, 0) <= 0xE38E2)
-                p->mUnknown1008.mUnknown0 = !flag ? 3 : 6;
-            else if (MathAngleDiff(p->mMotion.mFacing, 0x800000) <= 0xE38E2)
-                p->mUnknown1008.mUnknown0 = !flag ? 6 : 3;
+            if (MathAngleDiff(p->mMotion.mFacing, 0) <= 0xE38E2) {
+                p->mUnknown1008.mUnknown0 = flag ? 6 : 3;
+            }
+            else if (MathAngleDiff(p->mMotion.mFacing, 0x800000) <= 0xE38E2) {
+                if (flag)
+                    p->mUnknown1008.mUnknown0 = 3;
+                else
+                    p->mUnknown1008.mUnknown0 = 6;
+            }
         } else if (nearY) {
             if (MathAngleDiff(p->mMotion.mFacing, 0x400000) <= 0xE38E2 || MathAngleDiff(p->mMotion.mFacing, 0xC00000) <= 0xE38E2)
                 p->mUnknown1008.mUnknown0 = SyncRandGetFloat(0) >= 0.5f ? 3 : 6;
@@ -3352,24 +3358,17 @@ extern "C" void PlyrContactHitWall(Object_80039F5C *p) {
             Vector_80039F5C pos;
             BallGetPosition(BallGetCurrent(), &pos);
             int ahead = pos.mY > p->mMotion.mPos.mY;
-            if (MathAngleDiff(p->mMotion.mFacing, 0) <= 0xE38E2) {
-                if (flag)
-                    p->mUnknown1008.mUnknown0 = !ahead ? 3 : 6;
-                else
-                    p->mUnknown1008.mUnknown0 = !ahead ? 6 : 3;
-            } else if (MathAngleDiff(p->mMotion.mFacing, 0x800000) <= 0xE38E2) {
-                if (flag)
-                    p->mUnknown1008.mUnknown0 = !ahead ? 6 : 3;
-                else
-                    p->mUnknown1008.mUnknown0 = !ahead ? 3 : 6;
-            }
+            if (MathAngleDiff(p->mMotion.mFacing, 0) <= 0xE38E2)
+                p->mUnknown1008.mUnknown0 = (flag ? ahead : !ahead) ? 6 : 3;
+            else if (MathAngleDiff(p->mMotion.mFacing, 0x800000) <= 0xE38E2)
+                p->mUnknown1008.mUnknown0 = (flag != 0 ? ahead : !ahead) ? 3 : 6;
         } else if (nearY) {
             if (MathAngleDiff(p->mMotion.mFacing, 0x400000) <= 0xE38E2 || MathAngleDiff(p->mMotion.mFacing, 0xC00000) <= 0xE38E2)
                 p->mUnknown1008.mUnknown0 = SyncRandGetFloat(0) >= 0.5f ? 3 : 6;
         }
     }
     int value;
-    index = PlyrAnimPickWallAnim(p, &command, &value, 0);
+    int index = PlyrAnimPickWallAnim(p, &command, &value, 0);
     if (index == -1) {
         if (p != BallGetCurrentHolder()) {
             if (p->mUnknown1008.mUnknown0 == 3)
@@ -3395,15 +3394,16 @@ extern "C" void PlyrContactHitWall(Object_80039F5C *p) {
         if (previous == 0xFFFF) {
             memset(&message, 0, 4);
             message.mId = 1;
+            PlyrStateQueueAppend(0, p->mpState, &message, p);
         } else {
             memset(&message, 0, 4);
             message.mId = 18;
+            PlyrStateQueueAppend(0, p->mpState, &message, p);
         }
-        PlyrStateQueueAppend(0, p->mpState, &message, p);
-    } else if (p->mpState->mId == 58) {
-        PlyrStateQueueReplaceHead(0, p->mpState, &message, p);
-    } else {
+    } else if (p->mpState->mId != 58) {
         PlyrStateQueuePush(0, p->mpState, &message, p);
+    } else {
+        PlyrStateQueueReplaceHead(0, p->mpState, &message, p);
     }
     p->mFlags |= 8;
     PlyrAnimStartStateWithArgs(p, kind, index, value, command.mUnknown62);

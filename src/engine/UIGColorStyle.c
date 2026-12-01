@@ -15,21 +15,21 @@ static unsigned short *_PaletteData = NULL;
 Int32 UIGCSGetColorStyle(Int32 a, Int32 b)
 {
     UIGLibrary_t *pObject;
-
     Int32 Result;
 
     pObject = UIGLibraryGetGlobal(1);
-    Result = 0;
-    if (pObject != NULL) {
-        Result = _UIGColorStyle_pCacheColorStyle;
-        if (Result == 0 || _UIGColorStyle_pCacheLibrary != pObject || _UIGColorStyle_uCacheFile != a || _UIGColorStyle_uCacheItem != b) {
-            Result = UIGLibraryLoadItem(pObject, a, b);
-            _UIGColorStyle_pCacheLibrary = pObject;
-            _UIGColorStyle_uCacheFile = a;
-            _UIGColorStyle_uCacheItem = b;
-            _UIGColorStyle_pCacheColorStyle = Result;
-        }
+    if (pObject == NULL) {
+        return 0;
     }
+    if (_UIGColorStyle_pCacheColorStyle != 0 && _UIGColorStyle_pCacheLibrary == pObject &&
+        _UIGColorStyle_uCacheFile == a && _UIGColorStyle_uCacheItem == b) {
+        return _UIGColorStyle_pCacheColorStyle;
+    }
+    Result = UIGLibraryLoadItem(pObject, a, b);
+    _UIGColorStyle_pCacheLibrary = pObject;
+    _UIGColorStyle_uCacheFile = a;
+    _UIGColorStyle_uCacheItem = b;
+    _UIGColorStyle_pCacheColorStyle = Result;
     return Result;
 }
 

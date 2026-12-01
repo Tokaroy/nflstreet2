@@ -671,7 +671,7 @@ int FileGetSize(int handle)
     return size;
 }
 
-int FileCompareModificationTime(void)
+int FileCompareModificationTime(int file, int cache)
 {
     return 0;
 }

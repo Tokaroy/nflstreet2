@@ -580,7 +580,7 @@ int PlyrStarProjectOffscreen(Vector_80039F5C *input, Vector_80039F5C *out, int *
             b = 0.0f;
         if (!(b <= 1.0f))
             b = 1.0f;
-        scaleBlend = 1.0f - b;
+        b = 1.0f - b;
         if (!(point.mW >= 0.0f)) {
             point.mX = -point.mX;
             point.mY = -0.9f;
@@ -612,12 +612,15 @@ int PlyrStarProjectOffscreen(Vector_80039F5C *input, Vector_80039F5C *out, int *
             out->mY = 3.0f;
         if (!(out->mY >= -3.0f))
             out->mY = -3.0f;
-        float amount = scaleBlend * 0.75f + 0.25f;
+        float amount = b * 0.75f + 0.25f;
         if (!(amount >= 0.25f))
             amount = 0.25f;
         if (!(amount <= 1.0f))
             amount = 1.0f;
         *scale = amount;
+        // FAKEMATCH: never-read clamp of the blend; it keeps b live past the amount until register allocation
+        // (removed after it), so amount does not inherit b's f1 as in the target. Nothing is read or stored.
+        if (!(b >= 0.0f)) b = 0.0f;
         result = 1;
     } else
         result = 0;

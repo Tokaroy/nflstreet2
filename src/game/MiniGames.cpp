@@ -1139,12 +1139,12 @@ void MiniGameBenchPlayer(Object_80039F5C *p)
     p->mMotion.mPos.mY = p->mMotion.mPos.mX = -100.0f;
     p->mpUnknown4->mUnknown20 &= ~1U;
     PlyrStateQueueClear(0, p->mpState);
-    p->mFlags |= 0x40000;
     p->mUnknown512.mUnknown14 = 1;
     p->mUnknown512.mUnknown0 = 0.0f;
     p->mUnknown512.mUnknown8 = 0;
     p->mUnknown512.mUnknown4 = 0;
     p->mUnknown9[2] = 0;
+    p->mFlags |= 0x40000;
 }
 
 void MiniGameSwapPlayers(Object_80039F5C *pA, Object_80039F5C *pB)
@@ -4787,27 +4787,32 @@ void MiniGameJumpBallC::Stop()
 
 extern "C" {
 
+static inline unsigned int JumpBallScore(JumpBallScoreEntry_t *pEntry)
+{
+    return pEntry->mUnknown10 + pEntry->mUnknown8 * 2;
+}
+
 int MiniGameJumpBallIsTied(MiniGameJumpBallC *p)
 {
+    int result;
     if (p->mUnknown40 == 0) {
-        JumpBallScoreEntry_t *pFirst = &p->mpUnknown1C->mpUnknown36->mEntries[0];
-        JumpBallScoreEntry_t *pSecond = pFirst + 1;
+        JumpBallScoreTable_t *pTable = p->mpUnknown1C->mpUnknown36;
 
-        return pFirst->mUnknown10 + pFirst->mUnknown8 * 2 ==
-               pSecond->mUnknown10 + pSecond->mUnknown8 * 2;
+        result = JumpBallScore(&pTable->mEntries[0]) == JumpBallScore(&pTable->mEntries[1]);
     } else {
         JumpBallScoreTable_t *pTable = p->mpUnknown1C->mpUnknown36;
+        unsigned int score = JumpBallScore(&pTable->mEntries[0]);
         int lower = 0;
-        unsigned int score = pTable->mEntries[0].mUnknown10 + pTable->mEntries[0].mUnknown8 * 2;
         unsigned int i;
 
         for (i = 1; i < pTable->mCount; i++) {
-            if (pTable->mEntries[i].mUnknown10 + pTable->mEntries[i].mUnknown8 * 2 < score) {
+            if (JumpBallScore(&pTable->mEntries[i]) < score) {
                 lower = 1;
             }
         }
-        return !lower;
+        result = !lower;
     }
+    return result;
 }
 
 void MiniGameJumpBallClampLineup(MiniGameJumpBallC *p)
@@ -5007,12 +5012,12 @@ int MiniGameJumpBallPickBallAhead(Object_80039F5C *p, unsigned char *pIndex)
             BallGetLandingPoint(pBall, &position);
             Vec2Sub(&delta, &position, &p->mMotion.mPos);
             int direction = delta.Heading();
-            float score = MathAngleDiff(direction, p->mUnknown512.mUnknown4);
-            score *= 0.00000011920928955078125f;
-            score = 1.0f - score;
-            score *= 5.0f;
-            score *= p->mUnknown512.mUnknown0;
-            score -= Vec2Distance(&position, &p->mMotion.mPos);
+            float weight = MathAngleDiff(direction, p->mUnknown512.mUnknown4);
+            weight *= 0.00000011920928955078125f;
+            weight = 1.0f - weight;
+            weight *= 5.0f;
+            weight *= p->mUnknown512.mUnknown0;
+            float score = weight - Vec2Distance(&position, &p->mMotion.mPos);
             if (!(score <= best)) {
                 *pIndex = i;
                 best = score;

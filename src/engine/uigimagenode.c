@@ -362,6 +362,7 @@ void UIGImageNodeRender(UIGNode_t *pNode, Int32 Item)
     Int32 Mode;
     Int32 bTex = 0;
     Int32 bTexture;
+    Int32 channel;
 
     if ((pNode->Flags & 2) && Item == 0) {
         return;
@@ -373,8 +374,9 @@ void UIGImageNodeRender(UIGNode_t *pNode, Int32 Item)
     _UIGImageNode_iChannelMode = -1;
     UIGImageNodeSetColors();
     if (Mode != _UIGImageNode_iChannelMode) {
+        channel = Mode == 2 ? 0 : 1;
         bTexture = Flags & 2;
-        LLUIGSetColorChannel(Mode == 2 ? 0 : 1);
+        LLUIGSetColorChannel(channel);
         LLUIGSetTexturing(bTexture);
         _UIGImageNode_iChannelMode = Mode;
     }

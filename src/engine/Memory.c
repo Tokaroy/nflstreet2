@@ -244,6 +244,7 @@ static int _ShortenBlock(MemBlock_t *pBlock, int size)
     MemNode_t *pNode;
     unsigned int rem;
     int need;
+    void *pPrev;
 
     if (size < 16) {
         size = 16;
@@ -251,12 +252,13 @@ static int _ShortenBlock(MemBlock_t *pBlock, int size)
     size = (size + 15) & ~15;
     rem = (unsigned int)pBlock->mpTail;
     need = size + 4;
-    n = rem - (unsigned int)*(void **)rem - need;
+    pPrev = *(void **)rem;
     pTail = (void **)rem;
+    n = rem - (unsigned int)pPrev - need;
     if (n < 32) {
         return -1;
     }
-    pNext = (char *)pBlock + size + 0x10;
+    pNext = (char *)(size + (unsigned int)pBlock) + 0x10;
     n = pBlock->mpHeap->mDebugSize;
     rem = (unsigned int)(pNext + n + 12);
     rem &= 15;

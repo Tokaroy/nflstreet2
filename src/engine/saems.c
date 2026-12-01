@@ -1394,12 +1394,21 @@ int SNDAEMSI_updateoscillator(OscillatorState_t *p)
         return 0;
     step = Snd::gVariableTimerPeriod / (float)p->mPeriod;
     amplitude = (float)p->mAmplitude;
-    while (p->mPhase >= 1.0f)
-        p->mPhase -= 1.0f;
+    if (!(p->mPhase < 1.0f)) {
+        float phase = p->mPhase;
+        float next;
+
+        do {
+            next = phase - 1.0f;
+            phase = next;
+        } while (next >= 1.0f);
+        p->mPhase = next;
+    }
     if (p->mWaveform == 0) {
         float angle = p->mPhase * 1024.0f;
 
-        value = (float)iSNDsin(_SNDAEMSI_round(angle)) * (1.0f / 65536.0f) * amplitude;
+        value = (float)iSNDsin(_SNDAEMSI_round(angle));
+        value = value * (1.0f / 65536.0f) * amplitude;
     } else if (p->mWaveform == 1) {
         if (!(p->mPhase < 0.5f))
             value = amplitude;

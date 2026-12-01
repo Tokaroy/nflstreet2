@@ -689,6 +689,14 @@ void PlyrObjsInitLimbChains() {
   PlyrIKCreateChain(1, _PlyrObjs_pBodySkel, "lshoulder", "lwrist", 1);
   PlyrIKCreateChain(2, _PlyrObjs_pBodySkel, "rshoulder", "rwrist", 1);
 }
+
+// FAKEMATCH: the head ids are copied through this inline's pointer parameter; the target reads the second word
+// through a register holding &ids (the inlined parameter copy) and the first at its frame offset.
+static inline void PlyrObjsCopyHeadIds(PlayerHeadIds_t *pDest, const PlayerHeadIds_t *pSource) {
+  pDest->mUnknown0 = pSource->mUnknown0;
+  pDest->mUnknown4 = pSource->mUnknown4;
+}
+
 int PlyrObjsCreatePlayers(int owner, int mode) {
   // FAKEMATCH: dead initializer; result is set from SysGetLastError before any read
   int result = 0;
@@ -710,6 +718,7 @@ int PlyrObjsCreatePlayers(int owner, int mode) {
     init.mInit.mUnknown14 = (int)_PlyrObjs_pSkel5;
     fn_8015EE74();
     unsigned int i, j;
+    int hasName;
     for (i = 0; i < _PlyrObjs_uNumPlayers; ++i) {
       unsigned char team;
       if (mode)
@@ -718,7 +727,7 @@ int PlyrObjsCreatePlayers(int owner, int mode) {
         team = i / _PlyrObjs_uTeamSize;
       PlayerDbSeekId(&object, _PlyrObjs_aiDefaultPlayerIds[i], 0);
       char name[28];
-      int hasName = PlayerDbGetNameKey(&object, name, 27);
+      hasName = PlayerDbGetNameKey(&object, name, 27);
       PlayerLookLoadForPlayer(i, i, team, _PlyrObjs_aiDefaultPlayerIds[i]);
       order[i] = i;
       int a = PlayerLookGetHatModel(i), b = PlayerLookGetSlot1Model(i);
@@ -763,7 +772,7 @@ int PlyrObjsCreatePlayers(int owner, int mode) {
       if (!mode)
         PlayerLookLoadBonuses(init.mUnknown5A, init.mUnknown57, init.mInit.mUnknown18);
       char name[28];
-      int hasName = PlayerDbGetNameKey(&object, name, 27);
+      hasName = PlayerDbGetNameKey(&object, name, 27);
       int value = PlayerDbGetPybt(&object);
       int key;
       PlayerHeadIds_t ids;
@@ -777,16 +786,16 @@ int PlyrObjsCreatePlayers(int owner, int mode) {
         PlayerLookGetHeadIds(init.mUnknown5A, 0, &ids);
         key = 65535;
       }
-      // FAKEMATCH: call results held in locals so the stores below come out in field order
+      // FAKEMATCH: call results held in locals so the stores below come out in the target's order
       int accessory = PlayerLookGetAccessoryModel(i);
       int hat = PlayerLookGetHatModel(init.mUnknown5A);
       int slot1 = PlayerLookGetSlot1Model(init.mUnknown5A);
-      init.mUnknown1C = key;
-      init.mUnknown20 = ids;
-      init.mUnknown28 = hat;
-      init.mUnknown2C = slot1;
-      init.mUnknown30 = accessory;
       init.mUnknown34 = value;
+      init.mUnknown1C = key;
+      init.mUnknown2C = slot1;
+      init.mUnknown28 = hat;
+      init.mUnknown30 = accessory;
+      PlyrObjsCopyHeadIds(&init.mUnknown20, &ids);
       init.mUnknown5B = PlayerDbGetPlex(&object);
       FaceFeatures_t block;
       PlayerDbGetFaceFeatures(&object, &block);
@@ -804,7 +813,6 @@ int PlyrObjsCreatePlayers(int owner, int mode) {
       }
       if (_PlyrObjs_pHandleA && _PlyrObjs_pHandleB) {
         Object_8003DEC4 *player = _PlyrObjs_ppPlayers[i];
-        player->mUnknown4256.mUnknown672 = 0;
         player->mUnknown4256.mPairs[0].mX = 0.0f;
         player->mUnknown4256.mPairs[0].mY = 0.0f;
         player->mUnknown4256.mPairs[1].mX = 1.0f;
@@ -817,6 +825,7 @@ int PlyrObjsCreatePlayers(int owner, int mode) {
         player->mUnknown4256.mPoints[1][2] = 0.0f;
         player->mUnknown4256.mPoints[2][2] = 0.0f;
         player->mUnknown4256.mPoints[3][2] = 0.0f;
+        player->mUnknown4256.mUnknown672 = 0;
       }
       PlayerLookApply(i);
       if (hasName)

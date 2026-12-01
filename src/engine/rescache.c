@@ -21,7 +21,7 @@ extern int FileWriteAsync(int handle, void *pBuffer, int size, int priority,
                        void (*pCallback)(int, int, void *), void *pContext);
 extern void FileAsyncWaitStream(int handle);
 extern int FileGetSize(char handle);
-extern int FileCompareModificationTime(int device);
+extern int FileCompareModificationTime(int file, int cache);
 extern int FileSetLength(int handle, int value);
 
 static unsigned char _ResCache_bSync = 1;
@@ -52,16 +52,17 @@ void ResCacheOpen(ResFile_t *pFile, char *pName)
     int handle;
     int size;
     int file;
+    int cache;
 
     if (FileGetSize(pFile->mFile) > 0x10B07600) {
         pFile->mCacheHandle = -1;
         return;
     }
-    handle = FileOpenFileDevice(pName, _ResCache_Device);
-    pFile->mCacheHandle = handle;
-    if (handle < 0) {
+    cache = FileOpenFileDevice(pName, _ResCache_Device);
+    pFile->mCacheHandle = cache;
+    if (cache < 0) {
         invalid = 1;
-    } else if (FileCompareModificationTime(pFile->mFile) == 1) {
+    } else if (FileCompareModificationTime(pFile->mFile, cache) == 1) {
         invalid = 1;
         FileClose(pFile->mCacheHandle);
         pFile->mCacheHandle = -1;

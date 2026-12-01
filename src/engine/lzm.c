@@ -547,7 +547,8 @@ int sFlushMatch(unsigned char *out, int dist, int len, int mode, int limit, int 
     int lenBits;
     int range;
     int needed;
-    int first;
+    unsigned int first;
+    int code;
 
     total = 0;
     switch (mode) {
@@ -556,7 +557,7 @@ int sFlushMatch(unsigned char *out, int dist, int len, int mode, int limit, int 
 
         len -= 2;
         lenBits = sCalcLogMagnitude(len);
-        len &= (1 << (lenBits - 1)) - 1;
+        code = len & ((1 << (lenBits - 1)) - 1);
         maximum = (1 << bits) - 1;
         range = maximum - (pos > 0x10000 ? 0x10000 : pos);
         if (range != -1) {
@@ -568,7 +569,7 @@ int sFlushMatch(unsigned char *out, int dist, int len, int mode, int limit, int 
         }
         total = sWriteBits(1, lenBits + 1, out, 0);
         if (lenBits != 1) {
-            total += sWriteBits(len, lenBits - 1, out, total);
+            total += sWriteBits(code, lenBits - 1, out, total);
         }
         total += sWriteBits(dist, bits, out, total);
         break;
@@ -578,8 +579,8 @@ int sFlushMatch(unsigned char *out, int dist, int len, int mode, int limit, int 
 
         len -= 2;
         lenBits = sCalcLogMagnitude(len);
-        len &= (1 << (lenBits - 1)) - 1;
         needed = (lenBits + 1) + (lenBits - 1) + 16;
+        code = len & ((1 << (lenBits - 1)) - 1);
         maximum = (1 << bits) - 1;
         range = maximum - (pos > 0x10000 ? 0x10000 : pos);
         if (range != -1) {
@@ -599,7 +600,7 @@ int sFlushMatch(unsigned char *out, int dist, int len, int mode, int limit, int 
             BitsLeftInChunk = limit * 8;
             first = sWriteBits(1, lenBits + 1, out, total);
             if (lenBits != 1) {
-                total += sWriteBits(len, lenBits - 1, out, total);
+                total += sWriteBits(code, lenBits - 1, out, total);
             }
             first += sWriteBits(dist, bits, out, total);
             *state = first;
@@ -608,7 +609,7 @@ int sFlushMatch(unsigned char *out, int dist, int len, int mode, int limit, int 
         } else {
             total = sWriteBits(1, lenBits + 1, out, 0);
             if (lenBits != 1) {
-                total += sWriteBits(len, lenBits - 1, out, total);
+                total += sWriteBits(code, lenBits - 1, out, total);
             }
             total += sWriteBits(dist, bits, out, total);
             *state += total;
@@ -634,7 +635,7 @@ int sFlushMatch(unsigned char *out, int dist, int len, int mode, int limit, int 
             out[2] = (dist & 0xFF00) >> 8;
             total = 3;
         } else {
-            for (pos = *state - 3; pos < limit; pos++) {
+            for (first = *state - 3; first < limit; first++) {
                 out[total++] = 0x80;
             }
             out[total++] = len & 0x7F;

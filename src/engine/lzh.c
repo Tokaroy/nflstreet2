@@ -1367,14 +1367,13 @@ void _LZHHuffDecodeBuildTableR(short node, LZHDecodeEntry_t *pLeaf)
     short depth;
     short value;
     short size;
-    short count;
     short index;
     short top;
 
-    _LZH_HeapSize++;
-    _LZH_Heap[_LZH_HeapSize].mUnknown02 = 0;
-    _LZH_Heap[_LZH_HeapSize].mUnknown00 = node;
     value = _LZH_DecodeTree[node][0];
+    _LZH_HeapSize++;
+    _LZH_Heap[_LZH_HeapSize].mUnknown00 = node;
+    _LZH_Heap[_LZH_HeapSize].mUnknown02 = 0;
     depth = 1;
     while (value > 0)
     {
@@ -1386,13 +1385,13 @@ void _LZHHuffDecodeBuildTableR(short node, LZHDecodeEntry_t *pLeaf)
     }
     pLeaf->mUnknown02 = depth;
     size = 1 << depth;
+    pLeaf->mUnknown00 = _LZH_NextFreeTable;
     index = _LZH_NextFreeTable;
-    pLeaf->mUnknown00 = index;
     _LZH_NextFreeTable += size;
     _LZH_pDecodeTable[index].mUnknown02 = 0;
     _LZH_pDecodeTable[index++].mUnknown00 = -value;
     depth = 0;
-    for (count = size - 1; count > 0; count--)
+    for (size--; size > 0; size--)
     {
         do
         {
@@ -1400,7 +1399,7 @@ void _LZHHuffDecodeBuildTableR(short node, LZHDecodeEntry_t *pLeaf)
             depth++;
         } while (++_LZH_Heap[top].mUnknown02 > 1);
         depth--;
-        _LZH_HeapSize = top;
+        _LZH_HeapSize++;
         value = _LZH_DecodeTree[_LZH_Heap[top].mUnknown00][1];
         while (depth > 0)
         {

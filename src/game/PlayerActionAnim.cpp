@@ -784,6 +784,9 @@ extern "C" int PlayerActionAnimSpeedBlendPhase(Table_80089904 *pTable, unsigned 
             unsigned char anim = pTable->mEntries[index].mUnknown0;
             if (index != pRecord->mUnknown12) {
                 pRecord->mUnknown12 = index;
+                // FAKEMATCH: the entry byte is read again after the mUnknown12 store; the
+                // first read only leaves the entry address formed before the compare
+                anim = pTable->mEntries[index].mUnknown0;
                 pRecord->mUnknown16 = 8;
                 PlayerLocoSwitchBlendPair((LocoBlendSet_t *)pObject, (Block_801BE60C *)pRecord, p, anim, (signed char)index, key, pA, pEntries, 8);
             }

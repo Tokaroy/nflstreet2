@@ -469,6 +469,8 @@ int RouteArrowAddCommand(RouteArrow_t *p, unsigned char *pCommand, Vector_80039F
         RouteArrowStartAtPlayer(p, &pPoint->mX);
         RouteArrowAddBlockPath(p, pCommand, pPoint);
         break;
+    case 6: case 18: case 21: case 25: case 48: case 50:
+        break;
     }
     return more;
 }
@@ -561,10 +563,7 @@ void RouteArrowBuild(RouteArrow_t *p)
             more = (pCommand[0] >> 7) ^ 1;
             more &= RouteArrowAddCommand(p, &command.mType, &point, hasOther);
             pCommand += 4;
-            // FAKEMATCH: the next command byte passes through a byte local before it gates more; same result
-            unsigned char c = pCommand[0];
-            if (c) c = more;
-            more = c;
+            more &= pCommand[0] != 0;
         } else more = 0;
     } while (more);
     RouteArrowSetStyle(p, &command.mType, hasOther);
