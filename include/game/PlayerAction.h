@@ -278,7 +278,7 @@ extern float gPlyrMoveFwdSpeed;
 
 #include "game/ScrmGetBallSpot.h"
 #include "game/PostPlayPhase.h"
-#include "game/cu_8008E978.h"
+#include "game/GamePhase.h"
 
 struct Block_800DFCEC {
     float mUnknown0, mUnknown4;

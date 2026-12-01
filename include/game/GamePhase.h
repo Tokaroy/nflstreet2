@@ -1,5 +1,5 @@
-#ifndef GAME_CU_8008E978_H
-#define GAME_CU_8008E978_H
+#ifndef GAME_GAMEPHASE_H
+#define GAME_GAMEPHASE_H
 
 #include "game/PlyrInfo.h"
 #include "game/AnmsSceneParams.h"

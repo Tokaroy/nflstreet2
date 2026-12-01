@@ -8,7 +8,7 @@
 #include "game/GameEndPhase.h"
 #include "game/PreGamePhase.h"
 #include "game/PlyrInfo.h"
-#include "game/cu_8008E978.h"
+#include "game/GamePhase.h"
 #include "game/Vec3Magnitude.h"
 #include "game/GamePlayGetMode.h"
 #include "engine/viewport.h"

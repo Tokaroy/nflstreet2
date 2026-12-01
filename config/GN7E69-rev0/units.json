@@ -662,7 +662,7 @@
     },
     "FEPlyrPoseTransitionCallback": {
       "address": "0x80089E70",
-      "evidence": "evidence.tsv function and name rows for the registered FEPlyrPoseTransitions.cpp holdout; event slot 214 in src/game/cu_8008E978.cpp points to the original code."
+      "evidence": "evidence.tsv function and name rows for the registered FEPlyrPoseTransitions.cpp holdout; event slot 214 in src/game/GamePhase.cpp points to the original code."
     },
     "PlyrAlignMoveToTarget": {
       "address": "0x800E2FE4",
@@ -12915,9 +12915,9 @@
       ]
     },
     {
-      "source": "src/game/cu_8008E978.cpp",
+      "source": "src/game/GamePhase.cpp",
       "profile": "game_cpp_holdouts",
-      "evidence": "evidence.tsv unit row 0x8008E978-0x800CF84C (src/game/cu_8008E978.cpp), its data rows (.rodata 0x80296038, .sbss 0x803EC900, .bss 0x8030C070) and the linker rows of the discarded functions.",
+      "evidence": "evidence.tsv unit row 0x8008E978-0x800CF84C (src/game/GamePhase.cpp), its data rows (.rodata 0x80296038, .sbss 0x803EC900, .bss 0x8030C070) and the linker rows of the discarded functions.",
       "sections": [
         {
           "section": ".text",
@@ -13233,7 +13233,7 @@
             "evidence": "evidence.tsv source-form 0x800CDE50-0x800CE158"
           }
         ],
-        "evidence": "comparisons.json partials of src/game/cu_8008E978.cpp: the 28 functions whose compiled bytes differ from the target keep the original bytes; each names its HOLDOUT: source-form row (owner rulings of 2026-11-19 and 2026-11-20)."
+        "evidence": "comparisons.json partials of src/game/GamePhase.cpp: the 28 functions whose compiled bytes differ from the target keep the original bytes; each names its HOLDOUT: source-form row (owner rulings of 2026-11-19 and 2026-11-20)."
       },
       "link_roots": {
         "discarded": [

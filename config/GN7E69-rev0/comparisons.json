@@ -10355,9 +10355,9 @@
       ]
     },
     {
-      "source": "src/game/cu_8008E978.cpp",
+      "source": "src/game/GamePhase.cpp",
       "profile": "game_cpp",
-      "evidence": "evidence.tsv unit row 0x8008E978-0x800CF84C (src/game/cu_8008E978.cpp), its function rows, the data row 0x80296038-0x80298060 and the linker and source-form rows. One translation unit (swarm s2 scout: one static initializer, data in link order, end-of-unit tables); the 101 comparison fragments are merged into it in address order. Linked with holdouts (units.json, owner ruling 2026-11-19); the registered functions that are not exact keep the original bytes and stay measured here. The discarded functions are file-static bodies whose code SN's linker removed; only their constant pools survive.",
+      "evidence": "evidence.tsv unit row 0x8008E978-0x800CF84C (src/game/GamePhase.cpp), its function rows, the data row 0x80296038-0x80298060 and the linker and source-form rows. One translation unit (swarm s2 scout: one static initializer, data in link order, end-of-unit tables); the 101 comparison fragments are merged into it in address order. Linked with holdouts (units.json, owner ruling 2026-11-19); the registered functions that are not exact keep the original bytes and stay measured here. The discarded functions are file-static bodies whose code SN's linker removed; only their constant pools survive.",
       "sections": [
         {
           "section": ".text",

@@ -27,7 +27,7 @@
 #include "game/bitstream.h"
 #include "game/BigObjInst.h"
 #include "game/AudmonEvent.h"
-#include "game/cu_8008E978.h"
+#include "game/GamePhase.h"
 #include "game/Ball.h"
 #include "game/ScrmGetBallSpot.h"
 #include "game/AnimChanStartAnim.h"

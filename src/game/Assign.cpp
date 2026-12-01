@@ -47,7 +47,7 @@
 #include "game/PreSnapPhase.h"
 #include "game/Record_8011F4F8.h"
 #include "game/AnimStStateData.h"
-#include "game/cu_8008E978.h"
+#include "game/GamePhase.h"
 #include "game/GameEndPhase.h"
 #include "game/Move_8011AB38.h"
 #include "game/Record_800CE608.h"

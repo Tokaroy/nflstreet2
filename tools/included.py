@@ -3,7 +3,7 @@ function and label of the object.
 
 Some objects of the game hold several original source files compiled as one translation unit: the
 build's source is a wrapper that `#include`s the files in address order (owner ruling of
-2026-11-04, first used for src/game/cu_8008E978.cpp). The object, its link and its comparisons stay
+2026-11-04, first used for src/game/GamePhase.cpp). The object, its link and its comparisons stay
 the wrapper's; this module lets the per-file tools (files_closed.py, trial.py) see the included
 files as files of their own.
 

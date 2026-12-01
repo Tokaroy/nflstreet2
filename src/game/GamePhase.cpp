@@ -1,8 +1,10 @@
-// cu_8008E978.cpp: one compiled object of the game's on-field code (one static initializer,
-// 0x800CF100) split here into 54 source files by subsystem: player animation, catching, defensive
-// AI, the game phases, Gamebreaker, contact and the turbo meters. The files are #included below in
-// address order. This file keeps what they share: the declarations, the data defined before the
-// first of them, the static initializer's objects and the phase-table wrappers at the end.
+// GamePhase.cpp: the game's phase machinery (the phase objects its static initializer 0x800CF100
+// creates and the phase table's enter, update and exit hooks at the end) and the one compiled
+// object of the game's on-field code, split here into 54 source files by subsystem: player
+// animation, catching, defensive AI, the game phases, Gamebreaker, contact and the turbo meters.
+// The files are #included below in address order. This file keeps what they share: the
+// declarations, the data defined before the first of them, the static initializer's objects and
+// the phase-table wrappers at the end.
 #include "engine/EvMonDesc.h"
 #include "game/StyleTracker.h"
 #include "game/StepSeq.h"
@@ -64,7 +66,7 @@
 #include "game/AudmonEvent.h"
 #include "game/Record_8011F518.h"
 #include "game/Ball.h"
-#include "game/cu_8008E978.h"
+#include "game/GamePhase.h"
 #include "game/PreSnapPhase.h"
 #include "game/PostPlayPhase.h"
 #include "game/PreGamePhase.h"

@@ -3,7 +3,7 @@
 
 #include "game/PlyrInfo.h"
 #include "game/AnimStStateData.h"
-#include "game/cu_8008E978.h"
+#include "game/GamePhase.h"
 
 /* 60-byte records that CatchAnimBuildMirrorTable copies into the buffer at +3048 of
    Record_80097518. */
