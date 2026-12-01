@@ -612,7 +612,7 @@ void ChallengeSendGoalList(int flag)
 {
     if (ChallengeIsActive()) {
         int results[4];
-        Arg_8021D7B8 args[7];
+        UISHintArgT args[7];
         unsigned char i;
         int count;
 

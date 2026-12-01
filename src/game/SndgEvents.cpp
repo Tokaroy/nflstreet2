@@ -5,12 +5,12 @@
 #include "game/PlayBookGetPlay.h"
 #include "game/SndgPathfinder.h"
 #include "game/Block_800C9D6C.h"
-#include "game/Object_8003DEC4.h"
+#include "game/PlyrObj.h"
 #include "game/LevelSurface.h"
 #include "game/ScrmGetBallSpot.h"
 #include "game/Replay.h"
 #include "game/SndgCrowd.h"
-#include "game/Object_80039F5C.h"
+#include "game/PlyrInfo.h"
 #include "game/AudmonEvent.h"
 #include "game/Ball.h"
 #include "game/PlayBookDb.h"
@@ -41,7 +41,7 @@ void SndgAmbObjStop(int type, unsigned int index);
 void SndgAmbPostCue(int type);
 int SndgAmbObjExists(int type, unsigned int index);
 unsigned int SndgAmbObjFindSlot(int type, int value);
-void SndgSoundObjControl(int type, int mode, Vector_80039F5C *pPos, void *pObject, int index);
+void SndgSoundObjControl(int type, int mode, Vec3_t *pPos, void *pObject, int index);
 void SndgSoundObjUpdateFromEvent(int type, AudmonEvent_t *pRecord);
 void SndgFadeOutChannelGroup(void);
 void SndgSpchSetPlayFlags(int flags);
@@ -62,11 +62,11 @@ void SndgEventLoadFormationBank(void);
 void SndgEventCycleBanks77(void);
 void SndgEventLoadLevelBank(void);
 void SndgEventLoadTeamBanks(void);
-int SndgEventPlayVariant18(Vector_80039F5C *pPos);
-int SndgEventPlayVariant24(Vector_80039F5C *pPos);
-void SndgEventQueueDelayed(Vector_80039F5C *pPos);
-int SndgEventPlayGroup(int id, Vector_80039F5C *pPos);
-int SndgEventPlayGroupVolume(int id, Vector_80039F5C *pPos, unsigned int volume);
+int SndgEventPlayVariant18(Vec3_t *pPos);
+int SndgEventPlayVariant24(Vec3_t *pPos);
+void SndgEventQueueDelayed(Vec3_t *pPos);
+int SndgEventPlayGroup(int id, Vec3_t *pPos);
+int SndgEventPlayGroupVolume(int id, Vec3_t *pPos, unsigned int volume);
 int SndgEventGetFootstepSfx(int unused, int value);
 
 
@@ -80,7 +80,7 @@ void SndgSfxStop(int id);
 int SndgRequestBank(unsigned int channel, int id, void (*callback)(int handle));
 int SndgIsBankIndexLoaded(int channel, int id);
 int SndgIsBankReady(unsigned int channel);
-int SndgSfxPlayVolume(int id, Vector_80039F5C *pos, unsigned char volume);
+int SndgSfxPlayVolume(int id, Vec3_t *pos, unsigned char volume);
 unsigned char SndgSfxGetVolume(int id);
 unsigned char SndgIsInit(void);
 void SndgNullUpdate(void);
@@ -99,7 +99,7 @@ static const unsigned char _SndgEvent_aSfxGroups[][2] = {
     {0x44, 4}, {0x66, 2}, {0x4C, 2}, {0x48, 4}, {0x50, 4}, {0x54, 4},
     {0x58, 4}, {0x5C, 4}, {0x60, 4}, {0x64, 2}, {0x4E, 2},
 };
-static Vector_80039F5C _SndgEvent_DelayedPos;
+static Vec3_t _SndgEvent_DelayedPos;
 extern int lbl_803EA6C0;
 extern unsigned char lbl_803EA6C4;
 extern unsigned char lbl_803EA6C5;
@@ -139,7 +139,7 @@ static int _SndgEvent_iRandomPool8;
 
 
 void SndgSfxSetVolume(int index, int value, unsigned char volume);
-int SndgSfxPlay(int index, Vector_80039F5C *p);
+int SndgSfxPlay(int index, Vec3_t *p);
 
 extern unsigned char lbl_803EA6CC;
 extern unsigned char lbl_803EA6CD;
@@ -148,8 +148,8 @@ extern unsigned char lbl_803EA6F9;
 extern unsigned char lbl_803EA6D9;
 extern unsigned char lbl_803EA6DA;
 
-int SndgEventPlaySfx34(Vector_80039F5C *p);
-int SndgEventPlaySfx35(Vector_80039F5C *p);
+int SndgEventPlaySfx34(Vec3_t *p);
+int SndgEventPlaySfx35(Vec3_t *p);
 void SndgEventSetSfx34Volume(void);
 int SndgEventGetSurfaceSfx(int value);
 void SndgEventSetCrowdCycle(int value);
@@ -171,7 +171,7 @@ void SndgEventSetSfx5Volume(int value)
 void SndgEventProcess(AudmonEvent_t *p)
 {
     int value;
-    Vector_80039F5C *pos;
+    Vec3_t *pos;
 
     switch (p->mType) {
     case 53: SndgSfxPlay(48, &p->mPos); break;
@@ -195,8 +195,8 @@ void SndgEventProcess(AudmonEvent_t *p)
     case 109: case 130: SndgSetVolumeOption(2, (unsigned char)(GameOptionsGet(5) * 10) & ~1U); break;
     case 88: {
         value = 15;
-        Object_80039F5C *player = PlyrRefGetPlayer(&p->mUnknown0);
-        Object_8003DEC4 *pose = (Object_8003DEC4 *)player->mpUnknown4;
+        PlyrInfo_t *player = PlyrRefGetPlayer(&p->mUnknown0);
+        PlyrObj_t *pose = (PlyrObj_t *)player->mpUnknown4;
         if (pose && pose->mUnknown972) value = ((LevelSurface_t *)pose->mUnknown972)->mSurface;
         int id = SndgEventGetSurfaceSfx(value);
         if (BallGetCurrentHolder() == player) {
@@ -231,8 +231,8 @@ void SndgEventProcess(AudmonEvent_t *p)
     }
     case 36: {
         value = 15;
-        Object_80039F5C *player = PlyrRefGetPlayer(&p->mUnknown0);
-        Object_8003DEC4 *pose = (Object_8003DEC4 *)player->mpUnknown4;
+        PlyrInfo_t *player = PlyrRefGetPlayer(&p->mUnknown0);
+        PlyrObj_t *pose = (PlyrObj_t *)player->mpUnknown4;
         if (pose && pose->mUnknown972) value = ((LevelSurface_t *)pose->mUnknown972)->mSurface;
         int state = StadiumGetVenue();
         lbl_803EA6D1 = (lbl_803EA6D1 + 1) % 2;
@@ -421,8 +421,8 @@ void SndgEventProcess(AudmonEvent_t *p)
     case 25: SndgSfxPlay(137, 0); break;
     case 26: SndgSfxPlay(138, 0); break;
     case 35: {
-        Object_80039F5C *a = (Object_80039F5C *)p->mUnknown10.mpObject;
-        Object_80039F5C *b = (Object_80039F5C *)p->mUnknown14;
+        PlyrInfo_t *a = (PlyrInfo_t *)p->mUnknown10.mpObject;
+        PlyrInfo_t *b = (PlyrInfo_t *)p->mUnknown14;
         int id;
         if (a->mUnknown560.mUnknown28 > gPlyrMoveFwdSpeed * 3144.409912109375f ||
             b->mUnknown560.mUnknown28 > gPlyrMoveFwdSpeed * 3144.409912109375f || GamebreakerSceneIsRunning()) {
@@ -454,7 +454,7 @@ void SndgEventProcess(AudmonEvent_t *p)
         break;
     case 144: SndgSfxPlay(1, &p->mPos); break;
     case 157: {
-        Object_80039F5C *player = PlyrRefGetPlayer(&p->mUnknown0);
+        PlyrInfo_t *player = PlyrRefGetPlayer(&p->mUnknown0);
         if (MiniGameGetType() != 1) {
             if (!lbl_803EA6F9) SndgMusicSetMode(9);
             else lbl_803EA6F9 = 0;
@@ -469,7 +469,7 @@ void SndgEventProcess(AudmonEvent_t *p)
     case 104:
         SndgSfxPlay(64, &p->mPos);
         if (MiniGameGetType()) {
-            Object_80039F5C *player = PlyrRefGetPlayer(&p->mUnknown0);
+            PlyrInfo_t *player = PlyrRefGetPlayer(&p->mUnknown0);
             if (!lbl_803EA6F9) SndgMusicSetMode(7);
             SndgCrowdTriggerEvent(6, player->mIdBytes[2]);
             lbl_803EA6F8 = 1;
@@ -477,7 +477,7 @@ void SndgEventProcess(AudmonEvent_t *p)
         break;
     case 105:
         if (MiniGameGetType()) {
-            Object_80039F5C *player = PlyrRefGetPlayer(&p->mUnknown0);
+            PlyrInfo_t *player = PlyrRefGetPlayer(&p->mUnknown0);
             // FAKEMATCH: the hold flag is cleared in both arms instead of once after the if; same stores
             if (!lbl_803EA6F9 || SndgMusicGetMode() == 7) {
                 SndgMusicSetMode(8);
@@ -497,7 +497,7 @@ void SndgEventProcess(AudmonEvent_t *p)
         int state = p->mUnknown14;
         int previous = p->mUnknown18;
         SndgFadeOutChannelGroup();
-        Object_80039F5C *player = PlyrRefGetPlayer(&p->mUnknown0);
+        PlyrInfo_t *player = PlyrRefGetPlayer(&p->mUnknown0);
         int id;
         if (((unsigned int)state <= 1 || state == 3 || state == 5 || state == 7) &&
             ((unsigned int)previous <= 1 || previous == 3 || previous == 5 || previous == 7)) {
@@ -732,7 +732,7 @@ void SndgEventLoadTeamBanks(void)
     unsigned short index = 0;
     unsigned int count = ScrmGetTeamPlayerCount(side);
     for (; index < count; ++index) {
-        Object_80039F5C *p = PlyrGet(side, index);
+        PlyrInfo_t *p = PlyrGet(side, index);
         if (!p->mUnknown2914) { value = p->mUnknown2912; break; }
     }
     lbl_803EA6DC = (lbl_803EA6DC + 1) % 3;
@@ -748,9 +748,9 @@ void SndgEventLoadTeamBanks(void)
     SndgRequestBank(16, other, 0);
 }
 
-void SndgEventPostBallContact(Object_80039F5C *p, Ball_t *ball)
+void SndgEventPostBallContact(PlyrInfo_t *p, Ball_t *ball)
 {
-    Vector_80039F5C pos, velocity;
+    Vec3_t pos, velocity;
     FieldPoint_t delta;
     BallGetPosition(ball, &pos);
     int nearby = 0;
@@ -764,7 +764,7 @@ void SndgEventPostBallContact(Object_80039F5C *p, Ball_t *ball)
 
 void SndgEventPostBallValue(int *value, Ball_t *ball)
 {
-    Vector_80039F5C pos;
+    Vec3_t pos;
     BallGetPosition(ball, &pos);
     AudmonEventPostId(29, &pos, *value, 0, 0, ball->mState.mIndex);
 }
@@ -772,7 +772,7 @@ void SndgEventPostBallValue(int *value, Ball_t *ball)
 void SndgEventPostRecord(void *record)
 {
     SndgEventRecord_t *p = (SndgEventRecord_t *)record;
-    Vector_80039F5C pos;
+    Vec3_t pos;
     pos.mX = p->mUnknownC;
     pos.mY = p->mUnknown10;
     pos.mZ = 0.0f;
@@ -832,14 +832,14 @@ void SndgEventPlayReplaySfx(int id)
     if (++lbl_803EA6F0 > 2) lbl_803EA6F0 = 2;
 }
 
-int SndgEventPlayVariant18(Vector_80039F5C *pos)
+int SndgEventPlayVariant18(Vec3_t *pos)
 {
     unsigned int step = SyncRandGetRange(1, 2) + 1;
     lbl_803EA6D6 = (lbl_803EA6D6 + step) % 6;
     return SndgSfxPlay(lbl_803EA6D6 + 18, pos);
 }
 
-int SndgEventPlayVariant24(Vector_80039F5C *pos)
+int SndgEventPlayVariant24(Vec3_t *pos)
 {
     unsigned int step = SyncRandGetRange(1, 2) + 1;
     lbl_803EA6D7 = (lbl_803EA6D7 + step) % 4;
@@ -855,7 +855,7 @@ void SndgEventUpdateDelayed(void)
     }
 }
 
-void SndgEventQueueDelayed(Vector_80039F5C *pos)
+void SndgEventQueueDelayed(Vec3_t *pos)
 {
     if (lbl_803EA6E8 == -1) {
         lbl_803EA6E8 = SysGetSystemTime() + 6;
@@ -865,13 +865,13 @@ void SndgEventQueueDelayed(Vector_80039F5C *pos)
     }
 }
 
-int SndgEventPlaySfx34(Vector_80039F5C *p)
+int SndgEventPlaySfx34(Vec3_t *p)
 {
     lbl_803EA6D9 = 0;
     return SndgSfxPlay(34, p);
 }
 
-int SndgEventPlaySfx35(Vector_80039F5C *p)
+int SndgEventPlaySfx35(Vec3_t *p)
 {
     lbl_803EA6DA = 0;
     return SndgSfxPlay(35, p);
@@ -882,13 +882,13 @@ void SndgEventSetSfx34Volume(void)
     SndgSfxSetVolume(lbl_803EA6D9 + 34, 100, 0);
 }
 
-int SndgEventPlayGroup(int id, Vector_80039F5C *pos)
+int SndgEventPlayGroup(int id, Vec3_t *pos)
 {
     if (++lbl_802D63D0[id] >= _SndgEvent_aSfxGroups[id][1]) lbl_802D63D0[id] = 0;
     return SndgSfxPlay(_SndgEvent_aSfxGroups[id][0] + lbl_802D63D0[id], pos);
 }
 
-int SndgEventPlayGroupVolume(int id, Vector_80039F5C *pos, unsigned int volume)
+int SndgEventPlayGroupVolume(int id, Vec3_t *pos, unsigned int volume)
 {
     if (++lbl_802D63D0[id] >= _SndgEvent_aSfxGroups[id][1]) lbl_802D63D0[id] = 0;
     int sound = _SndgEvent_aSfxGroups[id][0] + lbl_802D63D0[id];

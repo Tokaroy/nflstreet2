@@ -1,7 +1,7 @@
 #ifndef GAME_BIG_OBJ_H
 #define GAME_BIG_OBJ_H
 
-#include "game/Object_8003DEC4.h"
+#include "game/PlyrObj.h"
 #include "game/BigObjInst.h"
 #include "game/Ball.h"
 #include "game/LevelSurface.h"
@@ -24,10 +24,10 @@ struct BigObjFlags_t {
 /* 548-byte object of pool type 28, one per placed object. */
 struct BigObj_t {
     int mUnknown0;
-    Vector_80039F5C mPos;
+    Vec3_t mPos;
     char mUnknown16[4];
     int (*mUnknown20)(BigObj_t *pObject);
-    Quat_801EB488 mRot;
+    Quat_t mRot;
     char mUnknown40[132];
     union {
         AnimPose_t mUnknown172;

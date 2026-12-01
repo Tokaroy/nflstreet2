@@ -1,8 +1,8 @@
 #ifndef GAME_ITEM_80097440_H
 #define GAME_ITEM_80097440_H
 
-#include "game/Object_80039F5C.h"
-#include "game/Block_801BE60C.h"
+#include "game/PlyrInfo.h"
+#include "game/AnimStStateData.h"
 #include "game/cu_8008E978.h"
 
 /* 60-byte records that CatchAnimBuildMirrorTable copies into the buffer at +3048 of
@@ -12,8 +12,8 @@ struct Item_80097440 {
     unsigned char mUnknown4;
     unsigned char mUnknown5;
     unsigned char mUnknown6[2];
-    Vector_80039F5C mUnknown8;
-    Vector_80039F5C mUnknown14;
+    Vec3_t mUnknown8;
+    Vec3_t mUnknown14;
     float mUnknown20;
     unsigned short mUnknown24;
     unsigned char mUnknown26[2];
@@ -74,24 +74,24 @@ struct Block_80099630 {
 };
 
 /* 12-byte block allocated by CatchUpInit under the id 'ctup'. */
-struct Block_8009AB34 {
+struct CatchUpState_t {
     float mUnknown0[2];
     unsigned char mUnknown8;
 };
 
-/* 16-byte callback records copied into Block_8009B5E8 by CelebrationBlocksSetEntry. */
-struct Entry_8009B87C {
+/* 16-byte callback records copied into CelebrationBlockData_t by CelebrationBlocksSetEntry. */
+struct CelebrationBlockFns_t {
     int (*mpCallback0)(int value, int *pData);
     int (*mpCallback4)(int *pData);
     void (*mpCallback8)(int *pData);
     float (*mpCallbackC)(int *pData);
 };
 
-/* The 300 bytes at +4 of Block_8009B720 that CelebrationBlockLoad copies and
+/* The 300 bytes at +4 of CelebrationBlock_t that CelebrationBlockLoad copies and
    CelebrationBlockCompare checks. */
-struct Block_8009B5E8 {
+struct CelebrationBlockData_t {
     int mUnknown0;
-    Entry_8009B87C mEntries[2];
+    CelebrationBlockFns_t mEntries[2];
     unsigned int mUnknown24;
     int mUnknown28[63];
     unsigned char mUnknown124[3];
@@ -100,15 +100,15 @@ struct Block_8009B5E8 {
 };
 
 /* 304-byte blocks allocated by CelebrationBlocksInit under the id 'celb'. */
-struct Block_8009B720 {
+struct CelebrationBlock_t {
     void *mpUnknown0;
-    Block_8009B5E8 mUnknown4;
+    CelebrationBlockData_t mUnknown4;
 };
 
-/* 24-byte entries at +44 of Block_8009C6F4. */
+/* 24-byte entries at +44 of PlyrTrack_t. */
 struct Entry_8009C684 {
-    void (*mpCallback0)(Object_80039F5C *p, Vector_80039F5C *pVec, void *pData);
-    Vector_80039F5C mUnknown4;
+    void (*mpCallback0)(PlyrInfo_t *p, Vec3_t *pVec, void *pData);
+    Vec3_t mUnknown4;
     unsigned char mUnknown10[8];
 };
 
@@ -121,32 +121,34 @@ struct Data_80096E74 {
 
 /* Record passed to PlyrTrackStart, PlyrTrackCheckHeadLimit and PlyrTrackUpdate. Only the
    accessed fields are declared; the size is unknown. */
-struct Block_8009C6F4 {
+struct PlyrTrack_t {
     int mUnknown0;
     unsigned short mUnknown4;
     unsigned short mUnknown6;
     unsigned int mUnknown8;
     short mUnknownC;
     short mUnknownE;
-    Vector_80039F5C mUnknown10;
+    Vec3_t mUnknown10;
     int mUnknown1C[3];
     AnimPose_t *mpPose;
     Entry_8009C684 mEntries[2];
 };
 
-struct Entry_8009D964 {
+/* One of the six timers of GameClockState_t: running flag +0, reload +4, count +8, start
+   value +0xC, ticks left +0x10, pause flags +0x14. */
+struct GameClockTimer_t {
     int mUnknown0;
-    int mUnknown4;
-    int mUnknown8;
+    unsigned int mUnknown4;
+    unsigned int mUnknown8;
     int mUnknownC;
-    int mUnknown10;
+    unsigned int mUnknown10;
     int mUnknown14;
 };
 
 /* Allocated through SyncStateRegister under the id 'clck' (GameClockInit). */
-struct Block_8009D474 {
+struct GameClockState_t {
     int mUnknown0;
-    Entry_8009D964 mEntries[6];
+    GameClockTimer_t mEntries[6];
     int mUnknown94;
     int mUnknown98;
 };

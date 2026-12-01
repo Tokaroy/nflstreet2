@@ -1,7 +1,7 @@
 // HandoffCam.cpp: the camera follow after a handoff.
 
 
-extern "C" int HandoffCamIsExchange(Object_80039F5C *a, Object_80039F5C *b)
+extern "C" int HandoffCamIsExchange(PlyrInfo_t *a, PlyrInfo_t *b)
 {
     int result = 0;
 
@@ -15,7 +15,7 @@ extern "C" int HandoffCamIsExchange(Object_80039F5C *a, Object_80039F5C *b)
     return result;
 }
 
-extern "C" unsigned char HandoffCamGetDuration(Object_80039F5C *p)
+extern "C" unsigned char HandoffCamGetDuration(PlyrInfo_t *p)
 {
     short average;
 
@@ -26,14 +26,14 @@ extern "C" unsigned char HandoffCamGetDuration(Object_80039F5C *p)
 
 extern "C" int HandoffCamShouldEnd(void)
 {
-    Object_80039F5C *p = BallGetCurrentHolder();
-    Input_800B6D34 input;
+    PlyrInfo_t *p = BallGetCurrentHolder();
+    PlyrCtrlInput_t input;
 
     if (_HandoffCam_sState.mUnknown4 == 0) {
         return 1;
     }
     if (p != 0) {
-        Object_80039F5C *pOther;
+        PlyrInfo_t *pOther;
 
         PlyrCtrlReadInput(p, &input);
         if (input.mUnknown94 & 1) {
@@ -53,7 +53,7 @@ extern "C" int HandoffCamShouldEnd(void)
 
 extern "C" void HandoffCamEnd(void)
 {
-    Object_80039F5C *p;
+    PlyrInfo_t *p;
     int team;
 
     HandoffCamReset();
@@ -68,7 +68,7 @@ extern "C" void HandoffCamEnd(void)
     }
 }
 
-extern "C" void HandoffCamStart(Object_80039F5C *a, Object_80039F5C *b)
+extern "C" void HandoffCamStart(PlyrInfo_t *a, PlyrInfo_t *b)
 {
     HandoffCamReset();
     if (HandoffCamIsExchange(a, b)) {

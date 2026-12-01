@@ -3,7 +3,7 @@
    pose, blends 64-value weight sets and builds the pose's bone matrices. */
 #include "game/AnimRootItem.h"
 #include "game/AnimFrameHeader.h"
-#include "game/Object_8003DEC4.h"
+#include "game/PlyrObj.h"
 #include "game/AnimQuantContext.h"
 #include "game/Ball.h"
 #include "game/fn_801D2B7C.h"
@@ -20,9 +20,9 @@ void MatPushUnit(void);
 void MatPop(void);
 void MatRotY(int a);
 void MatTranslate(float *p);
-void QuatToEulerYZX(int *pAngles, Quat_801EB488 *pRot);
-void QuatFromEulerYZX(Quat_801EB488 *pOut, int a, int b, int c);
-void QuatSlerp(Quat_801EB488 *pOut, Quat_801EB488 *pA, Quat_801EB488 *pB, float t);
+void QuatToEulerYZX(int *pAngles, Quat_t *pRot);
+void QuatFromEulerYZX(Quat_t *pOut, int a, int b, int c);
+void QuatSlerp(Quat_t *pOut, Quat_t *pA, Quat_t *pB, float t);
 void Vec3Lerp(float *pOut, float *pA, float *pB, float t);
 void fn_802338D4(AnimPose_t *pPose, AnimSkeleton_t *pSkeleton, unsigned int flags);
 }
@@ -135,8 +135,8 @@ void AnimInterpAngles(short *pPrev, short *pFrom, short *pTo, short *pNext, floa
 void AnimBlendPoseAngles(AnimPose_t *pOut, AnimPose_t *pA, AnimPose_t *pPrev, AnimPose_t *pNext, float t,
                  unsigned char a)
 {
-    Quat_801EB488 rotA;
-    Quat_801EB488 rot;
+    Quat_t rotA;
+    Quat_t rot;
     int angles[3];
     unsigned int i;
 
@@ -203,7 +203,7 @@ void AnimDecompressFrame(unsigned char *pDestination, unsigned char *pSource, An
                 pPair->mUnknown4);
 }
 
-void AnimBlendEntries(Object_8003DEC4 *pObject, AnimBlendList *pBlend, int count)
+void AnimBlendEntries(PlyrObj_t *pObject, AnimBlendList *pBlend, int count)
 {
     AnimPose_t pose;
     short samples[64 * 3];
@@ -275,7 +275,7 @@ void AnimBlendEntries(Object_8003DEC4 *pObject, AnimBlendList *pBlend, int count
     }
 }
 
-void AnimBlendRootAngles(Object_8003DEC4 *pObject, AnimRootItem *pItems, unsigned short count, void *p)
+void AnimBlendRootAngles(PlyrObj_t *pObject, AnimRootItem *pItems, unsigned short count, void *p)
 {
     int angles[3];
     float total = 0.0f;
@@ -308,7 +308,7 @@ void AnimBlendRootAngles(Object_8003DEC4 *pObject, AnimRootItem *pItems, unsigne
     }
 }
 
-void AnimBlendRawEntries(Object_8003DEC4 *pObject, AnimBlendList *pBlend, unsigned int index, int count)
+void AnimBlendRawEntries(PlyrObj_t *pObject, AnimBlendList *pBlend, unsigned int index, int count)
 {
     AnimPose_t pose;
     short samples[32 * 3];
@@ -395,7 +395,7 @@ void AnimResetWeights(float *pValues)
     AnimClearWeights(pValues);
 }
 
-void AnimBuildPoseMatrices(Object_8003DEC4 *pObject)
+void AnimBuildPoseMatrices(PlyrObj_t *pObject)
 {
     MatPushUnit();
     if (!(pObject->mUnknown20 & 0x2000)) {

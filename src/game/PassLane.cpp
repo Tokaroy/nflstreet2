@@ -8,11 +8,11 @@ static inline void _PassLaneAssertRange(float, float, float)
 
 #define PASSLANE_ASSERT_RANGE(v, lo, hi) _PassLaneAssertRange(v, lo, hi)
 
-extern "C" int PassLaneRateReceiver(Object_80039F5C *p, int kind, unsigned char *pLevel)
+extern "C" int PassLaneRateReceiver(PlyrInfo_t *p, int kind, unsigned char *pLevel)
 {
     unsigned char level = 0;
     int result = 0;
-    Object_80039F5C *pCarrier = BallGetCurrentHolder();
+    PlyrInfo_t *pCarrier = BallGetCurrentHolder();
 
     if (pCarrier != 0 && pCarrier->mIdBytes[2] == p->mIdBytes[2]) {
         FieldPoint_t field;
@@ -76,7 +76,7 @@ extern "C" int PassLaneRateReceiver(Object_80039F5C *p, int kind, unsigned char 
                 count = ScrmGetTeamPlayerCount((unsigned char)other);
                 for (i = 0; i < count; i++) {
                     unsigned char previous = level;
-                    Object_80039F5C *pDefender = PlyrGet((unsigned char)other, i);
+                    PlyrInfo_t *pDefender = PlyrGet((unsigned char)other, i);
                     float defenderRating;
                     int state;
                     float defenderDistance;
@@ -130,7 +130,7 @@ extern "C" int PassLaneRateReceiver(Object_80039F5C *p, int kind, unsigned char 
                             }
                             if (result != 2 && defenderGap < carrierDistance) {
                                 int diff = MathAngleDiff(carrierAngle, leadAngle);
-                                Vector_80039F5C lane;
+                                Vec3_t lane;
 
                                 lane.mX = target.mX;
                                 lane.mY = target.mY;
@@ -215,7 +215,7 @@ extern "C" int PassLaneRateReceiver(Object_80039F5C *p, int kind, unsigned char 
     return result;
 }
 
-extern "C" int PlyrGetZoneIndex(Object_80039F5C *p)
+extern "C" int PlyrGetZoneIndex(PlyrInfo_t *p)
 {
     State_80039F5C *pState = p->mpState;
     signed char result = 0;
@@ -236,7 +236,7 @@ extern "C" void PassLaneUpdateReceivers(void)
     State_8011F4EC *pState = fn_8011F4EC();
 
     if (ScrmIsNotReplay() == 0) {
-        Object_80039F5C *pCarrier = BallGetCurrentHolder();
+        PlyrInfo_t *pCarrier = BallGetCurrentHolder();
         unsigned char start = pState->mUnknown1C4;
         unsigned char i = start;
         unsigned char found;
@@ -251,7 +251,7 @@ extern "C" void PassLaneUpdateReceivers(void)
             pState->mUnknown1C1[i] = PlayBookGetReceiver(ScrmGetOffenseTeam(), i, &found);
         }
         if (pCarrier != 0 && (pCarrier->mpState->mId == 18 || pCarrier->mpState->mId == 15)) {
-            Object_80039F5C *p = PlyrGet(ScrmGetOffenseTeam(), pState->mUnknown1C1[i]);
+            PlyrInfo_t *p = PlyrGet(ScrmGetOffenseTeam(), pState->mUnknown1C1[i]);
             int value;
 
             pState->mUnknown1B8[i] = PassLaneRateReceiver(p, 5, &level);
@@ -301,15 +301,15 @@ extern "C" unsigned char PassLaneGetReceiverRating(State_80039F5C *pState, unsig
     return result;
 }
 
-extern "C" float PassLaneSolveTarget(FieldPoint_t *pOut, Object_80039F5C *pPasser, Object_80039F5C *pReceiver, int ticks,
+extern "C" float PassLaneSolveTarget(FieldPoint_t *pOut, PlyrInfo_t *pPasser, PlyrInfo_t *pReceiver, int ticks,
                              FieldPoint_t *pLead, float *pSpeed, int *pAngle, FieldPoint_t *pAim)
 {
-    Vector_80039F5C landing;
+    Vec3_t landing;
     PlyrSlot_t passer = *(PlyrSlot_t *)pPasser;
     PlyrSlot_t receiver = *(PlyrSlot_t *)pReceiver;
     short passTicks = ticks;
-    Vector_80039F5C pos;
-    Vector_80039F5C velocity;
+    Vec3_t pos;
+    Vec3_t velocity;
     FieldPoint_t step;
     FieldPoint_t point;
     FieldPoint_t delta;
@@ -461,7 +461,7 @@ extern "C" float PassLaneSolveTarget(FieldPoint_t *pOut, Object_80039F5C *pPasse
     }
     flight = AssignGetPassSpeed(&passer.mObject, &receiver.mObject, 0.9f, &passTicks);
     pos = receiver.mObject.mMotion.mPos;
-    velocity = *(Vector_80039F5C *)&receiver.mObject.mMotion.mUnknown40;
+    velocity = *(Vec3_t *)&receiver.mObject.mMotion.mUnknown40;
     fn_80103F80(BallGetCurrent(), pos, velocity, receiver.mObject.mMotion.mUnknown28, receiver.mObject.mMotion.mUnknown32,
                 flight, &landing, &receiver.mObject);
     Vec2Sub(&span, &pReceiver->mMotion.mPos, &pPasser->mMotion.mPos);

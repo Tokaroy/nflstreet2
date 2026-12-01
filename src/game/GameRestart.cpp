@@ -85,7 +85,7 @@ extern "C" void GameRestartClearFlag(void)
 extern "C" void PracticeSpotHandleButton(int a, unsigned int b, float c)
 {
     Ball_t *pBall = BallGetCurrent();
-    Vector_80039F5C pos;
+    Vec3_t pos;
     FieldPoint_t delta;
 
     BallGetPosition(pBall, &pos);

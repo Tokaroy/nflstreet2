@@ -446,7 +446,7 @@ void PostPlayPhase::Shutdown()
 
 void PostPlayPhase::OnEnter(float dt)
 {
-    Vector_80039F5C pos;
+    Vec3_t pos;
 
     pos.mX = pos.mY = pos.mZ = 0.0f;
     SpchIGResetPlayResult();

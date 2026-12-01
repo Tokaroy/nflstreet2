@@ -16,7 +16,7 @@ int ScrmIsFieldFlipped(void);
 
 void RouteArrowStartAtPlayer(RouteArrow_t *p, float *pOut)
 {
-    Object_80039F5C *pObject = p->mpPlayer;
+    PlyrInfo_t *pObject = p->mpPlayer;
 
     pOut[0] = pObject->mMotion.mPos.mX;
     pOut[1] = pObject->mMotion.mPos.mY;
@@ -79,8 +79,8 @@ float AssignPlayInfoGetSpotX(void);
 int PlayAlignHasSlots(PlayBookPlay_t *pRecord);
 int AssignIsBlockBeforeRoute(void *);
 void PlyrStateMirrorMessage(int, void *);
-int AssignGetCoverSlot(Object_80039F5C *, void *);
-Object_80039F5C *AssignGetCoverReceiver(Object_80039F5C *, void *);
+int AssignGetCoverSlot(PlyrInfo_t *, void *);
+PlyrInfo_t *AssignGetCoverReceiver(PlyrInfo_t *, void *);
 void DefCoverGetZoneCenter(int, int, FieldPoint_t *);
 float ScrmGetSidelineX(void);
 float ScrmGetEndLineY(void);
@@ -117,7 +117,7 @@ int RouteArrowDraw(RouteArrow_t *p)
     return 0;
 }
 
-void RouteArrowFlushTurn(RouteArrow_t *p, Vector_80039F5C *pPoint, int angle)
+void RouteArrowFlushTurn(RouteArrow_t *p, Vec3_t *pPoint, int angle)
 {
     float length = 0.0f;
     int turn = 0;
@@ -151,7 +151,7 @@ void RouteArrowFlushTurn(RouteArrow_t *p, Vector_80039F5C *pPoint, int angle)
 }
 
 void RouteArrowAddSegment(RouteArrow_t *p, unsigned char *pCommand,
-                 Vector_80039F5C *pPoint, float *pLength, int *pAngle)
+                 Vec3_t *pPoint, float *pLength, int *pAngle)
 {
     int angle;
     float length;
@@ -169,7 +169,7 @@ void RouteArrowAddSegment(RouteArrow_t *p, unsigned char *pCommand,
     ArrowAddPoint(p->mArrow, pPoint);
 }
 
-void RouteArrowAddToSpot(RouteArrow_t *p, unsigned char *pCommand, Vector_80039F5C *pPoint)
+void RouteArrowAddToSpot(RouteArrow_t *p, unsigned char *pCommand, Vec3_t *pPoint)
 {
     unsigned char index = pCommand[1];
     if (pCommand[0] == 92) index += 14;
@@ -192,10 +192,10 @@ struct RouteArrowCmd_t {
     unsigned char mArgs[3];
 };
 
-void RouteArrowAddBlockPath(RouteArrow_t *p, unsigned char *pCommand, Vector_80039F5C *pPoint)
+void RouteArrowAddBlockPath(RouteArrow_t *p, unsigned char *pCommand, Vec3_t *pPoint)
 {
     RouteArrowCmd_t command;
-    Object_80039F5C *pPlayer = p->mpPlayer;
+    PlyrInfo_t *pPlayer = p->mpPlayer;
     FieldPoint_t origin;
     origin = ScrmGetBallSpot();
     AssignPlayInfoGetCover();
@@ -214,14 +214,14 @@ void RouteArrowAddBlockPath(RouteArrow_t *p, unsigned char *pCommand, Vector_800
         RouteArrowAddSegment(p, &command.mType, pPoint, 0, 0);
         return;
     }
-    Object_80039F5C *pOther = AssignGetCoverReceiver(pPlayer, pCommand);
+    PlyrInfo_t *pOther = AssignGetCoverReceiver(pPlayer, pCommand);
     if (pOther == PlyrGet(pOther->mIdBytes[2], 0)) {
         pOther = PlaySetGetKeyPlayer(PlayBookGetFormation(ScrmGetOffenseTeam()));
         if (pOther == PlyrGet(pOther->mIdBytes[2], 0)) {
             unsigned char i = 0;
             unsigned int count = ScrmGetTeamPlayerCount(ScrmGetOffenseTeam());
             if (i < count) do {
-                Object_80039F5C *pCandidate = PlyrGet(ScrmGetOffenseTeam(), i);
+                PlyrInfo_t *pCandidate = PlyrGet(ScrmGetOffenseTeam(), i);
                 PlayBookPlay_t *pRecord = PlayBookGetPlay(ScrmGetOffenseTeam());
                 void *pCommands = PlayAlignGetRoute(pRecord, ScrmGetOffenseTeam(), pCandidate->mIdBytes[1]);
                 if (PlyrStateQueueFind(0, pCommands, 18, 0xffff) != 0xffff) {
@@ -261,14 +261,14 @@ void RouteArrowAddBlockPath(RouteArrow_t *p, unsigned char *pCommand, Vector_800
 }
 
 void RouteArrowAddStraight(RouteArrow_t *p, float distance,
-                unsigned char *pCommand, Vector_80039F5C *pPoint)
+                unsigned char *pCommand, Vec3_t *pPoint)
 {
     if (ScrmIsFieldFlipped()) distance = -distance;
     pPoint->mY += distance;
     ArrowAddPoint(p->mArrow, pPoint);
 }
 
-void RouteArrowAddHook(RouteArrow_t *p, Vector_80039F5C *pPoint)
+void RouteArrowAddHook(RouteArrow_t *p, Vec3_t *pPoint)
 {
     float length = 1.0f;
     if (ScrmIsFieldFlipped()) length = -1.0f;
@@ -289,10 +289,10 @@ void RouteArrowAddHook(RouteArrow_t *p, Vector_80039F5C *pPoint)
     ArrowAddPoint(p->mArrow, pPoint);
 }
 
-void RouteArrowAddToQuarterback(RouteArrow_t *p, Vector_80039F5C *pPoint)
+void RouteArrowAddToQuarterback(RouteArrow_t *p, Vec3_t *pPoint)
 {
-    Object_80039F5C *pPlayer = p->mpPlayer;
-    Object_80039F5C *pOther = PlyrGet(ScrmGetOffenseTeam(), 0);
+    PlyrInfo_t *pPlayer = p->mpPlayer;
+    PlyrInfo_t *pOther = PlyrGet(ScrmGetOffenseTeam(), 0);
     FieldPoint_t origin = ScrmGetBallSpot();
     float across = pOther->mMotion.mPos.mX - pPlayer->mMotion.mPos.mX;
     float otherDx = pOther->mMotion.mPos.mX - origin.mX;
@@ -322,7 +322,7 @@ void RouteArrowAddToQuarterback(RouteArrow_t *p, Vector_80039F5C *pPoint)
     RouteArrowAddSegment(p, 0, pPoint, &length, &angle);
 }
 
-void RouteArrowAddCut(RouteArrow_t *p, unsigned char *pCommand, Vector_80039F5C *pPoint)
+void RouteArrowAddCut(RouteArrow_t *p, unsigned char *pCommand, Vec3_t *pPoint)
 {
     FieldPoint_t delta;
     switch (pCommand[1]) {
@@ -384,7 +384,7 @@ void RouteArrowAddCut(RouteArrow_t *p, unsigned char *pCommand, Vector_80039F5C 
     }
 }
 
-int RouteArrowAddCommand(RouteArrow_t *p, unsigned char *pCommand, Vector_80039F5C *pPoint, int hasOther)
+int RouteArrowAddCommand(RouteArrow_t *p, unsigned char *pCommand, Vec3_t *pPoint, int hasOther)
 {
     int more = 1;
     FieldPoint_t target;
@@ -543,10 +543,10 @@ void RouteArrowSetStyle(RouteArrow_t *p, unsigned char *pCommand, int hasOther)
 
 void RouteArrowBuild(RouteArrow_t *p)
 {
-    Object_80039F5C *pPlayer = p->mpPlayer;
+    PlyrInfo_t *pPlayer = p->mpPlayer;
     RouteArrowCmd_t command;
     ArrowReset(p->mArrow);
-    Vector_80039F5C point;
+    Vec3_t point;
     point.mX = p->mStartX;
     point.mY = p->mStartY;
     point.mZ = 0.0f;
@@ -592,7 +592,7 @@ void RouteArrowRegisterType(void)
 
 int RouteArrowGetBlockCommand(RouteArrow_t *p, unsigned char *pCommand)
 {
-    Object_80039F5C *pPlayer = p->mpPlayer;
+    PlyrInfo_t *pPlayer = p->mpPlayer;
     Record_8011F4E0 *pInfo = AssignPlayInfoGetCover();
     int code;
     if (pInfo->mUnknown4) {
@@ -662,7 +662,7 @@ void RouteArrowUpdateHighlights(void)
     }
 }
 
-RouteArrow_t *RouteArrowShow(Object_80039F5C *pPlayer, FieldPoint_t *pPoint,
+RouteArrow_t *RouteArrowShow(PlyrInfo_t *pPlayer, FieldPoint_t *pPoint,
                             unsigned char *pCommands, unsigned char flag)
 {
     RouteArrow_t *p = 0;

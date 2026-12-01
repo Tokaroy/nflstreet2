@@ -7,14 +7,14 @@
 #include "game/Glow.h"
 #include "engine/viewport.h"
 #include "game/LevelData.h"
-#include "game/Object_8003DEC4.h"
+#include "game/PlyrObj.h"
 #include "game/DbCursor.h"
 #include "game/PaletteColor.h"
 
 /* 0x38-byte glow entry of the level data list at +84 (count at +80): position, rotation, the index
    of its preset name in the name list at +36, the flicker mode and the flicker times. */
 struct LevelGlow_t {
-    Vector_80039F5C mUnknown0, mUnknownC;
+    Vec3_t mUnknown0, mUnknownC;
     unsigned short mUnknown18;
     char mUnknown1A[12];
     unsigned short mUnknown26;
@@ -38,7 +38,7 @@ struct GlowGroup_t { unsigned int mUnknown0; int mUnknown4; Glow_t *mUnknown8; u
 
 extern "C" {
 extern LevelData_t *gLevelData;
-extern const Vector_80039F5C gParticleSys_vUp;
+extern const Vec3_t gParticleSys_vUp;
 unsigned int SyncRandGetRange(int, unsigned int);
 int strcmp(const char *, const char *);
 void *fn_801D2B7C(unsigned int, int, int);
@@ -54,7 +54,7 @@ void EffectBlendEnd(void *, int);
 int StadiumIsWindEnabled(void);
 int StadiumGetWeatherMode(void);
 int StadiumGetSkyState(void);
-Vector_80039F5C *StadiumGetSunPos(void);
+Vec3_t *StadiumGetSunPos(void);
 void MatSetStack(int);
 void MatPush(void);
 void MatMakeUnit(void);
@@ -63,8 +63,8 @@ void MatRotZ(int);
 void MatRotY(int);
 void MatRotX(int);
 void MatLoadSlot(int);
-void Vec3Mat33Mul(Vector_80039F5C *, Vector_80039F5C *);
-void Vec3Mat44Mul(Vector_80039F5C *, Vector_80039F5C *);
+void Vec3Mat33Mul(Vec3_t *, Vec3_t *);
+void Vec3Mat44Mul(Vec3_t *, Vec3_t *);
 Glow_t *GlowCreate(int, GlowDesc_t *);
 void GlowInitGroup(int, int);
 void GlowAddGhost(Glow_t *, GlowGhostDesc_t *);
@@ -184,8 +184,8 @@ static inline void _GlowCreateEnvFlare(void)
 extern "C" {
 void GlowInit(void *owner)
 {
-    Vector_80039F5C out;
-    Vector_80039F5C v = gParticleSys_vUp;
+    Vec3_t out;
+    Vec3_t v = gParticleSys_vUp;
     _Glow_pPool = (Glow_t *)fn_801D2B7C(7840, 0, 0);
     _Glow_pElementPool = (GlowElement_t *)fn_801D2B7C(960, 0, 0);
     _Glow_bActive = 1;
@@ -266,13 +266,13 @@ void GlowAddGhost(Glow_t *p, GlowGhostDesc_t *q)
     }
     ++p->mUnknown36;
 }
-void GlowTransformPoint(Vector_80039F5C *out, Vector_80039F5C *in)
+void GlowTransformPoint(Vec3_t *out, Vec3_t *in)
 {
-    Vector_80039F5C v;
+    Vec3_t v;
     MatSetStack(VptGetMatrixStack()); MatPush(); MatLoadSlot(3);
     Vec3Mat44Mul(&v, in); out->mX = v.mX; out->mY = v.mY; out->mZ = v.mZ; MatPop();
 }
-int GlowIsOnScreen(Vector_80039F5C *p)
+int GlowIsOnScreen(Vec3_t *p)
 {
     if (p->mX > -1.0f && p->mX < 1.0f && p->mY > -1.0f && p->mY < 1.0f) return 1;
     return 0;
@@ -349,7 +349,7 @@ void MatPush(void);
 void MatPop(void);
 void MatCat(float (*m)[4]);
 void MatLoad(void *p);
-void MatGetPos(Vector_80039F5C *pOut);
+void MatGetPos(Vec3_t *pOut);
 
 }
 
@@ -400,7 +400,7 @@ float GlowGetFlickerDuration(unsigned int index)
     return 0.0f;
 }
 
-void ParticleTrailGetJointPoint(Object_8003DEC4 *pObject, int index, Vector_80039F5C *pOut)
+void ParticleTrailGetJointPoint(PlyrObj_t *pObject, int index, Vec3_t *pOut)
 {
     MatPush();
     MatLoad(pObject->mUnknown908);
@@ -457,7 +457,7 @@ void ParticleTrailInit(ParticleTrailSet_t *pObject)
     }
 }
 
-void ParticleTrailUpdate(Object_8003DEC4 *pObject)
+void ParticleTrailUpdate(PlyrObj_t *pObject)
 {
     ParticleTrailSet_t *pData = &pObject->mUnknown5188;
     unsigned int i;
@@ -527,7 +527,7 @@ void ParticleTrailUpdate(Object_8003DEC4 *pObject)
     }
 }
 
-void ParticleTrailStart(Object_8003DEC4 *pObject, int bit, unsigned int slot, unsigned char flag)
+void ParticleTrailStart(PlyrObj_t *pObject, int bit, unsigned int slot, unsigned char flag)
 {
     ParticleTrailSet_t *pData = &pObject->mUnknown5188;
     int index;
@@ -546,7 +546,7 @@ void ParticleTrailResetAll(void)
     unsigned int i;
 
     for (i = 0; i < PlyrObjsGetCount(); i++) {
-        Object_8003DEC4 *pObject = PlyrObjsGet(i);
+        PlyrObj_t *pObject = PlyrObjsGet(i);
         ParticleTrailSet_t *pData = &pObject->mUnknown5188;
         ParticleTrail_t *pTrail;
         int j;
@@ -568,12 +568,12 @@ void ParticleTrailResetAll(void)
     }
 }
 
-void ParticleTrailSetTeamColor(Object_80039F5C *pPlayer)
+void ParticleTrailSetTeamColor(PlyrInfo_t *pPlayer)
 {
     DbCursor cursor;
     TeamColorRow_t row;
     PaletteColor color;
-    Object_8003DEC4 *pObject = (Object_8003DEC4 *)pPlayer->mpUnknown4;
+    PlyrObj_t *pObject = (PlyrObj_t *)pPlayer->mpUnknown4;
     int id = GameInfoGetTeamId(pPlayer->mIdBytes[2]);
 
     TeamDbOpenQuery(&cursor, 0);
@@ -587,7 +587,7 @@ void ParticleTrailSetTeamColor(Object_80039F5C *pPlayer)
     pObject->mUnknown5188.mUnknown250.mUnknownC = _ParticleTrail_fTeamAlpha;
 }
 
-void ParticleTrailStartAfterimage(Object_8003DEC4 *pObject)
+void ParticleTrailStartAfterimage(PlyrObj_t *pObject)
 {
     if (pObject->mUnknown5188.mUnknown560 == 0) {
         pObject->mUnknown20 |= 0x20000;
@@ -600,14 +600,14 @@ void ParticleTrailStartAfterimage(Object_8003DEC4 *pObject)
     }
 }
 
-void ParticleTrailStopAfterimage(Object_8003DEC4 *pObject)
+void ParticleTrailStopAfterimage(PlyrObj_t *pObject)
 {
     pObject->mUnknown5188.mUnknown560 = 0;
     pObject->mUnknown5188.mUnknown558 = 0;
     pObject->mUnknown20 &= ~0x20000;
 }
 
-void ParticleTrailUpdateAfterimage(Object_8003DEC4 *pObject, float step)
+void ParticleTrailUpdateAfterimage(PlyrObj_t *pObject, float step)
 {
     if (pObject->mUnknown5188.mUnknown560 == 1) {
         pObject->mUnknown5188.mUnknown564 += step;

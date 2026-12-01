@@ -1,7 +1,7 @@
 #ifndef GAME_BLOCK_800DE3B0_H
 #define GAME_BLOCK_800DE3B0_H
 
-#include "game/Block_801BE60C.h"
+#include "game/AnimStStateData.h"
 
 /* Records of the table AnimFileGetStateData returns. */
 

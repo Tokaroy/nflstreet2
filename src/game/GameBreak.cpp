@@ -2,7 +2,7 @@
 // periods and the sideline neighbour check.
 
 
-extern "C" void PlyrCheckSidelineNeighbor(Object_80039F5C *p)
+extern "C" void PlyrCheckSidelineNeighbor(PlyrInfo_t *p)
 {
     float distance;
 

@@ -5,13 +5,13 @@
 extern "C" {
 void MatSetStack(int a);
 void MatResetStack(void);
-void MatRotQuat(Quat_801EB488 *pRot);
+void MatRotQuat(Quat_t *pRot);
 void MatTranslate(void *a);
-void Vec3Mat34Mul(Vector_80039F5C *pOut, Vector_80039F5C *pIn);
-void BallFindLowestPoint(Ball_t *pBall, Vector_80039F5C *pOut, int *pIndex);
+void Vec3Mat34Mul(Vec3_t *pOut, Vec3_t *pIn);
+void BallFindLowestPoint(Ball_t *pBall, Vec3_t *pOut, int *pIndex);
 }
 
-Vector_80039F5C _BallRest_vShapePoints[6] = {
+Vec3_t _BallRest_vShapePoints[6] = {
     {0.0f, 0.0f, 0.16666667f},
     {-0.097261354f, 0.0f, 0.0f},
     {0.0f, 0.097261354f, 0.0f},
@@ -20,7 +20,7 @@ Vector_80039F5C _BallRest_vShapePoints[6] = {
     {0.0f, 0.0f, -0.16666667f},
 };
 
-extern "C" void BallTransformShapePoint(Vector_80039F5C *pPos, Quat_801EB488 *pRot, int index, Vector_80039F5C *pOut)
+extern "C" void BallTransformShapePoint(Vec3_t *pPos, Quat_t *pRot, int index, Vec3_t *pOut)
 {
     MatSetStack(3);
     MatResetStack();
@@ -31,7 +31,7 @@ extern "C" void BallTransformShapePoint(Vector_80039F5C *pPos, Quat_801EB488 *pR
 
 extern "C" void BallUpdateGroundPoint(Ball_t *pBall)
 {
-    Vector_80039F5C pos;
+    Vec3_t pos;
     int index;
 
     pos.mX = pBall->mState.mPos.mX;
@@ -47,9 +47,9 @@ extern "C" void BallUpdateGroundPoint(Ball_t *pBall)
     pBall->mState.mUnknownA0 = index;
 }
 
-extern "C" void BallFindLowestPoint(Ball_t *pBall, Vector_80039F5C *pOut, int *pIndex)
+extern "C" void BallFindLowestPoint(Ball_t *pBall, Vec3_t *pOut, int *pIndex)
 {
-    Vector_80039F5C point;
+    Vec3_t point;
     int i;
 
     MatSetStack(3);

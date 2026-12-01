@@ -1,7 +1,7 @@
 #ifndef GAME_FRAME_800DF7CC_H
 #define GAME_FRAME_800DF7CC_H
 
-struct Actor_801C009C;
+struct AnmsSeqBank_t;
 
 /* 48-byte frame record returned by AnimSeqncrGetPlayerPtr: index 0 gives the record
    Actor +0x18 points to, index n the (n-1)th record of the array Actor +0x1C
@@ -15,6 +15,6 @@ struct Frame_800DF7CC {
 };
 
 /* The callers extend the index to 16 bits (clrlwi r4,r29,16 at 0x800AA3AC). */
-extern "C" Frame_800DF7CC *AnimSeqncrGetPlayerPtr(Actor_801C009C *pActor, unsigned short index);
+extern "C" Frame_800DF7CC *AnimSeqncrGetPlayerPtr(AnmsSeqBank_t *pActor, unsigned short index);
 
 #endif

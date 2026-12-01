@@ -2,13 +2,13 @@
    with the ground, effects that follow a joint, and ball bounces. */
 
 #include "game/ParticleEvent.h"
-#include "game/Object_8003DEC4.h"
+#include "game/PlyrObj.h"
 #include "game/Ball.h"
 #include "engine/llquat.h"
 #include "game/Vec3Magnitude.h"
 
 extern "C" {
-void DivotOnFootstep(Object_80039F5C *pPlayer, Vector_80039F5C *pPos, int foot0);
+void DivotOnFootstep(PlyrInfo_t *pPlayer, Vec3_t *pPos, int foot0);
 int StadiumGetTempLevel(void);
 int GamebreakerIsActive(int team);
 int ParticleSysGetFootstepEffect(int a);
@@ -23,12 +23,12 @@ void MatRotZYX(int a, int b, int c);
 void MatTranslate(void *a);
 void MatScale(float a);
 void MatStore(float m[4][4]);
-void MatGetPos(Vector_80039F5C *pOut);
+void MatGetPos(Vec3_t *pOut);
 void MatGetRotByOrder(QuatEulerAngles_t *pOut, int a);
 int Vec2Equal(float *pA, float *pB, float tolerance);
 }
 
-extern "C" void ParticleEventGetJoint(Object_8003DEC4 *pBody, int index, Vector_80039F5C *pPos, QuatEulerAngles_t *pAngles)
+extern "C" void ParticleEventGetJoint(PlyrObj_t *pBody, int index, Vec3_t *pPos, QuatEulerAngles_t *pAngles)
 {
     MatPush();
     MatLoad(pBody->mUnknown908);
@@ -43,9 +43,9 @@ extern "C" void ParticleEventGetJoint(Object_8003DEC4 *pBody, int index, Vector_
 
 extern "C" void ParticleEventFootstep(ParticleEvent_t *pEvent)
 {
-    Object_80039F5C *pPlayer = pEvent->mUnknown0C;
-    Object_8003DEC4 *pBody = (Object_8003DEC4 *)pPlayer->mpUnknown4;
-    Vector_80039F5C pos;
+    PlyrInfo_t *pPlayer = pEvent->mUnknown0C;
+    PlyrObj_t *pBody = (PlyrObj_t *)pPlayer->mpUnknown4;
+    Vec3_t pos;
     float m[4][4];
     ParticleSpawnArgs_t args;
     float speed;
@@ -86,13 +86,13 @@ extern "C" void ParticleEventFootstep(ParticleEvent_t *pEvent)
 
 extern "C" void ParticleEventAttached(ParticleEvent_t *pEvent)
 {
-    Object_80039F5C *pPlayer = pEvent->mUnknown0C;
-    Vector_80039F5C pos;
+    PlyrInfo_t *pPlayer = pEvent->mUnknown0C;
+    Vec3_t pos;
     QuatEulerAngles_t angles;
     float m[4][4];
     ParticleSpawnArgs_t args;
 
-    ParticleEventGetJoint((Object_8003DEC4 *)pPlayer->mpUnknown4, pEvent->mUnknown14, &pos, &angles);
+    ParticleEventGetJoint((PlyrObj_t *)pPlayer->mpUnknown4, pEvent->mUnknown14, &pos, &angles);
     if (pEvent->mUnknown18 == 0) {
         MatMakeUnitMatrix(m);
         m[0][3] = 0.0f;
@@ -125,9 +125,9 @@ extern "C" void ParticleEventAttached(ParticleEvent_t *pEvent)
 
 extern "C" void ParticleEventBodyTrail(ParticleEvent_t *pEvent)
 {
-    Object_8003DEC4 *pBody = (Object_8003DEC4 *)pEvent->mUnknown0C->mpUnknown4;
+    PlyrObj_t *pBody = (PlyrObj_t *)pEvent->mUnknown0C->mpUnknown4;
     ParticleTrailSet_t *pTrail = &pBody->mUnknown5188;
-    Vector_80039F5C pos;
+    Vec3_t pos;
     QuatEulerAngles_t angles;
     float m[4][4];
     ParticleSpawnArgs_t args;
@@ -173,8 +173,8 @@ extern "C" void ParticleEventBodyTrail(ParticleEvent_t *pEvent)
 
 extern "C" void ParticleEventBodyImpact(ParticleEvent_t *pEvent)
 {
-    Object_8003DEC4 *pBody = (Object_8003DEC4 *)pEvent->mUnknown0C->mpUnknown4;
-    Vector_80039F5C pos;
+    PlyrObj_t *pBody = (PlyrObj_t *)pEvent->mUnknown0C->mpUnknown4;
+    Vec3_t pos;
     float m[4][4];
     ParticleSpawnArgs_t args;
 
@@ -207,8 +207,8 @@ extern "C" void ParticleEventBallBounce(ParticleEvent_t *pEvent)
 {
     float m[4][4];
     ParticleSpawnArgs_t args;
-    Vector_80039F5C pos;
-    Vector_80039F5C velocity;
+    Vec3_t pos;
+    Vec3_t velocity;
     float (*pMatrix)[4][4] = pEvent->mUnknown08;
     ParticleSource_t *pSource;
     float speed;

@@ -2,7 +2,7 @@
 #define GAME_PLYRNAMETAG_H
 
 /* 36-byte instance of object type 11 (registered by PlyrNameTagAddObjType); the
-   player object keeps one at +988 (include/game/Object_8003DEC4.h). */
+   player object keeps one at +988 (include/game/PlyrObj.h). */
 struct PlyrNameTag_t {
     char mUnknown0[4];
     float mUnknown4[3];

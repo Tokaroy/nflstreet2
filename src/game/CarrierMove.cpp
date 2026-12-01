@@ -10,9 +10,9 @@
 #include "game/LevelData.h"
 #include "game/Record_800DB60C.h"
 #include "game/StyleTracker.h"
-#include "game/Input_800B6D34.h"
-#include "game/Message_800F01CC.h"
-#include "game/Object_80039F5C.h"
+#include "game/PlyrCtrlInput.h"
+#include "game/PlyrStateMsg.h"
+#include "game/PlyrInfo.h"
 #include "game/AudmonEvent.h"
 #include "game/Ball.h"
 #include "game/GamePlayGetMode.h"
@@ -30,28 +30,28 @@ struct CarrierMoveBlock_t {
 };
 
 extern "C" {
-void GamebreakerOnEvent(int event, int team, Object_80039F5C *p);
-int PlyrSurfaceTrySlip(Object_80039F5C *p);
-int PlayerMoveGetKind(Object_80039F5C *p);
-void PlayerMoveBegin(Object_80039F5C *p, int a, int b);
-void PlayerActionAnimPitchInit(void *pBlock, Object_80039F5C *p, Object_80039F5C *pOther, float value);
-void PlayerActionAnimPitchUpdate(void *pBlock, Object_80039F5C *p);
-void CarrierMoveStartWallAnim(Object_80039F5C *p);
-void CarrierMoveStartAnim(Object_80039F5C *p);
-void PlyrStateQueuePush(int a, State_80039F5C *pState, Message_800F01CC *pMessage, Object_80039F5C *p);
-void PlyrStateQueueReplaceHead(int a, State_80039F5C *pState, Message_800F01CC *pMessage, Object_80039F5C *p);
-float AssignDirGetTotalCostVs(Object_80039F5C *p, Object_80039F5C *a, int b);
+void GamebreakerOnEvent(int event, int team, PlyrInfo_t *p);
+int PlyrSurfaceTrySlip(PlyrInfo_t *p);
+int PlayerMoveGetKind(PlyrInfo_t *p);
+void PlayerMoveBegin(PlyrInfo_t *p, int a, int b);
+void PlayerActionAnimPitchInit(void *pBlock, PlyrInfo_t *p, PlyrInfo_t *pOther, float value);
+void PlayerActionAnimPitchUpdate(void *pBlock, PlyrInfo_t *p);
+void CarrierMoveStartWallAnim(PlyrInfo_t *p);
+void CarrierMoveStartAnim(PlyrInfo_t *p);
+void PlyrStateQueuePush(int a, State_80039F5C *pState, PlyrStateMsg_t *pMessage, PlyrInfo_t *p);
+void PlyrStateQueueReplaceHead(int a, State_80039F5C *pState, PlyrStateMsg_t *pMessage, PlyrInfo_t *p);
+float AssignDirGetTotalCostVs(PlyrInfo_t *p, PlyrInfo_t *a, int b);
 int AnimStStartState(void *a, void *b, void *c, unsigned short d, float f, void *e);
-void PlyrResetAnimKeys(Object_80039F5C *p);
+void PlyrResetAnimKeys(PlyrInfo_t *p);
 void AnimSeqSetSpeed(void *p, float value);
 float MathInverse(float value);
 int GamebreakerGetSpeedFlag(int team);
-int TurboTrySpend(Object_80039F5C *p, int a, int b);
-float PlayerGetActionScale(int kind, Object_80039F5C *p);
+int TurboTrySpend(PlyrInfo_t *p, int a, int b);
+float PlayerGetActionScale(int kind, PlyrInfo_t *p);
 float LevelGetWallHeight(LevelWall_t *pRecord);
-int PlyrCtrlRollMovesRating(Object_80039F5C *p);
+int PlyrCtrlRollMovesRating(PlyrInfo_t *p);
 int GamebreakerIsActive(int team);
-void PlayerMoveSetResult(Object_80039F5C *p, int a);
+void PlayerMoveSetResult(PlyrInfo_t *p, int a);
 
 static float _CarrierMove_fBaseAnimTime = 0.25f;
 static float _CarrierMove_fRatedAnimScale = 1.15f;
@@ -61,7 +61,7 @@ static float _CarrierMove_fPickRange = 9.0f;
 }
 
 
-extern "C" void CarrierMoveStartWallAnim(Object_80039F5C *p) {
+extern "C" void CarrierMoveStartWallAnim(PlyrInfo_t *p) {
     int flag = 0;
     int kind;
     if (PlyrCtrlRollMovesRating(p)) {
@@ -125,7 +125,7 @@ extern "C" void CarrierMoveStartWallAnim(Object_80039F5C *p) {
     }
 }
 
-extern "C" void CarrierMoveStartAnim(Object_80039F5C *p) {
+extern "C" void CarrierMoveStartAnim(PlyrInfo_t *p) {
     int mode = PlayerMoveGetKind(p);
     PlyrResetAnimKeys(p);
     if (BallGetCurrentHolder() == p) {
@@ -199,7 +199,7 @@ extern "C" void CarrierMoveStartAnim(Object_80039F5C *p) {
     }
 }
 
-extern "C" int CarrierMoveCanStart(Object_80039F5C *p)
+extern "C" int CarrierMoveCanStart(PlyrInfo_t *p)
 {
     int result = 0;
 
@@ -229,12 +229,12 @@ extern "C" int CarrierMoveCanStart(Object_80039F5C *p)
     return result;
 }
 
-extern "C" int CarrierMoveStart(Object_80039F5C *p, int a)
+extern "C" int CarrierMoveStart(PlyrInfo_t *p, int a)
 {
     int result = 0;
 
     if (CarrierMoveCanStart(p)) {
-        Message_800F01CC message;
+        PlyrStateMsg_t message;
 
         PlayerMoveBegin(p, a, 36);
         result = 1;
@@ -245,7 +245,7 @@ extern "C" int CarrierMoveStart(Object_80039F5C *p, int a)
     return result;
 }
 
-extern "C" int CarrierMoveEnter(Object_80039F5C *p)
+extern "C" int CarrierMoveEnter(PlyrInfo_t *p)
 {
     CarrierMoveBlock_t *pBlock = (CarrierMoveBlock_t *)&p->mUnknown336;
     int mode = PlayerMoveGetKind(p);
@@ -270,7 +270,7 @@ extern "C" int CarrierMoveEnter(Object_80039F5C *p)
     return 0;
 }
 
-extern "C" int CarrierMoveUpdate(Object_80039F5C *p)
+extern "C" int CarrierMoveUpdate(PlyrInfo_t *p)
 {
     CarrierMoveBlock_t *pBlock = (CarrierMoveBlock_t *)&p->mUnknown336;
 
@@ -307,7 +307,7 @@ extern "C" int CarrierMoveUpdate(Object_80039F5C *p)
         return 1;
     }
     if (p->mUnknown9[0] != 1) {
-        Message_800F01CC message;
+        PlyrStateMsg_t message;
 
         p->mFlags &= ~0x80000;
         memset(&message, 0, 4);
@@ -319,7 +319,7 @@ extern "C" int CarrierMoveUpdate(Object_80039F5C *p)
     return 0;
 }
 
-extern "C" int CarrierMoveExit(Object_80039F5C *p)
+extern "C" int CarrierMoveExit(PlyrInfo_t *p)
 {
     p->mUnknown512.mUnknown14 = 1;
     p->mUnknown512.mUnknown8 = p->mMotion.mFacing;
@@ -330,10 +330,10 @@ extern "C" int CarrierMoveExit(Object_80039F5C *p)
     return 1;
 }
 
-extern "C" int CarrierMoveInput(Object_80039F5C *p)
+extern "C" int CarrierMoveInput(PlyrInfo_t *p)
 {
     CarrierMoveBlock_t *pBlock = (CarrierMoveBlock_t *)&p->mUnknown336;
-    Input_800B6D34 input;
+    PlyrCtrlInput_t input;
 
     PlyrCtrlGetTeamPad(p->mIdBytes[2]);
     PlyrCtrlReadInput(p, &input);
@@ -343,7 +343,7 @@ extern "C" int CarrierMoveInput(Object_80039F5C *p)
     return 0;
 }
 
-extern "C" int CarrierMovePickKind(Object_80039F5C *p, Object_80039F5C *a)
+extern "C" int CarrierMovePickKind(PlyrInfo_t *p, PlyrInfo_t *a)
 {
     return AssignDirGetTotalCostVs(p, a, 6) < _CarrierMove_fPickRange;
 }

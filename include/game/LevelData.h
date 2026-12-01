@@ -1,7 +1,7 @@
 #ifndef GAME_LEVELDATA_H
 #define GAME_LEVELDATA_H
 
-#include "game/Object_80039F5C.h"
+#include "game/PlyrInfo.h"
 
 /* 36-byte placement entry of the level data returned by LevelGetData. */
 struct LevelPlacement_t {
@@ -17,8 +17,8 @@ struct LevelPlacement_t {
 /* 60-byte record of the list at +140 of the level data: a point followed by
    four points at +12. */
 struct LevelWall_t {
-    Vector_80039F5C mUnknown0;
-    Vector_80039F5C mUnknown12[4];
+    Vec3_t mUnknown0;
+    Vec3_t mUnknown12[4];
 };
 
 /* Four points passed to LevelGetQuadBase and LevelGetQuadHeight. LevelGetQuadBase copies mX
@@ -26,7 +26,7 @@ struct LevelWall_t {
    at or above 0.1. LevelGetWallBase and LevelGetWallHeight do the same over
    LevelWall_t::mUnknown12. */
 struct LevelQuad_t {
-    Vector_80039F5C mPoint[4];
+    Vec3_t mPoint[4];
 };
 
 /* 36-byte entry of the list at +28 of the level data; LevelSetSurface stores
@@ -43,8 +43,8 @@ struct LevelArea_t {
 /* 28-byte entry of the list at +156 of the level data, returned by
    LevelGetMarker. */
 struct LevelMarker_t {
-    Vector_80039F5C mUnknown0;
-    Vector_80039F5C mUnknown12;
+    Vec3_t mUnknown0;
+    Vec3_t mUnknown12;
     char mUnknown24[4];
 };
 
@@ -74,7 +74,7 @@ struct LevelAreaNode_t {
    consecutively after the header, then relocates the tree. */
 struct LevelData_t {
     char mUnknown0[4];
-    Vector_80039F5C mUnknown4;
+    Vec3_t mUnknown4;
     unsigned int mUnknown16;
     LevelVertex_t *mUnknown20;
     unsigned int mUnknown24;

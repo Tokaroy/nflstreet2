@@ -87,7 +87,7 @@ extern "C" unsigned int PreGameIntroPickRandomScene(void)
     unsigned int limit = count < ScrmGetActivePlayerCount(0) ? count : ScrmGetActivePlayerCount(0);
 
     while (index == 9999) {
-        Actor_801C009C *pActor;
+        AnmsSeqBank_t *pActor;
         unsigned short i;
         int ok;
 
@@ -185,7 +185,7 @@ extern "C" void PreGameIntroResetPlayerAnims(void)
         unsigned int i;
 
         for (i = 0; i < count; i++) {
-            Object_80039F5C *p = PlyrGet(team, i);
+            PlyrInfo_t *p = PlyrGet(team, i);
 
             PlyrResetAnimKeys(p);
             AnimStStartState(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 74, 1.0f, p);
@@ -302,7 +302,7 @@ extern "C" void PreGameIntroClearHandles(void)
 
 extern "C" void PreGameIntroLoadScene(int a, int b, int c)
 {
-    Params_80092E54 params;
+    AnmsSceneParams_t params;
 
     memset(&params, 0, sizeof(params));
     params.mUnknown0 = a;
@@ -350,7 +350,7 @@ extern "C" void PlyrObjsSetTeamVisible(int team, int value)
     unsigned short i;
 
     for (i = 0; i < count; i++) {
-        Object_8003DEC4 *p = PlyrObjsGet(team * 7 + i);
+        PlyrObj_t *p = PlyrObjsGet(team * 7 + i);
 
         if (value != 0) {
             p->mUnknown20 |= 1;
@@ -368,8 +368,8 @@ extern "C" void PreGameIntroHidePlayers(void)
     if (!PracticeIsActive()) {
         count = ScrmGetTeamPlayerCount(0);
         for (i = 0; i < count; i++) {
-            Object_80039F5C *p = PlyrGet(0, i);
-            Block_80170E64 *pBody;
+            PlyrInfo_t *p = PlyrGet(0, i);
+            ObjModel_t *pBody;
 
             p->mMotion.mPos.mX = 55.0f;
             p->mMotion.mPos.mY = -100.0f;
@@ -380,8 +380,8 @@ extern "C" void PreGameIntroHidePlayers(void)
         }
         count = ScrmGetTeamPlayerCount(1);
         for (i = 0; i < count; i++) {
-            Object_80039F5C *p = PlyrGet(1, i);
-            Block_80170E64 *pBody;
+            PlyrInfo_t *p = PlyrGet(1, i);
+            ObjModel_t *pBody;
 
             p->mMotion.mPos.mX = 55.0f;
             p->mMotion.mPos.mY = -100.0f;
@@ -404,9 +404,9 @@ extern "C" void PreGameIntroFinish(PreGamePhase *pThis)
     _PreGame_bIntroDone = 1;
 }
 
-extern "C" Object_80039F5C *PreGameIntroPickPlayer(int position, PreGameIntroScene_t *pRecords, int index, int slot)
+extern "C" PlyrInfo_t *PreGameIntroPickPlayer(int position, PreGameIntroScene_t *pRecords, int index, int slot)
 {
-    Object_80039F5C *p = 0;
+    PlyrInfo_t *p = 0;
 
     if (_PreGame_pState->mUnknown2A > -1) {
         p = StoryEventsFindLineupPlayer(AnmsGetLineupId(_PreGame_pState->mUnknown2A, index), position);
@@ -449,8 +449,8 @@ extern "C" Object_80039F5C *PreGameIntroPickPlayer(int position, PreGameIntroSce
 
 extern "C" void PreGameIntroPostSceneAudio(PreGameIntroScene_t *p)
 {
-    Object_80039F5C *pA = 0;
-    Object_80039F5C *pB = 0;
+    PlyrInfo_t *pA = 0;
+    PlyrInfo_t *pB = 0;
 
     if (p != 0 && _PreGame_bNextAudioPosted == 0) {
         pA = p[_PreGame_uSceneIndex].mSlots[0].mpObject;
@@ -475,11 +475,11 @@ extern "C" void PreGameIntroPostSceneAudio(PreGameIntroScene_t *p)
 extern "C" void PreGameIntroBindActors(void)
 {
     AnmsCharacter_t *pCharacter = AnmsGetScene(_PreGame_pState->mUnknown18);
-    Actor_801C009C *pActor = AnmsGetScript(pCharacter->mUnknown0, pCharacter->mUnknown4);
+    AnmsSeqBank_t *pActor = AnmsGetScript(pCharacter->mUnknown0, pCharacter->mUnknown4);
     unsigned int i;
 
     for (i = 0; i < pActor->mUnknown4; i++) {
-        Object_80039F5C *p = _PreGame_pState->mpUnknown10[_PreGame_uSceneIndex].mSlots[i].mpObject;
+        PlyrInfo_t *p = _PreGame_pState->mpUnknown10[_PreGame_uSceneIndex].mSlots[i].mpObject;
 
         p->mUnknown9[2] = 1;
         p->mpUnknown4->mUnknown20 |= 1;
@@ -559,7 +559,7 @@ extern "C" void PreGameIntroFillScenePlayers(int index, int value)
 {
     int sides[4];
     Object_8008044C reader;
-    Actor_801C009C *pActor = AnmsGetScript(value, _PreGame_pState->mUnknown14);
+    AnmsSeqBank_t *pActor = AnmsGetScript(value, _PreGame_pState->mUnknown14);
     unsigned int i;
 
     if (pActor->mUnknown4 > 1) {
@@ -599,7 +599,7 @@ extern "C" void PreGameIntroFillScenePlayers(int index, int value)
         _PreGame_pState->mpUnknown10[index].mSlots[i].mUnknown0 = 0;
         _PreGame_pState->mpUnknown10[index].mSlots[i].mTeamWord = sides[i];
         _PreGame_pState->mpUnknown10[index].mSlots[i].mpObject = PreGameIntroPickPlayer(position, _PreGame_pState->mpUnknown10, index, i);
-        PlayerDbSeekId(&reader, ((Object_8003DEC4 *)_PreGame_pState->mpUnknown10[index].mSlots[i].mpObject->mpUnknown4)->mUnknown4956, 0);
+        PlayerDbSeekId(&reader, ((PlyrObj_t *)_PreGame_pState->mpUnknown10[index].mSlots[i].mpObject->mpUnknown4)->mUnknown4956, 0);
         _PreGame_pState->mpUnknown10[index].mSlots[i].mpObject->mUnknown2912 = fn_80081E3C(&reader);
         _PreGame_pState->mpUnknown10[index].mSlots[i].mpObject->mUnknown2920 = PlayerDbGetPybt(&reader);
     }
@@ -922,8 +922,8 @@ void PreGamePhase::OnExit()
 
 extern "C" void PreGamePlaybacksStart(void)
 {
-    Params_80096A58 crowd;
-    Params_80096A58 ambience;
+    AnimPlaybackParams_t crowd;
+    AnimPlaybackParams_t ambience;
 
     memset(&crowd, 0, sizeof(crowd));
     crowd.mUnknown40 = 0xFFFF;
@@ -1027,8 +1027,8 @@ extern "C" int PreGameIntroGetSide(void *p)
 
 extern "C" void PreGameIntroPostNextAudio(PreGameIntroScene_t *pRecords)
 {
-    Object_80039F5C *pA = 0;
-    Object_80039F5C *pB = 0;
+    PlyrInfo_t *pA = 0;
+    PlyrInfo_t *pB = 0;
 
     if (_PreGame_bNextAudioPosted == 0 && _PreGame_uSceneIndex + 1 <= 5 &&
         pRecords[_PreGame_uSceneIndex + 1].mUnknown0 != 9999 &&

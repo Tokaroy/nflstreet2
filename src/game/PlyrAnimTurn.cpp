@@ -3,15 +3,15 @@
    current anim state, and the turning anim state that steps a player's facing
    toward the commanded direction or the ball carrier over the anim's frames. */
 #include "game/State_800D7A4C.h"
-#include "game/Block_801BE60C.h"
-#include "game/Object_80039F5C.h"
+#include "game/AnimStStateData.h"
+#include "game/PlyrInfo.h"
 #include "game/AnimMomentumActor.h"
-#include "game/Object_801BC084.h"
+#include "game/AnimFileSlotData.h"
 #include "game/Ball.h"
 #include "game/bitstream.h"
 #include "game/AnimStCalls.h"
 #include "game/AnimChanStartAnim.h"
-#include "game/Table_80089904.h"
+#include "game/AnimFileStateAnimList.h"
 #include "engine/animchan.h"
 
 
@@ -25,15 +25,15 @@ void PlyrAnimReplayRead(BitStream_t *pStream0, BitStream_t *pStream1, BitStream_
 int MathAngleDiff(int a, int b);
 float AnimSeqGetOpcodeTime(void *p, int key);
 void OSReport(const char *pMsg, ...);
-unsigned char PlyrBallHandFromAnim(Object_80039F5C *p, unsigned short id);
-void PlyrAnimTurnComputeStep(Object_80039F5C *p, Block_801BE60C *pBlock);
-void PlyrTackleAimAtCarrier(Object_80039F5C *p, State_800D7A4C *pState);
-int PlayerAnimTablePickRandomBest(Table_80089904 *pTable, Key_80110630 *pKey);
-int TurboTrySpend(Object_80039F5C *p, int kind, int apply);
-float PlayerGetActionScale(int kind, Object_80039F5C *p);
+unsigned char PlyrBallHandFromAnim(PlyrInfo_t *p, unsigned short id);
+void PlyrAnimTurnComputeStep(PlyrInfo_t *p, AnimStStateData_t *pBlock);
+void PlyrTackleAimAtCarrier(PlyrInfo_t *p, State_800D7A4C *pState);
+int PlayerAnimTablePickRandomBest(AnimFileStateAnimList_t *pTable, Key_80110630 *pKey);
+int TurboTrySpend(PlyrInfo_t *p, int kind, int apply);
+float PlayerGetActionScale(int kind, PlyrInfo_t *p);
 void AnimMomentumInit(AnimMomentum_t *p, AnimMomentumActor_t *pOther, int entry);
 void AnimMomentumUpdate(AnimMomentum_t *p, AnimMomentumActor_t *pOther);
-void GameTipTrigger(int index, int team, Object_80039F5C *p);
+void GameTipTrigger(int index, int team, PlyrInfo_t *p);
 int ScrmGetDefenseTeam(void);
 
 unsigned short gPlyrAnimReplayStates[2][7];
@@ -72,11 +72,11 @@ extern "C" void PlyrAnimReplayWrite(BitStream_t *pStream)
 
     for (unsigned char team = 0; team <= 1; team++) {
         for (unsigned char i = 0; i <= 6; i++) {
-            Object_80039F5C *pPlayer = PlyrGet(team, i);
+            PlyrInfo_t *pPlayer = PlyrGet(team, i);
             unsigned int id = AnimStGetCurrentState(pPlayer->mpUnknown792);
             for (unsigned char k = 0; k < pPlayer->mpUnknown796->mUnknown4; k++) {
                 if (pPlayer->mpUnknown800[k].mUnknown8 == id) {
-                    Object_801BC084 *pInfo = AnimFileGetPtrFromSlot(pPlayer->mpUnknown800[k].mUnknown6);
+                    AnimFileSlotData_t *pInfo = AnimFileGetPtrFromSlot(pPlayer->mpUnknown800[k].mUnknown6);
                     anim = pPlayer->mpUnknown800[k].mUnknown2 + pInfo->mUnknown3 * 1000;
                     break;
                 }
@@ -127,7 +127,7 @@ static void _StrippedCheckDownOpcodes(int anim, int hasPosition, int hasDown, in
 }
 }
 
-extern "C" void PlyrBallHandUpdate(Object_80039F5C *p)
+extern "C" void PlyrBallHandUpdate(PlyrInfo_t *p)
 {
     Ball_t *pBall = BallFindHeldBy(p);
     unsigned short id = AnimStGetCurrentState(p->mpUnknown792);
@@ -151,7 +151,7 @@ extern "C" void PlyrBallHandUpdate(Object_80039F5C *p)
     p->mUnknown778Unsigned = id;
 }
 
-extern "C" unsigned char PlyrBallHandFromAnim(Object_80039F5C *p, unsigned short id)
+extern "C" unsigned char PlyrBallHandFromAnim(PlyrInfo_t *p, unsigned short id)
 {
     float best = -1.0f;
     int search = 1;
@@ -203,18 +203,18 @@ static float _StrippedGetHoldWeight(int index)
 }
 }
 
-extern "C" void fn_800D7A0C(Object_80039F5C *p, int value)
+extern "C" void fn_800D7A0C(PlyrInfo_t *p, int value)
 {
     p->mUnknown776 = value;
     p->mUnknown777 = value;
 }
 
-extern "C" void fn_800D7A18(Object_80039F5C *p)
+extern "C" void fn_800D7A18(PlyrInfo_t *p)
 {
     p->mUnknown778Unsigned = AnimStGetCurrentState(p->mpUnknown792);
 }
 
-extern "C" void PlyrAnimTurnComputeStep(Object_80039F5C *p, Block_801BE60C *pBlock)
+extern "C" void PlyrAnimTurnComputeStep(PlyrInfo_t *p, AnimStStateData_t *pBlock)
 {
     pBlock->mUnknownCHalf = pBlock->mUnknown0Word = 0;
     PlyrMoveCmd_t *pMove = &p->mUnknown512;
@@ -236,7 +236,7 @@ extern "C" void PlyrAnimTurnComputeStep(Object_80039F5C *p, Block_801BE60C *pBlo
     }
 }
 
-extern "C" void PlyrAnimTurnTowardCarrier(Object_80039F5C *p, Block_801BE60C *pBlock)
+extern "C" void PlyrAnimTurnTowardCarrier(PlyrInfo_t *p, AnimStStateData_t *pBlock)
 {
     State_800D7A4C *pState = (State_800D7A4C *)&p->mUnknown336;
 
@@ -271,7 +271,7 @@ extern "C" void PlyrAnimTurnTowardCarrier(Object_80039F5C *p, Block_801BE60C *pB
     }
 }
 
-extern "C" void PlyrAnimRampLevels(Object_80039F5C *p, Block_801BE60C *pBlock)
+extern "C" void PlyrAnimRampLevels(PlyrInfo_t *p, AnimStStateData_t *pBlock)
 {
     if (p->mUnknown560.mFlags.mBytes[0] != 0) {
         unsigned char k = p->mUnknown560.mUnknown54;
@@ -293,10 +293,10 @@ extern "C" void PlyrAnimRampLevels(Object_80039F5C *p, Block_801BE60C *pBlock)
     }
 }
 
-extern "C" int fn_800D7E9C(Table_80089904 *pTable, unsigned short key, void *pRecord, AnimChannel_t *pEntries,
-                           Object_80039F5C *p, unsigned int phase)
+extern "C" int fn_800D7E9C(AnimFileStateAnimList_t *pTable, unsigned short key, void *pRecord, AnimChannel_t *pEntries,
+                           PlyrInfo_t *p, unsigned int phase)
 {
-    Block_801BE60C *pBlock = AnimStGetStateData(p->mpUnknown792, key);
+    AnimStStateData_t *pBlock = AnimStGetStateData(p->mpUnknown792, key);
     State_800D7A4C *pState = (State_800D7A4C *)&p->mUnknown336;
 
     switch (phase) {
@@ -308,7 +308,7 @@ extern "C" int fn_800D7E9C(Table_80089904 *pTable, unsigned short key, void *pRe
                                        pTable->mEntries[index].mUnknown2, key, p, 1.0f);
         pBlock->mUnknown24Float = 0.0f;
         if (pState->mUnknown5 == 3) {
-            Info_80089904 *pInfo = pTable->mEntries[index].mpInfo;
+            AnimFileStateAnimInfo_t *pInfo = pTable->mEntries[index].mpInfo;
             pBlock->mUnknown1CWord = pInfo->mUnknown12;
             pBlock->mUnknown24Float = pInfo->mUnknown24;
             pBlock->mUnknown20Float = pInfo->mUnknown24;

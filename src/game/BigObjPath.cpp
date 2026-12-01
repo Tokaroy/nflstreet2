@@ -108,7 +108,7 @@ void BigObjPathedLoad(int handle, BigObjInst *pObject)
 
 int BigObjPathedUpdate(BigObjInst *pObject, BigObj_t *pOwner, int mode)
 {
-    Vector_80039F5C pos;
+    Vec3_t pos;
     BigObjPathed_t *pData = (BigObjPathed_t *)pObject->mUnknown420;
     BigObjPathNode_t *pNode;
     int done = 0;

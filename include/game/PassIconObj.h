@@ -1,11 +1,11 @@
 #ifndef GAME_PASSICONOBJ_H
 #define GAME_PASSICONOBJ_H
 
-#include "game/Object_80039F5C.h"
+#include "game/PlyrInfo.h"
 
 struct PassIconObj_t {
     char mPad00[4];
-    Vector_80039F5C mUnknown04;
+    Vec3_t mUnknown04;
     char mPad10[4];
     int mUnknown14;
     int mUnknown18;

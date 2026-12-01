@@ -5,12 +5,12 @@
 #include "engine/animchan.h"
 #include "game/StyleTracker.h"
 #include "game/OptionRunControl.h"
-#include "game/Message_800F01CC.h"
-#include "game/Object_80039F5C.h"
+#include "game/PlyrStateMsg.h"
+#include "game/PlyrInfo.h"
 #include "game/AnimMomentumActor.h"
 #include "game/ScrmPlayResult.h"
 #include "game/Plan_80121264.h"
-#include "game/Table_80089904.h"
+#include "game/AnimFileStateAnimList.h"
 #include "engine/AnimStateAnimList.h"
 #include "game/AudmonEvent.h"
 #include "game/ReplayEvent.h"
@@ -31,37 +31,37 @@
 
 extern "C" {
 void DefReactOnOffenseMove(int a, void *pA, void *pB);
-void PlyrStateQueuePush(int a, State_80039F5C *pState, Message_800F01CC *pMessage, Object_80039F5C *p);
+void PlyrStateQueuePush(int a, State_80039F5C *pState, PlyrStateMsg_t *pMessage, PlyrInfo_t *p);
 float AnimSeqGetOpcodeTime(void *p, int key);
 float AnimSeqGetTimeToOpcode(AnimSeq_t *p, int key);
 int MathAngleDiff(int a, int b);
-float PlyrMoveGetRatedSpeed(Object_80039F5C *p, float a, float b);
+float PlyrMoveGetRatedSpeed(PlyrInfo_t *p, float a, float b);
 void Vec2Rotate(FieldPoint_t *pOut, FieldPoint_t *pIn, int angle);
-void PlyrResetAnimKeys(Object_80039F5C *p);
-int PlyrCtrlRollWeakMove(Object_80039F5C *p);
-int PlyrSurfaceRollSlip(Object_80039F5C *p);
-int fn_80112928(Object_80039F5C *p);
+void PlyrResetAnimKeys(PlyrInfo_t *p);
+int PlyrCtrlRollWeakMove(PlyrInfo_t *p);
+int PlyrSurfaceRollSlip(PlyrInfo_t *p);
+int fn_80112928(PlyrInfo_t *p);
 extern float gPlyrMoveFwdSpeed;
 
-void PlayerCutStartAnim(Object_80039F5C *p);
-Info_80089904 *PlayerCutFindAnimInfo(int a, int b);
-void PlayerCutInitHeadings(Object_80039F5C *p);
-void PlayerCutPostChainedCut(Object_80039F5C *p, int value);
-void PlayerCutPostTurn(Object_80039F5C *p, int angle);
-int PlayerCutEnter(Object_80039F5C *p);
-int PlayerCutUpdate(Object_80039F5C *p);
+void PlayerCutStartAnim(PlyrInfo_t *p);
+AnimFileStateAnimInfo_t *PlayerCutFindAnimInfo(int a, int b);
+void PlayerCutInitHeadings(PlyrInfo_t *p);
+void PlayerCutPostChainedCut(PlyrInfo_t *p, int value);
+void PlayerCutPostTurn(PlyrInfo_t *p, int angle);
+int PlayerCutEnter(PlyrInfo_t *p);
+int PlayerCutUpdate(PlyrInfo_t *p);
 int PlayerCutExit();
 void PlayerCutMirrorMessage(unsigned char *p);
-int PlayerCutGetTargetHeading(Object_80039F5C *p);
-int PlayerCutGetStartHeading(Object_80039F5C *p);
-int PlayerCutGetRunHeading(Object_80039F5C *p);
-int PlayerCutGetMessageTurn(Message_800F01CC *pMessage);
+int PlayerCutGetTargetHeading(PlyrInfo_t *p);
+int PlayerCutGetStartHeading(PlyrInfo_t *p);
+int PlayerCutGetRunHeading(PlyrInfo_t *p);
+int PlayerCutGetMessageTurn(PlyrStateMsg_t *pMessage);
 void PlayerCutGetAnimOffset(int a, unsigned char b, int angle, FieldPoint_t *pOut);
 int PlayerCutGetAnimLength(unsigned char a);
-int PlayerCutGetTimeLeft(Object_80039F5C *p);
-int PlayerCutGetAnimTime(Object_80039F5C *p);
-void PlayerCutGetEndPoint(Object_80039F5C *p, FieldPoint_t *pOut);
-float PlayerCutGetRunSpeed(Object_80039F5C *p, float value);
+int PlayerCutGetTimeLeft(PlyrInfo_t *p);
+int PlayerCutGetAnimTime(PlyrInfo_t *p);
+void PlayerCutGetEndPoint(PlyrInfo_t *p, FieldPoint_t *pOut);
+float PlayerCutGetRunSpeed(PlyrInfo_t *p, float value);
 }
 
 /* Player block at +336 as used by PlayerCutInitHeadings, PlayerCutEnter, PlayerCutGetTargetHeading,
@@ -76,11 +76,11 @@ struct PlayerCutState_t {
 };
 
 /* The list AnimFileGetStateAnimList fills with the cut animations (object type 1, state 153). The game
-   declaration of AnimFileGetStateAnimList takes the Table_80089904 view, and the entries' +4 words are
-   Info_80089904 pointers. */
+   declaration of AnimFileGetStateAnimList takes the AnimFileStateAnimList_t view, and the entries' +4 words are
+   AnimFileStateAnimInfo_t pointers. */
 static AnimStateAnimList_t _PlayerCut_sAnimList;
 
-extern "C" void PlayerCutStartAnim(Object_80039F5C *p)
+extern "C" void PlayerCutStartAnim(PlyrInfo_t *p)
 {
     PlayerCutState_t *state = (PlayerCutState_t *)&p->mUnknown336;
 
@@ -105,34 +105,34 @@ extern "C" void PlayerCutStartAnim(Object_80039F5C *p)
     p->mFlags &= ~4;
 }
 
-extern "C" Info_80089904 *PlayerCutFindAnimInfo(int a, int b)
+extern "C" AnimFileStateAnimInfo_t *PlayerCutFindAnimInfo(int a, int b)
 {
     unsigned int i;
 
-    AnimFileGetStateAnimList(1, 153, (Table_80089904 *)&_PlayerCut_sAnimList);
+    AnimFileGetStateAnimList(1, 153, (AnimFileStateAnimList_t *)&_PlayerCut_sAnimList);
     for (i = 0; i < _PlayerCut_sAnimList.mCount; i++) {
-        Info_80089904 *pInfo = (Info_80089904 *)_PlayerCut_sAnimList.mEntries[i].mpUnknown4;
+        AnimFileStateAnimInfo_t *pInfo = (AnimFileStateAnimInfo_t *)_PlayerCut_sAnimList.mEntries[i].mpUnknown4;
 
         if (pInfo->mType == a && pInfo->mValue == b) {
             return pInfo;
         }
     }
-    return (Info_80089904 *)_PlayerCut_sAnimList.mEntries[0].mpUnknown4;
+    return (AnimFileStateAnimInfo_t *)_PlayerCut_sAnimList.mEntries[0].mpUnknown4;
 }
 
-extern "C" void PlayerCutInitHeadings(Object_80039F5C *p)
+extern "C" void PlayerCutInitHeadings(PlyrInfo_t *p)
 {
     PlayerCutState_t *state = (PlayerCutState_t *)&p->mUnknown336;
-    Info_80089904 *pInfo = PlayerCutFindAnimInfo(p->mpState->mUnknown2, p->mpState->mUnknown1);
+    AnimFileStateAnimInfo_t *pInfo = PlayerCutFindAnimInfo(p->mpState->mUnknown2, p->mpState->mUnknown1);
 
     state->mUnknown8 = p->mMotion.mFacing & 0xFFFFFF;
     state->mUnknown12 = state->mUnknown8 + pInfo->mUnknown12 & 0xFFFFFF;
     state->mUnknown16 = 0;
 }
 
-extern "C" void PlayerCutPostChainedCut(Object_80039F5C *p, int value)
+extern "C" void PlayerCutPostChainedCut(PlyrInfo_t *p, int value)
 {
-    Message_800F01CC message;
+    PlyrStateMsg_t message;
     int kind;
 
     AudmonEventPostId(38, &p->mMotion.mPos, p->mId, 0, 0, 0);
@@ -151,9 +151,9 @@ extern "C" void PlayerCutPostChainedCut(Object_80039F5C *p, int value)
     PlyrStateQueuePush(0, p->mpState, &message, p);
 }
 
-extern "C" void PlayerCutPostTurn(Object_80039F5C *p, int angle)
+extern "C" void PlayerCutPostTurn(PlyrInfo_t *p, int angle)
 {
-    Message_800F01CC message;
+    PlyrStateMsg_t message;
 
     memset(&message, 0, 4);
     if (((angle - p->mMotion.mFacing) & 0xFFFFFF) > 0x800000) {
@@ -179,7 +179,7 @@ extern "C" void PlayerCutPostTurn(Object_80039F5C *p, int angle)
     PlyrStateQueueSet(0, p->mpState, &message, p);
 }
 
-extern "C" int PlayerCutEnter(Object_80039F5C *p)
+extern "C" int PlayerCutEnter(PlyrInfo_t *p)
 {
     PlayerCutState_t *state = (PlayerCutState_t *)&p->mUnknown336;
 
@@ -195,7 +195,7 @@ extern "C" int PlayerCutEnter(Object_80039F5C *p)
     return 0;
 }
 
-extern "C" int PlayerCutUpdate(Object_80039F5C *p)
+extern "C" int PlayerCutUpdate(PlyrInfo_t *p)
 {
     PlayerCutState_t *state = (PlayerCutState_t *)&p->mUnknown336;
     int animation = AnimStGetCurrentState(p->mpUnknown792);
@@ -233,7 +233,7 @@ extern "C" int PlayerCutUpdate(Object_80039F5C *p)
             p->mUnknown512.mUnknown0 = 1.0f;
         }
         if (!p->mpState[1].mId) {
-            Message_800F01CC message;
+            PlyrStateMsg_t message;
 
             memset(&message, 0, 4);
             message.mId = 21;
@@ -264,17 +264,17 @@ extern "C" void PlayerCutMirrorMessage(unsigned char *p)
     }
 }
 
-extern "C" int PlayerCutGetTargetHeading(Object_80039F5C *p)
+extern "C" int PlayerCutGetTargetHeading(PlyrInfo_t *p)
 {
     return ((PlayerCutState_t *)&p->mUnknown336)->mUnknown12;
 }
 
-extern "C" int PlayerCutGetStartHeading(Object_80039F5C *p)
+extern "C" int PlayerCutGetStartHeading(PlyrInfo_t *p)
 {
     return ((PlayerCutState_t *)&p->mUnknown336)->mUnknown8;
 }
 
-extern "C" int PlayerCutGetRunHeading(Object_80039F5C *p)
+extern "C" int PlayerCutGetRunHeading(PlyrInfo_t *p)
 {
     int angle = 0;
     State_80039F5C *pState = p->mpState;
@@ -312,10 +312,10 @@ extern "C" int PlayerCutGetRunHeading(Object_80039F5C *p)
     return angle;
 }
 
-extern "C" int PlayerCutGetMessageTurn(Message_800F01CC *pMessage)
+extern "C" int PlayerCutGetMessageTurn(PlyrStateMsg_t *pMessage)
 {
     int angle = 0;
-    Info_80089904 *pInfo = PlayerCutFindAnimInfo(pMessage->mUnknown1[1], pMessage->mUnknown1[0]);
+    AnimFileStateAnimInfo_t *pInfo = PlayerCutFindAnimInfo(pMessage->mUnknown1[1], pMessage->mUnknown1[0]);
 
     if (pInfo) {
         angle = pInfo->mUnknown12 & 0xFFFFFF;
@@ -326,7 +326,7 @@ extern "C" int PlayerCutGetMessageTurn(Message_800F01CC *pMessage)
 extern "C" void PlayerCutGetAnimOffset(int a, unsigned char b, int angle, FieldPoint_t *pOut)
 {
     FieldPoint_t point;
-    Info_80089904 *pInfo;
+    AnimFileStateAnimInfo_t *pInfo;
 
     point.mX = 0.0f;
     point.mY = 0.0f;
@@ -342,7 +342,7 @@ extern "C" void PlayerCutGetAnimOffset(int a, unsigned char b, int angle, FieldP
 extern "C" int PlayerCutGetAnimLength(unsigned char a)
 {
     int result = 0;
-    Info_80089904 *pInfo = PlayerCutFindAnimInfo(a, 1);
+    AnimFileStateAnimInfo_t *pInfo = PlayerCutFindAnimInfo(a, 1);
 
     if (pInfo) {
         result = (int)pInfo->mUnknown24;
@@ -350,7 +350,7 @@ extern "C" int PlayerCutGetAnimLength(unsigned char a)
     return result;
 }
 
-extern "C" int PlayerCutGetTimeLeft(Object_80039F5C *p)
+extern "C" int PlayerCutGetTimeLeft(PlyrInfo_t *p)
 {
     int result = 0;
     int count = PlayerCutGetAnimTime(p);
@@ -362,7 +362,7 @@ extern "C" int PlayerCutGetTimeLeft(Object_80039F5C *p)
     return result;
 }
 
-extern "C" int PlayerCutGetAnimTime(Object_80039F5C *p)
+extern "C" int PlayerCutGetAnimTime(PlyrInfo_t *p)
 {
     int result = 0;
 
@@ -375,7 +375,7 @@ extern "C" int PlayerCutGetAnimTime(Object_80039F5C *p)
     return result;
 }
 
-extern "C" void PlayerCutGetEndPoint(Object_80039F5C *p, FieldPoint_t *pOut)
+extern "C" void PlayerCutGetEndPoint(PlyrInfo_t *p, FieldPoint_t *pOut)
 {
     PlayerCutState_t *state = (PlayerCutState_t *)&p->mUnknown336;
 
@@ -383,7 +383,7 @@ extern "C" void PlayerCutGetEndPoint(Object_80039F5C *p, FieldPoint_t *pOut)
     pOut->mY = state->mUnknown0.mY;
 }
 
-extern "C" float PlayerCutGetRunSpeed(Object_80039F5C *p, float value)
+extern "C" float PlayerCutGetRunSpeed(PlyrInfo_t *p, float value)
 {
     State_80039F5C *state = p->mpState;
     int limit = PlayerCutGetAnimLength(state->mUnknown2);

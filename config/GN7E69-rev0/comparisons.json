@@ -19156,7 +19156,7 @@
           "end": "0x801495E0"
         },
         {
-          "symbol": "CheckAward__9MiniGameCiiP15Object_80039F5Ci",
+          "symbol": "CheckAward__9MiniGameCiiP10PlyrInfo_ti",
           "start": "0x801495E0",
           "end": "0x801498EC"
         },
@@ -19176,12 +19176,12 @@
           "end": "0x801499A8"
         },
         {
-          "symbol": "GetPlayerStat__9MiniGameCiiiP15Object_80039F5C",
+          "symbol": "GetPlayerStat__9MiniGameCiiiP10PlyrInfo_t",
           "start": "0x801499A8",
           "end": "0x80149DA4"
         },
         {
-          "symbol": "IsBestPlayerStat__9MiniGameCiiiP15Object_80039F5Cii",
+          "symbol": "IsBestPlayerStat__9MiniGameCiiiP10PlyrInfo_tii",
           "start": "0x80149DA4",
           "end": "0x80149F40"
         },
@@ -19786,17 +19786,17 @@
           "end": "0x8014F57C"
         },
         {
-          "symbol": "CheckAward__21MiniGameCrushCarrierCiiP15Object_80039F5Ci",
+          "symbol": "CheckAward__21MiniGameCrushCarrierCiiP10PlyrInfo_ti",
           "start": "0x8014F57C",
           "end": "0x8014FBB4"
         },
         {
-          "symbol": "GetPlayerStat__21MiniGameCrushCarrierCiiiP15Object_80039F5C",
+          "symbol": "GetPlayerStat__21MiniGameCrushCarrierCiiiP10PlyrInfo_t",
           "start": "0x8014FBB4",
           "end": "0x8014FDD0"
         },
         {
-          "symbol": "IsBestPlayerStat__21MiniGameCrushCarrierCiiiP15Object_80039F5Cii",
+          "symbol": "IsBestPlayerStat__21MiniGameCrushCarrierCiiiP10PlyrInfo_tii",
           "start": "0x8014FDD0",
           "end": "0x8014FF2C"
         },
@@ -20086,12 +20086,12 @@
           "end": "0x80152A54"
         },
         {
-          "symbol": "GetPlayerStat__17MiniGameJumpBallCiiiP15Object_80039F5C",
+          "symbol": "GetPlayerStat__17MiniGameJumpBallCiiiP10PlyrInfo_t",
           "start": "0x80152A54",
           "end": "0x80152B98"
         },
         {
-          "symbol": "CheckAward__17MiniGameJumpBallCiiP15Object_80039F5Ci",
+          "symbol": "CheckAward__17MiniGameJumpBallCiiP10PlyrInfo_ti",
           "start": "0x80152B98",
           "end": "0x80152FFC"
         },
@@ -20331,12 +20331,12 @@
           "end": "0x80154AB8"
         },
         {
-          "symbol": "CheckAward__18MiniGameOpenFieldCiiP15Object_80039F5Ci",
+          "symbol": "CheckAward__18MiniGameOpenFieldCiiP10PlyrInfo_ti",
           "start": "0x80154AB8",
           "end": "0x80154F70"
         },
         {
-          "symbol": "GetPlayerStat__18MiniGameOpenFieldCiiiP15Object_80039F5C",
+          "symbol": "GetPlayerStat__18MiniGameOpenFieldCiiiP10PlyrInfo_t",
           "start": "0x80154F70",
           "end": "0x80154FC0"
         },

@@ -3,33 +3,33 @@
 #include "game/GamePlayGetMode.h"
 #include "game/ScrmGetTeamPlayerCount.h"
 #include <string.h>
-#include "game/Object_80039F5C.h"
+#include "game/PlyrInfo.h"
 
 extern "C" {
 extern float gFrameTimeScale;
 
-void MotionResetDecay(Object_800B26B0 *pObject);
-void MotionIntegrate(Object_800B26B0 *pObject);
-void MotionApplyInput(Object_800B26B0 *pObject, unsigned char *a);
-void MotionAlignToFacing(Object_800B26B0 *pObject);
-float PlyrSurfaceScaleTurn(Object_80039F5C *p, float value);
-float PlyrSurfaceScaleSpeed(Object_80039F5C *p, float value);
-void TurboUpdatePlayerState(Object_80039F5C *p);
-int PlayerActionAnimIsPassReady(Object_80039F5C *p);
-int AssignEngageIsEngaged(Object_80039F5C *p);
-Object_80039F5C *AssignFindNearestInCone(Object_80039F5C *p, int team, unsigned char a, unsigned char b, int angle, float *pOut, int c);
-int AssignIsLaneClear(Object_80039F5C *p, Object_80039F5C *pOther, Object_80039F5C **pOut);
-Object_80039F5C *BallGetCurrentHolder(void);
-void PlyrMoveApplyGroundScale(Object_80039F5C *p);
-void PlyrMoveModeEngage(Object_80039F5C *p);
-void PlyrMoveModeByType(Object_80039F5C *p);
-void PlyrMoveSteerByFacing(Object_80039F5C *p);
-void PlyrMoveSteerScaled(Object_80039F5C *p);
-void PlyrMoveTurnLimited(Object_80039F5C *p);
-void PlyrMoveTurnWithAnim(Object_80039F5C *p);
-int PlyrMoveInCappedState(Object_80039F5C *p);
-void PlyrMoveModeStop(Object_80039F5C *p);
-void PlyrMoveModeSpin(Object_80039F5C *p);
+void MotionResetDecay(Motion_t *pObject);
+void MotionIntegrate(Motion_t *pObject);
+void MotionApplyInput(Motion_t *pObject, unsigned char *a);
+void MotionAlignToFacing(Motion_t *pObject);
+float PlyrSurfaceScaleTurn(PlyrInfo_t *p, float value);
+float PlyrSurfaceScaleSpeed(PlyrInfo_t *p, float value);
+void TurboUpdatePlayerState(PlyrInfo_t *p);
+int PlayerActionAnimIsPassReady(PlyrInfo_t *p);
+int AssignEngageIsEngaged(PlyrInfo_t *p);
+PlyrInfo_t *AssignFindNearestInCone(PlyrInfo_t *p, int team, unsigned char a, unsigned char b, int angle, float *pOut, int c);
+int AssignIsLaneClear(PlyrInfo_t *p, PlyrInfo_t *pOther, PlyrInfo_t **pOut);
+PlyrInfo_t *BallGetCurrentHolder(void);
+void PlyrMoveApplyGroundScale(PlyrInfo_t *p);
+void PlyrMoveModeEngage(PlyrInfo_t *p);
+void PlyrMoveModeByType(PlyrInfo_t *p);
+void PlyrMoveSteerByFacing(PlyrInfo_t *p);
+void PlyrMoveSteerScaled(PlyrInfo_t *p);
+void PlyrMoveTurnLimited(PlyrInfo_t *p);
+void PlyrMoveTurnWithAnim(PlyrInfo_t *p);
+int PlyrMoveInCappedState(PlyrInfo_t *p);
+void PlyrMoveModeStop(PlyrInfo_t *p);
+void PlyrMoveModeSpin(PlyrInfo_t *p);
 int ScrmGetOffenseTeam(void);
 float MathSin(int angle);
 int MathArcTan2(float y, float x);
@@ -48,21 +48,21 @@ static float _PlyrMove_fTurnRateMax = gFrameTimeScale * 0.0125f;
 static float _PlyrMove_fTurnRateMin = gFrameTimeScale * 0.009f;
 static float _PlyrMove_fTurnRateSlow = gFrameTimeScale * 0.0036f;
 
-static void (*const _PlyrMove_apModeHandlers[])(Object_80039F5C *) = {
+static void (*const _PlyrMove_apModeHandlers[])(PlyrInfo_t *) = {
     PlyrMoveModeStop, PlyrMoveModeByType, PlyrMoveSteerByFacing, PlyrMoveTurnLimited, PlyrMoveTurnWithAnim, PlyrMoveModeEngage,
     PlyrMoveModeSpin, PlyrMoveModeSpin, PlyrMoveTurnLimited, PlyrMoveSteerScaled, PlyrMoveModeByType,
 };
 
 extern "C" {
-void PlyrMoveModeStop(Object_80039F5C *p)
+void PlyrMoveModeStop(PlyrInfo_t *p)
 {
     p->mMotion.mUnknown52 = 0.0f;
     p->mUnknown512.mUnknown0 = 0.0f;
 }
 
-void PlyrMoveModeSpin(Object_80039F5C *p)
+void PlyrMoveModeSpin(PlyrInfo_t *p)
 {
-    Object_800B26B0 *pMotion = &p->mMotion;
+    Motion_t *pMotion = &p->mMotion;
 
     pMotion->mUnknown52 = 0.0f;
     if (p->mUnknown544 != 0 && p->mUnknown545 == 0) {
@@ -70,11 +70,11 @@ void PlyrMoveModeSpin(Object_80039F5C *p)
     }
 }
 
-void PlyrMoveCalcSpeed(Object_80039F5C *p)
+void PlyrMoveCalcSpeed(PlyrInfo_t *p)
 {
     int reverse = 0;
     PlyrMoveCmd_t *pInput = &p->mUnknown528;
-    Object_800B26B0 *pMotion = &p->mMotion;
+    Motion_t *pMotion = &p->mMotion;
     int turn = MathAngleDiff(pInput->mUnknown4, pInput->mUnknown8);
     float sign = 1.0f;
     float speed;
@@ -139,14 +139,14 @@ void PlyrMoveCalcSpeed(Object_80039F5C *p)
     }
 }
 
-void PlyrMovePickSideType(Object_80039F5C *p)
+void PlyrMovePickSideType(PlyrInfo_t *p)
 {
     float delta[2];
     float distance;
 
     if (MathAngleDiff(0x400000, p->mMotion.mFacing) < 0x355555 && p == BallGetCurrentHolder()) {
         int team = ScrmGetOffenseTeam();
-        Object_80039F5C *pOther = AssignFindNearestInCone(p, team, 0, ScrmGetTeamPlayerCount(ScrmGetOffenseTeam()), 0x355555, &distance, 0);
+        PlyrInfo_t *pOther = AssignFindNearestInCone(p, team, 0, ScrmGetTeamPlayerCount(ScrmGetOffenseTeam()), 0x355555, &distance, 0);
 
         if (pOther && distance < 2.0f && !(pOther->mFlags & 0x800) && AssignEngageIsEngaged(pOther)) {
             int angle;
@@ -173,11 +173,11 @@ void PlyrMovePickSideType(Object_80039F5C *p)
     }
 }
 
-void PlyrMoveLatchRequest(Object_80039F5C *p)
+void PlyrMoveLatchRequest(PlyrInfo_t *p)
 {
     PlyrMoveCmd_t *pRequest = &p->mUnknown512;
     PlyrMoveCmd_t *pInput = &p->mUnknown528;
-    Object_800B26B0 *pMotion = &p->mMotion;
+    Motion_t *pMotion = &p->mMotion;
     float limit;
 
     p->mUnknown512.mUnknown0 = p->mUnknown512.mUnknown0 >= 0.0f ? p->mUnknown512.mUnknown0 : 0.0f;
@@ -325,9 +325,9 @@ void PlyrMoveCmdClear(PlyrMoveCmd_t *pObject)
     pObject->mUnknown15 = 0;
 }
 
-void PlyrMoveUpdate(Object_80039F5C *p)
+void PlyrMoveUpdate(PlyrInfo_t *p)
 {
-    Object_800B26B0 *pMotion = &p->mMotion;
+    Motion_t *pMotion = &p->mMotion;
 
     MotionResetDecay(pMotion);
     PlyrMoveLatchRequest(p);
@@ -356,7 +356,7 @@ void PlyrMoveCmdReverse(PlyrMoveCmd_t *pObject)
     pObject->mUnknown8 = (pObject->mUnknown8 + 0x800000) & 0xFFFFFF;
 }
 
-float PlyrMoveGetRatedSpeed(Object_80039F5C *p, float a, float b)
+float PlyrMoveGetRatedSpeed(PlyrInfo_t *p, float a, float b)
 {
     float speed = a <= b ? a : b;
 
@@ -364,7 +364,7 @@ float PlyrMoveGetRatedSpeed(Object_80039F5C *p, float a, float b)
     return speed * (p->mRatings[4] / 255.0f * 0.38f + 0.62f);
 }
 
-void PlyrMoveStartHold(Object_80039F5C *p)
+void PlyrMoveStartHold(PlyrInfo_t *p)
 {
     if (!(p->mFlags & 0x4000) && (p->mUnknown528.mUnknown15 == 1 || p->mUnknown512.mUnknown15 == 1) &&
         p->mUnknown528.mUnknown12 == 0) {
@@ -372,12 +372,12 @@ void PlyrMoveStartHold(Object_80039F5C *p)
     }
 }
 
-void PlyrMoveClearHold(Object_80039F5C *p)
+void PlyrMoveClearHold(PlyrInfo_t *p)
 {
     p->mUnknown528.mUnknown12 = 0;
 }
 
-int PlyrMoveIsFacingHeading(Object_80039F5C *p)
+int PlyrMoveIsFacingHeading(PlyrInfo_t *p)
 {
     return MathAngleDiff(p->mMotion.mFacing, p->mMotion.mUnknown32) <= 0x200000;
 }

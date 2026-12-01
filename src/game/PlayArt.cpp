@@ -9,12 +9,12 @@
 
 #include "game/PlayArtPlayer.h"
 #include <math.h>
-#include "game/Object_80039F5C.h"
+#include "game/PlyrInfo.h"
 #include "game/PlayBookDb.h"
 #include "game/PlayBookGetPlay.h"
 #include "game/PlaySet.h"
 #include "game/PlyrStateQueueFind.h"
-#include "game/Message_800F01CC.h"
+#include "game/PlyrStateMsg.h"
 #include "game/State_803EB098.h"
 #include "game/DbQueryTable.h"
 #include "game/TDbCompilePerformOp.h"

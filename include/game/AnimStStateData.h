@@ -1,5 +1,5 @@
-#ifndef GAME_BLOCK_801BE60C_H
-#define GAME_BLOCK_801BE60C_H
+#ifndef GAME_ANIMSTSTATEDATA_H
+#define GAME_ANIMSTSTATEDATA_H
 
 #include "game/AnimMomentumActor.h"
 #include "game/Object_801BBD5C.h"
@@ -24,7 +24,7 @@ struct AnimMomentum_t {
 };
 
 /* Payload returned by AnimStGetStateData. */
-struct Block_801BE60C {
+struct AnimStStateData_t {
     /* PlayerActionAnimFacingCallback reads and writes +0 and +4 as words for its key; the
        other callers use the byte and float views. */
     union {

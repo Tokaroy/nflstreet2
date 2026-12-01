@@ -1,7 +1,7 @@
 #ifndef GAME_OBJECT_800EA284_H
 #define GAME_OBJECT_800EA284_H
 
-#include "game/Object_80039F5C.h"
+#include "game/PlyrInfo.h"
 #include "game/BallSweep.h"
 
 /* 48-byte record of the arrays that words +32 and +36 of the player's +3092
@@ -14,9 +14,9 @@ struct Record_800EA284 {
     char mUnknown12[4];
     union {
         struct {
-            Vector_80039F5C mUnknown16;
+            Vec3_t mUnknown16;
             char mUnknown28[4];
-            Vector_80039F5C mUnknown32;
+            Vec3_t mUnknown32;
             char mUnknown44[4];
         };
         BallSegment_t mSegment16;

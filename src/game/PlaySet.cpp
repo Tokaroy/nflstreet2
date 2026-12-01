@@ -2,8 +2,8 @@
    order) for a named set such as "Norm", and steps through the players in order. */
 
 #include <string.h>
-#include "game/Message_800F01CC.h"
-#include "game/Object_80039F5C.h"
+#include "game/PlyrStateMsg.h"
+#include "game/PlyrInfo.h"
 #include <string.h>
 #include "game/PlaySet.h"
 #include "game/PlayBookGetPlay.h"
@@ -137,7 +137,7 @@ void PlaySetGetEntryRoles(PlayBookFormation_t *pObject, unsigned char index, uns
     *pB = pObject->mUnknown8.mUnknown84[0][index].mUnknown3;
 }
 
-Object_80039F5C *PlaySetGetKeyPlayer(PlayBookFormation_t *pObject)
+PlyrInfo_t *PlaySetGetKeyPlayer(PlayBookFormation_t *pObject)
 {
     if (PlayBookGetPlay(ScrmGetOffenseTeam())->mUnknown18 & 0x20000) {
         return PlyrGet(ScrmGetOffenseTeam(), 1);
@@ -145,9 +145,9 @@ Object_80039F5C *PlaySetGetKeyPlayer(PlayBookFormation_t *pObject)
     return PlyrGet(ScrmGetOffenseTeam(), pObject->mUnknown8.mUnknownE);
 }
 
-void PlaySetPointToRoleMate(Object_80039F5C *p)
+void PlaySetPointToRoleMate(PlyrInfo_t *p)
 {
-    Message_800F01CC msg;
+    PlyrStateMsg_t msg;
     int post = 0;
 
     memset(&msg, 0, 4);
@@ -157,7 +157,7 @@ void PlaySetPointToRoleMate(Object_80039F5C *p)
         int count = ScrmGetActivePlayerCount(p->mIdBytes[2]);
 
         for (i = 0; i < count; i++) {
-            Object_80039F5C *pOther = PlyrGet(p->mIdBytes[2], i);
+            PlyrInfo_t *pOther = PlyrGet(p->mIdBytes[2], i);
 
             if (pOther->mUnknown2914 == 7 || pOther->mUnknown2914 == 24) {
                 msg.mUnknown1[0] = i;

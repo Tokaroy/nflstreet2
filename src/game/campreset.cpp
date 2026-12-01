@@ -150,7 +150,7 @@ void CamPresetStart(GameCamera_t *pCamera)
     int *pState = (int *)pCamera->mPadF8;
 
     if (pCamera->mUnknownA0 <= 5) {
-        CamMainSetOffset(pCamera, (Vector_80039F5C *)&_CamPreset_Views[pCamera->mUnknownA0]);
+        CamMainSetOffset(pCamera, (Vec3_t *)&_CamPreset_Views[pCamera->mUnknownA0]);
         CamMainSetAngle(pCamera, (int *)&_CamPreset_Views[pCamera->mUnknownA0].mUnknown4, _CamPreset_Views[pCamera->mUnknownA0].mUnknownC);
         pState[0] = _CamPreset_Angles[pCamera->mUnknownA0].mUnknown0;
         pState[1] = _CamPreset_Angles[pCamera->mUnknownA0].mUnknown4;
@@ -162,7 +162,7 @@ void CamPresetStart(GameCamera_t *pCamera)
         angles.mUnknown0 = pSrc->mUnknown0;
         angles.mUnknown4 = pSrc->mUnknown4;
         angles.mUnknown4 = ScrmIsFieldFlipped() ? 0x800000 : 0;
-        CamMainSetOffset(pCamera, (Vector_80039F5C *)&_CamPreset_Views[0]);
+        CamMainSetOffset(pCamera, (Vec3_t *)&_CamPreset_Views[0]);
         CamMainSetAngle(pCamera, (int *)&angles, _CamPreset_Views[0].mUnknownC);
         pState[0] = 0;
         pState[1] = 0;

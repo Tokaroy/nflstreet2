@@ -4,7 +4,7 @@
 #include "game/GameCamera.h"
 #include "game/CamEaseVec.h"
 #include "game/CamInterp.h"
-#include "game/Object_80039F5C.h"
+#include "game/PlyrInfo.h"
 
 /* Camera type record. _CamMain_Type and the replay camera's _Replay_CamType
    have this form; _CamMainTypeDefs lists both, and Cam::Init passes that
@@ -26,12 +26,12 @@ struct CamMode_t {
 /* Entry points of src/game/cammain.cpp. */
 extern "C" {
 unsigned char CamMainIsFlipped(GameCamera_t *pCamera);
-void CamMainFlipPos(Vector_80039F5C *pVec);
+void CamMainFlipPos(Vec3_t *pVec);
 void CamMainFlipOrient(int *pAngles);
 void _CamMainProcessFollow(GameCamera_t *pCamera);
-void _CamMainCalcFollowPos(GameCamera_t *pCamera, Vector_80039F5C *pTarget, Vector_80039F5C *pOut);
-void _CamMainGetCameraPos(GameCamera_t *pCamera, Vector_80039F5C *pOut);
-void _CamMainGetFocusPos(int kind, int ref, Vector_80039F5C *pOut);
+void _CamMainCalcFollowPos(GameCamera_t *pCamera, Vec3_t *pTarget, Vec3_t *pOut);
+void _CamMainGetCameraPos(GameCamera_t *pCamera, Vec3_t *pOut);
+void _CamMainGetFocusPos(int kind, int ref, Vec3_t *pOut);
 void _CamMainGetFocusOrient(int kind, int ref, int *pAngles);
 void _CamMainGetAngleToFocus(GameCamera_t *pCamera, int *pAngles);
 void _CamMainBaseInit(GameCamera_t *pCamera);
@@ -43,7 +43,7 @@ void CamMainSetFocus(GameCamera_t *pCamera, int kind, int ref);
 void CamMainInitDesc(CameraDesc_t *pDesc);
 void CamMainFollow(GameCamera_t *pCamera, unsigned int kind, int ref, int arg);
 void CamMainFollowBall(GameCamera_t *pCamera);
-void CamMainSetOffset(GameCamera_t *pCamera, Vector_80039F5C *pOffset);
+void CamMainSetOffset(GameCamera_t *pCamera, Vec3_t *pOffset);
 void CamMainSetAngle(GameCamera_t *pCamera, int *pAngles, int bit);
 void CamMainRotate(GameCamera_t *pCamera, int angle);
 void CamMainPitch(GameCamera_t *pCamera, int angle);
@@ -57,8 +57,8 @@ int CamMainGetBaseType(int id);
 void CamMainInit(GameCamera_t *pCamera, CameraDesc_t *pDesc);
 void CamMainUninit(GameCamera_t *pCamera);
 void CamMainUpdate(void *p, GameCamera_t *pCamera);
-void CamEaseVecStart(CamEaseVec_t *pEase, Vector_80039F5C *pBase, Vector_80039F5C *pFrom,
-                 Vector_80039F5C *pTo, float fromScale, float toScale, CamInterpFunc_t update,
+void CamEaseVecStart(CamEaseVec_t *pEase, Vec3_t *pBase, Vec3_t *pFrom,
+                 Vec3_t *pTo, float fromScale, float toScale, CamInterpFunc_t update,
                  float time);
 void CamEaseVecUpdate(CamEaseVec_t *pEase, int steps);
 void CamEaseVecFlip(CamEaseVec_t *pEase);

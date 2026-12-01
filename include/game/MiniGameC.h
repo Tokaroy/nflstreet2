@@ -2,7 +2,7 @@
 #define GAME_MINIGAMEC_H
 
 /* MiniGameC, the base class of the six mini-game modes, and its depth-chart state. */
-struct Object_80039F5C;
+struct PlyrInfo_t;
 struct AutoDepthPlayer_t;
 
 extern "C" void GameStatsUpdateRecords(void);
@@ -55,12 +55,12 @@ public:
     virtual int SelectDepthRecord(AutoDepthPlayer_t *pRecords, unsigned int count);
     virtual int SumPlayerColumn(int team, unsigned int tag);
     virtual unsigned char GetAwardCount(int team, int index);
-    virtual int CheckAward(int team, int index, Object_80039F5C *pPlayer, int kind);
+    virtual int CheckAward(int team, int index, PlyrInfo_t *pPlayer, int kind);
     virtual int PlayerHasAward(int team, int index, int value);
     virtual unsigned char GetAwardWinnerCount(int index);
     virtual const char *GetAwardTitle(int kind);
-    virtual int GetPlayerStat(int kind, int team, int index, Object_80039F5C *pPlayer);
-    virtual int IsBestPlayerStat(int kind, int team, int index, Object_80039F5C *pPlayer,
+    virtual int GetPlayerStat(int kind, int team, int index, PlyrInfo_t *pPlayer);
+    virtual int IsBestPlayerStat(int kind, int team, int index, PlyrInfo_t *pPlayer,
                        int threshold, int mode);
     virtual int CheckTeamAward(int team, int kind);
     virtual int GetTeamStat(int kind, int team);

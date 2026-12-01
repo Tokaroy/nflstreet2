@@ -3,7 +3,7 @@
 
 
 extern "C" int PlyrTrackSetEntry(Entry_8009C684 *pEntry, PlyrIKEntry_t *pEntries,
-                           void (*pCallback)(Object_80039F5C *, Vector_80039F5C *, void *), int b, int c)
+                           void (*pCallback)(PlyrInfo_t *, Vec3_t *, void *), int b, int c)
 {
     memset(pEntry->mUnknown10, 0, 8);
     pEntry->mpCallback0 = pCallback;
@@ -14,9 +14,9 @@ extern "C" int PlyrTrackSetEntry(Entry_8009C684 *pEntry, PlyrIKEntry_t *pEntries
     return 2;
 }
 
-extern "C" Entry_8009C684 *PlyrTrackStart(PlyrIKEntry_t *pEntries, Block_8009C6F4 *pBlock,
-                                       void (*pCallback)(Object_80039F5C *, Vector_80039F5C *, void *),
-                                       Vector_80039F5C *pVec, int c, int b, int d)
+extern "C" Entry_8009C684 *PlyrTrackStart(PlyrIKEntry_t *pEntries, PlyrTrack_t *pBlock,
+                                       void (*pCallback)(PlyrInfo_t *, Vec3_t *, void *),
+                                       Vec3_t *pVec, int c, int b, int d)
 {
     Entry_8009C684 *pEntry = 0;
 
@@ -33,7 +33,7 @@ extern "C" Entry_8009C684 *PlyrTrackStart(PlyrIKEntry_t *pEntries, Block_8009C6F
     return pEntry;
 }
 
-extern "C" int PlyrTrackIsOutsideLimit(Vector_80039F5C *pVec)
+extern "C" int PlyrTrackIsOutsideLimit(Vec3_t *pVec)
 {
     FieldPoint_t point;
     int angle;
@@ -46,7 +46,7 @@ extern "C" int PlyrTrackIsOutsideLimit(Vector_80039F5C *pVec)
     return angle > _PlyrTrack_iLookLimit;
 }
 
-extern "C" unsigned char PlyrTrackCheckHeadLimit(Object_80039F5C *p, Block_8009C6F4 *pBlock)
+extern "C" unsigned char PlyrTrackCheckHeadLimit(PlyrInfo_t *p, PlyrTrack_t *pBlock)
 {
     Entry_8009C684 *pEntry = &pBlock->mEntries[pBlock->mUnknown4];
 
@@ -56,7 +56,7 @@ extern "C" unsigned char PlyrTrackCheckHeadLimit(Object_80039F5C *p, Block_8009C
     return pBlock->mUnknown0 > 1;
 }
 
-extern "C" unsigned char PlyrTrackUpdate(Object_80039F5C *p, Block_8009C6F4 *pBlock)
+extern "C" unsigned char PlyrTrackUpdate(PlyrInfo_t *p, PlyrTrack_t *pBlock)
 {
     unsigned short index = pBlock->mUnknown4;
 
@@ -90,18 +90,18 @@ extern "C" unsigned char PlyrTrackUpdate(Object_80039F5C *p, Block_8009C6F4 *pBl
     return pBlock->mUnknown0 > 1;
 }
 
-extern "C" void PlyrTrackTargetJoint(void *p, Vector_80039F5C *pOut, int *pRef)
+extern "C" void PlyrTrackTargetJoint(void *p, Vec3_t *pOut, int *pRef)
 {
     PlyrGetJointWorldPos(PlyrRefGetPlayer(pRef), pRef[1], pOut, 0);
 }
 
-extern "C" void PlyrTrackTurnBone(Object_80039F5C *p, Vector_80039F5C *pTarget, int bone)
+extern "C" void PlyrTrackTurnBone(PlyrInfo_t *p, Vec3_t *pTarget, int bone)
 {
-    Object_8003DEC4 *pObject = (Object_8003DEC4 *)p->mpUnknown4;
-    Block_8009C6F4 *pBlock = (Block_8009C6F4 *)&p->mUnknown16;
+    PlyrObj_t *pObject = (PlyrObj_t *)p->mpUnknown4;
+    PlyrTrack_t *pBlock = (PlyrTrack_t *)&p->mUnknown16;
     float m[4][4];
-    Vector_80039F5C pos;
-    Vector_80039F5C dir;
+    Vec3_t pos;
+    Vec3_t dir;
     short rot;
     int angle;
 
@@ -138,15 +138,15 @@ extern "C" void PlyrTrackTurnBone(Object_80039F5C *p, Vector_80039F5C *pTarget, 
     pObject->mUnknown44.mUnknown48[bone * 3 + 2] = 0;
 }
 
-extern "C" void PlyrTrackApplyHeadTurn(Object_80039F5C *p)
+extern "C" void PlyrTrackApplyHeadTurn(PlyrInfo_t *p)
 {
-    Object_8003DEC4 *pObject = (Object_8003DEC4 *)p->mpUnknown4;
+    PlyrObj_t *pObject = (PlyrObj_t *)p->mpUnknown4;
 
     if (!(pObject->mUnknown20 & 0x80)) {
-        Block_8009C6F4 *pBlock = (Block_8009C6F4 *)&p->mUnknown16;
+        PlyrTrack_t *pBlock = (PlyrTrack_t *)&p->mUnknown16;
 
         if (pBlock->mUnknown0 == 2) {
-            Vector_80039F5C *pTarget = &pBlock->mEntries[pBlock->mUnknown4].mUnknown4;
+            Vec3_t *pTarget = &pBlock->mEntries[pBlock->mUnknown4].mUnknown4;
 
             MatPush();
             MatLoad((float *)pObject->mUnknown44.mUnknown52[13]);
@@ -167,9 +167,9 @@ extern "C" void PlyrTrackApplyHeadTurn(Object_80039F5C *p)
     }
 }
 
-extern "C" void PlyrTrackGetHeadPos(Object_80039F5C *p, Vector_80039F5C *pOut)
+extern "C" void PlyrTrackGetHeadPos(PlyrInfo_t *p, Vec3_t *pOut)
 {
-    Object_8003DEC4 *pObject = (Object_8003DEC4 *)p->mpUnknown4;
+    PlyrObj_t *pObject = (PlyrObj_t *)p->mpUnknown4;
 
     MatPush();
     MatLoad((float *)pObject->mUnknown44.mUnknown52[13]);
@@ -177,17 +177,17 @@ extern "C" void PlyrTrackGetHeadPos(Object_80039F5C *p, Vector_80039F5C *pOut)
     MatPop();
 }
 
-extern "C" void PlyrTrackApplyHands(Object_80039F5C *p)
+extern "C" void PlyrTrackApplyHands(PlyrInfo_t *p)
 {
 }
 
-extern "C" unsigned char *PlyrTrackStartHead(Object_80039F5C *p,
-                                      void (*pCallback)(Object_80039F5C *, Vector_80039F5C *, void *), int a,
+extern "C" unsigned char *PlyrTrackStartHead(PlyrInfo_t *p,
+                                      void (*pCallback)(PlyrInfo_t *, Vec3_t *, void *), int a,
                                       int b)
 {
     PlyrIKEntry_t *pEntries = (PlyrIKEntry_t *)p->mUnknown816;
-    Block_8009C6F4 *pBlock = (Block_8009C6F4 *)&p->mUnknown16;
-    Vector_80039F5C pos;
+    PlyrTrack_t *pBlock = (PlyrTrack_t *)&p->mUnknown16;
+    Vec3_t pos;
     Entry_8009C684 *pEntry;
 
     if (pBlock->mUnknown0 == 3) {
@@ -200,30 +200,30 @@ extern "C" unsigned char *PlyrTrackStartHead(Object_80039F5C *p,
     } else {
         PlyrIKSetParams(pEntries, 0, _PlyrTrack_aiHeadIKParamsSide2);
     }
-    PlyrPoseStartBlink((Object_8003DEC4 *)p->mpUnknown4);
+    PlyrPoseStartBlink((PlyrObj_t *)p->mpUnknown4);
     pBlock->mUnknownE = pBlock->mUnknownC = pBlock->mUnknown8 = 0;
     return pEntry->mUnknown10;
 }
 
-extern "C" unsigned char *PlyrTrackStartHand(Object_80039F5C *p,
-                                      void (*pCallback)(Object_80039F5C *, Vector_80039F5C *, void *), int right,
+extern "C" unsigned char *PlyrTrackStartHand(PlyrInfo_t *p,
+                                      void (*pCallback)(PlyrInfo_t *, Vec3_t *, void *), int right,
                                       int a, int b)
 {
-    Vector_80039F5C pos = {0.0f};
-    Quat_801EB488 angles;
+    Vec3_t pos = {0.0f};
+    Quat_t angles;
     PlyrIKEntry_t *pEntries;
-    Block_8009C6F4 *pBlock;
+    PlyrTrack_t *pBlock;
     const char *pName;
     int side;
     Entry_8009C684 *pEntry;
 
     pEntries = (PlyrIKEntry_t *)p->mUnknown816;
     if (right == 0) {
-        pBlock = (Block_8009C6F4 *)&p->mUnknown108;
+        pBlock = (PlyrTrack_t *)&p->mUnknown108;
         pName = "lwrist";
         side = 1;
     } else {
-        pBlock = (Block_8009C6F4 *)&p->mUnknown200;
+        pBlock = (PlyrTrack_t *)&p->mUnknown200;
         pName = "rwrist";
         side = 2;
     }
@@ -239,16 +239,16 @@ extern "C" unsigned char *PlyrTrackStartHand(Object_80039F5C *p,
     return 0;
 }
 
-extern "C" void PlyrTrackUpdateAll(Object_80039F5C *p)
+extern "C" void PlyrTrackUpdateAll(PlyrInfo_t *p)
 {
-    Block_8009C6F4 *pBlock = (Block_8009C6F4 *)&p->mUnknown16;
+    PlyrTrack_t *pBlock = (PlyrTrack_t *)&p->mUnknown16;
     unsigned char active = PlyrTrackUpdate(p, pBlock);
 
     if (active) {
         active = PlyrTrackCheckHeadLimit(p, pBlock);
     }
-    active |= PlyrTrackUpdate(p, (Block_8009C6F4 *)&p->mUnknown108);
-    active |= PlyrTrackUpdate(p, (Block_8009C6F4 *)&p->mUnknown200);
+    active |= PlyrTrackUpdate(p, (PlyrTrack_t *)&p->mUnknown108);
+    active |= PlyrTrackUpdate(p, (PlyrTrack_t *)&p->mUnknown200);
     PlyrTurnUpdateTwist(p);
     if (active) {
         PlyrIKUpdate((PlyrIKEntry_t *)p->mUnknown816);
@@ -257,7 +257,7 @@ extern "C" void PlyrTrackUpdateAll(Object_80039F5C *p)
     PlyrTrackApplyHeadTurn(p);
 }
 
-extern "C" void PlyrTrackRelease(Object_80039F5C *p, Block_8009C6F4 *pBlock, int a)
+extern "C" void PlyrTrackRelease(PlyrInfo_t *p, PlyrTrack_t *pBlock, int a)
 {
     if (pBlock->mUnknown0 == 2) {
         pBlock->mUnknown4 = pBlock->mUnknown4 == 0;
@@ -267,18 +267,18 @@ extern "C" void PlyrTrackRelease(Object_80039F5C *p, Block_8009C6F4 *pBlock, int
     }
 }
 
-extern "C" void PlyrTrackHeadOnJoint(Object_80039F5C *p, int ref, int joint, int a, int b)
+extern "C" void PlyrTrackHeadOnJoint(PlyrInfo_t *p, int ref, int joint, int a, int b)
 {
-    int *pData = (int *)PlyrTrackStartHead(p, (void (*)(Object_80039F5C *, Vector_80039F5C *, void *))PlyrTrackTargetJoint, a, b);
+    int *pData = (int *)PlyrTrackStartHead(p, (void (*)(PlyrInfo_t *, Vec3_t *, void *))PlyrTrackTargetJoint, a, b);
 
     pData[0] = ref;
     pData[1] = joint;
 }
 
-extern "C" void PlyrTrackInit(Block_8009C6F4 *pBlock, AnimPose_t *pPose)
+extern "C" void PlyrTrackInit(PlyrTrack_t *pBlock, AnimPose_t *pPose)
 {
     int *pInts = pBlock->mUnknown1C;
-    Vector_80039F5C *pVec = &pBlock->mUnknown10;
+    Vec3_t *pVec = &pBlock->mUnknown10;
 
     pBlock->mUnknown6 = pBlock->mUnknown4 = 0;
     pBlock->mUnknown0 = 1;
@@ -287,7 +287,7 @@ extern "C" void PlyrTrackInit(Block_8009C6F4 *pBlock, AnimPose_t *pPose)
     pVec->mX = pVec->mY = pVec->mZ = 0.0f;
 }
 
-extern "C" void PlyrTrackDisable(Object_80039F5C *p, Block_8009C6F4 *pBlock, int a)
+extern "C" void PlyrTrackDisable(PlyrInfo_t *p, PlyrTrack_t *pBlock, int a)
 {
     switch (pBlock->mUnknown0) {
     case 0:
@@ -325,7 +325,7 @@ extern "C" void PlyrTrackEnable(void *p, int *pState)
     }
 }
 
-extern "C" int PlyrTrackIsInView(Object_80039F5C *p, Object_80039F5C *pOther, int limit)
+extern "C" int PlyrTrackIsInView(PlyrInfo_t *p, PlyrInfo_t *pOther, int limit)
 {
     FieldPoint_t delta;
 
@@ -333,7 +333,7 @@ extern "C" int PlyrTrackIsInView(Object_80039F5C *p, Object_80039F5C *pOther, in
     return MathAngleDiff(MathArcTan2(delta.mY, delta.mX), p->mMotion.mFacing) < limit;
 }
 
-extern "C" void PlyrTrackPickLookTarget(Object_80039F5C *p)
+extern "C" void PlyrTrackPickLookTarget(PlyrInfo_t *p)
 {
     int ref = 0;
 
@@ -350,7 +350,7 @@ extern "C" void PlyrTrackPickLookTarget(Object_80039F5C *p)
         pTable = _PlyrTrack_aiLookTargets;
         pRef = &pTable[index];
         while (i < count) {
-            Object_80039F5C *pOther;
+            PlyrInfo_t *pOther;
 
             ref = *pRef;
             pOther = PlyrRefGetPlayer(&ref);
@@ -375,15 +375,15 @@ extern "C" void PlyrTrackPickLookTarget(Object_80039F5C *p)
     }
 }
 
-extern "C" void PlyrTrackStopLook(Object_80039F5C *p)
+extern "C" void PlyrTrackStopLook(PlyrInfo_t *p)
 {
     if (p->mUnknown292 != 0) {
-        PlyrTrackRelease(p, (Block_8009C6F4 *)&p->mUnknown16, 15);
+        PlyrTrackRelease(p, (PlyrTrack_t *)&p->mUnknown16, 15);
         p->mUnknown292 = 0;
     }
 }
 
-extern "C" int PlyrTrackUpdateLook(Object_80039F5C *p)
+extern "C" int PlyrTrackUpdateLook(PlyrInfo_t *p)
 {
     if (p->mUnknown292 != 0) {
         p->mUnknown296--;
@@ -396,7 +396,7 @@ extern "C" int PlyrTrackUpdateLook(Object_80039F5C *p)
     return p->mUnknown292 == 0;
 }
 
-extern "C" int PlyrTrackLookAtPlayer(Object_80039F5C *p, Object_80039F5C *pOther)
+extern "C" int PlyrTrackLookAtPlayer(PlyrInfo_t *p, PlyrInfo_t *pOther)
 {
     if (p->mUnknown292 == 0) {
         if (PlyrTrackIsInView(p, pOther, 0x471C72) == 1) {

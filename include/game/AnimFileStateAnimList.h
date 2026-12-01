@@ -1,12 +1,12 @@
-#ifndef GAME_TABLE_80089904_H
-#define GAME_TABLE_80089904_H
+#ifndef GAME_ANIMFILESTATEANIMLIST_H
+#define GAME_ANIMFILESTATEANIMLIST_H
 
 #include "game/Object_801BBD5C.h"
-#include "game/Object_80039F5C.h"
+#include "game/PlyrInfo.h"
 
-/* Record an entry of Table_80089904 points to. Only the accessed bytes are
+/* Record an entry of AnimFileStateAnimList_t points to. Only the accessed bytes are
    declared; the size is unknown. */
-struct Info_80089904 {
+struct AnimFileStateAnimInfo_t {
     unsigned char mUnknown0[4];
     union {
         struct {
@@ -25,9 +25,9 @@ struct Info_80089904 {
     float mUnknown24;
     union {
         struct { float mUnknown28; float mUnknown32; float mUnknown36; };
-        Vector_80039F5C mUnknown28Vector;
+        Vec3_t mUnknown28Vector;
     };
-    Vector_80039F5C mUnknown40;
+    Vec3_t mUnknown40;
     unsigned char mUnknown52;
     char mUnknown53[3];
     union { int mUnknown56; unsigned char mUnknown56Byte; };
@@ -36,19 +36,19 @@ struct Info_80089904 {
 struct Entry_80089904 {
     unsigned short mUnknown0;
     unsigned short mUnknown2;
-    Info_80089904 *mpInfo;
+    AnimFileStateAnimInfo_t *mpInfo;
 };
 
 /* Filled by AnimFileGetStateAnimList: an entry count followed by the entries. */
-struct Table_80089904 {
+struct AnimFileStateAnimList_t {
     unsigned short mCount;
     unsigned char mUnknown2[2];
     Entry_80089904 mEntries[1];
 };
 
 extern "C" {
-int PlayerAnimTablePickBest(Table_80089904 *pTable, const unsigned char *pValues);
-void AnimFileGetStateAnimList(int objectType, int state, Table_80089904 *pTable);
+int PlayerAnimTablePickBest(AnimFileStateAnimList_t *pTable, const unsigned char *pValues);
+void AnimFileGetStateAnimList(int objectType, int state, AnimFileStateAnimList_t *pTable);
 }
 
 #endif

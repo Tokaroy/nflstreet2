@@ -1,21 +1,21 @@
 // PlyrSwing.cpp: the swinging-chain updates of player models.
 
 
-extern const Vector_80039F5C _PlyrSwing_vSide = { -1.0f, 0.0f, 0.0f };
+extern const Vec3_t _PlyrSwing_vSide = { -1.0f, 0.0f, 0.0f };
 
-extern const Vector_80039F5C _PlyrSwing_vBack = { 0.0f, 0.0f, -1.0f };
+extern const Vec3_t _PlyrSwing_vBack = { 0.0f, 0.0f, -1.0f };
 
-extern "C" void PlyrSwing9Update(Object_8003DEC4 *pPlayer, Block_800C2788 *pBlock, int a)
+extern "C" void PlyrSwing9Update(PlyrObj_t *pPlayer, PlyrSwing9_t *pBlock, int a)
 {
-    Vector_80039F5C pos;
+    Vec3_t pos;
     int dir[3];
-    Vector_80039F5C vel;
-    Vector_80039F5C acc;
-    Vector_80039F5C side = _PlyrSwing_vSide;
-    Vector_80039F5C back = _PlyrSwing_vBack;
+    Vec3_t vel;
+    Vec3_t acc;
+    Vec3_t side = _PlyrSwing_vSide;
+    Vec3_t back = _PlyrSwing_vBack;
     int angles[3];
     int target[3];
-    Vector_80039F5C v;
+    Vec3_t v;
     float speed;
     float dotSide;
     float dotBack;
@@ -71,7 +71,7 @@ extern "C" void PlyrSwing9Update(Object_8003DEC4 *pPlayer, Block_800C2788 *pBloc
             pBlock->mUnknown40[i][1] = (short)pBlock->mUnknown312->mUnknown1040[(i + 1) * 2][1] << 8;
             pBlock->mUnknown40[i][2] = (short)pBlock->mUnknown312->mUnknown1040[(i + 1) * 2][2] << 8;
             // FAKEMATCH: integer row address (i * 12 + pBlock) + offset, see evidence.tsv.
-            int *pValues = (int *)(i * sizeof(pBlock->mUnknown148[0]) + (int)pBlock + offsetof(Block_800C2788, mUnknown148));
+            int *pValues = (int *)(i * sizeof(pBlock->mUnknown148[0]) + (int)pBlock + offsetof(PlyrSwing9_t, mUnknown148));
             pValues[0] = pValues[1] = pValues[2] = 0;
         }
         angles[0] = pBlock->mUnknown40[i][0] + pBlock->mUnknown148[i][0];
@@ -97,7 +97,7 @@ extern "C" void PlyrSwing9Update(Object_8003DEC4 *pPlayer, Block_800C2788 *pBloc
         pBlock->mUnknown256.mUnknown48[(i + 1) * 6 + 2] = angles[2] >> 8;
         {
             // FAKEMATCH: integer row address, as for pValues above.
-            int *pJoint = (int *)(i * sizeof(pBlock->mUnknown40[0]) + (int)pBlock + offsetof(Block_800C2788, mUnknown40));
+            int *pJoint = (int *)(i * sizeof(pBlock->mUnknown40[0]) + (int)pBlock + offsetof(PlyrSwing9_t, mUnknown40));
             pJoint[0] = angles[0];
             pJoint[1] = angles[1];
             pJoint[2] = angles[2];
@@ -117,7 +117,7 @@ extern "C" void PlyrSwing9Update(Object_8003DEC4 *pPlayer, Block_800C2788 *pBloc
     }
 }
 
-extern "C" void PlyrSwing9Init(Object_8003DEC4 *pObject, Block_800C2788 *pBlock, int a)
+extern "C" void PlyrSwing9Init(PlyrObj_t *pObject, PlyrSwing9_t *pBlock, int a)
 {
     int i;
 
@@ -140,17 +140,17 @@ extern "C" void PlyrSwing9Init(Object_8003DEC4 *pObject, Block_800C2788 *pBlock,
     }
 }
 
-extern "C" void PlyrSwing5Update(Object_8003DEC4 *pPlayer, Block_800C2EC0 *pBlock, int a)
+extern "C" void PlyrSwing5Update(PlyrObj_t *pPlayer, PlyrSwing5_t *pBlock, int a)
 {
-    Vector_80039F5C pos;
+    Vec3_t pos;
     int dir[3];
-    Vector_80039F5C vel;
-    Vector_80039F5C acc;
-    Vector_80039F5C side = _PlyrSwing_vSide;
-    Vector_80039F5C back = _PlyrSwing_vBack;
+    Vec3_t vel;
+    Vec3_t acc;
+    Vec3_t side = _PlyrSwing_vSide;
+    Vec3_t back = _PlyrSwing_vBack;
     int angles[3];
     int target[3];
-    Vector_80039F5C v;
+    Vec3_t v;
     float speed;
     float dotSide;
     float dotBack;
@@ -255,7 +255,7 @@ extern "C" void PlyrSwing5Update(Object_8003DEC4 *pPlayer, Block_800C2EC0 *pBloc
     }
 }
 
-extern "C" void PlyrSwing5Init(Object_8003DEC4 *pObject, Block_800C2EC0 *pBlock, int a)
+extern "C" void PlyrSwing5Init(PlyrObj_t *pObject, PlyrSwing5_t *pBlock, int a)
 {
     int i;
 

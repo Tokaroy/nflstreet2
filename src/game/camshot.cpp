@@ -10,7 +10,7 @@
 #include "game/CamInterp.h"
 #include "game/CamEaseVec.h"
 #include "game/cammain.h"
-#include "game/Object_80039F5C.h"
+#include "game/PlyrInfo.h"
 #include "game/ScrmPlayResult.h"
 #include "game/ScrmGetTeamPlayerCount.h"
 #include "game/Vec3Magnitude.h"
@@ -27,7 +27,7 @@ struct CamShotEntry_t {
 /* The two record kinds have distinct payloads; their common stride is 0x130. */
 struct CamShotFixed_t {
     CamInterp_t mX, mY, mZ;
-    Vector_80039F5C mTarget;
+    Vec3_t mTarget;
     CamInterp_t mFov;
     float mLimit;
     unsigned short mUnknown70, mUnknown72;
@@ -57,7 +57,7 @@ struct CamShotState_t {
     CamShotRecord_t mRecords[12];
     int mRead, mWrite, mFrame;
     CamShotEntry_t *mpList;
-    Vector_80039F5C mTarget;
+    Vec3_t mTarget;
 };
 /* Mode-specific payload at +F8; the common leading camera block is shared. */
 struct CamShotCamera_t {
@@ -68,7 +68,7 @@ struct CamShotCamera_t {
     CamShotState_t mState;
 };
 struct CamShotFixedDesc_t {
-    Vector_80039F5C mPosition, mEndPosition, mTarget;
+    Vec3_t mPosition, mEndPosition, mTarget;
     float mFov, mEndFov, mLimit, mRate, mDuration;
     CamInterpFunc_t mModeX, mModeY, mModeZ, mModeFov;
     unsigned short mUnknown48, mUnknown4A;
@@ -77,9 +77,9 @@ struct CamShotFixedDesc_t {
     void (*mCallback)(CamShotEntry_t *);
 };
 struct CamShotFollowDesc_t {
-    Vector_80039F5C mPosition, mStartAngles, mEndAngles;
+    Vec3_t mPosition, mStartAngles, mEndAngles;
     float mStartScale, mEndScale;
-    Vector_80039F5C mTarget, mTargetStartAngles, mTargetEndAngles;
+    Vec3_t mTarget, mTargetStartAngles, mTargetEndAngles;
     float mTargetStartScale, mTargetEndScale;
     int mUnknown58, mRef;
     float mFov, mEndFov, mLimit, mRate, mDuration;
@@ -167,7 +167,7 @@ extern "C" void CamShotUpdateFollow(CamShotCamera_t *p)
     CamInterp_t *fov = &b->mFov;
     int done = (float)s->mFrame >= b->mLimit;
     if (b->mRef) {
-        Object_80039F5C *o = PlyrRefGetPlayer(&b->mRef);
+        PlyrInfo_t *o = PlyrRefGetPlayer(&b->mRef);
         target->mBase.mX = o->mpUnknown4->mUnknown4.mX;
         target->mBase.mY = o->mpUnknown4->mUnknown4.mY;
         if (!(b->mFlags & 0x10)) {
@@ -181,7 +181,7 @@ extern "C" void CamShotUpdateFollow(CamShotCamera_t *p)
     p->mHeader.mUnknown04[0] = b->mPosition.mResult.mX;
     p->mHeader.mUnknown04[1] = b->mPosition.mResult.mY;
     p->mHeader.mUnknown04[2] = b->mPosition.mResult.mZ;
-    Vector_80039F5C v;
+    Vec3_t v;
     Vec3Sub(&v, &target->mResult, p->mHeader.mUnknown04);
     s->mTarget.mX = target->mResult.mX;
     s->mTarget.mY = target->mResult.mY;
@@ -197,7 +197,7 @@ extern "C" void CamShotEndFollow(CamShotCamera_t *p)
 {
     CamShotFollow_t *b = &p->mState.mpCurrent->mData.m1;
     if (b->mRef) {
-        Object_80039F5C *o = PlyrRefGetPlayer(&b->mRef);
+        PlyrInfo_t *o = PlyrRefGetPlayer(&b->mRef);
         o->mpUnknown4->mUnknown20 &= ~0x400;
         PlyrOverlayAnimStopAll();
         if (b->mFlags & 0x20) {
@@ -210,7 +210,7 @@ extern "C" void CamShotUpdateFixed(CamShotCamera_t *p)
 {
     CamShotState_t *s = &p->mState;
     CamShotFixed_t *b = &s->mpCurrent->mData.m0;
-    Vector_80039F5C *target = &b->mTarget;
+    Vec3_t *target = &b->mTarget;
     CamInterp_t *fov = &b->mFov;
     int done = (float)s->mFrame >= b->mLimit;
     b->mX.mUpdate(&b->mX, done); b->mY.mUpdate(&b->mY, done);
@@ -218,7 +218,7 @@ extern "C" void CamShotUpdateFixed(CamShotCamera_t *p)
     p->mHeader.mUnknown04[0] = b->mX.mValue;
     p->mHeader.mUnknown04[1] = b->mY.mValue;
     p->mHeader.mUnknown04[2] = b->mZ.mValue;
-    Vector_80039F5C v;
+    Vec3_t v;
     Vec3Sub(&v, target, p->mHeader.mUnknown04);
     s->mTarget.mX = target->mX; s->mTarget.mY = target->mY; s->mTarget.mZ = target->mZ;
     int yaw = -MathArcTan2(v.mY, v.mX) + 0x400000;
@@ -237,9 +237,9 @@ extern "C" void CamShotSetTeamBlockFlag(int team, int flag)
 {
     int count = ScrmGetTeamPlayerCount((unsigned char)team);
     for (int i = 0; i < count; ++i) {
-        Object_80039F5C *p = PlyrGet((unsigned char)team, (unsigned short)i);
+        PlyrInfo_t *p = PlyrGet((unsigned char)team, (unsigned short)i);
         if (p) {
-            Block_80170E64 *b = p->mpUnknown4;
+            ObjModel_t *b = p->mpUnknown4;
             if (flag) b->mUnknown20 |= 1;
             else b->mUnknown20 &= ~1;
         }
@@ -250,7 +250,7 @@ extern "C" void CamShotSetTeamPlayerFlag(int team, int flag)
     if (GamePlayGetMode() == 1) {
         int count = ScrmGetTeamPlayerCount((unsigned char)team);
         for (int i = 0; i < count; ++i) {
-            Object_80039F5C *p = PlyrGet((unsigned char)team, (unsigned short)i);
+            PlyrInfo_t *p = PlyrGet((unsigned char)team, (unsigned short)i);
             if (flag) p->mFlags &= ~0x10;
             else p->mFlags |= 0x10;
         }
@@ -267,7 +267,7 @@ extern "C" void CamShotNextRecord(CamShotState_t *s)
             CamShotFollow_t *b = &r->mData.m1;
             if (b->mCallback) { entry.mType = 1; entry.mpData = b; b->mCallback(&entry); }
             if (b->mRef) {
-                Object_80039F5C *p = PlyrRefGetPlayer(&b->mRef);
+                PlyrInfo_t *p = PlyrRefGetPlayer(&b->mRef);
                 if (p && p->mIdBytes[3] == 1) {
                     GameTextSetLastPlayer(p->mUnknown2908);
                     if (b->mFlags & 0x20) { CamShotSetTeamBlockFlag(p->mIdBytes[2], 0); CamShotSetTeamPlayerFlag(p->mIdBytes[2], 0); }
@@ -276,7 +276,7 @@ extern "C" void CamShotNextRecord(CamShotState_t *s)
             }
             if (b->mUnknown118) { BannerClear(7); BannerShow(b->mUnknown114, b->mUnknown116, b->mUnknown118, 0); }
             if ((b->mFlags & 8) && b->mRef) {
-                Object_80039F5C *p = PlyrRefGetPlayer(&b->mRef);
+                PlyrInfo_t *p = PlyrRefGetPlayer(&b->mRef);
                 // FAKEMATCH: the angle is converted, then flipped, in two assignments.
                 float angle = (float)p->mMotion.mFacing * (360.0f / 16777216.0f);
                 angle = 360.0f - angle;
@@ -332,8 +332,8 @@ extern "C" void CamShotAddFixed(CamShotState_t *s, CamShotFixedDesc_t *d)
 {
     CamShotRecord_t *r = CamShotAllocRecord(s); r->mType = 0; r->mDuration = (int)d->mDuration;
     CamShotFixed_t *b = &r->mData.m0;
-    Vector_80039F5C *pTarget = &b->mTarget;
-    Vector_80039F5C pos, end;
+    Vec3_t *pTarget = &b->mTarget;
+    Vec3_t pos, end;
     pos.mX = d->mPosition.mX; pos.mY = d->mPosition.mY; pos.mZ = d->mPosition.mZ;
     end.mX = d->mEndPosition.mX; end.mY = d->mEndPosition.mY; end.mZ = d->mEndPosition.mZ;
     if (d->mFlags & 1) { FieldPoint_t point; point = ScrmGetBallSpot(); Vec2Add(&pos, &pos, &point); Vec2Add(&end, &end, &point); }
@@ -353,14 +353,14 @@ extern "C" void CamShotAddFollow(CamShotState_t *s, CamShotFollowDesc_t *d)
     CamShotRecord_t *r = CamShotAllocRecord(s); r->mType = 1; r->mDuration = (int)d->mDuration;
     CamShotFollow_t *b = &r->mData.m1;
     CamEaseVec_t *pTarget = &b->mTarget;
-    Vector_80039F5C pos, target, a, z;
+    Vec3_t pos, target, a, z;
     a.mX = d->mStartAngles.mX; a.mY = d->mStartAngles.mY; a.mZ = d->mStartAngles.mZ;
     z.mX = d->mEndAngles.mX; z.mY = d->mEndAngles.mY; z.mZ = d->mEndAngles.mZ;
     pos.mX = d->mPosition.mX; pos.mY = d->mPosition.mY; pos.mZ = d->mPosition.mZ;
     target.mX = d->mTarget.mX; target.mY = d->mTarget.mY; target.mZ = d->mTarget.mZ;
     if (d->mFlags & 1) { FieldPoint_t point; point = ScrmGetBallSpot(); Vec2Add(&pos, &pos, &point); Vec2Add(&target, &target, &point); }
     if (d->mRef) {
-        Object_80039F5C *p = PlyrRefGetPlayer(&d->mRef);
+        PlyrInfo_t *p = PlyrRefGetPlayer(&d->mRef);
         if (p->mIdBytes[3] == 1) target.mZ += p->mUnknown2900 * 0.027777778f - 2.03f;
         p->mpUnknown4->mUnknown20 |= 0x410;
     }
@@ -396,9 +396,9 @@ extern "C" void CamShotPlay(CamShotEntry_t *list)
     CamShotNextRecord(s);
 }
 extern "C" void CamShotRequestStop(void) { _CamShot_bStopRequest = 1; }
-extern "C" Object_80039F5C *CamShotGetPlayer(void)
+extern "C" PlyrInfo_t *CamShotGetPlayer(void)
 {
-    Object_80039F5C *p = 0; CamShotState_t *s = _CamShot_pState;
+    PlyrInfo_t *p = 0; CamShotState_t *s = _CamShot_pState;
     if (_CamShot_bActive) {
         switch (s->mpCurrent->mType) {
         case 0: break;

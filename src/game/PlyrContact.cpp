@@ -2,7 +2,7 @@
 // tackles, plus the game-info team getters.
 
 
-extern "C" int PlyrContactCanSpecialHit(Object_80039F5C *p, Object_80039F5C *pOther)
+extern "C" int PlyrContactCanSpecialHit(PlyrInfo_t *p, PlyrInfo_t *pOther)
 {
     int result = 0;
 
@@ -23,7 +23,7 @@ extern "C" int PlyrContactCanSpecialHit(Object_80039F5C *p, Object_80039F5C *pOt
     return result;
 }
 
-extern "C" int PlyrContactTestEvenHit(Object_80039F5C *p, Object_80039F5C *pOther, int roll, int chance)
+extern "C" int PlyrContactTestEvenHit(PlyrInfo_t *p, PlyrInfo_t *pOther, int roll, int chance)
 {
     int result = 1;
     FieldPoint_t point;
@@ -85,7 +85,7 @@ extern "C" int PlyrContactTestEvenHit(Object_80039F5C *p, Object_80039F5C *pOthe
     return result;
 }
 
-extern "C" void PlyrContactSetEngaged(Object_80039F5C *p, Object_80039F5C *pOther)
+extern "C" void PlyrContactSetEngaged(PlyrInfo_t *p, PlyrInfo_t *pOther)
 {
     if (p->mUnknown528.mUnknown15 != 7 && p->mUnknown528.mUnknown15 != 9) {
         TurboTrySpend(p, 10, 1);
@@ -93,10 +93,10 @@ extern "C" void PlyrContactSetEngaged(Object_80039F5C *p, Object_80039F5C *pOthe
     TurboTrySpend(pOther, 9, 1);
 }
 
-extern "C" void PlyrContactQueryPutFirst(Query_800CE770 *pQuery, Object_80039F5C *pTarget)
+extern "C" void PlyrContactQueryPutFirst(Query_800CE770 *pQuery, PlyrInfo_t *pTarget)
 {
     unsigned char i;
-    Object_80039F5C *pTemp;
+    PlyrInfo_t *pTemp;
 
     memcpy(pQuery->mpUnknown4Entries, _PlyrContact_apTacklers, sizeof(_PlyrContact_apTacklers));
     for (i = 0; i < 7; i++) {
@@ -112,7 +112,7 @@ extern "C" void PlyrContactQueryPutFirst(Query_800CE770 *pQuery, Object_80039F5C
     }
 }
 
-extern "C" int PlyrContactScaleByRating(Object_80039F5C *p, Object_80039F5C *pOther, int value, int useModifier)
+extern "C" int PlyrContactScaleByRating(PlyrInfo_t *p, PlyrInfo_t *pOther, int value, int useModifier)
 {
     int rating;
     float scale;
@@ -126,7 +126,7 @@ extern "C" int PlyrContactScaleByRating(Object_80039F5C *p, Object_80039F5C *pOt
     return value * scale;
 }
 
-extern "C" int PlyrContactIsGamebreakerOffense(Object_80039F5C *p)
+extern "C" int PlyrContactIsGamebreakerOffense(PlyrInfo_t *p)
 {
     int result = 0;
 
@@ -136,7 +136,7 @@ extern "C" int PlyrContactIsGamebreakerOffense(Object_80039F5C *p)
     return result;
 }
 
-extern "C" int PlyrContactAdjustHitPower(Object_80039F5C *p, Object_80039F5C *pOther, int value)
+extern "C" int PlyrContactAdjustHitPower(PlyrInfo_t *p, PlyrInfo_t *pOther, int value)
 {
     Block_8011E240 *pBlock;
     FieldPoint_t delta;
@@ -203,9 +203,9 @@ extern "C" int PlyrContactAdjustHitPower(Object_80039F5C *p, Object_80039F5C *pO
     return value - reduction;
 }
 
-extern "C" void PlyrContactApplyTackle(Object_80039F5C *p, int value)
+extern "C" void PlyrContactApplyTackle(PlyrInfo_t *p, int value)
 {
-    Object_80039F5C *pOther = PlyrRefGetPlayer(&p->mUnknown560.mUnknown40);
+    PlyrInfo_t *pOther = PlyrRefGetPlayer(&p->mUnknown560.mUnknown40);
 
     PlyrContactSendCarrierHit(p);
     if (p->mpState->mId == 10) {
@@ -219,9 +219,9 @@ extern "C" void PlyrContactApplyTackle(Object_80039F5C *p, int value)
     }
 }
 
-extern "C" void PlyrContactApplyHit(Object_80039F5C *p, int value, int chance)
+extern "C" void PlyrContactApplyHit(PlyrInfo_t *p, int value, int chance)
 {
-    Object_80039F5C *pOther = PlyrRefGetPlayer(&p->mUnknown560.mUnknown40);
+    PlyrInfo_t *pOther = PlyrRefGetPlayer(&p->mUnknown560.mUnknown40);
     int contactApplied = 0;
     int mode = 12;
     int fromBehind = 0;
@@ -233,7 +233,7 @@ extern "C" void PlyrContactApplyHit(Object_80039F5C *p, int value, int chance)
     int stripChance;
     int knockChance;
     int roll;
-    Record_800B15FC *pRecord;
+    GameEventRecord_t *pRecord;
     int ok;
 
     if (pOther != 0 && PlyrContactIsKnockable(pOther, value)) {
@@ -319,10 +319,10 @@ extern "C" void PlyrContactApplyHit(Object_80039F5C *p, int value, int chance)
     PlyrContactFinish(p, pOther, 0, 0);
 }
 
-extern "C" void PlyrContactApplyKnockdown(Object_80039F5C *p, int value)
+extern "C" void PlyrContactApplyKnockdown(PlyrInfo_t *p, int value)
 {
-    Object_80039F5C *pOther = PlyrRefGetPlayer(&p->mUnknown560.mUnknown40);
-    Record_800B15FC *pRecord;
+    PlyrInfo_t *pOther = PlyrRefGetPlayer(&p->mUnknown560.mUnknown40);
+    GameEventRecord_t *pRecord;
 
     AssignTrySendKnock(p);
     if (p->mpState->mId == 58 && PlyrContactIsGamebreakerOffense(p) == 0) {
@@ -339,12 +339,12 @@ extern "C" void PlyrContactApplyKnockdown(Object_80039F5C *p, int value)
     }
 }
 
-static inline int _ContactNotFlag800(Object_80039F5C *p)
+static inline int _ContactNotFlag800(PlyrInfo_t *p)
 {
     return !(p->mFlags & 0x800);
 }
 
-static inline int _ContactStateNot14(Object_80039F5C *p)
+static inline int _ContactStateNot14(PlyrInfo_t *p)
 {
     return p->mUnknown344Word != 14;
 }
@@ -354,11 +354,11 @@ static inline int _ContactPlayKindNot8(void)
     return AssignPlayInfoGetPassRecord()->mUnknown4 != 8;
 }
 
-extern "C" int PlyrContactIsKnockable(Object_80039F5C *p, int value)
+extern "C" int PlyrContactIsKnockable(PlyrInfo_t *p, int value)
 {
     State_80039F5C *pState = p->mpState;
     int result = 1;
-    Vector_80039F5C pos;
+    Vec3_t pos;
     void *pKind;
     int handle;
 
@@ -438,11 +438,11 @@ extern "C" int PlyrContactIsKnockable(Object_80039F5C *p, int value)
     return result;
 }
 
-extern "C" int PlyrContactCanHit(Object_80039F5C *p, Object_80039F5C *pOther)
+extern "C" int PlyrContactCanHit(PlyrInfo_t *p, PlyrInfo_t *pOther)
 {
     State_80039F5C *pState = p->mpState;
     int result = 1;
-    Object_80039F5C *pBlocker = 0;
+    PlyrInfo_t *pBlocker = 0;
 
     switch (AnimStGetCurrentState(p->mpUnknown792)) {
     case 67:
@@ -492,7 +492,7 @@ extern "C" int PlyrContactCanHit(Object_80039F5C *p, Object_80039F5C *pOther)
     return result;
 }
 
-extern "C" void PlyrContactGetAnimIds(Object_80039F5C *p, int value, int *pA, int *pB, int *pC)
+extern "C" void PlyrContactGetAnimIds(PlyrInfo_t *p, int value, int *pA, int *pB, int *pC)
 {
     if (value == 0 && MiniGameGetType() && !ScrmTestPlayFlag(0) && AssignPlayHasSlots() && BallGetCurrentHolder() == p) {
         *pA = 94;
@@ -509,9 +509,9 @@ extern "C" void PlyrContactGetAnimIds(Object_80039F5C *p, int value, int *pA, in
     }
 }
 
-extern "C" int PlyrContactGetTackleChance(Object_80039F5C *p, PlyrContactDodgeInfo_t *pSource, Object_80039F5C *pOther, int value)
+extern "C" int PlyrContactGetTackleChance(PlyrInfo_t *p, PlyrContactDodgeInfo_t *pSource, PlyrInfo_t *pOther, int value)
 {
-    Object_80039F5C *pTarget;
+    PlyrInfo_t *pTarget;
     float *pStats;
     float *pTargetStats;
     int diff;
@@ -523,7 +523,7 @@ extern "C" int PlyrContactGetTackleChance(Object_80039F5C *p, PlyrContactDodgeIn
     float bonus;
     float partnerRating;
     float scale;
-    Object_80039F5C *pPartner;
+    PlyrInfo_t *pPartner;
     unsigned char shift;
 
     if (ScrmIsNotReplay() == 0) {
@@ -609,7 +609,7 @@ extern "C" int PlyrContactGetTackleChance(Object_80039F5C *p, PlyrContactDodgeIn
     return chance < 20 ? 20 : (chance > 95 ? 95 : chance);
 }
 
-extern "C" int PlyrContactGetDodgeChance(Object_80039F5C *p, PlyrContactDodgeInfo_t *pSource, Object_80039F5C *pOther, int value,
+extern "C" int PlyrContactGetDodgeChance(PlyrInfo_t *p, PlyrContactDodgeInfo_t *pSource, PlyrInfo_t *pOther, int value,
                            int chance)
 {
     int result = 0;
@@ -632,7 +632,7 @@ extern "C" int PlyrContactGetDodgeChance(Object_80039F5C *p, PlyrContactDodgeInf
     return result;
 }
 
-extern "C" int PlyrContactCanTackle(Object_80039F5C *p, Object_80039F5C *pOther)
+extern "C" int PlyrContactCanTackle(PlyrInfo_t *p, PlyrInfo_t *pOther)
 {
     void *pA;
     int b;
@@ -678,13 +678,13 @@ extern "C" int PlyrContactCanTackle(Object_80039F5C *p, Object_80039F5C *pOther)
     return 1;
 }
 
-extern "C" void PlyrContactNothing(Object_80039F5C *p, Object_80039F5C *pOther, int value)
+extern "C" void PlyrContactNothing(PlyrInfo_t *p, PlyrInfo_t *pOther, int value)
 {
 }
 
 extern "C" int PlyrContactIsCompatible(PlyrContactDodgeInfo_t *pSource, int value)
 {
-    Object_80039F5C *pOwner = PlyrRefGetPlayer(&pSource->mUnknown40);
+    PlyrInfo_t *pOwner = PlyrRefGetPlayer(&pSource->mUnknown40);
     int result;
 
     switch (pSource->mUnknown55) {
@@ -745,7 +745,7 @@ extern "C" int PlyrContactIsCompatible(PlyrContactDodgeInfo_t *pSource, int valu
     return 1;
 }
 
-extern "C" int PlyrContactTryReaction(Object_80039F5C *p, Object_80039F5C *pOther, int type)
+extern "C" int PlyrContactTryReaction(PlyrInfo_t *p, PlyrInfo_t *pOther, int type)
 {
     Query_800CE770 query;
     int result = 0;
@@ -785,7 +785,7 @@ extern "C" int PlyrContactTryReaction(Object_80039F5C *p, Object_80039F5C *pOthe
     return result;
 }
 
-extern "C" int PlyrContactTryWallHit(Object_80039F5C *p, Object_80039F5C *pOther, int)
+extern "C" int PlyrContactTryWallHit(PlyrInfo_t *p, PlyrInfo_t *pOther, int)
 {
     Query_800CE770 query;
     int result = 0;
@@ -810,7 +810,7 @@ extern "C" int PlyrContactTryWallHit(Object_80039F5C *p, Object_80039F5C *pOther
     return result;
 }
 
-extern "C" int PlyrContactTryWallBreak(Object_80039F5C *p, Object_80039F5C *pOther, int)
+extern "C" int PlyrContactTryWallBreak(PlyrInfo_t *p, PlyrInfo_t *pOther, int)
 {
     Query_800CE770 query;
     int result = 0;
@@ -837,7 +837,7 @@ extern "C" int PlyrContactTryWallBreak(Object_80039F5C *p, Object_80039F5C *pOth
     return result;
 }
 
-extern "C" int PlyrContactTryTackleAnim(Object_80039F5C *p, Object_80039F5C *pOther, int type, float distance, int angle,
+extern "C" int PlyrContactTryTackleAnim(PlyrInfo_t *p, PlyrInfo_t *pOther, int type, float distance, int angle,
                            unsigned int chance)
 {
     int result = 0;
@@ -901,7 +901,7 @@ extern "C" int PlyrContactTryTackleAnim(Object_80039F5C *p, Object_80039F5C *pOt
     return result;
 }
 
-extern "C" int PlyrContactTryAnim(Object_80039F5C *p, Object_80039F5C *pOther, int a, float value, int b)
+extern "C" int PlyrContactTryAnim(PlyrInfo_t *p, PlyrInfo_t *pOther, int a, float value, int b)
 {
     Query_800CE770 query;
     int result = 0;
@@ -922,7 +922,7 @@ extern "C" int PlyrContactTryAnim(Object_80039F5C *p, Object_80039F5C *pOther, i
     return result;
 }
 
-extern "C" int PlyrContactTryBreakTackle(Object_80039F5C *p, Object_80039F5C *pOther, int a, float value, int b, unsigned int c)
+extern "C" int PlyrContactTryBreakTackle(PlyrInfo_t *p, PlyrInfo_t *pOther, int a, float value, int b, unsigned int c)
 {
     Query_800CE770 query;
     int types[5];
@@ -1000,10 +1000,10 @@ extern "C" int PlyrContactTryBreakTackle(Object_80039F5C *p, Object_80039F5C *pO
     return result;
 }
 
-extern "C" int PlyrContactIsTargetEngaged(Object_80039F5C *p, Object_80039F5C *pOther)
+extern "C" int PlyrContactIsTargetEngaged(PlyrInfo_t *p, PlyrInfo_t *pOther)
 {
-    Vector_80039F5C ballPos;
-    Vector_80039F5C ballDir;
+    Vec3_t ballPos;
+    Vec3_t ballDir;
     FieldPoint_t delta;
     Ball_t *pBall;
 
@@ -1035,15 +1035,15 @@ extern "C" int PlyrContactIsTargetEngaged(Object_80039F5C *p, Object_80039F5C *p
     return 0;
 }
 
-extern "C" Object_80039F5C *PlyrContactFindNearestTarget(Object_80039F5C *p)
+extern "C" PlyrInfo_t *PlyrContactFindNearestTarget(PlyrInfo_t *p)
 {
-    Object_80039F5C *pBest = 0;
+    PlyrInfo_t *pBest = 0;
     float bestDistance = 500000.0f;
     unsigned short i = 0;
     unsigned int count = ScrmGetTeamPlayerCount(p->mIdBytes[2] ^ 1);
 
     for (; i < count; i++) {
-        Object_80039F5C *pOther = PlyrGet(p->mIdBytes[2] ^ 1, i);
+        PlyrInfo_t *pOther = PlyrGet(p->mIdBytes[2] ^ 1, i);
         float distance = Vec2DistanceSqr(&pOther->mMotion.mPos, &p->mMotion.mPos);
 
         if (distance < 16.0f && distance < bestDistance && PlyrContactIsTargetEngaged(p, pOther)) {
@@ -1054,7 +1054,7 @@ extern "C" Object_80039F5C *PlyrContactFindNearestTarget(Object_80039F5C *p)
     return pBest;
 }
 
-extern "C" int PlyrContactHasPending(Object_80039F5C *p, Object_80039F5C *pOther)
+extern "C" int PlyrContactHasPending(PlyrInfo_t *p, PlyrInfo_t *pOther)
 {
     if (p->mUnknown1220 != 0 && p->mpUnknown1224 == pOther) {
         return 1;
@@ -1062,7 +1062,7 @@ extern "C" int PlyrContactHasPending(Object_80039F5C *p, Object_80039F5C *pOther
     return 0;
 }
 
-extern "C" int PlyrContactIsPending(Object_80039F5C *p)
+extern "C" int PlyrContactIsPending(PlyrInfo_t *p)
 {
     if (p->mUnknown1220 != 0) {
         return 1;
@@ -1070,7 +1070,7 @@ extern "C" int PlyrContactIsPending(Object_80039F5C *p)
     return 0;
 }
 
-extern "C" void PlyrContactSetPending(Object_80039F5C *p, Object_80039F5C *pOther, int a, int b)
+extern "C" void PlyrContactSetPending(PlyrInfo_t *p, PlyrInfo_t *pOther, int a, int b)
 {
     if (p->mUnknown1220 != 0 && p->mpUnknown1224 == pOther) {
         return;
@@ -1081,7 +1081,7 @@ extern "C" void PlyrContactSetPending(Object_80039F5C *p, Object_80039F5C *pOthe
     p->mpUnknown1224 = pOther;
 }
 
-extern "C" void PlyrContactClearPending(Object_80039F5C *p)
+extern "C" void PlyrContactClearPending(PlyrInfo_t *p)
 {
     p->mpUnknown1224 = 0;
     p->mUnknown1221 = 0;
@@ -1089,7 +1089,7 @@ extern "C" void PlyrContactClearPending(Object_80039F5C *p)
     p->mUnknown1220 = 0;
 }
 
-extern "C" int PlyrContactIsFacingBack(Object_80039F5C *pOther, Object_80039F5C *p)
+extern "C" int PlyrContactIsFacingBack(PlyrInfo_t *pOther, PlyrInfo_t *p)
 {
     int result = 0;
 
@@ -1102,14 +1102,14 @@ extern "C" int PlyrContactIsFacingBack(Object_80039F5C *pOther, Object_80039F5C 
     return result;
 }
 
-extern "C" void PlyrContactUpdateDefender(Object_80039F5C *p)
+extern "C" void PlyrContactUpdateDefender(PlyrInfo_t *p)
 {
     int kindA;
     int kindB;
     int kindC;
     unsigned int chance;
     int result = 0;
-    Object_80039F5C *pOther = PlyrContactFindNearestTarget(p);
+    PlyrInfo_t *pOther = PlyrContactFindNearestTarget(p);
     unsigned char key;
     unsigned char blocked;
     unsigned int roll;
@@ -1171,7 +1171,7 @@ extern "C" void PlyrContactUpdateDefender(Object_80039F5C *p)
                 }
                 pOther->mUnknown1160.mUnknown48 += bonus;
                 if (!PlyrContactIsGamebreakerOffense(pOther)) {
-                    Record_800B15FC *pRecord;
+                    GameEventRecord_t *pRecord;
 
                     PlyrContactSetEngaged(pOther, p);
                     PlyrContactNothing(p, pOther, kindB);
@@ -1238,14 +1238,14 @@ extern "C" void PlyrContactUpdateDefender(Object_80039F5C *p)
     }
 }
 
-extern "C" void PlyrContactUpdateCarrier(Object_80039F5C *p)
+extern "C" void PlyrContactUpdateCarrier(PlyrInfo_t *p)
 {
     int kindA;
     int kindB;
     int kindC;
     int result = 0;
     int stolen = 0;
-    Object_80039F5C *pOther;
+    PlyrInfo_t *pOther;
     unsigned char key;
     unsigned int chance;
     unsigned char blocked;
@@ -1354,7 +1354,7 @@ extern "C" void PlyrContactUpdateCarrier(Object_80039F5C *p)
     PlyrContactClearPending(pOther);
 }
 
-extern "C" void PlyrContactReset(Object_80039F5C *p)
+extern "C" void PlyrContactReset(PlyrInfo_t *p)
 {
     p->mUnknown1160.mUnknown4 = p->mUnknown1160.mUnknown0 = 0.0f;
     p->mUnknown1160.mUnknown8 = 0;
@@ -1373,7 +1373,7 @@ extern "C" void PlyrContactReset(Object_80039F5C *p)
     p->mUnknown1222 = 0;
 }
 
-extern "C" void PlyrContactResetTarget(Object_80039F5C *p)
+extern "C" void PlyrContactResetTarget(PlyrInfo_t *p)
 {
     p->mUnknown1160.mUnknown12Word = 0x400000;
     p->mUnknown1160.mUnknown16 = 0.0f;
@@ -1386,7 +1386,7 @@ extern "C" void PlyrContactResetTarget(Object_80039F5C *p)
     p->mUnknown1160.mUnknown40 = 0;
 }
 
-extern "C" void PlyrContactUpdate(Object_80039F5C *p)
+extern "C" void PlyrContactUpdate(PlyrInfo_t *p)
 {
     Block_800C8330 *pBlock = &p->mUnknown1160Wide;
 
@@ -1422,7 +1422,7 @@ extern "C" void PlyrContactUpdate(Object_80039F5C *p)
     }
 }
 
-extern "C" int PlyrContactRaisePower(Object_80039F5C *p, float value)
+extern "C" int PlyrContactRaisePower(PlyrInfo_t *p, float value)
 {
     Block_801718E8 *pBlock = &p->mUnknown1160;
 
@@ -1437,7 +1437,7 @@ extern "C" int PlyrContactRaisePower(Object_80039F5C *p, float value)
 
 extern "C" void PlyrContactCollectTacklers(void)
 {
-    Object_80039F5C *pCarrier;
+    PlyrInfo_t *pCarrier;
 
     memset(_PlyrContact_apTacklers, 0, sizeof(_PlyrContact_apTacklers));
     pCarrier = BallGetCurrentHolder();
@@ -1448,7 +1448,7 @@ extern "C" void PlyrContactCollectTacklers(void)
         unsigned int count = ScrmGetTeamPlayerCount(team);
 
         for (; i < count; i++) {
-            Object_80039F5C *p = PlyrGet(team, i);
+            PlyrInfo_t *p = PlyrGet(team, i);
 
             if (Vec2DistanceSqr(&p->mMotion.mPos, &pCarrier->mMotion.mPos) < 16.0f && PlyrContactCanTackle(p, pCarrier)
                 && PlyrContactCanHit(p, pCarrier) && found < 7) {
@@ -1459,10 +1459,10 @@ extern "C" void PlyrContactCollectTacklers(void)
     }
 }
 
-extern "C" int PlyrContactStartEngage(Object_80039F5C *p, unsigned short key, unsigned char a)
+extern "C" int PlyrContactStartEngage(PlyrInfo_t *p, unsigned short key, unsigned char a)
 {
     Query_800CE770 query;
-    Object_80039F5C *pOther;
+    PlyrInfo_t *pOther;
     short kind;
     int result = 0;
 
@@ -1505,13 +1505,13 @@ extern "C" int PlyrContactStartEngage(Object_80039F5C *p, unsigned short key, un
     return result;
 }
 
-extern "C" void PlyrContactFinish(Object_80039F5C *p, Object_80039F5C *pOther, int a, int b)
+extern "C" void PlyrContactFinish(PlyrInfo_t *p, PlyrInfo_t *pOther, int a, int b)
 {
     
     float local[12];
 }
 
-extern "C" int PlyrIsTackleAnim(Object_80039F5C *p)
+extern "C" int PlyrIsTackleAnim(PlyrInfo_t *p)
 {
     switch (AnimStGetCurrentState(p->mpUnknown792)) {
     case 94:

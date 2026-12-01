@@ -7,7 +7,7 @@
 #include <string.h>
 #include "game/fn_801D2B7C.h"
 #include "game/FMCAPPORT.h"
-#include "game/Object_8003DEC4.h"
+#include "game/PlyrObj.h"
 #include "game/CAPPortrait.h"
 #include "game/PlaModel.h"
 #include "engine/viewport.h"

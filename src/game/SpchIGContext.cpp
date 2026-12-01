@@ -3,7 +3,7 @@
    and whether either team is in a gamebreaker. Speech triggers pass these to the speech system so
    it can pick a fitting line. */
 
-#include "game/Object_80039F5C.h"
+#include "game/PlyrInfo.h"
 #include "game/StyleTracker.h"
 
 extern "C" {
@@ -142,7 +142,7 @@ void SpchIGGetScoreMargin(int *pResult)
 
 void SpchIGGetPlayerCategory(int *pResult, int ref)
 {
-    Object_80039F5C *pPlayer = PlyrRefGetPlayer(&ref);
+    PlyrInfo_t *pPlayer = PlyrRefGetPlayer(&ref);
 
     *pResult = 0;
     if (pPlayer) {
@@ -158,7 +158,7 @@ void SpchIGGetPlayerCategory(int *pResult, int ref)
 
 void SpchIGGetTargetCategory(int *pResult, int ref)
 {
-    Object_80039F5C *pPlayer = PlyrRefGetPlayer(&ref);
+    PlyrInfo_t *pPlayer = PlyrRefGetPlayer(&ref);
 
     *pResult = 0;
     if (pPlayer) {

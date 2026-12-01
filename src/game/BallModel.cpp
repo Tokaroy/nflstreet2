@@ -6,7 +6,7 @@
    register the ball-model object type, create, draw and delete the models, and
    write and read each ball's position and holder for replays, blending two
    recorded frames during playback. */
-#include "game/Object_80039F5C.h"
+#include "game/PlyrInfo.h"
 #include "game/LightTracker.h"
 #include "game/Ball.h"
 
@@ -33,7 +33,7 @@ struct ArrowPath_t {
 /* Ball model object, 0x2B8 bytes as registered by BallModelRegisterType. */
 struct BallModel_t {
     char mUnknown0[4];
-    Vector_80039F5C mUnknown4;
+    Vec3_t mUnknown4;
     char mUnknown16[4];
     int mUnknown20;
     int mUnknown24;
@@ -42,7 +42,7 @@ struct BallModel_t {
     int mUnknown96;
     int mUnknown100;
     int mUnknown104;
-    Quat_801EB488 mUnknown108;
+    Quat_t mUnknown108;
     char mUnknown124[32];
     int mUnknown156;
     int mUnknown160;
@@ -73,18 +73,18 @@ void ObjRemoveFromList(int handle, int item);
 }
 
 #include "engine/viewport.h"
-#include "game/Object_80039F5C.h"
-#include "game/Object_8003DEC4.h"
+#include "game/PlyrInfo.h"
+#include "game/PlyrObj.h"
 #include "game/bitstream.h"
 #include "game/LevelSurface.h"
 
 extern "C" {
-unsigned char BallModelReplayReadFrame(BitStream_t *pStream, Vector_80039F5C *pPos, Quat_801EB488 *pRot,
-                          Vector_80039F5C *pLinkPos, Quat_801EB488 *pLinkRot, Object_80039F5C **ppObject,
+unsigned char BallModelReplayReadFrame(BitStream_t *pStream, Vec3_t *pPos, Quat_t *pRot,
+                          Vec3_t *pLinkPos, Quat_t *pLinkRot, PlyrInfo_t **ppObject,
                           int *pIndex, unsigned char *pFlag);
-void Vec3Lerp(Vector_80039F5C *pOut, Vector_80039F5C *pA, Vector_80039F5C *pB, float t);
-void QuatSlerp(Quat_801EB488 *pOut, Quat_801EB488 *pA, Quat_801EB488 *pB, float t);
-void ReplaySetFocusPlayers(Object_80039F5C *pA, Object_80039F5C *pB);
+void Vec3Lerp(Vec3_t *pOut, Vec3_t *pA, Vec3_t *pB, float t);
+void QuatSlerp(Quat_t *pOut, Quat_t *pA, Quat_t *pB, float t);
+void ReplaySetFocusPlayers(PlyrInfo_t *pA, PlyrInfo_t *pB);
 }
 
 extern "C" {
@@ -93,19 +93,19 @@ unsigned int LLLightGetProjectorColor(int a);
 void BallRenderInit(BallModel_t *p);
 void BallRenderAttach(BallModel_t *p, int index);
 void BallRenderDraw(BallModel_t *p);
-void SimpShadowAdd(int a, Vector_80039F5C *pPos, float value, float *pColor);
+void SimpShadowAdd(int a, Vec3_t *pPos, float value, float *pColor);
 void ReplayReadPacked3(void *pStream, float *pValues, int bits, float scale);
 void ReplayReadPacked4(void *pStream, float *pValues, int bits, float scale);
 void ReplayWritePacked3(void *pStream, float *pValues, int bits, float scale);
 void ReplayWritePacked4(void *pStream, float *pValues, int bits, float scale);
-void PlyrPoseGetAttachTransform(Object_8003DEC4 *p, float *pPos, Quat_801EB488 *pRot);
-void PlyrRefSetPlayer(Object_80039F5C *p, int *pRef);
+void PlyrPoseGetAttachTransform(PlyrObj_t *p, float *pPos, Quat_t *pRot);
+void PlyrRefSetPlayer(PlyrInfo_t *p, int *pRef);
 int ReplayGetBallIndex(void);
 void MatSetStack(int a);
 void MatPush(void);
 void MatPushUnit(void);
 void MatTranslate(float *p);
-void MatRotQuat(Quat_801EB488 *p);
+void MatRotQuat(Quat_t *p);
 void MatStore(float (*p)[4]);
 void MatPop(void);
 void ObjNewType_(int type, int size, int count,
@@ -233,16 +233,16 @@ extern "C" void BallModelDestroy(BallModel_t *p)
     }
 }
 
-extern "C" unsigned char BallModelReplayReadFrame(BitStream_t *pStream, Vector_80039F5C *pPos,
-        Quat_801EB488 *pRot, Vector_80039F5C *pLinkPos, Quat_801EB488 *pLinkRot,
-        Object_80039F5C **ppObject, int *pIndex, unsigned char *pFlag)
+extern "C" unsigned char BallModelReplayReadFrame(BitStream_t *pStream, Vec3_t *pPos,
+        Quat_t *pRot, Vec3_t *pLinkPos, Quat_t *pLinkRot,
+        PlyrInfo_t **ppObject, int *pIndex, unsigned char *pFlag)
 {
     unsigned char changed = (unsigned char)ReadBitStream(pStream, 1);
     int reference = (int)ReadBitStream(pStream, 32);
-    Object_80039F5C *pObject = PlyrRefGetPlayer(&reference);
+    PlyrInfo_t *pObject = PlyrRefGetPlayer(&reference);
     int index = (int)((unsigned int)ReadBitStream(pStream, 7) << 25) >> 25;
     if (pObject != 0) {
-        Object_8003DEC4 *pPose = (Object_8003DEC4 *)pObject->mpUnknown4;
+        PlyrObj_t *pPose = (PlyrObj_t *)pObject->mpUnknown4;
         pPose->mUnknown44.mUnknown6 = index;
         *pIndex = index;
         ReplayReadPacked3(pStream, pPose->mUnknown44.mUnknown20, 13, 1024.0f);
@@ -275,7 +275,7 @@ extern "C" void BallModelUnregisterType(void)
     ObjDelType(3);
 }
 
-extern "C" Block_80170E64 *BallModelNew(int owner, Block_80170E64 *pFirst,
+extern "C" ObjModel_t *BallModelNew(int owner, ObjModel_t *pFirst,
                                               int a, int b, int index)
 {
     BallModelInit_t init;
@@ -285,7 +285,7 @@ extern "C" Block_80170E64 *BallModelNew(int owner, Block_80170E64 *pFirst,
     init.mUnknown12 = index;
     BallModel_t *p = ObjNewInList(owner, 3, 0, &init);
     ObjSetPriority(owner, p, 8);
-    return (Block_80170E64 *)p;
+    return (ObjModel_t *)p;
 }
 
 extern "C" void BallModelDelete(int handle, int item)
@@ -318,14 +318,14 @@ extern "C" int BallModelGetReplayBits(void)
     return 212;
 }
 
-extern "C" void BallModelReplayRecord(Block_80170E64 *pBlock, BitStream_t *pStream)
+extern "C" void BallModelReplayRecord(ObjModel_t *pBlock, BitStream_t *pStream)
 {
     int index = BallFindByModel(pBlock);
-    Object_80039F5C *pObject = BallGetHolder(BallGet(index));
+    PlyrInfo_t *pObject = BallGetHolder(BallGet(index));
     int changed = index == ReplayGetBallIndex();
     WriteBitStream(pStream, changed, 1);
     if (changed == 1 && pObject != 0) {
-        Object_8003DEC4 *pPose = (Object_8003DEC4 *)pObject->mpUnknown4;
+        PlyrObj_t *pPose = (PlyrObj_t *)pObject->mpUnknown4;
         int reference;
         PlyrRefSetPlayer(pObject, &reference);
         WriteBitStream(pStream, (unsigned int)reference, 32);
@@ -355,21 +355,21 @@ extern "C" void BallModelReplayRecord(Block_80170E64 *pBlock, BitStream_t *pStre
     }
 }
 
-extern "C" void BallModelReplayPlayback(Block_80170E64 *pBlock, BitStream_t *pStream1, BitStream_t *pStream0,
+extern "C" void BallModelReplayPlayback(ObjModel_t *pBlock, BitStream_t *pStream1, BitStream_t *pStream0,
                             BitStream_t *pStream2, BitStream_t *pStream3, float t)
 {
-    Vector_80039F5C pos0;
-    Vector_80039F5C pos1;
-    Vector_80039F5C linkPos0;
-    Vector_80039F5C linkPos1;
-    Quat_801EB488 rot0;
-    Quat_801EB488 rot1;
-    Quat_801EB488 linkRot0;
-    Quat_801EB488 linkRot1;
+    Vec3_t pos0;
+    Vec3_t pos1;
+    Vec3_t linkPos0;
+    Vec3_t linkPos1;
+    Quat_t rot0;
+    Quat_t rot1;
+    Quat_t linkRot0;
+    Quat_t linkRot1;
     unsigned char flag = 0;
-    Object_80039F5C *pObject0;
+    PlyrInfo_t *pObject0;
     int index0;
-    Object_80039F5C *pObject1;
+    PlyrInfo_t *pObject1;
     int index1;
     unsigned char changed0;
     unsigned char changed1;
@@ -383,7 +383,7 @@ extern "C" void BallModelReplayPlayback(Block_80170E64 *pBlock, BitStream_t *pSt
     changed0 = BallModelReplayReadFrame(pStream0, &pos0, &rot0, &linkPos0, &linkRot0, &pObject0, &index0, &flag);
     changed1 = BallModelReplayReadFrame(pStream1, &pos1, &rot1, &linkPos1, &linkRot1, &pObject1, &index1, &flag);
     if (pObject0 != 0 && pObject1 != 0) {
-        Object_8003DEC4 *pPose = (Object_8003DEC4 *)pObject0->mpUnknown4;
+        PlyrObj_t *pPose = (PlyrObj_t *)pObject0->mpUnknown4;
 
         if (index0 == index1) {
             Vec3Lerp(&pBlock->mUnknown4, &linkPos1, &linkPos0, t);
@@ -413,12 +413,12 @@ extern "C" void BallModelReplayPlayback(Block_80170E64 *pBlock, BitStream_t *pSt
     }
 }
 
-extern "C" void BallModelSetLinkedObj(Block_80170E64 *pBlock, BigObjInst *pLinked)
+extern "C" void BallModelSetLinkedObj(ObjModel_t *pBlock, BigObjInst *pLinked)
 {
     pBlock->mpUnknown676 = pLinked;
 }
 
-extern "C" BigObjInst *BallModelGetLinkedObj(Block_80170E64 *pBlock)
+extern "C" BigObjInst *BallModelGetLinkedObj(ObjModel_t *pBlock)
 {
     return pBlock->mpUnknown676;
 }

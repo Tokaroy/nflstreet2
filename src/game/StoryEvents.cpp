@@ -9,7 +9,7 @@
 #include "game/DbCursor.h"
 #include "game/StoryEvents.h"
 #include "game/MiniGameC.h"
-#include "game/Object_80039F5C.h"
+#include "game/PlyrInfo.h"
 #include "game/Object_8008044C.h"
 #include "game/DepthChart.h"
 #include "game/AutoDepth.h"
@@ -84,7 +84,7 @@ void MsgTeamPickSetSources(int a);
 void MsgTeamPickRequestTeamSave(void);
 void MsgMainMenuGoTo(int a);
 void SndgMusicPumpFrame(int a);
-Object_80039F5C *PlyrFindByPoid(int id);
+PlyrInfo_t *PlyrFindByPoid(int id);
 void DepthChartAutoFillEx(int group, int *list, int value, int a, int b);
 unsigned char PortDbGetSidePort(int a);
 void EnvSelect(int id);
@@ -1707,10 +1707,10 @@ void StoryEventsReset(int index)
     StorySetLkss(index, -1);
 }
 
-Object_80039F5C *StoryEventsFindLineupPlayer(int type, int position)
+PlyrInfo_t *StoryEventsFindLineupPlayer(int type, int position)
 {
-    Object_80039F5C *pResult = 0;
-    Object_80039F5C *pObject = 0;
+    PlyrInfo_t *pResult = 0;
+    PlyrInfo_t *pObject = 0;
     int *pList = 0;
     int id = 0;
 

@@ -15,7 +15,7 @@
 
 #include "game/QuarterEndPhase.h"
 #include "game/GameEventFlags.h"
-#include "game/Params_80092E54.h"
+#include "game/AnmsSceneParams.h"
 
 /* One step of the sequence that mpEntries points to; a step whose first word
    is 0x42 ends it. */
@@ -164,7 +164,7 @@ void QuarterEndClearClipHandles(void)
 
 void QuarterEndLoadClip(int a, void *pBuffer, int size)
 {
-    Params_80092E54 params;
+    AnmsSceneParams_t params;
     int index;
 
     memset(&params, 0, sizeof(params));
@@ -287,7 +287,7 @@ void QuarterEndOnEvent(int a, unsigned int b)
 
 void QuarterEndStartVenueEffect(void)
 {
-    Params_80096A58 params;
+    AnimPlaybackParams_t params;
 
     PlayCallStopHuddleScene();
     memset(&params, 0, sizeof(params));

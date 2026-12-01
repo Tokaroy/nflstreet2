@@ -3,16 +3,16 @@
 
 #include "game/GameCamera.h"
 #include "game/ScrmPlayResult.h"
-#include "game/Object_80039F5C.h"
+#include "game/PlyrInfo.h"
 
 /* 100-byte block of the player object at +0xB54, copied whole by the
    snapshot functions ReplaySaveGameState / ReplayRestoreGameState. It ends where
-   Object_80039F5C::mRatings starts. */
+   PlyrInfo_t::mRatings starts. */
 struct Block_80039F5C_B54 {
     int mUnknown00[25];
 };
 
-/* The 20 bytes of the player object at +0xBB8 (Object_80039F5C::mRatings). */
+/* The 20 bytes of the player object at +0xBB8 (PlyrInfo_t::mRatings). */
 struct Block_80039F5C_BB8 {
     short mRatings[10];
 };
@@ -43,9 +43,9 @@ struct Pair_803EA368 {
 struct ReplayEvent_t {
     int mId;
     int mUnknown04;
-    Vector_80039F5C mPos;
+    Vec3_t mPos;
     int mFacing;
-    Object_80039F5C *mpObject;
+    PlyrInfo_t *mpObject;
 };
 
 /* The 0x14BC-byte replay object allocated by ReplayCreate; gpReplay

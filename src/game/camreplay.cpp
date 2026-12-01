@@ -11,7 +11,7 @@
 #include <string.h>
 #include "game/Vec3Magnitude.h"
 #include "game/Vec2Add.h"
-#include "game/RecordList_8002E7C0.h"
+#include "game/ReplayShotList.h"
 
 #include "game/CamInterp.h"
 
@@ -55,7 +55,7 @@ struct CamReplayCamera_t {
     void (*mUnknownDC)(CamReplayCamera_t *pCamera, int msg);
     char mPadE0[0x18];
     CamReplayState_t mUnknownF8;
-    RecordList_8002E7C0 mUnknown128;
+    ReplayShotList_t mUnknown128;
 };
 
 /* Object returned by BallGetModel. */
@@ -82,12 +82,12 @@ double fabs(double);
 
 void ReplayStartAutoPlayback(void *p);
 void ReplayRequestExit(void *p);
-Record_8002E7C0 *ReplayShotListGetCurrent(RecordList_8002E7C0 *pList);
-int ReplayShotListHasNext(RecordList_8002E7C0 *pList);
-void ReplayShotListAdvance(void *p, RecordList_8002E7C0 *pList);
-Object_80039F5C *ReplayGetFocusPlayers(Object_80039F5C **ppA, Object_80039F5C **ppB);
-void PlyrPoseGetBoneTransform(Block_80170E64 *pBlock, int id, float *pOut, int b);
-void PlyrRefSetPlayer(Object_80039F5C *p, int *pRef);
+Record_8002E7C0 *ReplayShotListGetCurrent(ReplayShotList_t *pList);
+int ReplayShotListHasNext(ReplayShotList_t *pList);
+void ReplayShotListAdvance(void *p, ReplayShotList_t *pList);
+PlyrInfo_t *ReplayGetFocusPlayers(PlyrInfo_t **ppA, PlyrInfo_t **ppB);
+void PlyrPoseGetBoneTransform(ObjModel_t *pBlock, int id, float *pOut, int b);
+void PlyrRefSetPlayer(PlyrInfo_t *p, int *pRef);
 void *BallGetCurrent(void);
 CamReplayBallModel_t *BallGetModel(void *p);
 void CamMainSetMode(CamReplayCamera_t *pCamera, int mode, int a, int b);
@@ -115,7 +115,7 @@ void CamReplayUpdate(CamReplayCamera_t *pCamera);
 void CamReplayOrbitPos(Record_8002E7C0 *pRecord, float *pOrigin, float *pOut);
 void CamReplayGetTarget(CamReplayCamera_t *pCamera, Record_8002E7C0 *pRecord, float *pOut);
 void CamReplayUpdateFov(CamReplayCamera_t *pCamera, int smooth);
-void CamReplayObjectCenter(Object_80039F5C *pObject, float *pOut, float t);
+void CamReplayObjectCenter(PlyrInfo_t *pObject, float *pOut, float t);
 void CamReplaySetAngles(CamReplayCamera_t *pCamera, int *pAngles, int smooth);
 float CamReplayCalcAngles(float *pFrom, float *pTo, int *pAngles);
 void CamReplayClampPos(float *pPos);
@@ -295,8 +295,8 @@ extern "C" void CamReplayUninit(CamReplayCamera_t *pCamera)
 extern "C" void CamReplayStart(CamReplayCamera_t *pCamera)
 {
     CamReplayState_t *pState = &pCamera->mUnknownF8;
-    RecordList_8002E7C0 *pList = &pCamera->mUnknown128;
-    Object_80039F5C *p;
+    ReplayShotList_t *pList = &pCamera->mUnknown128;
+    PlyrInfo_t *p;
 
     pState->mUnknown28 = 1;
     pState->mUnknown29 = 0;
@@ -335,7 +335,7 @@ extern "C" void CamReplayUpdate(CamReplayCamera_t *pCamera)
     float *pPoint;
     int mode;
     int duration;
-    Object_80039F5C *p;
+    PlyrInfo_t *p;
     int smooth;
     CamReplayBallModel_t *pTarget;
     float dist;
@@ -596,7 +596,7 @@ extern "C" void CamReplayOrbitPos(Record_8002E7C0 *pRecord, float *pOrigin, floa
 extern "C" void CamReplayGetTarget(CamReplayCamera_t *pCamera, Record_8002E7C0 *pRecord, float *pOut)
 {
     CamReplayState_t *pState = &pCamera->mUnknownF8;
-    Object_80039F5C *pObject = ReplayGetFocusPlayers(0, 0);
+    PlyrInfo_t *pObject = ReplayGetFocusPlayers(0, 0);
     float target[3];
     float tracked[3];
     int id;
@@ -696,7 +696,7 @@ extern "C" void CamReplayUpdateFov(CamReplayCamera_t *pCamera, int smooth)
     CamSetFieldOfView(pCamera, pState->mUnknown18 > 2796202.0f ? 2796202.0f : pState->mUnknown18, pCamera->mUnknown24);
 }
 
-extern "C" void CamReplayObjectCenter(Object_80039F5C *pObject, float *pOut, float t)
+extern "C" void CamReplayObjectCenter(PlyrInfo_t *pObject, float *pOut, float t)
 {
     CamReplayPart_t *pFirst = _CamReplay_aCenterParts;
     CamReplayPart_t *pSecond = pFirst + 1;
@@ -772,7 +772,7 @@ extern "C" void CamReplayHandleMsg(CamReplayCamera_t *pCamera, int msg)
 extern "C" void CamReplayNextRecord(void)
 {
     void *p = gpReplay;
-    RecordList_8002E7C0 *pList = &_CamReplay_pCamera->mUnknown128;
+    ReplayShotList_t *pList = &_CamReplay_pCamera->mUnknown128;
 
     if (ReplayShotListHasNext(pList)) {
         ReplayShotListAdvance(p, pList);

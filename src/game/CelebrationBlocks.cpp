@@ -2,7 +2,7 @@
 // big-play celebrations and cue their replay.
 
 
-extern "C" void CelebrationBlockReset(Block_8009B720 *p)
+extern "C" void CelebrationBlockReset(CelebrationBlock_t *p)
 {
     p->mUnknown4.mUnknown127 = 0;
     p->mUnknown4.mUnknown0 = -1;
@@ -88,13 +88,13 @@ extern "C" void CelebrationReplayStop(int *pState)
     }
 }
 
-extern "C" void CelebrationBlocksInstallReplay(Block_8009B720 *p)
+extern "C" void CelebrationBlocksInstallReplay(CelebrationBlock_t *p)
 {
     CelebrationBlocksSetEntry(1, &_Celebration_sReplayBlockEntry);
     AnmsLoad(p->mpUnknown0);
 }
 
-extern "C" void CelebrationBlocksRemoveReplay(Block_8009B720 *p)
+extern "C" void CelebrationBlocksRemoveReplay(CelebrationBlock_t *p)
 {
     CelebrationBlocksClearEntry(1);
     AnmsUnload();
@@ -153,16 +153,16 @@ extern "C" int CelebrationBlockCompare(void *p, void *q)
     int result;
 
     if (q != 0) {
-        result = SyncStateCompareBytes(p, q, sizeof(Block_8009B720));
+        result = SyncStateCompareBytes(p, q, sizeof(CelebrationBlock_t));
     } else {
-        result = Crc32Update(&((Block_8009B720 *)p)->mUnknown4, sizeof(Block_8009B5E8), 0);
+        result = Crc32Update(&((CelebrationBlock_t *)p)->mUnknown4, sizeof(CelebrationBlockData_t), 0);
     }
     return result;
 }
 
 extern "C" int CelebrationBlockSave(void *p, void *pBuffer)
 {
-    *(Block_8009B720 *)pBuffer = *(Block_8009B720 *)p;
+    *(CelebrationBlock_t *)pBuffer = *(CelebrationBlock_t *)p;
     return 1;
 }
 
@@ -171,28 +171,28 @@ extern "C" int CelebrationBlockLoad(void *p, void *pBuffer)
     unsigned int i;
 
     for (i = 0; i <= 1; i++) {
-        ((Block_8009B720 *)p)->mUnknown4 = ((Block_8009B720 *)pBuffer)->mUnknown4;
+        ((CelebrationBlock_t *)p)->mUnknown4 = ((CelebrationBlock_t *)pBuffer)->mUnknown4;
     }
     return 1;
 }
 
 extern "C" int CelebrationBlockGetSaveSize(void *p)
 {
-    return sizeof(Block_8009B720);
+    return sizeof(CelebrationBlock_t);
 }
 
 extern "C" void CelebrationBlocksInit(void *pData)
 {
-    Block_8009B720 *pBlock = 0;
+    CelebrationBlock_t *pBlock = 0;
     unsigned int i;
 
     _Celebration_bUnusedFlag = 0;
     for (i = 0; i <= 1; i++) {
-        void *pHandle = SyncStateRegister(0, (void **)&_Celebration_apBlocks[i], sizeof(Block_8009B720), 0, 0x63656C62);
+        void *pHandle = SyncStateRegister(0, (void **)&_Celebration_apBlocks[i], sizeof(CelebrationBlock_t), 0, 0x63656C62);
 
         SyncStateSetCallbacks(pHandle, 0, 0, 0, CelebrationBlockCompare);
         SyncStateSetSaveCallbacks(pHandle, CelebrationBlockSave, CelebrationBlockGetSaveSize, CelebrationBlockLoad);
-        pBlock = (Block_8009B720 *)SyncStateGetData(pHandle);
+        pBlock = (CelebrationBlock_t *)SyncStateGetData(pHandle);
         pBlock->mpUnknown0 = pData;
         CelebrationBlockReset(pBlock);
         SyncStateCommit(pHandle);
@@ -216,7 +216,7 @@ extern "C" void CelebrationBlocksShutdown(void)
     CelebrationBlocksRemoveReplay(_Celebration_apBlocks[i]);
 }
 
-extern "C" void CelebrationBlocksSetEntry(int index, Entry_8009B87C *pEntry)
+extern "C" void CelebrationBlocksSetEntry(int index, CelebrationBlockFns_t *pEntry)
 {
     unsigned int i;
 
@@ -300,7 +300,7 @@ extern "C" unsigned char CelebrationGetReplayPrompt(void)
 
 extern "C" void CelebrationBlocksStartForPlay(int value)
 {
-    RecordList_8002E7C0 list;
+    ReplayShotList_t list;
     unsigned int i;
 
     _Celebration_bUnusedFlag = 0;
@@ -337,7 +337,7 @@ static float _StrippedPositiveToCount(float x, int i)
 extern "C" float CelebrationBlockGetTimeLeft(int index)
 {
     float result = 900 - CelebrationBlockGetFrames(index);
-    Block_8009B720 *pBlock = _Celebration_apBlocks[index];
+    CelebrationBlock_t *pBlock = _Celebration_apBlocks[index];
 
     if (pBlock->mUnknown4.mEntries[index].mpCallbackC != 0) {
         result = pBlock->mUnknown4.mEntries[index].mpCallbackC(pBlock->mUnknown4.mUnknown28);

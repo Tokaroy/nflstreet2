@@ -24,7 +24,7 @@ int SyncTimeGetGameTime(void);
 // FAKEMATCH: integer address arithmetic (slot offset + object + field offset) instead of
 // &p->mEvents[i].mPos, so the slot sum is formed before the field offset as in the target
 #define EVENT_POS(p, i) \
-    ((Vector_80039F5C *)((i) * sizeof(ReplayEvent_t) + (unsigned int)(p) + \
+    ((Vec3_t *)((i) * sizeof(ReplayEvent_t) + (unsigned int)(p) + \
                          (unsigned int)&((Type_803EA368 *)0)->mEvents[0].mPos))
 
 static ReplayEventCode_t _ReplayEvent_aCodeEvents[] = {
@@ -62,9 +62,9 @@ unsigned int ReplayEventFind(Type_803EA368 *p, int id)
     return i;
 }
 
-void ReplayEventAdd(Type_803EA368 *p, int id, Object_80039F5C *pObject, Vector_80039F5C *pPos, int *pFacing)
+void ReplayEventAdd(Type_803EA368 *p, int id, PlyrInfo_t *pObject, Vec3_t *pPos, int *pFacing)
 {
-    Vector_80039F5C zero = { 0 };
+    Vec3_t zero = { 0 };
     unsigned int i;
 
     if (p->mUnknownD90 == 4) {
@@ -76,13 +76,13 @@ void ReplayEventAdd(Type_803EA368 *p, int id, Object_80039F5C *pObject, Vector_8
     i = ReplayEventFind(p, -1);
     if (i < 60) {
         if (pPos) {
-            Vector_80039F5C *pDst = EVENT_POS(p, i);
+            Vec3_t *pDst = EVENT_POS(p, i);
 
             pDst->mX = pPos->mX;
             pDst->mY = pPos->mY;
             pDst->mZ = pPos->mZ;
         } else {
-            Vector_80039F5C *pDst = EVENT_POS(p, i);
+            Vec3_t *pDst = EVENT_POS(p, i);
 
             pDst->mX = zero.mX;
             pDst->mY = zero.mY;
@@ -118,7 +118,7 @@ int ReplayEventGetPos(Type_803EA368 *p, int id, float *pOut)
     unsigned int i = ReplayEventFind(p, id);
 
     if (i < 60) {
-        Vector_80039F5C *pPos = EVENT_POS(p, i);
+        Vec3_t *pPos = EVENT_POS(p, i);
 
         pOut[0] = pPos->mX;
         pOut[1] = pPos->mY;
@@ -128,7 +128,7 @@ int ReplayEventGetPos(Type_803EA368 *p, int id, float *pOut)
     return -1;
 }
 
-Object_80039F5C *ReplayEventGetObject(Type_803EA368 *p, int id)
+PlyrInfo_t *ReplayEventGetObject(Type_803EA368 *p, int id)
 {
     unsigned int i = ReplayEventFind(p, id);
 
@@ -177,14 +177,14 @@ int ReplayEventInWindow(Type_803EA368 *p, int id)
     return result;
 }
 
-void ReplayEventAddPlayer(Object_80039F5C *p)
+void ReplayEventAddPlayer(PlyrInfo_t *p)
 {
     if (AssignIsPlayType11To18() || !p->mUnknown2914) {
         ReplayEventAdd(gpReplay, 0x13, p, &p->mMotion.mPos, 0);
     }
 }
 
-void ReplayEventAddForCode(Object_80039F5C *p, int code)
+void ReplayEventAddForCode(PlyrInfo_t *p, int code)
 {
     int event = 0xFFFF;
     int i = 0;

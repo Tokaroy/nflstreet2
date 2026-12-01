@@ -8,22 +8,22 @@
 #include <string.h>
 
 extern "C" {
-float CollideSegmentClosestPoints(Vector_80039F5C *pA0, Vector_80039F5C *pA1, Vector_80039F5C *pB0, Vector_80039F5C *pB1, Vector_80039F5C *pOut);
-void Vec3Scale(Vector_80039F5C *pOut, Vector_80039F5C *pV, float scale);
-void Vec3ScaleAcc(Vector_80039F5C *pOut, Vector_80039F5C *pV, float scale);
-void Vec3Add(Vector_80039F5C *pOut, Vector_80039F5C *pA, Vector_80039F5C *pB);
+float CollideSegmentClosestPoints(Vec3_t *pA0, Vec3_t *pA1, Vec3_t *pB0, Vec3_t *pB1, Vec3_t *pOut);
+void Vec3Scale(Vec3_t *pOut, Vec3_t *pV, float scale);
+void Vec3ScaleAcc(Vec3_t *pOut, Vec3_t *pV, float scale);
+void Vec3Add(Vec3_t *pOut, Vec3_t *pA, Vec3_t *pB);
 
 static int _BallSweep_iSteps = 4;
 static unsigned char _BallSweep_bLinear = 0;
 
 int BallSegmentsTouch(BallSegment_t *pA, BallSegment_t *pB, float limit)
 {
-    Vector_80039F5C point;
+    Vec3_t point;
 
     return CollideSegmentClosestPoints(&pA->mUnknown0, &pA->mUnknown10, &pB->mUnknown0, &pB->mUnknown10, &point) < limit;
 }
 
-int BallSweepLinear(Vector_80039F5C *pOut, BallSegment_t *pA, BallSegment_t *pB, Vector_80039F5C *pStep, float limit)
+int BallSweepLinear(Vec3_t *pOut, BallSegment_t *pA, BallSegment_t *pB, Vec3_t *pStep, float limit)
 {
     int result = 0;
     int i;
@@ -43,9 +43,9 @@ int BallSweepLinear(Vector_80039F5C *pOut, BallSegment_t *pA, BallSegment_t *pB,
     return result;
 }
 
-int BallSweepBisect(Vector_80039F5C *pPos, BallSegment_t *pA, BallSegment_t *pB, Vector_80039F5C *pStep, float limit)
+int BallSweepBisect(Vec3_t *pPos, BallSegment_t *pA, BallSegment_t *pB, Vec3_t *pStep, float limit)
 {
-    Vector_80039F5C pos;
+    Vec3_t pos;
     int first;
     int hit;
     int i;
@@ -76,12 +76,12 @@ int BallSweepBisect(Vector_80039F5C *pPos, BallSegment_t *pA, BallSegment_t *pB,
     return first;
 }
 
-float BallSweepToPart(CollideObject_t *pA, CollideObject_t *pB, unsigned char sub, Ball_t *pBall, Vector_80039F5C *pPos, unsigned char *pHit)
+float BallSweepToPart(CollideObject_t *pA, CollideObject_t *pB, unsigned char sub, Ball_t *pBall, Vec3_t *pPos, unsigned char *pHit)
 {
     BallSegment_t seg;
     BallSegment_t *pSeg;
-    Vector_80039F5C step;
-    Vector_80039F5C delta;
+    Vec3_t step;
+    Vec3_t delta;
     float sum;
     float limit;
 

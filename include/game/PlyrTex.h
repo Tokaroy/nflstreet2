@@ -4,7 +4,7 @@
 #include "game/FMCAPPORT.h"
 #include "engine/tmtexlib.h"
 
-struct Object_8003DEC4;
+struct PlyrObj_t;
 
 /* Entry of the table walked by PlyrTexApplyFilters: a texture name looked up with
    fn_802345F8, a flag, and the descriptor passed to TMTexLibSetFilterParm. */
@@ -15,7 +15,7 @@ struct PlyrTexPartFilter {
 };
 
 extern "C" {
-void PlyrTexRequestNameplate(Object_8003DEC4 *pPlayer);
+void PlyrTexRequestNameplate(PlyrObj_t *pPlayer);
 void *PlyrTexGetLib(int player);
 void PlyrTexFreeDesc(ModelTexSlot_t *pDesc);
 void PlyrTexCopy(void *pDest, void *pSrc, unsigned int size);

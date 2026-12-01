@@ -1,8 +1,8 @@
-#ifndef GAME_STATE_800FDA58_H
-#define GAME_STATE_800FDA58_H
+#ifndef GAME_PLYRLINEUPSTATE_H
+#define GAME_PLYRLINEUPSTATE_H
 #include "game/ScrmPlayResult.h"
 
-struct State_800FDA58 {
+struct PlyrLineUpState_t {
     union { short mUnknown0; unsigned char mUnknown0Bytes[2]; };
     unsigned char mUnknown2;
     union { char mUnknown3[1]; unsigned char mUnknown3Byte; };

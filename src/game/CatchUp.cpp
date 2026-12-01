@@ -62,8 +62,8 @@ extern "C" void CatchUpComputeHandicap(void)
 
 extern "C" void CatchUpInit(void)
 {
-    void *pHandle = SyncStateRegister(0, (void **)&_CatchUp_pState, sizeof(Block_8009AB34), 0, 0x63747570);
-    Block_8009AB34 *p = (Block_8009AB34 *)SyncStateGetData(pHandle);
+    void *pHandle = SyncStateRegister(0, (void **)&_CatchUp_pState, sizeof(CatchUpState_t), 0, 0x63747570);
+    CatchUpState_t *p = (CatchUpState_t *)SyncStateGetData(pHandle);
 
     p->mUnknown0[1] = p->mUnknown0[0] = 0.0f;
     if (PracticeIsActive() == 0 && GameOptionsGet(8) != 0) {
@@ -112,7 +112,7 @@ extern "C" short CatchUpAdjustRating(int team, int index, short value)
     return value;
 }
 
-extern "C" int CatchUpAdjustMoveTimer(Object_80039F5C *p, int value)
+extern "C" int CatchUpAdjustMoveTimer(PlyrInfo_t *p, int value)
 {
     return value;
 }

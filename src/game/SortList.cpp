@@ -17,11 +17,11 @@ extern "C" void _SortListSwap(SortListEntry_t *pA, SortListEntry_t *pB)
     *pB = entry;
 }
 
-extern "C" int _SortListTestBody(Block_80170E64 *p, Block_80170E64 *pOther, float *pBest, int maxAngle,
+extern "C" int _SortListTestBody(ObjModel_t *p, ObjModel_t *pOther, float *pBest, int maxAngle,
                            float range, float radiusSq)
 {
-    Vector_80039F5C end;
-    Vector_80039F5C closest;
+    Vec3_t end;
+    Vec3_t closest;
     FieldPoint_t delta;
     float distance;
     float factor;
@@ -76,22 +76,22 @@ extern "C" void SortListSortAll(void)
     }
 }
 
-extern "C" SortListEntry_t *SortListFindClosest(Object_80039F5C *p, float *pDistance, int maxAngle, float range,
+extern "C" SortListEntry_t *SortListFindClosest(PlyrInfo_t *p, float *pDistance, int maxAngle, float range,
                                        float radius)
 {
-    Block_80170E64 *pBlock = p->mpUnknown4;
+    ObjModel_t *pBlock = p->mpUnknown4;
     float radiusSq = (radius * 2.0f) * (radius * 2.0f);
     int side = pBlock->mUnknown4.mX >= 0.0f;
     float best = 3.4028235e38f;
     SortListEntry_t *pResult = 0;
     SortListEntry_t *pEntry;
-    Block_80170E64 *pOther;
+    ObjModel_t *pOther;
     float dy;
     unsigned int i;
 
     for (i = 0; i < _SortList_aiCounts[side]; i++) {
         pEntry = &_SortList_aEntries[side][i];
-        pOther = (Block_80170E64 *)pEntry->mpUnknown0;
+        pOther = (ObjModel_t *)pEntry->mpUnknown0;
         if (pOther == pBlock) {
             continue;
         }
@@ -107,7 +107,7 @@ extern "C" SortListEntry_t *SortListFindClosest(Object_80039F5C *p, float *pDist
     if (p->mIdBytes[3] != 1) {
         for (i = 0; i < _SortList_aiCounts[2]; i++) {
             pEntry = &_SortList_aEntries[2][i];
-            pOther = (Block_80170E64 *)pEntry->mpUnknown0;
+            pOther = (ObjModel_t *)pEntry->mpUnknown0;
             if (pOther == pBlock) {
                 continue;
             }

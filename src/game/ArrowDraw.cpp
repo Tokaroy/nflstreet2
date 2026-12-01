@@ -1,7 +1,7 @@
 /* Draws on-field arrows as flat ribbons along a list of points, with an
    arrow head, block or ellipse end piece, width and brightness tapering
    along the arrow and an optional dashed body. */
-#include "game/Object_80039F5C.h"
+#include "game/PlyrInfo.h"
 #include "game/Point2.h"
 #include "game/Vec3Magnitude.h"
 #include "game/Vec2Add.h"
@@ -17,7 +17,7 @@
 struct ArrowPath {
     unsigned int mCount;
     int mUnknown4;
-    Vector_80039F5C *mpPoints;
+    Vec3_t *mpPoints;
     int mType;
     float mRadiusX;
     float mRadiusY;
@@ -43,12 +43,12 @@ void MatStore(Mtx44 m);
 void TMRenderReset(void);
 void TMRenderSetBlendMode(int a);
 void TMRenderSetZRange(float a, float b);
-void Vec3Normalize(Vector_80039F5C *pOut, Vector_80039F5C *pV);
-void Vec3Scale(Vector_80039F5C *pOut, Vector_80039F5C *pV, float scale);
+void Vec3Normalize(Vec3_t *pOut, Vec3_t *pV);
+void Vec3Scale(Vec3_t *pOut, Vec3_t *pV, float scale);
 void Vec2FromAngle(Point2_t *pOut, int angle, float length);
-int Vec3Equal(Vector_80039F5C *pA, Vector_80039F5C *pB, float epsilon);
-void Vec3Add(Vector_80039F5C *pOut, Vector_80039F5C *pA, Vector_80039F5C *pB);
-void Vec3Lerp(Vector_80039F5C *pOut, Vector_80039F5C *pA, Vector_80039F5C *pB, float t);
+int Vec3Equal(Vec3_t *pA, Vec3_t *pB, float epsilon);
+void Vec3Add(Vec3_t *pOut, Vec3_t *pA, Vec3_t *pB);
+void Vec3Lerp(Vec3_t *pOut, Vec3_t *pA, Vec3_t *pB, float t);
 int LLFogEnable(int a);
 void GXSetNumChans(int a);
 void GXSetChanCtrl(int a, int b, int c, int d, int e, int f, int g);
@@ -70,8 +70,8 @@ void ArrowGetColor(ArrowPath *pTrail, unsigned int index, unsigned char *pColor)
 }
 
 /* Draws one quad of the ribbon at height 0 in the given colour. */
-static inline void _ArrowDrawQuad(Vector_80039F5C *pA, Vector_80039F5C *pB, Vector_80039F5C *pC,
-                            Vector_80039F5C *pD, unsigned char *pColor)
+static inline void _ArrowDrawQuad(Vec3_t *pA, Vec3_t *pB, Vec3_t *pC,
+                            Vec3_t *pD, unsigned char *pColor)
 {
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
     GXPosition3f32(pA->mX, pA->mY, 0.0f);
@@ -86,20 +86,20 @@ static inline void _ArrowDrawQuad(Vector_80039F5C *pA, Vector_80039F5C *pB, Vect
 
 /* Draws the ribbon segment from point index - 1 to point index, joined to
    the segment drawn before it through pLeft and pRight. */
-int ArrowDrawSegment(int unused, ArrowPath *pTrail, unsigned int index, Vector_80039F5C *pLeft,
-                Vector_80039F5C *pRight)
+int ArrowDrawSegment(int unused, ArrowPath *pTrail, unsigned int index, Vec3_t *pLeft,
+                Vec3_t *pRight)
 {
-    Vector_80039F5C left1;
-    Vector_80039F5C left0;
-    Vector_80039F5C right1;
-    Vector_80039F5C right0;
-    Vector_80039F5C a1;
-    Vector_80039F5C a0;
-    Vector_80039F5C b1;
-    Vector_80039F5C b0;
-    Vector_80039F5C side;
-    Vector_80039F5C side0;
-    Vector_80039F5C side1;
+    Vec3_t left1;
+    Vec3_t left0;
+    Vec3_t right1;
+    Vec3_t right0;
+    Vec3_t a1;
+    Vec3_t a0;
+    Vec3_t b1;
+    Vec3_t b0;
+    Vec3_t side;
+    Vec3_t side0;
+    Vec3_t side1;
     unsigned char color[3];
     float width0;
     float width1;
@@ -147,15 +147,15 @@ int ArrowDrawSegment(int unused, ArrowPath *pTrail, unsigned int index, Vector_8
 /* Arrow head at point index. */
 int ArrowDrawHead(int unused, ArrowPath *pTrail, unsigned int index)
 {
-    Vector_80039F5C tip;
-    Vector_80039F5C left;
-    Vector_80039F5C right;
-    Vector_80039F5C direction;
-    Vector_80039F5C forward;
+    Vec3_t tip;
+    Vec3_t left;
+    Vec3_t right;
+    Vec3_t direction;
+    Vec3_t forward;
     unsigned char color[3];
     float width;
     float t;
-    Vector_80039F5C *pPoints;
+    Vec3_t *pPoints;
 
     width = ArrowGetWidth(pTrail, index);
     ArrowGetColor(pTrail, index - 1, color);
@@ -180,13 +180,13 @@ int ArrowDrawHead(int unused, ArrowPath *pTrail, unsigned int index)
 /* Rectangular cap at point index: 2 * width long and 4 * width across. */
 int ArrowDrawBlockEnd(int unused, ArrowPath *pTrail, unsigned int index)
 {
-    Vector_80039F5C corner0;
-    Vector_80039F5C corner1;
-    Vector_80039F5C corner2;
-    Vector_80039F5C corner3;
-    Vector_80039F5C base;
-    Vector_80039F5C direction;
-    Vector_80039F5C side;
+    Vec3_t corner0;
+    Vec3_t corner1;
+    Vec3_t corner2;
+    Vec3_t corner3;
+    Vec3_t base;
+    Vec3_t direction;
+    Vec3_t side;
     unsigned char color[3];
     float width;
 
@@ -276,8 +276,8 @@ void ArrowRemoveRepeatedPoints(ArrowPath *pTrail)
 
 void ArrowDraw(ArrowPath *pTrail)
 {
-    Vector_80039F5C left;
-    Vector_80039F5C right;
+    Vec3_t left;
+    Vec3_t right;
     Mtx44 view;
     unsigned int i;
     int state;

@@ -2,19 +2,19 @@
 // channel.
 
 
-extern "C" int PlyrHandAnimChannelCallback(Table_80089904 *pTable, unsigned short key, void *pA,
+extern "C" int PlyrHandAnimChannelCallback(AnimFileStateAnimList_t *pTable, unsigned short key, void *pA,
                            AnimChannel_t *pRecords, PlyrSlot_t *p, unsigned int phase)
 {
     int side;
-    Object_8003DEC4 *pObject;
-    Block_801BE60C *pBlock;
+    PlyrObj_t *pObject;
+    AnimStStateData_t *pBlock;
 
     if (pRecords == p->mUnknown4032[0]) {
         side = 0;
     } else {
         side = pRecords == p->mUnknown4032[1];
     }
-    pObject = (Object_8003DEC4 *)p->mObject.mpUnknown4;
+    pObject = (PlyrObj_t *)p->mObject.mpUnknown4;
     pBlock = AnimStGetStateData(p->mUnknown4528[side], key);
     switch (phase) {
     case 0:
@@ -53,23 +53,23 @@ extern "C" void PlyrHandSetPose(PlyrPosePart_t *pElements, int value, unsigned i
     }
 }
 
-extern "C" void PlyrHandSetPoseFor(Object_80039F5C *p, int value, unsigned int duration, int index)
+extern "C" void PlyrHandSetPoseFor(PlyrInfo_t *p, int value, unsigned int duration, int index)
 {
     if (p != 0) {
-        PlyrHandSetPose(((Object_8003DEC4 *)p->mpUnknown4)->mUnknown116, value, duration, index);
+        PlyrHandSetPose(((PlyrObj_t *)p->mpUnknown4)->mUnknown116, value, duration, index);
     }
 }
 
-extern "C" void PlyrHandSetPoseByKey(Object_80039F5C *p, int key, unsigned int duration, int index)
+extern "C" void PlyrHandSetPoseByKey(PlyrInfo_t *p, int key, unsigned int duration, int index)
 {
     int value = _PlyrHand_aPoseByKey[key];
 
     if (p != 0) {
-        PlyrHandSetPose(((Object_8003DEC4 *)p->mpUnknown4)->mUnknown116, value, duration, index);
+        PlyrHandSetPose(((PlyrObj_t *)p->mpUnknown4)->mUnknown116, value, duration, index);
     }
 }
 
-extern "C" void PlyrHandOpcodeSetPose(Object_80039F5C *p, int mirror)
+extern "C" void PlyrHandOpcodeSetPose(PlyrInfo_t *p, int mirror)
 {
     int key = AnimSeqGetOpcodeParameter();
     unsigned int index = 0;
@@ -87,7 +87,7 @@ extern "C" void PlyrHandOpcodeSetPose(Object_80039F5C *p, int mirror)
         break;
     }
     if (p != 0 && value == 9 && p->mpState->mId == 15
-        && AssignPlayInfoGetBallRelease(((State_800FDA58 *)&p->mUnknown336)->mUnknown3Byte)->mUnknown1D == 4) {
+        && AssignPlayInfoGetBallRelease(((PlyrLineUpState_t *)&p->mUnknown336)->mUnknown3Byte)->mUnknown1D == 4) {
         value = 5;
     }
     key = AnimSeqGetOpcodeParameter();
@@ -97,30 +97,30 @@ extern "C" void PlyrHandOpcodeSetPose(Object_80039F5C *p, int mirror)
         index = index != 1;
     }
     if (p != 0) {
-        Block_80170E64 *pBody = p->mpUnknown4;
+        ObjModel_t *pBody = p->mpUnknown4;
 
         switch (p->mIdBytes[3]) {
         case 1:
         case 2:
         case 3:
-            PlyrHandSetPose(((Object_8003DEC4 *)pBody)->mUnknown116, value, duration, index);
+            PlyrHandSetPose(((PlyrObj_t *)pBody)->mUnknown116, value, duration, index);
             break;
         }
     }
 }
 
-extern "C" void PlyrHandOpcodeNull(Object_80039F5C *p)
+extern "C" void PlyrHandOpcodeNull(PlyrInfo_t *p)
 {
 }
 
-extern "C" void PlyrHandOpcodeSetBothPoses(Object_80039F5C *p)
+extern "C" void PlyrHandOpcodeSetBothPoses(PlyrInfo_t *p)
 {
     int key = AnimSeqGetOpcodeParameter();
     int value = _PlyrHand_aPoseByKey[key];
     unsigned char duration = AnimSeqGetOpcodeParameter();
 
     if (p != 0) {
-        PlyrPosePart_t *pElements = ((Object_8003DEC4 *)p->mpUnknown4)->mUnknown116;
+        PlyrPosePart_t *pElements = ((PlyrObj_t *)p->mpUnknown4)->mUnknown116;
 
         PlyrHandSetPose(pElements, value, duration, 0);
         PlyrHandSetPose(pElements, value, duration, 1);
@@ -152,7 +152,7 @@ extern "C" int PlyrHandGetPartIndex(PlyrPosePart_t *pElements, unsigned int inde
     return _PlyrHand_aPartIndex[pElements[index].mUnknown4][index];
 }
 
-extern "C" void PlyrHandInitPose(Object_8003DEC4 *pObject, PlyrPosePart_t *pElement, int a)
+extern "C" void PlyrHandInitPose(PlyrObj_t *pObject, PlyrPosePart_t *pElement, int a)
 {
     memset(pElement, 0, sizeof(PlyrPosePart_t));
     if (a != 0) {
@@ -171,7 +171,7 @@ extern "C" void PlyrHandLoadFrames(void)
     unsigned int i;
     int handle;
     int key;
-    Object_801BC084 *pRecord;
+    AnimFileSlotData_t *pRecord;
     PlyrHandClip_t *pClip;
 
     AnimFileGetStateAnimList(4, 1, &listing.mTable);
@@ -218,7 +218,7 @@ extern "C" void PlyrHandAnimStart(PlyrSlot_t *p, int side, unsigned short key)
     }
 }
 
-extern "C" void PlyrHandOpcodeStartAnim(Object_80039F5C *p)
+extern "C" void PlyrHandOpcodeStartAnim(PlyrInfo_t *p)
 {
     int key = AnimSeqGetOpcodeParameter();
     int index = _PlyrHand_auAnimIndex[key];

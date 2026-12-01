@@ -1,6 +1,6 @@
 /* In-game HUD messages: posts the score and down displays, the per-controller "Mash" and "Press" button prompts, short alert and callout texts, and the HUD show/hide toggles to the UI object. */
 #include <string.h>
-#include "game/Object_80039F5C.h"
+#include "game/PlyrInfo.h"
 #include "game/Entry_80219044.h"
 #include "game/Challenge.h"
 #include "game/AudmonEvent.h"
@@ -17,7 +17,7 @@ int ChallengeIsActive(void);
 int VptManagerGetPassIcons(void);
 int GamebreakerIsActive(int team);
 int GamebreakerIsEarned(int team);
-Object_80039F5C *PlyrCtrlGetPadPlayer(int index);
+PlyrInfo_t *PlyrCtrlGetPadPlayer(int index);
 int PlyrCtrlGetPadTeam(int index);
 int MiniGameGetType(void);
 int TutorialIsActive(void);
@@ -101,7 +101,7 @@ int HudIsPadPromptAllowed(unsigned char id)
 void HudUpdateMashPrompt(unsigned char id)
 {
     int args[4];
-    Object_80039F5C *p;
+    PlyrInfo_t *p;
     unsigned char own;
 
     if (TutorialIsActive()) {

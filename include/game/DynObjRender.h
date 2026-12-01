@@ -1,7 +1,7 @@
 #ifndef GAME_DYNOBJRENDER_H
 #define GAME_DYNOBJRENDER_H
 
-#include "game/Object_80039F5C.h"
+#include "game/PlyrInfo.h"
 #include "game/LightTracker.h"
 
 struct DynObjTexHeader;
@@ -19,27 +19,27 @@ struct DynObjTexLib { unsigned char mUnknown0[0x28]; };
 struct DynObjChild {
     union {
         unsigned char mUnknown0[0x30];
-        struct { unsigned char mUnknown00Head[0x14]; Vector_80039F5C mUnknown14; Quat_801EB488 mUnknown20; };
+        struct { unsigned char mUnknown00Head[0x14]; Vec3_t mUnknown14; Quat_t mUnknown20; };
     };
-    Vector_80039F5C mUnknown30;
+    Vec3_t mUnknown30;
     union {
-        struct { Vector_80039F5C mUnknown3C; unsigned char mUnknown48[8]; };
-        struct { Quat_801EB488 mRotation3C; int mAngle4C; };
+        struct { Vec3_t mUnknown3C; unsigned char mUnknown48[8]; };
+        struct { Quat_t mRotation3C; int mAngle4C; };
     };
     union { DynObj *mpUnknown50; BigObj_t *mpOwner50; };
     union { unsigned char mUnknown54[4]; BigObjInst *mpObject54; };
     void *mpUnknown58; DynObjChild *mpUnknown5C;
     union {
-        Vector_80039F5C mUnknown60;
+        Vec3_t mUnknown60;
         struct { LightTracker_t mTracker60; int mWord68; };
     };
     unsigned char mUnknown6C;
 };
 
 struct DynObj {
-    unsigned char mUnknown0[4]; Vector_80039F5C mUnknown4;
-    unsigned char mUnknown10[4]; int (*mUnknown14)(DynObj *, int); Vector_80039F5C mUnknown18;
-    unsigned char mUnknown24[0x84]; void *mpUnknownA8; unsigned char mUnknownAC[8]; Vector_80039F5C mUnknownB4;
+    unsigned char mUnknown0[4]; Vec3_t mUnknown4;
+    unsigned char mUnknown10[4]; int (*mUnknown14)(DynObj *, int); Vec3_t mUnknown18;
+    unsigned char mUnknown24[0x84]; void *mpUnknownA8; unsigned char mUnknownAC[8]; Vec3_t mUnknownB4;
     unsigned char mUnknownC0[12]; int mUnknownCC;
     unsigned char mUnknownD0[12]; void *mpUnknownDC; unsigned char mUnknownE0[8];
     union { unsigned int mWord; unsigned char mBytes[4]; } mUnknownE8;

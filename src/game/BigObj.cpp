@@ -28,7 +28,7 @@ void ReplayRegisterChannel(void (*pSave)(BitStream_t *pStream),
                  void (*pLoad)(BitStream_t *pStream0, BitStream_t *pStream1, BitStream_t *pStream2,
                                BitStream_t *pStream3, float t),
                  int size, const char *pName);
-void BallModelSetLinkedObj(Block_80170E64 *pBlock, BigObjInst *pLinked);
+void BallModelSetLinkedObj(ObjModel_t *pBlock, BigObjInst *pLinked);
 void BigObjAnimWritePose(AnimPose_t *pPose, BitStream_t *pStream, unsigned int count);
 void BigObjAnimReplayBlend(BigObj_t *pObject, BigObjInst *pLinked, BitStream_t *pStream0, BitStream_t *pStream1,
                  BitStream_t *pStream2, BitStream_t *pStream3, float t);
@@ -60,13 +60,13 @@ void ObjSetListObjFunc(int handle, int type, int a, int (*pCallback)(BigObj_t *)
 BigObj_t *ObjNewInList(int handle, int type, int a, BigObjDesc_t *pDesc);
 void ObjRemoveFromList(int handle, BigObj_t *pObject);
 void ObjSetPriority(int handle, BigObj_t *pObject, int a);
-void QuatFromEuler(Quat_801EB488 *pOut, int a, int b, int c);
-void QuatSlerp(Quat_801EB488 *pOut, Quat_801EB488 *pA, Quat_801EB488 *pB, float t);
+void QuatFromEuler(Quat_t *pOut, int a, int b, int c);
+void QuatSlerp(Quat_t *pOut, Quat_t *pA, Quat_t *pB, float t);
 int ResSetMemFlags(int value);
 int SysGetLastError(void);
 int Vec2Equal(float *pA, float *pB, float tolerance);
-float Vec3Distance(Vector_80039F5C *pA, Vector_80039F5C *pB);
-void Vec3Lerp(Vector_80039F5C *pOut, Vector_80039F5C *pA, Vector_80039F5C *pB, float t);
+float Vec3Distance(Vec3_t *pA, Vec3_t *pB);
+void Vec3Lerp(Vec3_t *pOut, Vec3_t *pA, Vec3_t *pB, float t);
 void VptTrashObject(BigObj_t *pObject);
 void VptFlushObjectTrash(void);
 void VptFlushObjectTrashSync(void);
@@ -143,10 +143,10 @@ void BigObjLoad(BitStream_t *pStream0, BitStream_t *pStream1, BitStream_t *pStre
         BigObj_t *pObject = _BigObj_apObjects[i];
 
         if (pObject->mUnknown300 != 0) {
-            Vector_80039F5C pos0;
-            Vector_80039F5C pos1;
-            Quat_801EB488 rot0;
-            Quat_801EB488 rot1;
+            Vec3_t pos0;
+            Vec3_t pos1;
+            Quat_t rot0;
+            Quat_t rot1;
             unsigned char bit;
             unsigned char value;
 
@@ -489,7 +489,7 @@ BigObj_t *BigObjGet(int index)
     return _BigObj_apObjects[index];
 }
 
-BigObj_t *BigObjFindNearest(Vector_80039F5C *pPos, float *pDist)
+BigObj_t *BigObjFindNearest(Vec3_t *pPos, float *pDist)
 {
     float best = 10000.0f;
     BigObj_t *pBest = 0;
@@ -512,7 +512,7 @@ BigObj_t *BigObjFindNearest(Vector_80039F5C *pPos, float *pDist)
     return pBest;
 }
 
-BigObj_t *BigObjFindNearestOfType(Vector_80039F5C *pPos, int type, float *pDist)
+BigObj_t *BigObjFindNearestOfType(Vec3_t *pPos, int type, float *pDist)
 {
     float best = 10000.0f;
     BigObj_t *pBest = 0;

@@ -3,7 +3,7 @@
 
 // FAKEMATCH: invented name and body; only its constant pool (the 0.0f word 0x80296158) is evidenced
 extern "C" {
-static void _ReachClearTarget(Object_80039F5C *p, Vector_80039F5C *pOut, Data_80096E74 *pData)
+static void _ReachClearTarget(PlyrInfo_t *p, Vec3_t *pOut, Data_80096E74 *pData)
 {
     pOut->mX = pOut->mY = pOut->mZ = 0.0f;
 }
@@ -15,14 +15,14 @@ static void _ReachClearTarget(Object_80039F5C *p, Vector_80039F5C *pOut, Data_80
    passed calls PlyrTrackRelease on that side's +200 (right) or +108 block. The
    clamped progress t is computed but never used. */
 
-extern "C" void PlyrReachTrackWrist(Object_80039F5C *p, Vector_80039F5C *pOut, Data_80096E74 *pData)
+extern "C" void PlyrReachTrackWrist(PlyrInfo_t *p, Vec3_t *pOut, Data_80096E74 *pData)
 {
     int done = 0;
     char shoulder[10];
     char wrist[7];
-    Vector_80039F5C shoulderPos;
-    Vector_80039F5C wristPos;
-    Quat_801EB488 angles;
+    Vec3_t shoulderPos;
+    Vec3_t wristPos;
+    Quat_t angles;
     float t;
     unsigned int now;
 
@@ -44,18 +44,18 @@ extern "C" void PlyrReachTrackWrist(Object_80039F5C *p, Vector_80039F5C *pOut, D
         done = 1;
     }
     if (done != 0) {
-        PlyrTrackRelease(p, pData->mUnknown4 == 1 ? (Block_8009C6F4 *)&p->mUnknown200 : (Block_8009C6F4 *)&p->mUnknown108, 12);
+        PlyrTrackRelease(p, pData->mUnknown4 == 1 ? (PlyrTrack_t *)&p->mUnknown200 : (PlyrTrack_t *)&p->mUnknown108, 12);
     }
 }
 
-extern "C" void PlyrReachHoldWrists(Object_80039F5C *p)
+extern "C" void PlyrReachHoldWrists(PlyrInfo_t *p)
 {
     PlyrReachSetWristTargets(p, _PlyrReach_fBlendFrames);
 }
 
 /* Returns whether the slots the current state-28 handle selects (+0x6C/+0xC8)
    are active (status not 0 or 4). */
-extern "C" unsigned char PlyrReachIsActive(Object_80039F5C *p)
+extern "C" unsigned char PlyrReachIsActive(PlyrInfo_t *p)
 {
     int *pFirst;
     int *pSecond = 0;
@@ -97,7 +97,7 @@ extern "C" unsigned char PlyrReachIsActive(Object_80039F5C *p)
     return result;
 }
 
-extern "C" int PlyrReachSetWristTargets(Object_80039F5C *p, float duration)
+extern "C" int PlyrReachSetWristTargets(PlyrInfo_t *p, float duration)
 {
     int *pFirst;
     int *pSecond = 0;
@@ -153,7 +153,7 @@ extern "C" int PlyrReachSetWristTargets(Object_80039F5C *p, float duration)
 
 /* Converts a vector between the two horizontal angle conventions (the angle
    is negated, the length and height are kept). */
-extern "C" void CatchAnimMirrorVector(Vector_80039F5C *pOut, Vector_80039F5C *pIn)
+extern "C" void CatchAnimMirrorVector(Vec3_t *pOut, Vec3_t *pIn)
 {
     int angle = MathArcTan2(pIn->mY, pIn->mX);
     float length = Vec2Magnitude(pIn);
@@ -235,7 +235,7 @@ extern "C" void StateAnimListSetState(unsigned short id, int flag, int index)
 {
     if (_CatchAnim_aStateLists[index].mUnknown0 != id) {
         _CatchAnim_aStateLists[index].mUnknown0 = id;
-        AnimFileGetStateAnimList(1, id, (Table_80089904 *)&_CatchAnim_aStateLists[index].mUnknown4);
+        AnimFileGetStateAnimList(1, id, (AnimFileStateAnimList_t *)&_CatchAnim_aStateLists[index].mUnknown4);
         if (flag != 0) {
             unsigned char groups[11];
             unsigned short i;
@@ -259,7 +259,7 @@ extern "C" void StateAnimListSetState(unsigned short id, int flag, int index)
                 unsigned char group = groups[_CatchAnim_aStateLists[index].mUnknown8[i].mpUnknown4->mUnknown4];
 
                 if (i != _CatchAnim_aStateLists[index].mUnknownBEC[group]) {
-                    Table_80089904 *pTable = (Table_80089904 *)&_CatchAnim_aStateLists[index].mUnknown4;
+                    AnimFileStateAnimList_t *pTable = (AnimFileStateAnimList_t *)&_CatchAnim_aStateLists[index].mUnknown4;
                     Slot_80097440 slot;
                     unsigned short start = _CatchAnim_aStateLists[index].mUnknownBEC[group];
 
@@ -280,9 +280,9 @@ extern "C" void StateAnimListSetState(unsigned short id, int flag, int index)
     }
 }
 
-extern "C" int CatchIsBallNotFreeFlight(Object_80039F5C *p, Ball_t *pBall)
+extern "C" int CatchIsBallNotFreeFlight(PlyrInfo_t *p, Ball_t *pBall)
 {
-    Vector_80039F5C velocity;
+    Vec3_t velocity;
 
     float rate;
 
@@ -291,7 +291,7 @@ extern "C" int CatchIsBallNotFreeFlight(Object_80039F5C *p, Ball_t *pBall)
     return __builtin_fabsf(velocity.mZ / rate + 0.0029814816f) > 1e-07f;
 }
 
-extern "C" int CatchIsNearSidelineFacingOut(Object_80039F5C *p)
+extern "C" int CatchIsNearSidelineFacingOut(PlyrInfo_t *p)
 {
     if (__builtin_fabsf(p->mMotion.mPos.mX) > ScrmGetSidelineX() - 4.0f) {
         FieldPoint_t direction;
@@ -305,10 +305,10 @@ extern "C" int CatchIsNearSidelineFacingOut(Object_80039F5C *p)
     return 0;
 }
 
-extern "C" void CatchAnimSetupSlide(Object_80039F5C *p, Item_80097440 *pItem, Vec2_t *pTarget, Vector_80039F5C *pPos,
+extern "C" void CatchAnimSetupSlide(PlyrInfo_t *p, Item_80097440 *pItem, Vec2_t *pTarget, Vec3_t *pPos,
                             float time, int *pTurn, Ball_t *pBall)
 {
-    Vector_80039F5C ballPos;
+    Vec3_t ballPos;
     Vec2_t target;
     Vec2_t offset;
     Vec2_t start;
@@ -351,7 +351,7 @@ extern "C" void CatchAnimSetupSlide(Object_80039F5C *p, Item_80097440 *pItem, Ve
    speed and the turn are worked out. *pScale gets the time ratio, *pTurn 0;
    the time, the absolute facing and the turn per unit time go to
    _Catch_pState. Returns the playback speed. */
-extern "C" float CatchAnimComputeTiming(Object_80039F5C *p, int handle, Ball_t *pBall, float *pScale, int *pTurn)
+extern "C" float CatchAnimComputeTiming(PlyrInfo_t *p, int handle, Ball_t *pBall, float *pScale, int *pTurn)
 {
     float ratio = 0.0f;
     float speed = 1.0f;
@@ -360,14 +360,14 @@ extern "C" float CatchAnimComputeTiming(Object_80039F5C *p, int handle, Ball_t *
     unsigned int rating = p->mRatings[3] + p->mRatings[0] / 2 + p->mRatings[3] / 4;
     float skill;
     Item_80097440 *pItem;
-    Vector_80039F5C ballPos;
-    Vector_80039F5C startPos;
-    Vector_80039F5C drift;
-    Vector_80039F5C landing;
-    Vector_80039F5C velocity;
-    Vector_80039F5C spin;
-    Vector_80039F5C toReach;
-    Vector_80039F5C reach;
+    Vec3_t ballPos;
+    Vec3_t startPos;
+    Vec3_t drift;
+    Vec3_t landing;
+    Vec3_t velocity;
+    Vec3_t spin;
+    Vec3_t toReach;
+    Vec3_t reach;
     Vec2_t toBall;
     int turn;
     float time;
@@ -435,7 +435,7 @@ extern "C" float CatchAnimComputeTiming(Object_80039F5C *p, int handle, Ball_t *
     Vec2Rotate(&ballPos, &ballPos, -p->mMotion.mFacing);
     Vec3Sub(&toReach, &reach, &pItem->mUnknown14);
     reachLength = Vec2Magnitude(&toReach);
-    Vec2Sub((Vector_80039F5C *)&toBall, &pItem->mUnknown8, &ballPos);
+    Vec2Sub((Vec3_t *)&toBall, &pItem->mUnknown8, &ballPos);
     ballLength = Vec2Magnitude(&ballPos);
     MathAngleDiff((MathArcTan2(velocity.mY, velocity.mX) + 0x800000) & 0xFFFFFF,
                   (p->mMotion.mFacing + pItem->mUnknown28 + pItem->mUnknown38) & 0xFFFFFF);
@@ -499,14 +499,14 @@ extern "C" float CatchAnimComputeTiming(Object_80039F5C *p, int handle, Ball_t *
    by the record's time plus delay) passes closest to; the score adds reach, height and direction
    terms. pBlock, when given, holds the best record per side (+0/+4 or +8/+16 by kind). Returns
    the record handle, or 0x1FFFFFFF when none qualifies. */
-extern "C" int CatchAnimSearch(Object_80039F5C *p, Vector_80039F5C *pPos, int facing, unsigned char delay,
+extern "C" int CatchAnimSearch(PlyrInfo_t *p, Vec3_t *pPos, int facing, unsigned char delay,
                            Ball_t *pBall, int first, int last, float range, Block_800997F4 *pBlock, int filter,
                            float *pZone, unsigned char loose, int kind, int side)
 {
-    Vector_80039F5C velocity;
-    Vector_80039F5C ballPos;
-    Vector_80039F5C landing;
-    Vector_80039F5C reach;
+    Vec3_t velocity;
+    Vec3_t ballPos;
+    Vec3_t landing;
+    Vec3_t reach;
     Vec2_t delta;
     Item_80097440 *pItem = 0;
     int mirror = 0;
@@ -801,15 +801,15 @@ extern "C" int CatchAnimSearch(Object_80039F5C *p, Vector_80039F5C *pPos, int fa
 
 /* The simpler catch search CatchFindReachAnim and CatchFindLeadInReachAnim use: same record walk and ball flight as
    CatchAnimSearch, scored on reach distance and height error only. */
-extern "C" int CatchAnimSearchReach(Object_80039F5C *p, Vector_80039F5C *pPos, int facing, unsigned char delay,
+extern "C" int CatchAnimSearchReach(PlyrInfo_t *p, Vec3_t *pPos, int facing, unsigned char delay,
                            Ball_t *pBall, int first, int last, int filter, unsigned char loose, int kind, int side)
 {
     float best = -15.0f;
     int bestHandle = 0x1FFFFFFF;
-    Vector_80039F5C velocity;
-    Vector_80039F5C ballPos;
-    Vector_80039F5C landing;
-    Vector_80039F5C reach;
+    Vec3_t velocity;
+    Vec3_t ballPos;
+    Vec3_t landing;
+    Vec3_t reach;
     Vec2_t delta;
     unsigned short end;
     int mirror;
@@ -961,7 +961,7 @@ extern "C" int CatchSyncOnRestore(void *p, int value)
     return 0;
 }
 
-extern "C" int CatchIsPlayerEligible(Object_80039F5C *p)
+extern "C" int CatchIsPlayerEligible(PlyrInfo_t *p)
 {
     bool even;
 
@@ -1029,7 +1029,7 @@ extern "C" void CatchLoadAnimsForPlayType(int value)
     }
 }
 
-extern "C" int CatchFindAnim(Object_80039F5C *p, Ball_t *pBall, int a, int mode, float range,
+extern "C" int CatchFindAnim(PlyrInfo_t *p, Ball_t *pBall, int a, int mode, float range,
                            Block_800997F4 *pBlock, int b, float *c, unsigned char d, unsigned char e)
 {
     int result = 0x1FFFFFFF;
@@ -1044,12 +1044,12 @@ extern "C" int CatchFindAnim(Object_80039F5C *p, Ball_t *pBall, int a, int mode,
     return result;
 }
 
-extern "C" int CatchFindLeadInAnim(Object_80039F5C *p, Ball_t *pBall, float range, Block_800997F4 *pBlock, int a,
+extern "C" int CatchFindLeadInAnim(PlyrInfo_t *p, Ball_t *pBall, float range, Block_800997F4 *pBlock, int a,
                            float *b, unsigned char c, int *pOutA, int *pOutB)
 {
     Command_800CEE74 command;
     unsigned char order[3] = { 1, 2, 3 };
-    Vector_80039F5C end;
+    Vec3_t end;
     unsigned char key;
     int extra = 0;
     int index;
@@ -1089,7 +1089,7 @@ extern "C" int CatchFindLeadInAnim(Object_80039F5C *p, Ball_t *pBall, float rang
                 if (value == -1) {
                     continue;
                 }
-                PlyrContactGetAnimEnd(0xE0, index, &command, p, (Vector_80039F5C *)&p->mUnknown1160.mUnknown16,
+                PlyrContactGetAnimEnd(0xE0, index, &command, p, (Vec3_t *)&p->mUnknown1160.mUnknown16,
                             p->mUnknown1160.mUnknown12Word, &end, &angle, &key);
                 flags = 1;
                 if (command.mUnknown62 != 0) {
@@ -1135,12 +1135,12 @@ extern "C" int CatchFindLeadInAnim(Object_80039F5C *p, Ball_t *pBall, float rang
     return result;
 }
 
-extern "C" void CatchFindReachAnim(Object_80039F5C *p, Ball_t *pBall, int a, int mode, int b, unsigned char d, unsigned char e)
+extern "C" void CatchFindReachAnim(PlyrInfo_t *p, Ball_t *pBall, int a, int mode, int b, unsigned char d, unsigned char e)
 {
     unsigned char flags = 0;
     int facing;
     int angle;
-    Vector_80039F5C delta;
+    Vec3_t delta;
 
     if (e != 0) {
         flags = 2;
@@ -1170,11 +1170,11 @@ extern "C" void CatchFindReachAnim(Object_80039F5C *p, Ball_t *pBall, int a, int
     }
 }
 
-extern "C" int CatchFindLeadInReachAnim(Object_80039F5C *p, Ball_t *pBall, unsigned char b, int *pOutA, int *pOutB)
+extern "C" int CatchFindLeadInReachAnim(PlyrInfo_t *p, Ball_t *pBall, unsigned char b, int *pOutA, int *pOutB)
 {
     Command_800CEE74 command;
     unsigned char order[3] = { 1, 2, 3 };
-    Vector_80039F5C end;
+    Vec3_t end;
     unsigned char key;
     int extra = 0;
     int index;
@@ -1205,7 +1205,7 @@ extern "C" int CatchFindLeadInReachAnim(Object_80039F5C *p, Ball_t *pBall, unsig
             if (value == -1) {
                 continue;
             }
-            PlyrContactGetAnimEnd(0xE0, index, &command, p, (Vector_80039F5C *)&p->mUnknown1160.mUnknown16,
+            PlyrContactGetAnimEnd(0xE0, index, &command, p, (Vec3_t *)&p->mUnknown1160.mUnknown16,
                         p->mUnknown1160.mUnknown12Word, &end, &angle, &key);
             flags = 1;
             if (command.mUnknown62 != 0) {
@@ -1244,9 +1244,9 @@ extern "C" int CatchFindLeadInReachAnim(Object_80039F5C *p, Ball_t *pBall, unsig
     return result;
 }
 
-extern "C" int CatchStartAnim(Object_80039F5C *p, int handle, int kind)
+extern "C" int CatchStartAnim(PlyrInfo_t *p, int handle, int kind)
 {
-    Message_800F01CC message;
+    PlyrStateMsg_t message;
     unsigned char high;
     unsigned char low;
     int result;
@@ -1299,7 +1299,7 @@ extern "C" int CatchStartAnim(Object_80039F5C *p, int handle, int kind)
         pRecords[entry].mUnknown2C = duration;
         AnimSeqSetSpeed(&pRecords[entry].mUnknown4C, blend);
         p->mpUnknown800[entry].mUnknownC = _Catch_pState->mUnknown4.mUnknown0;
-        memset(&message, 0, sizeof(Message_800F01CC));
+        memset(&message, 0, sizeof(PlyrStateMsg_t));
         message.mId = 28;
         CatchAnimPackHandle(kind, handle, &high, &low);
         message.mUnknown1[0] = high;
@@ -1317,9 +1317,9 @@ extern "C" int CatchStartAnim(Object_80039F5C *p, int handle, int kind)
     return result;
 }
 
-extern "C" int CatchStartLeadInAnim(Object_80039F5C *p, int handle, int b, int c, int kind)
+extern "C" int CatchStartLeadInAnim(PlyrInfo_t *p, int handle, int b, int c, int kind)
 {
-    Message_800F01CC message;
+    PlyrStateMsg_t message;
     unsigned char high;
     unsigned char low;
     int result;
@@ -1330,7 +1330,7 @@ extern "C" int CatchStartLeadInAnim(Object_80039F5C *p, int handle, int b, int c
         p->mUnknown512.mUnknown14 = 0;
         p->mFlags &= ~4;
         PlyrAnimStartStateWithArgs(p, 224, b, c, handle < 0);
-        memset(&message, 0, sizeof(Message_800F01CC));
+        memset(&message, 0, sizeof(PlyrStateMsg_t));
         message.mId = 28;
         CatchAnimPackHandle(kind, handle, &high, &low);
         message.mUnknown1[0] = high;
@@ -1342,7 +1342,7 @@ extern "C" int CatchStartLeadInAnim(Object_80039F5C *p, int handle, int b, int c
     return result;
 }
 
-extern "C" void CatchResetHeightBoost(Object_80039F5C *p)
+extern "C" void CatchResetHeightBoost(PlyrInfo_t *p)
 {
     p->mUnknown772 = 1.0f;
 }
@@ -1375,8 +1375,8 @@ extern "C" int CatchAnimGetAngle(int handle)
     return p->mUnknown38;
 }
 
-extern "C" int CatchAnimStateUpdate(Table_80089904 *pTable, unsigned short key, void *pRecord, AnimChannel_t *pEntries,
-                           Object_80039F5C *p, unsigned int phase)
+extern "C" int CatchAnimStateUpdate(AnimFileStateAnimList_t *pTable, unsigned short key, void *pRecord, AnimChannel_t *pEntries,
+                           PlyrInfo_t *p, unsigned int phase)
 {
     Block_8009A344 *pBlock = (Block_8009A344 *)AnimStGetStateData(p->mpUnknown792, key);
     unsigned short animation;
@@ -1403,8 +1403,8 @@ extern "C" int CatchAnimStateUpdate(Table_80089904 *pTable, unsigned short key, 
                 pEntries[pBlock->mUnknown20].mUnknown2C = 1.0f;
             }
             if (!(pBlock->mUnknown10 > pBlock->mUnknownC)) {
-                Vector_80039F5C pos;
-                Vector_80039F5C delta;
+                Vec3_t pos;
+                Vec3_t delta;
 
                 delta.mX = pBlock->mUnknown18;
                 delta.mY = pBlock->mUnknown1C;
@@ -1469,7 +1469,7 @@ extern "C" Item_8009A63C *CatchAnimGetRecord(int ref)
     return p;
 }
 
-extern "C" int CatchIsInCatchAnim(Object_80039F5C *p)
+extern "C" int CatchIsInCatchAnim(PlyrInfo_t *p)
 {
     switch (AnimStGetCurrentState(p->mpUnknown792)) {
     case 67:
@@ -1487,7 +1487,7 @@ extern "C" void CatchToggleParity(void)
     _Catch_bEvenParity = !_Catch_bEvenParity;
 }
 
-extern "C" int CatchCanUseLeadIn(Object_80039F5C *p)
+extern "C" int CatchCanUseLeadIn(PlyrInfo_t *p)
 {
     float distance;
     int result = ScrmGetDistanceToBounds(&p->mMotion.mPos) <= 5.0f;
@@ -1502,7 +1502,7 @@ extern "C" int CatchCanUseLeadIn(Object_80039F5C *p)
     return result;
 }
 
-extern "C" int PlyrRollContestedCatch(Object_80039F5C *p)
+extern "C" int PlyrRollContestedCatch(PlyrInfo_t *p)
 {
     float distance = 1000.0f;
     int result = 0;

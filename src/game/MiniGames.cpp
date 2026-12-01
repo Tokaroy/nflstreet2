@@ -4,8 +4,8 @@
    awards. Each mode class builds its rule set and its game phases (pre-game, play call, pre-play,
    during play, post play, game end), sets up its depth chart, and keeps its own scores and HUD text. */
 
-#include "game/Object_80039F5C.h"
-#include "game/Message_800F01CC.h"
+#include "game/PlyrInfo.h"
+#include "game/PlyrStateMsg.h"
 #include "game/MiniGameC.h"
 #include "game/Ball.h"
 #include "game/ScrmGetTeamPlayerCount.h"
@@ -34,16 +34,16 @@
 #include "game/ScrmPlayResult.h"
 #include "game/GameCamera.h"
 #include "game/cammain.h"
-#include "game/Record_800B15FC.h"
+#include "game/GameEventRecord.h"
 #include "game/ScrmGetBallSpot.h"
 #include "game/Vec2Distance.h"
 #include "game/fn_801D2B7C.h"
 #include "game/SyncStateRegister.h"
 #include "game/DbTableCursorInline.h"
 
-struct Vector_80039F5C;
+struct Vec3_t;
 struct FieldPoint_t;
-struct Block_80170E64;
+struct ObjModel_t;
 class QuickStrikeScoreRecord;
 
 struct PlaybookTeamView {
@@ -52,12 +52,12 @@ struct PlaybookTeamView {
 };
 
 struct Stats_8005C844 {
-    Object_80039F5C *mpPlayers[3];
+    PlyrInfo_t *mpPlayers[3];
     int mValues[4];
 };
 
 struct Stats_8005CAE4 {
-    Object_80039F5C *mpPlayers[4];
+    PlyrInfo_t *mpPlayers[4];
     int mValues[4];
 };
 
@@ -68,7 +68,7 @@ struct MiniGameAwardTitles_t {
 };
 
 struct CrushCarrierScoreInfo_t {
-    Object_80039F5C *mpUnknown0;
+    PlyrInfo_t *mpUnknown0;
     unsigned int mUnknown4;
     unsigned int mUnknown8;
     unsigned int mUnknown12;
@@ -77,7 +77,7 @@ struct CrushCarrierScoreInfo_t {
 
 struct MiniGameSlotInfo_t {
     MiniGameSlotInfo_t() : mpObject(0), mUnknown4(0), mUnknown12(0), mUnknown16(0), mUnknown20(0xFF) {}
-    Object_80039F5C *mpObject;
+    PlyrInfo_t *mpObject;
     int mUnknown4;
     int mUnknown8;
     int mUnknown12;
@@ -100,7 +100,7 @@ struct JumpBallScoreEntry_t {
 
 struct JumpBallScoreTable_t {
     JumpBallScoreEntry_t mEntries[4];
-    Vector_80039F5C mUnknown80;
+    Vec3_t mUnknown80;
     FieldPoint_t mUnknown92[3];
     unsigned char mUnknown116;
     unsigned char mUnknown117;
@@ -239,9 +239,9 @@ public:
     virtual void UpdateRecords();
     virtual int IsWinnerUserTeam();
     virtual int AllowsHotspotEffects();
-    virtual int CheckAward(int team, int index, Object_80039F5C *pPlayer, int kind);
-    virtual int GetPlayerStat(int kind, int team, int index, Object_80039F5C *pPlayer);
-    virtual int IsBestPlayerStat(int kind, int team, int index, Object_80039F5C *pPlayer, int threshold, int mode);
+    virtual int CheckAward(int team, int index, PlyrInfo_t *pPlayer, int kind);
+    virtual int GetPlayerStat(int kind, int team, int index, PlyrInfo_t *pPlayer);
+    virtual int IsBestPlayerStat(int kind, int team, int index, PlyrInfo_t *pPlayer, int threshold, int mode);
 
     MiniGameCrushCarrierData *mpUnknown1C;
 };
@@ -271,8 +271,8 @@ public:
     virtual int AllowsHotspotEffects();
     virtual int AllowsPause(int value);
     virtual int SelectDepthRecord(AutoDepthPlayer_t *pRecords, unsigned int count);
-    virtual int CheckAward(int team, int index, Object_80039F5C * pPlayer, int kind);
-    virtual int GetPlayerStat(int kind, int team, int index, Object_80039F5C *pPlayer);
+    virtual int CheckAward(int team, int index, PlyrInfo_t * pPlayer, int kind);
+    virtual int GetPlayerStat(int kind, int team, int index, PlyrInfo_t *pPlayer);
 
     MiniGameJumpBallData *mpUnknown1C;
     unsigned int mUnknown32;
@@ -294,8 +294,8 @@ public:
     virtual void ResetPlayTimer();
     virtual void GetPlayerStatText(int team, unsigned char index, int kind, char *pFirst, unsigned char firstLength, char *pSecond, unsigned char secondLength);
     virtual int AllowsHotspotEffects();
-    virtual int CheckAward(int team, int index, Object_80039F5C *pPlayer, int kind);
-    virtual int GetPlayerStat(int kind, int team, int index, Object_80039F5C *pPlayer);
+    virtual int CheckAward(int team, int index, PlyrInfo_t *pPlayer, int kind);
+    virtual int GetPlayerStat(int kind, int team, int index, PlyrInfo_t *pPlayer);
     virtual void UpdateScoreRows(int team, int showColors);
 
     MiniGameOpenFieldData *mpUnknown1C;
@@ -501,8 +501,8 @@ public:
     virtual int IsFinished(int busy);
     virtual void Finish(float dt);
 
-    Object_80039F5C *mpUnknown4;
-    Object_80039F5C *mpUnknown8;
+    PlyrInfo_t *mpUnknown4;
+    PlyrInfo_t *mpUnknown8;
     unsigned char mUnknown12;
 };
 
@@ -543,7 +543,7 @@ public:
     unsigned char mUnknown30;
     MiniGameCrushCarrierScore *mpUnknown34;
     unsigned int mUnknown38;
-    Object_80039F5C *mpUnknown3C;
+    PlyrInfo_t *mpUnknown3C;
     int mUnknown40[2][7];
 };
 
@@ -648,7 +648,7 @@ public:
     virtual void OnEnter(float dt);
     virtual void AssignControlledPlayers();
 
-    Block_80170E64 *mpUnknown4[2][2];
+    ObjModel_t *mpUnknown4[2][2];
     signed char mUnknown20[2][2];
 };
 
@@ -773,12 +773,12 @@ extern int _MiniGame_iState;
 extern int _MiniGame_iType;
 extern MiniGameC *_MiniGame_apModes[];
 void PlyrStateQueueClear(int a, State_80039F5C *pQueue);
-void PlyrSwapStateData(Object_80039F5C *pA, Object_80039F5C *pB);
-void MiniGameReloadPlayer(Object_80039F5C *p);
+void PlyrSwapStateData(PlyrInfo_t *pA, PlyrInfo_t *pB);
+void MiniGameReloadPlayer(PlyrInfo_t *p);
 void PlyrCtrlSetPadTeam(int index, unsigned char team);
-void PlyrCtrlReleasePlayer(Object_80039F5C *p);
-void PlyrCtrlAssignPad(Object_80039F5C *p, int index);
-void MiniGameBenchPlayer(Object_80039F5C *p);
+void PlyrCtrlReleasePlayer(PlyrInfo_t *p);
+void PlyrCtrlAssignPad(PlyrInfo_t *p, int index);
+void MiniGameBenchPlayer(PlyrInfo_t *p);
 int ScrmGetWinner(void);
 int DbMttsGetPlayerColumn(int handle, unsigned int tag, int *pValue);
 void MiniGameDepthRatePlayer(AutoDepthPlayer_t *pRecords, int *pValues,
@@ -796,8 +796,8 @@ extern MiniGameAwardTitles_t _MiniGame_aAwardTitles[];
 void PlyrLoadDbRecord(QueryCursor cursor, int index, void *pOut);
 void PlyrFetchDbRatings(QueryCursor cursor, int index, short *pRatings, void *pOut);
 void PlyrAdjustRatings(short *pRatings, int team, unsigned char index, void *pContext);
-void PlyrSetNameTagAndScale(Object_80039F5C *p);
-void PlyrAttachModel(Object_80039F5C *p);
+void PlyrSetNameTagAndScale(PlyrInfo_t *p);
+void PlyrAttachModel(PlyrInfo_t *p);
 int GameInfoGetTeamIds(int *pFirst, int *pSecond);
 int GameInfoGetTeamId(int team);
 int DbMttsGetTeamColumn(int handle, unsigned int tag, int *pValue);
@@ -848,7 +848,7 @@ void PlayCallSetupTeam(int team);
 void GamePlaySetMode(int a, float b);
 void CamGameResumeAll(void);
 void ScrmTeamPlaceInHuddle(int team);
-Object_80039F5C *PlyrFindNearest(Vector_80039F5C *pPos, float *pOut, int team);
+PlyrInfo_t *PlyrFindNearest(Vec3_t *pPos, float *pOut, int team);
 int AssignPlayHasSlots(void);
 void HudShowAlert(const char *pText);
 void PlyrMgrClearStates(void);
@@ -865,7 +865,7 @@ void ScrmSetRuleSet(ScrmRuleSet *pObject);
 unsigned char DepthChartGetEntry(int group, int index, int *pValue);
 int PlayerDbSeekOriginalId(Object_8008044C *pObject, int a, int *pResult);
 int PlayerDbGetId(Object_8008044C *pObject);
-Object_80039F5C *PlyrFindById(int id);
+PlyrInfo_t *PlyrFindById(int id);
 void MiniGameDepthEnsureOffense(const int *pValues, int *pOrder, unsigned int count);
 void MiniGameDepthEnsureStarters(const int *pValues, int *pOrder, unsigned int count);
 extern unsigned char _MiniGame_b4On4InsideFive;
@@ -887,18 +887,18 @@ void MiniGame4On4DepthEnsureOffense(const int *pValues, int *pOrder, unsigned in
 void MiniGame4On4DepthEnsureDefense(const int *pValues, int *pOrder, unsigned int count);
 MiniGameCrushCarrierData *MiniGameCrushCarrierGetData(MiniGameC *p);
 void MiniGameCrushCarrierSortScoreUp(unsigned short index);
-void MiniGameCrushCarrierAddStat(MiniGameC *p, Object_80039F5C *pPlayer, int kind, int value);
-void HudShowPlayerPopup(Object_80039F5C *p, int team, const char *pText, int value, int d);
+void MiniGameCrushCarrierAddStat(MiniGameC *p, PlyrInfo_t *pPlayer, int kind, int value);
+void HudShowPlayerPopup(PlyrInfo_t *p, int team, const char *pText, int value, int d);
 int sprintf(char *pBuffer, const char *pFormat, ...);
 void HudSetScoreTableRow(int slot, const char *pText0, const char *pText1, const char *pText2, int key);
-void PlyrStateQueueExitAndClear(int a, State_80039F5C *pQueue, Object_80039F5C *pPlayer);
-void PlyrClearPendingMsg(Object_80039F5C *pPlayer, int value);
+void PlyrStateQueueExitAndClear(int a, State_80039F5C *pQueue, PlyrInfo_t *pPlayer);
+void PlyrClearPendingMsg(PlyrInfo_t *pPlayer, int value);
 void Vec2FromAngle(float *pOut, int angle, float length);
 float ScrmGetSidelineX(void);
 extern int _MiniGame_iCrushCarrierHoldStart;
-extern Object_80039F5C *_MiniGame_pCrushCarrierHolder;
+extern PlyrInfo_t *_MiniGame_pCrushCarrierHolder;
 extern int _MiniGame_aCrushCarrierAwards[];
-void MiniGameSwapPlayers(Object_80039F5C *p, Object_80039F5C *pOther);
+void MiniGameSwapPlayers(PlyrInfo_t *p, PlyrInfo_t *pOther);
 int MiniGameCrushCarrierGetTime(void);
 extern char *_MiniGame_pCrushCarrierIntro;
 void CamGameSetModeAll(int a);
@@ -919,21 +919,21 @@ void TurboResetForPlay(void);
 void PauseUnblock(void);
 extern int _MiniGame_iCrushCarrierTime;
 void HudShowCallout(const char *pText);
-void ParticleTrailStartAfterimage(Block_80170E64 *p);
+void ParticleTrailStartAfterimage(ObjModel_t *p);
 void PlyrStateQueueRemove(int a, State_80039F5C *pQueue, int id);
-void PlyrStateQueueInsertAt(int a, State_80039F5C *pQueue, Message_800F01CC *pMessage, Object_80039F5C *p,
+void PlyrStateQueueInsertAt(int a, State_80039F5C *pQueue, PlyrStateMsg_t *pMessage, PlyrInfo_t *p,
                  unsigned char position);
 void AssignPursueReset(void);
-void PlyrRefSetPlayer(Object_80039F5C *p, int *pRef);
+void PlyrRefSetPlayer(PlyrInfo_t *p, int *pRef);
 int ScrmIsNotReplay(void);
 int ScrmClassifyPosition(void *pPos, float *pOut, int a);
 void ScrmSetPlayFlag(int bit, int on);
-void PossFumble(Object_80039F5C *p);
-void MiniGameCrushCarrierAddScore(Object_80039F5C *p, int a, int b);
+void PossFumble(PlyrInfo_t *p);
+void MiniGameCrushCarrierAddScore(PlyrInfo_t *p, int a, int b);
 void ScrmSetPlayTurnovers(int value);
 void RefreshSixPlayerScoreRows(void *p);
 int BallStateGet(Ball_t *pBall, int *pOut);
-float Vec3Distance(Vector_80039F5C *pPos, Vector_80039F5C *pOther);
+float Vec3Distance(Vec3_t *pPos, Vec3_t *pOther);
 void PauseBlock(void);
 int InGameOverlayOpen(int value);
 void InGameOverlayShow(void);
@@ -944,7 +944,7 @@ int MiniGameCrushCarrierGetUserRank(MiniGameCrushCarrierC *p);
 int GameTextGetPadPlayer(int index);
 int UserProfileGetPadName(unsigned char index, char *pText, int count);
 int UserProfileGetFreeKey(int kind, int key, int first, int last);
-unsigned int MiniGameCrushCarrierFindScore(MiniGameC *p, Object_80039F5C *pPlayer);
+unsigned int MiniGameCrushCarrierFindScore(MiniGameC *p, PlyrInfo_t *pPlayer);
 int RecordsGetValue(int a);
 float StadiumGetSidelineX(void);
 float SyncRandGetFloatRange(int selector, float first, float last);
@@ -958,7 +958,7 @@ void PlyrMgrResetAll(void);
 void MiniGameJumpBallBenchUnused(MiniGameJumpBallC *p, int value);
 void MiniGameJumpBallStartRound(MiniGameJumpBallDuringPlayC *p);
 void ResetBallsAndFieldPositions(MiniGameJumpBallDuringPlayC *p);
-void PlyrBallReleaseStart(Object_80039F5C *p, int kind, int b, int c, int d);
+void PlyrBallReleaseStart(PlyrInfo_t *p, int kind, int b, int c, int d);
 void SndgEventSetCrowdCycle(int value);
 void OSReport(const char *pMessage, ...);
 void RefreshFourPlayerScoreRows(MiniGameJumpBallDuringPlayC *p);
@@ -984,7 +984,7 @@ FieldPoint_t ScrmGetTeamSetupSpot(int team);
 void HudSetScoreTableRows(int a);
 void Vec2Sub(void *pOut, void *pA, void *pB);
 int MathAngleDiff(int a, int b);
-int MiniGameJumpBallPickBallAhead(Object_80039F5C *p, unsigned char *pIndex);
+int MiniGameJumpBallPickBallAhead(PlyrInfo_t *p, unsigned char *pIndex);
 void MiniGameJumpBallGetEntryInfo(MiniGameJumpBallC *p, int index, MiniGameSlotInfo_t *pInfo);
 MiniGameOpenFieldData *MiniGameOpenFieldGetData(MiniGameC *p);
 int AnmsGetPlayOutcome(ScrmPlayResult_t *p);
@@ -995,7 +995,7 @@ void HudSetScoreTableHeaders(const char *pText0, const char *pText1);
 int GameTextFindPlayerPad(int index);
 int PortDbGetControlledPlayer(int key);
 void PortDbSetControlledPlayer(int key, int value);
-Object_80039F5C *PlyrFindByRole(int team, int a, unsigned char n);
+PlyrInfo_t *PlyrFindByRole(int team, int a, unsigned char n);
 void FieldLinesEnable(unsigned char enabled);
 extern char *_MiniGame_pOpenFieldIntro;
 unsigned char PortDbCountSidePlayers(int team);
@@ -1010,7 +1010,7 @@ extern int _MiniGame_aOpenFieldSlotOrder[];
 int ScrmGetGoalTotal(int team);
 int ScrmGetGoalCount(int team);
 int MiniGameOpenFieldGetPlayerColor(MiniGameC *p, int team, unsigned char index);
-Object_80039F5C *MiniGameOpenFieldGetTeammate(MiniGameOpenFieldC *p, int team, int index);
+PlyrInfo_t *MiniGameOpenFieldGetTeammate(MiniGameOpenFieldC *p, int team, int index);
 extern unsigned char _MiniGame_bQuickStrikeSpotSet;
 extern unsigned char _MiniGame_iQuickStrikeDrives;
 int ScrmGetDown(void);
@@ -1027,9 +1027,9 @@ unsigned char MiniGameQuickStrikeGetScoreCount(MiniGameC *p, int team);
 
 extern "C" {
 
-void PlyrSwapStateData(Object_80039F5C *pA, Object_80039F5C *pB)
+void PlyrSwapStateData(PlyrInfo_t *pA, PlyrInfo_t *pB)
 {
-    Message_800F01CC message;
+    PlyrStateMsg_t message;
     State_80039F5C queue[10];
     unsigned char state[88];
     unsigned char block1244[12];
@@ -1092,7 +1092,7 @@ void MiniGameStop(void)
     MiniGameDisable();
 }
 
-int MiniGameAdjustRating(short *pRatings, Object_80039F5C *p, int value)
+int MiniGameAdjustRating(short *pRatings, PlyrInfo_t *p, int value)
 {
     return value;
 }
@@ -1106,7 +1106,7 @@ void MiniGameLineUpPlayers(void)
 {
     for (unsigned short team = 0; team < 2; ++team) {
         for (unsigned short index = 0; index < 7; ++index) {
-            Object_80039F5C *p = PlyrGet((unsigned char)team, index);
+            PlyrInfo_t *p = PlyrGet((unsigned char)team, index);
             p->mMotion.mPos.mX = 0.0f;
             p->mMotion.mPos.mY = -((float)(int)index * 3.0f);
             p->mpUnknown4->mUnknown20 |= 1;
@@ -1127,11 +1127,11 @@ void MiniGameBenchPlayersFrom(int team, int begin)
     }
 }
 
-void MiniGameBenchPlayer(Object_80039F5C *p)
+void MiniGameBenchPlayer(PlyrInfo_t *p)
 {
     Ball_t *pBall = BallFindHeldBy(p);
     if (pBall) {
-        Vector_80039F5C velocity;
+        Vec3_t velocity;
         velocity.mX = velocity.mY = velocity.mZ = 0.0f;
         BallSetVelocity(pBall, &velocity);
         BallReleaseStill(pBall, 5, 0);
@@ -1147,7 +1147,7 @@ void MiniGameBenchPlayer(Object_80039F5C *p)
     p->mFlags |= 0x40000;
 }
 
-void MiniGameSwapPlayers(Object_80039F5C *pA, Object_80039F5C *pB)
+void MiniGameSwapPlayers(PlyrInfo_t *pA, PlyrInfo_t *pB)
 {
     unsigned char motion[88];
     unsigned char control[16];
@@ -1298,7 +1298,7 @@ int MiniGameC::SumPlayerColumn(int team, unsigned int tag)
     int value = 0;
     int result = 0;
     for (unsigned char index = 0; index <= 6; ++index) {
-        Object_80039F5C *p = PlyrGet((unsigned char)team, index);
+        PlyrInfo_t *p = PlyrGet((unsigned char)team, index);
         if (p->mUnknown9[2]) {
             DbMttsGetPlayerColumn(p->mUnknown2908, tag, &value);
             result += value;
@@ -1392,7 +1392,7 @@ int MiniGameC::IsTutorial()
 
 extern "C" {
 
-void MiniGameReloadPlayer(Object_80039F5C *p)
+void MiniGameReloadPlayer(PlyrInfo_t *p)
 {
     QueryCursor cursor;
     cursor.mUnknown0 = 0;
@@ -1482,7 +1482,7 @@ void MiniGameC::AssignPlayerAwards(const int *pKinds)
     for(unsigned char k=0;pKinds[k]!=0;k++) {
         for(unsigned char i=0;i<14;i++) {
             unsigned char team=i/7;
-            Object_80039F5C *player=PlyrGet(team,i%7);
+            PlyrInfo_t *player=PlyrGet(team,i%7);
             if(player->mUnknown9[2]) {
                 unsigned int count=GetAwardCount(team,i%7);
                 if(count<=2 && CheckAward(team,i%7,player,pKinds[k])) {
@@ -1540,7 +1540,7 @@ unsigned char MiniGameC::GetAwardCount(int team, int index)
     return count;
 }
 
-int MiniGameC::CheckAward(int team, int index, Object_80039F5C *player, int kind)
+int MiniGameC::CheckAward(int team, int index, PlyrInfo_t *player, int kind)
 {
     int result=0;
     switch(kind) {
@@ -1586,7 +1586,7 @@ unsigned char MiniGameC::GetAwardWinnerCount(int index)
     return _MiniGame_aAwardCounts[index];
 }
 
-int MiniGameC::GetPlayerStat(int kind, int team, int index, Object_80039F5C *pPlayer)
+int MiniGameC::GetPlayerStat(int kind, int team, int index, PlyrInfo_t *pPlayer)
 {
     int result=0;
     unsigned short id=pPlayer->mUnknown2908;
@@ -1654,7 +1654,7 @@ int MiniGameC::GetPlayerStat(int kind, int team, int index, Object_80039F5C *pPl
     return result;
 }
 
-int MiniGameC::IsBestPlayerStat(int kind, int team, int index, Object_80039F5C *player, int threshold, int mode)
+int MiniGameC::IsBestPlayerStat(int kind, int team, int index, PlyrInfo_t *player, int threshold, int mode)
 {
     int best=0,result=0,found=0;
     int value=GetPlayerStat(kind,team,index,player);
@@ -1667,7 +1667,7 @@ int MiniGameC::IsBestPlayerStat(int kind, int team, int index, Object_80039F5C *
     }
     for(unsigned char t=0;t<2;t++) {
         for(unsigned char i=0;i<(unsigned int)count;i++) {
-            Object_80039F5C *other=PlyrGet(t,i);
+            PlyrInfo_t *other=PlyrGet(t,i);
             if(other->mUnknown9[2]) {
                 if(!found) {
                     best=GetPlayerStat(kind,t,i,other);found=1;
@@ -2038,7 +2038,7 @@ void MiniGame2MinutePrePlayC::OnEnter(float dt)
     short value = 9 - SyncRandGetRange(0, 5);
     gPreSnapPhase->SetSnapTime(value);
     Ball_t *pBall = BallGetCurrent();
-    Vector_80039F5C pos;
+    Vec3_t pos;
     BallGetPosition(pBall, &pos);
     BallGiveToPlayer(pBall, PlyrFindNearest(&pos, 0, ScrmGetOffenseTeam()));
 }
@@ -2596,7 +2596,7 @@ void MiniGame4On4DuringPlayC::OnUpdate(float dt)
     if (GamebreakerSceneIsQueued() == 0) {
         unsigned char i;
         for (i = 0; i <= 6; i++) {
-            Object_80039F5C *pPlayer = PlyrGet(ScrmGetOffenseTeam(), i);
+            PlyrInfo_t *pPlayer = PlyrGet(ScrmGetOffenseTeam(), i);
             if (PlyrStateQueueFind(0, pPlayer->mpState, 18, 0xFFFF) != 0xFFFF) {
                 clear = 0;
             }
@@ -2607,7 +2607,7 @@ void MiniGame4On4DuringPlayC::OnUpdate(float dt)
         if (clear || ScrmTestPlayFlag(13) || ScrmTestPlayFlag(1)) {
             GameClockStopTimer(5);
         }
-        Object_80039F5C *pCarrier = BallGetCurrentHolder();
+        PlyrInfo_t *pCarrier = BallGetCurrentHolder();
         int special = 0;
         if (pCarrier) {
             special = pCarrier->mpState->mId == 16;
@@ -2739,7 +2739,7 @@ void MiniGame4On4PreGameC::ShowIntroScreen()
 char *_MiniGame_pCrushCarrierIntro = "Crush the Carrier\n\nScore more points than your opponents to win the game.  You'll earn the most points by Stylin' and holding onto the ball.  Keep in mind that tackles are worth big points too.";
 int _MiniGame_iCrushCarrierTime = 0;
 int _MiniGame_iCrushCarrierHoldStart = 0;
-Object_80039F5C *_MiniGame_pCrushCarrierHolder = 0;
+PlyrInfo_t *_MiniGame_pCrushCarrierHolder = 0;
 
 void MiniGame4On4PreGameC::HideIntroScreen()
 {
@@ -3002,7 +3002,7 @@ void MiniGameCrushCarrierSortScoreUp(unsigned short index)
     }
 }
 
-void MiniGameCrushCarrierAddScore(Object_80039F5C *p, int kind, int value)
+void MiniGameCrushCarrierAddScore(PlyrInfo_t *p, int kind, int value)
 {
     unsigned short i;
     for (i = 0; i <= 5; i++) {
@@ -3017,8 +3017,8 @@ void MiniGameCrushCarrierAddScore(Object_80039F5C *p, int kind, int value)
 void MiniGameCrushCarrierStyleAward(int kind, int unused, const char *pText, int value, int addValue, int d, int addText)
 {
     int credit = 0;
-    Object_80039F5C *pFirst = 0;
-    Object_80039F5C *pSecond = 0;
+    PlyrInfo_t *pFirst = 0;
+    PlyrInfo_t *pSecond = 0;
     int statA = 11;
     int statB = 11;
     switch (kind) {
@@ -3100,7 +3100,7 @@ void MiniGameCrushCarrierStyleAward(int kind, int unused, const char *pText, int
     case 96:
     case 98:
     case 120: {
-        Object_80039F5C *pBallPlayer = BallGetCurrentLastHolder();
+        PlyrInfo_t *pBallPlayer = BallGetCurrentLastHolder();
         if (pBallPlayer) {
             if (pBallPlayer->mpState->mId == 16) {
                 for (unsigned short i = 0; i <= 4; i++) {
@@ -3168,7 +3168,7 @@ void PlaceSixPlayerFormation(void)
 {
     unsigned int first = SyncRandGetRange(0, 6);
     float sectorWidth = 60.0f;
-    Object_80039F5C *pPlayer = PlyrGet(1, 0);
+    PlyrInfo_t *pPlayer = PlyrGet(1, 0);
     PlyrStateQueueExitAndClear(0, pPlayer->mpState, pPlayer);
     PlyrClearPendingMsg(pPlayer, 0);
     pPlayer->mMotion.mPos.mX = 0.0f;
@@ -3222,7 +3222,7 @@ void MiniGameCrushCarrierPreGameC::ReloadAllPlayers()
 {
     for (unsigned char team = 0; team <= 1; team++) {
         for (unsigned short i = 0; i <= 6; i++) {
-            Object_80039F5C *pPlayer = PlyrGet(team, i);
+            PlyrInfo_t *pPlayer = PlyrGet(team, i);
             MiniGameReloadPlayer(pPlayer);
             PlyrStateQueueExitAndClear(0, pPlayer->mpState, pPlayer);
         }
@@ -3234,7 +3234,7 @@ void MiniGameCrushCarrierC::RestorePlayerOrder()
     MiniGameCrushCarrierData *pBlock = MiniGameCrushCarrierGetData(MiniGameGetCurrent());
     for (unsigned int team = 0; team <= 1; team++) {
         for (unsigned int i = 0; i <= 6; i++) {
-            Object_80039F5C *pPlayer = PlyrGet((unsigned char)team, i);
+            PlyrInfo_t *pPlayer = PlyrGet((unsigned char)team, i);
             int id = pBlock->mUnknown40[team][i];
             if (id != pPlayer->mUnknown2908) {
                 MiniGameSwapPlayers(pPlayer, PlyrFindById(id));
@@ -3334,7 +3334,7 @@ void MiniGameCrushCarrierPreGameC::OnEnter(float dt)
             for (unsigned short i = 0; i <= 6; i++) {
                 TDbCompilePerformOp(0, "fetch from \212 'DIGP' into \202 and 'DIOP' into \202\n", &cursor,
                                     &ids[team][i], &others[team][i]);
-                Object_80039F5C *pPlayer = PlyrGet(team, i);
+                PlyrInfo_t *pPlayer = PlyrGet(team, i);
                 if (!keepIds) {
                     pPlayer->mUnknown2908 = ids[team][i];
                 }
@@ -3346,8 +3346,8 @@ void MiniGameCrushCarrierPreGameC::OnEnter(float dt)
         }
         if (!keepIds) {
             for (unsigned short i = 0, j = 2; i <= 2; i++, j++) {
-                Object_80039F5C *pFirst = PlyrGet(1, i);
-                Object_80039F5C *pSecond = PlyrGet(0, j);
+                PlyrInfo_t *pFirst = PlyrGet(1, i);
+                PlyrInfo_t *pSecond = PlyrGet(0, j);
                 unsigned short id = pSecond->mUnknown2908;
                 pSecond->mUnknown2908 = pFirst->mUnknown2908;
                 pFirst->mUnknown2908 = id;
@@ -3355,11 +3355,11 @@ void MiniGameCrushCarrierPreGameC::OnEnter(float dt)
         } else {
             DbTableCursor table;
             table.OpenTable('YALP', 'DIGP', 0, 0, 'EMAG');
-            Object_80039F5C *pCarrier = PlyrFindByRole(1, 0, 0);
+            PlyrInfo_t *pCarrier = PlyrFindByRole(1, 0, 0);
             table.FindColumnInt('DIGP', pCarrier->mUnknown2908, 0, 0);
             int other = table.GetColumnInt('DIOP');
             PortDbSetControlledPlayer(PlyrCtrlGetTeamPad(1), other);
-            Object_80039F5C *pFirst = PlyrGet(1, 0);
+            PlyrInfo_t *pFirst = PlyrGet(1, 0);
             if (pCarrier != pFirst) {
                 MiniGameSwapPlayers(pCarrier, pFirst);
             }
@@ -3437,7 +3437,7 @@ void MiniGameCrushCarrierPreGameC::ShowIntroScreen()
 void MiniGameCrushCarrierPrePlayC::AssignControlledPlayers()
 {
     for (unsigned char i = 0; i <= 5; i++) {
-        Object_80039F5C *pPlayer = PlyrFindById(MiniGameCrushCarrierGetData(MiniGameGetCurrent())->mpUnknown34[i].mUnknown0);
+        PlyrInfo_t *pPlayer = PlyrFindById(MiniGameCrushCarrierGetData(MiniGameGetCurrent())->mpUnknown34[i].mUnknown0);
         if (pPlayer) {
             unsigned char port = MiniGameCrushCarrierGetData(MiniGameGetCurrent())->mpUnknown34[i].mUnknown8;
             if (port != 255) {
@@ -3460,7 +3460,7 @@ void MiniGameCrushCarrierPrePlayC::OnEnter(float dt)
     pos.mY = -ScrmGetEndLineY();
     ScrmSetBallSpot(pos);
     ScrmSetOffenseTeam(1);
-    Object_80039F5C *pPlayer = PlyrGet(1, 0);
+    PlyrInfo_t *pPlayer = PlyrGet(1, 0);
     if (pPlayer != BallGetCurrentHolder()) {
         BallGiveToPlayer(BallGetCurrent(), pPlayer);
         BallSetTransferKind(BallGetCurrent(), 0);
@@ -3494,10 +3494,10 @@ void MiniGameCrushCarrierDuringPlayC::OnEnter(float dt)
 {
     mUnknown4 = 0;
     LivePlayPhase::OnEnter(dt);
-    Object_80039F5C *pPlayer = PlyrGet(1, 0);
+    PlyrInfo_t *pPlayer = PlyrGet(1, 0);
     PlyrClearPendingMsg(pPlayer, 0);
     if (PlyrStateQueueFind(0, pPlayer->mpState, 1, 0xFFFF) == 0xFFFF) {
-        Message_800F01CC message;
+        PlyrStateMsg_t message;
         if (MiniGameCrushCarrierGetData(MiniGameGetCurrent())->mUnknown18.mUnknown12) {
             memset(&message, 0, 4);
             message.mId = 51;
@@ -3517,13 +3517,13 @@ void MiniGameCrushCarrierDuringPlayC::OnEnter(float dt)
     HudShowCallout(text);
     ParticleTrailStartAfterimage(pPlayer->mpUnknown4);
     for (unsigned char i = 0; i <= 4; i++) {
-        Object_80039F5C *pOther = PlyrGet(0, i);
+        PlyrInfo_t *pOther = PlyrGet(0, i);
         int position = PlyrStateQueueFind(0, pOther->mpState, 97, 0xFFFF);
         PlyrClearPendingMsg(pOther, 0);
         PlyrStateQueueRemove(0, pOther->mpState, 51);
         PlyrStateQueueRemove(0, pOther->mpState, 2);
         PlyrStateQueueRemove(0, pOther->mpState, 97);
-        Message_800F01CC message;
+        PlyrStateMsg_t message;
         memset(&message, 0, 4);
         message.mId = 51;
         if (MiniGameCrushCarrierGetData(MiniGameGetCurrent())->mUnknown18.mUnknown12) {
@@ -3548,13 +3548,13 @@ void MiniGameCrushCarrierDuringPlayC::OnEnter(float dt)
 
 void MiniGameCrushCarrierDuringPlayC::OnUpdate(float dt)
 {
-    Vector_80039F5C pos;
-    Object_80039F5C *pCarrier = BallGetCurrentHolder();
+    Vec3_t pos;
+    PlyrInfo_t *pCarrier = BallGetCurrentHolder();
     if (pCarrier) {
         if (!mUnknown4) {
             mUnknown4 = 1;
             BallGetPosition(BallGetCurrent(), &pos);
-            Record_800B15FC *pRecord = GameEventNewRecord();
+            GameEventRecord_t *pRecord = GameEventNewRecord();
             pRecord->mUnknown14 = 3;
             pRecord->mUnknownC = pos.mX;
             pRecord->mUnknown10 = pos.mY;
@@ -3605,7 +3605,7 @@ void MiniGameCrushCarrierDuringPlayC::OnUpdate(float dt)
         _MiniGame_iCrushCarrierHoldStart = time;
     } else if (BallStateGet(BallGetCurrent(), 0) != 1 && _MiniGame_pCrushCarrierHolder) {
         unsigned int time = _MiniGame_iCrushCarrierHoldStart - GameClockGetTimerValue(1);
-        Object_80039F5C *pPlayer = _MiniGame_pCrushCarrierHolder;
+        PlyrInfo_t *pPlayer = _MiniGame_pCrushCarrierHolder;
         MiniGameCrushCarrierAddStat(MiniGameGetCurrent(), pPlayer, 8, time);
         MiniGameCrushCarrierAddStat(MiniGameGetCurrent(), pPlayer, 7, 1);
         if (time > MiniGameCrushCarrierGetData(MiniGameGetCurrent())->mUnknown38) {
@@ -3619,7 +3619,7 @@ void MiniGameCrushCarrierDuringPlayC::OnUpdate(float dt)
 
 void MiniGameCrushCarrierPostPlayC::OnEnter(float dt)
 {
-    Object_80039F5C *pPlayer = PlyrGet(1, 0);
+    PlyrInfo_t *pPlayer = PlyrGet(1, 0);
     mpUnknown4 = BallGetCurrentHolder();
     mUnknown12 = 0;
     GameClockStopTimer(1);
@@ -3628,7 +3628,7 @@ void MiniGameCrushCarrierPostPlayC::OnEnter(float dt)
             unsigned int best = 0xFFFFFFFF;
             mUnknown12 = 1;
             for (unsigned short i = 0; i <= 5; i++) {
-                Object_80039F5C *pOther = PlyrFindById(MiniGameCrushCarrierGetData(MiniGameGetCurrent())->mpUnknown34[i].mUnknown0);
+                PlyrInfo_t *pOther = PlyrFindById(MiniGameCrushCarrierGetData(MiniGameGetCurrent())->mpUnknown34[i].mUnknown0);
                 unsigned int value = MiniGameCrushCarrierGetData(MiniGameGetCurrent())->mpUnknown34[i].mUnknown4;
                 if (pOther != pPlayer && (value < best || (value == best && SyncRandGetRange(0, 100) > 50))) {
                     mpUnknown4 = pOther;
@@ -3639,11 +3639,11 @@ void MiniGameCrushCarrierPostPlayC::OnEnter(float dt)
             mUnknown12 = 1;
             mpUnknown4 = mpUnknown8;
             if (!mpUnknown8) {
-                Vector_80039F5C pos;
+                Vec3_t pos;
                 BallGetPosition(BallGetCurrent(), &pos);
                 float best = 3.4028235e38f;
                 for (unsigned short i = 0; i <= 4; i++) {
-                    Object_80039F5C *pOther = PlyrGet(0, i);
+                    PlyrInfo_t *pOther = PlyrGet(0, i);
                     float distance = Vec3Distance(&pOther->mMotion.mPos, &pos);
                     if (distance < best) {
                         mpUnknown4 = pOther;
@@ -3679,7 +3679,7 @@ void MiniGameCrushCarrierPostPlayC::OnExit()
         PlyrMgrClearStates();
         for (unsigned int team = 0; team <= 1; team++) {
             for (unsigned int i = 0; i <= 6; i++) {
-                Object_80039F5C *pPlayer = PlyrGet((unsigned char)team, i);
+                PlyrInfo_t *pPlayer = PlyrGet((unsigned char)team, i);
                 PlyrStateQueueExitAndClear(0, pPlayer->mpState, pPlayer);
             }
         }
@@ -3869,12 +3869,12 @@ void MiniGameCrushCarrierGetScoreInfo(MiniGameC *p, int index, CrushCarrierScore
     pInfo->mUnknown16 = pRecord->mUnknown8;
 }
 
-Object_80039F5C *MiniGameCrushCarrierGetLeader(MiniGameC *p)
+PlyrInfo_t *MiniGameCrushCarrierGetLeader(MiniGameC *p)
 {
     return PlyrFindById(static_cast<MiniGameCrushCarrierC *>(p)->mpUnknown1C->mpUnknown34[0].mUnknown0);
 }
 
-unsigned int MiniGameCrushCarrierFindScore(MiniGameC *p, Object_80039F5C *pPlayer)
+unsigned int MiniGameCrushCarrierFindScore(MiniGameC *p, PlyrInfo_t *pPlayer)
 {
     unsigned int i;
     for (i = 0; i <= 5; i++) {
@@ -3885,7 +3885,7 @@ unsigned int MiniGameCrushCarrierFindScore(MiniGameC *p, Object_80039F5C *pPlaye
     return i;
 }
 
-void MiniGameCrushCarrierAddStat(MiniGameC *p, Object_80039F5C *pPlayer, int kind, int value)
+void MiniGameCrushCarrierAddStat(MiniGameC *p, PlyrInfo_t *pPlayer, int kind, int value)
 {
     unsigned int index = MiniGameCrushCarrierFindScore(MiniGameGetCurrent(), pPlayer);
     if (kind == 8 && value > MiniGameCrushCarrierGetData(MiniGameGetCurrent())->mpUnknown34[index].mUnknown12[9]) {
@@ -3896,7 +3896,7 @@ void MiniGameCrushCarrierAddStat(MiniGameC *p, Object_80039F5C *pPlayer, int kin
 
 } /* extern "C" */
 
-int MiniGameCrushCarrierC::CheckAward(int team, int index, Object_80039F5C *pPlayer, int kind)
+int MiniGameCrushCarrierC::CheckAward(int team, int index, PlyrInfo_t *pPlayer, int kind)
 {
     int result = 0;
     unsigned int i = MiniGameCrushCarrierFindScore(this, pPlayer);
@@ -4001,7 +4001,7 @@ int MiniGameCrushCarrierC::CheckAward(int team, int index, Object_80039F5C *pPla
     return result;
 }
 
-int MiniGameCrushCarrierC::GetPlayerStat(int kind, int team, int index, Object_80039F5C *pPlayer)
+int MiniGameCrushCarrierC::GetPlayerStat(int kind, int team, int index, PlyrInfo_t *pPlayer)
 {
     int result = 0;
     unsigned int i = MiniGameCrushCarrierFindScore(this, pPlayer);
@@ -4058,7 +4058,7 @@ int MiniGameCrushCarrierC::GetPlayerStat(int kind, int team, int index, Object_8
     return result;
 }
 
-int MiniGameCrushCarrierC::IsBestPlayerStat(int kind, int team, int index, Object_80039F5C *pPlayer, int threshold, int mode)
+int MiniGameCrushCarrierC::IsBestPlayerStat(int kind, int team, int index, PlyrInfo_t *pPlayer, int threshold, int mode)
 {
     int answer = 0;
     int original = GetPlayerStat(kind, team, index, pPlayer);
@@ -4067,7 +4067,7 @@ int MiniGameCrushCarrierC::IsBestPlayerStat(int kind, int team, int index, Objec
     int count = 6;
     for (unsigned char t = 0; t <= 1; t++) {
         for (unsigned char i = 0; i < (unsigned int)count; i++) {
-            Object_80039F5C *pCandidate = PlyrGet(t, i);
+            PlyrInfo_t *pCandidate = PlyrGet(t, i);
             if (pCandidate->mUnknown9[2] != 0) {
                 if (!found) {
                     result = GetPlayerStat(kind, t, i, pCandidate);
@@ -4235,8 +4235,8 @@ void MiniGameJumpBallPreGameC::OnEnter(float dt)
             }
         }
         for (unsigned short i = 0, j = 2; i <= 1; i++, j++) {
-            Object_80039F5C *pFirst = PlyrGet(0, i);
-            Object_80039F5C *pSecond = PlyrGet(1, j);
+            PlyrInfo_t *pFirst = PlyrGet(0, i);
+            PlyrInfo_t *pSecond = PlyrGet(1, j);
             unsigned short id = pSecond->mUnknown2908;
             pSecond->mUnknown2908 = pFirst->mUnknown2908;
             pFirst->mUnknown2908 = id;
@@ -4298,7 +4298,7 @@ void MiniGameJumpBallPreGameC::OnExit()
     PreGamePhase::OnExit();
     for (unsigned char team = 0; team <= 1; team++) {
         for (unsigned short i = 0; i <= 6; i++) {
-            Object_80039F5C *pPlayer = PlyrGet(team, i);
+            PlyrInfo_t *pPlayer = PlyrGet(team, i);
             MiniGameReloadPlayer(pPlayer);
             PlyrStateQueueExitAndClear(0, pPlayer->mpState, pPlayer);
         }
@@ -4335,7 +4335,7 @@ void MiniGameJumpBallPrePlayC::OnEnter(float dt)
     MiniGameJumpBallBenchUnused(&gMiniGameJumpBall, 1);
     point = ScrmGetBallSpot();
     for (i = 0; i < count; i++) {
-        Object_80039F5C *pPlayer = PlyrFindById(MiniGameJumpBallGetTable()->mEntries[i].mUnknown0);
+        PlyrInfo_t *pPlayer = PlyrFindById(MiniGameJumpBallGetTable()->mEntries[i].mUnknown0);
         pPlayer->mMotion.mPos.mX = -(float)count * 1.125f + (float)i * 2.25f;
         pPlayer->mMotion.mPos.mY = point.mY + 30.0f;
     }
@@ -4354,7 +4354,7 @@ void MiniGameJumpBallPrePlayC::AssignControlledPlayers()
     unsigned char i;
 
     for (i = 0; i <= 3; i++) {
-        Object_80039F5C *pPlayer = PlyrFindById(MiniGameJumpBallGetTable()->mEntries[i].mUnknown0);
+        PlyrInfo_t *pPlayer = PlyrFindById(MiniGameJumpBallGetTable()->mEntries[i].mUnknown0);
         if (pPlayer) {
             unsigned char value = MiniGameJumpBallGetTable()->mEntries[i].mUnknown12;
             if (value != 255 && MiniGameJumpBallGetTable()->mEntries[i].mUnknown13 == 0) {
@@ -4409,7 +4409,7 @@ void MiniGameJumpBallDuringPlayC::OnUpdate(float dt)
     int noneFree = 1;
     GameEventClear();
     for (unsigned int k = 0; k <= 3; k++) {
-        Object_80039F5C *pPlayer = PlyrGet(1, k);
+        PlyrInfo_t *pPlayer = PlyrGet(1, k);
         Ball_t *pHeld = BallFindHeldBy(pPlayer);
         if (pHeld) {
             i = BallGetIndex(pHeld);
@@ -4421,8 +4421,8 @@ void MiniGameJumpBallDuringPlayC::OnUpdate(float dt)
     }
     float minX = 3.4028235e38f;
     float maxX = 1.17549435e-38f;
-    Vector_80039F5C pos = {0.0f, 0.0f, 0.0f};
-    Vector_80039F5C *pTarget = &MiniGameJumpBallGetTable()->mUnknown80;
+    Vec3_t pos = {0.0f, 0.0f, 0.0f};
+    Vec3_t *pTarget = &MiniGameJumpBallGetTable()->mUnknown80;
     unsigned char b = 0;
     pTarget->mY = minX;
     for (; b < count; b++) {
@@ -4477,7 +4477,7 @@ void ResetBallsAndFieldPositions(MiniGameJumpBallDuringPlayC *p)
 {
     unsigned int count = BallsGetCount();
     JumpBallScoreTable_t *pTable = MiniGameJumpBallGetTable();
-    Vector_80039F5C position;
+    Vec3_t position;
     int angles[3];
     FieldPoint_t origin;
     origin.mX = 0.0f;
@@ -4529,9 +4529,9 @@ void MiniGameJumpBallStartRound(MiniGameJumpBallDuringPlayC *p)
     unsigned int players = MiniGameJumpBallGetTable()->mUnknown119;
     unsigned int i;
     unsigned char ball;
-    Message_800F01CC message;
+    PlyrStateMsg_t message;
     for (i = 0; i < players; i++) {
-        Object_80039F5C *pPlayer = PlyrGet(0, i);
+        PlyrInfo_t *pPlayer = PlyrGet(0, i);
         if (i == first) {
             ball = 0;
         } else if (i == 0) {
@@ -4589,7 +4589,7 @@ void MiniGameJumpBallStartRound(MiniGameJumpBallDuringPlayC *p)
         p->mUnknown4 = 0;
         SndgEventSetCrowdCycle(1);
     }
-    Vector_80039F5C offField = {2048.0f, 2048.0f, 0.0f};
+    Vec3_t offField = {2048.0f, 2048.0f, 0.0f};
     for (; i < count; i++) {
         if (i == first) {
             ball = 0;
@@ -4603,7 +4603,7 @@ void MiniGameJumpBallStartRound(MiniGameJumpBallDuringPlayC *p)
     }
     unsigned int total = MiniGameJumpBallGetTable()->mCount;
     for (i = 0; i < total; i++) {
-        Object_80039F5C *pPlayer = PlyrFindById(MiniGameJumpBallGetTable()->mEntries[i].mUnknown0);
+        PlyrInfo_t *pPlayer = PlyrFindById(MiniGameJumpBallGetTable()->mEntries[i].mUnknown0);
         if (MiniGameJumpBallGetTable()->mEntries[i].mUnknown12 == 0xFF &&
             PlyrStateQueueFind(0, pPlayer->mpState, 95, 0xFFFF) == 0xFFFF) {
             memset(&message, 0, 4);
@@ -4819,7 +4819,7 @@ void MiniGameJumpBallClampLineup(MiniGameJumpBallC *p)
 {
     unsigned int i;
     unsigned int count;
-    Object_80039F5C *pPlayer;
+    PlyrInfo_t *pPlayer;
 
     count = p->mpUnknown1C->mpUnknown36->mUnknown119;
     for (i = 0; i < count; i++) {
@@ -4841,8 +4841,8 @@ void MiniGameJumpBallClampLineup(MiniGameJumpBallC *p)
 
 void MiniGameJumpBallEliminate(MiniGameJumpBallC *p, unsigned int index, unsigned char value)
 {
-    Object_80039F5C *pPlayer;
-    Object_80039F5C *pOther;
+    PlyrInfo_t *pPlayer;
+    PlyrInfo_t *pOther;
 
     p->mpUnknown1C->mpUnknown36->mEntries[index].mUnknown13 = 1;
     p->mpUnknown1C->mpUnknown36->mCount--;
@@ -4866,7 +4866,7 @@ void MiniGameJumpBallCheckRoundEnd(MiniGameJumpBallC *p)
     int over = 0;
     unsigned char sudden = 0;
     JumpBallScoreTable_t *pTable;
-    Object_80039F5C *pPlayer;
+    PlyrInfo_t *pPlayer;
     unsigned int i;
     bool last;
     MiniGameJumpBallDuringPlayC *pState;
@@ -4944,14 +4944,14 @@ void MiniGameJumpBallCheckRoundEnd(MiniGameJumpBallC *p)
     pState->mUnknown8 = 0;
 }
 
-void MiniGameJumpBallGetLandingSpot(int index, Vector_80039F5C *pOut)
+void MiniGameJumpBallGetLandingSpot(int index, Vec3_t *pOut)
 {
     pOut->mX = (MiniGameJumpBallGetTable()->mUnknown92 + index)->mX;
     pOut->mY = (MiniGameJumpBallGetTable()->mUnknown92 + index)->mY;
     pOut->mZ = 0.0f;
 }
 
-int MiniGameJumpBallPickBall(Object_80039F5C *p, unsigned char *pIndex)
+int MiniGameJumpBallPickBall(PlyrInfo_t *p, unsigned char *pIndex)
 {
     unsigned int count = BallsGetCount();
     int result = 0;
@@ -4969,7 +4969,7 @@ int MiniGameJumpBallPickBall(Object_80039F5C *p, unsigned char *pIndex)
         float score = 0.0f;
 
         if (BallIsVisible(pBall) && BallStateGet(pBall, 0) == 4) {
-            Vector_80039F5C position;
+            Vec3_t position;
             BallGetLandingPoint(pBall, &position);
             float distance = Vec2Distance(&position, &p->mMotion.mPos);
             score = SyncRandGetFloatRange(0, score, 0.75f);
@@ -4979,7 +4979,7 @@ int MiniGameJumpBallPickBall(Object_80039F5C *p, unsigned char *pIndex)
             unsigned char closer = 0;
             unsigned char j;
             for (j = 0; j < players; j++) {
-                Object_80039F5C *pOther = PlyrGet(1, j);
+                PlyrInfo_t *pOther = PlyrGet(1, j);
                 if (pOther != p && !(Vec2Distance(&position, &pOther->mMotion.mPos) >= distance)) {
                     closer++;
                 }
@@ -4995,7 +4995,7 @@ int MiniGameJumpBallPickBall(Object_80039F5C *p, unsigned char *pIndex)
     return result;
 }
 
-int MiniGameJumpBallPickBallAhead(Object_80039F5C *p, unsigned char *pIndex)
+int MiniGameJumpBallPickBallAhead(PlyrInfo_t *p, unsigned char *pIndex)
 {
     unsigned int count = BallsGetCount();
     int result = 0;
@@ -5007,7 +5007,7 @@ int MiniGameJumpBallPickBallAhead(Object_80039F5C *p, unsigned char *pIndex)
     for (i = 0; i < count; i++) {
         Ball_t *pBall = BallGet(i);
         if (BallIsVisible(pBall) && BallStateGet(pBall, 0) == 4) {
-            Vector_80039F5C position;
+            Vec3_t position;
             FieldPoint_t delta;
             BallGetLandingPoint(pBall, &position);
             Vec2Sub(&delta, &position, &p->mMotion.mPos);
@@ -5095,7 +5095,7 @@ void MiniGameJumpBallC::UpdateRecords()
 
 extern "C" {
 
-Object_80039F5C *MiniGameJumpBallGetLeader(MiniGameJumpBallC *p)
+PlyrInfo_t *MiniGameJumpBallGetLeader(MiniGameJumpBallC *p)
 {
     return PlyrFindById(gMiniGameJumpBall.mpUnknown1C->mpUnknown36->mEntries[0].mUnknown0);
 }
@@ -5130,7 +5130,7 @@ void MiniGameJumpBallResetScores(MiniGameJumpBallC *p)
     }
 }
 
-void MiniGameJumpBallGetCameraSpot(MiniGameJumpBallC *p, Vector_80039F5C *pOut)
+void MiniGameJumpBallGetCameraSpot(MiniGameJumpBallC *p, Vec3_t *pOut)
 {
     *pOut = p->mpUnknown1C->mpUnknown36->mUnknown80;
 }
@@ -5152,7 +5152,7 @@ void MiniGameJumpBallBenchUnused(MiniGameJumpBallC *p, int value)
     MiniGameBenchPlayersFrom(0, begin);
 }
 
-Object_80039F5C *MiniGameJumpBallGetPlayer(MiniGameJumpBallC *p, int index)
+PlyrInfo_t *MiniGameJumpBallGetPlayer(MiniGameJumpBallC *p, int index)
 {
     return PlyrFindById(p->mpUnknown1C->mpUnknown36->mEntries[index].mUnknown0);
 }
@@ -5214,7 +5214,7 @@ int MiniGameJumpBallGetUserRank(MiniGameJumpBallC *p)
 
 } /* extern "C" */
 
-int MiniGameJumpBallC::GetPlayerStat(int kind, int team, int index, Object_80039F5C *pPlayer)
+int MiniGameJumpBallC::GetPlayerStat(int kind, int team, int index, PlyrInfo_t *pPlayer)
 {
     MiniGameSlotInfo_t info;
     int result = 0;
@@ -5250,14 +5250,14 @@ int MiniGameJumpBallC::GetPlayerStat(int kind, int team, int index, Object_80039
     return result;
 }
 
-int MiniGameJumpBallC::CheckAward(int team, int index, Object_80039F5C *pPlayer, int kind)
+int MiniGameJumpBallC::CheckAward(int team, int index, PlyrInfo_t *pPlayer, int kind)
 {
     int result = 0;
     MiniGameSlotInfo_t info;
 
     if (team == 1 && (unsigned int)index <= 3) {
         MiniGameJumpBallGetEntryInfo(this, index, &info);
-        Object_80039F5C *pSlotPlayer = info.mpObject;
+        PlyrInfo_t *pSlotPlayer = info.mpObject;
         if (pSlotPlayer != 0) {
             switch (kind) {
             case 27:
@@ -5639,7 +5639,7 @@ void MiniGameOpenFieldPrePlayC::OnEnter(float dt)
     }
     BallResetToSpot();
     Ball_t *pBall = BallGetCurrent();
-    Vector_80039F5C pos;
+    Vec3_t pos;
     BallGetPosition(pBall, &pos);
     BallGiveToPlayer(pBall, PlyrFindNearest(&pos, 0, ScrmGetOffenseTeam()));
 }
@@ -5651,8 +5651,8 @@ void MiniGameOpenFieldPrePlayC::AssignControlledPlayers()
     unsigned char kind = PortDbCountSidePlayers(team);
     unsigned char first = PlyrCtrlGetTeamPad(team);
     unsigned char second = PlyrCtrlFindOtherTeamPad(team);
-    Object_80039F5C *p0 = PlyrGet(team, 0);
-    Object_80039F5C *p1 = PlyrGet(team, 1);
+    PlyrInfo_t *p0 = PlyrGet(team, 0);
+    PlyrInfo_t *p1 = PlyrGet(team, 1);
 
     if (kind == 2) {
         if (!mpUnknown4[team][0]) {
@@ -6022,7 +6022,7 @@ void MiniGameOpenFieldC::UpdateScoreRows(int team, int showColors)
     sprintf(text, "%d / %d", first, second);
     if (mUnknown24 == 1) {
         int slot = team == 1 ? 1 : 2;
-        Object_80039F5C *pPlayer = PlyrGet(team, 0);
+        PlyrInfo_t *pPlayer = PlyrGet(team, 0);
 
         if (showColors) {
             color = MiniGameOpenFieldGetPlayerColor(this, team, 0);
@@ -6033,7 +6033,7 @@ void MiniGameOpenFieldC::UpdateScoreRows(int team, int showColors)
         HudSetScoreTableRow(slot, pPlayer->mUnknown2927 + 21, text, "", color);
     } else {
         int slot = team == 1 ? 1 : 3;
-        Object_80039F5C *pPlayer = PlyrGet(team, 0);
+        PlyrInfo_t *pPlayer = PlyrGet(team, 0);
 
         if (showColors) {
             color = MiniGameOpenFieldGetPlayerColor(this, team, 0);
@@ -6060,7 +6060,7 @@ void MiniGameOpenFieldC::ResetPlayTimer()
     GameClockSetTimer(5, 20);
 }
 
-int MiniGameOpenFieldC::CheckAward(int team, int index, Object_80039F5C *pPlayer, int kind)
+int MiniGameOpenFieldC::CheckAward(int team, int index, PlyrInfo_t *pPlayer, int kind)
 {
     int other = !team;
     int result = 0;
@@ -6136,7 +6136,7 @@ int MiniGameOpenFieldC::CheckAward(int team, int index, Object_80039F5C *pPlayer
     case 37:
         if (mUnknown24 > 1) {
             int value = 0;
-            Object_80039F5C *pOther = MiniGameOpenFieldGetTeammate(this, team, index);
+            PlyrInfo_t *pOther = MiniGameOpenFieldGetTeammate(this, team, index);
             if (GetPlayerStat(1, team, index, pPlayer) > 2 && GetPlayerStat(1, team, index, pOther) > 2 &&
                 GetPlayerStat(2, team, index, pPlayer) > 2 && GetPlayerStat(2, team, index, pOther) > 2) {
                 value = GetPlayerStat(37, team, index, pPlayer) > 3;
@@ -6158,7 +6158,7 @@ int MiniGameOpenFieldC::CheckAward(int team, int index, Object_80039F5C *pPlayer
     return result;
 }
 
-int MiniGameOpenFieldC::GetPlayerStat(int kind, int team, int index, Object_80039F5C *pPlayer)
+int MiniGameOpenFieldC::GetPlayerStat(int kind, int team, int index, PlyrInfo_t *pPlayer)
 {
     int value;
 
@@ -6172,9 +6172,9 @@ int MiniGameOpenFieldC::GetPlayerStat(int kind, int team, int index, Object_8003
 
 extern "C" {
 
-Object_80039F5C *MiniGameOpenFieldGetTeammate(MiniGameOpenFieldC *p, int team, int index)
+PlyrInfo_t *MiniGameOpenFieldGetTeammate(MiniGameOpenFieldC *p, int team, int index)
 {
-    Object_80039F5C *result = 0;
+    PlyrInfo_t *result = 0;
 
     if (p->mUnknown24 > 1) {
         result = PlyrGet(team, index == 0);
@@ -6186,7 +6186,7 @@ Object_80039F5C *MiniGameOpenFieldGetTeammate(MiniGameOpenFieldC *p, int team, i
 
 void MiniGameOpenFieldC::GetPlayerStatText(int team, unsigned char index, int kind, char *pFirst, unsigned char firstLength, char *pSecond, unsigned char secondLength)
 {
-    Object_80039F5C *pPlayer = PlyrGet(team, index);
+    PlyrInfo_t *pPlayer = PlyrGet(team, index);
     switch (kind) {
     case 0:
         snprintf(pFirst, firstLength, "TDs");
@@ -6218,7 +6218,7 @@ int MiniGameOpenFieldGetPlayerColor(MiniGameC *p, int team, unsigned char index)
 
     if (PlyrCtrlGetTeamPad(team) != 255) {
         if (PortDbCountSidePlayers(team) == 2) {
-            Object_80039F5C *pPlayer = PlyrGet(team, index);
+            PlyrInfo_t *pPlayer = PlyrGet(team, index);
             MiniGameOpenFieldData *pRules = static_cast<MiniGameOpenFieldC *>(p)->mpUnknown1C;
 
             if (pRules->mUnknown4.mpUnknown4[team][index] != pPlayer->mpUnknown4) {

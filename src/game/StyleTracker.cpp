@@ -7,8 +7,8 @@
 #include "game/StyleAwardRule.h"
 #include "game/DbCursor.h"
 #include "game/Entry_80219044.h"
-#include "game/Object_80039F5C.h"
-#include "game/Record_800B15FC.h"
+#include "game/PlyrInfo.h"
+#include "game/GameEventRecord.h"
 #include "game/AudmonEvent.h"
 #include "game/ReplayEvent.h"
 #include "game/Ball.h"
@@ -129,13 +129,13 @@ struct StyleTrackerState_t {
     };
     float mPossessionStartY;
     unsigned int mUserPlayerCount;
-    Object_80039F5C *mpUserPlayers[4];
+    PlyrInfo_t *mpUserPlayers[4];
     int mRunTime;
     int mRunTicks;
     int mRunAwardValue;
     int mRunMeterValue;
     int mRunTeam;
-    Object_80039F5C *mpRunPlayer;
+    PlyrInfo_t *mpRunPlayer;
     int mRunEndTicks;
     int mCompletedRunTime;
     int mRunAction;
@@ -153,8 +153,8 @@ struct StyleTrackerState_t {
     unsigned char mHurdleTeam;
     unsigned char mPitchTeam;
     char unk_0x1F65[3];
-    Object_80039F5C *mpStiffArmPlayer;
-    Object_80039F5C *mpDefensiveMovePlayer;
+    PlyrInfo_t *mpStiffArmPlayer;
+    PlyrInfo_t *mpDefensiveMovePlayer;
     int mDistanceToGoal;
     int mPlayYardage;
     int mTouchdownEvent;
@@ -170,10 +170,10 @@ struct StyleTrackerState_t {
     int mPendingMeter[2];
     int mPlayStartTotal[2];
     int mPlayStyleGain[2];
-    Object_80039F5C *mpContactPlayer;
+    PlyrInfo_t *mpContactPlayer;
     unsigned char mMeterFilledThisPlay[2];
     char unk_0x2066[2];
-    Object_80039F5C *mpRunEffectPlayer;
+    PlyrInfo_t *mpRunEffectPlayer;
     unsigned char mRunEffectActive;
     char unk_0x206D[3];
 };
@@ -209,8 +209,8 @@ void PlayResultAddScore(int, signed char);
 float StadiumGetSidelineX(void);
 void GamebreakerUpdateActive(void);
 void GamebreakerCheckEarned(void);
-Object_80039F5C *AssignFindNearestPlayer(Object_80039F5C *, int, unsigned char, unsigned char, float *, int);
-Object_80039F5C *AssignFindNearestInCone(Object_80039F5C *, int, unsigned char, unsigned char, int, float *, int);
+PlyrInfo_t *AssignFindNearestPlayer(PlyrInfo_t *, int, unsigned char, unsigned char, float *, int);
+PlyrInfo_t *AssignFindNearestInCone(PlyrInfo_t *, int, unsigned char, unsigned char, int, float *, int);
 float ScrmGetGoalLineY(void);
 FieldPoint_t ScrmGetPlayStartSpot(void);
 int ScrmGetTeamScore(int);
@@ -240,15 +240,15 @@ void ScrmStatAddTeamStyleCatchStreak(unsigned short, int);
 void ScrmStatAddTeamPitchChain(unsigned short, int);
 
 unsigned char CheatFlagsIsSet(int index);
-void PlyrRefSetPlayer(Object_80039F5C *p, int *pRef);
+void PlyrRefSetPlayer(PlyrInfo_t *p, int *pRef);
 void GamebreakerDeactivate(int team);
 int GamebreakerIsActive(int team);
 int GamebreakerIsEarned(int team);
 int GamebreakerAnyFlagCleared(void);
 int GamebreakerIsDisabled(void);
 int GamebreakerGetSavedState(unsigned char index);
-void GameTipTrigger(int a, int b, Object_80039F5C *p);
-void GameEventPostTackle(Object_80039F5C *p, Object_80039F5C *pOther);
+void GameTipTrigger(int a, int b, PlyrInfo_t *p);
+void GameEventPostTackle(PlyrInfo_t *p, PlyrInfo_t *pOther);
 int MiniGameGetType(void);
 void TutorialSetMoveDone(int a, int b);
 int PlayAlignHasSlots(PlayBookPlay_t *pRecord);
@@ -261,7 +261,7 @@ int ScrmGetSnapOffense(void);
 int ScrmGetSnapDefense(void);
 void ScrmEndPlay(void);
 int ScrmTestPlayFlag(int bit);
-Object_80039F5C *ScrmGetTackler(void);
+PlyrInfo_t *ScrmGetTackler(void);
 int ScrmIsNotReplay(void);
 int ScrmGetScoreGoal(int *pValue);
 int ScrmGetConversionKind(void);
@@ -274,7 +274,7 @@ unsigned short AnimStGetCurrentState(void *p);
 int SyncStateCompareBytes(const void *pA, const void *pB, unsigned int size);
 int Crc32Update(const void *p, int size, int seed);
 
-int PlayerMoveGetKind(Object_80039F5C *p);
+int PlayerMoveGetKind(PlyrInfo_t *p);
 void StyleTrackerTraceEvent(int a);
 void StyleTrackerApplyAward(int, int, int, int, int, int, int, int, int, int);
 void StyleTrackerSetEventCount(int, int, int);
@@ -561,7 +561,7 @@ extern "C" int StyleTrackerResolveMessage(StyleMessage a) {
 }
 
 extern "C" void StyleTrackerShowAward(int i, const char *pName, int a, int mode) {
-    Arg_8021D7B8 args[4];
+    UISHintArgT args[4];
 
     if (_StyleTracker_bEnabled) {
         strcpy(_StyleTracker_pState->mAwardText, pName);
@@ -590,7 +590,7 @@ extern "C" void StyleTrackerShowAward(int i, const char *pName, int a, int mode)
 }
 
 extern "C" void StyleTrackerShowTotal(int i, int a) {
-    Arg_8021D7B8 args[2];
+    UISHintArgT args[2];
 
     if (_StyleTracker_bEnabled) {
         args[0].i = i;
@@ -790,7 +790,7 @@ extern "C" void StyleTrackerAppendCombo(int side, int id, int text, int value) {
 }
 
 extern "C" void StyleTrackerAccumulateRunTime(void) {
-    Object_80039F5C *p = _StyleTracker_pState->mpRunPlayer;
+    PlyrInfo_t *p = _StyleTracker_pState->mpRunPlayer;
     int team = p->mIdBytes[2] ^ 1;
     float distance;
     AssignFindNearestPlayer(p, team, 0, ScrmGetTeamPlayerCount(team), &distance, 0);
@@ -799,7 +799,7 @@ extern "C" void StyleTrackerAccumulateRunTime(void) {
     else if (distance < 10.0f) limit = 3;
     else limit = 5;
     if ((unsigned int)++_StyleTracker_pState->mRunTicks >= limit) {
-        Object_80039F5C *carrier = BallGetCurrentHolder();
+        PlyrInfo_t *carrier = BallGetCurrentHolder();
         if (carrier) {
             if (carrier->mMotion.mUnknown28 == 0.0f) _StyleTracker_pState->mRunTime += 3;
             else _StyleTracker_pState->mRunTime++;
@@ -1240,8 +1240,8 @@ extern "C" int StyleTrackerFinishStiffArm(int a) {
                 event = 29;
             }
             if (event == 29) {
-                Object_80039F5C *p = _StyleTracker_pState->mpStiffArmPlayer;
-                Record_800B15FC *pRecord = GameEventNewRecord();
+                PlyrInfo_t *p = _StyleTracker_pState->mpStiffArmPlayer;
+                GameEventRecord_t *pRecord = GameEventNewRecord();
 
                 PlyrRefSetPlayer(p, &pRecord->mUnknown0);
                 pRecord->mUnknownC = p->mMotion.mPos.mX;
@@ -1309,7 +1309,7 @@ extern "C" void StyleTrackerFinishOtherMoves(int a) {
         _StyleTracker_pState->mStylePitch = 0;
     }
     if (_StyleTracker_pState->mStylePassReleased && a != 27 && (a < 1 || a > 5)) {
-        Object_80039F5C *p = BallGetCurrentHolder();
+        PlyrInfo_t *p = BallGetCurrentHolder();
 
         if (p == 0 || p->mIdBytes[2] == ScrmGetSnapDefense() || ScrmIsNotReplay()) {
             StyleTrackerProcessEvent(9, ScrmGetSnapOffense(), 1);
@@ -1332,7 +1332,7 @@ extern "C" void StyleTrackerFinishDefensiveMove(int a) {
 
 extern "C" int StyleTrackerIsCurrentActorUserControlled(void) {
     int result = 0;
-    Object_80039F5C *p = ScrmGetTackler();
+    PlyrInfo_t *p = ScrmGetTackler();
 
     if (p) {
         result = (p->mFlags >> 14) & 1;
@@ -1341,12 +1341,12 @@ extern "C" int StyleTrackerIsCurrentActorUserControlled(void) {
 }
 
 extern "C" int StyleTrackerIsFumbleForcerUserControlled(void) {
-    Object_80039F5C *p = ScrmGetTackler();
+    PlyrInfo_t *p = ScrmGetTackler();
     unsigned char result = 0;
-    Object_80039F5C *pTarget = 0;
+    PlyrInfo_t *pTarget = 0;
 
     if (!p) {
-        Object_80039F5C *pBall = BallGetCurrentHolder();
+        PlyrInfo_t *pBall = BallGetCurrentHolder();
 
         if (pBall || (pBall = BallGetCurrentLastHolder())) {
             if (pBall->mpState->mId == 16) {
@@ -1396,7 +1396,7 @@ extern "C" int StyleTrackerGetStateSize(void *p) {
 }
 
 extern "C" void StyleTrackerStartRunEffect(void) {
-    Object_80039F5C *p = _StyleTracker_pState->mpRunEffectPlayer;
+    PlyrInfo_t *p = _StyleTracker_pState->mpRunEffectPlayer;
 
     if (p != 0) {
         ReplayEventAdd(gpReplay, 56, p, &p->mMotion.mPos, &p->mMotion.mFacing);
@@ -1566,7 +1566,7 @@ extern "C" void StyleTrackerOnSafety(void) {
     }
 }
 
-extern "C" void StyleTrackerOnTackle(Object_80039F5C *p, float a) {
+extern "C" void StyleTrackerOnTackle(PlyrInfo_t *p, float a) {
     StyleTrackerTraceEvent(41);
     if (p != 0) {
         StyleTrackerFinishStiffArm(0);
@@ -1593,7 +1593,7 @@ extern "C" void StyleTrackerOnTackle(Object_80039F5C *p, float a) {
     }
 }
 
-extern "C" void StyleTrackerOnBrokenTackle(Object_80039F5C *p) {
+extern "C" void StyleTrackerOnBrokenTackle(PlyrInfo_t *p) {
     StyleTrackerTraceEvent(39);
     if (p != 0 && !(p->mFlags & 0x10000)) {
         if (ScrmIsNotReplay() == 0 && p == BallGetCurrentHolder()) {
@@ -1606,7 +1606,7 @@ extern "C" void StyleTrackerOnBrokenTackle(Object_80039F5C *p) {
     }
 }
 
-extern "C" void StyleTrackerOnTackleContest(int flag, Object_80039F5C *p) {
+extern "C" void StyleTrackerOnTackleContest(int flag, PlyrInfo_t *p) {
     StyleTrackerTraceEvent(38);
     if (p == BallGetCurrentHolder()) {
         if (flag != 0) {
@@ -1673,7 +1673,7 @@ extern "C" void StyleTrackerOnFailedConversion(void) {
     _StyleTracker_pState->mFailedConversionPending = 1;
 }
 
-extern "C" void StyleTrackerOnFumbleRecovery(Object_80039F5C *p) {
+extern "C" void StyleTrackerOnFumbleRecovery(PlyrInfo_t *p) {
     StyleTrackerTraceEvent(31);
     if (p != 0 && ScrmIsNotReplay() == 0 && AnimStGetCurrentState(p->mpUnknown792) != 234 &&
         AnimStGetCurrentState(p->mpUnknown792) != 238) {
@@ -1697,7 +1697,7 @@ extern "C" void StyleTrackerOnFumbleRecovery(Object_80039F5C *p) {
             StyleTrackerProcessEvent(86, p->mIdBytes[2], 1);
         }
         if (p->mIdBytes[2] == ScrmGetDefenseTeam()) {
-            Vector_80039F5C pos;
+            Vec3_t pos;
 
             BallGetPosition(BallGetCurrent(), &pos);
             _StyleTracker_pState->mPossessionStartY = -pos.mY;
@@ -1706,7 +1706,7 @@ extern "C" void StyleTrackerOnFumbleRecovery(Object_80039F5C *p) {
     }
 }
 
-extern "C" void StyleTrackerOnFumble(Object_80039F5C *p, int team) {
+extern "C" void StyleTrackerOnFumble(PlyrInfo_t *p, int team) {
     StyleTrackerTraceEvent(30);
     if (_StyleTracker_pState->mRunRequested != 0) {
         GameTipTrigger(0, ScrmGetOffenseTeam(), 0);
@@ -1739,7 +1739,7 @@ extern "C" void StyleTrackerRefreshUserPlayers(void) {
         unsigned short i;
 
         for (i = 0; i < count; i++) {
-            Object_80039F5C *p = PlyrGet(team, i);
+            PlyrInfo_t *p = PlyrGet(team, i);
 
             if (p->mUnknown8 != 255) {
                 if (_StyleTracker_pState->mUserPlayerCount <= 3) {
@@ -1751,7 +1751,7 @@ extern "C" void StyleTrackerRefreshUserPlayers(void) {
     }
 }
 
-extern "C" void StyleTrackerOnPumpFake(Object_80039F5C *p) {
+extern "C" void StyleTrackerOnPumpFake(PlyrInfo_t *p) {
     StyleTrackerTraceEvent(28);
     if (ScrmIsNotReplay() == 0) {
         if (PlayerMoveGetKind(p) == 0) TutorialSetMoveDone(3, 1);
@@ -1795,7 +1795,7 @@ extern "C" void StyleTrackerBeginStiffArm(int flag) {
     StyleTrackerTraceEvent(5);
     StyleTrackerFinishOtherMoves(24);
     if (flag != 0) {
-        Object_80039F5C *p = BallGetCurrentHolder();
+        PlyrInfo_t *p = BallGetCurrentHolder();
 
         _StyleTracker_pState->mStiffArmActive = 1;
         _StyleTracker_pState->mStiffArmTeam = ScrmGetOffenseTeam();
@@ -1804,7 +1804,7 @@ extern "C" void StyleTrackerBeginStiffArm(int flag) {
     }
 }
 
-extern "C" void StyleTrackerResolveStiffArm(Object_80039F5C *p, int flag) {
+extern "C" void StyleTrackerResolveStiffArm(PlyrInfo_t *p, int flag) {
     StyleTrackerTraceEvent(6);
     if (_StyleTracker_pState->mStiffArmActive != 0 && p == BallGetCurrentHolder() && ScrmIsNotReplay() == 0) {
         if (flag != 0) {
@@ -1818,7 +1818,7 @@ extern "C" void StyleTrackerResolveStiffArm(Object_80039F5C *p, int flag) {
     }
 }
 
-extern "C" void StyleTrackerBeginJuke(Object_80039F5C *p, int kind) {
+extern "C" void StyleTrackerBeginJuke(PlyrInfo_t *p, int kind) {
     if (p == BallGetCurrentHolder() && ScrmIsNotReplay() == 0) {
         int accept = 0;
         StyleTrackerTraceEvent(1);
@@ -1849,7 +1849,7 @@ extern "C" void StyleTrackerBeginJuke(Object_80039F5C *p, int kind) {
             _StyleTracker_pState->mMoveFallback = 1;
             accept = 1;
         }
-        Vector_80039F5C position;
+        Vec3_t position;
         BallGetPosition(BallGetCurrent(), &position);
         float limit = ScrmGetBallSpot().mY - 4.0f;
         if (!(position.mY >= limit) && (kind == 4 || kind == 1)) accept = 0;
@@ -1866,13 +1866,13 @@ extern "C" void StyleTrackerBeginJuke(Object_80039F5C *p, int kind) {
     }
 }
 
-extern "C" void StyleTrackerFinishJuke(Object_80039F5C *p) {
+extern "C" void StyleTrackerFinishJuke(PlyrInfo_t *p) {
     StyleTrackerTraceEvent(2);
     if (_StyleTracker_pState->mJukeActive != 0 && p == BallGetCurrentHolder() && ScrmIsNotReplay() == 0) {
         int b = 0;
         int id;
         int a;
-        Record_800B15FC *pRecord;
+        GameEventRecord_t *pRecord;
 
         if (_StyleTracker_pState->mWallMove != 0) {
             id = 42;
@@ -1921,7 +1921,7 @@ extern "C" void StyleTrackerFinishJuke(Object_80039F5C *p) {
     }
 }
 
-extern "C" void StyleTrackerBeginSpin(Object_80039F5C *p, int kind, unsigned char flag) {
+extern "C" void StyleTrackerBeginSpin(PlyrInfo_t *p, int kind, unsigned char flag) {
     if (p == BallGetCurrentHolder() && ScrmIsNotReplay() == 0) {
         int accept = 0;
         StyleTrackerTraceEvent(3);
@@ -1950,7 +1950,7 @@ extern "C" void StyleTrackerBeginSpin(Object_80039F5C *p, int kind, unsigned cha
             if (PlayerMoveGetKind(p) == 0) TutorialSetMoveDone(7, 1);
             if (kind != 0) { _StyleTracker_pState->mMoveFallback = accept = 1; }
         }
-        Vector_80039F5C position;
+        Vec3_t position;
         BallGetPosition(BallGetCurrent(), &position);
         float limit = ScrmGetBallSpot().mY - 4.0f;
         if (!(position.mY >= limit) && (kind == 4 || kind == 1)) accept = 0;
@@ -1965,11 +1965,11 @@ extern "C" void StyleTrackerBeginSpin(Object_80039F5C *p, int kind, unsigned cha
     }
 }
 
-extern "C" void StyleTrackerFinishSpin(Object_80039F5C *p) {
+extern "C" void StyleTrackerFinishSpin(PlyrInfo_t *p) {
     StyleTrackerTraceEvent(4);
     if (_StyleTracker_pState->mSpinActive != 0 && p == BallGetCurrentHolder() && ScrmIsNotReplay() == 0) {
         int b = 0;
-        Record_800B15FC *pRecord;
+        GameEventRecord_t *pRecord;
 
         if (_StyleTracker_pState->mFakeout != 0) {
             if (_StyleTracker_pState->mStyleMove != 0) {
@@ -2068,7 +2068,7 @@ extern "C" int StyleTrackerUpdateRun(int active, int a, int b) {
                 StyleTrackerTraceEvent(53); StyleTrackerFinishOtherMoves(11);
             }
             if (active != 0) {
-                Vector_80039F5C position;
+                Vec3_t position;
                 if (ScrmGetSnapOffense() == BallGetCurrentHolder()->mIdBytes[2]) {
                     BallGetPosition(BallGetCurrent(), &position);
                     if (_StyleTracker_pState->mRules[64].mAllowBehindLine == 0) {
@@ -2116,7 +2116,7 @@ extern "C" int StyleTrackerUpdateRun(int active, int a, int b) {
                 if (_StyleTracker_pState->mRunEffectActive) {
                     float distance = (float)fabs(_StyleTracker_pState->mpRunPlayer->mMotion.mPos.mX) + 6.0f;
                     if (!(distance <= StadiumGetSidelineX())) {
-                        Object_80039F5C *p = _StyleTracker_pState->mpRunEffectPlayer;
+                        PlyrInfo_t *p = _StyleTracker_pState->mpRunEffectPlayer;
                         ReplayEventAdd(gpReplay, 57, p, &p->mMotion.mPos, &p->mMotion.mFacing);
                         _StyleTracker_pState->mRunEffectActive = 0;
                     }
@@ -2150,7 +2150,7 @@ extern "C" int StyleTrackerUpdateRun(int active, int a, int b) {
             }
             StyleTrackerResetRun();
             if (_StyleTracker_pState->mRunEffectActive) {
-                Object_80039F5C *p = _StyleTracker_pState->mpRunEffectPlayer;
+                PlyrInfo_t *p = _StyleTracker_pState->mpRunEffectPlayer;
                 ReplayEventAdd(gpReplay, 57, p, &p->mMotion.mPos, &p->mMotion.mFacing);
                 _StyleTracker_pState->mRunEffectActive = 0;
             }
@@ -2159,7 +2159,7 @@ extern "C" int StyleTrackerUpdateRun(int active, int a, int b) {
     return result;
 }
 
-extern "C" void StyleTrackerAwardDive(Object_80039F5C *p, int kind, unsigned char flag) {
+extern "C" void StyleTrackerAwardDive(PlyrInfo_t *p, int kind, unsigned char flag) {
     if (p == BallGetCurrentHolder()) { StyleTrackerTraceEvent(25); StyleTrackerFinishOtherMoves(0); }
     if (p == BallGetCurrentHolder() && ScrmIsNotReplay() == 0) {
         StyleTrackerFinishOtherMoves(0);
@@ -2177,7 +2177,7 @@ extern "C" void StyleTrackerAwardDive(Object_80039F5C *p, int kind, unsigned cha
         if (p->mpState->mId == 12 && p->mUnknown355[0] == 0) return;
         if (_StyleTracker_pState->mRules[id].mOpponentDistance != 0.0f && distance > _StyleTracker_pState->mRules[id].mOpponentDistance) return;
         StyleTrackerProcessEvent(id, p->mIdBytes[2], 1);
-        Record_800B15FC *record = GameEventNewRecord();
+        GameEventRecord_t *record = GameEventNewRecord();
         PlyrRefSetPlayer(p, &record->mUnknown0);
         record->mUnknownC = p->mMotion.mPos.mX;
         record->mUnknown10 = p->mMotion.mPos.mY;
@@ -2187,7 +2187,7 @@ extern "C" void StyleTrackerAwardDive(Object_80039F5C *p, int kind, unsigned cha
     }
 }
 
-extern "C" void StyleTrackerBeginHurdle(Object_80039F5C *p, int kind, unsigned char flag) {
+extern "C" void StyleTrackerBeginHurdle(PlyrInfo_t *p, int kind, unsigned char flag) {
     int accept = 0;
     if (p == BallGetCurrentHolder() && ScrmIsNotReplay() == 0) {
         StyleTrackerTraceEvent(23);
@@ -2223,7 +2223,7 @@ extern "C" void StyleTrackerBeginHurdle(Object_80039F5C *p, int kind, unsigned c
         if (PlayerMoveGetKind(p) == 0) TutorialSetMoveDone(9, 1);
         if (kind != 0) { _StyleTracker_pState->mMoveFallback = accept = 1; }
     }
-    Vector_80039F5C position;
+    Vec3_t position;
     BallGetPosition(BallGetCurrent(), &position);
     float limit = ScrmGetBallSpot().mY - 4.0f;
     if (!(position.mY >= limit) && (kind == 4 || kind == 1)) accept = 0;
@@ -2239,11 +2239,11 @@ extern "C" void StyleTrackerBeginHurdle(Object_80039F5C *p, int kind, unsigned c
     }
 }
 
-extern "C" void StyleTrackerFinishHurdle(Object_80039F5C *p) {
+extern "C" void StyleTrackerFinishHurdle(PlyrInfo_t *p) {
     StyleTrackerTraceEvent(24);
     if (_StyleTracker_pState->mHurdleActive != 0 && p == BallGetCurrentHolder() && ScrmIsNotReplay() == 0) {
         int a = 0;
-        Record_800B15FC *pRecord;
+        GameEventRecord_t *pRecord;
 
         if (_StyleTracker_pState->mWallMove != 0) {
             if (_StyleTracker_pState->mMoveFallback != 0) {
@@ -2292,7 +2292,7 @@ extern "C" void StyleTrackerSetCatchFlags(int a, int b, unsigned char c) {
     }
 }
 
-extern "C" void StyleTrackerAwardCatch(Object_80039F5C *p) {
+extern "C" void StyleTrackerAwardCatch(PlyrInfo_t *p) {
     int id;
 
     StyleTrackerTraceEvent(19);
@@ -2330,7 +2330,7 @@ extern "C" void StyleTrackerAwardCatch(Object_80039F5C *p) {
     }
 }
 
-extern "C" void StyleTrackerOnCarrierContact(Object_80039F5C *p) {
+extern "C" void StyleTrackerOnCarrierContact(PlyrInfo_t *p) {
     StyleTrackerTraceEvent(22);
     if (_StyleTracker_pState->mContactSeen == 0) {
         if (ScrmGetDefenseTeam() == p->mIdBytes[2]) {
@@ -2346,8 +2346,8 @@ extern "C" void StyleTrackerOnCarrierContact(Object_80039F5C *p) {
     _StyleTracker_pState->mContactSeen = 1;
 }
 
-extern "C" void StyleTrackerOnInterception(int a, Object_80039F5C *p) {
-    Vector_80039F5C pos;
+extern "C" void StyleTrackerOnInterception(int a, PlyrInfo_t *p) {
+    Vec3_t pos;
 
     StyleTrackerTraceEvent(21);
     StyleTrackerFinishOtherMoves(0);
@@ -2376,7 +2376,7 @@ extern "C" void StyleTrackerOnInterception(int a, Object_80039F5C *p) {
     _StyleTracker_pState->mPitchCounts[ScrmGetSnapOffense()] = 0;
 }
 
-extern "C" void StyleTrackerBeginPitch(int flag, Object_80039F5C *p) {
+extern "C" void StyleTrackerBeginPitch(int flag, PlyrInfo_t *p) {
     StyleTrackerTraceEvent(15);
     if (p == BallGetCurrentHolder() && ScrmIsNotReplay() == 0) {
         _StyleTracker_pState->mPitchActive = 1;
@@ -2407,7 +2407,7 @@ extern "C" void StyleTrackerFinishPitch(int team, int a, int b) {
                 TutorialSetMoveDone(17, 1);
             }
         } else {
-            Vector_80039F5C pos;
+            Vec3_t pos;
 
             StyleTrackerFinishOtherMoves(0);
             StyleTrackerSetComboWeight(team == 0, 0);
@@ -2427,7 +2427,7 @@ extern "C" void StyleTrackerFinishPitch(int team, int a, int b) {
     }
 }
 
-extern "C" void StyleTrackerBeginDefensiveMove(Object_80039F5C *p, int flag) {
+extern "C" void StyleTrackerBeginDefensiveMove(PlyrInfo_t *p, int flag) {
     StyleTrackerTraceEvent(12);
     if (p != 0 && p->mIdBytes[2] == ScrmGetSnapDefense() && ScrmGetPlayTurnovers() == 0 && ScrmIsNotReplay() == 0 &&
         _StyleTracker_pState->mOffenseLostBall == 0 && _StyleTracker_pState->mPassReleased == 0 && ScrmTestPlayFlag(0) == 0 &&
@@ -2454,21 +2454,21 @@ extern "C" void StyleTrackerBeginDefensiveMove(Object_80039F5C *p, int flag) {
     }
 }
 
-extern "C" void StyleTrackerEndDefensiveMove(Object_80039F5C *p) {
+extern "C" void StyleTrackerEndDefensiveMove(PlyrInfo_t *p) {
     if (p != 0 && _StyleTracker_pState->mDefensiveMoveActive != 0 && p == _StyleTracker_pState->mpDefensiveMovePlayer) {
         StyleTrackerTraceEvent(14);
         StyleTrackerFinishDefensiveMove(0);
     }
 }
 
-extern "C" void StyleTrackerOnCarrierActionTwo(Object_80039F5C *p) {
+extern "C" void StyleTrackerOnCarrierActionTwo(PlyrInfo_t *p) {
     if (p != 0 && p == BallGetCurrentHolder()) {
         StyleTrackerTraceEvent(46);
         StyleTrackerFinishOtherMoves(2);
     }
 }
 
-extern "C" void StyleTrackerOnCarrierActionFive(Object_80039F5C *p) {
+extern "C" void StyleTrackerOnCarrierActionFive(PlyrInfo_t *p) {
     if (p != 0 && p == BallGetCurrentHolder()) {
         StyleTrackerTraceEvent(52);
         StyleTrackerFinishOtherMoves(5);
@@ -2480,7 +2480,7 @@ extern "C" void StyleTrackerOnActionThree(void) {
     StyleTrackerFinishOtherMoves(3);
 }
 
-extern "C" void StyleTrackerAwardHotspot(Object_80039F5C *p, unsigned int count, int changed) {
+extern "C" void StyleTrackerAwardHotspot(PlyrInfo_t *p, unsigned int count, int changed) {
     StyleTrackerTraceEvent(45);
     switch (count) {
     case 1:
@@ -2536,7 +2536,7 @@ extern "C" void StyleTrackerEndPlay(void) {
     StyleTrackerProcessEvent(129, 0, 1);
 }
 
-extern "C" void StyleTrackerHandleGameEvent(Record_800B15FC *pRecord) {
+extern "C" void StyleTrackerHandleGameEvent(GameEventRecord_t *pRecord) {
     switch (pRecord->mUnknown14) {
     case 0: case 1: case 2:
         break;

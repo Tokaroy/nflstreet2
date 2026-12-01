@@ -176,7 +176,7 @@ void ParticlesShutdown(void)
     gParticles_bInit = 0;
 }
 
-void ParticlesAddPlayerEvent(int type, float (*pMatrix)[4][4], Object_80039F5C *pPlayer, int c)
+void ParticlesAddPlayerEvent(int type, float (*pMatrix)[4][4], PlyrInfo_t *pPlayer, int c)
 {
     ParticleEvent_t *pEvent = (ParticleEvent_t *)DSNewListNode(_Particles_pEventPool);
 

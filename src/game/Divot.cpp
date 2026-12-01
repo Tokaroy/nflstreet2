@@ -7,8 +7,8 @@
    on-field arrow objects (object type 16), and ends with the colour-entry
    parser used by the dynamic palette code that follows it. */
 #include "game/PlaDynClutOps.h"
-#include "game/Object_80039F5C.h"
-#include "game/Object_8003DEC4.h"
+#include "game/PlyrInfo.h"
+#include "game/PlyrObj.h"
 #include "game/bitstream.h"
 #include "game/LevelSurface.h"
 #include "game/fn_801D2B7C.h"
@@ -39,7 +39,7 @@ enum DivotMode {
 
 /* One divot of a pool (0x74 bytes). The +0x30 angle is a 24-bit word. */
 struct Divot {
-    Vector_80039F5C mPos;
+    Vec3_t mPos;
     float mScale[3];
     float mScaleMax[3];
     float mScaleRate[3];
@@ -81,7 +81,7 @@ struct DivotHandlers {
 struct FieldArrowPath {
     unsigned int mCount;
     int mUnknown4;
-    Vector_80039F5C *mpPoints;
+    Vec3_t *mpPoints;
     int mType;
     float mRadiusX;
     float mRadiusY;
@@ -98,7 +98,7 @@ struct FieldArrowPath {
 struct FieldArrow {
     char mUnknown0[0x14];
     FieldArrowPath mPath;
-    Vector_80039F5C mPoints[2];
+    Vec3_t mPoints[2];
     unsigned char mVisible;
 };
 
@@ -124,11 +124,11 @@ void ArrowShutdown(void *p);
 void ArrowSetPointBuffer(void *p, void *pData, int a);
 void ArrowReset(void *p);
 int PauseIsOpen(void);
-void AudmonEventPostId(int type, Vector_80039F5C *pPos, int id, int a, int b, int c);
+void AudmonEventPostId(int type, Vec3_t *pPos, int id, int a, int b, int c);
 void *StadiumGetResDevice(void);
 int StadiumGetDivotResIndex(void);
-int PlyrGetSurface(Object_80039F5C *pPlayer);
-Object_80039F5C *BallGetCurrentHolder(void);
+int PlyrGetSurface(PlyrInfo_t *pPlayer);
+PlyrInfo_t *BallGetCurrentHolder(void);
 int ScrmIsFieldFlipped(void);
 float ScrmGetSidelineX(void);
 float ScrmGetEndLineY(void);
@@ -160,7 +160,7 @@ void *XmlFindInElement(void *pNode, const char *pName);
 void *XmlFindNext(void *pNode);
 int XmlGetAttrString(void *pNode, const char *pName, char *pOut, int size, const char *pDefault);
 int XmlGetAttrInt(void *pNode, const char *pName, int value);
-float Vec2DistanceSqr(Vector_80039F5C *pA, float *pB);
+float Vec2DistanceSqr(Vec3_t *pA, float *pB);
 float Vec3DistanceSqr(Divot *pA, Divot *pB);
 void Vec3Lerp(float *pOut, float *pA, float *pB, float t);
 int VptGetMatrixStack(void);
@@ -593,7 +593,7 @@ void DivotScatterRandom(void)
         float length = ScrmGetEndLineY() - _Divot_afRadius[type] - 1.0f;
 
         for (int i = 0; i < _Divot_aiRandomCount[type]; i++) {
-            Vector_80039F5C pos;
+            Vec3_t pos;
             LevelSurface_t *pArea;
 
             pos.mX = (SyncRandGetFloat(1) * 2.0f - 1.0f) * width;
@@ -872,15 +872,15 @@ unsigned char DivotPlace(Divot *p)
 
 void DivotOnMomentum(void *p, void *pState) {}
 
-void DivotOnFootstep(Object_80039F5C *pPlayer, Vector_80039F5C *pPos, int foot0)
+void DivotOnFootstep(PlyrInfo_t *pPlayer, Vec3_t *pPos, int foot0)
 {
-    Object_8003DEC4 *pBody;
+    PlyrObj_t *pBody;
     int slot;
     float *pLast;
     unsigned char *pSkip;
 
     if (pPos->mZ < 0.09f) {
-        pBody = (Object_8003DEC4 *)pPlayer->mpUnknown4;
+        pBody = (PlyrObj_t *)pPlayer->mpUnknown4;
         slot = pBody->mUnknown4968 * 7 + pBody->mUnknown4969;
         if (foot0) {
             pLast = _Divot_aFeet[slot].mFoot0;
@@ -916,9 +916,9 @@ void DivotOnFootstep(Object_80039F5C *pPlayer, Vector_80039F5C *pPos, int foot0)
     }
 }
 
-void DivotSkipNextSteps(Object_80039F5C *pPlayer)
+void DivotSkipNextSteps(PlyrInfo_t *pPlayer)
 {
-    Object_8003DEC4 *pBody = (Object_8003DEC4 *)pPlayer->mpUnknown4;
+    PlyrObj_t *pBody = (PlyrObj_t *)pPlayer->mpUnknown4;
     int slot = pBody->mUnknown4968 * 7 + pBody->mUnknown4969;
 
     _Divot_aabSkipStep[slot][0] = _Divot_aabSkipStep[slot][1] = 1;
@@ -1025,7 +1025,7 @@ static void _FieldArrowSetCount(unsigned int count)
 
 /* Shows arrow index as a two-point path from pPos to length above it in y, with the given width
    and one of five colours. */
-static void _FieldArrowSet(unsigned int index, Vector_80039F5C *pPos, float length, float width, int color)
+static void _FieldArrowSet(unsigned int index, Vec3_t *pPos, float length, float width, int color)
 {
     if (index < _FieldArrow_nCount) {
         FieldArrow *p = _FieldArrow_apItems[index];

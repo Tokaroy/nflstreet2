@@ -1,7 +1,7 @@
 // PlyrLineUp.cpp: lining teams up at the sideline.
 
 
-extern "C" void PlyrSendStandAt(Object_80039F5C *p, Vector_80039F5C *pPos, int angle)
+extern "C" void PlyrSendStandAt(PlyrInfo_t *p, Vec3_t *pPos, int angle)
 {
     if (ScrmIsFieldFlipped() != 0) {
         pPos->mX = -pPos->mX;
@@ -9,7 +9,7 @@ extern "C" void PlyrSendStandAt(Object_80039F5C *p, Vector_80039F5C *pPos, int a
         angle += 180;
         if (angle > 360) angle -= 360;
     }
-    Message_800F01CC message;
+    PlyrStateMsg_t message;
     memset(&message, 0, 4);
     message.mUnknown1[0] = (int)(pPos->mX * 4.0f);
     message.mUnknown1[1] = (int)(pPos->mY * 2.0f);
@@ -28,8 +28,8 @@ extern "C" void PlyrLineUpTeamAtSideline(int team)
     }
     unsigned int count = ScrmGetActivePlayerCount((unsigned char)team);
     for (unsigned short i = 0; i < count; i++) {
-        Object_80039F5C *p = PlyrGet((unsigned char)team, i);
-        Vector_80039F5C pos;
+        PlyrInfo_t *p = PlyrGet((unsigned char)team, i);
+        Vec3_t pos;
         pos.mX = x;
         pos.mY = _PlyrLineUp_afSidelineY[i];
         PlyrSendStandAt(p, &pos, angle);
@@ -40,10 +40,10 @@ extern "C" void PlyrLineUpCommitTeam(int team)
 {
     unsigned int count = ScrmGetActivePlayerCount((unsigned char)team);
     for (unsigned short i = 0; i < count; i++) {
-        Object_80039F5C *p = PlyrGet((unsigned char)team, i);
+        PlyrInfo_t *p = PlyrGet((unsigned char)team, i);
         if (p->mpState->mId == 63) {
-            Block_800CC180 *pBlock = &p->mUnknown336Block;
-            Object_800B26B0 *pMotion = &p->mMotion;
+            PlyrMovePointState_t *pBlock = &p->mUnknown336Block;
+            Motion_t *pMotion = &p->mMotion;
             pBlock->mUnknown0 = 0;
             pBlock->mUnknown8 = pMotion->mPos.mX;
             pBlock->mUnknown12 = pMotion->mPos.mY;
@@ -57,7 +57,7 @@ extern "C" void PlyrLineUpCommitTeam(int team)
     }
 }
 
-extern "C" void PlyrLineUpResetPlayer(Object_80039F5C *p)
+extern "C" void PlyrLineUpResetPlayer(PlyrInfo_t *p)
 {
     if (p->mpState->mId == 63) {
         PlyrSnapToMovePoint(p);
@@ -76,8 +76,8 @@ extern "C" void PlyrLineUpSendIdle(void)
     for (int team = 0; team <= 1; team++) {
         int count = ScrmGetActivePlayerCount((unsigned char)team);
         for (int i = 0; i < count; i++) {
-            Object_80039F5C *p = PlyrGet((unsigned char)team, (unsigned short)i);
-            Message_800F01CC message;
+            PlyrInfo_t *p = PlyrGet((unsigned char)team, (unsigned short)i);
+            PlyrStateMsg_t message;
             memset(&message, 0, 4);
             message.mId = 9;
             message.mUnknown1[0] = 203;
@@ -88,7 +88,7 @@ extern "C" void PlyrLineUpSendIdle(void)
     }
 }
 
-extern "C" void PlyrLineUpSendToSideline(Object_80039F5C *p)
+extern "C" void PlyrLineUpSendToSideline(PlyrInfo_t *p)
 {
     float x = 0.0f;
     int angle = 0;
@@ -96,7 +96,7 @@ extern "C" void PlyrLineUpSendToSideline(Object_80039F5C *p)
     case 0: x = -31.666668f; break;
     case 1: x = 31.666668f; angle = 180; break;
     }
-    Vector_80039F5C pos;
+    Vec3_t pos;
     pos.mX = x;
     pos.mY = _PlyrLineUp_afSidelineY[p->mIdBytes[1]];
     PlyrSendStandAt(p, &pos, angle);
@@ -125,7 +125,7 @@ extern "C" void PlyrLineUpCommit(void)
     }
 }
 
-extern "C" int PlyrLineUpIsKickoff(Object_80039F5C *p)
+extern "C" int PlyrLineUpIsKickoff(PlyrInfo_t *p)
 {
     ScrmPlayResult_t *pRule = ScrmGetPlayResult();
     int result = 0;

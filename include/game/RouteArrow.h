@@ -1,7 +1,7 @@
 #ifndef GAME_ROUTEARROW_H
 #define GAME_ROUTEARROW_H
 
-#include "game/Object_80039F5C.h"
+#include "game/PlyrInfo.h"
 
 struct RouteArrow_t {
     char mUnknown0[20];
@@ -18,7 +18,7 @@ struct RouteArrow_t {
     char mUnknown82[2];
     unsigned int mPendingTurn;
     float mPoints[10][3];
-    Object_80039F5C *mpPlayer;
+    PlyrInfo_t *mpPlayer;
 };
 
 #endif

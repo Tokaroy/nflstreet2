@@ -6,12 +6,12 @@
 #include "engine/animchan.h"
 #include "game/StyleTracker.h"
 #include "game/OptionRunControl.h"
-#include "game/Message_800F01CC.h"
-#include "game/Object_80039F5C.h"
+#include "game/PlyrStateMsg.h"
+#include "game/PlyrInfo.h"
 #include "game/AnimMomentumActor.h"
 #include "game/ScrmPlayResult.h"
 #include "game/Plan_80121264.h"
-#include "game/Table_80089904.h"
+#include "game/AnimFileStateAnimList.h"
 #include "game/AudmonEvent.h"
 #include "game/ReplayEvent.h"
 #include "game/Ball.h"
@@ -32,9 +32,9 @@
 #define CLAMP(v, lo, hi) ((v) < (lo) ? (lo) : ((v) > (hi) ? (hi) : (v)))
 
 extern "C" {
-void PlyrStateQueuePush(int a, State_80039F5C *pState, Message_800F01CC *pMessage, Object_80039F5C *p);
-void PlyrRunLegEncode(Message_800F01CC *, void *, void *);
-int PlyrTryQueueMsg62(Object_80039F5C *p, int a, short b);
+void PlyrStateQueuePush(int a, State_80039F5C *pState, PlyrStateMsg_t *pMessage, PlyrInfo_t *p);
+void PlyrRunLegEncode(PlyrStateMsg_t *, void *, void *);
+int PlyrTryQueueMsg62(PlyrInfo_t *p, int a, short b);
 int ScrmGetDefenseTeam(void);
 int MathArcTan2(float y, float x);
 int MathAngleDiff(int a, int b);
@@ -44,26 +44,26 @@ float ScrmGetLineToGain(void);
 float ScrmGetSidelineX(void);
 float ScrmGetGoalLineY(void);
 float ScrmGetEndLineY(void);
-float PlyrMoveGetRatedSpeed(Object_80039F5C *p, float a, float b);
+float PlyrMoveGetRatedSpeed(PlyrInfo_t *p, float a, float b);
 void Vec2FromAngle(FieldPoint_t *pOut, int angle, float length);
-void PlyrResetAnimKeys(Object_80039F5C *p);
-int fn_80112928(Object_80039F5C *p);
+void PlyrResetAnimKeys(PlyrInfo_t *p);
+int fn_80112928(PlyrInfo_t *p);
 int ScrmGetOffenseTeam(void);
 int ScrmTestPlayFlag(int a);
 extern float gPlyrMoveFwdSpeed;
 void CatchResetSearch(void *p);
-int AssignIsPassTarget(Object_80039F5C *p);
-int PassLaneGetReceiverRating(Object_80039F5C *p, unsigned char *pA, unsigned char *pB);
+int AssignIsPassTarget(PlyrInfo_t *p);
+int PassLaneGetReceiverRating(PlyrInfo_t *p, unsigned char *pA, unsigned char *pB);
 int PlayBookGetReceiver(int team, int a, unsigned char *pOut);
-void PlayerCutPostTurn(Object_80039F5C *p, int angle);
+void PlayerCutPostTurn(PlyrInfo_t *p, int angle);
 
-int GetOpenShouldRunOn(Object_80039F5C *p);
-int GetOpenIsOpenToCarrier(Object_80039F5C *p, float a, float b);
-int GetOpenFindOpenSpot(FieldPoint_t *out, Object_80039F5C *p, float lower, float upper);
-void GetOpenRunOn(Object_80039F5C *p, float distance);
-void GetOpenGetRunOnPoint(Object_80039F5C *p, FieldPoint_t *pOut);
-int GetOpenEnter(Object_80039F5C *p);
-int GetOpenUpdate(Object_80039F5C *p);
+int GetOpenShouldRunOn(PlyrInfo_t *p);
+int GetOpenIsOpenToCarrier(PlyrInfo_t *p, float a, float b);
+int GetOpenFindOpenSpot(FieldPoint_t *out, PlyrInfo_t *p, float lower, float upper);
+void GetOpenRunOn(PlyrInfo_t *p, float distance);
+void GetOpenGetRunOnPoint(PlyrInfo_t *p, FieldPoint_t *pOut);
+int GetOpenEnter(PlyrInfo_t *p);
+int GetOpenUpdate(PlyrInfo_t *p);
 void GetOpenGetDepthRange(float *pA, float *pB);
 }
 
@@ -81,7 +81,7 @@ struct GetOpenState_t {
     unsigned char mUnknown40;
 };
 
-extern "C" int GetOpenShouldRunOn(Object_80039F5C *p)
+extern "C" int GetOpenShouldRunOn(PlyrInfo_t *p)
 {
     float a, b;
     int facing = p->mMotion.mFacing;
@@ -104,7 +104,7 @@ extern "C" int GetOpenShouldRunOn(Object_80039F5C *p)
         result = 0;
     }
     if (!(p->mMotion.mUnknown28 >= PlyrMoveGetRatedSpeed(p, 0.14f, 1.0f))) {
-        Object_80039F5C *pOther = BallGetCurrentHolder();
+        PlyrInfo_t *pOther = BallGetCurrentHolder();
 
         if (pOther && pOther->mpState->mId == 15) {
             result = 0;
@@ -113,7 +113,7 @@ extern "C" int GetOpenShouldRunOn(Object_80039F5C *p)
     return result;
 }
 
-extern "C" int GetOpenIsOpenToCarrier(Object_80039F5C *p, float a, float b)
+extern "C" int GetOpenIsOpenToCarrier(PlyrInfo_t *p, float a, float b)
 {
     unsigned char count = 0;
     int tracking = 0;
@@ -121,7 +121,7 @@ extern "C" int GetOpenIsOpenToCarrier(Object_80039F5C *p, float a, float b)
     int angle = 0;
     FieldPoint_t delta;
     GetOpenState_t *state = (GetOpenState_t *)&p->mUnknown336;
-    Object_80039F5C *carrier;
+    PlyrInfo_t *carrier;
     unsigned char i;
     FieldPoint_t offset;
 
@@ -136,7 +136,7 @@ extern "C" int GetOpenIsOpenToCarrier(Object_80039F5C *p, float a, float b)
         && fabsf(p->mMotion.mPos.mX) < ScrmGetSidelineX() - 1.0f) {
         unsigned int total = ScrmGetTeamPlayerCount(ScrmGetDefenseTeam());
         for (i = 0; i < total; ++i) {
-            Object_80039F5C *other = PlyrGet(ScrmGetDefenseTeam(), i);
+            PlyrInfo_t *other = PlyrGet(ScrmGetDefenseTeam(), i);
             Vec2Sub(&offset, &other->mMotion.mPos, &p->mMotion.mPos);
             int otherAngle = MathArcTan2(offset.mY, offset.mX);
             angle = MathArcTan2(delta.mY, delta.mX);
@@ -154,7 +154,7 @@ extern "C" int GetOpenIsOpenToCarrier(Object_80039F5C *p, float a, float b)
         } else {
             unsigned int others = ScrmGetTeamPlayerCount(ScrmGetOffenseTeam());
             for (i = 0; i < others; ++i) {
-                Object_80039F5C *other = PlyrGet(ScrmGetOffenseTeam(), i);
+                PlyrInfo_t *other = PlyrGet(ScrmGetOffenseTeam(), i);
                 if (other != p) {
                     FieldPoint_t toOther;
                     Vec2Sub(&toOther, &other->mMotion.mPos, &p->mMotion.mPos);
@@ -175,10 +175,10 @@ extern "C" int GetOpenIsOpenToCarrier(Object_80039F5C *p, float a, float b)
     return result;
 }
 
-extern "C" int GetOpenFindOpenSpot(FieldPoint_t *out, Object_80039F5C *p, float lower, float upper)
+extern "C" int GetOpenFindOpenSpot(FieldPoint_t *out, PlyrInfo_t *p, float lower, float upper)
 {
     int grid[9][12];
-    Object_80039F5C *other;
+    PlyrInfo_t *other;
     FieldPoint_t point;
     int x, y;
 
@@ -252,7 +252,7 @@ extern "C" int GetOpenFindOpenSpot(FieldPoint_t *out, Object_80039F5C *p, float 
             }
         }
     }
-    Object_80039F5C *carrier = BallGetCurrentHolder();
+    PlyrInfo_t *carrier = BallGetCurrentHolder();
     if (carrier) {
         float width = ScrmGetSidelineX();
         width += width;
@@ -311,9 +311,9 @@ extern "C" int GetOpenFindOpenSpot(FieldPoint_t *out, Object_80039F5C *p, float 
     return 0;
 }
 
-extern "C" void GetOpenRunOn(Object_80039F5C *p, float distance)
+extern "C" void GetOpenRunOn(PlyrInfo_t *p, float distance)
 {
-    Message_800F01CC message;
+    PlyrStateMsg_t message;
     FieldPoint_t point;
 
     GetOpenGetRunOnPoint(p, &point);
@@ -324,7 +324,7 @@ extern "C" void GetOpenRunOn(Object_80039F5C *p, float distance)
     PlyrStateQueuePush(0, p->mpState, &message, p);
 }
 
-extern "C" void GetOpenGetRunOnPoint(Object_80039F5C *p, FieldPoint_t *pOut)
+extern "C" void GetOpenGetRunOnPoint(PlyrInfo_t *p, FieldPoint_t *pOut)
 {
     float a, b;
 
@@ -338,7 +338,7 @@ extern "C" void GetOpenGetRunOnPoint(Object_80039F5C *p, FieldPoint_t *pOut)
     pOut->mY = pOut->mY < b ? b : (pOut->mY <= a ? pOut->mY : a);
 }
 
-extern "C" int GetOpenEnter(Object_80039F5C *p)
+extern "C" int GetOpenEnter(PlyrInfo_t *p)
 {
     GetOpenState_t *state = (GetOpenState_t *)&p->mUnknown336;
     state->mUnknown38 = 0;
@@ -385,7 +385,7 @@ extern "C" int GetOpenEnter(Object_80039F5C *p)
 
 }
 
-extern "C" int GetOpenUpdate(Object_80039F5C *p)
+extern "C" int GetOpenUpdate(PlyrInfo_t *p)
 {
     GetOpenState_t *state = (GetOpenState_t *)&p->mUnknown336;
     p->mFlags |= 0x80000000;
@@ -398,7 +398,7 @@ extern "C" int GetOpenUpdate(Object_80039F5C *p)
                 return 1;
             }
         }
-        Message_800F01CC message;
+        PlyrStateMsg_t message;
         if (BallGetCurrentHolder() && ScrmTestPlayFlag(0)) {
             memset(&message, 0, 4);
             message.mId = 33;
@@ -511,7 +511,7 @@ extern "C" void GetOpenGetDepthRange(float *pA, float *pB)
         }
         break;
     }
-    Object_80039F5C *pOther = BallGetCurrentHolder();
+    PlyrInfo_t *pOther = BallGetCurrentHolder();
 
     if (pOther) {
         *pA = pOther->mMotion.mPos.mY + 30.0f;

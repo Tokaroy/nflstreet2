@@ -2,19 +2,19 @@
    the requested heading by at most a rating-based turn rate and ease the move speed toward the
    request, and the check that caps speed and turn rate in certain player states. */
 #include "engine/animchan.h"
-#include "game/Object_80039F5C.h"
+#include "game/PlyrInfo.h"
 #include "game/PlyrStateQueueFind.h"
 #include "game/AnimStCalls.h"
 #include "game/Ball.h"
 
 extern "C" {
-void MotionSetTurn(Object_800B26B0 *pMotion, int a, int b, float c);
+void MotionSetTurn(Motion_t *pMotion, int a, int b, float c);
 int MathAngleDiff(int a, int b);
 int BallStateGet(Ball_t *p, int *pArg);
 
 /* Turn limit per call for a speed scale: from the first rating for players of kind 1, a fixed
    rate for the others. */
-static inline int _PlyrMoveTurnScaledLimit(Object_80039F5C *p, float scale)
+static inline int _PlyrMoveTurnScaledLimit(PlyrInfo_t *p, float scale)
 {
     int limit;
 
@@ -28,9 +28,9 @@ static inline int _PlyrMoveTurnScaledLimit(Object_80039F5C *p, float scale)
     return limit;
 }
 
-void PlyrMoveTurnLimited(Object_80039F5C *p)
+void PlyrMoveTurnLimited(PlyrInfo_t *p)
 {
-    Object_800B26B0 *pMotion = &p->mMotion;
+    Motion_t *pMotion = &p->mMotion;
     PlyrMoveCmd_t *pControl = &p->mUnknown528;
     int requested = pControl->mUnknown8;
     int limit;
@@ -87,9 +87,9 @@ void PlyrMoveTurnLimited(Object_80039F5C *p)
     }
 }
 
-void PlyrMoveTurnWithAnim(Object_80039F5C *p)
+void PlyrMoveTurnWithAnim(PlyrInfo_t *p)
 {
-    Object_800B26B0 *pMotion = &p->mMotion;
+    Motion_t *pMotion = &p->mMotion;
     PlyrMoveCmd_t *pControl = &p->mUnknown528;
     int limit;
 
@@ -145,7 +145,7 @@ void PlyrMoveTurnWithAnim(Object_80039F5C *p)
     }
 }
 
-int PlyrMoveInCappedState(Object_80039F5C *p)
+int PlyrMoveInCappedState(PlyrInfo_t *p)
 {
     int first = PlyrStateQueueFind(0, p->mpState, 26, 0xFFFF);
     int result = 0;

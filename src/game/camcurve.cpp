@@ -7,7 +7,7 @@
 #include "game/cammain.h"
 #include "game/GameEndPhase.h"
 #include "game/PreGamePhase.h"
-#include "game/Object_80039F5C.h"
+#include "game/PlyrInfo.h"
 #include "game/cu_8008E978.h"
 #include "game/Vec3Magnitude.h"
 #include "game/GamePlayGetMode.h"
@@ -20,16 +20,16 @@ struct CamCurveActorSettings_t { unsigned char mUnknown0[0x300]; float mUnknown3
 struct CamCurveActorEntry_t { float mUnknown0; unsigned char mUnknown4[4]; unsigned char mUnknown8; };
 struct CamCurveState_t { float mUnknown0,mUnknown4; int mUnknown8; unsigned char mUnknownC[4]; };
 struct CamCurveAngles_t { int mX,mY,mZ; };
-struct CamCurveView_t { Vector_80039F5C mUnknown0; CamCurveAngles_t mUnknownC; int mUnknown18; };
+struct CamCurveView_t { Vec3_t mUnknown0; CamCurveAngles_t mUnknownC; int mUnknown18; };
 
 extern "C" {
 float AnimSequencerGetTicksPerSecond(void);
-AnimSeqCamSample_t *AnimSeqCamFindFirstCamera(Actor_801C009C *);
-AnimSeqCamSample_t *AnimSeqCamFindCamera(Actor_801C009C *bank, unsigned short id, unsigned short subId, unsigned short index);
+AnimSeqCamSample_t *AnimSeqCamFindFirstCamera(AnmsSeqBank_t *);
+AnimSeqCamSample_t *AnimSeqCamFindCamera(AnmsSeqBank_t *bank, unsigned short id, unsigned short subId, unsigned short index);
 float CurveListEvaluate(float,CurveList_t *,int);
 void MatPush(void); void MatMakeUnit(void); void MatPop(void); void MatPushUnit(void);
 void MatStore(float (*)[4]); void MatLoad(float (*)[4]); void MatRotZ(int);
-void QuatFromAxisAngle(float *,Vector_80039F5C *,int);
+void QuatFromAxisAngle(float *,Vec3_t *,int);
 void QuatMultiply(float *,float *,float *);
 void QuatToMatrix(float (*)[4],float *);
 void Vec3Add(void *,void *,void *);
@@ -39,8 +39,8 @@ void Vec3Mat33Mul(void *,void *);
 void Vec2Rotate(void *,void *,int);
 void Vec3RotateZYX(void *,void *,int,int,int);
 int MathArcTan2(float,float);
-void CamCurveOffsetPosition(float,float,float,Vector_80039F5C *,CamCurveState_t *,Actor_801C009C *);
-void CamCurveConvertAngles(CamCurveAngles_t *,CamCurveState_t *,Actor_801C009C *,int,int,int);
+void CamCurveOffsetPosition(float,float,float,Vec3_t *,CamCurveState_t *,AnmsSeqBank_t *);
+void CamCurveConvertAngles(CamCurveAngles_t *,CamCurveState_t *,AnmsSeqBank_t *,int,int,int);
 CamCurveActorEntry_t *CamCurveGetActorEntry(GameCamera_t *);
 int FELoopIsMainFEActive(void);
 void CamSetFieldOfView(GameCamera_t *,float,float);
@@ -65,14 +65,14 @@ static CamCurveView_t _CamCurve_SideView = { { -30.0f, 0.0f, 10.0f }, { 0x38E38E
 
 static unsigned char _CamCurve_bNarrowFov = 0;
 
-extern "C" void CamCurveOffsetPosition(float x, float y, float z, Vector_80039F5C *out, CamCurveState_t *state, Actor_801C009C *)
+extern "C" void CamCurveOffsetPosition(float x, float y, float z, Vec3_t *out, CamCurveState_t *state, AnmsSeqBank_t *)
 {
     out->mX = state->mUnknown0 + x;
     out->mY = state->mUnknown4 + y;
     out->mZ = z;
 }
 
-extern "C" void CamCurveConvertAngles(CamCurveAngles_t *out, CamCurveState_t *, Actor_801C009C *, int x, int y, int z)
+extern "C" void CamCurveConvertAngles(CamCurveAngles_t *out, CamCurveState_t *, AnmsSeqBank_t *, int x, int y, int z)
 {
     out->mX = (0xC00000 - x) & 0xFFFFFF;
     out->mY = y & 0xFFFFFF;
@@ -83,7 +83,7 @@ extern "C" CamCurveActorEntry_t *CamCurveGetActorEntry(GameCamera_t *camera)
 {
     CamCurveState_t *state=reinterpret_cast<CamCurveState_t *>(camera->mPadF8);
     CamCurveActorEntry_t *entry=0;
-    Object_80039F5C *object=PlyrRefGetPlayer(&state->mUnknown8);
+    PlyrInfo_t *object=PlyrRefGetPlayer(&state->mUnknown8);
     if (object && object->mIdBytes[3]==1 && object->mpState->mId==50)
         entry=reinterpret_cast<CamCurveActorEntry_t *>(&object->mUnknown336);
     return entry;
@@ -91,12 +91,12 @@ extern "C" CamCurveActorEntry_t *CamCurveGetActorEntry(GameCamera_t *camera)
 
 /* Sample the selected actor camera curves, scale and transform them
    into the camera view, and retain the view when no sample is available. */
-extern "C" void CamCurveApplyActorCurves(GameCamera_t *camera, Actor_801C009C *actor, CamCurveSelection_t *selection, float time)
+extern "C" void CamCurveApplyActorCurves(GameCamera_t *camera, AnmsSeqBank_t *actor, CamCurveSelection_t *selection, float time)
 {
-    Vector_80039F5C offset, position, result, look, up, projection, base;
+    Vec3_t offset, position, result, look, up, projection, base;
     CamCurveAngles_t angles, resultAngles, rotation;
     float matrix[4][4];
-    Vector_80039F5C direction;
+    Vec3_t direction;
     float qx[4], qy[4], qz[4];
     AnimSeqCamSample_t *sample;
     float t = time / AnimSequencerGetTicksPerSecond();
@@ -116,7 +116,7 @@ extern "C" void CamCurveApplyActorCurves(GameCamera_t *camera, Actor_801C009C *a
     rotation.mY = (int)(-CurveListEvaluate(t,&sample->mCurves[14],0)*46603.37890625f);
     rotation.mZ = (int)(CurveListEvaluate(t,&sample->mCurves[13],0)*46603.37890625f);
     float q[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
-    Vector_80039F5C axis;
+    Vec3_t axis;
     axis.mX=1.0f; axis.mY=0.0f; axis.mZ=0.0f; QuatFromAxisAngle(qx,&axis,rotation.mX);
     axis.mX=0.0f; axis.mY=1.0f; axis.mZ=0.0f; QuatFromAxisAngle(qy,&axis,rotation.mY);
     axis.mX=0.0f; axis.mY=0.0f; axis.mZ=1.0f; QuatFromAxisAngle(qz,&axis,rotation.mZ);
@@ -164,9 +164,9 @@ extern "C" void CamCurveApplyActorCurves(GameCamera_t *camera, Actor_801C009C *a
 
 /* Build the camera view from the playback sample, applying the optional
    half-turn to the sampled transform and recording the curve duration. */
-extern "C" void CamCurveApplyPlaybackCurves(GameCamera_t *camera, Actor_801C009C *actor, float time, int mirror)
+extern "C" void CamCurveApplyPlaybackCurves(GameCamera_t *camera, AnmsSeqBank_t *actor, float time, int mirror)
 {
-    Vector_80039F5C result, position, base, offset, up, look, projection;
+    Vec3_t result, position, base, offset, up, look, projection;
     CamCurveAngles_t resultAngles, angles, rotation;
     float matrix[4][4];
     float qx[4], qy[4], qz[4];
@@ -183,7 +183,7 @@ extern "C" void CamCurveApplyPlaybackCurves(GameCamera_t *camera, Actor_801C009C
     rotation.mY = (int)(-CurveListEvaluate(t, &sample->mCurves[14], 0) * 46603.37890625f);
     rotation.mZ = (int)(CurveListEvaluate(t, &sample->mCurves[13], 0) * 46603.37890625f);
     float q[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
-    Vector_80039F5C axis;
+    Vec3_t axis;
     axis.mX=1.0f; axis.mY=0.0f; axis.mZ=0.0f; QuatFromAxisAngle(qx,&axis,rotation.mX);
     axis.mX=0.0f; axis.mY=1.0f; axis.mZ=0.0f; QuatFromAxisAngle(qy,&axis,rotation.mY);
     axis.mX=0.0f; axis.mY=0.0f; axis.mZ=1.0f; QuatFromAxisAngle(qz,&axis,rotation.mZ);
@@ -224,7 +224,7 @@ extern "C" void CamCurveApplyPlaybackCurves(GameCamera_t *camera, Actor_801C009C
    character views refresh their scale from the actor settings. */
 extern "C" void CamCurveProcess(GameCamera_t *camera)
 {
-    Actor_801C009C *actor;
+    AnmsSeqBank_t *actor;
     switch (camera->mUnknownA0) {
     case 10: {
         CamCurveActorEntry_t *entry = CamCurveGetActorEntry(camera);
@@ -267,7 +267,7 @@ extern "C" void CamCurveStart(GameCamera_t *camera)
         CamCurveActorEntry_t *entry = CamCurveGetActorEntry(camera);
         if (entry) {
             AnmsCharacter_t *character = AnmsGetScene(entry->mUnknown8);
-            Actor_801C009C *actor = AnmsGetScript(character->mUnknown0, character->mUnknown4);
+            AnmsSeqBank_t *actor = AnmsGetScript(character->mUnknown0, character->mUnknown4);
             if (actor->mUnknown8 & 0x400) camera->mUnknown10C = character->mUnknown14[0]->mMotion.mFacing;
             else camera->mUnknown10C = character->mUnknown14[0]->mMotion.mFacing;
             CamCurveApplyActorCurves(camera, actor, &character->mUnknownE0, entry->mUnknown0);
@@ -279,7 +279,7 @@ extern "C" void CamCurveStart(GameCamera_t *camera)
         int mirror = 0;
         if (playback->mUnknown0 != -1 && playback->mUnknown10 == 2) {
             if ((playback->mUnknownC & 0x10) && ScrmIsFieldFlipped() != 0) mirror = 1;
-            Actor_801C009C *actor = AnimPlaybackGetScript(playback->mUnknown0, playback->mUnknown4);
+            AnmsSeqBank_t *actor = AnimPlaybackGetScript(playback->mUnknown0, playback->mUnknown4);
             CamCurveApplyPlaybackCurves(camera, actor, playback->mUnknown24, mirror);
         }
         break;

@@ -8,7 +8,7 @@
 
 #include "game/FaceFeatures.h"
 #include "game/FEPlyrLoad.h"
-#include "game/Object_8003DEC4.h"
+#include "game/PlyrObj.h"
 #include "game/PlayerLook.h"
 #include "game/PlaModel.h"
 #include "game/fn_801D2B7C.h"
@@ -44,7 +44,7 @@ struct FEPlyrLoadRequest_t {
 struct FEPlyrLoadState_t {
     FEPlyrLoadRequest_t mEntries[2];
     int mCurrent;
-    Object_8003DEC4 *mpPlayers[2];
+    PlyrObj_t *mpPlayers[2];
     float mUnknown244[2];
     unsigned char mQueue[2];
     unsigned char mQueueCount;
@@ -61,9 +61,9 @@ void PlaTexCacheWaitReads(void);
 void PlaTexCacheSetFace(int index, const char *pName, int a);
 void PlaTexCacheSetCapFace(int index, int a, int b, int c, int d);
 void PlaTexCacheDiscardRequests(void);
-void PlyrHeadSetModel(Object_8003DEC4 *pPlayer, int id, PlaModelLoadCallback_t pCallback);
+void PlyrHeadSetModel(PlyrObj_t *pPlayer, int id, PlaModelLoadCallback_t pCallback);
 void PlyrHeadProcessModel(void);
-void PlyrTexRequestNameplate(Object_8003DEC4 *pPlayer);
+void PlyrTexRequestNameplate(PlyrObj_t *pPlayer);
 void fn_80233C7C(void *p);
 void fn_80234A14(void *p, int a);
 int GameInfoGet(int index);
@@ -76,7 +76,7 @@ void FEPlyrLoadReset(int wait);
 static unsigned char _FEPlyrLoad_bActive = 0;
 static FEPlyrLoadState_t *_FEPlyrLoad_pState = 0;
 
-extern "C" void FEPlyrLoadHatDone(Object_8003DEC4 *pPlayer)
+extern "C" void FEPlyrLoadHatDone(PlyrObj_t *pPlayer)
 {
     FEPlyrLoadState_t *pState = _FEPlyrLoad_pState;
     FEPlyrLoadRequest_t *pEntry = &pState->mEntries[pState->mCurrent];
@@ -89,7 +89,7 @@ extern "C" void FEPlyrLoadHatDone(Object_8003DEC4 *pPlayer)
     pEntry->mUnknownFA &= ~0x21;
 }
 
-extern "C" void FEPlyrLoadHeadDone(Object_8003DEC4 *pPlayer)
+extern "C" void FEPlyrLoadHeadDone(PlyrObj_t *pPlayer)
 {
     FEPlyrLoadState_t *pState = _FEPlyrLoad_pState;
     FEPlyrLoadRequest_t *pEntry = &pState->mEntries[pState->mCurrent];
@@ -100,7 +100,7 @@ extern "C" void FEPlyrLoadHeadDone(Object_8003DEC4 *pPlayer)
     pEntry->mUnknownFA &= ~0x42;
 }
 
-extern "C" void FEPlyrLoadSlot1Done(Object_8003DEC4 *pPlayer)
+extern "C" void FEPlyrLoadSlot1Done(PlyrObj_t *pPlayer)
 {
     FEPlyrLoadState_t *pState = _FEPlyrLoad_pState;
     FEPlyrLoadRequest_t *pEntry = &pState->mEntries[pState->mCurrent];
@@ -111,7 +111,7 @@ extern "C" void FEPlyrLoadSlot1Done(Object_8003DEC4 *pPlayer)
     pEntry->mUnknownFA &= ~0x84;
 }
 
-extern "C" void FEPlyrLoadAccessoryDone(Object_8003DEC4 *pPlayer)
+extern "C" void FEPlyrLoadAccessoryDone(PlyrObj_t *pPlayer)
 {
     FEPlyrLoadState_t *pState = _FEPlyrLoad_pState;
     FEPlyrLoadRequest_t *pEntry = &pState->mEntries[pState->mCurrent];
@@ -124,7 +124,7 @@ extern "C" void FEPlyrLoadAccessoryDone(Object_8003DEC4 *pPlayer)
     pEntry->mUnknownFA &= ~0x210;
 }
 
-extern "C" void FEPlyrLoadFaceDone(Object_8003DEC4 *pPlayer)
+extern "C" void FEPlyrLoadFaceDone(PlyrObj_t *pPlayer)
 {
     FEPlyrLoadState_t *pState = _FEPlyrLoad_pState;
     FEPlyrLoadRequest_t *pEntry = &pState->mEntries[pState->mCurrent];
@@ -140,7 +140,7 @@ extern "C" void FEPlyrLoadStartNextPart(void)
     FEPlyrLoadState_t *pState = _FEPlyrLoad_pState;
     int index = pState->mCurrent;
     FEPlyrLoadRequest_t *pEntry;
-    Object_8003DEC4 *pPlayer;
+    PlyrObj_t *pPlayer;
 
     if (index == 2) {
         return;
@@ -176,7 +176,7 @@ extern "C" void FEPlyrLoadBegin(int index)
 {
     FEPlyrLoadState_t *pState = _FEPlyrLoad_pState;
     FEPlyrLoadRequest_t *pEntry;
-    Object_8003DEC4 *pPlayer;
+    PlyrObj_t *pPlayer;
     FaceFeatures_t block;
     FMCAPPORTValues values;
     PlayerHeadIds_t ids;
@@ -262,7 +262,7 @@ extern "C" void FEPlyrLoadBegin(int index)
 }
 
 /* Returns the slot of mpPlayers that holds pPlayer. */
-extern "C" int FEPlyrLoadGetSlot(Object_8003DEC4 *pPlayer)
+extern "C" int FEPlyrLoadGetSlot(PlyrObj_t *pPlayer)
 {
     int index = pPlayer->mUnknown4969;
     int slot = index + 1;
@@ -414,7 +414,7 @@ extern "C" void FEPlyrLoadUpdate(void)
     unsigned int i;
     FEPlyrLoadState_t *pState;
     FEPlyrLoadRequest_t *pEntry;
-    Object_8003DEC4 *pPlayer;
+    PlyrObj_t *pPlayer;
     int current;
 
     if (!_FEPlyrLoad_bActive) {
@@ -493,7 +493,7 @@ extern "C" void FEPlyrLoadUpdate(void)
 extern "C" void FEPlyrLoadRequest(int index, const char *pName, unsigned char priority, int force)
 {
     FEPlyrLoadRequest_t *pEntry;
-    Object_8003DEC4 *pPlayer;
+    PlyrObj_t *pPlayer;
     unsigned char team;
     int changed;
 
@@ -585,7 +585,7 @@ extern "C" void FEPlyrLoadFinish(int index)
     }
 }
 
-extern "C" unsigned char FEPlyrLoadIsShown(Object_8003DEC4 *pPlayer)
+extern "C" unsigned char FEPlyrLoadIsShown(PlyrObj_t *pPlayer)
 {
     int slot;
 
@@ -596,7 +596,7 @@ extern "C" unsigned char FEPlyrLoadIsShown(Object_8003DEC4 *pPlayer)
     return _FEPlyrLoad_pState->mUnknown251[slot];
 }
 
-extern "C" void FEPlyrLoadGetScale(Object_8003DEC4 *pPlayer, float *pScale)
+extern "C" void FEPlyrLoadGetScale(PlyrObj_t *pPlayer, float *pScale)
 {
     float scale;
     int slot;
@@ -623,7 +623,7 @@ extern "C" unsigned char FEPlyrLoadSetScaleRamp(unsigned char value)
     return old;
 }
 
-extern "C" void FEPlyrLoadMarkDrawn(Object_8003DEC4 *pPlayer)
+extern "C" void FEPlyrLoadMarkDrawn(PlyrObj_t *pPlayer)
 {
     if (_FEPlyrLoad_bActive) {
         _FEPlyrLoad_pState->mUnknown24F[FEPlyrLoadGetSlot(pPlayer)] = 1;

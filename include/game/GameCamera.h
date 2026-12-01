@@ -2,7 +2,7 @@
 #define GAME_GAME_CAMERA_H
 
 #include "game/CamHdr.h"
-#include "game/RecordList_8002E7C0.h"
+#include "game/ReplayShotList.h"
 
 struct GameCamera_t {
     CamHdr_t mHeader;
@@ -40,7 +40,7 @@ struct GameCamera_t {
     int mUnknownAC;
     int mUnknownB0;
     int mUnknownB4;
-    Vector_80039F5C mUnknownB8;
+    Vec3_t mUnknownB8;
     float mUnknownC4;
     float mUnknownC8;
     float mUnknownCC;
@@ -72,7 +72,7 @@ struct GameCamera_t {
         };
     };
     /* Script records of the replay camera (type 3). */
-    RecordList_8002E7C0 mUnknown128;
+    ReplayShotList_t mUnknown128;
     char mPad6B0[0x8AC];
     int mUnknownF5C;
 };
@@ -82,7 +82,7 @@ struct GameCamera_t {
    +0x64..+0x80 and words at +0x84..+0x90. */
 struct GameCameraKind1_t {
     char mPad00[0x4C];
-    Vector_80039F5C mUnknown4C;
+    Vec3_t mUnknown4C;
     float mUnknown58;
     int mUnknown5C;
     int mUnknown60;

@@ -1,7 +1,7 @@
 #ifndef GAME_STATE_800E4494_H
 #define GAME_STATE_800E4494_H
 
-struct Object_80039F5C;
+struct PlyrInfo_t;
 
 struct State_800E4494 {
     unsigned char mUnknown0;
@@ -25,7 +25,7 @@ struct State_800E4494 {
     char mUnknown34[2];
     union {
         int mUnknown36;
-        Object_80039F5C *mpUnknown36;
+        PlyrInfo_t *mpUnknown36;
     };
     char mUnknown40[9];
     unsigned char mUnknown49;

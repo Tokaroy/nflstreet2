@@ -5,7 +5,7 @@
 extern "C" int _PlayMotionIsOffMotionSpot(int group, int index, int ref)
 {
     int result = 0;
-    Object_80039F5C *p = PlyrRefGetPlayer(&ref);
+    PlyrInfo_t *p = PlyrRefGetPlayer(&ref);
 
     if (p != 0) {
         PlayMotionEntry_t *pEntry = &_PlayMotion_pState->mEntries[group][index];
@@ -35,7 +35,7 @@ extern "C" int _PlayMotionIsSlotPlayer(int group, int index, int ref)
     return 0;
 }
 
-extern "C" int _PlayMotionIsRouteFree(Object_80039F5C *p)
+extern "C" int _PlayMotionIsRouteFree(PlyrInfo_t *p)
 {
     unsigned int i = 0;
     PlayBookPlay_t *pRecord = PlayBookGetPlay(p->mIdBytes[2]);
@@ -57,7 +57,7 @@ extern "C" void PlayMotionPruneEntries(void)
     for (i = 0; i <= 1; i++) {
         for (j = 0; j <= 4; j++) {
             PlayMotionEntry_t *pEntry = &_PlayMotion_pState->mEntries[i][j];
-            Object_80039F5C *p = PlyrRefGetPlayer(&pEntry->mUnknown28[0]);
+            PlyrInfo_t *p = PlyrRefGetPlayer(&pEntry->mUnknown28[0]);
 
             if (p != 0 && _PlayMotionIsRouteFree(p) == 0) {
                 memset(pEntry, 0, sizeof(PlayMotionEntry_t));
@@ -106,7 +106,7 @@ extern "C" void PlayMotionBuildEntries(void)
                 names[0] = _PlayMotion_aSlotNames[group][slot];
                 row = PlaySetFindRow(pObject, (unsigned char)i, names);
                 if (row != -1 && pEntry->mUnknown46 <= 4) {
-                    Object_80039F5C *pPlayer = PlyrGet(team, i);
+                    PlyrInfo_t *pPlayer = PlyrGet(team, i);
                     PlayBookPosition_t *pZone;
 
                     pEntry->mUnknown3C[pEntry->mUnknown46] = row;
@@ -178,7 +178,7 @@ extern "C" void PlayMotionCycleSelection(int direction)
     int team;
     PlayBookFormation_t *pObject;
     unsigned int count;
-    Object_80039F5C *p;
+    PlyrInfo_t *p;
     PlayMotionEntry_t *pEntry;
 
     PlyrRefSetPlayer(0, &ref);
@@ -235,7 +235,7 @@ extern "C" void PlayMotionCycleSelection(int direction)
     }
 }
 
-extern "C" int PlayMotionIsAtSpot(Object_80039F5C *p, FieldPoint_t *pPoint)
+extern "C" int PlayMotionIsAtSpot(PlyrInfo_t *p, FieldPoint_t *pPoint)
 {
     FieldPoint_t spot;
     FieldPoint_t target;
@@ -293,7 +293,7 @@ extern "C" void PlayMotionStartRandom(int index, unsigned char chance)
     _PlayMotion_pState->mUnknown2E4 = 0;
 }
 
-extern "C" void PlayMotionMovePlayers(Object_80039F5C *p, int group)
+extern "C" void PlayMotionMovePlayers(PlyrInfo_t *p, int group)
 {
     int found = 0;
     int alternate = 0;
@@ -360,7 +360,7 @@ extern "C" void PlayMotionMovePlayers(Object_80039F5C *p, int group)
                     pPoint = &pZone->mUnknown18;
                 }
                 if (!PlayMotionIsAtSpot(p, pPoint)) {
-                    Message_800F01CC message;
+                    PlyrStateMsg_t message;
 
                     PlaySetSwapRow(pObject, row, p->mIdBytes[1]);
                     PlaySetGetEntry(pObject, p->mIdBytes[1], 0);
@@ -386,7 +386,7 @@ extern "C" void PlayMotionUpdateNothing(void)
 {
 }
 
-extern "C" int PlayMotionCanSend(Object_80039F5C *p, int value)
+extern "C" int PlayMotionCanSend(PlyrInfo_t *p, int value)
 {
     if (p == 0 || _PlayMotion_pState->mUnknown2E4 == 0) {
         return 0;
@@ -398,7 +398,7 @@ extern "C" int PlayMotionCanSend(Object_80039F5C *p, int value)
     unsigned int count = ScrmGetTeamPlayerCount(team);
 
     for (; i < count; i++) {
-        Object_80039F5C *pPlayer = PlyrGet(team, i);
+        PlyrInfo_t *pPlayer = PlyrGet(team, i);
         if (pPlayer->mpState->mId != 61 && pPlayer->mMotion.mUnknown28 > gPlyrMoveFwdSpeed * 0.14f) {
             result = 0;
             break;
@@ -522,7 +522,7 @@ extern "C" void PlayMotionBegin(void)
 
 extern "C" void PlayMotionSendRight(void)
 {
-    Object_80039F5C *p = PlyrRefGetPlayer(&_PlayMotion_pState->mUnknown2D0);
+    PlyrInfo_t *p = PlyrRefGetPlayer(&_PlayMotion_pState->mUnknown2D0);
 
     if (PlayMotionCanSend(p, 0) != 0 && _PlayMotion_pState->mUnknown2E0 != 0) {
         PlayMotionBuildEntries();
@@ -533,7 +533,7 @@ extern "C" void PlayMotionSendRight(void)
 
 extern "C" void PlayMotionSendLeft(void)
 {
-    Object_80039F5C *p = PlyrRefGetPlayer(&_PlayMotion_pState->mUnknown2D0);
+    PlyrInfo_t *p = PlyrRefGetPlayer(&_PlayMotion_pState->mUnknown2D0);
 
     if (PlayMotionCanSend(p, 1) != 0 && _PlayMotion_pState->mUnknown2E0 != 1) {
         PlayMotionBuildEntries();
@@ -653,7 +653,7 @@ extern "C" int PlayMotionCheckSnap(void)
 
     unsigned int count = ScrmGetTeamPlayerCount(team);
     for (unsigned short i = 0; i < count; i++) {
-        Object_80039F5C *p = PlyrGet(team, i);
+        PlyrInfo_t *p = PlyrGet(team, i);
         switch (p->mUnknown2914) {
         case 0:
             break;

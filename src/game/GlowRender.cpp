@@ -35,12 +35,12 @@ void GXSetProjection(Mtx44, int);
 void GXGetProjectionv(float *);
 float Vec3DotProduct(void *, void *);
 void Vec2Lerp(float *, float *, float *, float);
-void Vec3Mat33Mul(Vector_80039F5C *, Vector_80039F5C *);
+void Vec3Mat33Mul(Vec3_t *, Vec3_t *);
 void Vec4Mat44Mul(float *, float *);
 float SyncRandGetFloat(int);
 unsigned char ParticleTrailIsEnabled(void);
 GlowTexture_t *GlowGetTexture(int);
-void GlowTransformPoint(Vector_80039F5C *, Vector_80039F5C *);
+void GlowTransformPoint(Vec3_t *, Vec3_t *);
 int GlibGetWidescreenMode(void);
 int GlibGetScreenLetterBoxHeight(void);
 int GlibGetScreenHeight(void);
@@ -51,7 +51,7 @@ void TMTextureTexNew(void *, void *, int, int, int, int, int, int);
 void TMTextureClutNew(void *, void *, int, int, int);
 void TMTextureTexDelete(void *);
 void TMTextureClutDelete(void *);
-float GlowProject(float *, Vector_80039F5C *);
+float GlowProject(float *, Vec3_t *);
 extern float lbl_803EB758[2];
 extern ParticleTrailColor_t gParticleTrail_aPointColors[];
 }
@@ -122,7 +122,7 @@ void ParticleTrailDraw(ParticleTrailSet_t *p)
 }
 
 // FAKEMATCH: An advancing cursor and volatile local reads retain the vertex loads before FIFO writes.
-static inline void _FxPosition(volatile Vector_80039F5C *&v)
+static inline void _FxPosition(volatile Vec3_t *&v)
 {
     float x = v->mX;
     float z = v->mZ;
@@ -136,11 +136,11 @@ void GlowRender(Glow_t *p)
 {
     float projected[4];
     float saved[7];
-    Vector_80039F5C corners[4];
-    Vector_80039F5C facing;
+    Vec3_t corners[4];
+    Vec3_t facing;
     float angle = 1.0f;
-    Vector_80039F5C axis = {0.0f, 0.0f, -1.0f};
-    Vector_80039F5C position;
+    Vec3_t axis = {0.0f, 0.0f, -1.0f};
+    Vec3_t position;
     Mtx44 projection;
     float screen[2], center[2];
     float size = 0.0f;
@@ -254,7 +254,7 @@ void GlowRender(Glow_t *p)
             color.a = (unsigned char)(alpha * 255.0f);
             GXSetChanMatColor(GX_COLOR0A0, color);
             GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT0, 4);
-            volatile Vector_80039F5C *vertex = corners;
+            volatile Vec3_t *vertex = corners;
             _FxPosition(vertex);
             GXTexCoord2f32(0.0f, 0.0f);
             _FxPosition(vertex);
@@ -269,7 +269,7 @@ void GlowRender(Glow_t *p)
     GXSetZMode(GX_ENABLE, GX_LEQUAL, GX_ENABLE);
 }
 
-float GlowProject(float *out, Vector_80039F5C *position)
+float GlowProject(float *out, Vec3_t *position)
 {
     float clip[4];
     float normalized[3];
@@ -356,7 +356,7 @@ void GlowDraw(void *unused, Glow_t *p)
                 int height = GlibGetScreenLetterBoxHeight();
                 projected[1] *= (float)height / (float)GlibGetScreenHeight();
             }
-            if (value > FieldMarkerReadDepth(projected[0], projected[1]) || !GlowIsOnScreen((Vector_80039F5C *)projected)) p->mUnknown11 = 0;
+            if (value > FieldMarkerReadDepth(projected[0], projected[1]) || !GlowIsOnScreen((Vec3_t *)projected)) p->mUnknown11 = 0;
             else p->mUnknown11 = 1;
         } else {
             p->mUnknown11 = 0;

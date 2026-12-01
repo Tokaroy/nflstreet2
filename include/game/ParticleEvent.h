@@ -3,14 +3,14 @@
 
 #include "game/ParticleSys.h"
 
-struct Object_80039F5C;
+struct PlyrInfo_t;
 
 /* One 0x60-byte entry of the pool at _Particles_pEventPool. */
 struct ParticleEvent_t {
     int mType;
     unsigned char mUnknown04;
     float (*mUnknown08)[4][4];
-    Object_80039F5C *mUnknown0C;
+    PlyrInfo_t *mUnknown0C;
     void *mUnknown10;
     int mUnknown14;
     PsysEmitter_t *mUnknown18;

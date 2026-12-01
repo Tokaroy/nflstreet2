@@ -7,8 +7,8 @@
 
 #include <math.h>
 #include "game/StyleTracker.h"
-#include "game/Input_800B6D34.h"
-#include "game/Object_80039F5C.h"
+#include "game/PlyrCtrlInput.h"
+#include "game/PlyrInfo.h"
 #include "game/AudmonEvent.h"
 #include "game/Ball.h"
 #include "game/ScrmGetBallSpot.h"
@@ -17,11 +17,11 @@
 #include "game/PlyrCtrlGetTeamPad.h"
 
 extern "C" {
-void PlyrOverlayAnimNotify(Object_80039F5C *p, int a, int b);
+void PlyrOverlayAnimNotify(PlyrInfo_t *p, int a, int b);
 int GameSkillGetTeamLevel(int team);
-int TurboTrySpend(Object_80039F5C *p, int a, int b);
-Object_80039F5C *AssignFindNearestInCone(Object_80039F5C *p, int team, unsigned char a, unsigned char count, int angle, float *pOut, int b);
-float fn_80124FE0(Object_80039F5C *p, int kind);
+int TurboTrySpend(PlyrInfo_t *p, int a, int b);
+PlyrInfo_t *AssignFindNearestInCone(PlyrInfo_t *p, int team, unsigned char a, unsigned char count, int angle, float *pOut, int b);
+float fn_80124FE0(PlyrInfo_t *p, int kind);
 int MiniGameGetType(void);
 void TutorialSetMoveDone(int a, int b);
 int ScrmTestPlayFlag(int bit);
@@ -34,14 +34,14 @@ extern float lbl_803EACB4;
 extern float lbl_803EACB8;
 extern unsigned char lbl_803EACBC;
 
-void PlayerMoveGetRunMode(Object_80039F5C *p, unsigned char *pOut);
-int PlayerMoveGetKind(Object_80039F5C *p);
-int PlayerMoveIsVariantPending(Object_80039F5C *p);
+void PlayerMoveGetRunMode(PlyrInfo_t *p, unsigned char *pOut);
+int PlayerMoveGetKind(PlyrInfo_t *p);
+int PlayerMoveIsVariantPending(PlyrInfo_t *p);
 }
 
-extern "C" unsigned char PlayerMoveStickVariant(Object_80039F5C *p)
+extern "C" unsigned char PlayerMoveStickVariant(PlyrInfo_t *p)
 {
-    Input_800B6D34 input;
+    PlyrCtrlInput_t input;
 
     PlyrCtrlReadInput(p, &input);
     unsigned char result = p->mUnknown1228.mUnknown4;
@@ -73,7 +73,7 @@ extern "C" unsigned char PlayerMoveRandomVariant(void)
     return lbl_803EACAC[i];
 }
 
-extern "C" void PlayerMoveUpdateRun(Object_80039F5C *p)
+extern "C" void PlayerMoveUpdateRun(PlyrInfo_t *p)
 {
     PlayerMove_t *pBlock = &p->mUnknown1228;
 
@@ -98,7 +98,7 @@ extern "C" void PlayerMoveUpdateRun(Object_80039F5C *p)
     PlyrOverlayAnimNotify(p, 6, 0);
 }
 
-extern "C" void PlayerMoveGetRunMode(Object_80039F5C *p, unsigned char *pOut)
+extern "C" void PlayerMoveGetRunMode(PlyrInfo_t *p, unsigned char *pOut)
 {
     PlayerMove_t *pBlock = &p->mUnknown1228;
 
@@ -112,10 +112,10 @@ extern "C" void PlayerMoveGetRunMode(Object_80039F5C *p, unsigned char *pOut)
     }
 }
 
-extern "C" int PlayerMoveTryStartRun(Object_80039F5C *p)
+extern "C" int PlayerMoveTryStartRun(PlyrInfo_t *p)
 {
     int result = 0;
-    Object_800B26B0 *pMotion = &p->mMotion;
+    Motion_t *pMotion = &p->mMotion;
     ScrmGetBallSpot();
     PlayerMove_t *pBlock = &p->mUnknown1228;
     unsigned char enable = 0;
@@ -129,7 +129,7 @@ extern "C" int PlayerMoveTryStartRun(Object_80039F5C *p)
             if (c >= 20) special = 1;
         }
         if (p->mFlags & 0x4000) {
-            Input_800B6D34 input;
+            PlyrCtrlInput_t input;
             PlyrCtrlReadInput(p, &input);
             if (input.mUnknown96 & 1) {
                 enable = 2;
@@ -242,7 +242,7 @@ extern "C" void PlayerMoveTickAll(void)
     for (unsigned char team = 0; team <= 1; team++) {
         unsigned int count = ScrmGetTeamPlayerCount(team);
         for (unsigned char i = 0; i < count; i++) {
-            Object_80039F5C *pPlayer = PlyrGet(team, i);
+            PlyrInfo_t *pPlayer = PlyrGet(team, i);
             PlayerMove_t *pBlock = &pPlayer->mUnknown1228;
             if (pBlock->mUnknown11 != 0) {
                 if (--pBlock->mUnknown11 == 0 && pBlock->mUnknown0 == 2) {
@@ -264,7 +264,7 @@ extern "C" void PlayerMoveResetAll(void)
     for (unsigned char team = 0; team <= 1; team++) {
         unsigned int count = ScrmGetTeamPlayerCount(team);
         for (unsigned char i = 0; i < count; i++) {
-            Object_80039F5C *pPlayer = PlyrGet(team, i);
+            PlyrInfo_t *pPlayer = PlyrGet(team, i);
             PlayerMove_t *pBlock = &pPlayer->mUnknown1228;
             pBlock->mUnknown0 = 0;
             pBlock->mUnknown8 = 0;
@@ -274,12 +274,12 @@ extern "C" void PlayerMoveResetAll(void)
     }
 }
 
-extern "C" int PlayerMoveGetKind(Object_80039F5C *p)
+extern "C" int PlayerMoveGetKind(PlyrInfo_t *p)
 {
     return p->mUnknown1228.mUnknown0;
 }
 
-extern "C" int PlayerMoveGetRunVariant(Object_80039F5C *p)
+extern "C" int PlayerMoveGetRunVariant(PlyrInfo_t *p)
 {
     PlayerMove_t *pBlock = &p->mUnknown1228;
 
@@ -292,7 +292,7 @@ extern "C" int PlayerMoveGetRunVariant(Object_80039F5C *p)
     return 32;
 }
 
-extern "C" void PlayerMoveBegin(Object_80039F5C *p, int a, int b)
+extern "C" void PlayerMoveBegin(PlyrInfo_t *p, int a, int b)
 {
     PlayerMove_t *pBlock = &p->mUnknown1228;
 
@@ -301,7 +301,7 @@ extern "C" void PlayerMoveBegin(Object_80039F5C *p, int a, int b)
     pBlock->mUnknown9 = 255;
 }
 
-extern "C" void PlayerMoveSetResult(Object_80039F5C *p, int a)
+extern "C" void PlayerMoveSetResult(PlyrInfo_t *p, int a)
 {
     unsigned char value = 255;
 
@@ -330,7 +330,7 @@ extern "C" void PlayerMoveSetResult(Object_80039F5C *p, int a)
     }
 }
 
-extern "C" void PlayerMoveClear(Object_80039F5C *p)
+extern "C" void PlayerMoveClear(PlyrInfo_t *p)
 {
     PlayerMove_t *pBlock = &p->mUnknown1228;
 
@@ -339,7 +339,7 @@ extern "C" void PlayerMoveClear(Object_80039F5C *p)
     pBlock->mUnknown9 = 255;
 }
 
-extern "C" int PlayerMoveIsVariantPending(Object_80039F5C *p)
+extern "C" int PlayerMoveIsVariantPending(PlyrInfo_t *p)
 {
     PlayerMove_t *pBlock = &p->mUnknown1228;
     int result = 0;

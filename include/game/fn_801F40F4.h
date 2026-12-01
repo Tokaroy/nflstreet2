@@ -18,7 +18,7 @@ struct SndStreamFile_t {
 };
 
 /* Status that SndStreamGetStatus writes for a playing sound. */
-struct Status_801F4834 {
+struct SndStreamPlayStatus_t {
     int mUnknown0;
     int mUnknown4;
     char mUnknown8[8];
@@ -28,7 +28,7 @@ extern "C" {
 int SndPlayPatch(int a, int b, Info_801F40F4 *pInfo);
 void SndFillPatchOpts(Info_801F40F4 *pInfo);
 int SndStreamQueueFile(int handle, SndStreamFile_t *pPair, int a, int b);
-void SndStreamGetStatus(int handle, Status_801F4834 *pStatus);
+void SndStreamGetStatus(int handle, SndStreamPlayStatus_t *pStatus);
 }
 
 #endif

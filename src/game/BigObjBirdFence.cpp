@@ -18,7 +18,7 @@ void DynObjSetPartState(BigObj_t *pItem, int a, int b);
 BigObj_t *BigObjFindLinkedByGroup(int key);
 void BigObjClearFlag(BigObj_t *pItem);
 void BigObjSetFlag(BigObj_t *pItem);
-void AudmonEventPostId(int type, Vector_80039F5C *pPos, int id, int a, int b, int c);
+void AudmonEventPostId(int type, Vec3_t *pPos, int id, int a, int b, int c);
 int ScrmIsFieldFlipped(void);
 int AnimStStartState(void *pA, void *pB, void *pC, unsigned short key, float value, void *p);
 unsigned short AnimStGetCurrentState(void *p);
@@ -80,7 +80,7 @@ int BigObjBirdUpdate(BigObjInst *pObject, BigObj_t *pItem, int mode)
             } else {
                 BigObjClearFlag(pItem);
             }
-            Vector_80039F5C pos;
+            Vec3_t pos;
             pos.mX = pObject->mUnknown360.mX;
             pos.mY = pObject->mUnknown360.mY;
             pos.mZ = pObject->mUnknown360.mZ;
@@ -197,7 +197,7 @@ int BigObjFenceUpdate(BigObjInst *pObject, BigObj_t *pItem, int mode)
             float y = pObject->mUnknown360.mY;
             float z = pObject->mUnknown360.mZ;
             pObject->mUnknown380 = 0;
-            Vector_80039F5C pos;
+            Vec3_t pos;
             pos.mX = x;
             pos.mY = y;
             pos.mZ = z;

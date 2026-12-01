@@ -48,7 +48,7 @@ extern "C" void PlayResultApplyEvents(PlayResultState_t *state,ScrmPlayResult_t 
         PlayTrackSetFlag11(team,0);
     }
     for(unsigned short i=0;i<count;++i) {
-        Record_800B15FC *e=GameEventGetRecord(i);
+        GameEventRecord_t *e=GameEventGetRecord(i);
         switch(e->mUnknown14) {
         case 3:
             state->mUnknown0=1;
@@ -82,7 +82,7 @@ extern "C" void PlayResultApplyEvents(PlayResultState_t *state,ScrmPlayResult_t 
             ref=e->mUnknown0;state->mUnknown4=4;special=true;
             out->mUnknown18|=0x8000;
             if(!(fabsf(e->mUnknownC-point.mX)<=4.0f))PlayTrackSetResult(team,5);
-            if(tracked && e->mUnknown8)PlayTrackSetEntryByteC(team,((Object_80039F5C *)e->mUnknown8)->mIdBytes[1]);
+            if(tracked && e->mUnknown8)PlayTrackSetEntryByteC(team,((PlyrInfo_t *)e->mUnknown8)->mIdBytes[1]);
             break;
         case 7:
             ref=e->mUnknown0;state->mUnknown4=3;state->mWord8=1;state->mFloat14=e->mUnknown10;
@@ -153,7 +153,7 @@ extern "C" void PlayResultApplyEvents(PlayResultState_t *state,ScrmPlayResult_t 
 
 extern "C" void PlayResultApplyDowns(PlayResultState_t *state,ScrmPlayResult_t *out)
 {
-    Object_80039F5C *ballPlayer=BallGetCurrentHolder();
+    PlyrInfo_t *ballPlayer=BallGetCurrentHolder();
     bool removed=false,process=true;
     int previous=ScrmGetDown();
     FieldPoint_t point=ScrmGetBallSpot();
@@ -359,7 +359,7 @@ extern "C" void PlayResultSetSummaryKind(ScrmPlayResult_t *out)
             else _PlayResult_aSummary[0].mUnknown0=6;
         } else if((out->mUnknown18&0x18000)==0x8000)_PlayResult_aSummary[0].mUnknown0=12;
         else {
-            Vector_80039F5C pos;
+            Vec3_t pos;
             BallGetPosition(BallGetCurrent(),&pos);
             if(BallGetCurrentHolder()==PlyrGet(ScrmGetSnapOffense(),0) && pos.mX>-ScrmGetSidelineX() && pos.mX<ScrmGetSidelineX() &&
                 pos.mY<ScrmGetBallSpot().mY)_PlayResult_aSummary[0].mUnknown0=8;
@@ -453,7 +453,7 @@ extern "C" void PlayResultCommit(ScrmPlayResult_t *result,ScrmPlayResult_t *inpu
         if(result->mUnknown18&8 && result->mUnknown1D==2 && MiniGameGetType()!=4 && GameOptionsGet(14)==0) {
             int score=GameInfoGetTeamScore(ScrmGetOffenseTeam());
             if(score>=GameOptionsGet(1)) {
-                Vector_80039F5C pos={0};
+                Vec3_t pos={0};
                 BallGetPosition(BallGetCurrent(),&pos);
                 AudmonEventPostArgs(0x5E,&pos,ScrmGetOffenseTeam(),0,0);
             }

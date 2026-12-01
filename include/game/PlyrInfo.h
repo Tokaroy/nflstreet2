@@ -1,14 +1,14 @@
-#ifndef GAME_OBJECT_80039F5C_H
-#define GAME_OBJECT_80039F5C_H
+#ifndef GAME_PLYRINFO_H
+#define GAME_PLYRINFO_H
 
 #include "game/AnimMomentumActor.h"
-#include "game/Message_800F01CC.h"
+#include "game/PlyrStateMsg.h"
 #include "game/AnimPose.h"
-#include "game/Vector_80039F5C.h"
+#include "game/Vec3.h"
 
 struct LevelSurface_t;
 
-struct Block_800CC180 {
+struct PlyrMovePointState_t {
     unsigned short mUnknown0;
     char mUnknown2[6];
     float mUnknown8;
@@ -28,7 +28,7 @@ struct Link_800CDE50 {
    points to. */
 
 /* Rotation built by QuatFromEuler from three angles and reset by QuatIdentity. */
-struct Quat_801EB488 {
+struct Quat_t {
     float mX;
     float mY;
     float mZ;
@@ -39,7 +39,7 @@ struct BigObjInst;
 
 struct PlyrModelRig_t;
 
-/* Block at +44 of Block_80170E64; PlyrModelAddTwist turns the joints at +48. */
+/* Block at +44 of ObjModel_t; PlyrModelAddTwist turns the joints at +48. */
 struct Model_800C8860 {
     char mUnknown0[48];
     PlyrModelRig_t *mpRig;
@@ -48,9 +48,9 @@ struct Model_800C8860 {
 
 /* Block at +4 of the player object; the entries of src/game/Ball.cpp
    hold one at +0. */
-struct Block_80170E64 {
+struct ObjModel_t {
     char mUnknown0[4];
-    Vector_80039F5C mUnknown4;
+    Vec3_t mUnknown4;
     char mUnknown16[4];
     unsigned int mUnknown20;
     /* +24 is the scale PlyrSetScale sets alongside player +768. */
@@ -69,9 +69,9 @@ struct Block_80170E64 {
     };
     void *mpUnknown100;
     char mUnknown104[4];
-    Quat_801EB488 mUnknown108;
-    Vector_80039F5C mUnknown124;
-    Quat_801EB488 mUnknown136;
+    Quat_t mUnknown108;
+    Vec3_t mUnknown124;
+    Quat_t mUnknown136;
     unsigned char mUnknown152;
     char mUnknown153[507];
     LevelSurface_t *mUnknown660;
@@ -87,9 +87,9 @@ struct Block_80170E64 {
 
 /* Motion block at +424, passed to MotionResetDecay, MotionSetTurn, MotionIntegrate,
    MotionApplyInput and MotionAlignToFacing. Angles are 24-bit words. */
-struct Object_800B26B0 {
-    Vector_80039F5C mPos;
-    Vector_80039F5C mUnknown12;
+struct Motion_t {
+    Vec3_t mPos;
+    Vec3_t mUnknown12;
     int mFacing;
     float mUnknown28;
     int mUnknown32;
@@ -103,9 +103,9 @@ struct Object_800B26B0 {
 };
 
 /* The motion functions also reach the word 72 bytes into the block, past
-   the end of Object_800B26B0 (the player object lays it out in mUnknown496). */
-struct MotionTail_800B26B0 {
-    Object_800B26B0 mMotion;
+   the end of Motion_t (the player object lays it out in mUnknown496). */
+struct MotionExt_t {
+    Motion_t mMotion;
     float mUnknown64;
     float mUnknown68;
     float mUnknown72;
@@ -134,8 +134,8 @@ union Flags_80170374 {
    it and PlyrCollideAddImpulse accumulates into it. */
 struct Block_80170374 {
     Flags_80170374 mFlags;
-    Vector_80039F5C mUnknown4;
-    Vector_80039F5C mUnknown16;
+    Vec3_t mUnknown4;
+    Vec3_t mUnknown16;
     float mUnknown28;
     float mUnknown32;
     float mUnknown36;
@@ -152,7 +152,7 @@ struct Block_80170374 {
    the contact point it copies to +56. */
 struct PlyrCollideState_t {
     Block_80170374 mBlock;
-    Vector_80039F5C mUnknown56;
+    Vec3_t mUnknown56;
 };
 
 struct Snapshot_801718E8 {
@@ -235,7 +235,7 @@ struct PlayerMove_t {
 };
 
 /* One entry of the player's message queue (ten 4-byte entries laid out like
-   Message_800F01CC). mpState (+784) points to the first entry, which holds
+   PlyrStateMsg_t). mpState (+784) points to the first entry, which holds
    the current state; bytes are named by offset. */
 struct State_80039F5C {
     unsigned char mId;
@@ -291,7 +291,7 @@ struct Block_8011E240 {
 
 /* Head/body turn at +300, eased towards mTarget by PlyrTurnUpdateTwist (24-bit
    angles); mRate indexes the easing tables. */
-struct Turn_800C8AF0 {
+struct PlyrTurn_t {
     int mAngle[2];
     int mSpeed[2];
     int mTarget[2];
@@ -312,13 +312,13 @@ struct Target_800A3E84 {
     short mValue;
 };
 
-struct Object_80039F5C {
+struct PlyrInfo_t {
     /* Read both as a word and byte by byte (+1 index, +2 team). */
     union {
         int mId;
         unsigned char mIdBytes[4];
     };
-    Block_80170E64 *mpUnknown4;
+    ObjModel_t *mpUnknown4;
     unsigned char mUnknown8;
     unsigned char mUnknown9[3];
     unsigned int mFlags;
@@ -341,7 +341,7 @@ struct Object_80039F5C {
     int mUnknown296;
     union {
         char mUnknown300[36];
-        Turn_800C8AF0 mTurn;
+        PlyrTurn_t mTurn;
     };
     union {
         struct {
@@ -354,7 +354,7 @@ struct Object_80039F5C {
             unsigned char mUnknown354;
             char mUnknown355[5];
         };
-        Block_800CC180 mUnknown336Block;
+        PlyrMovePointState_t mUnknown336Block;
         /* State 17 keeps a packed player reference at +336 and a flag at +351
            (PlyrContactStartTriple). */
         Link_800CDE50 mUnknown336Link;
@@ -364,7 +364,7 @@ struct Object_80039F5C {
             char mUnknown336Words[8];
             int mUnknown344Word;
             char mUnknown348[4];
-            Object_80039F5C *mpUnknown352;
+            PlyrInfo_t *mpUnknown352;
         };
     };
     unsigned char mUnknown360;
@@ -374,7 +374,7 @@ struct Object_80039F5C {
     char mUnknown393[9];
     unsigned char mUnknown402;
     char mUnknown403[21];
-    Object_800B26B0 mMotion;
+    Motion_t mMotion;
     float mUnknown488;
     float mUnknown492;
     char mUnknown496[4];
@@ -462,7 +462,7 @@ struct Object_80039F5C {
         };
         Block_800C8330 mUnknown1160Wide;
     };
-    Object_80039F5C *mpUnknown1224;
+    PlyrInfo_t *mpUnknown1224;
     PlayerMove_t mUnknown1228;
     Object_800CE674 mUnknown1240;
     char mUnknown1244[1656];
@@ -500,9 +500,9 @@ struct Object_80039F5C {
 };
 
 extern "C" {
-Object_80039F5C *PlyrGet(int team, unsigned short index);
-Object_80039F5C *PlyrRefGetPlayer(int *pRef);
-void PlyrGetJointWorldPos(Object_80039F5C *p, int joint, Vector_80039F5C *pOut, void *pA);
+PlyrInfo_t *PlyrGet(int team, unsigned short index);
+PlyrInfo_t *PlyrRefGetPlayer(int *pRef);
+void PlyrGetJointWorldPos(PlyrInfo_t *p, int joint, Vec3_t *pOut, void *pA);
 }
 
 #endif

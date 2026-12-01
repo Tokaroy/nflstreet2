@@ -16,11 +16,11 @@
 #include "game/ScrmPlayResult.h"
 #include "game/Vec2Distance.h"
 #include "game/Block_800C9D6C.h"
-#include "game/Block_801BE60C.h"
+#include "game/AnimStStateData.h"
 #include "game/GamePlayState.h"
 #include "game/GamebreakerTeamState.h"
 #include "game/GamebreakerSceneState.h"
-#include "game/Params_80092E54.h"
+#include "game/AnmsSceneParams.h"
 #include "game/Frame_800DF7CC.h"
 #include "game/StoryEvents.h"
 #include <string.h>
@@ -38,20 +38,20 @@
 #include "game/QuarterEndPhase.h"
 #include "game/FELoop.h"
 #include "game/InGame.h"
-#include "game/Input_800B6D34.h"
+#include "game/PlyrCtrlInput.h"
 #include "game/GameModules.h"
-#include "game/Message_800F01CC.h"
-#include "game/Object_80039F5C.h"
-#include "game/Object_8003DEC4.h"
+#include "game/PlyrStateMsg.h"
+#include "game/PlyrInfo.h"
+#include "game/PlyrObj.h"
 #include "game/BigObj.h"
 #include "game/Object_8008044C.h"
 #include "game/Query_800CE770.h"
-#include "game/RecordList_8002E7C0.h"
-#include "game/Record_800B15FC.h"
+#include "game/ReplayShotList.h"
+#include "game/GameEventRecord.h"
 #include "game/Settings_800B4448.h"
 #include "game/PlayCallState.h"
 #include "game/PlayMotionState.h"
-#include "game/Table_80089904.h"
+#include "game/AnimFileStateAnimList.h"
 #include "game/PlayBookTeam.h"
 #include "game/Replay.h"
 #include "game/BigObjInst.h"
@@ -77,8 +77,8 @@
 #include "game/AnimPlayback.h"
 #include "game/GamePlayGetMode.h"
 #include "game/Record_8011F4F8.h"
-#include "game/State_800FDA58.h"
-#include "game/Object_801BC084.h"
+#include "game/PlyrLineUpState.h"
+#include "game/AnimFileSlotData.h"
 #include "game/Challenge.h"
 #include "game/PlayBookGetPlay.h"
 #include "game/ScrmGetBallSpot.h"
@@ -144,7 +144,7 @@ struct TimedSlotPool_t {
 
 /* .sbss words at 0x803EC94C: a player pointer followed by two bytes. */
 struct HandoffCamState_t {
-    Object_80039F5C *mpUnknown0;
+    PlyrInfo_t *mpUnknown0;
     unsigned char mUnknown4;
     unsigned char mUnknown5;
 };
@@ -184,10 +184,10 @@ extern PreGameState_t *_PreGame_pState;
 extern int _PreGame_apSceneBuffers[2];
 extern int _PreGame_iUnused;
 
-extern Vector_80039F5C _Anms_avOutline[10];
+extern Vec3_t _Anms_avOutline[10];
 extern float _Anms_afSavedScales[14];
 extern AnimSeqDynSlot_t _AnimSeq_aDynSlots[2];
-extern Params_80092E54 _Anms_sPreviewParams;
+extern AnmsSceneParams_t _Anms_sPreviewParams;
 extern int _Anms_aiPinnedPlayers[14];
 extern AnimPlaybackSlot_t _AnimPlayback_aSlots[2];
 extern Record_80097518 _CatchAnim_aStateLists[3];
@@ -197,8 +197,8 @@ extern StadiumState_t _Stadium_sState;
 
 struct SortListItem_t;
 
-typedef int (*Handler_800B4D7C)(Table_80089904 *pTable, unsigned short key, void *pRecord,
-                                AnimChannel_t *pEntries, Object_80039F5C *p, unsigned int phase);
+typedef int (*Handler_800B4D7C)(AnimFileStateAnimList_t *pTable, unsigned short key, void *pRecord,
+                                AnimChannel_t *pEntries, PlyrInfo_t *p, unsigned int phase);
 
 /* 8-byte records of the three 50-entry lists at 0x8030FF40. */
 struct SortListEntry_t {
@@ -209,19 +209,19 @@ struct SortListEntry_t {
 
 /* 3044-byte records of the array at 0x803103F0. */
 struct StateAnimList_t {
-    Table_80089904 mTable;
+    AnimFileStateAnimList_t mTable;
     unsigned char mUnknown12[3032];
 };
 
-extern Callback_800A3530 _PlyrOverlayAnim_apHandlers[11];
+extern PlyrOverlayAnimStateFn_t _PlyrOverlayAnim_apHandlers[11];
 extern int _PlyrOverlayAnim_aUnusedBlend[265];
-extern Object_80039F5C *_Gamebreaker_apTintedPlayers[2][2];
+extern PlyrInfo_t *_Gamebreaker_apTintedPlayers[2][2];
 extern int _Gamebreaker_aUnusedBss[6];
 extern GamebreakerSceneState_t _GamebreakerScene_sState;
 extern FeatAward_t _GameEnd_sFeatAward;
 extern Entry_80219044 _GameEnd_sFeatNameArg;
 extern Entry_80219044 _GameEnd_sFeatTextArg;
-extern int (*_PlyrHand_apHandlers[6])(Table_80089904 *pTable, unsigned short key, void *pRecord,
+extern int (*_PlyrHand_apHandlers[6])(AnimFileStateAnimList_t *pTable, unsigned short key, void *pRecord,
                               AnimChannel_t *pEntries, PlyrSlot_t *p, unsigned int phase);
 extern AnimBlendList _PlyrHand_sBlendList;
 extern void *_PlyrHand_apFrames[11];
@@ -233,7 +233,7 @@ extern PenaltyState_t _PenaltyCall_sSaved;
 extern Handler_800B4D7C _PlyrAnim_apHandlers[248];
 extern SortListEntry_t _SortList_aEntries[3][50];
 extern StateAnimList_t _PlyrAnim_aContactLists[10];
-extern Object_80039F5C *_PlyrContact_apTacklers[7];
+extern PlyrInfo_t *_PlyrContact_apTacklers[7];
 extern StateAnimList_t _PlyrTurnAnim_sState143List;
 extern StateAnimList_t _PlyrTurnAnim_sState144List;
 
@@ -291,17 +291,6 @@ struct AnimPlaybackSys_t {
 
 typedef Item_80097440 Item_8009A63C;
 
-/* Record passed to GameClockTimerIsExpired-GameClockTimerCountUp. Only the accessed words are
-   declared; the size is unknown. */
-struct GameClockTimer_t {
-    unsigned char mUnknown0[4];
-    unsigned int mUnknown4;
-    unsigned int mUnknown8;
-    unsigned char mUnknownC[4];
-    unsigned int mUnknown10;
-    int mUnknown14;
-};
-
 extern "C" {
 int Crc32Update(const void *p, int size, int seed);
 }
@@ -323,7 +312,7 @@ unsigned char AnimFileGetVirtualLoadStatus(unsigned short index);
 }
 
 extern "C" {
-Object_80039F5C *PlyrFindByPoid(int id);
+PlyrInfo_t *PlyrFindByPoid(int id);
 }
 
 extern "C" {
@@ -361,7 +350,7 @@ void Vec2Sub(void *pOut, void *pA, void *pB);
 }
 
 extern "C" {
-void PlyrStateQueuePush(int a, State_80039F5C *pState, Message_800F01CC *pMessage, Object_80039F5C *p);
+void PlyrStateQueuePush(int a, State_80039F5C *pState, PlyrStateMsg_t *pMessage, PlyrInfo_t *p);
 }
 
 extern "C" {
@@ -393,11 +382,11 @@ void BannerShow(unsigned short a, unsigned short b, int c, int d);
 }
 
 extern "C" {
-Object_80039F5C *PlyrFindByRole(int team, int a, unsigned char n);
+PlyrInfo_t *PlyrFindByRole(int team, int a, unsigned char n);
 }
 
 extern "C" {
-int AnimSeqCamGetFileFlag(Actor_801C009C *pActor);
+int AnimSeqCamGetFileFlag(AnmsSeqBank_t *pActor);
 }
 
 extern "C" {
@@ -456,7 +445,7 @@ extern AnmsCastOverride_t _Anms_sCastOverride;
 }
 
 extern "C" {
-extern Entry_8009B87C _Anms_sCelebBlockEntry;
+extern CelebrationBlockFns_t _Anms_sCelebBlockEntry;
 }
 
 extern "C" {
@@ -480,11 +469,11 @@ extern int _Anms_aiLineupIds[5][5];
 }
 
 extern "C" {
-extern Vector_80039F5C _Anms_avOutline[];
+extern Vec3_t _Anms_avOutline[];
 }
 
 extern "C" {
-extern Params_80092E54 _Anms_sPreviewParams;
+extern AnmsSceneParams_t _Anms_sPreviewParams;
 }
 
 extern "C" {
@@ -589,7 +578,7 @@ unsigned char ReplayIsShowing(Type_803EA368 *p);
 }
 
 extern "C" {
-void ReplayShotListClear(RecordList_8002E7C0 *pList);
+void ReplayShotListClear(ReplayShotList_t *pList);
 }
 
 extern "C" {
@@ -613,11 +602,11 @@ extern unsigned char _Catch_bEvenParity;
 }
 
 extern "C" {
-extern Block_8009AB34 *_CatchUp_pState;
+extern CatchUpState_t *_CatchUp_pState;
 }
 
 extern "C" {
-extern Block_8009B720 *_Celebration_apBlocks[2];
+extern CelebrationBlock_t *_Celebration_apBlocks[2];
 }
 
 extern "C" {
@@ -641,7 +630,7 @@ extern void *gUISMainInfo;
 }
 
 extern "C" {
-extern Entry_8009B87C _Celebration_sReplayBlockEntry;
+extern CelebrationBlockFns_t _Celebration_sReplayBlockEntry;
 }
 
 extern "C" {
@@ -705,7 +694,7 @@ void CamMainWarpToDest(GameCamera_t *pCamera);
 }
 
 extern "C" {
-void PlyrPoseSetFromModel(Object_80039F5C *p);
+void PlyrPoseSetFromModel(PlyrInfo_t *p);
 }
 
 extern "C" {
@@ -717,7 +706,7 @@ extern int _PlyrTrack_aiLookTargets[14];
 }
 
 extern "C" {
-void PlyrPoseStartBlink(Object_8003DEC4 *pObject);
+void PlyrPoseStartBlink(PlyrObj_t *pObject);
 }
 
 extern "C" {
@@ -725,15 +714,15 @@ int AnimMotCreateWeightList(void *a, void *b, void *c);
 }
 
 extern "C" {
-void PlyrPoseBlendEntries(Object_8003DEC4 *pObject, int a);
+void PlyrPoseBlendEntries(PlyrObj_t *pObject, int a);
 }
 
 extern "C" {
-void PlyrPoseBlendRootAngles(Object_8003DEC4 *pObject, void *a, unsigned short b, void *c);
+void PlyrPoseBlendRootAngles(PlyrObj_t *pObject, void *a, unsigned short b, void *c);
 }
 
 extern "C" {
-void PlyrPoseUpdate(Object_8003DEC4 *pObject);
+void PlyrPoseUpdate(PlyrObj_t *pObject);
 }
 
 extern "C" {
@@ -745,7 +734,7 @@ extern int _PlyrTrack_aiHeadIKParamsSide2[3];
 }
 
 extern "C" {
-extern Vector_80039F5C _PlyrTrack_vHeadOffset;
+extern Vec3_t _PlyrTrack_vHeadOffset;
 }
 
 extern "C" {
@@ -766,14 +755,14 @@ extern int _PlyrTrack_iMaxTurnYaw;
    only these first 240 are known. */
 struct PlayResultSeqRequest_t {
     int mHandle;
-    Params_80092E54 mRequest;
+    AnmsSceneParams_t mRequest;
 };
 
-extern "C" int AnimFileLoadSeqDynamicAsync(unsigned short slot, int id, Actor_801C009C *pActor);
+extern "C" int AnimFileLoadSeqDynamicAsync(unsigned short slot, int id, AnmsSeqBank_t *pActor);
 
-extern "C" void AnimFileCopyBigFileInfo(Actor_801C009C *pActor, Actor_801C009C *pSource);
+extern "C" void AnimFileCopyBigFileInfo(AnmsSeqBank_t *pActor, AnmsSeqBank_t *pSource);
 
-extern "C" unsigned short AnimFileLoadSeqVirtualAsync(int id, void *pData, int size, Actor_801C009C *pActor, int flag);
+extern "C" unsigned short AnimFileLoadSeqVirtualAsync(int id, void *pData, int size, AnmsSeqBank_t *pActor, int flag);
 
 extern "C" void PlyrStateQueueClear(int a, State_80039F5C *pQueue);
 
@@ -793,13 +782,13 @@ extern "C" void CamShotRequestStop(void);
 
 extern "C" int ScrmIsFieldFlipped(void);
 
-extern "C" BigObjInst *BallModelGetLinkedObj(Block_80170E64 *pBlock);
+extern "C" BigObjInst *BallModelGetLinkedObj(ObjModel_t *pBlock);
 
 extern "C" int BigObjAnimRestart(BigObjInst *pBall, int a, int b, int c, unsigned char index);
 
 extern "C" void BallStateChange(Ball_t *pBall, int a, int b);
 
-extern "C" int PlyrStateQueueCallHandler(int a, State_80039F5C *pQueue, int which, int value, Object_80039F5C *p);
+extern "C" int PlyrStateQueueCallHandler(int a, State_80039F5C *pQueue, int which, int value, PlyrInfo_t *p);
 
 extern "C" void PlyrStateQueueRemove(int a, State_80039F5C *pQueue, int id);
 
@@ -901,7 +890,7 @@ void Vec2Rotate(void *pOut, void *pIn, int angle);
 }
 
 extern "C" {
-int AssignGetPursuitHeading(Object_800B26B0 *pA, Object_800B26B0 *pB, float *pVelocity, float speedA, float speedB,
+int AssignGetPursuitHeading(Motion_t *pA, Motion_t *pB, float *pVelocity, float speedA, float speedB,
                 int angle, float distance);
 }
 
@@ -910,12 +899,12 @@ DefReactCounts_t *fn_8011F50C(void);
 }
 
 extern "C" {
-extern Callback_800A3530 _PlyrOverlayAnim_apHandlers[11];
+extern PlyrOverlayAnimStateFn_t _PlyrOverlayAnim_apHandlers[11];
 }
 
 extern "C" {
-extern int (*_DefReact_apTestFuncs[11])(Object_80039F5C *p, Object_80039F5C *pTarget,
-                                Object_80039F5C *pOther, DefReactCounts_t *pPair);
+extern int (*_DefReact_apTestFuncs[11])(PlyrInfo_t *p, PlyrInfo_t *pTarget,
+                                PlyrInfo_t *pOther, DefReactCounts_t *pPair);
 }
 
 extern "C" {
@@ -931,7 +920,7 @@ extern float gPlyrMoveFwdSpeed;
 }
 
 extern "C" {
-extern int (*_DefReact_apSteerFuncs[11])(Object_80039F5C *p, Object_80039F5C *pTarget, int *pState);
+extern int (*_DefReact_apSteerFuncs[11])(PlyrInfo_t *p, PlyrInfo_t *pTarget, int *pState);
 }
 
 typedef State_8011F4EC Record_8011F4EC;
@@ -943,7 +932,7 @@ int PlyrObjsGetCount(void);
 }
 
 extern "C" {
-void fn_80114D50(Object_80039F5C *p, Object_80039F5C *pOther);
+void fn_80114D50(PlyrInfo_t *p, PlyrInfo_t *pOther);
 }
 
 extern "C" {
@@ -1047,19 +1036,19 @@ void RouteArrowUpdateHighlights(void);
 }
 
 extern "C" {
-int PossTestCarrierBall(Object_80039F5C *p);
+int PossTestCarrierBall(PlyrInfo_t *p);
 }
 
 extern "C" {
-void PlyrContactSendCarrierHit(Object_80039F5C *p);
+void PlyrContactSendCarrierHit(PlyrInfo_t *p);
 }
 
 extern "C" {
-void ScrmSetTackler(Object_80039F5C *p);
+void ScrmSetTackler(PlyrInfo_t *p);
 }
 
 extern "C" {
-void AssignTrySendKnock(Object_80039F5C *p);
+void AssignTrySendKnock(PlyrInfo_t *p);
 }
 
 extern "C" {
@@ -1071,19 +1060,19 @@ int AssignPlayHasSlots(void);
 }
 
 extern "C" {
-Object_80039F5C *PlyrHitGetOpponent(Object_80039F5C *p);
+PlyrInfo_t *PlyrHitGetOpponent(PlyrInfo_t *p);
 }
 
 extern "C" {
-int PlayerMoveGetKind(Object_80039F5C *p);
+int PlayerMoveGetKind(PlyrInfo_t *p);
 }
 
 extern "C" {
-int PlayerActionDiveIsActive(Object_80039F5C *p);
+int PlayerActionDiveIsActive(PlyrInfo_t *p);
 }
 
 extern "C" {
-int HandoffIsStarting(Object_80039F5C *p);
+int HandoffIsStarting(PlyrInfo_t *p);
 }
 
 extern "C" {
@@ -1099,7 +1088,7 @@ State_8011F4EC *fn_8011F4EC(void);
 }
 
 extern "C" {
-Object_80039F5C *fn_800FB9D4(Object_80039F5C *p);
+PlyrInfo_t *fn_800FB9D4(PlyrInfo_t *p);
 }
 
 extern "C" {
@@ -1156,7 +1145,7 @@ extern unsigned int _Turbo_auMoveCost[];
 
 /* Nearby eligible tacklers that PlyrContactCollectTacklers rebuilds; PlyrContactQueryPutFirst copies the
    list into a query and moves the preferred target to the front. */
-extern Object_80039F5C *_PlyrContact_apTacklers[7];
+extern PlyrInfo_t *_PlyrContact_apTacklers[7];
 
 extern "C" {
 void TutorialSetMoveDone(int id, int value);
@@ -1189,7 +1178,7 @@ int BallStateGet(Ball_t *pBall, int *pOut);
 }
 
 extern "C" {
-Object_80039F5C *MiniGameJumpBallGetPlayer(void *pSet, int index);
+PlyrInfo_t *MiniGameJumpBallGetPlayer(void *pSet, int index);
 }
 
 extern "C" {
@@ -1317,7 +1306,7 @@ extern unsigned char _GameEnd_bSingleBuffer;
 }
 
 extern "C" {
-extern Object_80039F5C *_Gamebreaker_apTintedPlayers[2][2];
+extern PlyrInfo_t *_Gamebreaker_apTintedPlayers[2][2];
 }
 
 extern "C" {
@@ -1331,7 +1320,7 @@ void ParticleTrailClearTint(ParticleTrailSet_t *p);
 }
 
 extern "C" {
-void ParticleTrailStopAfterimage(Object_8003DEC4 *p);
+void ParticleTrailStopAfterimage(PlyrObj_t *p);
 }
 
 extern "C" {
@@ -1361,7 +1350,7 @@ extern unsigned char _Gamebreaker_bSavedTrails;
 extern "C" unsigned int TutorialGetLesson(void);
 
 extern "C" {
-void ParticleTrailStopAfterimage(Object_8003DEC4 *pObject);
+void ParticleTrailStopAfterimage(PlyrObj_t *pObject);
 }
 
 extern "C" {
@@ -1401,11 +1390,11 @@ extern unsigned int _Gamebreaker_aPinTagsScene4Late[14];
 }
 
 extern "C" {
-Object_80039F5C *PlyrObjsFindPlayer(Block_80170E64 *object);
+PlyrInfo_t *PlyrObjsFindPlayer(ObjModel_t *object);
 }
 
 extern "C" {
-void PlyrStateQueueExitAndClear(int a, State_80039F5C *pQueue, Object_80039F5C *pObject);
+void PlyrStateQueueExitAndClear(int a, State_80039F5C *pQueue, PlyrInfo_t *pObject);
 }
 
 extern "C" unsigned int _Gamebreaker_aSceneIds[][7];
@@ -1415,7 +1404,7 @@ void HudPost3AOff(void);
 }
 
 extern "C" {
-void MiniGameBenchPlayer(Object_80039F5C *p);
+void MiniGameBenchPlayer(PlyrInfo_t *p);
 }
 
 extern "C" {
@@ -1504,7 +1493,7 @@ unsigned char GameEventFlagsSetFlag1(unsigned char value);
 }
 
 extern "C" {
-int fn_8010A254(Object_80039F5C *p, int kind);
+int fn_8010A254(PlyrInfo_t *p, int kind);
 }
 
 extern "C" {
@@ -1709,112 +1698,112 @@ void SndgNullHook(void);
 extern "C" const char *_PlyrRatings_aAttrNames[];
 
 extern "C" {
-int PlayerActionAnimIdlePhase(Table_80089904 *pTable, unsigned short key, void *pRecord, AnimChannel_t *pEntries, Object_80039F5C *p,
+int PlayerActionAnimIdlePhase(AnimFileStateAnimList_t *pTable, unsigned short key, void *pRecord, AnimChannel_t *pEntries, PlyrInfo_t *p,
               unsigned int phase);
 }
 
 extern "C" {
-int PlayerLocoCyclePhase(Table_80089904 *pTable, unsigned short key, void *pRecord, AnimChannel_t *pEntries, Object_80039F5C *p,
+int PlayerLocoCyclePhase(AnimFileStateAnimList_t *pTable, unsigned short key, void *pRecord, AnimChannel_t *pEntries, PlyrInfo_t *p,
               unsigned int phase);
 }
 
 extern "C" {
-int FEPlyrPoseTransitionCallback(Table_80089904 *pTable, unsigned short key, void *pRecord, AnimChannel_t *pEntries, Object_80039F5C *p,
+int FEPlyrPoseTransitionCallback(AnimFileStateAnimList_t *pTable, unsigned short key, void *pRecord, AnimChannel_t *pEntries, PlyrInfo_t *p,
               unsigned int phase);
 }
 
 extern "C" {
-int fn_800D7E9C(Table_80089904 *pTable, unsigned short key, void *pRecord, AnimChannel_t *pEntries, Object_80039F5C *p,
+int fn_800D7E9C(AnimFileStateAnimList_t *pTable, unsigned short key, void *pRecord, AnimChannel_t *pEntries, PlyrInfo_t *p,
               unsigned int phase);
 }
 
 extern "C" {
-int PlayerLocoHandleMomentumState(Table_80089904 *pTable, unsigned short key, void *pRecord, AnimChannel_t *pEntries,
-                                  Object_80039F5C *p, unsigned int phase);
+int PlayerLocoHandleMomentumState(AnimFileStateAnimList_t *pTable, unsigned short key, void *pRecord, AnimChannel_t *pEntries,
+                                  PlyrInfo_t *p, unsigned int phase);
 }
 
 extern "C" {
-int PlayerLocoMoveCmdPhase(Table_80089904 *pTable, unsigned short key, void *pRecord, AnimChannel_t *pEntries, Object_80039F5C *p,
+int PlayerLocoMoveCmdPhase(AnimFileStateAnimList_t *pTable, unsigned short key, void *pRecord, AnimChannel_t *pEntries, PlyrInfo_t *p,
               unsigned int phase);
 }
 
 extern "C" {
-int PlayerActionAnimDirectionPhase(Table_80089904 *pTable, unsigned short key, void *pRecord, AnimChannel_t *pEntries, Object_80039F5C *p,
+int PlayerActionAnimDirectionPhase(AnimFileStateAnimList_t *pTable, unsigned short key, void *pRecord, AnimChannel_t *pEntries, PlyrInfo_t *p,
               unsigned int phase);
 }
 
 extern "C" {
-int PlayerActionAnimFacingCallback(Table_80089904 *pTable, unsigned short key, void *pRecord, AnimChannel_t *pEntries, Object_80039F5C *p,
+int PlayerActionAnimFacingCallback(AnimFileStateAnimList_t *pTable, unsigned short key, void *pRecord, AnimChannel_t *pEntries, PlyrInfo_t *p,
               unsigned int phase);
 }
 
 extern "C" {
-int PlayerActionAnimTurnPhase(Table_80089904 *pTable, unsigned short key, void *pRecord, AnimChannel_t *pEntries, Object_80039F5C *p,
+int PlayerActionAnimTurnPhase(AnimFileStateAnimList_t *pTable, unsigned short key, void *pRecord, AnimChannel_t *pEntries, PlyrInfo_t *p,
               unsigned int phase);
 }
 
 extern "C" {
-int PlayerActionAnimSpeedBlendPhase(Table_80089904 *pTable, unsigned short key, void *pRecord, AnimChannel_t *pEntries, Object_80039F5C *p,
+int PlayerActionAnimSpeedBlendPhase(AnimFileStateAnimList_t *pTable, unsigned short key, void *pRecord, AnimChannel_t *pEntries, PlyrInfo_t *p,
               unsigned int phase);
 }
 
 extern "C" {
-int PlayerActionAnimReactionPhase(Table_80089904 *pTable, unsigned short key, void *pRecord, AnimChannel_t *pEntries, Object_80039F5C *p,
+int PlayerActionAnimReactionPhase(AnimFileStateAnimList_t *pTable, unsigned short key, void *pRecord, AnimChannel_t *pEntries, PlyrInfo_t *p,
               unsigned int phase);
 }
 
 extern "C" {
-int PlayerActionAnimDepthPhase(Table_80089904 *pTable, unsigned short key, void *pRecord, AnimChannel_t *pEntries, Object_80039F5C *p,
+int PlayerActionAnimDepthPhase(AnimFileStateAnimList_t *pTable, unsigned short key, void *pRecord, AnimChannel_t *pEntries, PlyrInfo_t *p,
               unsigned int phase);
 }
 
 extern "C" {
-int PlayerActionAnimTurnInPlacePhase(Table_80089904 *pTable, unsigned short key, void *pRecord, AnimChannel_t *pEntries, Object_80039F5C *p,
+int PlayerActionAnimTurnInPlacePhase(AnimFileStateAnimList_t *pTable, unsigned short key, void *pRecord, AnimChannel_t *pEntries, PlyrInfo_t *p,
               unsigned int phase);
 }
 
 extern "C" {
-int PlayerActionAnimGenericPhase(Table_80089904 *pTable, unsigned short key, void *pRecord, AnimChannel_t *pEntries, Object_80039F5C *p,
+int PlayerActionAnimGenericPhase(AnimFileStateAnimList_t *pTable, unsigned short key, void *pRecord, AnimChannel_t *pEntries, PlyrInfo_t *p,
               unsigned int phase);
 }
 
 extern "C" {
-int PlyrAlignTurnPhase(Table_80089904 *pTable, unsigned short key, void *pRecord, AnimChannel_t *pEntries, Object_80039F5C *p,
+int PlyrAlignTurnPhase(AnimFileStateAnimList_t *pTable, unsigned short key, void *pRecord, AnimChannel_t *pEntries, PlyrInfo_t *p,
               unsigned int phase);
 }
 
 extern "C" {
-int LooseBallAnimEvent(Table_80089904 *pTable, unsigned short key, void *pRecord, AnimChannel_t *pEntries, Object_80039F5C *p,
+int LooseBallAnimEvent(AnimFileStateAnimList_t *pTable, unsigned short key, void *pRecord, AnimChannel_t *pEntries, PlyrInfo_t *p,
               unsigned int phase);
 }
 
 extern "C" {
-int fn_800F2CB4(Table_80089904 *pTable, unsigned short key, void *pRecord, AnimChannel_t *pEntries, Object_80039F5C *p,
+int fn_800F2CB4(AnimFileStateAnimList_t *pTable, unsigned short key, void *pRecord, AnimChannel_t *pEntries, PlyrInfo_t *p,
               unsigned int phase);
 }
 
 extern "C" {
-int PlayerPassAnimFacingCallback(Table_80089904 *pTable, unsigned short key, void *pRecord, AnimChannel_t *pEntries, Object_80039F5C *p,
+int PlayerPassAnimFacingCallback(AnimFileStateAnimList_t *pTable, unsigned short key, void *pRecord, AnimChannel_t *pEntries, PlyrInfo_t *p,
               unsigned int phase);
 }
 
 extern "C" {
-int fn_8010680C(Table_80089904 *pTable, unsigned short key, void *pRecord, AnimChannel_t *pEntries, Object_80039F5C *p,
+int fn_8010680C(AnimFileStateAnimList_t *pTable, unsigned short key, void *pRecord, AnimChannel_t *pEntries, PlyrInfo_t *p,
               unsigned int phase);
 }
 
 extern "C" {
-int fn_8010BC90(Table_80089904 *pTable, unsigned short key, void *pRecord, AnimChannel_t *pEntries, Object_80039F5C *p,
+int fn_8010BC90(AnimFileStateAnimList_t *pTable, unsigned short key, void *pRecord, AnimChannel_t *pEntries, PlyrInfo_t *p,
               unsigned int phase);
 }
 
 extern "C" {
-int PlyrTakeSnapSelectAnim(Table_80089904 *pTable, unsigned short key, void *pRecord, AnimChannel_t *pEntries, Object_80039F5C *p,
+int PlyrTakeSnapSelectAnim(AnimFileStateAnimList_t *pTable, unsigned short key, void *pRecord, AnimChannel_t *pEntries, PlyrInfo_t *p,
               unsigned int phase);
 }
 
 extern "C" {
-int fn_80110C70(Table_80089904 *pTable, unsigned short key, void *pRecord, AnimChannel_t *pEntries, Object_80039F5C *p,
+int fn_80110C70(AnimFileStateAnimList_t *pTable, unsigned short key, void *pRecord, AnimChannel_t *pEntries, PlyrInfo_t *p,
               unsigned int phase);
 }
 
@@ -1879,19 +1868,20 @@ void PlyrStateQueueClear(int a, State_80039F5C *pQueue);
 }
 
 /* Effect slot returned by PlyrStarGetPulse (laid out as in src/game/PlyrStars.cpp). */
-struct Object_801618D8 {
+struct PlyrStar_t {
     unsigned char mUnknown0[4];
-    Vector_80039F5C mUnknown4;
+    Vec3_t mUnknown4;
     unsigned char mUnknown10[4];
     int mUnknown14;
     float mUnknown18, mUnknown1C;
     unsigned int mUnknown20;
     void *mUnknown24;
-    int mUnknown28, mUnknown2C, mUnknown30, mUnknown34;
+    unsigned int mUnknown28;
+    int mUnknown2C, mUnknown30, mUnknown34;
     float mUnknown38;
     unsigned char mUnknown3C[192];
     int mUnknownFC;
-    Object_80039F5C *mUnknown100;
+    PlyrInfo_t *mUnknown100;
     int mUnknown104;
 };
 
@@ -1900,7 +1890,7 @@ void PlyrRouteShowTeam(int a, int team);
 }
 
 extern "C" {
-Object_801618D8 *PlyrStarGetPulse(int index);
+PlyrStar_t *PlyrStarGetPulse(int index);
 }
 
 extern "C" PracticeVoiceEvent_t *_Practice_apVoiceEvents[];
@@ -1917,7 +1907,7 @@ struct PreGameIntroSlot_t {
             unsigned char mTeam;
         };
     };
-    Object_80039F5C *mpObject;
+    PlyrInfo_t *mpObject;
 };
 
 struct PreGameIntroScene_t {
@@ -2005,7 +1995,7 @@ extern unsigned char _PreGame_uLoadParity;
 }
 
 extern "C" {
-Object_80039F5C *StoryEventsFindLineupPlayer(int type, int position);
+PlyrInfo_t *StoryEventsFindLineupPlayer(int type, int position);
 }
 
 extern "C" {
@@ -2047,7 +2037,7 @@ struct GameSkillState_t {
 };
 
 extern "C" {
-void PlyrClearPendingMsg(Object_80039F5C *p, int a);
+void PlyrClearPendingMsg(PlyrInfo_t *p, int a);
 }
 
 extern "C" {
@@ -2075,7 +2065,7 @@ unsigned char InGameEndGameIsOpen(void);
 }
 
 extern "C" {
-Object_80039F5C *InGameLeaderGetPlayer(int index);
+PlyrInfo_t *InGameLeaderGetPlayer(int index);
 }
 
 extern "C" {
@@ -2201,7 +2191,7 @@ void SndgMusicPumpFrame(int a);
 }
 
 extern "C" {
-int SndgSfxPlay(int index, Vector_80039F5C *pPos);
+int SndgSfxPlay(int index, Vec3_t *pPos);
 }
 
 extern "C" {
@@ -2294,7 +2284,7 @@ struct PlyrHandClip_t {
 
 /* Table filled by AnimFileGetStateAnimList with the room the largest listing needs. */
 struct AnimStateListing_t {
-    Table_80089904 mTable;
+    AnimFileStateAnimList_t mTable;
     unsigned char mUnknown12[3032];
 };
 
@@ -2303,7 +2293,7 @@ void *AnimFileGetAnimation(void *p, int key);
 }
 
 extern "C" {
-void *AnimFileGetFrame(Object_801BC084 *pRecord, int b, int handle, unsigned int c);
+void *AnimFileGetFrame(AnimFileSlotData_t *pRecord, int b, int handle, unsigned int c);
 }
 
 extern "C" {
@@ -2351,8 +2341,8 @@ struct GameTip_t {
 
 /* 620-byte block allocated under the id 'hrte' (HotRtInit). */
 struct HotRouteState_t {
-    Message_800F01CC mMessages[2][7][10];
-    Object_80039F5C *mpObjects[2][7];
+    PlyrStateMsg_t mMessages[2][7][10];
+    PlyrInfo_t *mpObjects[2][7];
     unsigned char mUnknown268[2];
     unsigned char mUnknown26A[2];
 };
@@ -2374,15 +2364,15 @@ void HudHideEvent31(int index);
 }
 
 extern "C" {
-void AssignEngageSetMode(Object_80039F5C *p, int a);
+void AssignEngageSetMode(PlyrInfo_t *p, int a);
 }
 
 extern "C" {
-void AssignEngageEnd(Object_80039F5C *p);
+void AssignEngageEnd(PlyrInfo_t *p);
 }
 
 extern "C" {
-extern int (*_PlyrHand_apHandlers[6])(Table_80089904 *pTable, unsigned short key, void *pRecord,
+extern int (*_PlyrHand_apHandlers[6])(AnimFileStateAnimList_t *pTable, unsigned short key, void *pRecord,
                               AnimChannel_t *pEntries, PlyrSlot_t *p, unsigned int phase);
 }
 
@@ -2468,9 +2458,6 @@ struct CallbackListArgs_t {
     float mUnknown8;
 };
 
-/* Three words passed by address to EvMonCreate. */
-typedef EvMonDesc_t Args_800B1478;
-
 extern "C" {
 int fn_801D27A0(void);
 }
@@ -2524,7 +2511,7 @@ unsigned int ResGetSize(void *pRes, unsigned int index);
 }
 
 extern "C" {
-int PlayAlignRouteHasCommand(PlayBookPlay_t *pRecord, PlayBookFormation_t *pObject, Object_80039F5C *p, int value);
+int PlayAlignRouteHasCommand(PlayBookPlay_t *pRecord, PlayBookFormation_t *pObject, PlyrInfo_t *p, int value);
 }
 
 extern "C" {
@@ -2532,7 +2519,7 @@ void PlaySetSwapRow(PlayBookFormation_t *pObject, int row, int index);
 }
 
 extern "C" {
-void PlyrSnapperSetStore(Object_80039F5C *p, int a, short b);
+void PlyrSnapperSetStore(PlyrInfo_t *p, int a, short b);
 }
 
 extern "C" {
@@ -2571,7 +2558,7 @@ extern "C" {
 extern int _PlyrIK_iLimitsPerSet;
 }
 
-extern "C" void PlyrStateQueueReplaceHead(int, State_80039F5C *, Message_800F01CC *, Object_80039F5C *);
+extern "C" void PlyrStateQueueReplaceHead(int, State_80039F5C *, PlyrStateMsg_t *, PlyrInfo_t *);
 
 extern "C" {
 unsigned int ClockRuleTestFlags(unsigned int mask);
@@ -2630,7 +2617,7 @@ unsigned char GameEventFlagsSetFlag5(unsigned char value);
 }
 
 extern "C" {
-extern Block_8009D474 *_GameClock_pState;
+extern GameClockState_t *_GameClock_pState;
 }
 
 extern "C" {
@@ -2667,7 +2654,7 @@ float ScrmGetSidelineX(void);
 }
 
 extern "C" {
-unsigned char AssignGetReceiverSlot(Object_80039F5C *p);
+unsigned char AssignGetReceiverSlot(PlyrInfo_t *p);
 }
 
 extern "C" {
@@ -2705,8 +2692,6 @@ struct PlyrContactSet_t {
 
 typedef Block_800C9D6C Table_800CA8EC;
 
-typedef Info_80089904 Info_800CAC14;
-
 /* Group of players: the first and up to seven others from +4. */
 typedef Query_800CE770 Group_800CC98C;
 
@@ -2733,23 +2718,23 @@ struct PlyrContactPlay_t {
 };
 
 extern "C" {
-void PlyrSnapToMovePoint(Object_80039F5C *p);
+void PlyrSnapToMovePoint(PlyrInfo_t *p);
 }
 
 extern "C" {
-int fn_80113BCC(Object_80039F5C *p);
+int fn_80113BCC(PlyrInfo_t *p);
 }
 
 extern "C" {
-int fn_80114DE0(Object_80039F5C *p);
+int fn_80114DE0(PlyrInfo_t *p);
 }
 
 extern "C" {
-int LooseBallIsIdle(Object_80039F5C *p);
+int LooseBallIsIdle(PlyrInfo_t *p);
 }
 
 extern "C" {
-int AssignEngageIsEngaged(Object_80039F5C *p);
+int AssignEngageIsEngaged(PlyrInfo_t *p);
 }
 
 extern "C" {
@@ -2804,7 +2789,7 @@ int SyncTimeGetGameTime(void);
 }
 
 extern "C" {
-void PlyrAttachModel(Object_80039F5C *p);
+void PlyrAttachModel(PlyrInfo_t *p);
 }
 
 extern "C" {
@@ -2812,7 +2797,7 @@ void PlayerActionAnimResetSteerFrames(void);
 }
 
 extern "C" {
-int PlyrStateQueueCallHandler(int a, State_80039F5C *pQueue, int which, int value, Object_80039F5C *p);
+int PlyrStateQueueCallHandler(int a, State_80039F5C *pQueue, int which, int value, PlyrInfo_t *p);
 }
 
 extern "C" {
@@ -2820,7 +2805,7 @@ void AssignInputDisable(int index);
 }
 
 extern "C" {
-int PitchStart(Object_80039F5C *p, int a);
+int PitchStart(PlyrInfo_t *p, int a);
 }
 
 extern "C" {
@@ -2851,26 +2836,26 @@ extern "C" {
 extern TimedSlotPool_t gTimedSlots;
 }
 
-extern "C" int PlyrEngageTryShed(Object_80039F5C *p, int a);
+extern "C" int PlyrEngageTryShed(PlyrInfo_t *p, int a);
 
 extern "C" {
-int PlyrTackleStart(Object_80039F5C *p, int a, int b);
+int PlyrTackleStart(PlyrInfo_t *p, int a, int b);
 }
 
 extern "C" {
-int fn_800F2C1C(Object_80039F5C *p, int a);
+int fn_800F2C1C(PlyrInfo_t *p, int a);
 }
 
 extern "C" {
-int QbPassInput(Object_80039F5C *p);
+int QbPassInput(PlyrInfo_t *p);
 }
 
 extern "C" {
-int fn_801133FC(Object_80039F5C *p, int a, int b);
+int fn_801133FC(PlyrInfo_t *p, int a, int b);
 }
 
 extern "C" {
-int fn_80125510(Object_80039F5C *p, int a);
+int fn_80125510(PlyrInfo_t *p, int a);
 }
 
 extern "C" {
@@ -2882,15 +2867,15 @@ float Vec2MagnitudeSqr(void *pV);
 }
 
 extern "C" {
-int PlyrTackleAiTry(Object_80039F5C *p, int a);
+int PlyrTackleAiTry(PlyrInfo_t *p, int a);
 }
 
 extern "C" {
-int CarrierStiffArmStart(Object_80039F5C *p, int a);
+int CarrierStiffArmStart(PlyrInfo_t *p, int a);
 }
 
 extern "C" {
-void PlyrMoveClearHold(Object_80039F5C *p);
+void PlyrMoveClearHold(PlyrInfo_t *p);
 }
 
 extern "C" {
@@ -3164,7 +3149,7 @@ void CamMainStop(GameCamera_t *pCamera);
 }
 
 extern "C" {
-unsigned char fn_80114DD8(Object_80039F5C *p);
+unsigned char fn_80114DD8(PlyrInfo_t *p);
 }
 
 extern "C" {
@@ -3190,7 +3175,7 @@ extern float _PlyrContactCmd_fPlayAngle;
 }
 
 extern "C" {
-void PlyrHitImpactRelease(Object_80039F5C *);
+void PlyrHitImpactRelease(PlyrInfo_t *);
 }
 
 extern "C" {
@@ -3202,18 +3187,18 @@ extern int _PlyrContact_aiPendingMsgs[4];
 }
 
 extern "C" {
-void PlyrStateQueueForceHead(int,State_80039F5C *,Message_800F01CC *,Object_80039F5C *);
+void PlyrStateQueueForceHead(int,State_80039F5C *,PlyrStateMsg_t *,PlyrInfo_t *);
 }
 
 extern "C" {
-void PlyrStateQueueReplaceHead(int,State_80039F5C *,Message_800F01CC *,Object_80039F5C *);
+void PlyrStateQueueReplaceHead(int,State_80039F5C *,PlyrStateMsg_t *,PlyrInfo_t *);
 }
 
 extern "C" {
 void PlyrContactSendKnock(void);
 }
 
-struct PlyrContactPlayers_t { Object_80039F5C *mPlayers[7]; };
+struct PlyrContactPlayers_t { PlyrInfo_t *mPlayers[7]; };
 
 struct PlyrContactCandidate_t {
     PlyrContactPlayers_t mPlayers;
@@ -3223,7 +3208,7 @@ struct PlyrContactCandidate_t {
 };
 
 extern "C" {
-Table_80089904 *AnimStGetStateAnimList(unsigned short,unsigned short);
+AnimFileStateAnimList_t *AnimStGetStateAnimList(unsigned short,unsigned short);
 }
 
 extern "C" {
@@ -3268,7 +3253,7 @@ int PlayerActionSegmentsCross(void *,void *,void *,void *);
 
 struct PlyrSyncPoseEntry_t {
     char mUnknown0[20];
-    Vector_80039F5C *mpUnknown20;
+    Vec3_t *mpUnknown20;
     char mUnknown24[40];
 };
 
@@ -3395,7 +3380,7 @@ extern float gPlyrMoveBackSpeed;
 }
 
 extern "C" {
-int PlayerMoveAnimCheckReverse(Object_80039F5C *, unsigned short);
+int PlayerMoveAnimCheckReverse(PlyrInfo_t *, unsigned short);
 }
 
 extern "C" {
@@ -3539,7 +3524,7 @@ extern float _PlayerAnim_fC018MinValue,_PlayerAnim_fC003MinValue;
 }
 
 extern "C" {
-BigObjInst *BallModelGetLinkedObj(Block_80170E64 *);
+BigObjInst *BallModelGetLinkedObj(ObjModel_t *);
 }
 
 extern "C" {
@@ -3547,31 +3532,31 @@ int AnimChanIsMirrored(AnimChannel_t *);
 }
 
 extern "C" {
-void PhysPlayerHitObject(Object_80039F5C *);
+void PhysPlayerHitObject(PlyrInfo_t *);
 }
 
 extern "C" {
-int PlayerActionAnimIsPitchArmed(Object_80039F5C *);
+int PlayerActionAnimIsPitchArmed(PlyrInfo_t *);
 }
 
 extern "C" {
-void fn_800D7A0C(Object_80039F5C *,int);
+void fn_800D7A0C(PlyrInfo_t *,int);
 }
 
 extern "C" {
-void PlyrPoseGetBoneTransform(Object_8003DEC4 *,int,float *,int *);
+void PlyrPoseGetBoneTransform(PlyrObj_t *,int,float *,int *);
 }
 
 extern "C" {
-void QuatFromEuler(Quat_801EB488 *,int,int,int);
+void QuatFromEuler(Quat_t *,int,int,int);
 }
 
 extern "C" {
-void ParticleTrailStopAfterimage(Object_8003DEC4 *);
+void ParticleTrailStopAfterimage(PlyrObj_t *);
 }
 
 extern "C" {
-void PlayerMoveClear(Object_80039F5C *);
+void PlayerMoveClear(PlyrInfo_t *);
 }
 
 #include "game/TimeScale.h"
@@ -3588,11 +3573,11 @@ struct AnimSeqItem_t {
 };
 
 extern "C" {
-float AnimSeqncrGetLength(Actor_801C009C *pActor);
+float AnimSeqncrGetLength(AnmsSeqBank_t *pActor);
 }
 
 extern "C" {
-AnimSeqItem_t *AnimSeqncrGetItemPtr(Actor_801C009C *pActor, int index);
+AnimSeqItem_t *AnimSeqncrGetItemPtr(AnmsSeqBank_t *pActor, int index);
 }
 
 extern "C" {
@@ -3603,11 +3588,11 @@ extern unsigned char _Anms_bPlayersPushed;
 
 extern int _Anms_iOutlineCount;
 
-extern Vector_80039F5C _Anms_avOutline[];
+extern Vec3_t _Anms_avOutline[];
 
-extern Vector_80039F5C _AnimSeq_vAreaMin;
+extern Vec3_t _AnimSeq_vAreaMin;
 
-extern Vector_80039F5C _AnimSeq_vAreaMax;
+extern Vec3_t _AnimSeq_vAreaMax;
 
 extern "C" {
 int ScrmIsFieldFlipped(void);
@@ -3620,11 +3605,11 @@ void PhysSetObjectPosition(BigObj_t *pOwner, float *pPos);
 extern int _Anms_iCastFacingFlip;
 
 extern "C" {
-AnimSeqCamSample_t *AnimSeqCamFindFirstCamera(Actor_801C009C *);
+AnimSeqCamSample_t *AnimSeqCamFindFirstCamera(AnmsSeqBank_t *);
 }
 
 extern "C" {
-AnimSeqCamSample_t *AnimSeqCamFindCamera(Actor_801C009C *bank, unsigned short id, unsigned short subId, unsigned short index);
+AnimSeqCamSample_t *AnimSeqCamFindCamera(AnmsSeqBank_t *bank, unsigned short id, unsigned short subId, unsigned short index);
 }
 
 extern "C" {
@@ -3632,7 +3617,7 @@ float CurveListEvaluate(float, CurveList_t *, int);
 }
 
 extern "C" {
-void fn_800D7A0C(Object_80039F5C *p, int a);
+void fn_800D7A0C(PlyrInfo_t *p, int a);
 }
 
 extern "C" {
@@ -3640,11 +3625,11 @@ extern float _Anms_fMinBallSpeed;
 }
 
 extern "C" {
-int PlayerActionCharAnimGetTime(Object_80039F5C *p, float *pA, float *pB);
+int PlayerActionCharAnimGetTime(PlyrInfo_t *p, float *pA, float *pB);
 }
 
 extern "C" {
-Frame_80141210 *AnimSeqncrGetFirstPlayerPtr(Actor_801C009C *pActor);
+Frame_80141210 *AnimSeqncrGetFirstPlayerPtr(AnmsSeqBank_t *pActor);
 }
 
 extern "C" {
@@ -3718,9 +3703,9 @@ struct AnmsCastClipState_t {
 };
 
 extern "C" {
-Entry_8009C684 *PlyrTrackStart(PlyrIKEntry_t *pEntries, Block_8009C6F4 *pBlock,
-                            void (*pCallback)(Object_80039F5C *, Vector_80039F5C *, void *),
-                            Vector_80039F5C *pVec, int c, int b, int d);
+Entry_8009C684 *PlyrTrackStart(PlyrIKEntry_t *pEntries, PlyrTrack_t *pBlock,
+                            void (*pCallback)(PlyrInfo_t *, Vec3_t *, void *),
+                            Vec3_t *pVec, int c, int b, int d);
 }
 
 extern float _PlyrReach_fBlendFrames;
@@ -3728,7 +3713,7 @@ extern float _PlyrReach_fBlendFrames;
 extern float _PlyrReach_fWristRaise;
 
 extern "C" {
-unsigned char *PlyrTrackStartHand(Object_80039F5C *p, void (*pCallback)(Object_80039F5C *, Vector_80039F5C *, void *),
+unsigned char *PlyrTrackStartHand(PlyrInfo_t *p, void (*pCallback)(PlyrInfo_t *, Vec3_t *, void *),
                            int right, int a, int b);
 }
 
@@ -3761,7 +3746,7 @@ float ScrmGetGoalLineY(void);
 }
 
 extern "C" {
-float ScrmGetDistanceToBounds(Vector_80039F5C *pPoint);
+float ScrmGetDistanceToBounds(Vec3_t *pPoint);
 }
 
 extern "C" {
@@ -3797,15 +3782,15 @@ extern float _CatchUp_afPenaltyScale[];
 }
 
 extern "C" {
-void AnimMomentumInit(AnimMomentum_t *pState, Object_80039F5C *p, int value);
+void AnimMomentumInit(AnimMomentum_t *pState, PlyrInfo_t *p, int value);
 }
 
 extern "C" {
-void AnimMomentumUpdate(AnimMomentum_t *pState, Object_80039F5C *p);
+void AnimMomentumUpdate(AnimMomentum_t *pState, PlyrInfo_t *p);
 }
 
 extern "C" {
-Object_80039F5C *AssignFindNearestPlayer(Object_80039F5C *p, int team, unsigned char a, unsigned char count, float *pOut, int b);
+PlyrInfo_t *AssignFindNearestPlayer(PlyrInfo_t *p, int team, unsigned char a, unsigned char count, float *pOut, int b);
 }
 
 extern "C" {
@@ -3849,11 +3834,11 @@ extern float _CatchUp_fContactOwnScale;
 }
 
 extern "C" {
-void QuatFromEuler(Quat_801EB488 *pOut, int a, int b, int c);
+void QuatFromEuler(Quat_t *pOut, int a, int b, int c);
 }
 
 extern "C" {
-void QuatIdentity(Quat_801EB488 *pRot);
+void QuatIdentity(Quat_t *pRot);
 }
 
 struct PlayerAnimSlot_t {
@@ -3916,11 +3901,11 @@ float PlayTrackGetPlayIdRate(void);
 }
 
 extern "C" {
-int PlayerCutGetRunHeading(Object_80039F5C *p);
+int PlayerCutGetRunHeading(PlyrInfo_t *p);
 }
 
 extern "C" {
-float PlayerCutGetRunSpeed(Object_80039F5C *p, float scale);
+float PlayerCutGetRunSpeed(PlyrInfo_t *p, float scale);
 }
 
 extern float lbl_803ED6CC;
@@ -4198,11 +4183,11 @@ extern char File_EnvrnmtStr[];
 }
 
 extern "C" {
-extern Vector_80039F5C _Stadium_avLightDirs[];
+extern Vec3_t _Stadium_avLightDirs[];
 }
 
 extern "C" {
-extern Vector_80039F5C _Stadium_avSunPositions[];
+extern Vec3_t _Stadium_avSunPositions[];
 }
 
 extern "C" {
@@ -4222,7 +4207,7 @@ float AnimSeqGetTime(AnimSeq_t *p);
 }
 
 extern "C" {
-void PlyrPoseClearBlend(Object_8003DEC4 *pObject);
+void PlyrPoseClearBlend(PlyrObj_t *pObject);
 }
 
 extern "C" {
@@ -4271,7 +4256,7 @@ struct Record_80296754 {
 
 
 extern "C" {
-int CarrierSpinGetFacing(Object_80039F5C *p);
+int CarrierSpinGetFacing(PlyrInfo_t *p);
 }
 
 extern "C" {
@@ -4289,7 +4274,7 @@ float PlayTrackGetResult5Rate(void);
 }
 
 extern "C" {
-extern void (*_DefReact_apParamFuncs[11])(Object_80039F5C *p, Object_80039F5C *pOther, int index,
+extern void (*_DefReact_apParamFuncs[11])(PlyrInfo_t *p, PlyrInfo_t *pOther, int index,
                                  DefReactParams_t *pParams);
 }
 
@@ -4306,7 +4291,7 @@ unsigned char AssignPlayInfoGetSpotIndex(void);
 }
 
 extern "C" {
-float PlyrMoveGetRatedSpeed(Object_80039F5C *p, float a, float b);
+float PlyrMoveGetRatedSpeed(PlyrInfo_t *p, float a, float b);
 }
 
 extern "C" {
@@ -4314,7 +4299,7 @@ extern unsigned int _DefReact_uInRangeDistSqr;
 }
 
 extern "C" {
-void ParticleTrailSetTeamColor(Object_80039F5C *p);
+void ParticleTrailSetTeamColor(PlyrInfo_t *p);
 }
 
 extern "C" {
@@ -4478,7 +4463,7 @@ extern AnimBlendList _PlyrHand_sBlendList;
 struct Ball_t;
 
 extern "C" {
-Object_80039F5C *PlyrFindNearest(Vector_80039F5C *pPos, float *pOut, int team);
+PlyrInfo_t *PlyrFindNearest(Vec3_t *pPos, float *pOut, int team);
 }
 
 extern "C" {
@@ -4508,11 +4493,11 @@ extern PlyrIKJointSource_t _PlyrIK_aJoints[];
 }
 
 extern "C" {
-extern Vector_80039F5C _PlyrIK_avLerpAccel[];
+extern Vec3_t _PlyrIK_avLerpAccel[];
 }
 
 extern "C" {
-extern Vector_80039F5C _PlyrIK_avLerpMax[];
+extern Vec3_t _PlyrIK_avLerpMax[];
 }
 
 extern "C" {
@@ -4624,15 +4609,15 @@ void PlyrNameTagSetText(PlyrNameTag_t *p, const char *name);
 }
 
 extern "C" {
-void BallSolveFallToHeight(Ball_t *pBall, float height, float *pTime, Vector_80039F5C *pLanding);
+void BallSolveFallToHeight(Ball_t *pBall, float height, float *pTime, Vec3_t *pLanding);
 }
 
 extern "C" {
-Object_80039F5C *AssignFindNearestInCone(Object_80039F5C *p, int team, int a, unsigned char count, int angle, float *pOut, int b);
+PlyrInfo_t *AssignFindNearestInCone(PlyrInfo_t *p, int team, int a, unsigned char count, int angle, float *pOut, int b);
 }
 
 extern "C" {
-int CarrierMoveStart(Object_80039F5C *p, int a);
+int CarrierMoveStart(PlyrInfo_t *p, int a);
 }
 
 extern "C" {
@@ -4644,15 +4629,15 @@ void Vec3ScaleAcc(void *pOut, void *pV, float scale);
 }
 
 extern "C" {
-void PlyrSetPendingMsg(Object_80039F5C *p, Message_800F01CC *pMessage, int value);
+void PlyrSetPendingMsg(PlyrInfo_t *p, PlyrStateMsg_t *pMessage, int value);
 }
 
 extern "C" {
-int CarrierJukeStart(Object_80039F5C *p, int a, int b, int c);
+int CarrierJukeStart(PlyrInfo_t *p, int a, int b, int c);
 }
 
 extern "C" {
-int CarrierSpinStart(Object_80039F5C *p, int a, int b, int c);
+int CarrierSpinStart(PlyrInfo_t *p, int a, int b, int c);
 }
 
 extern "C" {
@@ -4696,23 +4681,23 @@ extern float _PlyrCtrl_fSideMoveAngle;
 }
 
 extern "C" {
-void PlayerActionAnimSteerPassReady(Object_80039F5C *p, int angle, float value);
+void PlayerActionAnimSteerPassReady(PlyrInfo_t *p, int angle, float value);
 }
 
 extern "C" {
-int PlayerActionAnimIsPassReady(Object_80039F5C *p);
+int PlayerActionAnimIsPassReady(PlyrInfo_t *p);
 }
 
 extern "C" {
-int PlayerActionAnimIsPassPending(Object_80039F5C *p);
+int PlayerActionAnimIsPassPending(PlyrInfo_t *p);
 }
 
 extern "C" {
-void AssignInputGet(int index, Input_800B6D34 *pOut);
+void AssignInputGet(int index, PlyrCtrlInput_t *pOut);
 }
 
 extern "C" {
-void PlyrMoveStartHold(Object_80039F5C *p);
+void PlyrMoveStartHold(PlyrInfo_t *p);
 }
 
 struct EngineParamWords {
@@ -4737,7 +4722,7 @@ void SpchIGResetPlayResult(void);
 }
 
 extern "C" {
-int PlayerActionTryDive(Object_80039F5C *p);
+int PlayerActionTryDive(PlyrInfo_t *p);
 }
 
 extern "C" {
@@ -4753,7 +4738,7 @@ void PassIconsClearReplayFlag(void);
 }
 
 extern "C" {
-int MiniGameJumpBallPickBall(Object_80039F5C *p, unsigned char *pIndex);
+int MiniGameJumpBallPickBall(PlyrInfo_t *p, unsigned char *pIndex);
 }
 
 extern "C" {
@@ -4804,8 +4789,9 @@ extern "C" {
 void BallRestAtAngles(Ball_t *pBall, int *pAngles);
 }
 
-/* Position that SndStreamGetPosition writes for a playing stream. */
-struct Position_801F4934 {
+/* Request status that SndStreamGetPosition has SNDSTRM_requeststatus write (the 16-byte
+   SndStreamRequestStatus_t of include/engine/sndstrm.h). */
+struct SndStreamRequestStatus_t {
     int mUnknown0;
     int mUnknown4;
     char mUnknown8[8];
@@ -4824,11 +4810,11 @@ int SndgChannelGetStream(int idx);
 }
 
 extern "C" {
-void PlyrStarPlace(Object_801618D8 *item, Vector_80039F5C *point);
+void PlyrStarPlace(PlyrStar_t *item, Vec3_t *point);
 }
 
 extern "C" {
-void SndStreamGetPosition(int a, Position_801F4934 *pPosition);
+void SndStreamGetPosition(int a, SndStreamRequestStatus_t *pPosition);
 }
 
 extern "C" {
@@ -4854,7 +4840,7 @@ void ScrmSetPlayTurnovers(int value);
 struct PreGameIntroScene_t;
 
 extern "C" {
-void AnimStCutToCurrentState(void *pA, void *pB, void *pC, Object_80039F5C *p);
+void AnimStCutToCurrentState(void *pA, void *pB, void *pC, PlyrInfo_t *p);
 }
 
 extern "C" {
@@ -4990,15 +4976,15 @@ extern unsigned char _PreSnap_uRumbleDuration;
 }
 
 extern "C" {
-float Vec3DistanceSqrToSegment(Vector_80039F5C *pA, Vector_80039F5C *pB, Vector_80039F5C *pC);
+float Vec3DistanceSqrToSegment(Vec3_t *pA, Vec3_t *pB, Vec3_t *pC);
 }
 
 extern "C" {
-int PlayerCutGetAnimTime(Object_80039F5C *p);
+int PlayerCutGetAnimTime(PlyrInfo_t *p);
 }
 
 extern "C" {
-int PlayerCutGetTimeLeft(Object_80039F5C *p);
+int PlayerCutGetTimeLeft(PlyrInfo_t *p);
 }
 
 extern "C" {
@@ -5010,16 +4996,16 @@ void PlayerCutGetAnimOffset(int cut, unsigned char kind, int angle, FieldPoint_t
 }
 
 extern "C" {
-void GetOpenGetRunOnPoint(Object_80039F5C *p, FieldPoint_t *pOut);
+void GetOpenGetRunOnPoint(PlyrInfo_t *p, FieldPoint_t *pOut);
 }
 
 extern "C" {
-float AssignGetPassSpeed(Object_80039F5C *p, Object_80039F5C *pOther, float scale, short *pCount);
+float AssignGetPassSpeed(PlyrInfo_t *p, PlyrInfo_t *pOther, float scale, short *pCount);
 }
 
 extern "C" {
-void fn_80103F80(Ball_t *pBall, Vector_80039F5C pos, Vector_80039F5C velocity, float speed, int angle, float time,
-                 Vector_80039F5C *pOut, Object_80039F5C *p);
+void fn_80103F80(Ball_t *pBall, Vec3_t pos, Vec3_t velocity, float speed, int angle, float time,
+                 Vec3_t *pOut, PlyrInfo_t *p);
 }
 
 extern "C" {
@@ -5139,7 +5125,7 @@ void GameEventFlagsShutdown(void);
 }
 
 extern "C" {
-void PlayerActionAnimBuildAlignCommand(Object_80039F5C *p, Block_800DE3B0 *pBlock, int key, void *pData, int angle,
+void PlayerActionAnimBuildAlignCommand(PlyrInfo_t *p, Block_800DE3B0 *pBlock, int key, void *pData, int angle,
                  Entry_800DE51C *pRecord);
 }
 
@@ -5176,11 +5162,11 @@ extern float _PlyrSwing_fSwing5Damping;
 }
 
 extern "C" {
-void PlayerActionAnimUpdatePairAlign(Object_80039F5C *p, Block_800DE3B0 *pBlock);
+void PlayerActionAnimUpdatePairAlign(PlyrInfo_t *p, Block_800DE3B0 *pBlock);
 }
 
 extern "C" {
-void PlayerActionAnimMirrorAlign(Object_80039F5C *p, Block_801BE60C *pRecord);
+void PlayerActionAnimMirrorAlign(PlyrInfo_t *p, AnimStStateData_t *pRecord);
 }
 
 extern "C" {
@@ -5200,11 +5186,11 @@ extern float _PlyrContact_fWallReachLong;
 }
 
 extern "C" {
-void PlyrContactSendStumble(Object_80039F5C *p, int kind);
+void PlyrContactSendStumble(PlyrInfo_t *p, int kind);
 }
 
 extern "C" {
-int PlyrContactSendCarrierAction(Object_80039F5C *p, int kind);
+int PlyrContactSendCarrierAction(PlyrInfo_t *p, int kind);
 }
 
 extern "C" {
@@ -5248,39 +5234,39 @@ void SndgSpchSetPlayFlags(int kind);
 }
 
 extern "C" {
-int PlyrContactSendPush(Object_80039F5C *p, Object_80039F5C *pOther);
+int PlyrContactSendPush(PlyrInfo_t *p, PlyrInfo_t *pOther);
 }
 
 extern "C" {
-int LooseBallIsIdleOrKind2(Object_80039F5C *p);
+int LooseBallIsIdleOrKind2(PlyrInfo_t *p);
 }
 
 extern "C" {
-int fn_801045BC(Object_80039F5C *p);
+int fn_801045BC(PlyrInfo_t *p);
 }
 
 extern "C" {
-int fn_80104610(Object_80039F5C *p);
+int fn_80104610(PlyrInfo_t *p);
 }
 
 extern "C" {
-int fn_8010CE2C(Object_80039F5C *p);
+int fn_8010CE2C(PlyrInfo_t *p);
 }
 
 extern "C" {
-int fn_80114A30(Object_80039F5C *p, int a);
+int fn_80114A30(PlyrInfo_t *p, int a);
 }
 
 extern "C" {
-int AssignIsLaneClear(Object_80039F5C *p, Object_80039F5C *pOther, Object_80039F5C **ppBlocker);
+int AssignIsLaneClear(PlyrInfo_t *p, PlyrInfo_t *pOther, PlyrInfo_t **ppBlocker);
 }
 
 extern "C" {
-void ScrmSpotRecordHit(Object_80039F5C *p, int *pValue);
+void ScrmSpotRecordHit(PlyrInfo_t *p, int *pValue);
 }
 
 extern "C" {
-void PossTryFumble(Object_80039F5C *p, Object_80039F5C *pTackler);
+void PossTryFumble(PlyrInfo_t *p, PlyrInfo_t *pTackler);
 }
 
 extern "C" {
@@ -5288,7 +5274,7 @@ float Vec2DistanceSqr(void *, void *);
 }
 
 extern "C" {
-extern Object_80039F5C *_PlyrContact_apTacklers[7];
+extern PlyrInfo_t *_PlyrContact_apTacklers[7];
 }
 
 extern "C" {
@@ -5388,7 +5374,7 @@ extern float _Turbo_fStatePenalty;
 }
 
 extern "C" {
-extern Table_80089904 *_PlyrTurnAnim_pTable;
+extern AnimFileStateAnimList_t *_PlyrTurnAnim_pTable;
 }
 
 extern "C" {
@@ -5442,15 +5428,15 @@ struct PlyrTurnAnimData_t {
     float mStepY;
     FieldPoint_t mTarget;
     float mScale;
-    Info_80089904 *mpInfo;
+    AnimFileStateAnimInfo_t *mpInfo;
     int mTotal;
 };
 
 /* forward declarations (merge) */
 
-extern "C" void PlayerMoveAnimUpdateState(Object_80039F5C *p);
+extern "C" void PlayerMoveAnimUpdateState(PlyrInfo_t *p);
 
-extern "C" void PlayerMoveAnimUpdateTurn(Object_80039F5C *p);
+extern "C" void PlayerMoveAnimUpdateTurn(PlyrInfo_t *p);
 
 extern "C" void PlayerAnimLoadResident(int id,int flag,void *data);
 
@@ -5492,11 +5478,11 @@ extern "C" void AnmsCelebStop(int *pData);
 
 extern "C" void AnmsCelebGetTime(int *p);
 
-extern "C" int AnimSeqDynSlotAcquire(Params_80092E54 *pRequest, int *pSlot);
+extern "C" int AnimSeqDynSlotAcquire(AnmsSceneParams_t *pRequest, int *pSlot);
 
-extern "C" int AnimSeqVirtualLoad(Params_80092E54 *pRequest, void *pData, int size);
+extern "C" int AnimSeqVirtualLoad(AnmsSceneParams_t *pRequest, void *pData, int size);
 
-extern "C" void AnimSeqPushPlayersFromArea(AnmsCharacter_t *pCharacter, Actor_801C009C *pActor, Object_80039F5C *p);
+extern "C" void AnimSeqPushPlayersFromArea(AnmsCharacter_t *pCharacter, AnmsSeqBank_t *pActor, PlyrInfo_t *p);
 
 extern "C" void AnmsClearObjectsFromArea(void);
 
@@ -5504,13 +5490,13 @@ extern "C" int AnmsPlaceCast(int index);
 
 extern "C" void AnmsCastStartState(int index);
 
-extern "C" Actor_801C009C *AnmsGetSceneScript(int index);
+extern "C" AnmsSeqBank_t *AnmsGetSceneScript(int index);
 
 extern "C" void AnmsStartSceneCamera(int index);
 
 extern "C" void AnmsStopCamShot(int index);
 
-extern "C" int AnmsGetCameraSpot(Vector_80039F5C *pOut, AnmsCharacter_t *pCharacter, Actor_801C009C *pActor, Object_80039F5C *p, float time);
+extern "C" int AnmsGetCameraSpot(Vec3_t *pOut, AnmsCharacter_t *pCharacter, AnmsSeqBank_t *pActor, PlyrInfo_t *p, float time);
 
 extern "C" void AnmsPlaceBall(AnmsCharacter_t *pCharacter, AnmsActorProp_t *pEntry, BigObjInst *pBall);
 
@@ -5524,7 +5510,7 @@ extern "C" int AnmsBindCastProps(int index);
 
 extern "C" void AnimSeqReleaseTaggedBalls(int index);
 
-extern "C" int AnmsSetupCastBalls(AnmsCharacter_t *pCharacter, Actor_801C009C *pActor);
+extern "C" int AnmsSetupCastBalls(AnmsCharacter_t *pCharacter, AnmsSeqBank_t *pActor);
 
 extern "C" int AnmsGetRemainingTime(int index, float *pOut);
 
@@ -5534,7 +5520,7 @@ extern "C" void AnmsCastDisableCollision(int index, int force);
 
 extern "C" void AnmsCastEnableCollision(int index);
 
-extern "C" void AnmsGetStartSpot(AnmsCharacter_t *pCharacter, Actor_801C009C *pActor, Object_80039F5C *p, Vector_80039F5C *pOut, int *pAngle);
+extern "C" void AnmsGetStartSpot(AnmsCharacter_t *pCharacter, AnmsSeqBank_t *pActor, PlyrInfo_t *p, Vec3_t *pOut, int *pAngle);
 
 extern "C" int AnmsSyncSave(void *p, void *pBuffer);
 
@@ -5544,7 +5530,7 @@ extern "C" int AnmsSyncGetSize(void *p);
 
 extern "C" int AnmsSyncCompare(void *p, void *q);
 
-extern "C" float AnmsGetCameraDistance(Object_80039F5C *p, GameCamera_t *pCamera);
+extern "C" float AnmsGetCameraDistance(PlyrInfo_t *p, GameCamera_t *pCamera);
 
 extern "C" void AnmsHideOccluders(int index, int active);
 
@@ -5568,11 +5554,11 @@ extern "C" int AnmsIsSceneLoaded(unsigned char index);
 
 extern "C" int AnmsUpdateScene(int index);
 
-extern "C" int AnmsStartScene(Params_80092E54 *pParams, void *pBuffer, int size);
+extern "C" int AnmsStartScene(AnmsSceneParams_t *pParams, void *pBuffer, int size);
 
 extern "C" void AnmsCastStartedScene(int handle);
 
-extern "C" int AnmsRequestScene(Params_80092E54 *pRequest);
+extern "C" int AnmsRequestScene(AnmsSceneParams_t *pRequest);
 
 extern "C" void AnmsReleaseCastStates(int team);
 
@@ -5582,25 +5568,25 @@ extern "C" void AnmsLoad(void *p);
 
 extern "C" void AnmsUnload(void);
 
-extern "C" int AnmsGetCastSpot(AnmsCharacter_t *pCharacter, Object_80039F5C *p, Object_80039F5C *pRef, unsigned short frameIndex, Vector_80039F5C *pOut, int *pAngle);
+extern "C" int AnmsGetCastSpot(AnmsCharacter_t *pCharacter, PlyrInfo_t *p, PlyrInfo_t *pRef, unsigned short frameIndex, Vec3_t *pOut, int *pAngle);
 
-extern "C" int AnmsGetPlayerFacing(Object_80039F5C *p);
+extern "C" int AnmsGetPlayerFacing(PlyrInfo_t *p);
 
-extern "C" Actor_801C009C *AnmsGetScript(int a, int b);
+extern "C" AnmsSeqBank_t *AnmsGetScript(int a, int b);
 
 extern "C" AnmsCharacter_t *AnmsGetScene(unsigned int index);
 
 extern "C" void *AnmsGetSceneAttachments(unsigned int index);
 
-extern "C" void AnmsSetContextValue(int index, short value, Object_80039F5C *p);
+extern "C" void AnmsSetContextValue(int index, short value, PlyrInfo_t *p);
 
 extern "C" int AnmsGetContextValue(int index);
 
 extern "C" int AnmsGetBallMode(void);
 
-extern "C" Ball_t *AnmsFindCastTag(Params_80092E54 *pRequest, int id, Frame_800DF7CC **ppFrame, unsigned char *pFound);
+extern "C" Ball_t *AnmsFindCastTag(AnmsSceneParams_t *pRequest, int id, Frame_800DF7CC **ppFrame, unsigned char *pFound);
 
-extern "C" int AnmsCastClipHandler(Table_80089904 *pTable, unsigned short key, void *pA, void *pB, Object_80039F5C *pC, unsigned int mode);
+extern "C" int AnmsCastClipHandler(AnimFileStateAnimList_t *pTable, unsigned short key, void *pA, void *pB, PlyrInfo_t *pC, unsigned int mode);
 
 extern "C" int AnmsCelebGetScriptId(int index);
 
@@ -5610,7 +5596,7 @@ extern "C" int AnmsBankFindEntryParam(int kind, int value);
 
 extern "C" int AnmsFindPoidPair(int key, int *pA, int *pB);
 
-extern "C" int AnmsFindPlayerPair(int key, Object_80039F5C **ppA, Object_80039F5C **ppB);
+extern "C" int AnmsFindPlayerPair(int key, PlyrInfo_t **ppA, PlyrInfo_t **ppB);
 
 extern "C" void AnmsCelebSetEnabled(unsigned short index, unsigned char value);
 
@@ -5642,7 +5628,7 @@ extern "C" float AnmsGetSceneRemaining(int index);
 
 extern "C" unsigned int AnmsGetOutlineCount(void);
 
-extern "C" Vector_80039F5C *AnmsGetOutlinePoint(int index);
+extern "C" Vec3_t *AnmsGetOutlinePoint(int index);
 
 extern "C" int AnmsCelebRollChance(int kind);
 
@@ -5652,7 +5638,7 @@ extern "C" void AnmsWaitSceneLoad(int index);
 
 extern "C" void AnmsSetForceNoCollision(unsigned char value);
 
-extern "C" Object_80039F5C *AnmsPreviewCastLead(unsigned short id);
+extern "C" PlyrInfo_t *AnmsPreviewCastLead(unsigned short id);
 
 extern "C" int AnmsCelebCondCallback(unsigned int index, int operand, int value, unsigned short *pRow);
 
@@ -5692,17 +5678,17 @@ extern "C" void AnmsSysShutdown(void);
 
 extern "C" int AnmsIsFixedCastTag(unsigned int id);
 
-extern "C" int AnmsCastPickNearest(int key, Params_80092E54 *pRequest, Actor_801C009C *pActor, Object_80039F5C *pObject, float range);
+extern "C" int AnmsCastPickNearest(int key, AnmsSceneParams_t *pRequest, AnmsSeqBank_t *pActor, PlyrInfo_t *pObject, float range);
 
-extern "C" int AnmsIsPlayerTaken(Object_80039F5C *p, Params_80092E54 *pRequest, unsigned int count);
+extern "C" int AnmsIsPlayerTaken(PlyrInfo_t *p, AnmsSceneParams_t *pRequest, unsigned int count);
 
-extern "C" void AnmsGetReplayEventPlayer(int id, Object_80039F5C **ppObject, unsigned short *pFound);
+extern "C" void AnmsGetReplayEventPlayer(int id, PlyrInfo_t **ppObject, unsigned short *pFound);
 
-extern "C" void AnmsGetPlayersByRole(unsigned int position, Object_80039F5C **ppOut, unsigned short *pCount);
+extern "C" void AnmsGetPlayersByRole(unsigned int position, PlyrInfo_t **ppOut, unsigned short *pCount);
 
-extern "C" int AnimSeqListRoleCandidates(Actor_801C009C *pActor, unsigned short index, Object_80039F5C *pObject, Object_80039F5C **ppOut, unsigned short *pCount);
+extern "C" int AnimSeqListRoleCandidates(AnmsSeqBank_t *pActor, unsigned short index, PlyrInfo_t *pObject, PlyrInfo_t **ppOut, unsigned short *pCount);
 
-extern "C" int AnmsIsPlayerReady(Object_80039F5C *p);
+extern "C" int AnmsIsPlayerReady(PlyrInfo_t *p);
 
 extern "C" void AnmsClearPinnedPlayers(void);
 
@@ -5710,15 +5696,15 @@ extern "C" void AnmsSetPinnedPlayer(int index, int value);
 
 extern "C" int AnmsGetPinnedPlayer(int index);
 
-extern "C" int AnmsCastScene(Params_80092E54 *pRequest, int flag);
+extern "C" int AnmsCastScene(AnmsSceneParams_t *pRequest, int flag);
 
 extern "C" int AnmsIsCastReady(int index);
 
 extern "C" int AnmsIsCameraReady(int index);
 
-extern "C" Object_80039F5C *AnmsGetSceneFirstPlayer(AnmsCharacter_t *pCharacter);
+extern "C" PlyrInfo_t *AnmsGetSceneFirstPlayer(AnmsCharacter_t *pCharacter);
 
-extern "C" Object_80039F5C *AnmsGetSceneSecondPlayer(AnmsCharacter_t *pCharacter);
+extern "C" PlyrInfo_t *AnmsGetSceneSecondPlayer(AnmsCharacter_t *pCharacter);
 
 extern "C" int AnmsGetPinnedTagIndex(unsigned int id);
 
@@ -5740,7 +5726,7 @@ extern "C" void AnimPlaybackSysInit(void *pData);
 
 extern "C" void AnimPlaybackSysShutdown(void);
 
-extern "C" int AnimPlaybackStart(Params_80096A58 *pParams);
+extern "C" int AnimPlaybackStart(AnimPlaybackParams_t *pParams);
 
 extern "C" int AnimPlaybackUpdate(int index);
 
@@ -5748,19 +5734,19 @@ extern "C" void AnimPlaybackStop(int index);
 
 extern "C" AnimPlayback_t *AnimPlaybackGet(unsigned int index);
 
-extern "C" Actor_801C009C *AnimPlaybackGetScript(unsigned int a, int b);
+extern "C" AnmsSeqBank_t *AnimPlaybackGetScript(unsigned int a, int b);
 
 extern "C" void AnimPlaybackStopAll(void);
 
-extern "C" void PlyrReachTrackWrist(Object_80039F5C *p, Vector_80039F5C *pOut, Data_80096E74 *pData);
+extern "C" void PlyrReachTrackWrist(PlyrInfo_t *p, Vec3_t *pOut, Data_80096E74 *pData);
 
-extern "C" void PlyrReachHoldWrists(Object_80039F5C *p);
+extern "C" void PlyrReachHoldWrists(PlyrInfo_t *p);
 
-extern "C" unsigned char PlyrReachIsActive(Object_80039F5C *p);
+extern "C" unsigned char PlyrReachIsActive(PlyrInfo_t *p);
 
-extern "C" int PlyrReachSetWristTargets(Object_80039F5C *p, float duration);
+extern "C" int PlyrReachSetWristTargets(PlyrInfo_t *p, float duration);
 
-extern "C" void CatchAnimMirrorVector(Vector_80039F5C *pOut, Vector_80039F5C *pIn);
+extern "C" void CatchAnimMirrorVector(Vec3_t *pOut, Vec3_t *pIn);
 
 extern "C" int CatchAnimMirrorSide(int value);
 
@@ -5776,21 +5762,21 @@ extern "C" void CatchAnimPackHandle(unsigned char kind, int handle, unsigned cha
 
 extern "C" void StateAnimListSetState(unsigned short id, int flag, int index);
 
-extern "C" int CatchIsBallNotFreeFlight(Object_80039F5C *p, Ball_t *pBall);
+extern "C" int CatchIsBallNotFreeFlight(PlyrInfo_t *p, Ball_t *pBall);
 
-extern "C" int CatchIsNearSidelineFacingOut(Object_80039F5C *p);
+extern "C" int CatchIsNearSidelineFacingOut(PlyrInfo_t *p);
 
-extern "C" void CatchAnimSetupSlide(Object_80039F5C *p, Item_80097440 *pItem, Vec2_t *pTarget, Vector_80039F5C *pPos, float time, int *pTurn, Ball_t *pBall);
+extern "C" void CatchAnimSetupSlide(PlyrInfo_t *p, Item_80097440 *pItem, Vec2_t *pTarget, Vec3_t *pPos, float time, int *pTurn, Ball_t *pBall);
 
-extern "C" float CatchAnimComputeTiming(Object_80039F5C *p, int handle, Ball_t *pBall, float *pScale, int *pTurn);
+extern "C" float CatchAnimComputeTiming(PlyrInfo_t *p, int handle, Ball_t *pBall, float *pScale, int *pTurn);
 
-extern "C" int CatchAnimSearch(Object_80039F5C *p, Vector_80039F5C *pPos, int facing, unsigned char delay, Ball_t *pBall, int first, int last, float range, Block_800997F4 *pBlock, int filter, float *pZone, unsigned char loose, int kind, int side);
+extern "C" int CatchAnimSearch(PlyrInfo_t *p, Vec3_t *pPos, int facing, unsigned char delay, Ball_t *pBall, int first, int last, float range, Block_800997F4 *pBlock, int filter, float *pZone, unsigned char loose, int kind, int side);
 
-extern "C" int CatchAnimSearchReach(Object_80039F5C *p, Vector_80039F5C *pPos, int facing, unsigned char delay, Ball_t *pBall, int first, int last, int filter, unsigned char loose, int kind, int side);
+extern "C" int CatchAnimSearchReach(PlyrInfo_t *p, Vec3_t *pPos, int facing, unsigned char delay, Ball_t *pBall, int first, int last, int filter, unsigned char loose, int kind, int side);
 
 extern "C" int CatchSyncOnRestore(void *p, int value);
 
-extern "C" int CatchIsPlayerEligible(Object_80039F5C *p);
+extern "C" int CatchIsPlayerEligible(PlyrInfo_t *p);
 
 extern "C" void CatchLoadAnimLists(int kind);
 
@@ -5800,19 +5786,19 @@ extern "C" void CatchSysShutdown(void);
 
 extern "C" void CatchLoadAnimsForPlayType(int value);
 
-extern "C" int CatchFindAnim(Object_80039F5C *p, Ball_t *pBall, int a, int mode, float range, Block_800997F4 *pBlock, int b, float *c, unsigned char d, unsigned char e);
+extern "C" int CatchFindAnim(PlyrInfo_t *p, Ball_t *pBall, int a, int mode, float range, Block_800997F4 *pBlock, int b, float *c, unsigned char d, unsigned char e);
 
-extern "C" int CatchFindLeadInAnim(Object_80039F5C *p, Ball_t *pBall, float range, Block_800997F4 *pBlock, int a, float *b, unsigned char c, int *pOutA, int *pOutB);
+extern "C" int CatchFindLeadInAnim(PlyrInfo_t *p, Ball_t *pBall, float range, Block_800997F4 *pBlock, int a, float *b, unsigned char c, int *pOutA, int *pOutB);
 
-extern "C" void CatchFindReachAnim(Object_80039F5C *p, Ball_t *pBall, int a, int mode, int b, unsigned char d, unsigned char e);
+extern "C" void CatchFindReachAnim(PlyrInfo_t *p, Ball_t *pBall, int a, int mode, int b, unsigned char d, unsigned char e);
 
-extern "C" int CatchFindLeadInReachAnim(Object_80039F5C *p, Ball_t *pBall, unsigned char b, int *pOutA, int *pOutB);
+extern "C" int CatchFindLeadInReachAnim(PlyrInfo_t *p, Ball_t *pBall, unsigned char b, int *pOutA, int *pOutB);
 
-extern "C" int CatchStartAnim(Object_80039F5C *p, int handle, int kind);
+extern "C" int CatchStartAnim(PlyrInfo_t *p, int handle, int kind);
 
-extern "C" int CatchStartLeadInAnim(Object_80039F5C *p, int handle, int b, int c, int kind);
+extern "C" int CatchStartLeadInAnim(PlyrInfo_t *p, int handle, int b, int c, int kind);
 
-extern "C" void CatchResetHeightBoost(Object_80039F5C *p);
+extern "C" void CatchResetHeightBoost(PlyrInfo_t *p);
 
 extern "C" float CatchAnimGetTime(int handle);
 
@@ -5820,7 +5806,7 @@ extern "C" int CatchAnimGetSide(int handle);
 
 extern "C" int CatchAnimGetAngle(int handle);
 
-extern "C" int CatchAnimStateUpdate(Table_80089904 *pTable, unsigned short key, void *pRecord, AnimChannel_t *pEntries, Object_80039F5C *p, unsigned int phase);
+extern "C" int CatchAnimStateUpdate(AnimFileStateAnimList_t *pTable, unsigned short key, void *pRecord, AnimChannel_t *pEntries, PlyrInfo_t *p, unsigned int phase);
 
 extern "C" int CatchAnimGetType(int handle);
 
@@ -5832,13 +5818,13 @@ extern "C" void CatchAnimUnpackHandle(int high, int low, void *pKind, int *pHand
 
 extern "C" Item_8009A63C *CatchAnimGetRecord(int ref);
 
-extern "C" int CatchIsInCatchAnim(Object_80039F5C *p);
+extern "C" int CatchIsInCatchAnim(PlyrInfo_t *p);
 
 extern "C" void CatchToggleParity(void);
 
-extern "C" int CatchCanUseLeadIn(Object_80039F5C *p);
+extern "C" int CatchCanUseLeadIn(PlyrInfo_t *p);
 
-extern "C" int PlyrRollContestedCatch(Object_80039F5C *p);
+extern "C" int PlyrRollContestedCatch(PlyrInfo_t *p);
 
 extern "C" void CatchResetSearch(void *p);
 
@@ -5852,7 +5838,7 @@ extern "C" void CatchUpRefresh(void);
 
 extern "C" short CatchUpAdjustRating(int team, int index, short value);
 
-extern "C" int CatchUpAdjustMoveTimer(Object_80039F5C *p, int value);
+extern "C" int CatchUpAdjustMoveTimer(PlyrInfo_t *p, int value);
 
 extern "C" int CatchUpAdjustFumbleChance(int team, int value);
 
@@ -5864,7 +5850,7 @@ extern "C" int CatchUpAdjustTargetRoll(int team, int value);
 
 extern "C" int CatchUpAdjustContactChance(int team, int value);
 
-extern "C" void CelebrationBlockReset(Block_8009B720 *p);
+extern "C" void CelebrationBlockReset(CelebrationBlock_t *p);
 
 extern "C" int CelebrationReplayStart(int value, int *pState);
 
@@ -5872,9 +5858,9 @@ extern "C" int CelebrationReplayUpdate(unsigned int *pState);
 
 extern "C" void CelebrationReplayStop(int *pState);
 
-extern "C" void CelebrationBlocksInstallReplay(Block_8009B720 *p);
+extern "C" void CelebrationBlocksInstallReplay(CelebrationBlock_t *p);
 
-extern "C" void CelebrationBlocksRemoveReplay(Block_8009B720 *p);
+extern "C" void CelebrationBlocksRemoveReplay(CelebrationBlock_t *p);
 
 extern "C" int CelebrationBlocksTryStart(int value, int index);
 
@@ -5892,7 +5878,7 @@ extern "C" void CelebrationBlocksInit(void *pData);
 
 extern "C" void CelebrationBlocksShutdown(void);
 
-extern "C" void CelebrationBlocksSetEntry(int index, Entry_8009B87C *pEntry);
+extern "C" void CelebrationBlocksSetEntry(int index, CelebrationBlockFns_t *pEntry);
 
 extern "C" void CelebrationBlocksClearEntry(int index);
 
@@ -5920,95 +5906,95 @@ extern "C" void CelebrationBlocksStartReplay(int value);
 
 extern "C" void CelebrationSetReplayChannel(int value);
 
-extern "C" void PlyrObjectInit(Object_80039F5C *p, Block_80170E64 *pBlock);
+extern "C" void PlyrObjectInit(PlyrInfo_t *p, ObjModel_t *pBlock);
 
-extern "C" Object_80039F5C *PlyrRefGetPlayer(int *pRef);
+extern "C" PlyrInfo_t *PlyrRefGetPlayer(int *pRef);
 
-extern "C" void PlyrRefSetPlayer(Object_80039F5C *p, int *pRef);
+extern "C" void PlyrRefSetPlayer(PlyrInfo_t *p, int *pRef);
 
 extern "C" void PlyrRefSet(int *pRef, int a, int b, int c);
 
-extern "C" void PlyrResetAnimKeys(Object_80039F5C *p);
+extern "C" void PlyrResetAnimKeys(PlyrInfo_t *p);
 
-extern "C" void PlyrSetScale(Object_80039F5C *p, float scale);
+extern "C" void PlyrSetScale(PlyrInfo_t *p, float scale);
 
-extern "C" void PlyrBuildWorldMatrix(float m[4][4], Vector_80039F5C *pPos, int angle, float scale);
+extern "C" void PlyrBuildWorldMatrix(float m[4][4], Vec3_t *pPos, int angle, float scale);
 
-extern "C" void PlyrBuildInverseMatrix(float m[4][4], Vector_80039F5C *pPos, int angle, float scale);
+extern "C" void PlyrBuildInverseMatrix(float m[4][4], Vec3_t *pPos, int angle, float scale);
 
-extern "C" void PlyrUpdateMatrices(Object_80039F5C *p);
+extern "C" void PlyrUpdateMatrices(PlyrInfo_t *p);
 
-extern "C" void PlyrGetJointLocal(Object_80039F5C *p, int joint, Vector_80039F5C *pOut, void *pAngles);
+extern "C" void PlyrGetJointLocal(PlyrInfo_t *p, int joint, Vec3_t *pOut, void *pAngles);
 
-extern "C" void PlyrGetJointWorldPos(Object_80039F5C *p, int joint, Vector_80039F5C *pOut, void *pAngles);
+extern "C" void PlyrGetJointWorldPos(PlyrInfo_t *p, int joint, Vec3_t *pOut, void *pAngles);
 
-extern "C" void PlyrGetBallHoldTransform(Object_80039F5C *p, Vector_80039F5C *pOut, Quat_801EB488 *pRot);
+extern "C" void PlyrGetBallHoldTransform(PlyrInfo_t *p, Vec3_t *pOut, Quat_t *pRot);
 
-extern "C" void PlyrGetJointBallTransform(Object_80039F5C *p, Vector_80039F5C *pOut, Quat_801EB488 *pRot, int joint);
+extern "C" void PlyrGetJointBallTransform(PlyrInfo_t *p, Vec3_t *pOut, Quat_t *pRot, int joint);
 
-extern "C" void PlyrCopyState(Object_80039F5C *p, const Object_80039F5C *pOther);
+extern "C" void PlyrCopyState(PlyrInfo_t *p, const PlyrInfo_t *pOther);
 
-extern "C" void PlyrResetPose(Object_80039F5C *p, int reset);
+extern "C" void PlyrResetPose(PlyrInfo_t *p, int reset);
 
 extern "C" int PlyrSyncComparePoseEntries(void *pA, void *pB);
 
-extern "C" int PlyrSyncCompare(Object_80039F5C *pA, Object_80039F5C *pB);
+extern "C" int PlyrSyncCompare(PlyrInfo_t *pA, PlyrInfo_t *pB);
 
-extern "C" void PlyrApplyPose(Object_80039F5C *p);
+extern "C" void PlyrApplyPose(PlyrInfo_t *p);
 
-extern "C" int PlayerAnimStateStartBest(Table_80089904 *pTable, void *a, void *b, Object_80039F5C *pRecord, unsigned short c);
+extern "C" int PlayerAnimStateStartBest(AnimFileStateAnimList_t *pTable, void *a, void *b, PlyrInfo_t *pRecord, unsigned short c);
 
-extern "C" int PlayerAnimStateDefault(Table_80089904 *pTable, unsigned short c, void *a, void *b, Object_80039F5C *pRecord, unsigned int count);
+extern "C" int PlayerAnimStateDefault(AnimFileStateAnimList_t *pTable, unsigned short c, void *a, void *b, PlyrInfo_t *pRecord, unsigned int count);
 
-extern "C" signed char PlayerAnimTablePickRandomBest(Table_80089904 *pTable, const unsigned char *pValues);
+extern "C" signed char PlayerAnimTablePickRandomBest(AnimFileStateAnimList_t *pTable, const unsigned char *pValues);
 
-extern "C" int PlayerAnimTablePickBest(Table_80089904 *pTable, const unsigned char *pValues);
+extern "C" int PlayerAnimTablePickBest(AnimFileStateAnimList_t *pTable, const unsigned char *pValues);
 
-extern "C" void PlayerAnimStateFillDefaults(int (**pCallbacks)(Table_80089904 *, unsigned short, void *, void *, Object_80039F5C *, unsigned int), unsigned int count);
+extern "C" void PlayerAnimStateFillDefaults(int (**pCallbacks)(AnimFileStateAnimList_t *, unsigned short, void *, void *, PlyrInfo_t *, unsigned int), unsigned int count);
 
-extern "C" float PlayerAnimSlotFindValue(Object_80039F5C *p, int id);
+extern "C" float PlayerAnimSlotFindValue(PlyrInfo_t *p, int id);
 
-extern "C" int PlyrTrackSetEntry(Entry_8009C684 *pEntry, PlyrIKEntry_t *pEntries, void (*pCallback)(Object_80039F5C *, Vector_80039F5C *, void *), int b, int c);
+extern "C" int PlyrTrackSetEntry(Entry_8009C684 *pEntry, PlyrIKEntry_t *pEntries, void (*pCallback)(PlyrInfo_t *, Vec3_t *, void *), int b, int c);
 
-extern "C" int PlyrTrackIsOutsideLimit(Vector_80039F5C *pVec);
+extern "C" int PlyrTrackIsOutsideLimit(Vec3_t *pVec);
 
-extern "C" unsigned char PlyrTrackCheckHeadLimit(Object_80039F5C *p, Block_8009C6F4 *pBlock);
+extern "C" unsigned char PlyrTrackCheckHeadLimit(PlyrInfo_t *p, PlyrTrack_t *pBlock);
 
-extern "C" unsigned char PlyrTrackUpdate(Object_80039F5C *p, Block_8009C6F4 *pBlock);
+extern "C" unsigned char PlyrTrackUpdate(PlyrInfo_t *p, PlyrTrack_t *pBlock);
 
-extern "C" void PlyrTrackTargetJoint(void *p, Vector_80039F5C *pOut, int *pRef);
+extern "C" void PlyrTrackTargetJoint(void *p, Vec3_t *pOut, int *pRef);
 
-extern "C" void PlyrTrackTurnBone(Object_80039F5C *p, Vector_80039F5C *pTarget, int bone);
+extern "C" void PlyrTrackTurnBone(PlyrInfo_t *p, Vec3_t *pTarget, int bone);
 
-extern "C" void PlyrTrackApplyHeadTurn(Object_80039F5C *p);
+extern "C" void PlyrTrackApplyHeadTurn(PlyrInfo_t *p);
 
-extern "C" void PlyrTrackGetHeadPos(Object_80039F5C *p, Vector_80039F5C *pOut);
+extern "C" void PlyrTrackGetHeadPos(PlyrInfo_t *p, Vec3_t *pOut);
 
-extern "C" void PlyrTrackApplyHands(Object_80039F5C *p);
+extern "C" void PlyrTrackApplyHands(PlyrInfo_t *p);
 
-extern "C" unsigned char *PlyrTrackStartHead(Object_80039F5C *p, void (*pCallback)(Object_80039F5C *, Vector_80039F5C *, void *), int a, int b);
+extern "C" unsigned char *PlyrTrackStartHead(PlyrInfo_t *p, void (*pCallback)(PlyrInfo_t *, Vec3_t *, void *), int a, int b);
 
-extern "C" void PlyrTrackUpdateAll(Object_80039F5C *p);
+extern "C" void PlyrTrackUpdateAll(PlyrInfo_t *p);
 
-extern "C" void PlyrTrackRelease(Object_80039F5C *p, Block_8009C6F4 *pBlock, int a);
+extern "C" void PlyrTrackRelease(PlyrInfo_t *p, PlyrTrack_t *pBlock, int a);
 
-extern "C" void PlyrTrackHeadOnJoint(Object_80039F5C *p, int ref, int joint, int a, int b);
+extern "C" void PlyrTrackHeadOnJoint(PlyrInfo_t *p, int ref, int joint, int a, int b);
 
-extern "C" void PlyrTrackInit(Block_8009C6F4 *pBlock, AnimPose_t *pPose);
+extern "C" void PlyrTrackInit(PlyrTrack_t *pBlock, AnimPose_t *pPose);
 
-extern "C" void PlyrTrackDisable(Object_80039F5C *p, Block_8009C6F4 *pBlock, int a);
+extern "C" void PlyrTrackDisable(PlyrInfo_t *p, PlyrTrack_t *pBlock, int a);
 
 extern "C" void PlyrTrackEnable(void *p, int *pState);
 
-extern "C" int PlyrTrackIsInView(Object_80039F5C *p, Object_80039F5C *pOther, int limit);
+extern "C" int PlyrTrackIsInView(PlyrInfo_t *p, PlyrInfo_t *pOther, int limit);
 
-extern "C" void PlyrTrackPickLookTarget(Object_80039F5C *p);
+extern "C" void PlyrTrackPickLookTarget(PlyrInfo_t *p);
 
-extern "C" void PlyrTrackStopLook(Object_80039F5C *p);
+extern "C" void PlyrTrackStopLook(PlyrInfo_t *p);
 
-extern "C" int PlyrTrackUpdateLook(Object_80039F5C *p);
+extern "C" int PlyrTrackUpdateLook(PlyrInfo_t *p);
 
-extern "C" int PlyrTrackLookAtPlayer(Object_80039F5C *p, Object_80039F5C *pOther);
+extern "C" int PlyrTrackLookAtPlayer(PlyrInfo_t *p, PlyrInfo_t *pOther);
 
 extern "C" int GameClockTimerIsExpired(GameClockTimer_t *p);
 
@@ -6050,7 +6036,7 @@ extern "C" int GameClockIsTimerRunning(int index);
 
 extern "C" int GameClockGetTimerTicks(int index);
 
-extern "C" void DefCoverInterruptPlayer(Object_80039F5C *p);
+extern "C" void DefCoverInterruptPlayer(PlyrInfo_t *p);
 
 extern "C" void DefCoverInitReceivers(void);
 
@@ -6060,7 +6046,7 @@ extern "C" int DefCoverComputeStrongSide(State_8011F4EC *p);
 
 extern "C" void DefCoverClearState(State_8011F4EC *p);
 
-extern "C" int DefCoverShouldSwitchMark(Object_80039F5C *p, Object_80039F5C *pOther);
+extern "C" int DefCoverShouldSwitchMark(PlyrInfo_t *p, PlyrInfo_t *pOther);
 
 extern "C" void DefCoverPreSnapInit(void);
 
@@ -6072,7 +6058,7 @@ extern "C" void DefCoverStartPlay(void);
 
 extern "C" void DefCoverUpdate(void);
 
-extern "C" int DefCoverGetBallSituation(Object_80039F5C *p);
+extern "C" int DefCoverGetBallSituation(PlyrInfo_t *p);
 
 extern "C" void DefCoverResetDefenders(void);
 
@@ -6084,27 +6070,27 @@ extern "C" int DefCoverGetMode(void);
 
 extern "C" int DefCoverGetStrongSide(void);
 
-extern "C" void DefCoverGetZoneCenter(Object_80039F5C *p, int index, FieldPoint_t *pOut);
+extern "C" void DefCoverGetZoneCenter(PlyrInfo_t *p, int index, FieldPoint_t *pOut);
 
-extern "C" unsigned char DefCoverFindZoneReceivers(Object_80039F5C *p, unsigned int index);
+extern "C" unsigned char DefCoverFindZoneReceivers(PlyrInfo_t *p, unsigned int index);
 
-extern "C" Object_80039F5C *DefCoverGetZoneReceiverByDepth(unsigned int index, FieldPoint_t *pOut);
+extern "C" PlyrInfo_t *DefCoverGetZoneReceiverByDepth(unsigned int index, FieldPoint_t *pOut);
 
-extern "C" Object_80039F5C *DefCoverGetZoneReceiverBySide(unsigned int index, int side, FieldPoint_t *pOut);
+extern "C" PlyrInfo_t *DefCoverGetZoneReceiverBySide(unsigned int index, int side, FieldPoint_t *pOut);
 
-extern "C" int DefCoverIsZoneReceiver(Object_80039F5C *p);
+extern "C" int DefCoverIsZoneReceiver(PlyrInfo_t *p);
 
 extern "C" int DefCoverGetZoneSideline(int index);
 
-extern "C" int DefCoverIsFacingPlayer(Object_80039F5C *p, Object_80039F5C *pOther, int angle);
+extern "C" int DefCoverIsFacingPlayer(PlyrInfo_t *p, PlyrInfo_t *pOther, int angle);
 
-extern "C" int DefCoverIsBallInView(Object_80039F5C *p, int angle);
+extern "C" int DefCoverIsBallInView(PlyrInfo_t *p, int angle);
 
-extern "C" int DefCoverIsPlayingBall(Object_80039F5C *p);
+extern "C" int DefCoverIsPlayingBall(PlyrInfo_t *p);
 
-extern "C" float DefCoverGetInterceptTime(Vector_80039F5C *p, Pair_802270A4 *pVelocity, Vector_80039F5C *pOther, float speed);
+extern "C" float DefCoverGetInterceptTime(Vec3_t *p, Pair_802270A4 *pVelocity, Vec3_t *pOther, float speed);
 
-extern "C" int DefCoverRollPlayBall(Object_80039F5C *p);
+extern "C" int DefCoverRollPlayBall(PlyrInfo_t *p);
 
 extern "C" void DefCoverScaleBallChance(unsigned int *pValue);
 
@@ -6114,15 +6100,15 @@ extern "C" int DefCoverIsLinebackerMatchup(void);
 
 extern "C" int DefCoverIsAlignHeld(void);
 
-extern "C" int DefCoverFindSwitchReceiver(Object_80039F5C *p, Object_80039F5C **ppOut);
+extern "C" int DefCoverFindSwitchReceiver(PlyrInfo_t *p, PlyrInfo_t **ppOut);
 
-extern "C" void DefCoverPredictSpot(Object_80039F5C *p, FieldPoint_t *pOut, unsigned int distance, int predict);
+extern "C" void DefCoverPredictSpot(PlyrInfo_t *p, FieldPoint_t *pOut, unsigned int distance, int predict);
 
-extern "C" int DefCoverTryPlayLandingBall(Object_80039F5C *p);
+extern "C" int DefCoverTryPlayLandingBall(PlyrInfo_t *p);
 
-extern "C" int DefCoverRollAnticipate(Object_80039F5C *p, Object_80039F5C *pOther);
+extern "C" int DefCoverRollAnticipate(PlyrInfo_t *p, PlyrInfo_t *pOther);
 
-extern "C" int DefCoverIsMatchupMan(Object_80039F5C *p);
+extern "C" int DefCoverIsMatchupMan(PlyrInfo_t *p);
 
 extern "C" void DefPredSetResult(unsigned int value);
 
@@ -6294,7 +6280,7 @@ extern "C" int StadiumGetSkyState(void);
 
 extern "C" void *StadiumGetLightDir(void);
 
-extern "C" Vector_80039F5C *StadiumGetSunPos(void);
+extern "C" Vec3_t *StadiumGetSunPos(void);
 
 extern "C" int StadiumGetVenue(void);
 
@@ -6314,17 +6300,17 @@ extern "C" int StadiumIsAnimTexGroupOn(int index);
 
 extern "C" int StadiumHasCrowd(void);
 
-extern "C" int PlyrOverlayAnimTableCallback(Table_80089904 *table, unsigned short key, void *record, AnimChannel_t *entries, Object_80039F5C *p, unsigned int phase);
+extern "C" int PlyrOverlayAnimTableCallback(AnimFileStateAnimList_t *table, unsigned short key, void *record, AnimChannel_t *entries, PlyrInfo_t *p, unsigned int phase);
 
-extern "C" int PlyrOverlayAnimPoseCallback(Table_80089904 *table, unsigned short key, void *record, AnimChannel_t *entries, Object_80039F5C *p, unsigned int phase);
+extern "C" int PlyrOverlayAnimPoseCallback(AnimFileStateAnimList_t *table, unsigned short key, void *record, AnimChannel_t *entries, PlyrInfo_t *p, unsigned int phase);
 
-extern "C" int PlyrOverlayAnimIndexCallback(Table_80089904 *table, unsigned short key, void *record, AnimChannel_t *entries, Object_80039F5C *p, unsigned int phase);
+extern "C" int PlyrOverlayAnimIndexCallback(AnimFileStateAnimList_t *table, unsigned short key, void *record, AnimChannel_t *entries, PlyrInfo_t *p, unsigned int phase);
 
-extern "C" int PlyrOverlayAnimCountActive(Object_80039F5C *p);
+extern "C" int PlyrOverlayAnimCountActive(PlyrInfo_t *p);
 
-extern "C" void PlyrOverlayAnimNotify(Object_80039F5C *p, int a, int b);
+extern "C" void PlyrOverlayAnimNotify(PlyrInfo_t *p, int a, int b);
 
-extern "C" void PlyrOverlayAnimStopAll(Object_80039F5C *p);
+extern "C" void PlyrOverlayAnimStopAll(PlyrInfo_t *p);
 
 extern "C" void PlyrOverlayAnimLoad(void);
 
@@ -6334,97 +6320,97 @@ extern "C" void PlyrOverlayAnimRegisterCallbacks(void);
 
 extern "C" int DefReactIsTurnKind(int value);
 
-extern "C" int DefReactIsStateAllowed(Object_80039F5C *p);
+extern "C" int DefReactIsStateAllowed(PlyrInfo_t *p);
 
-extern "C" int DefReactTryTurn(Object_80039F5C *p, int angle, int unused);
+extern "C" int DefReactTryTurn(PlyrInfo_t *p, int angle, int unused);
 
-extern "C" unsigned short PlyrTurnAnimSelectReact(Table_80089904 *table, Object_80039F5C *p, Block_801BE60C *block);
+extern "C" unsigned short PlyrTurnAnimSelectReact(AnimFileStateAnimList_t *table, PlyrInfo_t *p, AnimStStateData_t *block);
 
-extern "C" void PlyrTurnAnimResetBlock(Object_80039F5C *p, Block_801BE60C *pBlock);
+extern "C" void PlyrTurnAnimResetBlock(PlyrInfo_t *p, AnimStStateData_t *pBlock);
 
-extern "C" void PlyrTurnAnimSetRateFromSpeed(Object_80039F5C *p, Block_801BE60C *pBlock);
+extern "C" void PlyrTurnAnimSetRateFromSpeed(PlyrInfo_t *p, AnimStStateData_t *pBlock);
 
 extern "C" int PlyrTurnAnimKeyMatches(Key_80110630 *pA, Key_80110630 *pB);
 
-extern "C" unsigned short PlyrTurnAnimSelectByAngle(Table_80089904 *pTable, Object_80039F5C *p, Block_801BE60C *pBlock);
+extern "C" unsigned short PlyrTurnAnimSelectByAngle(AnimFileStateAnimList_t *pTable, PlyrInfo_t *p, AnimStStateData_t *pBlock);
 
-extern "C" int PlyrTurnAnimCallback(Table_80089904 *table, unsigned short key, void *record, AnimChannel_t *entries, Object_80039F5C *p, unsigned int phase);
+extern "C" int PlyrTurnAnimCallback(AnimFileStateAnimList_t *table, unsigned short key, void *record, AnimChannel_t *entries, PlyrInfo_t *p, unsigned int phase);
 
-extern "C" int DefReactGetInterceptAngle(Object_80039F5C *p, Object_80039F5C *pTarget, int reverse);
+extern "C" int DefReactGetInterceptAngle(PlyrInfo_t *p, PlyrInfo_t *pTarget, int reverse);
 
-extern "C" int DefReactGetFlankAngle(Object_80039F5C *p, Object_80039F5C *pTarget);
+extern "C" int DefReactGetFlankAngle(PlyrInfo_t *p, PlyrInfo_t *pTarget);
 
-extern "C" void DefReactParamsBoost(Object_80039F5C *p, Object_80039F5C *pOther, int index, DefReactParams_t *pParams);
+extern "C" void DefReactParamsBoost(PlyrInfo_t *p, PlyrInfo_t *pOther, int index, DefReactParams_t *pParams);
 
-extern "C" void DefReactParamsByState(Object_80039F5C *p, Object_80039F5C *pOther, int index, DefReactParams_t *pParams);
+extern "C" void DefReactParamsByState(PlyrInfo_t *p, PlyrInfo_t *pOther, int index, DefReactParams_t *pParams);
 
-extern "C" void DefReactParamsByDistance(Object_80039F5C *p, Object_80039F5C *pOther, int index, DefReactParams_t *pParams);
+extern "C" void DefReactParamsByDistance(PlyrInfo_t *p, PlyrInfo_t *pOther, int index, DefReactParams_t *pParams);
 
-extern "C" void DefReactParamsAlways(Object_80039F5C *p, Object_80039F5C *pOther, int index, DefReactParams_t *pParams);
+extern "C" void DefReactParamsAlways(PlyrInfo_t *p, PlyrInfo_t *pOther, int index, DefReactParams_t *pParams);
 
-extern "C" int DefReactTryStart(Object_80039F5C *p, Object_80039F5C *pOther, int kind, int level);
+extern "C" int DefReactTryStart(PlyrInfo_t *p, PlyrInfo_t *pOther, int kind, int level);
 
-extern "C" int DefReactTestFirstInView(Object_80039F5C *p, Object_80039F5C *pTarget, Object_80039F5C *pOther, DefReactCounts_t *pPair);
+extern "C" int DefReactTestFirstInView(PlyrInfo_t *p, PlyrInfo_t *pTarget, PlyrInfo_t *pOther, DefReactCounts_t *pPair);
 
-extern "C" int DefReactTestDecayChance(Object_80039F5C *p, Object_80039F5C *pTarget, Object_80039F5C *pOther, DefReactCounts_t *pPair);
+extern "C" int DefReactTestDecayChance(PlyrInfo_t *p, PlyrInfo_t *pTarget, PlyrInfo_t *pOther, DefReactCounts_t *pPair);
 
-extern "C" int DefReactTestBothInView(Object_80039F5C *p, Object_80039F5C *pTarget, Object_80039F5C *pOther, DefReactCounts_t *pPair);
+extern "C" int DefReactTestBothInView(PlyrInfo_t *p, PlyrInfo_t *pTarget, PlyrInfo_t *pOther, DefReactCounts_t *pPair);
 
-extern "C" int DefReactTestByRole(Object_80039F5C *p, Object_80039F5C *pTarget, Object_80039F5C *pOther, DefReactCounts_t *pPair);
+extern "C" int DefReactTestByRole(PlyrInfo_t *p, PlyrInfo_t *pTarget, PlyrInfo_t *pOther, DefReactCounts_t *pPair);
 
-extern "C" int DefReactTestNearFacing(Object_80039F5C *p, Object_80039F5C *pTarget, Object_80039F5C *pOther, DefReactCounts_t *pPair);
+extern "C" int DefReactTestNearFacing(PlyrInfo_t *p, PlyrInfo_t *pTarget, PlyrInfo_t *pOther, DefReactCounts_t *pPair);
 
-extern "C" int DefReactTestEngaged(Object_80039F5C *p, Object_80039F5C *pTarget, Object_80039F5C *pOther, DefReactCounts_t *pPair);
+extern "C" int DefReactTestEngaged(PlyrInfo_t *p, PlyrInfo_t *pTarget, PlyrInfo_t *pOther, DefReactCounts_t *pPair);
 
-extern "C" int DefReactTestInRange(Object_80039F5C *p, Object_80039F5C *pTarget, Object_80039F5C *pOther, DefReactCounts_t *pPair);
+extern "C" int DefReactTestInRange(PlyrInfo_t *p, PlyrInfo_t *pTarget, PlyrInfo_t *pOther, DefReactCounts_t *pPair);
 
-extern "C" int DefReactCanReact(Object_80039F5C *p, Object_80039F5C *pTarget, Object_80039F5C *pOther, int index);
+extern "C" int DefReactCanReact(PlyrInfo_t *p, PlyrInfo_t *pTarget, PlyrInfo_t *pOther, int index);
 
-extern "C" int DefReactSteerStop(Object_80039F5C *p, Object_80039F5C *pTarget, Object_80039F5C *pOther, DefReactCounts_t *pPair);
+extern "C" int DefReactSteerStop(PlyrInfo_t *p, PlyrInfo_t *pTarget, PlyrInfo_t *pOther, DefReactCounts_t *pPair);
 
-extern "C" int DefReactSteerToTarget(Object_80039F5C *p, Object_80039F5C *pTarget, int *pState);
+extern "C" int DefReactSteerToTarget(PlyrInfo_t *p, PlyrInfo_t *pTarget, int *pState);
 
-extern "C" int DefReactSteerIntercept(Object_80039F5C *p, Object_80039F5C *pTarget, int *pState);
+extern "C" int DefReactSteerIntercept(PlyrInfo_t *p, PlyrInfo_t *pTarget, int *pState);
 
-extern "C" int DefReactSteerFlank(Object_80039F5C *p, Object_80039F5C *pTarget, int *pState);
+extern "C" int DefReactSteerFlank(PlyrInfo_t *p, PlyrInfo_t *pTarget, int *pState);
 
-extern "C" int DefReactSteerInterceptOnce(Object_80039F5C *p, Object_80039F5C *pTarget, int *pState);
+extern "C" int DefReactSteerInterceptOnce(PlyrInfo_t *p, PlyrInfo_t *pTarget, int *pState);
 
-extern "C" int DefReactSteerFixedHeading(Object_80039F5C *p, Object_80039F5C *pTarget, int *pState);
+extern "C" int DefReactSteerFixedHeading(PlyrInfo_t *p, PlyrInfo_t *pTarget, int *pState);
 
-extern "C" int DefReactSteerLead(Object_80039F5C *p, Object_80039F5C *pTarget, int *pState);
+extern "C" int DefReactSteerLead(PlyrInfo_t *p, PlyrInfo_t *pTarget, int *pState);
 
-extern "C" int DefReactSteerMatchHeading(Object_80039F5C *p, Object_80039F5C *pTarget, int *pState);
+extern "C" int DefReactSteerMatchHeading(PlyrInfo_t *p, PlyrInfo_t *pTarget, int *pState);
 
-extern "C" int DefReactSteerNone(Object_80039F5C *p, Object_80039F5C *pTarget, int *pState);
+extern "C" int DefReactSteerNone(PlyrInfo_t *p, PlyrInfo_t *pTarget, int *pState);
 
 extern "C" void DefReactInitCounts(DefReactCounts_t *pPairs);
 
 extern "C" void DefReactFreeCounts(DefReactCounts_t *pPairs);
 
-extern "C" void DefReactOnOffenseMove(int kind, Object_80039F5C *pTarget, Object_80039F5C *pOther);
+extern "C" void DefReactOnOffenseMove(int kind, PlyrInfo_t *pTarget, PlyrInfo_t *pOther);
 
-extern "C" int DefReactUpdate(Object_80039F5C *p, int a, int b);
+extern "C" int DefReactUpdate(PlyrInfo_t *p, int a, int b);
 
 extern "C" void DefReactResetCounts(void);
 
-extern "C" int DefReactIsTurning(Object_80039F5C *p);
+extern "C" int DefReactIsTurning(PlyrInfo_t *p);
 
-extern "C" void DefReactSelectInput(Object_80039F5C *p);
+extern "C" void DefReactSelectInput(PlyrInfo_t *p);
 
-extern "C" void DefReactSelectPursueInput(Object_80039F5C *p);
+extern "C" void DefReactSelectPursueInput(PlyrInfo_t *p);
 
-extern "C" void DefReactValidate(Object_80039F5C *p);
+extern "C" void DefReactValidate(PlyrInfo_t *p);
 
-extern "C" int HandoffCamIsExchange(Object_80039F5C *a, Object_80039F5C *b);
+extern "C" int HandoffCamIsExchange(PlyrInfo_t *a, PlyrInfo_t *b);
 
-extern "C" unsigned char HandoffCamGetDuration(Object_80039F5C *p);
+extern "C" unsigned char HandoffCamGetDuration(PlyrInfo_t *p);
 
 extern "C" int HandoffCamShouldEnd(void);
 
 extern "C" void HandoffCamEnd(void);
 
-extern "C" void HandoffCamStart(Object_80039F5C *a, Object_80039F5C *b);
+extern "C" void HandoffCamStart(PlyrInfo_t *a, PlyrInfo_t *b);
 
 extern "C" void HandoffCamUpdate(void);
 
@@ -6434,9 +6420,9 @@ extern "C" int HandoffCamIsActive(void);
 
 extern "C" void GamebreakerSetTutorialHud(int value);
 
-extern "C" Object_80039F5C *GamebreakerPickCinemaPlayer(int team);
+extern "C" PlyrInfo_t *GamebreakerPickCinemaPlayer(int team);
 
-extern "C" void GamebreakerGetPlayers(int team, Object_80039F5C **ppOut);
+extern "C" void GamebreakerGetPlayers(int team, PlyrInfo_t **ppOut);
 
 extern "C" int GamebreakerTypeToEffectMask(int value);
 
@@ -6532,7 +6518,7 @@ extern "C" int GamebreakerIsAllowed(int team);
 
 extern "C" int GamebreakerAnyFlagCleared(void);
 
-extern "C" int GamebreakerIsPlayer(int team, Object_80039F5C *p);
+extern "C" int GamebreakerIsPlayer(int team, PlyrInfo_t *p);
 
 extern "C" void GamebreakerFadeScreenTint(void);
 
@@ -6548,7 +6534,7 @@ extern "C" int GamebreakerIsDisabled(void);
 
 extern "C" void GamebreakerEndCutscene(void);
 
-extern "C" void GamebreakerOnEvent(int event, int team, Object_80039F5C *p);
+extern "C" void GamebreakerOnEvent(int event, int team, PlyrInfo_t *p);
 
 extern "C" int GamebreakerGetLevel(int team);
 
@@ -6594,7 +6580,7 @@ extern "C" void GamebreakerSceneResetCamera(void);
 
 extern "C" void GamebreakerSceneHandOffBall(void);
 
-extern "C" void GamebreakerScenePostEvent(int event, Object_80039F5C *p);
+extern "C" void GamebreakerScenePostEvent(int event, PlyrInfo_t *p);
 
 extern "C" void GamebreakerSceneAdjustSpot(FieldPoint_t *pOut);
 
@@ -6710,7 +6696,7 @@ extern "C" int GameSkillGetJumpBallDelay(void);
 
 extern "C" int GameSkillPassesCoverRoll(int a, unsigned int value);
 
-extern "C" float GameSkillScaleCatchChance(Object_80039F5C *p, float value);
+extern "C" float GameSkillScaleCatchChance(PlyrInfo_t *p, float value);
 
 extern "C" float GameSkillScaleJarChance(int team, float value);
 
@@ -6718,13 +6704,13 @@ extern "C" int GameSkillScaleContactChance(int team, int value);
 
 extern "C" float GameSkillBoostCatchChance(int team, float value);
 
-extern "C" float GameSkillOffsetCatchChance(Object_80039F5C *p, float value);
+extern "C" float GameSkillOffsetCatchChance(PlyrInfo_t *p, float value);
 
 extern "C" float GameSkillAdjustJarChance(int team, float value);
 
-extern "C" int GameSkillScaleHitValue(Object_80039F5C *p, int value);
+extern "C" int GameSkillScaleHitValue(PlyrInfo_t *p, int value);
 
-extern "C" int GameSkillScalePursueDelay(Object_80039F5C *p, int value);
+extern "C" int GameSkillScalePursueDelay(PlyrInfo_t *p, int value);
 
 extern "C" int GameSkillScaleHitReduction(int team, int value);
 
@@ -6734,17 +6720,17 @@ extern "C" float GameSkillGetPlayBallThreshold(int team);
 
 extern "C" unsigned int GameSkillGetMoveBudget(int team);
 
-extern "C" short GameSkillScaleMoveDelay(Object_80039F5C *p, short value);
+extern "C" short GameSkillScaleMoveDelay(PlyrInfo_t *p, short value);
 
-extern "C" int GameSkillGetTackleTurnLimit(Object_80039F5C *p);
+extern "C" int GameSkillGetTackleTurnLimit(PlyrInfo_t *p);
 
-extern "C" void GameSkillAdjustDiveChance(Object_80039F5C *p, float *pA, float *pB);
+extern "C" void GameSkillAdjustDiveChance(PlyrInfo_t *p, float *pA, float *pB);
 
-extern "C" void GameSkillScaleFumbleChance(Object_80039F5C *p, int *pValue);
+extern "C" void GameSkillScaleFumbleChance(PlyrInfo_t *p, int *pValue);
 
-extern "C" int GameSkillAdjustContestedCatch(Object_80039F5C *p, signed char value);
+extern "C" int GameSkillAdjustContestedCatch(PlyrInfo_t *p, signed char value);
 
-extern "C" int GameSkillGetPitchThreshold(Object_80039F5C *p);
+extern "C" int GameSkillGetPitchThreshold(PlyrInfo_t *p);
 
 extern "C" short GameSkillScaleBlockRating(int team, short value);
 
@@ -6784,25 +6770,25 @@ extern "C" int GamePlayGetMode(void);
 
 extern "C" void GamePlayStartFreeze(float value);
 
-extern "C" int PlyrHandAnimChannelCallback(Table_80089904 *pTable, unsigned short key, void *pA, AnimChannel_t *pRecords, PlyrSlot_t *p, unsigned int phase);
+extern "C" int PlyrHandAnimChannelCallback(AnimFileStateAnimList_t *pTable, unsigned short key, void *pA, AnimChannel_t *pRecords, PlyrSlot_t *p, unsigned int phase);
 
 extern "C" void PlyrHandSetPose(PlyrPosePart_t *pElements, int value, unsigned int duration, int index);
 
-extern "C" void PlyrHandSetPoseFor(Object_80039F5C *p, int value, unsigned int duration, int index);
+extern "C" void PlyrHandSetPoseFor(PlyrInfo_t *p, int value, unsigned int duration, int index);
 
-extern "C" void PlyrHandSetPoseByKey(Object_80039F5C *p, int key, unsigned int duration, int index);
+extern "C" void PlyrHandSetPoseByKey(PlyrInfo_t *p, int key, unsigned int duration, int index);
 
-extern "C" void PlyrHandOpcodeSetPose(Object_80039F5C *p, int mirror);
+extern "C" void PlyrHandOpcodeSetPose(PlyrInfo_t *p, int mirror);
 
-extern "C" void PlyrHandOpcodeNull(Object_80039F5C *p);
+extern "C" void PlyrHandOpcodeNull(PlyrInfo_t *p);
 
-extern "C" void PlyrHandOpcodeSetBothPoses(Object_80039F5C *p);
+extern "C" void PlyrHandOpcodeSetBothPoses(PlyrInfo_t *p);
 
 extern "C" int PlyrHandUpdateBlend(PlyrPosePart_t *pElements, unsigned int index);
 
 extern "C" int PlyrHandGetPartIndex(PlyrPosePart_t *pElements, unsigned int index);
 
-extern "C" void PlyrHandInitPose(Object_8003DEC4 *pObject, PlyrPosePart_t *pElement, int a);
+extern "C" void PlyrHandInitPose(PlyrObj_t *pObject, PlyrPosePart_t *pElement, int a);
 
 extern "C" void PlyrHandLoadFrames(void);
 
@@ -6810,7 +6796,7 @@ extern "C" AnimBlendList *PlyrHandGetBlend(PlyrPosePart_t *pElements, unsigned i
 
 extern "C" void PlyrHandAnimStart(PlyrSlot_t *p, int side, unsigned short key);
 
-extern "C" void PlyrHandOpcodeStartAnim(Object_80039F5C *p);
+extern "C" void PlyrHandOpcodeStartAnim(PlyrInfo_t *p);
 
 extern "C" void PlyrHandInitCallbacks(void);
 
@@ -6826,7 +6812,7 @@ extern "C" void GameTipMarkShown(int index, int team);
 
 extern "C" void GameTipClearTriggered(int index, int team);
 
-extern "C" void GameTipTrigger(int index, int team, Object_80039F5C *p);
+extern "C" void GameTipTrigger(int index, int team, PlyrInfo_t *p);
 
 extern "C" void GameTipReset(void);
 
@@ -6846,23 +6832,23 @@ extern "C" void GameTipSetSuppressed(void);
 
 extern "C" void GameTipClearSuppressed(void);
 
-extern "C" void HotRtBuildMessages(Object_80039F5C *p, Message_800F01CC *pMessages);
+extern "C" void HotRtBuildMessages(PlyrInfo_t *p, PlyrStateMsg_t *pMessages);
 
 extern "C" void HotRtInit(void);
 
 extern "C" void HotRtShutdown(void);
 
-extern "C" Object_80039F5C *HotRtFindReceiver(void);
+extern "C" PlyrInfo_t *HotRtFindReceiver(void);
 
 extern "C" int HotRtAssignReceiver(int unused);
 
-extern "C" Message_800F01CC *HotRtGetPlayerMessages(Object_80039F5C *p);
+extern "C" PlyrStateMsg_t *HotRtGetPlayerMessages(PlyrInfo_t *p);
 
 extern "C" void HotRtClearTeam(int team);
 
 extern "C" void HotRtCancel(int team);
 
-extern "C" void HotRtApplyMessages(Object_80039F5C *p, Message_800F01CC *pMessages);
+extern "C" void HotRtApplyMessages(PlyrInfo_t *p, PlyrStateMsg_t *pMessages);
 
 extern "C" int HotRtIsCalled(int team);
 
@@ -6896,7 +6882,7 @@ extern "C" void PlyrIKClearEntries(PlyrIKEntry_t *p);
 
 extern "C" void PlyrIKSetupEntry(PlyrIKEntry_t *p, int index, AnimPose_t *pPose, int b, int c);
 
-extern "C" void PlyrIKSetTarget(PlyrIKEntry_t *pEntries, int index, Vector_80039F5C *pTarget, unsigned int count);
+extern "C" void PlyrIKSetTarget(PlyrIKEntry_t *pEntries, int index, Vec3_t *pTarget, unsigned int count);
 
 extern "C" void PlyrIKReleaseTarget(PlyrIKEntry_t *p, int index, unsigned int count);
 
@@ -6932,7 +6918,7 @@ extern "C" int _PlayMotionIsOffMotionSpot(int group, int index, int ref);
 
 extern "C" int _PlayMotionIsSlotPlayer(int group, int index, int ref);
 
-extern "C" int _PlayMotionIsRouteFree(Object_80039F5C *p);
+extern "C" int _PlayMotionIsRouteFree(PlyrInfo_t *p);
 
 extern "C" void PlayMotionPruneEntries(void);
 
@@ -6942,15 +6928,15 @@ extern "C" void PlayMotionSelectFirst(void);
 
 extern "C" void PlayMotionCycleSelection(int direction);
 
-extern "C" int PlayMotionIsAtSpot(Object_80039F5C *p, FieldPoint_t *pPoint);
+extern "C" int PlayMotionIsAtSpot(PlyrInfo_t *p, FieldPoint_t *pPoint);
 
 extern "C" void PlayMotionStartRandom(int index, unsigned char chance);
 
-extern "C" void PlayMotionMovePlayers(Object_80039F5C *p, int group);
+extern "C" void PlayMotionMovePlayers(PlyrInfo_t *p, int group);
 
 extern "C" void PlayMotionUpdateNothing(void);
 
-extern "C" int PlayMotionCanSend(Object_80039F5C *p, int value);
+extern "C" int PlayMotionCanSend(PlyrInfo_t *p, int value);
 
 extern "C" void PlayMotionUpdateActive(void);
 
@@ -6992,13 +6978,13 @@ extern "C" void GameEventPost(int a, const float *pPos);
 
 extern "C" unsigned short GameEventGetCount(void);
 
-extern "C" Record_800B15FC *GameEventNewRecord(void);
+extern "C" GameEventRecord_t *GameEventNewRecord(void);
 
-extern "C" Record_800B15FC *GameEventGetRecord(unsigned short index);
+extern "C" GameEventRecord_t *GameEventGetRecord(unsigned short index);
 
 extern "C" void GameEventAddListener(int value);
 
-extern "C" void GameEventPostTackle(Object_80039F5C *pA, Object_80039F5C *pB);
+extern "C" void GameEventPostTackle(PlyrInfo_t *pA, PlyrInfo_t *pB);
 
 extern "C" void GameEventPostNothing(int a, unsigned int b, float c);
 
@@ -7024,11 +7010,11 @@ extern "C" int PenaltyCallEnforce(PenaltySyncData_t *pState, unsigned int count,
 
 extern "C" int PenaltyCallTryFlag(PenaltyState_t *p, float value);
 
-extern "C" void _PenaltyCallFillFoul(Entry_800B206C *p, Object_80039F5C *pA, int kind, Object_80039F5C *pB);
+extern "C" void _PenaltyCallFillFoul(Entry_800B206C *p, PlyrInfo_t *pA, int kind, PlyrInfo_t *pB);
 
-extern "C" void PenaltyCallAddFoul(PenaltyState_t *p, Object_80039F5C *pA, int kind, Object_80039F5C *pB);
+extern "C" void PenaltyCallAddFoul(PenaltyState_t *p, PlyrInfo_t *pA, int kind, PlyrInfo_t *pB);
 
-extern "C" void PenaltyCallAddPending(PenaltyState_t *p, Object_80039F5C *pA, int kind, Object_80039F5C *pB);
+extern "C" void PenaltyCallAddPending(PenaltyState_t *p, PlyrInfo_t *pA, int kind, PlyrInfo_t *pB);
 
 extern "C" void PenaltyCallNothing(PenaltyState_t *p, int index);
 
@@ -7046,9 +7032,9 @@ extern "C" int PenaltyCallGetCount(void);
 
 extern "C" int PenaltyCallGetKind(int index);
 
-extern "C" Object_80039F5C *PenaltyCallGetPlayer(int index);
+extern "C" PlyrInfo_t *PenaltyCallGetPlayer(int index);
 
-extern "C" void PenaltyCallReportFoul(Object_80039F5C *pA, int kind, Object_80039F5C *pB, float value);
+extern "C" void PenaltyCallReportFoul(PlyrInfo_t *pA, int kind, PlyrInfo_t *pB, float value);
 
 extern "C" void PenaltyCallCheckPending(void);
 
@@ -7068,25 +7054,25 @@ extern "C" void PenaltyCallSetFlags(int mask, int set);
 
 extern "C" void PenaltyCallSetAllowFlag(unsigned char value);
 
-extern "C" void MotionClear(Object_800B26B0 *pMotion);
+extern "C" void MotionClear(Motion_t *pMotion);
 
-extern "C" void MotionResetDecay(Object_800B26B0 *pMotion);
+extern "C" void MotionResetDecay(Motion_t *pMotion);
 
-extern "C" void MotionSetTurn(Object_800B26B0 *pMotion, int a, int b, float c);
+extern "C" void MotionSetTurn(Motion_t *pMotion, int a, int b, float c);
 
-extern "C" void MotionIntegrate(Object_800B26B0 *pMotion);
+extern "C" void MotionIntegrate(Motion_t *pMotion);
 
-extern "C" void MotionApplyInput(Object_800B26B0 *pMotion, PlyrSteerInput_t *pInput);
+extern "C" void MotionApplyInput(Motion_t *pMotion, PlyrSteerInput_t *pInput);
 
-extern "C" void MotionClampToGround(Object_800B26B0 *pMotion);
+extern "C" void MotionClampToGround(Motion_t *pMotion);
 
-extern "C" void MotionMirror(Object_800B26B0 *pMotion);
+extern "C" void MotionMirror(Motion_t *pMotion);
 
-extern "C" int MotionTestApproach(Object_800B26B0 *pA, Object_800B26B0 *pB, int arc, unsigned char *pHitA, unsigned char *pHitB);
+extern "C" int MotionTestApproach(Motion_t *pA, Motion_t *pB, int arc, unsigned char *pHitA, unsigned char *pHitB);
 
-extern "C" void MotionSetFriction(Object_800B26B0 *pMotion, float speed);
+extern "C" void MotionSetFriction(Motion_t *pMotion, float speed);
 
-extern "C" void MotionAlignToFacing(Object_800B26B0 *pMotion);
+extern "C" void MotionAlignToFacing(Motion_t *pMotion);
 
 extern "C" void PlayCallPlaceHuddle(void);
 
@@ -7180,9 +7166,9 @@ extern "C" void PlyrAttachTeamModels(unsigned char team);
 
 extern "C" void PlyrAttachTeamModelsAndTags(int team);
 
-extern "C" void PlyrSetNameTagAndScale(Object_80039F5C *p);
+extern "C" void PlyrSetNameTagAndScale(PlyrInfo_t *p);
 
-extern "C" int PlyrCtrlAllowsBallAction(Object_80039F5C *p);
+extern "C" int PlyrCtrlAllowsBallAction(PlyrInfo_t *p);
 
 extern "C" short PlyrCtrlStepOrder(PlayBookFormation_t *p, int index, int mode);
 
@@ -7198,23 +7184,23 @@ extern "C" int _PlyrCtrlLoad(void *p, void *pBuffer);
 
 extern "C" int _PlyrCtrlGetSize(void *p);
 
-extern "C" int CarrierTryMoveOrDive(Object_80039F5C *p, int mode);
+extern "C" int CarrierTryMoveOrDive(PlyrInfo_t *p, int mode);
 
-extern "C" int PlyrCtrlTryCarrierAction(Object_80039F5C *p, Input_800B6D34 *pInput, int a);
+extern "C" int PlyrCtrlTryCarrierAction(PlyrInfo_t *p, PlyrCtrlInput_t *pInput, int a);
 
-extern "C" void PlyrCtrlGetBallCatchPoint(Vector_80039F5C *pOut);
+extern "C" void PlyrCtrlGetBallCatchPoint(Vec3_t *pOut);
 
-extern "C" Object_80039F5C *PlyrCtrlFindSwitchTarget(unsigned char team, Vector_80039F5C *pPos, Vector_80039F5C *pVel, int carried);
+extern "C" PlyrInfo_t *PlyrCtrlFindSwitchTarget(unsigned char team, Vec3_t *pPos, Vec3_t *pVel, int carried);
 
-extern "C" void PlyrCtrlGetSideMoves(Object_80039F5C *p, Input_800B6D34 *pInput, int *pA, int *pB);
+extern "C" void PlyrCtrlGetSideMoves(PlyrInfo_t *p, PlyrCtrlInput_t *pInput, int *pA, int *pB);
 
-extern "C" int PlyrCtrlGetSideMoveFirst(Object_80039F5C *p, Input_800B6D34 *pInput);
+extern "C" int PlyrCtrlGetSideMoveFirst(PlyrInfo_t *p, PlyrCtrlInput_t *pInput);
 
-extern "C" int PlyrCtrlGetSideMoveSecond(Object_80039F5C *p, Input_800B6D34 *pInput);
+extern "C" int PlyrCtrlGetSideMoveSecond(PlyrInfo_t *p, PlyrCtrlInput_t *pInput);
 
-extern "C" int PlyrCtrlIsStateFree(Object_80039F5C *p);
+extern "C" int PlyrCtrlIsStateFree(PlyrInfo_t *p);
 
-extern "C" int PlyrCtrlHandleHoldButton(Object_80039F5C *p, Input_800B6D34 *pInput, int mode);
+extern "C" int PlyrCtrlHandleHoldButton(PlyrInfo_t *p, PlyrCtrlInput_t *pInput, int mode);
 
 extern "C" void PlyrCtrlInit(int count);
 
@@ -7228,7 +7214,7 @@ extern "C" void PlyrCtrlSetPadTeam(int index, unsigned char value);
 
 extern "C" void PlyrCtrlFindTeamControllers(void);
 
-extern "C" Object_80039F5C *PlyrCtrlGetPadPlayer(int index);
+extern "C" PlyrInfo_t *PlyrCtrlGetPadPlayer(int index);
 
 extern "C" unsigned char PlyrCtrlGetTeamPad(int team);
 
@@ -7238,11 +7224,11 @@ extern "C" unsigned char PlyrCtrlFindOtherTeamPad(int team);
 
 extern "C" int PlyrCtrlGetPadTeam(int index);
 
-extern "C" void PlyrCtrlReleasePlayer(Object_80039F5C *p);
+extern "C" void PlyrCtrlReleasePlayer(PlyrInfo_t *p);
 
-extern "C" void PlyrCtrlAssignPad(Object_80039F5C *p, int index);
+extern "C" void PlyrCtrlAssignPad(PlyrInfo_t *p, int index);
 
-extern "C" void PlyrCtrlSwapTo(Object_80039F5C *p, Object_80039F5C *pOther);
+extern "C" void PlyrCtrlSwapTo(PlyrInfo_t *p, PlyrInfo_t *pOther);
 
 extern "C" void PlyrCtrlCycle(int team, int index, int slot, int mode);
 
@@ -7252,31 +7238,31 @@ extern "C" void PlyrCtrlRestoreForPlay(void);
 
 extern "C" void PlyrCtrlSaveForPlay(void);
 
-extern "C" void PlyrCtrlReadInput(Object_80039F5C *p, Input_800B6D34 *pInput);
+extern "C" void PlyrCtrlReadInput(PlyrInfo_t *p, PlyrCtrlInput_t *pInput);
 
-extern "C" void PlyrCtrlSteer(Object_80039F5C *p, Input_800B6D34 *pInput);
+extern "C" void PlyrCtrlSteer(PlyrInfo_t *p, PlyrCtrlInput_t *pInput);
 
-extern "C" int PlyrCtrlTryShedBlock(Input_800B6D34 *pInput, Ball_t *pBall, Object_80039F5C *p, Object_80039F5C *pTarget);
+extern "C" int PlyrCtrlTryShedBlock(PlyrCtrlInput_t *pInput, Ball_t *pBall, PlyrInfo_t *p, PlyrInfo_t *pTarget);
 
-extern "C" int PlyrCtrlOffenseExtraMove(Object_80039F5C *p, Input_800B6D34 *pInput);
+extern "C" int PlyrCtrlOffenseExtraMove(PlyrInfo_t *p, PlyrCtrlInput_t *pInput);
 
-extern "C" int PlyrCtrlDefenseExtraMove(Object_80039F5C *p, Input_800B6D34 *pInput);
+extern "C" int PlyrCtrlDefenseExtraMove(PlyrInfo_t *p, PlyrCtrlInput_t *pInput);
 
-extern "C" int PlyrCtrlIsInPursuitWindow(Object_80039F5C *p);
+extern "C" int PlyrCtrlIsInPursuitWindow(PlyrInfo_t *p);
 
-extern "C" int PlyrCtrlRunInput(Object_80039F5C *p);
+extern "C" int PlyrCtrlRunInput(PlyrInfo_t *p);
 
-extern "C" int PlyrCtrlDefenseInput(Object_80039F5C *p);
+extern "C" int PlyrCtrlDefenseInput(PlyrInfo_t *p);
 
-extern "C" int PlyrCtrlOffenseInput(Object_80039F5C *p);
+extern "C" int PlyrCtrlOffenseInput(PlyrInfo_t *p);
 
-extern "C" int PlyrCtrlStateInput(Object_80039F5C *p);
+extern "C" int PlyrCtrlStateInput(PlyrInfo_t *p);
 
-extern "C" int PlyrCtrlSwitchInput(Object_80039F5C *p);
+extern "C" int PlyrCtrlSwitchInput(PlyrInfo_t *p);
 
-extern "C" int PlyrCtrlDefenseSwitchInput(Object_80039F5C *p);
+extern "C" int PlyrCtrlDefenseSwitchInput(PlyrInfo_t *p);
 
-extern "C" int PlyrCtrlNonCarrierSwitchInput(Object_80039F5C *p);
+extern "C" int PlyrCtrlNonCarrierSwitchInput(PlyrInfo_t *p);
 
 extern "C" void PlyrCtrlLoadPadTeams(void);
 
@@ -7286,11 +7272,11 @@ extern "C" unsigned int PlyrCtrlCountTeamPads(int team);
 
 extern "C" void PlyrCtrlHoldTeamInput(int team);
 
-extern "C" void PlyrCtrlFlagCarrierInput(Object_80039F5C *p);
+extern "C" void PlyrCtrlFlagCarrierInput(PlyrInfo_t *p);
 
-extern "C" int PlyrCtrlRollMovesRating(Object_80039F5C *p);
+extern "C" int PlyrCtrlRollMovesRating(PlyrInfo_t *p);
 
-extern "C" int PlyrCtrlRollWeakMove(Object_80039F5C *p);
+extern "C" int PlyrCtrlRollWeakMove(PlyrInfo_t *p);
 
 extern "C" void PlyrCtrlSetSavedDefender(int index, unsigned char value);
 
@@ -7466,7 +7452,7 @@ extern "C" void PreGameIntroHidePlayers(void);
 
 extern "C" void PreGameIntroFinish(PreGamePhase *pThis);
 
-extern "C" Object_80039F5C *PreGameIntroPickPlayer(int position, PreGameIntroScene_t *pRecords, int index, int slot);
+extern "C" PlyrInfo_t *PreGameIntroPickPlayer(int position, PreGameIntroScene_t *pRecords, int index, int slot);
 
 extern "C" void PreGameIntroPostSceneAudio(PreGameIntroScene_t *p);
 
@@ -7596,15 +7582,15 @@ extern "C" void PlyrDbCloseQuery(QueryCursor cursor);
 
 extern "C" void PlyrDbLoadTeamRecords(QueryCursor cursor, int team, unsigned short *pValues);
 
-extern "C" int PassLaneRateReceiver(Object_80039F5C *p, int kind, unsigned char *pLevel);
+extern "C" int PassLaneRateReceiver(PlyrInfo_t *p, int kind, unsigned char *pLevel);
 
-extern "C" int PlyrGetZoneIndex(Object_80039F5C *p);
+extern "C" int PlyrGetZoneIndex(PlyrInfo_t *p);
 
 extern "C" void PassLaneUpdateReceivers(void);
 
 extern "C" unsigned char PassLaneGetReceiverRating(State_80039F5C *pState, unsigned char *pA, unsigned char *pB);
 
-extern "C" float PassLaneSolveTarget(FieldPoint_t *pOut, Object_80039F5C *pPasser, Object_80039F5C *pReceiver, int ticks, FieldPoint_t *pLead, float *pSpeed, int *pAngle, FieldPoint_t *pAim);
+extern "C" float PassLaneSolveTarget(FieldPoint_t *pOut, PlyrInfo_t *pPasser, PlyrInfo_t *pReceiver, int ticks, FieldPoint_t *pLead, float *pSpeed, int *pAngle, FieldPoint_t *pAim);
 
 extern "C" void PassLaneResetReceivers(void);
 
@@ -7626,19 +7612,19 @@ extern "C" void PracticeSpotEditExit(void);
 
 extern "C" int MathClampOffsetRange(int *p, int offset, int *pValue);
 
-extern "C" void PlyrSwing9Update(Object_8003DEC4 *pPlayer, Block_800C2788 *pBlock, int a);
+extern "C" void PlyrSwing9Update(PlyrObj_t *pPlayer, PlyrSwing9_t *pBlock, int a);
 
-extern "C" void PlyrSwing9Init(Object_8003DEC4 *pObject, Block_800C2788 *pBlock, int a);
+extern "C" void PlyrSwing9Init(PlyrObj_t *pObject, PlyrSwing9_t *pBlock, int a);
 
-extern "C" void PlyrSwing5Update(Object_8003DEC4 *pPlayer, Block_800C2EC0 *pBlock, int a);
+extern "C" void PlyrSwing5Update(PlyrObj_t *pPlayer, PlyrSwing5_t *pBlock, int a);
 
-extern "C" void PlyrSwing5Init(Object_8003DEC4 *pObject, Block_800C2EC0 *pBlock, int a);
+extern "C" void PlyrSwing5Init(PlyrObj_t *pObject, PlyrSwing5_t *pBlock, int a);
 
 extern "C" int _SortListCompare(SortListEntry_t *pA, SortListEntry_t *pB);
 
 extern "C" void _SortListSwap(SortListEntry_t *pA, SortListEntry_t *pB);
 
-extern "C" int _SortListTestBody(Block_80170E64 *p, Block_80170E64 *pOther, float *pBest, int maxAngle, float range, float radiusSq);
+extern "C" int _SortListTestBody(ObjModel_t *p, ObjModel_t *pOther, float *pBest, int maxAngle, float range, float radiusSq);
 
 extern "C" void SortListReset(void);
 
@@ -7646,9 +7632,9 @@ extern "C" void SortListAdd(SortListItem_t *pItem, short a, unsigned short b, in
 
 extern "C" void SortListSortAll(void);
 
-extern "C" SortListEntry_t *SortListFindClosest(Object_80039F5C *p, float *pDistance, int maxAngle, float range, float radius);
+extern "C" SortListEntry_t *SortListFindClosest(PlyrInfo_t *p, float *pDistance, int maxAngle, float range, float radius);
 
-extern "C" void PlyrCheckSidelineNeighbor(Object_80039F5C *p);
+extern "C" void PlyrCheckSidelineNeighbor(PlyrInfo_t *p);
 
 extern "C" void GameStartSetupClock(void);
 
@@ -7656,17 +7642,17 @@ extern "C" void GameBreakUpdate(float value);
 
 extern "C" void GameBreakExit(void);
 
-extern "C" int PlyrAnimPathHitsWall(Object_80039F5C *p, int skip, unsigned short key, int index, Command_800CEE74 *pRecord, Vector_80039F5C *pPoint, int angle);
+extern "C" int PlyrAnimPathHitsWall(PlyrInfo_t *p, int skip, unsigned short key, int index, Command_800CEE74 *pRecord, Vec3_t *pPoint, int angle);
 
-extern "C" void PlayerActionAnimStartStateAlign(Object_80039F5C *p, Block_800DE3B0 *pBlock, int key);
+extern "C" void PlayerActionAnimStartStateAlign(PlyrInfo_t *p, Block_800DE3B0 *pBlock, int key);
 
-extern "C" void PlyrAnimStartStateWithArgs(Object_80039F5C *p, int a, int index, int value, int flag);
+extern "C" void PlyrAnimStartStateWithArgs(PlyrInfo_t *p, int a, int index, int value, int flag);
 
-extern "C" int PlyrAnimPairAlignHandler(Table_80089904 *pTable, unsigned short key, void *pA, AnimChannel_t *pEntries, Object_80039F5C *p, unsigned int mode);
+extern "C" int PlyrAnimPairAlignHandler(AnimFileStateAnimList_t *pTable, unsigned short key, void *pA, AnimChannel_t *pEntries, PlyrInfo_t *p, unsigned int mode);
 
-extern "C" int PlyrAnimPickWallAnim(Object_80039F5C *p, Command_800CEE74 *pCommand, int *pValue, int *pB);
+extern "C" int PlyrAnimPickWallAnim(PlyrInfo_t *p, Command_800CEE74 *pCommand, int *pValue, int *pB);
 
-extern "C" int PlyrIsIdleForCpu(Object_80039F5C *p);
+extern "C" int PlyrIsIdleForCpu(PlyrInfo_t *p);
 
 extern "C" void PlyrAnimLoadContactLists(void);
 
@@ -7704,105 +7690,105 @@ extern "C" float SurfaceScaleSpeed(int index, float value);
 
 extern "C" float SurfaceScaleAccel(int index, float value);
 
-extern "C" float PlyrSurfaceScaleTurn(Object_80039F5C *p, float value);
+extern "C" float PlyrSurfaceScaleTurn(PlyrInfo_t *p, float value);
 
-extern "C" float PlyrSurfaceScaleSpeed(Object_80039F5C *p, float value);
+extern "C" float PlyrSurfaceScaleSpeed(PlyrInfo_t *p, float value);
 
-extern "C" float PlyrSurfaceScaleAccel(Object_80039F5C *p, float value);
+extern "C" float PlyrSurfaceScaleAccel(PlyrInfo_t *p, float value);
 
 extern "C" float SurfaceScaleAverageSpeed(float value);
 
-extern "C" float PlyrSurfaceGetMomentum(Object_80039F5C *p);
+extern "C" float PlyrSurfaceGetMomentum(PlyrInfo_t *p);
 
-extern "C" float PlyrSurfaceGetSlipChance(Object_80039F5C *p, int index);
+extern "C" float PlyrSurfaceGetSlipChance(PlyrInfo_t *p, int index);
 
-extern "C" int PlyrSurfaceTrySlip(Object_80039F5C *p);
+extern "C" int PlyrSurfaceTrySlip(PlyrInfo_t *p);
 
-extern "C" int PlyrSurfaceRollSlip(Object_80039F5C *p);
+extern "C" int PlyrSurfaceRollSlip(PlyrInfo_t *p);
 
-extern "C" int PlyrGetSurface(Object_80039F5C *p);
+extern "C" int PlyrGetSurface(PlyrInfo_t *p);
 
-extern "C" int PlyrContactCanSpecialHit(Object_80039F5C *p, Object_80039F5C *pOther);
+extern "C" int PlyrContactCanSpecialHit(PlyrInfo_t *p, PlyrInfo_t *pOther);
 
-extern "C" int PlyrContactTestEvenHit(Object_80039F5C *p, Object_80039F5C *pOther, int roll, int chance);
+extern "C" int PlyrContactTestEvenHit(PlyrInfo_t *p, PlyrInfo_t *pOther, int roll, int chance);
 
-extern "C" void PlyrContactSetEngaged(Object_80039F5C *p, Object_80039F5C *pOther);
+extern "C" void PlyrContactSetEngaged(PlyrInfo_t *p, PlyrInfo_t *pOther);
 
-extern "C" void PlyrContactQueryPutFirst(Query_800CE770 *pQuery, Object_80039F5C *pTarget);
+extern "C" void PlyrContactQueryPutFirst(Query_800CE770 *pQuery, PlyrInfo_t *pTarget);
 
-extern "C" int PlyrContactScaleByRating(Object_80039F5C *p, Object_80039F5C *pOther, int value, int useModifier);
+extern "C" int PlyrContactScaleByRating(PlyrInfo_t *p, PlyrInfo_t *pOther, int value, int useModifier);
 
-extern "C" int PlyrContactIsGamebreakerOffense(Object_80039F5C *p);
+extern "C" int PlyrContactIsGamebreakerOffense(PlyrInfo_t *p);
 
-extern "C" int PlyrContactAdjustHitPower(Object_80039F5C *p, Object_80039F5C *pOther, int value);
+extern "C" int PlyrContactAdjustHitPower(PlyrInfo_t *p, PlyrInfo_t *pOther, int value);
 
-extern "C" void PlyrContactApplyTackle(Object_80039F5C *p, int value);
+extern "C" void PlyrContactApplyTackle(PlyrInfo_t *p, int value);
 
-extern "C" void PlyrContactApplyHit(Object_80039F5C *p, int value, int chance);
+extern "C" void PlyrContactApplyHit(PlyrInfo_t *p, int value, int chance);
 
-extern "C" void PlyrContactApplyKnockdown(Object_80039F5C *p, int value);
+extern "C" void PlyrContactApplyKnockdown(PlyrInfo_t *p, int value);
 
-extern "C" int PlyrContactIsKnockable(Object_80039F5C *p, int value);
+extern "C" int PlyrContactIsKnockable(PlyrInfo_t *p, int value);
 
-extern "C" int PlyrContactCanHit(Object_80039F5C *p, Object_80039F5C *pOther);
+extern "C" int PlyrContactCanHit(PlyrInfo_t *p, PlyrInfo_t *pOther);
 
-extern "C" void PlyrContactGetAnimIds(Object_80039F5C *p, int value, int *pA, int *pB, int *pC);
+extern "C" void PlyrContactGetAnimIds(PlyrInfo_t *p, int value, int *pA, int *pB, int *pC);
 
-extern "C" int PlyrContactGetTackleChance(Object_80039F5C *p, PlyrContactDodgeInfo_t *pSource, Object_80039F5C *pOther, int value);
+extern "C" int PlyrContactGetTackleChance(PlyrInfo_t *p, PlyrContactDodgeInfo_t *pSource, PlyrInfo_t *pOther, int value);
 
-extern "C" int PlyrContactGetDodgeChance(Object_80039F5C *p, PlyrContactDodgeInfo_t *pSource, Object_80039F5C *pOther, int value, int chance);
+extern "C" int PlyrContactGetDodgeChance(PlyrInfo_t *p, PlyrContactDodgeInfo_t *pSource, PlyrInfo_t *pOther, int value, int chance);
 
-extern "C" int PlyrContactCanTackle(Object_80039F5C *p, Object_80039F5C *pOther);
+extern "C" int PlyrContactCanTackle(PlyrInfo_t *p, PlyrInfo_t *pOther);
 
-extern "C" void PlyrContactNothing(Object_80039F5C *p, Object_80039F5C *pOther, int value);
+extern "C" void PlyrContactNothing(PlyrInfo_t *p, PlyrInfo_t *pOther, int value);
 
 extern "C" int PlyrContactIsCompatible(PlyrContactDodgeInfo_t *pSource, int value);
 
-extern "C" int PlyrContactTryReaction(Object_80039F5C *p, Object_80039F5C *pOther, int type);
+extern "C" int PlyrContactTryReaction(PlyrInfo_t *p, PlyrInfo_t *pOther, int type);
 
-extern "C" int PlyrContactTryWallHit(Object_80039F5C *p, Object_80039F5C *pOther, int);
+extern "C" int PlyrContactTryWallHit(PlyrInfo_t *p, PlyrInfo_t *pOther, int);
 
-extern "C" int PlyrContactTryWallBreak(Object_80039F5C *p, Object_80039F5C *pOther, int);
+extern "C" int PlyrContactTryWallBreak(PlyrInfo_t *p, PlyrInfo_t *pOther, int);
 
-extern "C" int PlyrContactTryTackleAnim(Object_80039F5C *p, Object_80039F5C *pOther, int type, float distance, int angle, unsigned int chance);
+extern "C" int PlyrContactTryTackleAnim(PlyrInfo_t *p, PlyrInfo_t *pOther, int type, float distance, int angle, unsigned int chance);
 
-extern "C" int PlyrContactTryAnim(Object_80039F5C *p, Object_80039F5C *pOther, int a, float value, int b);
+extern "C" int PlyrContactTryAnim(PlyrInfo_t *p, PlyrInfo_t *pOther, int a, float value, int b);
 
-extern "C" int PlyrContactTryBreakTackle(Object_80039F5C *p, Object_80039F5C *pOther, int a, float value, int b, unsigned int c);
+extern "C" int PlyrContactTryBreakTackle(PlyrInfo_t *p, PlyrInfo_t *pOther, int a, float value, int b, unsigned int c);
 
-extern "C" int PlyrContactIsTargetEngaged(Object_80039F5C *p, Object_80039F5C *pOther);
+extern "C" int PlyrContactIsTargetEngaged(PlyrInfo_t *p, PlyrInfo_t *pOther);
 
-extern "C" Object_80039F5C *PlyrContactFindNearestTarget(Object_80039F5C *p);
+extern "C" PlyrInfo_t *PlyrContactFindNearestTarget(PlyrInfo_t *p);
 
-extern "C" int PlyrContactHasPending(Object_80039F5C *p, Object_80039F5C *pOther);
+extern "C" int PlyrContactHasPending(PlyrInfo_t *p, PlyrInfo_t *pOther);
 
-extern "C" int PlyrContactIsPending(Object_80039F5C *p);
+extern "C" int PlyrContactIsPending(PlyrInfo_t *p);
 
-extern "C" void PlyrContactSetPending(Object_80039F5C *p, Object_80039F5C *pOther, int a, int b);
+extern "C" void PlyrContactSetPending(PlyrInfo_t *p, PlyrInfo_t *pOther, int a, int b);
 
-extern "C" void PlyrContactClearPending(Object_80039F5C *p);
+extern "C" void PlyrContactClearPending(PlyrInfo_t *p);
 
-extern "C" int PlyrContactIsFacingBack(Object_80039F5C *pOther, Object_80039F5C *p);
+extern "C" int PlyrContactIsFacingBack(PlyrInfo_t *pOther, PlyrInfo_t *p);
 
-extern "C" void PlyrContactUpdateDefender(Object_80039F5C *p);
+extern "C" void PlyrContactUpdateDefender(PlyrInfo_t *p);
 
-extern "C" void PlyrContactUpdateCarrier(Object_80039F5C *p);
+extern "C" void PlyrContactUpdateCarrier(PlyrInfo_t *p);
 
-extern "C" void PlyrContactReset(Object_80039F5C *p);
+extern "C" void PlyrContactReset(PlyrInfo_t *p);
 
-extern "C" void PlyrContactResetTarget(Object_80039F5C *p);
+extern "C" void PlyrContactResetTarget(PlyrInfo_t *p);
 
-extern "C" void PlyrContactUpdate(Object_80039F5C *p);
+extern "C" void PlyrContactUpdate(PlyrInfo_t *p);
 
-extern "C" int PlyrContactRaisePower(Object_80039F5C *p, float value);
+extern "C" int PlyrContactRaisePower(PlyrInfo_t *p, float value);
 
 extern "C" void PlyrContactCollectTacklers(void);
 
-extern "C" int PlyrContactStartEngage(Object_80039F5C *p, unsigned short key, unsigned char a);
+extern "C" int PlyrContactStartEngage(PlyrInfo_t *p, unsigned short key, unsigned char a);
 
-extern "C" void PlyrContactFinish(Object_80039F5C *p, Object_80039F5C *pOther, int a, int b);
+extern "C" void PlyrContactFinish(PlyrInfo_t *p, PlyrInfo_t *pOther, int a, int b);
 
-extern "C" int PlyrIsTackleAnim(Object_80039F5C *p);
+extern "C" int PlyrIsTackleAnim(PlyrInfo_t *p);
 
 extern "C" int GameInfoGetTeamIds(int *pA, int *pB);
 
@@ -7816,37 +7802,37 @@ extern "C" int GameInfoGetTeamToid(int team);
 
 extern "C" void PlyrModelAddTwist(Model_800C8860 *pModel, int angle, int which);
 
-extern "C" void PlyrTurnCheckReset(Object_80039F5C *p);
+extern "C" void PlyrTurnCheckReset(PlyrInfo_t *p);
 
-extern "C" void PlyrTurnReset(Object_80039F5C *p);
+extern "C" void PlyrTurnReset(PlyrInfo_t *p);
 
-extern "C" void PlyrTurnSetTarget(Object_80039F5C *p, int angle, int rate, int which, float scale);
+extern "C" void PlyrTurnSetTarget(PlyrInfo_t *p, int angle, int rate, int which, float scale);
 
-extern "C" void PlyrTurnApply(Object_80039F5C *p);
+extern "C" void PlyrTurnApply(PlyrInfo_t *p);
 
-extern "C" void PlyrTurnUpdateTwist(Object_80039F5C *p);
+extern "C" void PlyrTurnUpdateTwist(PlyrInfo_t *p);
 
-extern "C" int PlyrTurnGetAngle(Object_80039F5C *p, int which);
+extern "C" int PlyrTurnGetAngle(PlyrInfo_t *p, int which);
 
-extern "C" int TurboTestPlayFlag(Object_80039F5C *p);
+extern "C" int TurboTestPlayFlag(PlyrInfo_t *p);
 
-extern "C" int TurboIsNearSlotted(Object_80039F5C *p);
+extern "C" int TurboIsNearSlotted(PlyrInfo_t *p);
 
-extern "C" Object_80039F5C *TurboFindReceiverTarget(void);
+extern "C" PlyrInfo_t *TurboFindReceiverTarget(void);
 
-extern "C" Object_80039F5C *TurboFindClosest(int team, Vector_80039F5C *pPos, Object_80039F5C *pExclude, int mode);
+extern "C" PlyrInfo_t *TurboFindClosest(int team, Vec3_t *pPos, PlyrInfo_t *pExclude, int mode);
 
-extern "C" Object_80039F5C *TurboFindClosestToPlayer(int team, Object_80039F5C *p, Object_80039F5C *pOther, int mode);
+extern "C" PlyrInfo_t *TurboFindClosestToPlayer(int team, PlyrInfo_t *p, PlyrInfo_t *pOther, int mode);
 
-extern "C" Object_80039F5C *TurboFindClosestFlagged(int team, Object_80039F5C *p, Object_80039F5C *pOther);
+extern "C" PlyrInfo_t *TurboFindClosestFlagged(int team, PlyrInfo_t *p, PlyrInfo_t *pOther);
 
-extern "C" Object_80039F5C *TurboFindClosestToBall(int team, Object_80039F5C *pOther);
+extern "C" PlyrInfo_t *TurboFindClosestToBall(int team, PlyrInfo_t *pOther);
 
-extern "C" int TurboFindIndex(Object_80039F5C *p, unsigned char *pTeam);
+extern "C" int TurboFindIndex(PlyrInfo_t *p, unsigned char *pTeam);
 
-extern "C" int TurboGetFlag(Object_80039F5C *p);
+extern "C" int TurboGetFlag(PlyrInfo_t *p);
 
-extern "C" int TurboFind(Object_80039F5C *p, unsigned char *pOut, int second);
+extern "C" int TurboFind(PlyrInfo_t *p, unsigned char *pOut, int second);
 
 extern "C" int _TurboCompare(void *p, void *q);
 
@@ -7856,9 +7842,9 @@ extern "C" int _TurboLoad(void *p, void *pBuffer);
 
 extern "C" int _TurboGetSize(void *p);
 
-extern "C" unsigned int TurboGetKindValue(Object_80039F5C *p, int kind);
+extern "C" unsigned int TurboGetKindValue(PlyrInfo_t *p, int kind);
 
-extern "C" Object_80039F5C *TurboFindStatePlayer(int team);
+extern "C" PlyrInfo_t *TurboFindStatePlayer(int team);
 
 extern "C" int TurboPickPlayer(int team, unsigned char index, int *pRef);
 
@@ -7882,21 +7868,21 @@ extern "C" void TurboReset(void);
 
 extern "C" void TurboUpdateHook(void);
 
-extern "C" Object_80039F5C *TurboNextReceiver(void);
+extern "C" PlyrInfo_t *TurboNextReceiver(void);
 
-extern "C" int TurboIsPlayerCharging(Object_80039F5C *p);
+extern "C" int TurboIsPlayerCharging(PlyrInfo_t *p);
 
 extern "C" void TurboPickReceivers(void);
 
 extern "C" void TurboUpdateMeters(void);
 
-extern "C" int TurboTrySpend(Object_80039F5C *p, int kind, int apply);
+extern "C" int TurboTrySpend(PlyrInfo_t *p, int kind, int apply);
 
 extern "C" Table_800CA8EC *TurboGetBlock(void);
 
-extern "C" void TurboUpdatePlayerState(Object_80039F5C *p);
+extern "C" void TurboUpdatePlayerState(PlyrInfo_t *p);
 
-extern "C" float PlayerGetActionScale(int kind, Object_80039F5C *p);
+extern "C" float PlayerGetActionScale(int kind, PlyrInfo_t *p);
 
 extern "C" int TurboIsStateSevenOrNine(int value);
 
@@ -7904,47 +7890,47 @@ extern "C" int TurboGetRef(int index, unsigned int item);
 
 extern "C" int TurboGetSlotPad(int index, unsigned int item);
 
-extern "C" float TurboGetMovesLeft(Object_80039F5C *p);
+extern "C" float TurboGetMovesLeft(PlyrInfo_t *p);
 
-extern "C" int TurboFindPlayer(Object_80039F5C *p, unsigned char *pOut, int which);
+extern "C" int TurboFindPlayer(PlyrInfo_t *p, unsigned char *pOut, int which);
 
-extern "C" int PlyrTurnAnimGetFoot(Info_800CAC14 *p, int swap);
+extern "C" int PlyrTurnAnimGetFoot(AnimFileStateAnimInfo_t *p, int swap);
 
-extern "C" int PlyrTurnAnimGetPlantFoot(Object_80039F5C *p);
+extern "C" int PlyrTurnAnimGetPlantFoot(PlyrInfo_t *p);
 
-extern "C" int PlyrTurnAnimCheckSide(Object_80039F5C *p, Info_80089904 *pInfo, int angle, int check);
+extern "C" int PlyrTurnAnimCheckSide(PlyrInfo_t *p, AnimFileStateAnimInfo_t *pInfo, int angle, int check);
 
-extern "C" int PlyrTurnAnimCheckFoot(Object_80039F5C *p, Info_80089904 *pInfo, int angle);
+extern "C" int PlyrTurnAnimCheckFoot(PlyrInfo_t *p, AnimFileStateAnimInfo_t *pInfo, int angle);
 
-extern "C" void PlyrTurnAnimStartInPlace(Object_80039F5C *p, int key, AnimChannel_t *pRecords, PlyrTurnAnimData_t *pTurn, Info_80089904 *pInfo);
+extern "C" void PlyrTurnAnimStartInPlace(PlyrInfo_t *p, int key, AnimChannel_t *pRecords, PlyrTurnAnimData_t *pTurn, AnimFileStateAnimInfo_t *pInfo);
 
-extern "C" void PlyrTurnAnimStartToTarget(Object_80039F5C *p, int key, AnimChannel_t *pRecords, PlyrTurnAnimData_t *pTurn, Info_80089904 *pInfo);
+extern "C" void PlyrTurnAnimStartToTarget(PlyrInfo_t *p, int key, AnimChannel_t *pRecords, PlyrTurnAnimData_t *pTurn, AnimFileStateAnimInfo_t *pInfo);
 
-extern "C" int PlyrTurnAnimTestTarget(Object_80039F5C *p, Info_80089904 *pInfo, int angle, FieldPoint_t target, float limit);
+extern "C" int PlyrTurnAnimTestTarget(PlyrInfo_t *p, AnimFileStateAnimInfo_t *pInfo, int angle, FieldPoint_t target, float limit);
 
 extern "C" void PlyrTurnAnimGetStep(FieldPoint_t *pOut, FieldPoint_t *pFrom, FieldPoint_t *pTo, int flip, int angle, float scale);
 
 extern "C" void PlyrTurnAnimInit(void);
 
-extern "C" int PlyrTurnAnimFindStart(Object_80039F5C *p, int *pIndex, FieldPoint_t target, int angle, int check);
+extern "C" int PlyrTurnAnimFindStart(PlyrInfo_t *p, int *pIndex, FieldPoint_t target, int angle, int check);
 
-extern "C" int PlyrTurnAnimFindArrive(Object_80039F5C *p, int *pIndex, FieldPoint_t target, int angle, int beyond);
+extern "C" int PlyrTurnAnimFindArrive(PlyrInfo_t *p, int *pIndex, FieldPoint_t target, int angle, int beyond);
 
-extern "C" int PlyrTurnAnimBegin(Object_80039F5C *p, int index, FieldPoint_t target, int angle, int beyond);
+extern "C" int PlyrTurnAnimBegin(PlyrInfo_t *p, int index, FieldPoint_t target, int angle, int beyond);
 
-extern "C" int PlyrTurnAnimHandler(Table_80089904 *pTable, unsigned short key, void *pOwner, AnimChannel_t *pRecords, Object_80039F5C *p, unsigned int event);
+extern "C" int PlyrTurnAnimHandler(AnimFileStateAnimList_t *pTable, unsigned short key, void *pOwner, AnimChannel_t *pRecords, PlyrInfo_t *p, unsigned int event);
 
-extern "C" void PlyrSendStandAt(Object_80039F5C *p, Vector_80039F5C *pPos, int angle);
+extern "C" void PlyrSendStandAt(PlyrInfo_t *p, Vec3_t *pPos, int angle);
 
 extern "C" void PlyrLineUpTeamAtSideline(int team);
 
 extern "C" void PlyrLineUpCommitTeam(int team);
 
-extern "C" void PlyrLineUpResetPlayer(Object_80039F5C *p);
+extern "C" void PlyrLineUpResetPlayer(PlyrInfo_t *p);
 
 extern "C" void PlyrLineUpSendIdle(void);
 
-extern "C" void PlyrLineUpSendToSideline(Object_80039F5C *p);
+extern "C" void PlyrLineUpSendToSideline(PlyrInfo_t *p);
 
 extern "C" void PlyrLineUpStart(void);
 
@@ -7952,17 +7938,17 @@ extern "C" void PlyrLineUpClearFlag(void);
 
 extern "C" void PlyrLineUpCommit(void);
 
-extern "C" int PlyrLineUpIsKickoff(Object_80039F5C *p);
+extern "C" int PlyrLineUpIsKickoff(PlyrInfo_t *p);
 
 extern "C" void PlyrLineUpReset(int mode);
 
-extern "C" int _PlyrContactFilterKind0(Object_80039F5C *p);
+extern "C" int _PlyrContactFilterKind0(PlyrInfo_t *p);
 
-extern "C" int _PlyrContactFilterKind1(Object_80039F5C *p);
+extern "C" int _PlyrContactFilterKind1(PlyrInfo_t *p);
 
-extern "C" int _PlyrContactFilterKind2(Object_80039F5C *p);
+extern "C" int _PlyrContactFilterKind2(PlyrInfo_t *p);
 
-extern "C" int _PlyrContactFilterKind3(Object_80039F5C *p);
+extern "C" int _PlyrContactFilterKind3(PlyrInfo_t *p);
 
 extern "C" int PlyrContactQueryFilter(Group_800CC98C *pGroup, int index);
 
@@ -7978,7 +7964,7 @@ extern "C" int PlyrContactPlayTestDistance(Group_800CC98C *p, PlyrContactPlay_t 
 
 extern "C" int PlyrContactPlayTestNodes(Group_800CC98C *pGroup, PlyrContactPlay_t *pPlay);
 
-extern "C" int PlyrContactPlayHitsWall(Group_800CC98C *p, Command_800CEE74 *pRecord, Vector_80039F5C *pPoint, int angle);
+extern "C" int PlyrContactPlayHitsWall(Group_800CC98C *p, Command_800CEE74 *pRecord, Vec3_t *pPoint, int angle);
 
 extern "C" int PlyrContactPlayPlaceAtWall(Group_800CC98C *p, PlyrContactPlay_t *pPlay, int key);
 
@@ -7986,9 +7972,9 @@ extern "C" int PlyrContactIsOutsideSpan(Delta_800CC6A8 *pA, Delta_800CC6A8 *pB, 
 
 extern "C" int PlyrContactPlayIsValid(Group_800CC98C *pGroup, PlyrContactPlay_t *pPlay, int a);
 
-extern "C" int PlyrContactIsShallowPath(int mode, Object_80039F5C *p);
+extern "C" int PlyrContactIsShallowPath(int mode, PlyrInfo_t *p);
 
-extern "C" int PlyrContactRatePath(int mode, Object_80039F5C *p);
+extern "C" int PlyrContactRatePath(int mode, PlyrInfo_t *p);
 
 extern "C" PlyrContactPlay_t *PlyrContactFindPlay(Group_800CC98C *p, PlyrContactPlay_t *pOut, unsigned short *pKey);
 
@@ -8018,7 +8004,7 @@ extern "C" int PlyrContactRunTripleQuery(Query_800CE770 *p);
 
 extern "C" int PlyrContactQueryPairRecords(Group_800CC98C *p, Record_800CE608 *pA, Record_800CE608 *pB);
 
-extern "C" void PlyrContactApplyRecord(Object_80039F5C *p, Record_800CE608 *pRecord);
+extern "C" void PlyrContactApplyRecord(PlyrInfo_t *p, Record_800CE608 *pRecord);
 
 extern "C" void PlyrContactClearHit(Object_800CE674 *p);
 
@@ -8030,17 +8016,17 @@ extern "C" float PlyrContactGetHitSpeed(Object_800CE674 *p);
 
 extern "C" void PlyrContactQueryInit(Query_800CE770 *p);
 
-extern "C" void PlyrContactCommandSetAnchor(Command_800CEE74 *p, Table_80089904 *pTable, int index);
+extern "C" void PlyrContactCommandSetAnchor(Command_800CEE74 *p, AnimFileStateAnimList_t *pTable, int index);
 
-extern "C" int PlyrContactCommandHitWall(Group_800CC98C *p, Command_800CEE74 *pRecord, Vector_80039F5C *pOut, int *pAngle);
+extern "C" int PlyrContactCommandHitWall(Group_800CC98C *p, Command_800CEE74 *pRecord, Vec3_t *pOut, int *pAngle);
 
-extern "C" void PlyrContactNodeToWorld(Node_800CCEBC *p, Delta_800CC6A8 *pPoint, int *pAngle, Object_80039F5C *pPlayer, int mirror);
+extern "C" void PlyrContactNodeToWorld(Node_800CCEBC *p, Delta_800CC6A8 *pPoint, int *pAngle, PlyrInfo_t *pPlayer, int mirror);
 
-extern "C" void PlyrContactCommandInit(Command_800CEE74 *pOut, Object_80039F5C *pA, Object_80039F5C *pB, void *pData, int angle, int key, int mirror);
+extern "C" void PlyrContactCommandInit(Command_800CEE74 *pOut, PlyrInfo_t *pA, PlyrInfo_t *pB, void *pData, int angle, int key, int mirror);
 
-extern "C" void PlyrContactGetAnimEnd(unsigned short key, int index, Command_800CEE74 *pRecord, Object_80039F5C *pPlayer, Vector_80039F5C *pPoint, int angle, Vector_80039F5C *pOut, int *pAngle, unsigned char *pValue);
+extern "C" void PlyrContactGetAnimEnd(unsigned short key, int index, Command_800CEE74 *pRecord, PlyrInfo_t *pPlayer, Vec3_t *pPoint, int angle, Vec3_t *pOut, int *pAngle, unsigned char *pValue);
 
-extern "C" int PlyrContactGetWallKind(Object_80039F5C *p);
+extern "C" int PlyrContactGetWallKind(PlyrInfo_t *p);
 
 
 
@@ -8092,17 +8078,17 @@ static inline void _QuarterEndPhaseExit(float dt);
 
 
 extern "C" {
-void PlayerMoveAnimUpdateDefault(Object_80039F5C *p);
-void PlayerMoveAnimUpdateHold(Object_80039F5C *p);
-void PlayerMoveAnimUpdateKeep(Object_80039F5C *p);
-void PlayerMoveAnimUpdateLimited(Object_80039F5C *p);
-void PlayerMoveAnimUpdateMove(Object_80039F5C *p);
-void PlayerMoveAnimUpdateSpecial(Object_80039F5C *p);
-void PlayerMoveAnimUpdateStand(Object_80039F5C *p);
+void PlayerMoveAnimUpdateDefault(PlyrInfo_t *p);
+void PlayerMoveAnimUpdateHold(PlyrInfo_t *p);
+void PlayerMoveAnimUpdateKeep(PlyrInfo_t *p);
+void PlayerMoveAnimUpdateLimited(PlyrInfo_t *p);
+void PlayerMoveAnimUpdateMove(PlyrInfo_t *p);
+void PlayerMoveAnimUpdateSpecial(PlyrInfo_t *p);
+void PlayerMoveAnimUpdateStand(PlyrInfo_t *p);
 }
 
 /* Movement-state handlers indexed by the player's movement state (PlayerMoveAnimUpdateState). */
-static void (*const _PlayerMoveAnim_apStateFuncs[11])(Object_80039F5C *) = {
+static void (*const _PlayerMoveAnim_apStateFuncs[11])(PlyrInfo_t *) = {
     PlayerMoveAnimUpdateStand,
     PlayerMoveAnimUpdateMove,
     PlayerMoveAnimUpdateMove,
@@ -8322,25 +8308,25 @@ PreGameState_t *_PreGame_pState;
 int _PreGame_apSceneBuffers[2];
 int _PreGame_iUnused;
 
-Vector_80039F5C _Anms_avOutline[10];
+Vec3_t _Anms_avOutline[10];
 float _Anms_afSavedScales[14];
 AnimSeqDynSlot_t _AnimSeq_aDynSlots[2];
-Params_80092E54 _Anms_sPreviewParams;
+AnmsSceneParams_t _Anms_sPreviewParams;
 int _Anms_aiPinnedPlayers[14];
 AnimPlaybackSlot_t _AnimPlayback_aSlots[2];
 Record_80097518 _CatchAnim_aStateLists[3];
 Entry_80219044 _Celebration_sReplayArg;
 StadiumCallbacks_t _Stadium_sCallbacks;
 StadiumState_t _Stadium_sState;
-Callback_800A3530 _PlyrOverlayAnim_apHandlers[11];
+PlyrOverlayAnimStateFn_t _PlyrOverlayAnim_apHandlers[11];
 int _PlyrOverlayAnim_aUnusedBlend[265];
-Object_80039F5C *_Gamebreaker_apTintedPlayers[2][2];
+PlyrInfo_t *_Gamebreaker_apTintedPlayers[2][2];
 int _Gamebreaker_aUnusedBss[6];
 GamebreakerSceneState_t _GamebreakerScene_sState;
 FeatAward_t _GameEnd_sFeatAward;
 Entry_80219044 _GameEnd_sFeatNameArg;
 Entry_80219044 _GameEnd_sFeatTextArg;
-int (*_PlyrHand_apHandlers[6])(Table_80089904 *pTable, unsigned short key, void *pRecord,
+int (*_PlyrHand_apHandlers[6])(AnimFileStateAnimList_t *pTable, unsigned short key, void *pRecord,
                        AnimChannel_t *pEntries, PlyrSlot_t *p, unsigned int phase);
 AnimBlendList _PlyrHand_sBlendList;
 void *_PlyrHand_apFrames[11];
@@ -8352,7 +8338,7 @@ PenaltyState_t _PenaltyCall_sSaved;
 Handler_800B4D7C _PlyrAnim_apHandlers[248];
 SortListEntry_t _SortList_aEntries[3][50];
 StateAnimList_t _PlyrAnim_aContactLists[10];
-Object_80039F5C *_PlyrContact_apTacklers[7];
+PlyrInfo_t *_PlyrContact_apTacklers[7];
 StateAnimList_t _PlyrTurnAnim_sState143List;
 StateAnimList_t _PlyrTurnAnim_sState144List;
 
@@ -8415,7 +8401,7 @@ unsigned char _PlyrReach_bEnabled = 0;
 unsigned char _CatchAnim_bFilterOffensePass = 1;
 float _CatchAnim_fPassReachScale = 0.75f;
 unsigned char _CatchAnim_uExtraDelay = 0;
-Block_8009AB34 *_CatchUp_pState = 0;
+CatchUpState_t *_CatchUp_pState = 0;
 float _CatchUp_fUnusedOtherScale1 = 2.0f;
 float _CatchUp_fUnusedOwnScale1 = 0.5f;
 float _CatchUp_fFumbleOtherScale = 4.0f;
@@ -8430,7 +8416,7 @@ float _CatchUp_fContactOtherScale = 2.0f;
 float _CatchUp_fContactOwnScale = 0.75f;
 float _CatchUp_fUnusedOtherScale2 = 4.0f;
 float _CatchUp_fUnusedOwnScale2 = 1.0f;
-Block_8009B720 *_Celebration_apBlocks[2] = {0, 0};
+CelebrationBlock_t *_Celebration_apBlocks[2] = {0, 0};
 unsigned char _Celebration_bUnusedFlag = 0;
 int _Celebration_iReplayChannel = -1;
 char _Celebration_szReplay[7] = "Replay";
@@ -8438,7 +8424,7 @@ unsigned char _Celebration_bReplayPrompt = 0;
 int _PlyrTrack_iMinTurnYaw = -1398101;
 int _PlyrTrack_iMaxTurnYaw = 1398101;
 int _PlyrTrack_iLookLimit = 5126371;
-Block_8009D474 *_GameClock_pState = 0;
+GameClockState_t *_GameClock_pState = 0;
 float _DefCover_fDeepZoneNear = 9.5f;
 float _DefCover_fShortZoneGoalMargin = 5.0f;
 float _DefCover_fShortZoneDepth = 10.0f;
@@ -8622,7 +8608,7 @@ float _Turbo_fStatePenalty = 16.0f;
 Block_800C9D6C *_Turbo_pState = 0;
 unsigned char _Turbo_uRumbleOnTime = 0xA;
 unsigned char _Turbo_uRumbleOffTime = 0xA;
-Table_80089904 *_PlyrTurnAnim_pTable = 0;
+AnimFileStateAnimList_t *_PlyrTurnAnim_pTable = 0;
 int _PlyrTurnAnim_iState = 0;
 unsigned char _PlyrTurnAnim_bMirror = 0;
 FieldPoint_t _PlyrTurnAnim_sTarget = {0.0f, 0.0f};
@@ -8690,10 +8676,10 @@ AnimFileConfig_t _PlayerAnim_sInGameFileConfig = {0, 1, 0x1E, 7, 0x36, 0, 0, 2, 
 int _PlayerAnim_aiEffectBones[30] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29};
 int _PlayerAnim_aiParticleEffects[3] = {21, 5, 1};
 PlayerAnimResidentFile_t _PlayerAnim_aResidentFiles[17] = {81, 0, 0, 64, 1, 0, 72, 1, 0, 73, 1, 0, 78, 0, 0, 79, 0, 0, 80, 0, 0, 65, 1, 0, 66, 1, 0, 67, 1, 0, 68, 1, 0, 69, 1, 0, 70, 1, 0, 74, 1, 0, 82, 1, 0, 75, 1, 0, -1, 0, 0};
-Vector_80039F5C _AnimSeq_vAreaMin = {0.0f, 0.0f, 0.0f};
-Vector_80039F5C _AnimSeq_vAreaMax = {0.0f, 0.0f, 0.0f};
+Vec3_t _AnimSeq_vAreaMin = {0.0f, 0.0f, 0.0f};
+Vec3_t _AnimSeq_vAreaMax = {0.0f, 0.0f, 0.0f};
 AnmsCastOverride_t _Anms_sCastOverride = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
-Entry_8009B87C _Anms_sCelebBlockEntry = {PlayResultSeqStart, AnmsCelebUpdate, AnmsCelebStop, (float (*)(int *))AnmsCelebGetTime};
+CelebrationBlockFns_t _Anms_sCelebBlockEntry = {PlayResultSeqStart, AnmsCelebUpdate, AnmsCelebStop, (float (*)(int *))AnmsCelebGetTime};
 AnmsScript_t _Anms_aPreGameScripts[14] = {0, 105, 0, 0, 0, 0, 0, 1, 103, 0, 0, 0, 0, 0, 2, 111, 0, 0, 0, 0, 0, 3, 122, 0, 0, 0, 0, 0, 4, 102, 0, 0, 0, 0, 0, 5, 106, 0, 0, 0, 0, 0, 6, 100, 0, 0, 0, 0, 0, 7, 121, 0, 0, 0, 0, 0, 8, 109, 0, 0, 0, 0, 0, 9, 104, 0, 0, 0, 0, 0, 10, 108, 0, 0, 0, 0, 0, 11, 101, 0, 0, 0, 0, 0, 12, 110, 0, 0, 0, 0, 0, 13, 107, 0, 0, 0, 0, 0};
 AnmsScript_t _Anms_aPostPlayScripts[66] = {0, 7, 0, 0, 0, 0, 0, 1, 8, 0, 0, 0, 0, 0, 2, 13, 0, 0, 0, 0, 0, 3, 14, 0, 0, 0, 0, 0, 4, 9, 0, 0, 0, 0, 0, 5, 10, 0, 0, 0, 0, 0, 6, 11, 0, 0, 0, 0, 0, 7, 12, 0, 0, 0, 0, 0, 8, 31, 0, 0, 0, 0, 0, 9, 59, 0, 0, 0, 0, 0, 10, 34, 0, 0, 0, 0, 0, 11, 33, 0, 0, 0, 0, 0, 12, 19, 0, 0, 0, 0, 0, 13, 32, 0, 0, 0, 0, 0, 14, 15, 0, 0, 0, 0, 0, 15, 16, 0, 0, 0, 0, 0, 16, 30, 0, 0, 0, 0, 0, 17, 21, 0, 0, 0, 0, 0, 18, 27, 0, 0, 0, 0, 0, 19, 28, 0, 0, 0, 0, 0, 20, 26, 0, 0, 0, 0, 0, 21, 23, 0, 0, 0, 0, 0, 22, 22, 0, 0, 0, 0, 0, 23, 24, 0, 0, 0, 0, 0, 24, 25, 0, 0, 0, 0, 0, 25, 18, 0, 0, 0, 0, 0, 26, 29, 0, 0, 0, 0, 0, 27, 117, 0, 0, 0, 0, 0, 28, 41, 0, 0, 0, 0, 0, 29, 50, 0, 0, 0, 0, 0, 30, 58, 0, 0, 0, 0, 0, 31, 54, 0, 0, 0, 0, 0, 32, 61, 0, 0, 0, 0, 0, 34, 43, 0, 0, 0, 0, 0, 34, 43, 0, 0, 0, 0, 0, 35, 44, 0, 0, 0, 0, 0, 36, 48, 0, 0, 0, 0, 0, 37, 35, 0, 0, 0, 0, 0, 38, 36, 0, 0, 0, 0, 0, 39, 60, 0, 0, 0, 0, 0, 40, 42, 0, 0, 0, 0, 0, 41, 47, 0, 0, 0, 0, 0, 42, 49, 0, 0, 0, 0, 0, 43, 63, 0, 0, 0, 0, 0, 44, 64, 0, 0, 0, 0, 0, 45, 45, 0, 0, 0, 0, 0, 46, 37, 0, 0, 0, 0, 0, 47, 38, 0, 0, 0, 0, 0, 48, 39, 0, 0, 0, 0, 0, 49, 40, 0, 0, 0, 0, 0, 50, 55, 0, 0, 0, 0, 0, 51, 56, 0, 0, 0, 0, 0, 52, 57, 0, 0, 0, 0, 0, 53, 52, 0, 0, 0, 0, 0, 54, 46, 0, 0, 0, 0, 0, 55, 116, 0, 0, 0, 0, 0, 56, 51, 0, 0, 0, 0, 0, 57, 1, 0, 0, 0, 0, 0, 58, 2, 0, 0, 0, 0, 0, 59, 120, 0, 0, 0, 0, 0, 60, 119, 0, 0, 0, 0, 0, 61, 3, 0, 0, 0, 0, 0, 62, 4, 0, 0, 0, 0, 0, 63, 5, 0, 0, 0, 0, 0, 64, 6, 0, 0, 0, 0, 0, 65, 118, 0, 0, 0, 0, 0};
 AnmsScript_t _Anms_aPostGameScripts[3] = {0, 124, 0, 0, 0, 0, 0, 1, 999, 0, 0, 0, 0, 0, 2, 123, 0, 0, 0, 0, 0};
@@ -8716,22 +8702,22 @@ int _Anms_aiLinebackerSlots[4] = {13, 14, 15, -1};
 int _Anms_aiDBackSlots[3] = {16, 17, -1};
 float _CatchUp_afBoostScale[10] = {0.25f, 0.25f, 0.25f, 0.25f, 0.25f, 0.25f, 0.25f, 0.25f, 0.25f, 0.25f};
 float _CatchUp_afPenaltyScale[10] = {0.2f, 0.2f, 0.2f, 0.2f, 0.1f, 0.2f, 0.2f, 0.2f, 0.2f, 0.2f};
-Entry_8009B87C _Celebration_sReplayBlockEntry = {CelebrationReplayStart, (int (*)(int *))CelebrationReplayUpdate, CelebrationReplayStop, 0};
+CelebrationBlockFns_t _Celebration_sReplayBlockEntry = {CelebrationReplayStart, (int (*)(int *))CelebrationReplayUpdate, CelebrationReplayStop, 0};
 int _PlyrTrack_aiHeadIKParamsSide1[3] = {2318413, 0, 0};
 int _PlyrTrack_aiHeadIKParamsSide2[3] = {2097152, 0, 0};
-Vector_80039F5C _PlyrTrack_vHeadOffset = {0.0f, 0.0f, 2.0f};
+Vec3_t _PlyrTrack_vHeadOffset = {0.0f, 0.0f, 2.0f};
 int _PlyrTrack_aiLookTargets[14] = {1, 65537, 131073, 196609, 262145, 327681, 393217, 257, 65793, 131329, 196865, 262401, 327937, 393473};
 PlayResultSummary_t _PlayResult_aSummary[1] = {18, 0, 1, 0};
-Vector_80039F5C _Stadium_avLightDirs[12] = {-50.0f, -25.0f, 50.0f, -260.0f, -70.0f, 40.0f, 70.0f, -120.0f, 120.0f, -40.0f, 50.0f, 10.0f, 100.0f, -80.0f, 50.0f, 0.1f, 0.1f, 1.0f, 50.0f, 5.0f, 20.0f, -45.0f, 0.0f, 40.0f, -1.0f, -1.0f, 0.4f, -7.0f, 1.0f, 4.0f, -10.0f, 3.0f, 9.0f, 0.05f, 0.1f, 0.4f};
-Vector_80039F5C _Stadium_avSunPositions[12] = {-700.0f, -2000.0f, 400.0f, -700.0f, -2000.0f, 400.0f, -700.0f, -2000.0f, 400.0f, -700.0f, -2000.0f, 400.0f, -700.0f, -2000.0f, 400.0f, -700.0f, -2000.0f, 400.0f, -700.0f, -2000.0f, 400.0f, -700.0f, -2000.0f, 400.0f, -700.0f, -2000.0f, 400.0f, -700.0f, 100.0f, 400.0f, -700.0f, -2000.0f, 400.0f, -700.0f, -2000.0f, 400.0f};
+Vec3_t _Stadium_avLightDirs[12] = {-50.0f, -25.0f, 50.0f, -260.0f, -70.0f, 40.0f, 70.0f, -120.0f, 120.0f, -40.0f, 50.0f, 10.0f, 100.0f, -80.0f, 50.0f, 0.1f, 0.1f, 1.0f, 50.0f, 5.0f, 20.0f, -45.0f, 0.0f, 40.0f, -1.0f, -1.0f, 0.4f, -7.0f, 1.0f, 4.0f, -10.0f, 3.0f, 9.0f, 0.05f, 0.1f, 0.4f};
+Vec3_t _Stadium_avSunPositions[12] = {-700.0f, -2000.0f, 400.0f, -700.0f, -2000.0f, 400.0f, -700.0f, -2000.0f, 400.0f, -700.0f, -2000.0f, 400.0f, -700.0f, -2000.0f, 400.0f, -700.0f, -2000.0f, 400.0f, -700.0f, -2000.0f, 400.0f, -700.0f, -2000.0f, 400.0f, -700.0f, -2000.0f, 400.0f, -700.0f, 100.0f, 400.0f, -700.0f, -2000.0f, 400.0f, -700.0f, -2000.0f, 400.0f};
 unsigned char _Stadium_aScreenTints[12][4] = {0xC8, 0x82, 0x50, 0x26, 0xB9, 0xE1, 0x41, 0x14, 0, 0, 0, 0, 0xC8, 0x82, 0x50, 0xD, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xAE, 0xBB, 0x7D, 0x1A, 0, 0, 0, 0, 0x7D, 0xC8, 0x7D, 0x33, 0xB4, 0xC8, 0xC8, 0x33, 0, 0, 0, 0};
 int _Stadium_aiScreenTintModes[12] = {1, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0};
 unsigned char _Stadium_aGamebreakerTints[12][4] = {{0x64, 0x64, 0x64, 0x66}, {0x64, 0x64, 0x64, 0x40}, {0x64, 0x64, 0x64, 0x15}, {0xDC, 0xDC, 0xDC, 0x5A}, {0x64, 0x64, 0x64, 0x5A}, {0xC8, 0xC8, 0xC8, 0x73}, {0xC8, 0xC8, 0xC8, 0x8C}, {0xB9, 0xB9, 0xB9, 0x8C}, {0xC8, 0xC8, 0xC8, 0x73}, {0xDC, 0xDC, 0xDC, 0x5A}, {0x64, 0x64, 0x64, 0x8C}, {0xDC, 0xDC, 0xDC, 0x73}};
-void (*_DefReact_apParamFuncs[11])(Object_80039F5C *p, Object_80039F5C *pOther, int index,
+void (*_DefReact_apParamFuncs[11])(PlyrInfo_t *p, PlyrInfo_t *pOther, int index,
                                  DefReactParams_t *pParams) = {DefReactParamsBoost, 0, DefReactParamsByState, 0, DefReactParamsByDistance, DefReactParamsByDistance, DefReactParamsBoost, DefReactParamsBoost, DefReactParamsBoost, DefReactParamsBoost, DefReactParamsAlways};
-int (*_DefReact_apTestFuncs[11])(Object_80039F5C *p, Object_80039F5C *pTarget,
-                               Object_80039F5C *pOther, DefReactCounts_t *pPair) = {DefReactTestFirstInView, DefReactTestDecayChance, DefReactTestByRole, DefReactTestFirstInView, DefReactTestNearFacing, DefReactTestNearFacing, DefReactTestFirstInView, DefReactTestFirstInView, DefReactTestFirstInView, DefReactTestBothInView, DefReactTestEngaged};
-int (*_DefReact_apSteerFuncs[11])(Object_80039F5C *p, Object_80039F5C *pTarget, int *pState) = {DefReactSteerIntercept, DefReactSteerToTarget, DefReactSteerLead, (int (*)(Object_80039F5C *, Object_80039F5C *, int *))DefReactSteerStop, DefReactSteerFlank, DefReactSteerInterceptOnce, DefReactSteerIntercept, DefReactSteerIntercept, DefReactSteerIntercept, DefReactSteerFixedHeading, DefReactSteerMatchHeading};
+int (*_DefReact_apTestFuncs[11])(PlyrInfo_t *p, PlyrInfo_t *pTarget,
+                               PlyrInfo_t *pOther, DefReactCounts_t *pPair) = {DefReactTestFirstInView, DefReactTestDecayChance, DefReactTestByRole, DefReactTestFirstInView, DefReactTestNearFacing, DefReactTestNearFacing, DefReactTestFirstInView, DefReactTestFirstInView, DefReactTestFirstInView, DefReactTestBothInView, DefReactTestEngaged};
+int (*_DefReact_apSteerFuncs[11])(PlyrInfo_t *p, PlyrInfo_t *pTarget, int *pState) = {DefReactSteerIntercept, DefReactSteerToTarget, DefReactSteerLead, (int (*)(PlyrInfo_t *, PlyrInfo_t *, int *))DefReactSteerStop, DefReactSteerFlank, DefReactSteerInterceptOnce, DefReactSteerIntercept, DefReactSteerIntercept, DefReactSteerIntercept, DefReactSteerFixedHeading, DefReactSteerMatchHeading};
 float _DefReact_afFastTurnThreshold[11] = {28.0f, 12.0f, 12.0f, 12.0f, 12.0f, 12.0f, 28.0f, 28.0f, 28.0f, 12.0f, 25.0f};
 float _DefReact_afTurnThreshold[11] = {20.0f, 4.0f, 4.0f, 4.0f, 4.0f, 4.0f, 20.0f, 20.0f, 20.0f, 4.0f, 20.0f};
 int _Gamebreaker_aCinematics[2][3] = {0, 114, 115, 1, 112, 113};
@@ -8749,8 +8735,8 @@ unsigned char _PlyrHand_aPartIndex[11][2] = {1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6,
 unsigned char _PlyrHand_aPoseByKey[12] = {0xFF, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0xA};
 GameTip_t _GameTip_aTips[15] = {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 2, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 1, 0, 0, 3, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 6, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 1, 0, 0, 3, 2, 1, 1, 0, 0, 0, 0, 0, 0, 0, 3, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 3, 1, 1, 1, 0, 0, 0, 0, 1, 0, 0, 3, 2, 1, 1, 0, 0, 0, 0, 0, 0, 0, 3, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 3, 2, 1, 1, 0, 0, 0, 0, 0, 0, 0, 3, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 3, 2, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0};
 PlyrIKLimit_t _PlyrIK_aDefaultLimits[32] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x1D, 0xFF, 0xFF, 0xFF, 0x1C, 1, 0, 0, 0x1D, 0xFF, 0xFF, 0xFF, 0xE3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x83, 0xFF, 0xFF, 0xFF, 0x1C, 1, 0, 0, 0x34, 0xFF, 0xFF, 0xFF, 0xCC, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x83, 0xFF, 0xFF, 0xFF, 0xE3, 0, 0, 0, 0x83, 0xFF, 0xFF, 0xFF, 0x7D, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xFF, 0xFB, 0, 0, 0, 0x10, 0, 0, 0xFF, 0xFF, 0x40, 0, 0, 8, 0, 0, 0xFF, 0xF8, 0, 0, 0, 8, 0, 0, 0xFF, 0xE0, 0, 0, 0, 0x40, 0, 0, 0xFF, 0xE0, 0, 0, 0, 0x30, 0, 0, 0xFF, 0xE8, 0, 0, 0, 0x40, 0, 0, 0xFF, 0xF4, 0, 0, 0, 0x48, 0, 0, 0xFF, 0xF4, 0, 0, 0, 0xC, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xFF, 0xE8, 0, 0, 0, 0x1C, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xFF, 0xEC, 0, 0, 0, 0x18, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xFF, 0xE8, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xFF, 0xFB, 0, 0, 0, 0x10, 0, 0, 0xFF, 0xF8, 0, 0, 0, 0, 0xC0, 0, 0xFF, 0xF8, 0, 0, 0, 8, 0, 0, 0xFF, 0xE0, 0, 0, 0, 0x40, 0, 0, 0xFF, 0xD0, 0, 0, 0, 0x20, 0, 0, 0xFF, 0xC0, 0, 0, 0, 0x18, 0, 0, 0xFF, 0xF4, 0, 0, 0, 0x48, 0, 0, 0xFF, 0xF4, 0, 0, 0, 0xC, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xFF, 0xE4, 0, 0, 0, 0x18, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xFF, 0xEC, 0, 0, 0, 0x18, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xFF, 0xFC, 0, 0, 0, 0x18, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xFB, 0xFE, 0xFF, 0xFF, 0xB, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x5C, 0xFE, 0xFF, 0xFF, 0x16, 2, 0, 0, 0, 0, 0, 0, 0x71, 4, 0, 0, 0x8F, 0xFB, 0xFF, 0xFF, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
-Vector_80039F5C _PlyrIK_avLerpAccel[3] = {0.02f, 0.02f, 0.02f, 0.2f, 0.2f, 0.2f, 0.5f, 0.5f, 0.5f};
-Vector_80039F5C _PlyrIK_avLerpMax[3] = {0.05f, 0.05f, 0.05f, 0.3f, 0.3f, 0.3f, 0.5f, 0.5f, 0.5f};
+Vec3_t _PlyrIK_avLerpAccel[3] = {0.02f, 0.02f, 0.02f, 0.2f, 0.2f, 0.2f, 0.5f, 0.5f, 0.5f};
+Vec3_t _PlyrIK_avLerpMax[3] = {0.05f, 0.05f, 0.05f, 0.3f, 0.3f, 0.3f, 0.5f, 0.5f, 0.5f};
 const char *_PlayMotion_aSlotNames[2][5] = {"M1ri", "M2ri", "M3ri", "M4ri", "M5ri", "M1le", "M2le", "M3le", "M4le", "M5le"};
 unsigned int _PlyrRatings_aAttrCodes[10] = {0x49474150, 0x4D554A50, 0x4B544250, 0x48544350, 0x44505350, 0x4B415450, 0x53535050, 0x4B4C4250, 0x564F4350, 0x54464450};
 const char *_PlyrRatings_aAttrNames[10] = {"O-Moves", "Jumping", "Run Power", "Catching", "Speed", "Tackling", "Passing", "Blocking", "Coverage", "D-Moves"};

@@ -1,7 +1,7 @@
 #ifndef GAME_PLYRMODESTATE_H
 #define GAME_PLYRMODESTATE_H
 
-#include "game/Object_80039F5C.h"
+#include "game/PlyrInfo.h"
 
 /* This mode overlays the opaque block at player+0x150. */
 struct PlyrModeState_t {
@@ -20,7 +20,7 @@ struct PlyrModeState_t {
     unsigned char mUnknown18, mUnknown19, mUnknown1A, mUnknown1B, mUnknown1C;
     unsigned char mUnknown1D[3], mUnknown20[3], mUnknown23[3];
     unsigned char mUnknown26[2];
-    Object_80039F5C *mUnknown28;
+    PlyrInfo_t *mUnknown28;
     signed char mUnknown2C;
     unsigned char mUnknown2D[3], mUnknown30[3];
     unsigned char mUnknown33;

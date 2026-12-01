@@ -10,7 +10,7 @@ extern float gPlyrMoveFwdSpeed;
 
 extern "C" {
 int MathArcTan2(float y, float x);
-void MatRotVecToVec(Vector_80039F5C *pFrom, Vector_80039F5C *pTo);
+void MatRotVecToVec(Vec3_t *pFrom, Vec3_t *pTo);
 void MatSetStack(int mode);
 void MatResetStack(void);
 void MatTranspose(void);
@@ -25,13 +25,13 @@ float Vec3DotProduct(void *pA, void *pB);
 void Vec3CrossProduct(void *pOut, void *pA, void *pB);
 void Vec3Mat33Mul(void *pOut, void *pIn);
 float SyncRandGetFloat(int stream);
-void PlyrRefSetPlayer(Object_80039F5C *p, int *pRef);
-int MotionTestApproach(Object_800B26B0 *pA, Object_800B26B0 *pB, int angle, unsigned char *pHitA, unsigned char *pHitB);
+void PlyrRefSetPlayer(PlyrInfo_t *p, int *pRef);
+int MotionTestApproach(Motion_t *pA, Motion_t *pB, int angle, unsigned char *pHitA, unsigned char *pHitB);
 }
 
 extern "C" {
 
-void PlyrCollideResolve2D(Object_80039F5C *pA, Object_80039F5C *pB)
+void PlyrCollideResolve2D(PlyrInfo_t *pA, PlyrInfo_t *pB)
 {
     BounceBody_t bodyA;
     BounceBody_t bodyB;
@@ -61,10 +61,10 @@ void PlyrCollideResolve2D(Object_80039F5C *pA, Object_80039F5C *pB)
     PlyrCollideRecordImpulse(pB, pA, &bodyB.mUnknown24.mX);
 }
 
-void PlyrCollideRecordImpulse(Object_80039F5C *p, Object_80039F5C *pOther, float *pImpulse)
+void PlyrCollideRecordImpulse(PlyrInfo_t *p, PlyrInfo_t *pOther, float *pImpulse)
 {
-    Vector_80039F5C impulse;
-    Vector_80039F5C zero;
+    Vec3_t impulse;
+    Vec3_t zero;
     Block_80170374 *pBlock;
     int sameTeam;
     float force;
@@ -92,10 +92,10 @@ void PlyrCollideRecordImpulse(Object_80039F5C *p, Object_80039F5C *pOther, float
     }
 }
 
-float PlyrCollideAddImpulse(Block_80170374 *pBlock, Vector_80039F5C *pImpulse, Vector_80039F5C *pPoint, Vector_80039F5C *pCentre)
+float PlyrCollideAddImpulse(Block_80170374 *pBlock, Vec3_t *pImpulse, Vec3_t *pPoint, Vec3_t *pCentre)
 {
-    Vector_80039F5C arm;
-    Vector_80039F5C torque;
+    Vec3_t arm;
+    Vec3_t torque;
     float force;
     float limit;
 
@@ -117,11 +117,11 @@ float PlyrCollideAddImpulse(Block_80170374 *pBlock, Vector_80039F5C *pImpulse, V
     return force;
 }
 
-void CollideWithPoint(Object_80039F5C *p, float *pPoint)
+void CollideWithPoint(PlyrInfo_t *p, float *pPoint)
 {
     BounceBody_t body = { 0 };
     float normal[2];
-    Vector_80039F5C zero;
+    Vec3_t zero;
 
     Vec2Sub(normal, &p->mMotion.mPos, pPoint);
     body.mUnknown0.mX = p->mMotion.mUnknown40;
@@ -218,7 +218,7 @@ void PlyrCollideRecordContact(CollideContact_t *pContact, PlyrCollideState_t *pS
     }
 }
 
-int PlyrCollideIsExempt(Object_80039F5C *p, Object_80039F5C *pOther)
+int PlyrCollideIsExempt(PlyrInfo_t *p, PlyrInfo_t *pOther)
 {
     int *pRefs = p->mUnknown628;
     int ref;
@@ -261,7 +261,7 @@ int PlyrCollideIsLightContact(CollideContactList_t *pContacts, unsigned int part
     return result;
 }
 
-void PlyrCollideMotion(Object_80039F5C *pA, Object_80039F5C *pB)
+void PlyrCollideMotion(PlyrInfo_t *pA, PlyrInfo_t *pB)
 {
     unsigned char hitA;
     unsigned char hitB;
@@ -277,13 +277,13 @@ void PlyrCollideMotion(Object_80039F5C *pA, Object_80039F5C *pB)
     }
 }
 
-void PlyrCollideContacts(Object_80039F5C *pA, CollideObject_t *pRecordA, Object_80039F5C *pB, CollideObject_t *pRecordB, CollideContactList_t *pContacts)
+void PlyrCollideContacts(PlyrInfo_t *pA, CollideObject_t *pRecordA, PlyrInfo_t *pB, CollideObject_t *pRecordB, CollideContactList_t *pContacts)
 {
     BounceBody_t bodyA;
     BounceBody_t bodyB;
     BounceSegment_t segA;
     BounceSegment_t segB;
-    Vector_80039F5C normal;
+    Vec3_t normal;
     unsigned char hitA;
     unsigned char hitB;
     float totalA[2];
@@ -379,7 +379,7 @@ void PlyrCollideResetBlock(Block_80170374 *pBlock)
     pBlock->mUnknown55 = 11;
 }
 
-void PlyrCollideClearExempt(Object_80039F5C *p)
+void PlyrCollideClearExempt(PlyrInfo_t *p)
 {
     int *pRefs = p->mUnknown628;
     int ref;
@@ -391,7 +391,7 @@ void PlyrCollideClearExempt(Object_80039F5C *p)
     }
 }
 
-void PlyrCollideAddExempt(Object_80039F5C *p, Object_80039F5C *pOther)
+void PlyrCollideAddExempt(PlyrInfo_t *p, PlyrInfo_t *pOther)
 {
     int *pRefs = p->mUnknown628;
     int ref;
@@ -414,7 +414,7 @@ void PlyrCollideAddExempt(Object_80039F5C *p, Object_80039F5C *pOther)
     }
 }
 
-void PlyrCollideRemoveExempt(Object_80039F5C *p, Object_80039F5C *pOther)
+void PlyrCollideRemoveExempt(PlyrInfo_t *p, PlyrInfo_t *pOther)
 {
     int *pRefs = p->mUnknown628;
     int ref;

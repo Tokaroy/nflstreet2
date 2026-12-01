@@ -20,8 +20,8 @@
 #include <string.h>
 
 #include "game/BigObjNode.h"
-#include "game/Object_80039F5C.h"
-#include "game/Object_8003DEC4.h"
+#include "game/PlyrInfo.h"
+#include "game/PlyrObj.h"
 #include "game/BigObj.h"
 #include "game/InGame.h"
 #include "game/bitstream.h"
@@ -182,7 +182,7 @@ int AnimFileLoadResident(int id, int a);
 int AnimFileGetSlotFromFileNum(int a, int b);
 void AnimStSetUpObjectType(int type, BigObjAnimHandlerSet_t *pTable);
 void AnimStInitStructure(void *p);
-AnimSeqncrStatic_t *AnimSeqncrGetStaticPtr(Actor_801C009C *pActor, int index);
+AnimSeqncrStatic_t *AnimSeqncrGetStaticPtr(AnmsSeqBank_t *pActor, int index);
 int MathArcTan2(float y, float x);
 void Vec2Scale(void *pOut, void *p, float scale);
 void Vec2Sub(void *pOut, void *pA, void *pB);
@@ -856,7 +856,7 @@ void BigObjKeepInBounds(BigObj_t *pObject)
     int outX = x > ScrmGetSidelineX() + _BigObj_fBoundsMargin;
 
     if (outX || outY) {
-        Vector_80039F5C pos;
+        Vec3_t pos;
 
         pos.mX = pObject->mUnknown472->mState.mUnknown0;
         pos.mY = pObject->mUnknown472->mState.mUnknown4;
@@ -903,8 +903,8 @@ int BigObjOnAnimEvent(BigObjInst *pObject, BigObj_t *pOwner, int mode)
             pObject->mUnknown192(pOwner);
         }
         if (pOwner->mUnknown476 && pOwner->mUnknown476->mUnknown20 != -1) {
-            Vector_80039F5C from;
-            Vector_80039F5C to;
+            Vec3_t from;
+            Vec3_t to;
             FieldPoint_t center;
             FieldPoint_t offset;
 
@@ -958,7 +958,7 @@ int BigObjOnAnimEvent(BigObjInst *pObject, BigObj_t *pOwner, int mode)
             pExtra->mUnknown1708 &= ~1;
         }
         if (pObject->mUnknown380) {
-            Vector_80039F5C pos;
+            Vec3_t pos;
             float t;
             BigObjNode_t *pNode;
 
@@ -1032,7 +1032,7 @@ int BigObjOnAnimEvent(BigObjInst *pObject, BigObj_t *pOwner, int mode)
                 break;
             }
         } else {
-            Vector_80039F5C pos;
+            Vec3_t pos;
 
             pos.mX = pObject->mState.mUnknown0;
             pos.mY = pObject->mState.mUnknown4;
@@ -1593,9 +1593,9 @@ char *_ObjParse_pBufferNext;
 unsigned short _DynObj_uModelCount = 0;
 DynObjModelCache_t *_DynObj_apModelCache[104];
 extern void *gpReplay;
-void QuatFromEuler(Quat_801EB488 *, int, int, int);
-void QuatFromEulerYZX(Quat_801EB488 *, int, int, int);
-void QuatMultiply(Quat_801EB488 *, Quat_801EB488 *, void *);
+void QuatFromEuler(Quat_t *, int, int, int);
+void QuatFromEulerYZX(Quat_t *, int, int, int);
+void QuatMultiply(Quat_t *, Quat_t *, void *);
 void MatPushUnit(void); void MatPop(void);
 void MatRotQuat(void *); void MatTranslate(void *);
 void MatSetStack(int); void MatPush(void); void MatRotX(int);
@@ -1638,7 +1638,7 @@ void DynObjLoadSkeleton(void *, int, BigObj_t *);
 void DynObjRenderInit(void *, int, DynObj *);
 void DynObjLoadAnimPal(void *, DynObj *);
 unsigned int LLLightGetProjectorColor(int);
-void SimpShadowAdd(int, Vector_80039F5C *, float, float *);
+void SimpShadowAdd(int, Vec3_t *, float, float *);
 int DynObjChildUpdate(DynObjChild *);
 void DynObjChildDestroyList(int);
 int DynObjFindModel(const char *);
@@ -1651,12 +1651,12 @@ void BigObjEmitParticles(void *pData, float time, BigObjInst *pObject, BigObj_t 
         if (!(time <= p->mUnknown36) && p->mUnknown0 != 21 &&
             (p->mUnknown4 == 0 || p->mUnknown8 < p->mUnknown4)) {
             p->mUnknown8++;
-            Quat_801EB488 rotation;
-            Vector_80039F5C position;
-            Vector_80039F5C offset;
+            Quat_t rotation;
+            Vec3_t position;
+            Vec3_t offset;
             ParticleSpawnRecord_t record;
             if (p->mUnknown40) {
-                Vector_80039F5C direction;
+                Vec3_t direction;
                 direction.mX = -pObject->mUnknown348;
                 direction.mY = -pObject->mUnknown352;
                 direction.mZ = -pObject->mUnknown356;
@@ -1710,7 +1710,7 @@ void DynObjChildFollow(DynObjChild *p)
     BigObjInst *pObject = p->mpObject54;
     BigObjPhysics_t *pExtra = pObject->mUnknown428;
     if (pExtra) {
-        Vector_80039F5C delta;
+        Vec3_t delta;
         BigObjSpin_t *pSpin = &pExtra->mSpin;
         BigObjInstState_t *pState = &pObject->mState;
         if (pSpin->mUnknown0) {
@@ -2020,7 +2020,7 @@ struct PhysBodyOwner_t {
     unsigned short mUnknown2;
     char **mNames;
     BigObj_t *mpObject;
-    Block_80170E64 *mpBlock;
+    ObjModel_t *mpBlock;
     unsigned short mUnknown16;
     unsigned short mType;
     short mUnknown20;
@@ -2080,7 +2080,7 @@ extern "C" {
 unsigned short _DynObj_uSkeletonCount = 0;
 CollisionShape *_Phys_apObjectShapes[166];
 CollisionShape *_Phys_apPlayerShapes[14];
-Vector_80039F5C *_Phys_apObjectPositions[128];
+Vec3_t *_Phys_apObjectPositions[128];
 RigidBody *_Phys_apObjectBodies[128];
 RigidBody *_Phys_apPlayerBodies[14];
 PointConstraint *_Phys_apConstraints[8];
@@ -2106,23 +2106,23 @@ void DynObjCacheReset(void); void DynObjCacheFree(void); void DynObjFreeAnimPal(
 int DebugPrintf(const char *, ...);
 void CharRelocateSkeleton(int);
 int CharSkelGetJointByName(AnimSkeleton_t *, const char *);
-Object_80039F5C *PlyrObjsFindPlayer(Block_80170E64 *);
+PlyrInfo_t *PlyrObjsFindPlayer(ObjModel_t *);
 void Vec3RotateXYZ(void *, void *, int, int, int);
 void Vec2Normalize(void *, void *);
 void Vec3Scale(void *, void *, float);
-int PlyrContactResolve(Object_80039F5C *, int, int);
-void ScrmSetTackler(Object_80039F5C *);
-void PlyrContactSendHitFrom(Object_80039F5C *, int, int *, int, int *);
-int PlyrContactIsBeforeImpact(Object_80039F5C *);
-float PlyrMoveGetRatedSpeed(Object_80039F5C *, float, float);
+int PlyrContactResolve(PlyrInfo_t *, int, int);
+void ScrmSetTackler(PlyrInfo_t *);
+void PlyrContactSendHitFrom(PlyrInfo_t *, int, int *, int, int *);
+int PlyrContactIsBeforeImpact(PlyrInfo_t *);
+float PlyrMoveGetRatedSpeed(PlyrInfo_t *, float, float);
 int BallStateGet(Ball_t *, int *);
 int ScrmClassifyPosition(void *, int, int);
-void BallApplyImpulse(Ball_t *, Vector_80039F5C *, Vector_80039F5C *);
+void BallApplyImpulse(Ball_t *, Vec3_t *, Vec3_t *);
 void ScrmSetPlayFlag(int, int);
 void ClearBodyForces(RigidBody *);
-void AddBodyForceAtPoint(RigidBody *, Vector_80039F5C *, Vector_80039F5C *);
-void SetBodyLinearMomentum(RigidBody *, Vector_80039F5C *);
-void SetBodyLinearVelocity(RigidBody *, Vector_80039F5C *);
+void AddBodyForceAtPoint(RigidBody *, Vec3_t *, Vec3_t *);
+void SetBodyLinearMomentum(RigidBody *, Vec3_t *);
+void SetBodyLinearVelocity(RigidBody *, Vec3_t *);
 void DynObjFreeSkeleton(BigObj_t *);
 
 void DynObjShutdown(BigObj_t *pObject)
@@ -2240,10 +2240,10 @@ extern "C" {
 void PhysPushPlayer(float step, RigidBody *pBody, unsigned int index, RigidBody *pOther,
                  unsigned int otherIndex, unsigned int count, BodyContact *pContacts)
 {
-    Object_80039F5C *p = PlyrObjsFindPlayer(((PhysBodyOwner_t *)pBody->mpOwner)->mpBlock);
+    PlyrInfo_t *p = PlyrObjsFindPlayer(((PhysBodyOwner_t *)pBody->mpOwner)->mpBlock);
     CollisionShape *pShape = pBody->mpShapes->GetShape(index);
     for (unsigned int i = 0; i < count; i++) {
-        Vector_80039F5C direction, normal, velocity, point, delta;
+        Vec3_t direction, normal, velocity, point, delta;
         float distance;
         GetBodyPointVelocity(pBody, &pContacts[i].mPoint, (Vec3_801DE1E0 *)&velocity);
         float speed = Vec3Magnitude(&velocity);
@@ -2288,14 +2288,14 @@ void PhysPushPlayer(float step, RigidBody *pBody, unsigned int index, RigidBody 
             case 25: case 26: case 27: case 57: case 58: case 93:
                 break;
             case 16: {
-                Object_80039F5C *pPartner = PlyrRefGetPlayer(&p->mUnknown336);
+                PlyrInfo_t *pPartner = PlyrRefGetPlayer(&p->mUnknown336);
                 if (!PlyrContactResolve(p, angle, facing)) return;
                 ScrmSetTackler(pPartner);
                 p->mFlags = (p->mFlags | 0x10000) & ~0x80000;
                 return;
             }
             case 17: {
-                Object_80039F5C *pPartner = PlyrRefGetPlayer(&p->mUnknown336);
+                PlyrInfo_t *pPartner = PlyrRefGetPlayer(&p->mUnknown336);
                 if (!PlyrContactResolve(p, angle, facing)) return;
                 ScrmSetTackler(p);
                 pPartner->mFlags = (pPartner->mFlags | 0x10000) & ~0x80000;
@@ -2327,11 +2327,11 @@ void PhysPushPlayer(float step, RigidBody *pBody, unsigned int index, RigidBody 
     }
 }
 
-void PhysHitBall(Vector_80039F5C *pImpulse)
+void PhysHitBall(Vec3_t *pImpulse)
 {
     Ball_t *pBall = BallGetCurrent();
     if (BallStateGet(pBall, 0) != 1) {
-        Vector_80039F5C position, noise, impulse;
+        Vec3_t position, noise, impulse;
         BallGetPosition(pBall, &position);
         impulse.mX = pImpulse->mX;
         impulse.mY = pImpulse->mY;
@@ -2389,7 +2389,7 @@ void PhysCollisionHandler::OnImpulse(RigidBody *pA, unsigned int indexA, RigidBo
 {
     PhysBodyOwner_t *a = ((PhysBodyOwner_t *)pA->mpOwner);
     PhysBodyOwner_t *b = ((PhysBodyOwner_t *)pB->mpOwner);
-    Vector_80039F5C normal, position;
+    Vec3_t normal, position;
     if ((a->mKind == 3 || a->mKind == 5 || a->mKind == 4) &&
         (b->mKind == 1 || b->mKind == 6 || b->mKind == 0)) {
         normal.mX = pNormal->x; normal.mY = pNormal->y; normal.mZ = pNormal->z;
@@ -2413,10 +2413,10 @@ void PhysCollisionHandler::OnImpulse(RigidBody *pA, unsigned int indexA, RigidBo
         else BigObjHit(b->mpObject, &position.mX, &normal.mX, b->mNames[indexB], a->mType, (BigObjHitter_t *)PlyrObjsFindPlayer(a->mpBlock));
     }
     if (a->mKind != 5 && b->mKind == 6) {
-        Vector_80039F5C impulse;
+        Vec3_t impulse;
         Vec3Scale(&impulse, pNormal, -1.0f);
         PhysHitBall(&impulse);
-    } else if (a->mKind == 6 && b->mKind != 5) PhysHitBall((Vector_80039F5C *)pNormal);
+    } else if (a->mKind == 6 && b->mKind != 5) PhysHitBall((Vec3_t *)pNormal);
 }
 
 void PhysBodyGroup::ApplyForces(void *pStart)
@@ -2424,19 +2424,19 @@ void PhysBodyGroup::ApplyForces(void *pStart)
     for (unsigned int i = 0; i < (unsigned int)_Phys_iObjectCount; i++) {
         RigidBody *p = _Phys_apObjectBodies[i];
         if (p->mState == 2) {
-            Vector_80039F5C force;
+            Vec3_t force;
             force.mX = 0.0f;
             force.mY = 0.0f;
             force.mZ = -((1.0f / p->mInvMass) * 10.73f);
             ClearBodyForces(p);
-            AddBodyForceAtPoint(p, &force, (Vector_80039F5C *)&p->mPosition);
+            AddBodyForceAtPoint(p, &force, (Vec3_t *)&p->mPosition);
         }
     }
 }
 
 extern "C" {
 void PhysAddCapsule(int handle, ShapeCollection *pSet, BigObjInst *pObject,
-                 Vector_80039F5C *pA, Vector_80039F5C *pB, float friction, float bounce, float radius)
+                 Vec3_t *pA, Vec3_t *pB, float friction, float bounce, float radius)
 {
     float y = pA->mY; pA->mY = -pA->mZ; pA->mZ = y;
     y = pB->mY; pB->mY = -pB->mZ; pB->mZ = y;
@@ -2444,11 +2444,11 @@ void PhysAddCapsule(int handle, ShapeCollection *pSet, BigObjInst *pObject,
     pSet->AddShape(_Phys_apObjectShapes[_Phys_iShapeCount++]);
 }
 void PhysAddBox(int handle, ShapeCollection *pSet, BigObjInst *pObject,
-                 Vector_80039F5C *pA, Vector_80039F5C *pB, float friction, float bounce)
+                 Vec3_t *pA, Vec3_t *pB, float friction, float bounce)
 {
     float y = pA->mY; pA->mY = -pA->mZ; pA->mZ = y;
     y = pB->mY; pB->mY = -pB->mZ; pB->mZ = y;
-    Vector_80039F5C center;
+    Vec3_t center;
     Vec3Add(&center, pA, pB);
     Vec3Scale(&center, &center, 0.5f);
     _Phys_apObjectShapes[_Phys_iShapeCount] = new (0) BoxShape(friction, bounce, (Vec3_801DE1E0 *)&center,
@@ -2456,7 +2456,7 @@ void PhysAddBox(int handle, ShapeCollection *pSet, BigObjInst *pObject,
     pSet->AddShape(_Phys_apObjectShapes[_Phys_iShapeCount++]);
 }
 void PhysAddSphere(int handle, ShapeCollection *pSet, BigObjInst *pObject,
-                 Vector_80039F5C *pPoint, float friction, float bounce, float radius)
+                 Vec3_t *pPoint, float friction, float bounce, float radius)
 {
     float y = pPoint->mY; pPoint->mY = -pPoint->mZ; pPoint->mZ = y;
     _Phys_apObjectShapes[_Phys_iShapeCount] = new (0) SphereShape(friction, bounce, (Vec3_801DE1E0 *)pPoint, radius);
@@ -2519,9 +2519,9 @@ void PhysLoadObject(int handle, BigObj_t *pObject, int objectIndex)
     if (ObjParseFindPath(handle, "physics")) mass = ObjParseGetFloat(handle, "mass");
     ObjParseRewind(handle);
     if (ObjParseFindPath(handle, "collision")) {
-        Vector_80039F5C *pPos = (Vector_80039F5C *)&pState->mState.mUnknown0;
+        Vec3_t *pPos = (Vec3_t *)&pState->mState.mUnknown0;
         void *pRot = &pState->mState.mUnknown88;
-        Vector_80039F5C inertia, velocity, acceleration, initial;
+        Vec3_t inertia, velocity, acceleration, initial;
         float matrix[16];
         char type[32];
         _Phys_apObjectPositions[_Phys_iObjectCount] = pPos;
@@ -2538,7 +2538,7 @@ void PhysLoadObject(int handle, BigObj_t *pObject, int objectIndex)
         else pSet = new (0) ShapeCollection(20, 2);
         if (ObjParseFindChild(handle, "primitive")) {
             char names[20][32];
-            Vector_80039F5C a, b, c;
+            Vec3_t a, b, c;
             unsigned char count = 0;
             do {
                 ObjParseGetString(handle, "name", names[count], 32);
@@ -2651,18 +2651,18 @@ void PhysLoadObject(int handle, BigObj_t *pObject, int objectIndex)
 
 void PhysAddPlayers(void)
 {
-    Vector_80039F5C velocity, force, a, b, inertia;
-    Quat_801EB488 rotation;
-    Vector_80039F5C position = {0.0f, 0.0f, 3.0f};
+    Vec3_t velocity, force, a, b, inertia;
+    Quat_t rotation;
+    Vec3_t position = {0.0f, 0.0f, 3.0f};
     unsigned int team = 0;
     Object_8008044C query;
     PlayerCursorOpenDefault(&query, 0);
     for (; team < 2; team++) {
         for (unsigned int index = 0; index < 7; index++) {
             float radius = 0.45f;
-            Object_80039F5C *pPlayer = PlyrGet((unsigned char)team, index);
-            Block_80170E64 *pBlock = pPlayer->mpUnknown4;
-            Object_8003DEC4 *pModel = (Object_8003DEC4 *)pBlock;
+            PlyrInfo_t *pPlayer = PlyrGet((unsigned char)team, index);
+            ObjModel_t *pBlock = pPlayer->mpUnknown4;
+            PlyrObj_t *pModel = (PlyrObj_t *)pBlock;
             PlayerDbSeekId(&query, pModel->mUnknown4956, 0);
             float height = PlayerDbGetHeight(&query) * 0.02631579f;
             float mass = 150.0f;
@@ -2702,9 +2702,9 @@ void PhysAddPlayers(void)
 
 void PhysAddBall(void)
 {
-    Vector_80039F5C velocity, force, center, center2, inertia;
-    Quat_801EB488 rotation;
-    Vector_80039F5C position = {0.0f, 0.0f, 3.0f};
+    Vec3_t velocity, force, center, center2, inertia;
+    Quat_t rotation;
+    Vec3_t position = {0.0f, 0.0f, 3.0f};
     RigidBody *pBody = 0;
     BallGetModel(BallGetCurrent());
     float radius = 0.12f;
@@ -2748,11 +2748,11 @@ void PhysInit(void)
     memset(_Phys_aBodyOwners, 0, sizeof(PhysBodyOwner_t) * 142);
     _Phys_sTime.SetSeconds(0.0f);
     _Phys_pBodyGroup = new (0) PhysBodyGroup;
-    Vector_80039F5C center;
+    Vec3_t center;
     center.mX = center.mY = center.mZ = 0.0f;
-    Vector_80039F5C position;
-    Vector_80039F5C inertia;
-    Quat_801EB488 rotation;
+    Vec3_t position;
+    Vec3_t inertia;
+    Quat_t rotation;
     float sizeX = 2000.0f;
     float sizeY = 2000.0f;
     float sizeZ = 2.0f;
@@ -2800,11 +2800,11 @@ void PhysInit(void)
     }
 }
 
-void ApplyBodyAngularImpulse(RigidBody *, Vector_80039F5C *);
+void ApplyBodyAngularImpulse(RigidBody *, Vec3_t *);
 
 
 
-void GetBodyOrientation(RigidBody *, Quat_801EB488 *);
+void GetBodyOrientation(RigidBody *, Quat_t *);
 int Vec3Equal(void *, void *, float);
 int QuatIsEqual(void *, void *, float);
 void Vec3Normalize(void *, void *);
@@ -2837,11 +2837,11 @@ void PhysUpdatePlayers(void)
     for (unsigned int team = 0; team < 2; team++) {
         for (unsigned int index = 0; index < 7; index++) {
             RigidBody *pBody = _Phys_apPlayerBodies[index + team * 7];
-            Object_80039F5C *pPlayer = PlyrObjsFindPlayer(((PhysBodyOwner_t *)pBody->mpOwner)->mpBlock);
-            Vector_80039F5C velocity, direction;
-            Quat_801EB488 rotation, oldRotation;
+            PlyrInfo_t *pPlayer = PlyrObjsFindPlayer(((PhysBodyOwner_t *)pBody->mpOwner)->mpBlock);
+            Vec3_t velocity, direction;
+            Quat_t rotation, oldRotation;
             QuatEulerAngles_t oldAngles;
-            Vector_80039F5C a, b, c;
+            Vec3_t a, b, c;
             QuatEulerAngles_t angles;
             velocity.mX = 0.0f;
             velocity.mY = 0.0f;
@@ -2883,11 +2883,11 @@ void PhysUpdatePlayers(void)
 void PhysUpdateBall(void)
 {
     Ball_t *pBall = BallGetCurrent();
-    Vector_80039F5C zero;
+    Vec3_t zero;
     zero.mX = 0.0f;
     zero.mY = 0.0f;
     zero.mZ = 0.0f;
-    Vector_80039F5C velocity, position;
+    Vec3_t velocity, position;
     RigidBody *pBody = _Phys_pBallBody;
     BallGetVelocity(pBall, &velocity);
     Vec3Scale(&velocity, &velocity, 60.0f);
@@ -2912,12 +2912,12 @@ void PhysUpdateObjects(void)
             _Phys_apObjectPositions[i]->mX = pPos->x;
             _Phys_apObjectPositions[i]->mY = pPos->y;
             _Phys_apObjectPositions[i]->mZ = pPos->z;
-            GetBodyOrientation(pBody, (Quat_801EB488 *)((char *)_Phys_apObjectPositions[i] + 88));
+            GetBodyOrientation(pBody, (Quat_t *)((char *)_Phys_apObjectPositions[i] + 88));
         } else if (BigObjGetItemSkeleton(pMetadata->mpObject)) {
             int angles[3];
-            Quat_801EB488 rotation;
-            Vector_80039F5C position;
-            Quat_801EB488 oldRotation;
+            Quat_t rotation;
+            Vec3_t position;
+            Quat_t oldRotation;
             DynObjGetRootAngles(pMetadata->mpObject, angles);
             angles[2] = (*(int *)((char *)_Phys_apObjectPositions[i] + 24) + 0x400000) & 0xFFFFFF;
             QuatFromEuler(&rotation, angles[2], angles[1], angles[0]);
@@ -3083,11 +3083,11 @@ void PhysApplyImpulse(BigObj_t *pOwner, float *p)
     BigObjFlags_t *pFlags = pOwner->mUnknown476;
     if (pFlags) {
         RigidBody *pBody = _Phys_apObjectBodies[pFlags->mUnknown20];
-        Vector_80039F5C *pPos = (Vector_80039F5C *)&pBody->mPosition;
+        Vec3_t *pPos = (Vec3_t *)&pBody->mPosition;
         if (pPos->mZ < 1.0f && p[2] < 0.0f) {
-            Vector_80039F5C velocity;
-            Vector_80039F5C impulse;
-            Vector_80039F5C push = {0.0f};
+            Vec3_t velocity;
+            Vec3_t impulse;
+            Vec3_t push = {0.0f};
             push.mZ = -p[2];
             impulse = push;
             ApplyBodyImpulseAtPoint(pBody, (Vec3_801DE1E0 *)&impulse, (Vec3_801DE1E0 *)pPos);
@@ -3101,7 +3101,7 @@ void PhysDampLinear(BigObj_t *pOwner, float value)
     BigObjFlags_t *pFlags = pOwner->mUnknown476;
     if (pFlags) {
         RigidBody *pBody = _Phys_apObjectBodies[pFlags->mUnknown20];
-        Vector_80039F5C impulse;
+        Vec3_t impulse;
         Vec3Scale(&impulse, &pBody->mLinearVelocity, -value);
         impulse.mZ = 0.0f;
         ApplyBodyImpulseAtPoint(pBody, (Vec3_801DE1E0 *)&impulse, &pBody->mPosition);
@@ -3112,14 +3112,14 @@ void PhysDampAngular(BigObj_t *pOwner, float value)
     BigObjFlags_t *pFlags = pOwner->mUnknown476;
     if (pFlags) {
         RigidBody *pBody = _Phys_apObjectBodies[pFlags->mUnknown20];
-        Vector_80039F5C velocity;
+        Vec3_t velocity;
         Vec3Scale(&velocity, &pBody->mAngularMomentum, -value);
         ApplyBodyAngularImpulse(pBody, &velocity);
     }
 }
-void PhysPlayerHitObject(Object_80039F5C *pPlayer)
+void PhysPlayerHitObject(PlyrInfo_t *pPlayer)
 {
-    Vector_80039F5C position;
+    Vec3_t position;
     int ownerIndex = 142;
     int nearestIndex = 142;
     unsigned int shapeIndex = 0;
@@ -3128,7 +3128,7 @@ void PhysPlayerHitObject(Object_80039F5C *pPlayer)
     position.mY = pPlayer->mMotion.mPos.mY;
     position.mZ = pPlayer->mMotion.mPos.mZ;
     if (ScrmIsFieldFlipped()) { position.mX = -position.mX; position.mY = -position.mY; }
-    Vector_80039F5C point;
+    Vec3_t point;
     for (unsigned int i = 0; i < (unsigned int)_Phys_iBodyCount; i++) {
         if (_Phys_aBodyOwners[i].mKind == 4 || _Phys_aBodyOwners[i].mKind == 2) {
             RigidBody *pBody = _Phys_apObjectBodies[(short)_Phys_aBodyOwners[i].mUnknown20];
@@ -3136,7 +3136,7 @@ void PhysPlayerHitObject(Object_80039F5C *pPlayer)
             for (unsigned int j = 0; j < count; j++) {
                 if (!(nearest <= 0.75f)) {
                     CollisionShape *pShape = pBody->mpShapes->GetShape(j);
-                    Vector_80039F5C delta, normal, direction;
+                    Vec3_t delta, normal, direction;
                     switch (pShape->mType) {
                     case 2:
                         ((BoxShape *)pShape)->ClosestSurfacePoint((Vec3_801DE1E0 *)&position, pBody->mTransform, (Vec3_801DE1E0 *)&delta, (Vec3_801DE1E0 *)&point);
@@ -3162,7 +3162,7 @@ void PhysPlayerHitObject(Object_80039F5C *pPlayer)
         }
     }
     if (nearestIndex != 142 && ownerIndex != 142) {
-        Vector_80039F5C zero;
+        Vec3_t zero;
         zero.mX = zero.mY = zero.mZ = 0.0f;
         BigObjHit(_Phys_aBodyOwners[nearestIndex].mpObject, &point.mX, &zero.mX, _Phys_aBodyOwners[nearestIndex].mNames[shapeIndex],
                    _Phys_aBodyOwners[ownerIndex].mType, (BigObjHitter_t *)pPlayer);
@@ -3183,8 +3183,8 @@ void PhysPushObjects(FieldPoint_t *pCenter, float radius)
         RigidBody *pBody = _Phys_apObjectBodies[i];
         if (!pBody || ((PhysBodyOwner_t *)pBody->mpOwner)->mKind != 3) continue;
         Vec3_801DE1E0 *pPos = &pBody->mPosition;
-        Vector_80039F5C position;
-        Vector_80039F5C from;
+        Vec3_t position;
+        Vec3_t from;
         from.mX = pPos->x;
         from.mY = pPos->y;
         from.mZ = pPos->z;

@@ -1,7 +1,7 @@
-#ifndef GAME_RECORDLIST_8002E7C0_H
-#define GAME_RECORDLIST_8002E7C0_H
+#ifndef GAME_REPLAYSHOTLIST_H
+#define GAME_REPLAYSHOTLIST_H
 
-#include "game/Object_80039F5C.h"
+#include "game/PlyrInfo.h"
 
 /* Timing block at Record_8002E7C0 +0x04: filled by ReplayInitShotTimer and the
    replay script, applied by ReplayStartShot. */
@@ -21,11 +21,11 @@ struct View_8002E7C0 {
     float mUnknown1C[3];
     float mUnknown28[3];
     int mUnknown34;
-    Object_80039F5C *mUnknown38;
+    PlyrInfo_t *mUnknown38;
     int mUnknown3C;
 };
 
-/* One 0x9C-byte entry of RecordList_8002E7C0. */
+/* One 0x9C-byte entry of ReplayShotList_t. */
 struct Record_8002E7C0 {
     int mUnknown00;
     Timer_8002E7C0 mUnknown04;
@@ -35,7 +35,7 @@ struct Record_8002E7C0 {
 };
 
 /* The replay camera's script records (camera +0x128), 0x588 bytes. */
-struct RecordList_8002E7C0 {
+struct ReplayShotList_t {
     Record_8002E7C0 mUnknown000[9];
     int mUnknown57C;
     int mUnknown580;
@@ -43,8 +43,8 @@ struct RecordList_8002E7C0 {
 };
 
 extern "C" {
-Record_8002E7C0 *ReplayShotListGetCurrent(RecordList_8002E7C0 *pList);
-int ReplayShotListHasNext(RecordList_8002E7C0 *pList);
+Record_8002E7C0 *ReplayShotListGetCurrent(ReplayShotList_t *pList);
+int ReplayShotListHasNext(ReplayShotList_t *pList);
 }
 
 #endif

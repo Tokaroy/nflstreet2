@@ -1,7 +1,7 @@
 #ifndef GAME_BIGOBJINST_H
 #define GAME_BIGOBJINST_H
 
-#include "game/Object_80039F5C.h"
+#include "game/PlyrInfo.h"
 
 /* The spin and follow settings at +32 of BigObjPhysics_t: a spin flag, a
    follow flag and the angle step per update (DynObjChildFollow holds a
@@ -117,7 +117,7 @@ struct BigObjInst {
     float mUnknown348;
     float mUnknown352;
     float mUnknown356;
-    Vector_80039F5C mUnknown360;
+    Vec3_t mUnknown360;
     float mUnknown372;
     int mUnknown376;
     unsigned char mUnknown380;

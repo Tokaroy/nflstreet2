@@ -8,8 +8,8 @@ extern "C" {
 void *StadiumGetResDevice(void);
 int StadiumGetLevelResIndex(void);
 void LevelMeshRelocate(LevelData_t *pLevel);
-Vector_80039F5C *StadiumGetSunPos(void);
-void Vec3Scale(Vector_80039F5C *pOut, Vector_80039F5C *pV, float scale);
+Vec3_t *StadiumGetSunPos(void);
+void Vec3Scale(Vec3_t *pOut, Vec3_t *pV, float scale);
 void LevelMeshPostLoad(LevelData_t *pLevel);
 void LevelBuildWallInfo(void);
 void LevelFreeWallInfo(void);

@@ -1,7 +1,7 @@
 #ifndef GAME_STADIUMSTATE_H
 #define GAME_STADIUMSTATE_H
 
-#include "game/Object_80039F5C.h"
+#include "game/PlyrInfo.h"
 #include "game/EnvFogSettings.h"
 
 struct PsysEmitter_t;
@@ -25,9 +25,9 @@ struct StadiumState_t {
     unsigned short mUnknownE;
     union {
         unsigned char mUnknown10[12];
-        Vector_80039F5C mVector10;
+        Vec3_t mVector10;
     };
-    Vector_80039F5C mUnknown1C;
+    Vec3_t mUnknown1C;
     float mUnknown28;
     float mUnknown2C;
     float mUnknown30;

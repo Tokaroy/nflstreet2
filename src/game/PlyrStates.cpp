@@ -9,15 +9,15 @@
 #include "game/Queue_800EFE0C.h"
 #include "game/Directions_8012430C.h"
 #include "game/ScrmGetBallSpot.h"
-#include "game/Object_80039F5C.h"
-#include "game/Message_800F01CC.h"
+#include "game/PlyrInfo.h"
+#include "game/PlyrStateMsg.h"
 #include "game/PlayBookTeam.h"
 #include <string.h>
 #include "game/ScrmGetTeamPlayerCount.h"
 #include "game/Vec3Magnitude.h"
 #include "game/PlyrCtrlGetTeamPad.h"
-#include "game/Record_800B15FC.h"
-#include "game/Input_800B6D34.h"
+#include "game/GameEventRecord.h"
+#include "game/PlyrCtrlInput.h"
 #include "game/PlyrStateQueueFind.h"
 #include "game/AnimStCalls.h"
 #include "game/PlyrCollide.h"
@@ -84,45 +84,45 @@ Queue_800EFE0C _PlyrStates_qAlternate = {2, 10, (Handlers_800EFC68 *)_PlyrStates
 }
 
 extern "C" {
-Object_80039F5C *BallGetCurrentHolder(void);
+PlyrInfo_t *BallGetCurrentHolder(void);
 int ScrmGetDefenseTeam(void);
 
-int PlyrTryQueueMsg62(Object_80039F5C *, int, short);
+int PlyrTryQueueMsg62(PlyrInfo_t *, int, short);
 
 int ScrmGetOffenseTeam(void);
-void AssignEngageSetMode(Object_80039F5C *, int);
-void AssignEngageEnd(Object_80039F5C *);
-void PlyrRefSetPlayer(Object_80039F5C *, int *);
+void AssignEngageSetMode(PlyrInfo_t *, int);
+void AssignEngageEnd(PlyrInfo_t *);
+void PlyrRefSetPlayer(PlyrInfo_t *, int *);
 int AnimSeqHasOpcode(AnimSeq_t *, AnimScript_t *, unsigned short);
 float AnimSeqGetOpcodeTime(AnimScript_t *, int);
 
 float AnimSeqGetTime(AnimSeq_t *);
-int PlyrEngageTryShed(Object_80039F5C *, int);
-int fn_8011EC68(Object_80039F5C *, Object_80039F5C *);
+int PlyrEngageTryShed(PlyrInfo_t *, int);
+int fn_8011EC68(PlyrInfo_t *, PlyrInfo_t *);
 float Vec2Distance(void *, void *);
-int PlyrTackleStart(Object_80039F5C *, int, int);
+int PlyrTackleStart(PlyrInfo_t *, int, int);
 int PlyrStateQueueRemove(int, State_80039F5C *, int);
-void PlyrStateQueueReplaceHead(int, State_80039F5C *, Message_800F01CC *, Object_80039F5C *);
+void PlyrStateQueueReplaceHead(int, State_80039F5C *, PlyrStateMsg_t *, PlyrInfo_t *);
 int MathArcTan2(float, float);
-int PlyrCtrlTryShedBlock(Input_800B6D34 *, Ball_t *, Object_80039F5C *, Object_80039F5C *);
-int PlyrCtrlSwitchInput(Object_80039F5C *);
-void PlyrClearPendingMsg(Object_80039F5C *, int);
-void PlyrEngageReleaseControl(Object_80039F5C *);
-void PlyrEngageShortenMessages(Object_80039F5C *, unsigned int);
+int PlyrCtrlTryShedBlock(PlyrCtrlInput_t *, Ball_t *, PlyrInfo_t *, PlyrInfo_t *);
+int PlyrCtrlSwitchInput(PlyrInfo_t *);
+void PlyrClearPendingMsg(PlyrInfo_t *, int);
+void PlyrEngageReleaseControl(PlyrInfo_t *);
+void PlyrEngageShortenMessages(PlyrInfo_t *, unsigned int);
 
-void PlyrEngageReleaseControl(Object_80039F5C *p)
+void PlyrEngageReleaseControl(PlyrInfo_t *p)
 {
     AssignEngageSetMode(p, 0);
     if (p->mIdBytes[2] == ScrmGetOffenseTeam())
         AssignEngageEnd(p);
     else {
-        Object_80039F5C *other = PlyrRefGetPlayer(&p->mUnknown1036);
+        PlyrInfo_t *other = PlyrRefGetPlayer(&p->mUnknown1036);
         if (other)
             AssignEngageEnd(other);
     }
 }
 
-void PlyrEngageShortenMessages(Object_80039F5C *p, unsigned int count)
+void PlyrEngageShortenMessages(PlyrInfo_t *p, unsigned int count)
 {
     int index = PlyrStateQueueFind(0, p->mpState, 31, 0xFFFF);
     if (index != 0xFFFF) {
@@ -144,7 +144,7 @@ void PlyrEngageShortenMessages(Object_80039F5C *p, unsigned int count)
     }
 }
 
-int PlyrEngageEnter(Object_80039F5C *p)
+int PlyrEngageEnter(PlyrInfo_t *p)
 {
     p->mUnknown9[0] = 1;
     State_80039F5C *m = p->mpState;
@@ -154,7 +154,7 @@ int PlyrEngageEnter(Object_80039F5C *p)
     p->mUnknown512.mUnknown14 = 0;
     p->mFlags &= ~4;
     m = p->mpState;
-    Object_80039F5C *other = PlyrGet(p->mIdBytes[2] ^ 1, m->mUnknown3[0]);
+    PlyrInfo_t *other = PlyrGet(p->mIdBytes[2] ^ 1, m->mUnknown3[0]);
     PlyrRefSetPlayer(other, &s->mUnknown0Word);
     PlyrCollideAddExempt(p, other);
     unsigned short n = 0;
@@ -184,10 +184,10 @@ int PlyrEngageEnter(Object_80039F5C *p)
     return 0;
 }
 
-int PlyrEngageUpdate(Object_80039F5C *p)
+int PlyrEngageUpdate(PlyrInfo_t *p)
 {
     PlyrModeState_t *s = (PlyrModeState_t *)&p->mUnknown336;
-    Object_80039F5C *other = PlyrRefGetPlayer(&s->mUnknown0Word);
+    PlyrInfo_t *other = PlyrRefGetPlayer(&s->mUnknown0Word);
     s->mUnknown8Bytes[3] = 1;
     ++s->mUnknown10;
     int result = 0;
@@ -197,7 +197,7 @@ int PlyrEngageUpdate(Object_80039F5C *p)
         s->mUnknown8Bytes[0] = 0;
         PlyrEngageReleaseControl(p);
         if (!s->mUnknown8Bytes[1] && p->mIdBytes[2] == ScrmGetOffenseTeam() && AnimStGetCurrentState(p->mpUnknown792) == 56) {
-            Record_800B15FC *record = GameEventNewRecord();
+            GameEventRecord_t *record = GameEventNewRecord();
             PlyrRefSetPlayer(p, &record->mUnknown0);
             record->mUnknownC = p->mMotion.mPos.mX;
             record->mUnknown10 = p->mMotion.mPos.mY;
@@ -217,7 +217,7 @@ int PlyrEngageUpdate(Object_80039F5C *p)
         PlyrEngageReleaseControl(p);
         PlyrCollideRemoveExempt(p, other);
         s->mUnknown8Bytes[0] = 1;
-        Message_800F01CC m;
+        PlyrStateMsg_t m;
         memset(&m, 0, 4);
         m.mId = 11;
         m.mUnknown1[0] = p->mUnknown9[0];
@@ -228,7 +228,7 @@ int PlyrEngageUpdate(Object_80039F5C *p)
         (AnimStGetCurrentState(p->mpUnknown792) == 55 || AnimStGetCurrentState(p->mpUnknown792) == 49 ||
          AnimStGetCurrentState(p->mpUnknown792) == 52 || AnimStGetCurrentState(p->mpUnknown792) == 150 ||
          AnimStGetCurrentState(p->mpUnknown792) == 147) && (p->mUnknown1032 == 4 || p->mUnknown1032 == 6)) {
-        Object_80039F5C *ball = BallGetCurrentHolder();
+        PlyrInfo_t *ball = BallGetCurrentHolder();
         if (ball) {
             int lower = ball->mMotion.mPos.mY + 2.0f > p->mMotion.mPos.mY;
             if (!ball->mUnknown2914 && !(ball->mFlags & 0x8000)) {
@@ -242,7 +242,7 @@ int PlyrEngageUpdate(Object_80039F5C *p)
                     return 0;
                 }
             } else if (!(Vec2Distance(&p->mMotion.mPos, &ball->mMotion.mPos) > 5.0f)) {
-                Object_80039F5C *linked = PlyrRefGetPlayer(&p->mUnknown1036);
+                PlyrInfo_t *linked = PlyrRefGetPlayer(&p->mUnknown1036);
                 if (linked) {
                     p->mUnknown344 = 1;
                     linked->mUnknown344 = 1;
@@ -252,7 +252,7 @@ int PlyrEngageUpdate(Object_80039F5C *p)
                     }
                 }
             } else {
-                Object_80039F5C *linked = PlyrRefGetPlayer(&p->mUnknown1036);
+                PlyrInfo_t *linked = PlyrRefGetPlayer(&p->mUnknown1036);
                 if (linked && fn_8011EC68(linked, p)) {
                     s->mUnknownCByte = 1;
                     return 0;
@@ -291,7 +291,7 @@ int PlyrEngageUpdate(Object_80039F5C *p)
     return result;
 }
 
-int PlyrEngageExit(Object_80039F5C *p)
+int PlyrEngageExit(PlyrInfo_t *p)
 {
     PlyrModeState_t *s = (PlyrModeState_t *)&p->mUnknown336;
     int result = 0;
@@ -301,7 +301,7 @@ int PlyrEngageExit(Object_80039F5C *p)
             PlyrEngageShortenMessages(p, (unsigned int)AnimSeqGetTime(&p->mpUnknown800[index].mUnknown4C));
         p->mUnknown772 = 1.0f;
         PlyrEngageReleaseControl(p);
-        Object_80039F5C *other = PlyrRefGetPlayer(&s->mUnknown0Word);
+        PlyrInfo_t *other = PlyrRefGetPlayer(&s->mUnknown0Word);
         if (other)
             PlyrCollideRemoveExempt(p, other);
         result = 1;
@@ -309,10 +309,10 @@ int PlyrEngageExit(Object_80039F5C *p)
     return result;
 }
 
-int PlyrEngageInput(Object_80039F5C *p)
+int PlyrEngageInput(PlyrInfo_t *p)
 {
-    Input_800B6D34 input;
-    Vector_80039F5C dir;
+    PlyrCtrlInput_t input;
+    Vec3_t dir;
     dir.mY = 0.0f;
     dir.mX = 0.0f;
     PlyrModeState_t *s = (PlyrModeState_t *)&p->mUnknown336;
@@ -339,13 +339,13 @@ int PlyrEngageInput(Object_80039F5C *p)
     return PlyrCtrlSwitchInput(p);
 }
 
-int PlyrStateUpdateDefault(Object_80039F5C *p)
+int PlyrStateUpdateDefault(PlyrInfo_t *p)
 {
     PlyrTryQueueMsg62(p, 0, -1);
     return 0;
 }
 
-int PlyrStateUpdateClear(Object_80039F5C *p)
+int PlyrStateUpdateClear(PlyrInfo_t *p)
 {
     PlyrClearPendingMsg(p, 0);
     p->mpState[1].mId = 0;

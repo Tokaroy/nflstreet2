@@ -2,7 +2,7 @@
    objects, added by position, shown or hidden, and drawn in one pass. */
 #include <dolphin/gx/GXPixel.h>
 #include "engine/viewport.h"
-#include "game/Object_80039F5C.h"
+#include "game/PlyrInfo.h"
 #include "game/ResTexture.h"
 #include "game/fn_801D2B7C.h"
 #include <dolphin/mtx.h>
@@ -14,7 +14,7 @@
 
 struct SimpShadowEntry {
     int mUnknown0;
-    Vector_80039F5C *mpUnknown4;
+    Vec3_t *mpUnknown4;
     float mUnknown8;
     unsigned char mUnknownC;
     unsigned char mUnknownD;
@@ -35,10 +35,10 @@ void MatScaleCol(float x, float y, float z);
 void MatStore(Mtx44 m);
 int MemFill(void *pDest, int size, int value, int width);
 void TMRenderReset(void);
-void Vec2Normalize(Vector_80039F5C *pOut, Vector_80039F5C *p);
-void Vec2Rotate(Vector_80039F5C *pOut, Vector_80039F5C *p, int a);
+void Vec2Normalize(Vec3_t *pOut, Vec3_t *p);
+void Vec2Rotate(Vec3_t *pOut, Vec3_t *p, int a);
 void *LLLightGetProjectorMatrix(int a);
-void LLLightGetProjectorDir(int a, Vector_80039F5C *pOut);
+void LLLightGetProjectorDir(int a, Vec3_t *pOut);
 void GXSetChanMatColor(int a, GXColor color);
 void GXSetNumChans(int a);
 void GXSetChanCtrl(int a, int b, int c, int d, int e, int f, int g);
@@ -60,10 +60,10 @@ static unsigned char _SimpShadow_bInit = 0;
 static unsigned char _SimpShadow_bEnabled;
 
 extern "C" {
-int SimpShadowDrawQuad(int a, SimpShadowEntry *pEntry, Vector_80039F5C *pScale)
+int SimpShadowDrawQuad(int a, SimpShadowEntry *pEntry, Vec3_t *pScale)
 {
-    Vector_80039F5C pts[4];
-    Vector_80039F5C *pPos = pEntry->mpUnknown4;
+    Vec3_t pts[4];
+    Vec3_t *pPos = pEntry->mpUnknown4;
     float dx = pEntry->mUnknown8 * pScale->mX;
     float dy = pEntry->mUnknown8 * pScale->mY;
     float z;
@@ -136,7 +136,7 @@ void SimpShadowShutdown(void)
     _SimpShadow_bEnabled = 0;
 }
 
-void SimpShadowAdd(int a, Vector_80039F5C *p, float b, float *pColor)
+void SimpShadowAdd(int a, Vec3_t *p, float b, float *pColor)
 {
     SimpShadowEntry *pEntry = _SimpShadow_apEntries[_SimpShadow_uCount];
 
@@ -154,7 +154,7 @@ void SimpShadowAdd(int a, Vector_80039F5C *p, float b, float *pColor)
 void SimpShadowDrawAll(void)
 {
     Mtx44 mtx;
-    Vector_80039F5C scale;
+    Vec3_t scale;
     GXColor color = { 128, 128, 128, 255 };
 
     if (_SimpShadow_bEnabled != 0) {

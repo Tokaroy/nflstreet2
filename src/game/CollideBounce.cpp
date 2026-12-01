@@ -10,7 +10,7 @@ extern float gPlyrMoveFwdSpeed;
 
 extern "C" {
 int MathArcTan2(float y, float x);
-void MatRotVecToVec(Vector_80039F5C *pFrom, Vector_80039F5C *pTo);
+void MatRotVecToVec(Vec3_t *pFrom, Vec3_t *pTo);
 void MatSetStack(int mode);
 void MatResetStack(void);
 void MatTranspose(void);
@@ -25,8 +25,8 @@ float Vec3DotProduct(void *pA, void *pB);
 void Vec3CrossProduct(void *pOut, void *pA, void *pB);
 void Vec3Mat33Mul(void *pOut, void *pIn);
 float SyncRandGetFloat(int stream);
-void PlyrRefSetPlayer(Object_80039F5C *p, int *pRef);
-int MotionTestApproach(Object_800B26B0 *pA, Object_800B26B0 *pB, int angle, unsigned char *pHitA, unsigned char *pHitB);
+void PlyrRefSetPlayer(PlyrInfo_t *p, int *pRef);
+int MotionTestApproach(Motion_t *pA, Motion_t *pB, int angle, unsigned char *pHitA, unsigned char *pHitB);
 }
 
 extern "C" {
@@ -62,9 +62,9 @@ void BounceAxisPair(BounceAxis_t *pA, BounceAxis_t *pB, float restitution)
 
 int BounceCheckApproach(BounceSegment_t *pA, BounceSegment_t *pB, unsigned char *pHitA, unsigned char *pHitB)
 {
-    Vector_80039F5C offset;
-    Vector_80039F5C move;
-    Vector_80039F5C otherMove;
+    Vec3_t offset;
+    Vec3_t move;
+    Vec3_t otherMove;
 
     Vec3Sub(&offset, &pA->mUnknown12, &pB->mUnknown12);
     Vec3Sub(&move, &pA->mUnknown0, &pA->mUnknown12);
@@ -113,9 +113,9 @@ void BounceBody2D(BounceBody_t *pBody, float *pNormal, float restitution)
     Vec2Rotate(&pBody->mUnknown24, &pBody->mUnknown24, angle);
 }
 
-void BounceBody3D(BounceBody_t *pBody, Vector_80039F5C *pNormal, float restitution)
+void BounceBody3D(BounceBody_t *pBody, Vec3_t *pNormal, float restitution)
 {
-    Vector_80039F5C up;
+    Vec3_t up;
     BounceAxis_t axis;
 
     axis.mUnknown8 = 0.0f;
@@ -177,9 +177,9 @@ void BounceBodyPair2D(BounceBody_t *pA, BounceBody_t *pB, float *pNormal, float 
     Vec2Rotate(&pB->mUnknown24, &pB->mUnknown24, angle);
 }
 
-void BounceBodyPair3D(BounceBody_t *pA, BounceBody_t *pB, Vector_80039F5C *pNormal, float restitution)
+void BounceBodyPair3D(BounceBody_t *pA, BounceBody_t *pB, Vec3_t *pNormal, float restitution)
 {
-    Vector_80039F5C up;
+    Vec3_t up;
     BounceAxis_t axisA;
     BounceAxis_t axisB;
 
@@ -216,10 +216,10 @@ void BounceBodyPair3D(BounceBody_t *pA, BounceBody_t *pB, Vector_80039F5C *pNorm
     Vec3Mat33Mul(&pB->mUnknown24, &pB->mUnknown24);
 }
 
-void BounceScatterVector(Vector_80039F5C *pOut, Vector_80039F5C *pNormal, float scale)
+void BounceScatterVector(Vec3_t *pOut, Vec3_t *pNormal, float scale)
 {
-    Vector_80039F5C up;
-    Vector_80039F5C v;
+    Vec3_t up;
+    Vec3_t v;
 
     up.mX = 0.0f;
     up.mY = 0.0f;

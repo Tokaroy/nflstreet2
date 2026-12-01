@@ -2,7 +2,7 @@
 // turn in place or to a target.
 
 
-extern "C" int PlyrTurnAnimGetFoot(Info_800CAC14 *p, int swap)
+extern "C" int PlyrTurnAnimGetFoot(AnimFileStateAnimInfo_t *p, int swap)
 {
     int value;
 
@@ -21,7 +21,7 @@ extern "C" int PlyrTurnAnimGetFoot(Info_800CAC14 *p, int swap)
     return value;
 }
 
-extern "C" int PlyrTurnAnimGetPlantFoot(Object_80039F5C *p)
+extern "C" int PlyrTurnAnimGetPlantFoot(PlyrInfo_t *p)
 {
     AnimChannel_t *pRecord;
     unsigned char i;
@@ -68,9 +68,9 @@ extern "C" int PlyrTurnAnimGetPlantFoot(Object_80039F5C *p)
             }
         }
     } else {
-        Vector_80039F5C left;
-        Vector_80039F5C right;
-        Vector_80039F5C scratch;
+        Vec3_t left;
+        Vec3_t right;
+        Vec3_t scratch;
 
         foot = 2;
         PlyrGetJointLocal(p, CharSkelGetJointByName(p->mpUnknown4->mpUnknown100, "lankle"), &left, &scratch);
@@ -82,7 +82,7 @@ extern "C" int PlyrTurnAnimGetPlantFoot(Object_80039F5C *p)
     return foot;
 }
 
-extern "C" int PlyrTurnAnimCheckSide(Object_80039F5C *p, Info_80089904 *pInfo, int angle, int check)
+extern "C" int PlyrTurnAnimCheckSide(PlyrInfo_t *p, AnimFileStateAnimInfo_t *pInfo, int angle, int check)
 {
     int result = 0;
 
@@ -107,7 +107,7 @@ extern "C" int PlyrTurnAnimCheckSide(Object_80039F5C *p, Info_80089904 *pInfo, i
     return result;
 }
 
-extern "C" int PlyrTurnAnimCheckFoot(Object_80039F5C *p, Info_80089904 *pInfo, int angle)
+extern "C" int PlyrTurnAnimCheckFoot(PlyrInfo_t *p, AnimFileStateAnimInfo_t *pInfo, int angle)
 {
     int result = 0;
     unsigned int turn = (angle - p->mMotion.mFacing) & 0xFFFFFF;
@@ -149,8 +149,8 @@ extern "C" int PlyrTurnAnimCheckFoot(Object_80039F5C *p, Info_80089904 *pInfo, i
     return result;
 }
 
-extern "C" void PlyrTurnAnimStartInPlace(Object_80039F5C *p, int key, AnimChannel_t *pRecords, PlyrTurnAnimData_t *pTurn,
-                            Info_80089904 *pInfo)
+extern "C" void PlyrTurnAnimStartInPlace(PlyrInfo_t *p, int key, AnimChannel_t *pRecords, PlyrTurnAnimData_t *pTurn,
+                            AnimFileStateAnimInfo_t *pInfo)
 {
     int index;
     int infoAngle;
@@ -188,8 +188,8 @@ extern "C" void PlyrTurnAnimStartInPlace(Object_80039F5C *p, int key, AnimChanne
     pTurn->mRate = (int)((float)turn * 0.1f);
 }
 
-extern "C" void PlyrTurnAnimStartToTarget(Object_80039F5C *p, int key, AnimChannel_t *pRecords, PlyrTurnAnimData_t *pTurn,
-                            Info_80089904 *pInfo)
+extern "C" void PlyrTurnAnimStartToTarget(PlyrInfo_t *p, int key, AnimChannel_t *pRecords, PlyrTurnAnimData_t *pTurn,
+                            AnimFileStateAnimInfo_t *pInfo)
 {
     FieldPoint_t target;
     int index;
@@ -239,7 +239,7 @@ extern "C" void PlyrTurnAnimStartToTarget(Object_80039F5C *p, int key, AnimChann
     }
 }
 
-extern "C" int PlyrTurnAnimTestTarget(Object_80039F5C *p, Info_80089904 *pInfo, int angle, FieldPoint_t target, float limit)
+extern "C" int PlyrTurnAnimTestTarget(PlyrInfo_t *p, AnimFileStateAnimInfo_t *pInfo, int angle, FieldPoint_t target, float limit)
 {
     FieldPoint_t step;
     FieldPoint_t delta;
@@ -322,7 +322,7 @@ extern "C" void PlyrTurnAnimInit(void)
     _PlyrTurnAnim_bBeyond = 0;
 }
 
-extern "C" int PlyrTurnAnimFindStart(Object_80039F5C *p, int *pIndex, FieldPoint_t target, int angle, int check)
+extern "C" int PlyrTurnAnimFindStart(PlyrInfo_t *p, int *pIndex, FieldPoint_t target, int angle, int check)
 {
     FieldPoint_t delta;
     int found = 0;
@@ -342,7 +342,7 @@ extern "C" int PlyrTurnAnimFindStart(Object_80039F5C *p, int *pIndex, FieldPoint
     _PlyrTurnAnim_iState = 144;
     _PlyrTurnAnim_pTable = &_PlyrTurnAnim_sState144List.mTable;
     for (i = 0; i < _PlyrTurnAnim_pTable->mCount; i++) {
-        Info_80089904 *pInfo;
+        AnimFileStateAnimInfo_t *pInfo;
         int limit;
 
         _PlyrTurnAnim_bMirror = 0;
@@ -359,7 +359,7 @@ extern "C" int PlyrTurnAnimFindStart(Object_80039F5C *p, int *pIndex, FieldPoint
     return found;
 }
 
-extern "C" int PlyrTurnAnimFindArrive(Object_80039F5C *p, int *pIndex, FieldPoint_t target, int angle, int beyond)
+extern "C" int PlyrTurnAnimFindArrive(PlyrInfo_t *p, int *pIndex, FieldPoint_t target, int angle, int beyond)
 {
     float offset = 0.0f;
     int message;
@@ -442,7 +442,7 @@ extern "C" int PlyrTurnAnimFindArrive(Object_80039F5C *p, int *pIndex, FieldPoin
     _PlyrTurnAnim_iState = 143;
     _PlyrTurnAnim_pTable = &_PlyrTurnAnim_sState143List.mTable;
     for (i = 0; i < _PlyrTurnAnim_pTable->mCount; i++) {
-        Info_80089904 *pInfo;
+        AnimFileStateAnimInfo_t *pInfo;
         float length;
 
         _PlyrTurnAnim_bMirror = 0;
@@ -481,7 +481,7 @@ extern "C" int PlyrTurnAnimFindArrive(Object_80039F5C *p, int *pIndex, FieldPoin
     return found;
 }
 
-extern "C" int PlyrTurnAnimBegin(Object_80039F5C *p, int index, FieldPoint_t target, int angle, int beyond)
+extern "C" int PlyrTurnAnimBegin(PlyrInfo_t *p, int index, FieldPoint_t target, int angle, int beyond)
 {
     unsigned short first;
     unsigned short second;
@@ -502,8 +502,8 @@ extern "C" int PlyrTurnAnimBegin(Object_80039F5C *p, int index, FieldPoint_t tar
     return 1;
 }
 
-extern "C" int PlyrTurnAnimHandler(Table_80089904 *pTable, unsigned short key, void *pOwner, AnimChannel_t *pRecords,
-                           Object_80039F5C *p, unsigned int event)
+extern "C" int PlyrTurnAnimHandler(AnimFileStateAnimList_t *pTable, unsigned short key, void *pOwner, AnimChannel_t *pRecords,
+                           PlyrInfo_t *p, unsigned int event)
 {
     PlyrTurnAnimData_t *pTurn = (PlyrTurnAnimData_t *)AnimStGetStateData(p->mpUnknown792, key);
     unsigned short index = 0;

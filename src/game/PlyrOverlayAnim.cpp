@@ -1,10 +1,10 @@
 // PlyrOverlayAnim.cpp: the third animation layer that overlays upper-body
 // animations on a player.
 
-extern "C" int PlyrOverlayAnimTableCallback(Table_80089904 *table, unsigned short key, void *record,
-                           AnimChannel_t *entries, Object_80039F5C *p, unsigned int phase)
+extern "C" int PlyrOverlayAnimTableCallback(AnimFileStateAnimList_t *table, unsigned short key, void *record,
+                           AnimChannel_t *entries, PlyrInfo_t *p, unsigned int phase)
 {
-    Block_801BE60C *block = AnimStGetStateData(p->mpUnknown804, key);
+    AnimStStateData_t *block = AnimStGetStateData(p->mpUnknown804, key);
     switch (phase) {
     case 0:
         AnimStSetStateFlags(p->mpUnknown804, key, 1);
@@ -42,15 +42,15 @@ extern "C" int PlyrOverlayAnimTableCallback(Table_80089904 *table, unsigned shor
         if (block->mUnknown8Byte == 1) {
             PlyrOverlayAnimSetActive(0);
             if (!PlyrOverlayAnimCountActive(p))
-                PlyrPoseClearBlend((Object_8003DEC4 *)p->mpUnknown4);
+                PlyrPoseClearBlend((PlyrObj_t *)p->mpUnknown4);
         }
         break;
     }
     return 0;
 }
 
-extern "C" int PlyrOverlayAnimPoseCallback(Table_80089904 *table, unsigned short key, void *record,
-                           AnimChannel_t *entries, Object_80039F5C *p, unsigned int phase)
+extern "C" int PlyrOverlayAnimPoseCallback(AnimFileStateAnimList_t *table, unsigned short key, void *record,
+                           AnimChannel_t *entries, PlyrInfo_t *p, unsigned int phase)
 {
     switch (phase) {
     case 0:
@@ -59,22 +59,22 @@ extern "C" int PlyrOverlayAnimPoseCallback(Table_80089904 *table, unsigned short
         break;
     case 1:
         if (!PlyrOverlayAnimCountActive(p))
-            PlyrPoseClearBlend((Object_8003DEC4 *)p->mpUnknown4);
+            PlyrPoseClearBlend((PlyrObj_t *)p->mpUnknown4);
         break;
     case 2:
         break;
     case 3:
         if (!PlyrOverlayAnimCountActive(p))
-            PlyrPoseClearBlend((Object_8003DEC4 *)p->mpUnknown4);
+            PlyrPoseClearBlend((PlyrObj_t *)p->mpUnknown4);
         break;
     }
     return 0;
 }
 
-extern "C" int PlyrOverlayAnimIndexCallback(Table_80089904 *table, unsigned short key, void *record,
-                           AnimChannel_t *entries, Object_80039F5C *p, unsigned int phase)
+extern "C" int PlyrOverlayAnimIndexCallback(AnimFileStateAnimList_t *table, unsigned short key, void *record,
+                           AnimChannel_t *entries, PlyrInfo_t *p, unsigned int phase)
 {
-    Block_801BE60C *block = AnimStGetStateData(p->mpUnknown804, key);
+    AnimStStateData_t *block = AnimStGetStateData(p->mpUnknown804, key);
     switch (phase) {
     case 0: {
         AnimStSetStateFlags(p->mpUnknown804, key, 1);
@@ -112,13 +112,13 @@ extern "C" int PlyrOverlayAnimIndexCallback(Table_80089904 *table, unsigned shor
         break;
     case 3:
         if (AnimStGetCurrentState(p->mpUnknown804) == key && !PlyrOverlayAnimCountActive(p))
-            PlyrPoseClearBlend((Object_8003DEC4 *)p->mpUnknown4);
+            PlyrPoseClearBlend((PlyrObj_t *)p->mpUnknown4);
         break;
     }
     return 0;
 }
 
-extern "C" int PlyrOverlayAnimCountActive(Object_80039F5C *p)
+extern "C" int PlyrOverlayAnimCountActive(PlyrInfo_t *p)
 {
     int count = 0;
     int i;
@@ -133,12 +133,12 @@ extern "C" int PlyrOverlayAnimCountActive(Object_80039F5C *p)
     return count;
 }
 
-extern "C" void PlyrOverlayAnimNotify(Object_80039F5C *p, int a, int b)
+extern "C" void PlyrOverlayAnimNotify(PlyrInfo_t *p, int a, int b)
 {
 }
 
 extern "C" {
-static void _StrippedSetPhaseIndex(Object_80039F5C *p, unsigned char index, unsigned short key)
+static void _StrippedSetPhaseIndex(PlyrInfo_t *p, unsigned char index, unsigned short key)
 {
     p->mUnknown1012[0] = index;
     p->mUnknown1012[1] = 0;
@@ -147,7 +147,7 @@ static void _StrippedSetPhaseIndex(Object_80039F5C *p, unsigned char index, unsi
 }
 }
 
-extern "C" void PlyrOverlayAnimStopAll(Object_80039F5C *p)
+extern "C" void PlyrOverlayAnimStopAll(PlyrInfo_t *p)
 {
     if (p->mpUnknown808 != 0) {
         for (int i = 0; i < p->mpUnknown808->mUnknown4; i++) {
@@ -157,14 +157,14 @@ extern "C" void PlyrOverlayAnimStopAll(Object_80039F5C *p)
         AnimStProcess(p->mpUnknown804, p->mpUnknown808, p->mpUnknown812, p, 1.0f);
         AnimStProcess(p->mpUnknown804, p->mpUnknown808, p->mpUnknown812, p, 1.0f);
     }
-    PlyrPoseClearBlend((Object_8003DEC4 *)p->mpUnknown4);
+    PlyrPoseClearBlend((PlyrObj_t *)p->mpUnknown4);
 }
 
 extern "C" void PlyrOverlayAnimLoad(void)
 {
     AnimStateListing_t listing;
     unsigned int i;
-    Object_801BC084 *pRecord;
+    AnimFileSlotData_t *pRecord;
     PlyrHandClip_t *pClip;
 
     _PlyrOverlayAnim_bActive = 0;
@@ -200,7 +200,7 @@ extern "C" void PlyrOverlayAnimSetActive(int value)
 
 extern "C" void PlyrOverlayAnimRegisterCallbacks(void)
 {
-    Callback_800A3530 *ppCallback = _PlyrOverlayAnim_apHandlers;
+    PlyrOverlayAnimStateFn_t *ppCallback = _PlyrOverlayAnim_apHandlers;
     int i;
 
     for (i = 0; i < 11; i++) {

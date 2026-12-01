@@ -197,14 +197,14 @@ extern "C" int PenaltyCallTryFlag(PenaltyState_t *p, float value)
 
     if (PenaltyResolveEvents(pState->mUnknown0, count, &order) != -1 && order <= 1) {
         Entry_800B206C *pEntry = &pState->mUnknown0[count - 1];
-        Object_80039F5C *pPlayer = PlyrRefGetPlayer(&pEntry->mUnknown4);
+        PlyrInfo_t *pPlayer = PlyrRefGetPlayer(&pEntry->mUnknown4);
         int kind = pEntry->mUnknown0;
         unsigned int flags = PenaltyGetKindFlags(kind);
 
         if (SyncRandGetFloat(0) < value) {
             result = 1;
             p->mUnknown4.mUnknown5C |= 1;
-            Record_800B15FC *pRecord = GameEventNewRecord();
+            GameEventRecord_t *pRecord = GameEventNewRecord();
             PlyrRefSetPlayer(pPlayer, &pRecord->mUnknown0);
             pRecord->mUnknownC = pPlayer->mMotion.mPos.mX;
             pRecord->mUnknown10 = pPlayer->mMotion.mPos.mY;
@@ -223,7 +223,7 @@ extern "C" int PenaltyCallTryFlag(PenaltyState_t *p, float value)
     return result;
 }
 
-extern "C" void _PenaltyCallFillFoul(Entry_800B206C *p, Object_80039F5C *pA, int kind, Object_80039F5C *pB)
+extern "C" void _PenaltyCallFillFoul(Entry_800B206C *p, PlyrInfo_t *pA, int kind, PlyrInfo_t *pB)
 {
     p->mUnknown0 = kind;
     PlyrRefSetPlayer(pA, &p->mUnknown4);
@@ -238,7 +238,7 @@ extern "C" void _PenaltyCallFillFoul(Entry_800B206C *p, Object_80039F5C *pA, int
     p->mUnknown21 = ScrmTestPlayFlag(15);
 }
 
-extern "C" void PenaltyCallAddFoul(PenaltyState_t *p, Object_80039F5C *pA, int kind, Object_80039F5C *pB)
+extern "C" void PenaltyCallAddFoul(PenaltyState_t *p, PlyrInfo_t *pA, int kind, PlyrInfo_t *pB)
 {
     _PenaltyCallFillFoul(&p->mUnknown4.mUnknown0[p->mUnknown4.mUnknown5A], pA, kind, pB);
     if (p->mUnknown4.mUnknown0[p->mUnknown4.mUnknown5A].mUnknown22 == 0) {
@@ -247,7 +247,7 @@ extern "C" void PenaltyCallAddFoul(PenaltyState_t *p, Object_80039F5C *pA, int k
     p->mUnknown4.mUnknown5A++;
 }
 
-extern "C" void PenaltyCallAddPending(PenaltyState_t *p, Object_80039F5C *pA, int kind, Object_80039F5C *pB)
+extern "C" void PenaltyCallAddPending(PenaltyState_t *p, PlyrInfo_t *pA, int kind, PlyrInfo_t *pB)
 {
     _PenaltyCallFillFoul(&p->mUnknown4.mUnknown24[p->mUnknown4.mUnknown5B], pA, kind, pB);
     p->mUnknown4.mUnknown5B++;
@@ -313,12 +313,12 @@ extern "C" int PenaltyCallGetKind(int index)
     return _PenaltyCall_pState->mUnknown4.mUnknown0[index].mUnknown0;
 }
 
-extern "C" Object_80039F5C *PenaltyCallGetPlayer(int index)
+extern "C" PlyrInfo_t *PenaltyCallGetPlayer(int index)
 {
     return PlyrRefGetPlayer(&_PenaltyCall_pState->mUnknown4.mUnknown0[index].mUnknown4);
 }
 
-extern "C" void PenaltyCallReportFoul(Object_80039F5C *pA, int kind, Object_80039F5C *pB, float value)
+extern "C" void PenaltyCallReportFoul(PlyrInfo_t *pA, int kind, PlyrInfo_t *pB, float value)
 {
     PenaltyState_t *p = _PenaltyCall_pState;
 
@@ -341,7 +341,7 @@ extern "C" void PenaltyCallCheckPending(void)
     unsigned char i;
 
     for (i = 0; i < _PenaltyCall_pState->mUnknown4.mUnknown5B; i++) {
-        Object_80039F5C *pObject = PlyrRefGetPlayer(&_PenaltyCall_pState->mUnknown4.mUnknown24[i].mUnknown8);
+        PlyrInfo_t *pObject = PlyrRefGetPlayer(&_PenaltyCall_pState->mUnknown4.mUnknown24[i].mUnknown8);
 
         if (pObject != 0 && fn_8010A254(pObject, _PenaltyCall_pState->mUnknown4.mUnknown24[i].mUnknown0) != 0) {
             PenaltyCallNothing(_PenaltyCall_pState, i);

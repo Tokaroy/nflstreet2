@@ -190,7 +190,7 @@ extern "C" void GameTipClearTriggered(int index, int team)
     }
 }
 
-extern "C" void GameTipTrigger(int index, int team, Object_80039F5C *p)
+extern "C" void GameTipTrigger(int index, int team, PlyrInfo_t *p)
 {
     if (PlyrCtrlGetTeamPad(team) == 255 && (index == 1 || index == 2)) {
         index = 3;

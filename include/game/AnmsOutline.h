@@ -1,11 +1,11 @@
 #ifndef GAME_ANMSOUTLINE_H
 #define GAME_ANMSOUTLINE_H
 
-#include "game/Object_80039F5C.h"
+#include "game/PlyrInfo.h"
 
 extern "C" {
 unsigned int AnmsGetOutlineCount(void);
-Vector_80039F5C *AnmsGetOutlinePoint(int index);
+Vec3_t *AnmsGetOutlinePoint(int index);
 }
 
 #endif

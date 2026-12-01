@@ -463,7 +463,7 @@ void CamPlayProcess(GameCamera_t *camera)
             Orient3Add(&angles,&angles,&offset);
         } else if (!GameOptionsGet(18) && !PracticeIsActive() && GamePlayGetMode() == 3 && camera->mUnknownA0 == 1) {
             int side = ScrmGetDefenseTeam();
-            Object_80039F5C *player = PlyrGet(side,*AssignPursueGet()->mpUnknown4);
+            PlyrInfo_t *player = PlyrGet(side,*AssignPursueGet()->mpUnknown4);
             if (player) {
                 float height = player->mMotion.mPos.mY;
                 float ballY = velocity.mY;

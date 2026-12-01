@@ -6,8 +6,8 @@
 
 extern "C" {
 int SndgAmbObjExists(int type, unsigned int index);
-void SndgAmbObjCreate(int type, unsigned int index, Vector_80039F5C *pPos, void *pObject);
-void SndgAmbObjUpdate(int type, unsigned int index, Vector_80039F5C *pPos, void *pObject);
+void SndgAmbObjCreate(int type, unsigned int index, Vec3_t *pPos, void *pObject);
+void SndgAmbObjUpdate(int type, unsigned int index, Vec3_t *pPos, void *pObject);
 unsigned int SndgAmbObjFindSlot(int type, int value);
 int SndgAmbTypeUsesPathNodes(int type);
 int SndgAmbIsPathNodeName(SndgAmbObjInfo_t *p);
@@ -31,7 +31,7 @@ void SndgFadeOutChannelGroup(void)
     SndgSfxSetVolume(52, 30, 0);
 }
 
-void SndgSoundObjControl(int type, int mode, Vector_80039F5C *pPos, void *pObject, int index)
+void SndgSoundObjControl(int type, int mode, Vec3_t *pPos, void *pObject, int index)
 {
     switch (mode) {
     case 1:

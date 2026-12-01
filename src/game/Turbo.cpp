@@ -2,7 +2,7 @@
 // teams and spending turbo.
 
 
-extern "C" int TurboTestPlayFlag(Object_80039F5C *p)
+extern "C" int TurboTestPlayFlag(PlyrInfo_t *p)
 {
     int result = 0;
 
@@ -13,7 +13,7 @@ extern "C" int TurboTestPlayFlag(Object_80039F5C *p)
     return result;
 }
 
-extern "C" int TurboIsNearSlotted(Object_80039F5C *p)
+extern "C" int TurboIsNearSlotted(PlyrInfo_t *p)
 {
     int result = 0;
     unsigned char team = p->mIdBytes[2];
@@ -21,7 +21,7 @@ extern "C" int TurboIsNearSlotted(Object_80039F5C *p)
 
     for (i = 0; i < _Turbo_pState->mCounts[team]; i++) {
         if (_Turbo_pState->mEntries[team][i].mUnknown8 != -1) {
-            Object_80039F5C *pOther = PlyrRefGetPlayer(&_Turbo_pState->mEntries[team][i].mRef);
+            PlyrInfo_t *pOther = PlyrRefGetPlayer(&_Turbo_pState->mEntries[team][i].mRef);
 
             if (Vec2DistanceSqr(&p->mMotion.mPos, &pOther->mMotion.mPos) < 16.0f) {
                 result = 1;
@@ -32,15 +32,15 @@ extern "C" int TurboIsNearSlotted(Object_80039F5C *p)
     return result;
 }
 
-extern "C" Object_80039F5C *TurboFindReceiverTarget(void)
+extern "C" PlyrInfo_t *TurboFindReceiverTarget(void)
 {
     Record_8011F4EC *pRecord = fn_8011F4EC();
-    Object_80039F5C *pResult = 0;
+    PlyrInfo_t *pResult = 0;
     int team = ScrmGetOffenseTeam();
     unsigned char i;
     int other = ScrmGetDefenseTeam();
-    Object_80039F5C *p;
-    Object_80039F5C *pTarget;
+    PlyrInfo_t *p;
+    PlyrInfo_t *pTarget;
     int found;
     unsigned char flag;
 
@@ -59,17 +59,17 @@ extern "C" Object_80039F5C *TurboFindReceiverTarget(void)
     return pResult;
 }
 
-extern "C" Object_80039F5C *TurboFindClosest(int team, Vector_80039F5C *pPos, Object_80039F5C *pExclude, int mode)
+extern "C" PlyrInfo_t *TurboFindClosest(int team, Vec3_t *pPos, PlyrInfo_t *pExclude, int mode)
 {
     float best = 10000.0f;
-    Object_80039F5C *pBest = 0;
+    PlyrInfo_t *pBest = 0;
     unsigned int count = ScrmGetActivePlayerCount(team);
     int favourHigher = 1;
     int penaliseState1032 = 1;
     unsigned char i;
 
     for (i = 0; i < count; i++) {
-        Object_80039F5C *p = PlyrGet(team, i);
+        PlyrInfo_t *p = PlyrGet(team, i);
         int valid = 1;
         int ref;
         unsigned char j;
@@ -138,25 +138,25 @@ extern "C" Object_80039F5C *TurboFindClosest(int team, Vector_80039F5C *pPos, Ob
     return pBest;
 }
 
-extern "C" Object_80039F5C *TurboFindClosestToPlayer(int team, Object_80039F5C *p, Object_80039F5C *pOther, int mode)
+extern "C" PlyrInfo_t *TurboFindClosestToPlayer(int team, PlyrInfo_t *p, PlyrInfo_t *pOther, int mode)
 {
     return TurboFindClosest(team, &p->mMotion.mPos, pOther, mode);
 }
 
-extern "C" Object_80039F5C *TurboFindClosestFlagged(int team, Object_80039F5C *p, Object_80039F5C *pOther)
+extern "C" PlyrInfo_t *TurboFindClosestFlagged(int team, PlyrInfo_t *p, PlyrInfo_t *pOther)
 {
     return TurboFindClosest(team, &p->mMotion.mPos, pOther, 1);
 }
 
-extern "C" Object_80039F5C *TurboFindClosestToBall(int team, Object_80039F5C *pOther)
+extern "C" PlyrInfo_t *TurboFindClosestToBall(int team, PlyrInfo_t *pOther)
 {
-    Vector_80039F5C pos;
+    Vec3_t pos;
 
     BallGetPosition(BallGetCurrent(), &pos);
     return TurboFindClosest(team, &pos, pOther, 0);
 }
 
-extern "C" int TurboFindIndex(Object_80039F5C *p, unsigned char *pTeam)
+extern "C" int TurboFindIndex(PlyrInfo_t *p, unsigned char *pTeam)
 {
     int result = -1;
     int ref;
@@ -173,7 +173,7 @@ extern "C" int TurboFindIndex(Object_80039F5C *p, unsigned char *pTeam)
     return result;
 }
 
-extern "C" int TurboGetFlag(Object_80039F5C *p)
+extern "C" int TurboGetFlag(PlyrInfo_t *p)
 {
     unsigned char team;
     int index = TurboFindIndex(p, &team);
@@ -181,7 +181,7 @@ extern "C" int TurboGetFlag(Object_80039F5C *p)
     return _Turbo_pState->mEntries[team][index].mUnknown10;
 }
 
-extern "C" int TurboFind(Object_80039F5C *p, unsigned char *pOut, int second)
+extern "C" int TurboFind(PlyrInfo_t *p, unsigned char *pOut, int second)
 {
     int found = 0;
     int ref;
@@ -254,16 +254,16 @@ extern "C" int _TurboGetSize(void *p)
     return sizeof(Block_800C9D6C);
 }
 
-extern "C" unsigned int TurboGetKindValue(Object_80039F5C *p, int kind)
+extern "C" unsigned int TurboGetKindValue(PlyrInfo_t *p, int kind)
 {
     return _Turbo_auMoveCost[kind];
 }
 
-extern "C" Object_80039F5C *TurboFindStatePlayer(int team)
+extern "C" PlyrInfo_t *TurboFindStatePlayer(int team)
 {
     unsigned char i;
     unsigned int count = ScrmGetTeamPlayerCount(team);
-    Object_80039F5C *p;
+    PlyrInfo_t *p;
 
     for (i = 0; i < count; i++) {
         p = PlyrGet(team, i);
@@ -277,14 +277,14 @@ extern "C" Object_80039F5C *TurboFindStatePlayer(int team)
 extern "C" int TurboPickPlayer(int team, unsigned char index, int *pRef)
 {
     int result = 0;
-    Object_80039F5C *p = 0;
+    PlyrInfo_t *p = 0;
 
     if (MiniGameGetType() != 1) {
-        Object_80039F5C *pCarrier = BallGetCurrentHolder();
+        PlyrInfo_t *pCarrier = BallGetCurrentHolder();
         Ball_t *pBall = BallGetCurrent();
         int state = BallStateGet(pBall, 0);
-        Object_80039F5C *pPrev;
-        Object_80039F5C *pHolder;
+        PlyrInfo_t *pPrev;
+        PlyrInfo_t *pHolder;
         unsigned char i;
 
         if (team == ScrmGetOffenseTeam()) {
@@ -473,7 +473,7 @@ extern "C" void TurboAssignControllers(void)
     unsigned char team;
     unsigned char count;
     int i;
-    Object_80039F5C *p;
+    PlyrInfo_t *p;
     int ref;
 
     for (team = 0; team <= 1; team++) {
@@ -624,18 +624,18 @@ extern "C" void TurboUpdateHook(void)
     TurboUpdateMeters();
 }
 
-extern "C" Object_80039F5C *TurboNextReceiver(void)
+extern "C" PlyrInfo_t *TurboNextReceiver(void)
 {
     int ref = _Turbo_pState->mRefs[_Turbo_pState->mUnknown105++];
 
     return PlyrRefGetPlayer(&ref);
 }
 
-extern "C" int TurboIsPlayerCharging(Object_80039F5C *p)
+extern "C" int TurboIsPlayerCharging(PlyrInfo_t *p)
 {
     int result = 0;
     int busy = 0;
-    Input_800B6D34 input;
+    PlyrCtrlInput_t input;
 
     if (p != 0) {
         if (p->mUnknown8 != 255) {
@@ -711,7 +711,7 @@ extern "C" void TurboUpdateMeters(void)
 {
     unsigned char team;
     unsigned char i;
-    Object_80039F5C *p;
+    PlyrInfo_t *p;
 
     for (team = 0; team <= 1; team++) {
         for (i = 0; i < _Turbo_pState->mCounts[team]; i++) {
@@ -732,9 +732,9 @@ extern "C" void TurboUpdateMeters(void)
     }
 }
 
-extern "C" int TurboTrySpend(Object_80039F5C *p, int kind, int apply)
+extern "C" int TurboTrySpend(PlyrInfo_t *p, int kind, int apply)
 {
-    Input_800B6D34 input;
+    PlyrCtrlInput_t input;
     int found = 0;
     int allowed;
     int pressed;
@@ -819,7 +819,7 @@ extern "C" Table_800CA8EC *TurboGetBlock(void)
     return _Turbo_pState;
 }
 
-extern "C" void TurboUpdatePlayerState(Object_80039F5C *p)
+extern "C" void TurboUpdatePlayerState(PlyrInfo_t *p)
 {
     if (TurboFind(p, 0, 0) != 0 && TurboGetFlag(p) != 2) {
         if ((p->mFlags & 0x4000) == 0 && p->mUnknown512.mUnknown15 == 1 && TurboTrySpend(p, 0, 1) == 0) {
@@ -837,7 +837,7 @@ extern "C" void TurboUpdatePlayerState(Object_80039F5C *p)
     }
 }
 
-extern "C" float PlayerGetActionScale(int kind, Object_80039F5C *p)
+extern "C" float PlayerGetActionScale(int kind, PlyrInfo_t *p)
 {
     float scale = _Player_afActionScale[kind];
 
@@ -887,7 +887,7 @@ extern "C" int TurboGetSlotPad(int index, unsigned int item)
     return _Turbo_pState->mEntries[index][item].mUnknown8;
 }
 
-extern "C" float TurboGetMovesLeft(Object_80039F5C *p)
+extern "C" float TurboGetMovesLeft(PlyrInfo_t *p)
 {
     unsigned char team;
     signed char index = TurboFindIndex(p, &team);
@@ -901,7 +901,7 @@ extern "C" float TurboGetMovesLeft(Object_80039F5C *p)
     return result;
 }
 
-extern "C" int TurboFindPlayer(Object_80039F5C *p, unsigned char *pOut, int which)
+extern "C" int TurboFindPlayer(PlyrInfo_t *p, unsigned char *pOut, int which)
 {
     return TurboFind(p, pOut, which);
 }

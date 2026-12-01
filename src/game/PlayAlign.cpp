@@ -3,8 +3,8 @@
    sets and route steps from the play database, issues the routes to the players,
    and builds the vertex strips of the route lines the play art draws. */
 
-#include "game/Message_800F01CC.h"
-#include "game/Object_80039F5C.h"
+#include "game/PlyrStateMsg.h"
+#include "game/PlyrInfo.h"
 #include "game/ScrmPlayResult.h"
 #include <string.h>
 #include "game/ScrmGetTeamPlayerCount.h"
@@ -27,16 +27,16 @@ extern "C" {
 void PlayAlignTeamBegin(PlayBookFormation_t *pObject, int team);
 void PlayAlignResetSetNames(void);
 PlayBookFormation_t *PlayBookGetFormation(int team);
-void ScrmPlayerSendLineUp(Object_80039F5C *p);
-void PlyrAlignReset(Object_80039F5C *p);
-void PlyrStateQueueExitAndClear(int a, State_80039F5C *pQueue, Object_80039F5C *pObject);
-void PlyrStateQueueFlush(int a, State_80039F5C *pQueue, Object_80039F5C *pObject);
-void PlyrStateQueuePush(int a, State_80039F5C *pState, Message_800F01CC *pMessage, Object_80039F5C *p);
-void PlyrSnapToMovePoint(Object_80039F5C *p);
+void ScrmPlayerSendLineUp(PlyrInfo_t *p);
+void PlyrAlignReset(PlyrInfo_t *p);
+void PlyrStateQueueExitAndClear(int a, State_80039F5C *pQueue, PlyrInfo_t *pObject);
+void PlyrStateQueueFlush(int a, State_80039F5C *pQueue, PlyrInfo_t *pObject);
+void PlyrStateQueuePush(int a, State_80039F5C *pState, PlyrStateMsg_t *pMessage, PlyrInfo_t *p);
+void PlyrSnapToMovePoint(PlyrInfo_t *p);
 void Vec2Sub(void *pOut, void *pA, void *pB);
 void PlyrMgrClearTeamFlag(int team);
-void PlyrClearPendingMsg(Object_80039F5C *p, int a);
-Object_80039F5C *BallGetCurrentHolder(void);
+void PlyrClearPendingMsg(PlyrInfo_t *p, int a);
+PlyrInfo_t *BallGetCurrentHolder(void);
 int ScrmGetDown(void);
 FieldPoint_t ScrmGetTeamSetupSpot(int team);
 int ScrmGetDefenseTeam(void);
@@ -53,9 +53,9 @@ static const char *_PlayAlign_apSetNames[4];
 extern "C" const char *gPlayAlignNormSet[] = { "Norm", 0 };
 
 extern "C" {
-void PlayAlignPlayer(Object_80039F5C *p, PlayBookPosition_t *pEntry, int side)
+void PlayAlignPlayer(PlyrInfo_t *p, PlayBookPosition_t *pEntry, int side)
 {
-    Message_800F01CC msg;
+    PlyrStateMsg_t msg;
     FieldPoint_t delta;
 
     if (p->mpState->mId != '*') {
@@ -104,7 +104,7 @@ void PlayAlignTeam(PlayBookFormation_t *pObject, int team, const char **ppNames)
 {
     unsigned char i;
     unsigned int count;
-    Message_800F01CC msg;
+    PlyrStateMsg_t msg;
 
     if (team == ScrmGetDefenseTeam()) {
         PlayAlignResetSetNames();
@@ -114,7 +114,7 @@ void PlayAlignTeam(PlayBookFormation_t *pObject, int team, const char **ppNames)
     count = ScrmGetActivePlayerCount(team);
     for (i = 0; i < count; i++) {
         PlayBookPosition_t *pEntry = PlaySetGetEntry(pObject, i, ppNames);
-        Object_80039F5C *p = PlyrGet(team, i);
+        PlyrInfo_t *p = PlyrGet(team, i);
 
         p->mFlags = (p->mFlags & ~0x4000) | 0x10;
         PlyrStateQueueExitAndClear(0, p->mpState, p);
@@ -148,7 +148,7 @@ void PlayRealignTeam(int team)
     for (i = 0; i < count; i++) {
         int update = 1;
         PlayBookPosition_t *pEntry = PlaySetGetEntry(pObject, i, gPlayAlignNormSet);
-        Object_80039F5C *p = PlyrGet(team, i);
+        PlyrInfo_t *p = PlyrGet(team, i);
 
         if (team != home) {
             if (ScrmGetDown() != 0) {
@@ -182,11 +182,11 @@ void PlayAlignPostStartDelays(int team)
     unsigned int count = ScrmGetActivePlayerCount(team);
 
     for (i = 0; i < count; i++) {
-        Object_80039F5C *p = PlyrGet(team, i);
+        PlyrInfo_t *p = PlyrGet(team, i);
 
         if (p->mQueue[0].mId != 0) {
             if (p->mQueue[0].mId == 7) {
-                Message_800F01CC msg;
+                PlyrStateMsg_t msg;
                 float value;
 
                 PlyrSnapToMovePoint(p);
@@ -233,21 +233,21 @@ unsigned int ScrmGetTeamPlayerCount(int);
 int ScrmGetActivePlayerCount(int);
 PlayBookFormation_t *PlayBookGetFormation(int);
 Record_8011F4E0 *AssignPlayInfoGetCover(void);
-Message_800F01CC *HotRtGetPlayerMessages(Object_80039F5C *);
-void HotRtApplyMessages(Object_80039F5C *, Message_800F01CC *);
-void PlyrStateMirrorMessage(int, Message_800F01CC *);
+PlyrStateMsg_t *HotRtGetPlayerMessages(PlyrInfo_t *);
+void HotRtApplyMessages(PlyrInfo_t *, PlyrStateMsg_t *);
+void PlyrStateMirrorMessage(int, PlyrStateMsg_t *);
 int GamePlayGetMode(void);
 int PlayAlignHasSlots(PlayBookPlay_t *);
-void PlayAlignIssuePlayerRoute(PlayBookPlay_t *, Object_80039F5C *, int);
+void PlayAlignIssuePlayerRoute(PlayBookPlay_t *, PlyrInfo_t *, int);
 
 unsigned char PlayAlignGetKeyPlayer(void)
 {
-    Object_80039F5C *selected = PlaySetGetKeyPlayer(PlayBookGetFormation(ScrmGetOffenseTeam()));
+    PlyrInfo_t *selected = PlaySetGetKeyPlayer(PlayBookGetFormation(ScrmGetOffenseTeam()));
     if (selected == PlyrGet(ScrmGetOffenseTeam(), 0)) {
         unsigned char i = 0;
         unsigned int n = ScrmGetTeamPlayerCount(ScrmGetOffenseTeam());
         if (i < n) do {
-            Object_80039F5C *p = PlyrGet(ScrmGetOffenseTeam(), i);
+            PlyrInfo_t *p = PlyrGet(ScrmGetOffenseTeam(), i);
             PlayBookPlay_t *record = PlayBookGetPlay(ScrmGetOffenseTeam());
             void *queue = PlayAlignGetRoute(record, ScrmGetOffenseTeam(), p->mIdBytes[1]);
             if (PlyrStateQueueFind(0, queue, 18, 0xFFFF) != 0xFFFF) {selected = p; break;}
@@ -264,7 +264,7 @@ void PlayAlignIssueTeamRoutes(PlayBookFormation_t *object, PlayBookPlay_t *recor
         PlayAlignIssuePlayerRoute(record, PlyrGet(team, (unsigned short)i), remap);
 }
 
-void PlayAlignIssuePlayerRoute(PlayBookPlay_t *record, Object_80039F5C *p, int remap)
+void PlayAlignIssuePlayerRoute(PlayBookPlay_t *record, PlyrInfo_t *p, int remap)
 {
     short count = 0;
     Record_8011F4E0 *info = AssignPlayInfoGetCover();
@@ -273,13 +273,13 @@ void PlayAlignIssuePlayerRoute(PlayBookPlay_t *record, Object_80039F5C *p, int r
     unsigned char index;
     if (!remap) index = p->mIdBytes[1];
     else index = PlaySetGetEntry(PlayBookGetFormation(p->mIdBytes[2]), p->mIdBytes[1], 0)->mUnknownB;
-    Message_800F01CC *queue = HotRtGetPlayerMessages(p);
+    PlyrStateMsg_t *queue = HotRtGetPlayerMessages(p);
     if (!queue) {
-        queue = (Message_800F01CC *)PlayAlignGetRoute(record, p->mIdBytes[2], index);
+        queue = (PlyrStateMsg_t *)PlayAlignGetRoute(record, p->mIdBytes[2], index);
         int end;
         do {
             end = queue->mId >> 7;
-            Message_800F01CC message = *queue;
+            PlyrStateMsg_t message = *queue;
             if (end) message.mId &= 0x7F;
             if (remap) PlyrStateMirrorMessage(0, &message);
             if (!message.mId) break;
@@ -293,12 +293,12 @@ void PlayAlignIssuePlayerRoute(PlayBookPlay_t *record, Object_80039F5C *p, int r
     }
 }
 
-int PlayAlignRouteHasCommand(PlayBookPlay_t *record, PlayBookFormation_t *object, Object_80039F5C *p, int kind)
+int PlayAlignRouteHasCommand(PlayBookPlay_t *record, PlayBookFormation_t *object, PlyrInfo_t *p, int kind)
 {
     unsigned char index;
     if (object->mUnknown8.mUnknownF) index = PlaySetGetEntry(object, p->mIdBytes[1], 0)->mUnknownB;
     else index = p->mIdBytes[1];
-    Message_800F01CC *queue = (Message_800F01CC *)PlayAlignGetRoute(record, p->mIdBytes[2], index);
+    PlyrStateMsg_t *queue = (PlyrStateMsg_t *)PlayAlignGetRoute(record, p->mIdBytes[2], index);
     for (;;) {
         int end = queue->mId >> 7;
         int id = queue->mId;
@@ -323,7 +323,7 @@ unsigned char PlayAlignGetSlotPlayer(PlayBookFormation_t *object, PlayBookPlay_t
         int mode = GamePlayGetMode();
         slots = record->mUnknown1C;
         index = slots[slot][0];
-        Object_80039F5C *p = PlyrGet(ScrmGetOffenseTeam(), index);
+        PlyrInfo_t *p = PlyrGet(ScrmGetOffenseTeam(), index);
         if (mode == 2 && !p->mUnknown2914) {index = PlayAlignGetKeyPlayer(); override = 1;}
     }
     if (out) {

@@ -15,7 +15,7 @@ extern "C" int DefReactIsTurnKind(int value)
     return 0;
 }
 
-extern "C" int DefReactIsStateAllowed(Object_80039F5C *p)
+extern "C" int DefReactIsStateAllowed(PlyrInfo_t *p)
 {
     int result = 0;
 
@@ -50,14 +50,14 @@ static Record_80296754 *_StrippedInitKeyRecord(Record_80296754 *pRecord, const u
 }
 }
 
-extern "C" int DefReactTryTurn(Object_80039F5C *p, int angle, int unused)
+extern "C" int DefReactTryTurn(PlyrInfo_t *p, int angle, int unused)
 {
     float distance = 0.0f;
     int result = 0;
 
     Target_800A3E84 *pTarget = &p->mTarget;
     if (!(p->mFlags & 0x4000)) {
-        Object_80039F5C *pOther = PlyrRefGetPlayer(&pTarget->mRef);
+        PlyrInfo_t *pOther = PlyrRefGetPlayer(&pTarget->mRef);
         if (pOther)
             distance = Vec2Distance(&p->mMotion, &pOther->mMotion);
         if (pTarget->mMode == 2 && (p->mpState->mId == 30 || p->mpState->mId == 2))
@@ -98,10 +98,10 @@ extern "C" int DefReactTryTurn(Object_80039F5C *p, int angle, int unused)
     return result;
 }
 
-extern "C" unsigned short PlyrTurnAnimSelectReact(Table_80089904 *table, Object_80039F5C *p, Block_801BE60C *block)
+extern "C" unsigned short PlyrTurnAnimSelectReact(AnimFileStateAnimList_t *table, PlyrInfo_t *p, AnimStStateData_t *block)
 {
     Target_800A3E84 *pTarget = &p->mTarget;
-    Object_80039F5C *pOther = PlyrRefGetPlayer(&pTarget->mRef);
+    PlyrInfo_t *pOther = PlyrRefGetPlayer(&pTarget->mRef);
     if (pTarget->mMode == 2)
         p->mUnknown1008.mUnknown0 = 2;
     else
@@ -130,7 +130,7 @@ extern "C" unsigned short PlyrTurnAnimSelectReact(Table_80089904 *table, Object_
     return PlayerAnimTablePickRandomBest(table, (const unsigned char *)&p->mUnknown1008);
 }
 
-extern "C" void PlyrTurnAnimResetBlock(Object_80039F5C *p, Block_801BE60C *pBlock)
+extern "C" void PlyrTurnAnimResetBlock(PlyrInfo_t *p, AnimStStateData_t *pBlock)
 {
     pBlock->mUnknown0Word = -1;
     pBlock->mUnknown4 = 1.0f;
@@ -139,7 +139,7 @@ extern "C" void PlyrTurnAnimResetBlock(Object_80039F5C *p, Block_801BE60C *pBloc
     pBlock->mUnknown10Word = 0;
 }
 
-extern "C" void PlyrTurnAnimSetRateFromSpeed(Object_80039F5C *p, Block_801BE60C *pBlock)
+extern "C" void PlyrTurnAnimSetRateFromSpeed(PlyrInfo_t *p, AnimStStateData_t *pBlock)
 {
     float scale = 0.4f;
 
@@ -159,15 +159,15 @@ extern "C" int PlyrTurnAnimKeyMatches(Key_80110630 *pA, Key_80110630 *pB)
     return result;
 }
 
-extern "C" unsigned short PlyrTurnAnimSelectByAngle(Table_80089904 *pTable, Object_80039F5C *p, Block_801BE60C *pBlock)
+extern "C" unsigned short PlyrTurnAnimSelectByAngle(AnimFileStateAnimList_t *pTable, PlyrInfo_t *p, AnimStStateData_t *pBlock)
 {
     unsigned int index = 0;
-    Info_80089904 *pBest = 0;
+    AnimFileStateAnimInfo_t *pBest = 0;
     unsigned int i;
     int angle = MathAngleDiff(p->mMotion.mFacing, (p->mUnknown1008.mUnknown2 << 17) & 0xFFFFFF);
 
     for (i = 0; i < pTable->mCount; i++) {
-        Info_80089904 *pEntry = pTable->mEntries[i].mpInfo;
+        AnimFileStateAnimInfo_t *pEntry = pTable->mEntries[i].mpInfo;
 
         if (PlyrTurnAnimKeyMatches(&pEntry->mKey, &p->mUnknown1008) && angle >= pEntry->mUnknown16
             && angle <= pEntry->mUnknown20) {
@@ -198,10 +198,10 @@ extern "C" unsigned short PlyrTurnAnimSelectByAngle(Table_80089904 *pTable, Obje
     return index;
 }
 
-extern "C" int PlyrTurnAnimCallback(Table_80089904 *table, unsigned short key, void *record,
-                           AnimChannel_t *entries, Object_80039F5C *p, unsigned int phase)
+extern "C" int PlyrTurnAnimCallback(AnimFileStateAnimList_t *table, unsigned short key, void *record,
+                           AnimChannel_t *entries, PlyrInfo_t *p, unsigned int phase)
 {
-    Block_801BE60C *block = AnimStGetStateData(p->mpUnknown792, key);
+    AnimStStateData_t *block = AnimStGetStateData(p->mpUnknown792, key);
     switch (phase) {
     case 0: {
         AnimStSetStateFlags(p->mpUnknown792, key, 1);
@@ -226,7 +226,7 @@ extern "C" int PlyrTurnAnimCallback(Table_80089904 *table, unsigned short key, v
             entries[block->mUnknown0Word].mUnknownC =
                 (entries[block->mUnknown0Word].mUnknownC + block->mUnknown10Word) & 0xFFFFFF;
             if (p->mUnknown9[0] != 1 && (p->mFlags & 0x800)) {
-                Message_800F01CC message;
+                PlyrStateMsg_t message;
                 memset(&message, 0, sizeof(message));
                 message.mId = 11;
                 message.mUnknown1[0] = p->mUnknown9[0];
@@ -244,7 +244,7 @@ extern "C" int PlyrTurnAnimCallback(Table_80089904 *table, unsigned short key, v
     return 0;
 }
 
-extern "C" int DefReactGetInterceptAngle(Object_80039F5C *p, Object_80039F5C *pTarget, int reverse)
+extern "C" int DefReactGetInterceptAngle(PlyrInfo_t *p, PlyrInfo_t *pTarget, int reverse)
 {
     float velocity[3];
 
@@ -258,7 +258,7 @@ extern "C" int DefReactGetInterceptAngle(Object_80039F5C *p, Object_80039F5C *pT
                        MathArcTan2(velocity[1], velocity[0]), Vec2Distance(&p->mMotion, &pTarget->mMotion));
 }
 
-extern "C" int DefReactGetFlankAngle(Object_80039F5C *p, Object_80039F5C *pTarget)
+extern "C" int DefReactGetFlankAngle(PlyrInfo_t *p, PlyrInfo_t *pTarget)
 {
     Vec2_t offset;
     int angle = (pTarget->mMotion.mFacing + 0x400000) & 0xFFFFFF;
@@ -272,7 +272,7 @@ extern "C" int DefReactGetFlankAngle(Object_80039F5C *p, Object_80039F5C *pTarge
     return MathArcTan2(offset.mY, offset.mX);
 }
 
-extern "C" void DefReactParamsBoost(Object_80039F5C *p, Object_80039F5C *pOther, int index,
+extern "C" void DefReactParamsBoost(PlyrInfo_t *p, PlyrInfo_t *pOther, int index,
                             DefReactParams_t *pParams)
 {
     pParams->mUnknown4 += pParams->mUnknown4 / 2;
@@ -292,7 +292,7 @@ extern "C" void DefReactParamsBoost(Object_80039F5C *p, Object_80039F5C *pOther,
     pParams->mUnknown8 = (unsigned int)((float)pParams->mUnknown8 * (1.0f - PlayTrackGetFlag10Rate()));
 }
 
-extern "C" void DefReactParamsByState(Object_80039F5C *p, Object_80039F5C *pOther, int index,
+extern "C" void DefReactParamsByState(PlyrInfo_t *p, PlyrInfo_t *pOther, int index,
                             DefReactParams_t *pParams)
 {
     if (p->mpState->mId == 2 || p->mpState->mId == 30) {
@@ -304,7 +304,7 @@ extern "C" void DefReactParamsByState(Object_80039F5C *p, Object_80039F5C *pOthe
 
 #define MIN(a, b) ((a) > (b) ? (b) : (a))
 
-extern "C" void DefReactParamsByDistance(Object_80039F5C *p, Object_80039F5C *pOther, int index, DefReactParams_t *pParams)
+extern "C" void DefReactParamsByDistance(PlyrInfo_t *p, PlyrInfo_t *pOther, int index, DefReactParams_t *pParams)
 {
     FieldPoint_t delta;
     float distance;
@@ -342,7 +342,7 @@ extern "C" void DefReactParamsByDistance(Object_80039F5C *p, Object_80039F5C *pO
     }
 }
 
-extern "C" void DefReactParamsAlways(Object_80039F5C *p, Object_80039F5C *pOther, int index,
+extern "C" void DefReactParamsAlways(PlyrInfo_t *p, PlyrInfo_t *pOther, int index,
                             DefReactParams_t *pParams)
 {
     pParams->mUnknown8 = 100000;
@@ -351,7 +351,7 @@ extern "C" void DefReactParamsAlways(Object_80039F5C *p, Object_80039F5C *pOther
     pParams->mUnknownC = 5;
 }
 
-extern "C" int DefReactTryStart(Object_80039F5C *p, Object_80039F5C *pOther, int kind, int level)
+extern "C" int DefReactTryStart(PlyrInfo_t *p, PlyrInfo_t *pOther, int kind, int level)
 {
     DefReactParams_t params;
     int result = 0;
@@ -407,7 +407,7 @@ extern "C" int DefReactTryStart(Object_80039F5C *p, Object_80039F5C *pOther, int
     return result;
 }
 
-extern "C" int DefReactTestFirstInView(Object_80039F5C *p, Object_80039F5C *pTarget, Object_80039F5C *pOther,
+extern "C" int DefReactTestFirstInView(PlyrInfo_t *p, PlyrInfo_t *pTarget, PlyrInfo_t *pOther,
                            DefReactCounts_t *pPair)
 {
     int result = 0;
@@ -418,7 +418,7 @@ extern "C" int DefReactTestFirstInView(Object_80039F5C *p, Object_80039F5C *pTar
     return result;
 }
 
-extern "C" int DefReactTestDecayChance(Object_80039F5C *p, Object_80039F5C *pTarget, Object_80039F5C *pOther,
+extern "C" int DefReactTestDecayChance(PlyrInfo_t *p, PlyrInfo_t *pTarget, PlyrInfo_t *pOther,
                            DefReactCounts_t *pPair)
 {
     int limit = 256 / (pPair->mUnknown0 + 1);
@@ -426,7 +426,7 @@ extern "C" int DefReactTestDecayChance(Object_80039F5C *p, Object_80039F5C *pTar
     return SyncRandGetRange(0, 256) < limit;
 }
 
-extern "C" int DefReactTestBothInView(Object_80039F5C *p, Object_80039F5C *pTarget, Object_80039F5C *pOther,
+extern "C" int DefReactTestBothInView(PlyrInfo_t *p, PlyrInfo_t *pTarget, PlyrInfo_t *pOther,
                            DefReactCounts_t *pPair)
 {
     int result = 0;
@@ -437,7 +437,7 @@ extern "C" int DefReactTestBothInView(Object_80039F5C *p, Object_80039F5C *pTarg
     return result;
 }
 
-extern "C" int DefReactTestByRole(Object_80039F5C *p, Object_80039F5C *pTarget, Object_80039F5C *pOther,
+extern "C" int DefReactTestByRole(PlyrInfo_t *p, PlyrInfo_t *pTarget, PlyrInfo_t *pOther,
                            DefReactCounts_t *pPair)
 {
     FieldPoint_t delta;
@@ -509,7 +509,7 @@ extern "C" int DefReactTestByRole(Object_80039F5C *p, Object_80039F5C *pTarget, 
     return result;
 }
 
-extern "C" int DefReactTestNearFacing(Object_80039F5C *p, Object_80039F5C *pTarget, Object_80039F5C *pOther,
+extern "C" int DefReactTestNearFacing(PlyrInfo_t *p, PlyrInfo_t *pTarget, PlyrInfo_t *pOther,
                            DefReactCounts_t *pPair)
 {
     int result = 0;
@@ -527,7 +527,7 @@ extern "C" int DefReactTestNearFacing(Object_80039F5C *p, Object_80039F5C *pTarg
     return result;
 }
 
-extern "C" int DefReactTestEngaged(Object_80039F5C *p, Object_80039F5C *pTarget, Object_80039F5C *pOther,
+extern "C" int DefReactTestEngaged(PlyrInfo_t *p, PlyrInfo_t *pTarget, PlyrInfo_t *pOther,
                            DefReactCounts_t *pPair)
 {
     int result = 0;
@@ -544,13 +544,13 @@ extern "C" int DefReactTestEngaged(Object_80039F5C *p, Object_80039F5C *pTarget,
     return result;
 }
 
-extern "C" int DefReactTestInRange(Object_80039F5C *p, Object_80039F5C *pTarget, Object_80039F5C *pOther,
+extern "C" int DefReactTestInRange(PlyrInfo_t *p, PlyrInfo_t *pTarget, PlyrInfo_t *pOther,
                            DefReactCounts_t *pPair)
 {
     return Vec2DistanceSqr(&p->mMotion.mPos, &pTarget->mMotion.mPos) < (float)_DefReact_uInRangeDistSqr;
 }
 
-extern "C" int DefReactCanReact(Object_80039F5C *p, Object_80039F5C *pTarget, Object_80039F5C *pOther,
+extern "C" int DefReactCanReact(PlyrInfo_t *p, PlyrInfo_t *pTarget, PlyrInfo_t *pOther,
                            int index)
 {
     int result = 1;
@@ -562,14 +562,14 @@ extern "C" int DefReactCanReact(Object_80039F5C *p, Object_80039F5C *pTarget, Ob
     return result;
 }
 
-extern "C" int DefReactSteerStop(Object_80039F5C *p, Object_80039F5C *pTarget, Object_80039F5C *pOther,
+extern "C" int DefReactSteerStop(PlyrInfo_t *p, PlyrInfo_t *pTarget, PlyrInfo_t *pOther,
                            DefReactCounts_t *pPair)
 {
     p->mUnknown512.mUnknown14 = 0;
     return 1;
 }
 
-extern "C" int DefReactSteerToTarget(Object_80039F5C *p, Object_80039F5C *pTarget, int *pState)
+extern "C" int DefReactSteerToTarget(PlyrInfo_t *p, PlyrInfo_t *pTarget, int *pState)
 {
     FieldPoint_t delta;
     int angle;
@@ -583,7 +583,7 @@ extern "C" int DefReactSteerToTarget(Object_80039F5C *p, Object_80039F5C *pTarge
     return 1;
 }
 
-extern "C" int DefReactSteerIntercept(Object_80039F5C *p, Object_80039F5C *pTarget, int *pState)
+extern "C" int DefReactSteerIntercept(PlyrInfo_t *p, PlyrInfo_t *pTarget, int *pState)
 {
     int angle = DefReactGetInterceptAngle(p, pTarget, 0);
 
@@ -594,7 +594,7 @@ extern "C" int DefReactSteerIntercept(Object_80039F5C *p, Object_80039F5C *pTarg
     return 1;
 }
 
-extern "C" int DefReactSteerFlank(Object_80039F5C *p, Object_80039F5C *pTarget, int *pState)
+extern "C" int DefReactSteerFlank(PlyrInfo_t *p, PlyrInfo_t *pTarget, int *pState)
 {
     int result = 1;
 
@@ -612,7 +612,7 @@ extern "C" int DefReactSteerFlank(Object_80039F5C *p, Object_80039F5C *pTarget, 
     return result;
 }
 
-extern "C" int DefReactSteerInterceptOnce(Object_80039F5C *p, Object_80039F5C *pTarget, int *pState)
+extern "C" int DefReactSteerInterceptOnce(PlyrInfo_t *p, PlyrInfo_t *pTarget, int *pState)
 {
     int result = 1;
 
@@ -630,7 +630,7 @@ extern "C" int DefReactSteerInterceptOnce(Object_80039F5C *p, Object_80039F5C *p
     return result;
 }
 
-extern "C" int DefReactSteerFixedHeading(Object_80039F5C *p, Object_80039F5C *pTarget, int *pState)
+extern "C" int DefReactSteerFixedHeading(PlyrInfo_t *p, PlyrInfo_t *pTarget, int *pState)
 {
     int result = 1;
 
@@ -652,14 +652,14 @@ extern "C" int DefReactSteerFixedHeading(Object_80039F5C *p, Object_80039F5C *pT
     return result;
 }
 
-extern "C" int DefReactSteerLead(Object_80039F5C *p, Object_80039F5C *pTarget, int *pState)
+extern "C" int DefReactSteerLead(PlyrInfo_t *p, PlyrInfo_t *pTarget, int *pState)
 {
     int angle;
     FieldPoint_t delta;
 
     if (p->mTarget.mUnknown4 == -1) {
         if (p->mpState->mId == 2 || p->mpState->mId == 30) {
-            Object_80039F5C *pCarrier = BallGetCurrentHolder();
+            PlyrInfo_t *pCarrier = BallGetCurrentHolder();
 
             if (pCarrier != 0) {
                 Vec2Sub(&delta, &pCarrier->mMotion.mPos, &p->mMotion.mPos);
@@ -692,7 +692,7 @@ extern "C" int DefReactSteerLead(Object_80039F5C *p, Object_80039F5C *pTarget, i
     return 1;
 }
 
-extern "C" int DefReactSteerMatchHeading(Object_80039F5C *p, Object_80039F5C *pTarget, int *pState)
+extern "C" int DefReactSteerMatchHeading(PlyrInfo_t *p, PlyrInfo_t *pTarget, int *pState)
 {
     int result = 1;
 
@@ -710,7 +710,7 @@ extern "C" int DefReactSteerMatchHeading(Object_80039F5C *p, Object_80039F5C *pT
     return result;
 }
 
-extern "C" int DefReactSteerNone(Object_80039F5C *p, Object_80039F5C *pTarget, int *pState)
+extern "C" int DefReactSteerNone(PlyrInfo_t *p, PlyrInfo_t *pTarget, int *pState)
 {
     return 0;
 }
@@ -729,7 +729,7 @@ extern "C" void DefReactFreeCounts(DefReactCounts_t *pPairs)
 {
 }
 
-extern "C" void DefReactOnOffenseMove(int kind, Object_80039F5C *pTarget, Object_80039F5C *pOther)
+extern "C" void DefReactOnOffenseMove(int kind, PlyrInfo_t *pTarget, PlyrInfo_t *pOther)
 {
     unsigned char i = 0;
     DefReactCounts_t *pPairs = fn_8011F50C();
@@ -740,7 +740,7 @@ extern "C" void DefReactOnOffenseMove(int kind, Object_80039F5C *pTarget, Object
     PlayTrackGetOffenseTendency(&level);
     count = ScrmGetTeamPlayerCount(team);
     for (; i < count; i++) {
-        Object_80039F5C *p = PlyrGet(team, i);
+        PlyrInfo_t *p = PlyrGet(team, i);
 
         if ((p->mFlags & 0x4000) == 0 && DefReactCanReact(p, pTarget, pOther, kind)
             && DefReactTryStart(p, pOther, kind, level)) {
@@ -765,12 +765,12 @@ extern "C" void DefReactOnOffenseMove(int kind, Object_80039F5C *pTarget, Object
     }
 }
 
-extern "C" int DefReactUpdate(Object_80039F5C *p, int a, int b)
+extern "C" int DefReactUpdate(PlyrInfo_t *p, int a, int b)
 {
     int result = 0;
 
     if (p->mFlags & 0x20000) {
-        Object_80039F5C *pTarget;
+        PlyrInfo_t *pTarget;
 
         if (p->mFlags & 0x4000) {
             p->mTarget.mUnknownC = 0;
@@ -824,12 +824,12 @@ extern "C" void DefReactResetCounts(void)
     }
 }
 
-extern "C" int DefReactIsTurning(Object_80039F5C *p)
+extern "C" int DefReactIsTurning(PlyrInfo_t *p)
 {
     return p->mTarget.mUnknown10;
 }
 
-extern "C" void DefReactSelectInput(Object_80039F5C *p)
+extern "C" void DefReactSelectInput(PlyrInfo_t *p)
 {
     if (DefReactIsTurning(p)) {
         PlyrCtrlDefenseSwitchInput(p);
@@ -838,7 +838,7 @@ extern "C" void DefReactSelectInput(Object_80039F5C *p)
     }
 }
 
-extern "C" void DefReactSelectPursueInput(Object_80039F5C *p)
+extern "C" void DefReactSelectPursueInput(PlyrInfo_t *p)
 {
     if (DefReactIsTurning(p)) {
         PlyrCtrlSwitchInput(p);
@@ -847,7 +847,7 @@ extern "C" void DefReactSelectPursueInput(Object_80039F5C *p)
     }
 }
 
-extern "C" void DefReactValidate(Object_80039F5C *p)
+extern "C" void DefReactValidate(PlyrInfo_t *p)
 {
     if ((p->mFlags & 0x20000) && DefReactIsStateAllowed(p) == 0) {
         p->mTarget.mUnknown10 = 0;

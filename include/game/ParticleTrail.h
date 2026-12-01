@@ -1,7 +1,7 @@
 #ifndef GAME_PARTICLE_TRAIL_H
 #define GAME_PARTICLE_TRAIL_H
 
-#include "game/Vector_80039F5C.h"
+#include "game/Vec3.h"
 
 /* Red, green, blue and alpha of a trail, copied whole from the colour tables. */
 struct ParticleTrailColor_t {
@@ -16,8 +16,8 @@ struct ParticleTrailColor_t {
    ParticleTrailGetJointPoint from the matrix indices mIndex[0]/mIndex[1] and stores one
    of them into the eight-entry ring mPoints at mHead. */
 struct ParticleTrail_t {
-    Vector_80039F5C mPoints[8];
-    Vector_80039F5C mSource[2];
+    Vec3_t mPoints[8];
+    Vec3_t mSource[2];
     int mHead;
     unsigned int mCount;
     int mToggle;
@@ -34,7 +34,7 @@ struct ParticleTrailSubPose_t {
     short mUnknown[27];
 };
 
-/* Block at +0x1444 of Object_8003DEC4 (0x5AC bytes, to the end of the
+/* Block at +0x1444 of PlyrObj_t (0x5AC bytes, to the end of the
    object). */
 struct ParticleTrailSet_t {
     ParticleTrail_t mTrails[4];
@@ -46,7 +46,7 @@ struct ParticleTrailSet_t {
     ParticleTrailColor_t mUnknown250;
     float mUnknown260[2][4][4];
     ParticleTrailBodyPose_t mUnknown2E0[2];
-    Vector_80039F5C mUnknown448[2];
+    Vec3_t mUnknown448[2];
     int mUnknown460[2];
     ParticleTrailSubPose_t mUnknown468[2];
     float mUnknown4D4[2][4][4];

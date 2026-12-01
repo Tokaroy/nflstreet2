@@ -1,9 +1,9 @@
-#ifndef GAME_RECORD_800B15FC_H
-#define GAME_RECORD_800B15FC_H
+#ifndef GAME_GAMEEVENTRECORD_H
+#define GAME_GAMEEVENTRECORD_H
 
 /* 0x1C-byte record of the list that r13-0x7788 holds: GameEventNewRecord clears a new
    one, GameEventCommit commits it and GameEventGetRecord returns one by index. */
-struct Record_800B15FC {
+struct GameEventRecord_t {
     /* Read both as a word and byte by byte. */
     union {
         int mUnknown0;
@@ -21,8 +21,8 @@ struct Record_800B15FC {
 extern "C" {
 void GameEventCommit(void);
 unsigned short GameEventGetCount(void);
-Record_800B15FC *GameEventNewRecord(void);
-Record_800B15FC *GameEventGetRecord(unsigned short index);
+GameEventRecord_t *GameEventNewRecord(void);
+GameEventRecord_t *GameEventGetRecord(unsigned short index);
 }
 
 #endif

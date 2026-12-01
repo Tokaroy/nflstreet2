@@ -128,7 +128,7 @@ int ParticleSysGetImpactEffect(int a);
 void ParticleSysSetEffectFile(int index, int file);
 void ParticleSysReplayRegister(void);
 void ParticleSysResetEmitter(PsysEmitter_t *pObject);
-void ParticleSysBuildFrame(Mtx44 m, Vector_80039F5C *pDir, Vector_80039F5C *pPos);
+void ParticleSysBuildFrame(Mtx44 m, Vec3_t *pDir, Vec3_t *pPos);
 void Vec3CrossProduct(void *pOut, void *pA, void *pB);
 }
 
@@ -456,13 +456,13 @@ void ParticleSysUpdate(float rate)
     ParticleLibSetUpdatesPerSec(60);
 }
 
-extern "C" const Vector_80039F5C gParticleSys_vUp = { 0.0f, 0.0f, 1.0f };
+extern "C" const Vec3_t gParticleSys_vUp = { 0.0f, 0.0f, 1.0f };
 
-void ParticleSysBuildFrame(Mtx44 m, Vector_80039F5C *pDir, Vector_80039F5C *pPos)
+void ParticleSysBuildFrame(Mtx44 m, Vec3_t *pDir, Vec3_t *pPos)
 {
-    Vector_80039F5C fwd;
-    Vector_80039F5C up;
-    Vector_80039F5C side;
+    Vec3_t fwd;
+    Vec3_t up;
+    Vec3_t side;
 
     fwd.mX = -pDir->mX;
     fwd.mY = -pDir->mY;

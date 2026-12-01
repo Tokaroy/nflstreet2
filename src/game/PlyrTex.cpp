@@ -1,7 +1,7 @@
 /* Player textures: nameplate redraw request, the player texture library,
    texture copies between players and the per-body-part filter settings. */
 #include "game/FMCAPPORT.h"
-#include "game/Object_8003DEC4.h"
+#include "game/PlyrObj.h"
 #include "engine/texfile.h"
 #include "game/PlyrTex.h"
 #include "engine/tmtexlib.h"
@@ -52,7 +52,7 @@ static PlyrTexPartFilter _PlyrTex_aPartFilters[] = {
 
 extern "C" {
 
-void PlyrTexRequestNameplate(Object_8003DEC4 *pPlayer)
+void PlyrTexRequestNameplate(PlyrObj_t *pPlayer)
 {
     pPlayer->mUnknown976 |= 0x10;
 }

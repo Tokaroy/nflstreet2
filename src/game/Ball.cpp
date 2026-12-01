@@ -16,14 +16,14 @@ extern "C" {
 CollideSet_t *PlyrMgrGetCollideSet(void);
 void BallModelRegisterType(int a);
 void BallModelUnregisterType(void);
-Block_80170E64 *BallModelNew(int a, Block_80170E64 *pFirst, int b, int c, int d);
-void BallModelDelete(int a, Block_80170E64 *pBlock);
+ObjModel_t *BallModelNew(int a, ObjModel_t *pFirst, int b, int c, int d);
+void BallModelDelete(int a, ObjModel_t *pBlock);
 int BallModelGetReplayBits(void);
-void BallModelReplayRecord(Block_80170E64 *pBlock, int a);
-void BallModelReplayPlayback(Block_80170E64 *pBlock, int a, int b, int c, int d, float e);
+void BallModelReplayRecord(ObjModel_t *pBlock, int a);
+void BallModelReplayPlayback(ObjModel_t *pBlock, int a, int b, int c, int d, float e);
 void ReplayRegisterChannel(void (*pCallback0)(int a), void (*pCallback4)(int a, int b, int c, int d, float e), int size, const char *pName);
 void SpchIGSetBallCarrier(int id);
-void PlyrRefSetPlayer(Object_80039F5C *p, int *pRef);
+void PlyrRefSetPlayer(PlyrInfo_t *p, int *pRef);
 int FieldGetStaticsArchive(void);
 void BallSyncModel(Ball_t *pBall);
 void BallStepGroundContact(Ball_t *pBall, float step);
@@ -34,21 +34,21 @@ void BallStateUpdate(Ball_t *pBall, float step);
 void BallStateMove(Ball_t *pBall, float step);
 void BallStateChange(Ball_t *pBall, int a, int b);
 int BallStateGet(Ball_t *pBall, int *pOut);
-void BallHitPlayerPart(Ball_t *pBall, Object_80039F5C *p, CollideContact_t *pContact, unsigned char sub, Vector_80039F5C *pPos);
-void Vec2FromAngle(Vector_80039F5C *pVector, int angle, float length);
-float BallSweepToPart(CollideObject_t *pA, CollideObject_t *pB, unsigned char sub, Ball_t *pBall, Vector_80039F5C *pPos, unsigned char *pHit);
+void BallHitPlayerPart(Ball_t *pBall, PlyrInfo_t *p, CollideContact_t *pContact, unsigned char sub, Vec3_t *pPos);
+void Vec2FromAngle(Vec3_t *pVector, int angle, float length);
+float BallSweepToPart(CollideObject_t *pA, CollideObject_t *pB, unsigned char sub, Ball_t *pBall, Vec3_t *pPos, unsigned char *pHit);
 CollideSet_t *StatcollGetSet(void);
 void ParticlesAddBallEvent(int a, Ball_t *pBall);
 int MiniGameGetType(void);
 void MatSetStack(int a);
 void MatResetStack(void);
-void MatRotQuat(Quat_801EB488 *pRot);
+void MatRotQuat(Quat_t *pRot);
 int MemFill(void *pDest, int size, int value, int width);
-void QuatIdentity(Quat_801EB488 *pRot);
-void QuatMultiply(Quat_801EB488 *pOut, Quat_801EB488 *pA, Quat_801EB488 *pB);
-void QuatFromEuler(Quat_801EB488 *pOut, int a, int b, int c);
+void QuatIdentity(Quat_t *pRot);
+void QuatMultiply(Quat_t *pOut, Quat_t *pA, Quat_t *pB);
+void QuatFromEuler(Quat_t *pOut, int a, int b, int c);
 void Vec3Add(float *pOut, float *pA, float *pB);
-void Vec3Mat33Mul(Vector_80039F5C *pOut, Vector_80039F5C *pIn);
+void Vec3Mat33Mul(Vec3_t *pOut, Vec3_t *pIn);
 void *SyncStateGetData(void *pHandle);
 int SyncStateCompareBytes(const void *pA, const void *pB, unsigned int size);
 int Crc32Update(const void *p, int size, int seed);
@@ -211,9 +211,9 @@ int BallBlockGetSaveSize(void *p)
 void BallCollidePlayer(CollideObject_t *pA, CollideObject_t *pB, CollideContactList_t *pContacts)
 {
     Ball_t *pBall;
-    Object_80039F5C *p;
-    Vector_80039F5C bestPos;
-    Vector_80039F5C pos;
+    PlyrInfo_t *p;
+    Vec3_t bestPos;
+    Vec3_t pos;
     unsigned char hit;
     unsigned char sub;
     unsigned short state;
@@ -342,7 +342,7 @@ unsigned char BallGetIndex(Ball_t *pBall)
     return i;
 }
 
-unsigned char BallFindByModel(Block_80170E64 *pBlock)
+unsigned char BallFindByModel(ObjModel_t *pBlock)
 {
     unsigned char i;
 
@@ -357,7 +357,7 @@ unsigned char BallFindByModel(Block_80170E64 *pBlock)
 void BallsCreateModels(int a)
 {
     Ball_t *pBalls;
-    Block_80170E64 *pFirst = 0;
+    ObjModel_t *pFirst = 0;
     unsigned int i;
 
     BallModelRegisterType(a);
@@ -395,7 +395,7 @@ void BallsProcessMotion(float step)
     unsigned int i;
 
     for (i = 0; i < _Ball_pSet->mHeader.mCount; i++) {
-        Object_80039F5C *p = BallGetHolder(&_Ball_pSet->mEntries[i]);
+        PlyrInfo_t *p = BallGetHolder(&_Ball_pSet->mEntries[i]);
 
         if (p && (p->mpUnknown4->mUnknown20 & 1) == 0) {
             BallSetVisible(&_Ball_pSet->mEntries[i], 0);
@@ -452,12 +452,12 @@ void BallReleaseStill(Ball_t *pBall, int a, int b)
     }
     BallStateChange(pBall, a, b);
     {
-        Vector_80039F5C *pVector = &pBall->mState.mUnknown54;
+        Vec3_t *pVector = &pBall->mState.mUnknown54;
 
         pVector->mX = pVector->mY = pVector->mZ = 0.0f;
     }
     {
-        Vector_80039F5C *pVector = &pBall->mState.mUnknown7C;
+        Vec3_t *pVector = &pBall->mState.mUnknown7C;
 
         pVector->mX = pVector->mY = pVector->mZ = 0.0f;
     }
@@ -468,14 +468,14 @@ void BallRelease(Ball_t *pBall, int a, int b)
 {
     BallStateChange(pBall, a, b);
     {
-        Vector_80039F5C *pVector = &pBall->mState.mUnknown7C;
+        Vec3_t *pVector = &pBall->mState.mUnknown7C;
 
         pVector->mX = pVector->mY = pVector->mZ = 0.0f;
     }
     PlyrRefSetPlayer(0, &pBall->mState.mUnknownB4);
 }
 
-void BallGiveToPlayer(Ball_t *pBall, Object_80039F5C *p)
+void BallGiveToPlayer(Ball_t *pBall, PlyrInfo_t *p)
 {
     p->mFlags &= ~0x04000000;
     PlyrRefSetPlayer(0, &pBall->mState.mUnknownCC);
@@ -489,7 +489,7 @@ void BallGiveToPlayer(Ball_t *pBall, Object_80039F5C *p)
     pBall->mState.mUnknownD0 = 0;
     BallFollowHolder(pBall, 0.0f);
     {
-        Vector_80039F5C *pVector = &pBall->mState.mUnknown54;
+        Vec3_t *pVector = &pBall->mState.mUnknown54;
 
         pVector->mX = pVector->mY = pVector->mZ = 0.0f;
     }
@@ -500,9 +500,9 @@ Ball_t *BallGet(int index)
     return &_Ball_pSet->mEntries[index];
 }
 
-Object_80039F5C *BallGetHolder(Ball_t *pBall)
+PlyrInfo_t *BallGetHolder(Ball_t *pBall)
 {
-    Object_80039F5C *p = 0;
+    PlyrInfo_t *p = 0;
 
     if (pBall) {
         p = PlyrRefGetPlayer(&pBall->mState.mUnknownB4);
@@ -510,9 +510,9 @@ Object_80039F5C *BallGetHolder(Ball_t *pBall)
     return p;
 }
 
-Object_80039F5C *BallGetLastHolder(Ball_t *pBall)
+PlyrInfo_t *BallGetLastHolder(Ball_t *pBall)
 {
-    Object_80039F5C *p = 0;
+    PlyrInfo_t *p = 0;
 
     if (pBall) {
         p = PlyrRefGetPlayer(&pBall->mState.mUnknownB8);
@@ -520,19 +520,19 @@ Object_80039F5C *BallGetLastHolder(Ball_t *pBall)
     return p;
 }
 
-Object_80039F5C *BallGetCurrentHolder(void)
+PlyrInfo_t *BallGetCurrentHolder(void)
 {
     return BallGetHolder(BallGetCurrent());
 }
 
-Object_80039F5C *BallGetCurrentLastHolder(void)
+PlyrInfo_t *BallGetCurrentLastHolder(void)
 {
     return BallGetLastHolder(BallGetCurrent());
 }
 
-Object_80039F5C *BallGetTarget(Ball_t *pBall)
+PlyrInfo_t *BallGetTarget(Ball_t *pBall)
 {
-    Object_80039F5C *p = 0;
+    PlyrInfo_t *p = 0;
 
     if (pBall) {
         p = PlyrRefGetPlayer(&pBall->mState.mUnknownC8);
@@ -540,22 +540,22 @@ Object_80039F5C *BallGetTarget(Ball_t *pBall)
     return p;
 }
 
-void BallSetTarget(Ball_t *pBall, Object_80039F5C *p)
+void BallSetTarget(Ball_t *pBall, PlyrInfo_t *p)
 {
     PlyrRefSetPlayer(p, &pBall->mState.mUnknownC8);
 }
 
-Object_80039F5C *BallGetCurrentTarget(void)
+PlyrInfo_t *BallGetCurrentTarget(void)
 {
     return BallGetTarget(BallGetCurrent());
 }
 
-void BallSetCurrentTarget(Object_80039F5C *p)
+void BallSetCurrentTarget(PlyrInfo_t *p)
 {
     PlyrRefSetPlayer(p, &BallGetCurrent()->mState.mUnknownC8);
 }
 
-Ball_t *BallFindHeldBy(Object_80039F5C *p)
+Ball_t *BallFindHeldBy(PlyrInfo_t *p)
 {
     unsigned char i;
 
@@ -569,7 +569,7 @@ Ball_t *BallFindHeldBy(Object_80039F5C *p)
     return 0;
 }
 
-Ball_t *BallFindTargeting(Object_80039F5C *p)
+Ball_t *BallFindTargeting(PlyrInfo_t *p)
 {
     unsigned char i;
 
@@ -583,14 +583,14 @@ Ball_t *BallFindTargeting(Object_80039F5C *p)
     return 0;
 }
 
-void BallGetPosition(Ball_t *pBall, Vector_80039F5C *pOut)
+void BallGetPosition(Ball_t *pBall, Vec3_t *pOut)
 {
     pOut->mX = pBall->mState.mPos.mX;
     pOut->mY = pBall->mState.mPos.mY;
     pOut->mZ = pBall->mState.mPos.mZ;
 }
 
-void BallSetPosition(Ball_t *pBall, Vector_80039F5C *pPos)
+void BallSetPosition(Ball_t *pBall, Vec3_t *pPos)
 {
     pBall->mState.mPos.mX = pPos->mX;
     pBall->mState.mPos.mY = pPos->mY;
@@ -599,7 +599,7 @@ void BallSetPosition(Ball_t *pBall, Vector_80039F5C *pPos)
 }
 
 /* The entry position, raised to the higher capsule end of its record. */
-void BallGetTopPosition(Ball_t *pBall, Vector_80039F5C *pOut)
+void BallGetTopPosition(Ball_t *pBall, Vec3_t *pOut)
 {
     unsigned char i;
 
@@ -623,7 +623,7 @@ void BallGetTopPosition(Ball_t *pBall, Vector_80039F5C *pOut)
     pOut->mY += 0.0972613543f;
 }
 
-void BallSetPrevPosition(Ball_t *pBall, Vector_80039F5C *p)
+void BallSetPrevPosition(Ball_t *pBall, Vec3_t *p)
 {
     pBall->mState.mUnknown28.mX = p->mX;
     pBall->mState.mUnknown28.mY = p->mY;
@@ -635,21 +635,21 @@ void BallSetRotation(Ball_t *pBall, int *pAngles)
     QuatFromEuler(&pBall->mState.mUnknown18, pAngles[2], pAngles[1], pAngles[0]);
 }
 
-void BallGetVelocity(Ball_t *pBall, Vector_80039F5C *pOut)
+void BallGetVelocity(Ball_t *pBall, Vec3_t *pOut)
 {
     pOut->mX = pBall->mState.mUnknown54.mX;
     pOut->mY = pBall->mState.mUnknown54.mY;
     pOut->mZ = pBall->mState.mUnknown54.mZ;
 }
 
-void BallSetVelocity(Ball_t *pBall, Vector_80039F5C *p)
+void BallSetVelocity(Ball_t *pBall, Vec3_t *p)
 {
     pBall->mState.mUnknown54.mX = p->mX;
     pBall->mState.mUnknown54.mY = p->mY;
     pBall->mState.mUnknown54.mZ = p->mZ;
 }
 
-void BallGetSpin(Ball_t *pBall, Vector_80039F5C *pOut)
+void BallGetSpin(Ball_t *pBall, Vec3_t *pOut)
 {
     pOut->mX = pBall->mState.mUnknown70.mX;
     pOut->mY = pBall->mState.mUnknown70.mY;
@@ -659,18 +659,18 @@ void BallGetSpin(Ball_t *pBall, Vector_80039F5C *pOut)
 void BallClearSpin(Ball_t *pBall)
 {
     {
-        Vector_80039F5C *pVector = &pBall->mState.mUnknown70;
+        Vec3_t *pVector = &pBall->mState.mUnknown70;
 
         pVector->mX = pVector->mY = pVector->mZ = 0.0f;
     }
     QuatIdentity(&pBall->mState.mUnknown60);
     {
-        Vector_80039F5C *pVector = &pBall->mState.mUnknown88;
+        Vec3_t *pVector = &pBall->mState.mUnknown88;
 
         pVector->mX = pVector->mY = pVector->mZ = 0.0f;
     }
     {
-        Vector_80039F5C *pVector = &pBall->mState.mUnknown7C;
+        Vec3_t *pVector = &pBall->mState.mUnknown7C;
 
         pVector->mX = pVector->mY = pVector->mZ = 0.0f;
     }
@@ -702,7 +702,7 @@ void BallsStart(int count)
     SyncStateCommit(pHandle);
 }
 
-int BallGetLandingPoint(Ball_t *pBall, Vector_80039F5C *pOut)
+int BallGetLandingPoint(Ball_t *pBall, Vec3_t *pOut)
 {
     int result = 0;
 
@@ -734,7 +734,7 @@ int BallGetLandingTime(Ball_t *pBall, float *pOut)
 void BallUpdateCollRecord(CollideObject_t *pRecord)
 {
     Ball_t *pBall = BallGet(pRecord->mUnknown28);
-    Vector_80039F5C *pPos = &pBall->mState.mPos;
+    Vec3_t *pPos = &pBall->mState.mPos;
     CollideShape_t *pSub;
     unsigned char i;
 
@@ -745,7 +745,7 @@ void BallUpdateCollRecord(CollideObject_t *pRecord)
     pRecord->mUnknown10 = pBall->mState.mPos.mZ - pRecord->mUnknown18;
     pRecord->mUnknown14 = pBall->mState.mPos.mZ + pRecord->mUnknown18;
     for (i = 0; i < 1; i++) {
-        Vector_80039F5C axis;
+        Vec3_t axis;
 
         pSub = &pRecord->mpUnknown20[i];
         axis.mX = axis.mY = 0.0f;
@@ -775,7 +775,7 @@ void BallUpdateCollRecord(CollideObject_t *pRecord)
     }
 }
 
-Block_80170E64 *BallGetModel(Ball_t *pBall)
+ObjModel_t *BallGetModel(Ball_t *pBall)
 {
     return pBall->mpUnknown00;
 }
@@ -790,7 +790,7 @@ CollideSet_t *BallGetCollRecords(void)
 void BallsMirror(void)
 {
     BallBlock_t *pSet = _Ball_pSet;
-    Quat_801EB488 turn;
+    Quat_t turn;
     int i;
 
     for (i = 0; i < pSet->mHeader.mCount; i++) {
@@ -855,7 +855,7 @@ void BallsSetVisible(int on)
         return;
     }
     for (i = 0; i < pSet->mHeader.mCount; i++) {
-        Block_80170E64 *pBlock = pSet->mEntries[i].mpUnknown00;
+        ObjModel_t *pBlock = pSet->mEntries[i].mpUnknown00;
 
         if (on) {
             pBlock->mUnknown20 |= 1;
@@ -867,7 +867,7 @@ void BallsSetVisible(int on)
 
 void BallSetVisible(Ball_t *pBall, int on)
 {
-    Block_80170E64 *pBlock = pBall->mpUnknown00;
+    ObjModel_t *pBlock = pBall->mpUnknown00;
 
     if (on) {
         pBlock->mUnknown20 |= 1;
@@ -885,7 +885,7 @@ unsigned char BallIsVisible(Ball_t *pBall)
    when the X and Y are both near zero, gives them a random heading. */
 void BallKickUp(Ball_t *pBall, int decay)
 {
-    Vector_80039F5C vector;
+    Vec3_t vector;
 
     BallGetVelocity(pBall, &vector);
     vector.mZ = pBall->mState.mUnknownF0;

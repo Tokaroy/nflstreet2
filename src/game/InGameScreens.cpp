@@ -14,7 +14,7 @@
 #include "game/StyleTracker.h"
 #include "game/Object_8008044C.h"
 #include "game/DbCursor.h"
-#include "game/Object_80039F5C.h"
+#include "game/PlyrInfo.h"
 #include "game/EditMenu.h"
 #include "game/HudEvents.h"
 #include "game/Challenge.h"
@@ -2050,7 +2050,7 @@ int HotRtFindReceiver(void);
 int ScrmAllowsPrediction(void);
 int HotRtIsCalled(int team);
 int InGameIsDemo(void);
-Object_80039F5C *PlyrFindById(int id);
+PlyrInfo_t *PlyrFindById(int id);
 int PlayerDbFindNextPicked(Object_8008044C *pObject,int a,int b,int *pResult,int *pPosition);
 void PlayerDbGetFirstName(Object_8008044C *pObject,char *pText,int size);
 void ScrmSetOffenseTeam(int enabled);
@@ -2098,7 +2098,7 @@ int InGameClockMsg(unsigned int id, MenuArg_t *pArgs, int unused, int *pResult);
 int InGameQueryStat(int tag, int column, int id);
 void InGameLeaderSortCategories(int team);
 int InGameLeaderFind(int team);
-Object_80039F5C *InGameLeaderGetPlayer(int team);
+PlyrInfo_t *InGameLeaderGetPlayer(int team);
 void InGameLeaderScore(int team);
 void InGameLeaderGetCategories(int team, MenuArg_t *pNames, int *pValues);
 void InGameLeaderGetName(int team,int *pId,char *pFirst,int firstSize,char *pLast,int lastSize);
@@ -2318,7 +2318,7 @@ int InGameLeaderFind(int team)
     InGameLeaderOpen(team); InGameLeaderScore(team); InGameLeaderClose();
     return _InGameScreens_aLeaderStats[team].mUnknown4;
 }
-Object_80039F5C *InGameLeaderGetPlayer(int team)
+PlyrInfo_t *InGameLeaderGetPlayer(int team)
 {
     return PlyrFindById(InGameLeaderFind(team));
 }
@@ -2340,7 +2340,7 @@ void InGameLeaderScore(int team)
                 }
                 scores[i]=value; sum+=value;
             }
-            Object_80039F5C *p=PlyrFindById(row);
+            PlyrInfo_t *p=PlyrFindById(row);
             if(p && p->mUnknown9[2]) sum+=1.0f;
             if(!(sum<=_InGameScreens_aLeaderStats[team].mUnknown0)) {
                 _InGameScreens_aLeaderStats[team].mUnknown0=sum;
@@ -2589,7 +2589,7 @@ public:
     unsigned char mFlag;
 };
 struct Stats_8005C4A4 {
-    Object_80039F5C *mpPlayer;
+    PlyrInfo_t *mpPlayer;
     int mUnknown4;
     unsigned int mTime;
     int mUnknown12;
@@ -2601,7 +2601,7 @@ struct Stats_8005C844 {
         mValues[0]=0; mValues[1]=0; mValues[2]=0; mValues[3]=0;
         memset(mpPlayers,0,sizeof(mpPlayers));
     }
-    Object_80039F5C *mpPlayers[3];
+    PlyrInfo_t *mpPlayers[3];
     int mValues[4];
 };
 struct Stats_8005CAE4 {
@@ -2609,7 +2609,7 @@ struct Stats_8005CAE4 {
         mValues[0]=0; mValues[1]=0; mValues[2]=0; mValues[3]=0;
         memset(mpPlayers,0,sizeof(mpPlayers));
     }
-    Object_80039F5C *mpPlayers[4];
+    PlyrInfo_t *mpPlayers[4];
     int mValues[4];
 };
 struct StoryTextArgs_t;
@@ -2718,7 +2718,7 @@ void InGameGetPlayerColor(int team,unsigned char index,int *color) {
     HudLookupColor(MiniGameOpenFieldGetPlayerColor(MiniGameGetCurrent(),team,index),(unsigned char *)(color+0),(unsigned char *)(color+1),(unsigned char *)(color+2));
 }
 int InGameGetPlayerStats(int team,unsigned char index,char *name,int nameSize,char *text,int size,char *first,char *second,char *third,char *fourth,int firstSize,int secondSize) {
-    int result=0;Object_80039F5C *p=PlyrGet(team,index);
+    int result=0;PlyrInfo_t *p=PlyrGet(team,index);
     *name=0;*first=0;*second=0;*third=0;*fourth=0;*text=0;
     if(p && p->mUnknown9[2]) {
         GameTextFormatInitialAndName((Object_80056584 *)p,name,nameSize);
@@ -2747,11 +2747,11 @@ void InGameGetTimedStats(int team,char *name,int nameSize,char *first,int firstS
     snprintf(first,firstSize,"%d",stats.mUnknown4);
     if(seconds<10)snprintf(time,timeSize,"%d:0%d",minutes,seconds);else snprintf(time,timeSize,"%d:%d",minutes,seconds);
     snprintf(last,lastSize,"%d",stats.mUnknown12);
-    Object_80039F5C *pPlayer=stats.mpPlayer;
+    PlyrInfo_t *pPlayer=stats.mpPlayer;
     if(pPlayer) {
         GameTextFormatInitialAndName((Object_80056584 *)pPlayer,name,nameSize);
         for(unsigned char t=0;t<2 && !found;t++)for(unsigned char i=0;i<6 && !found;i++) {
-            Object_80039F5C *p=PlyrGet(t,i);
+            PlyrInfo_t *p=PlyrGet(t,i);
             if((unsigned short)pPlayer->mUnknown2908==(unsigned short)p->mUnknown2908) {found=true;foundIndex=i;foundTeam=t;}
         }
         MiniGameGetCurrent()->GetPlayerAwardsText(foundTeam,foundIndex,text,textSize);
@@ -2817,7 +2817,7 @@ void InGameFormatPossessionCount(int team,int *other,char *text,int size) {
 void InGameFormatPossession(int team,int index,char *ordinal,int ordinalSize,char *text,int size) {
     QuickStrikeScoreRecord record;MiniGameQuickStrikeGetScoreRecord(MiniGameGetCurrent(),team,index,&record);
     unsigned int value=record.mOrdinal;
-    Object_80039F5C *p=PlyrFindById(record.mPlayer),*other=PlyrFindById(record.mOther);
+    PlyrInfo_t *p=PlyrFindById(record.mPlayer),*other=PlyrFindById(record.mOther);
     if(record.mEvent==11) {*ordinal=0;*text=0;}
     else {
     if(value-11<9 || value%10>3 || value%10==0)snprintf(ordinal,ordinalSize,"%dth Possession",value);

@@ -2,8 +2,8 @@
    message that started the state, with rating-based chances to break off for the ball
    carrier or play a pass that is in the air. */
 
-#include "game/Message_800F01CC.h"
-#include "game/Object_80039F5C.h"
+#include "game/PlyrStateMsg.h"
+#include "game/PlyrInfo.h"
 #include "game/ScrmPlayResult.h"
 #include "game/Ball.h"
 #include "game/ScrmGetBallSpot.h"
@@ -24,27 +24,27 @@ struct DirectedRunState_t {
 
 extern "C" {
 int GameSkillGetTeamLevel(int team);
-void PlyrStateQueuePush(int a, State_80039F5C *pState, Message_800F01CC *pMessage, Object_80039F5C *p);
-int PlyrTryQueueMsg62(Object_80039F5C *p, int a, short b);
+void PlyrStateQueuePush(int a, State_80039F5C *pState, PlyrStateMsg_t *pMessage, PlyrInfo_t *p);
+int PlyrTryQueueMsg62(PlyrInfo_t *p, int a, short b);
 int MathArcTan2(float y, float x);
 int MathAngleDiff(int a, int b);
 void Vec2Sub(void *pOut, void *pA, void *pB);
 int AssignPlayHasSlots(void);
-int DirectedRunEnter(Object_80039F5C *p);
-int DirectedRunUpdate(Object_80039F5C *p);
+int DirectedRunEnter(PlyrInfo_t *p);
+int DirectedRunUpdate(PlyrInfo_t *p);
 int ScrmGetPlayTurnovers(void);
 int BallStateGet(Ball_t *p, int *pOut);
-int DefCoverTryPlayLandingBall(Object_80039F5C *p);
-int DefReactUpdate(Object_80039F5C *p, int a, int b);
+int DefCoverTryPlayLandingBall(PlyrInfo_t *p);
+int DefReactUpdate(PlyrInfo_t *p, int a, int b);
 float PlayTrackGetPlayIdRate(void);
 float PlayTrackGetResult5Rate(void);
-int PlayerActionAiConsiderDive(Object_80039F5C *p);
-int DefCoverGetBallSituation(Object_80039F5C *p);
-int fn_800F2C1C(Object_80039F5C *p, int a);
-int PlyrEngageTryShed(Object_80039F5C *p, int a);
+int PlayerActionAiConsiderDive(PlyrInfo_t *p);
+int DefCoverGetBallSituation(PlyrInfo_t *p);
+int fn_800F2C1C(PlyrInfo_t *p, int a);
+int PlyrEngageTryShed(PlyrInfo_t *p, int a);
 }
 
-extern "C" int DirectedRunEnter(Object_80039F5C *p)
+extern "C" int DirectedRunEnter(PlyrInfo_t *p)
 {
     DirectedRunState_t *state = (DirectedRunState_t *)&p->mUnknown336;
 
@@ -56,7 +56,7 @@ extern "C" int DirectedRunEnter(Object_80039F5C *p)
         case 12:
             break;
         default: {
-            Message_800F01CC message;
+            PlyrStateMsg_t message;
 
             memset(&message, 0, 4);
             message.mId = 85;
@@ -81,13 +81,13 @@ extern "C" int DirectedRunEnter(Object_80039F5C *p)
     return 0;
 }
 
-extern "C" int DirectedRunUpdate(Object_80039F5C *p)
+extern "C" int DirectedRunUpdate(PlyrInfo_t *p)
 {
     DirectedRunState_t *state = (DirectedRunState_t *)&p->mUnknown336;
     FieldPoint_t ball;
     Block_8011E240 *pBlock = &p->mBlock1032;
-    Object_80039F5C *carrier;
-    Message_800F01CC message;
+    PlyrInfo_t *carrier;
+    PlyrStateMsg_t message;
 
     ball = ScrmGetBallSpot();
     carrier = BallGetCurrentHolder();
@@ -160,7 +160,7 @@ extern "C" int DirectedRunUpdate(Object_80039F5C *p)
         }
     }
     {
-        Vector_80039F5C delta;
+        Vec3_t delta;
 
         Vec2Sub(&delta, &p->mMotion.mPos, &state->mUnknown0);
         if (Vec2Magnitude(&delta) > state->mUnknown8) {
@@ -178,11 +178,11 @@ extern "C" int DirectedRunUpdate(Object_80039F5C *p)
     p->mUnknown512.mUnknown0 = 1.0f;
     Ball_t *pBall = BallGetCurrent();
     if (BallStateGet(pBall, 0) == 4) {
-        Vector_80039F5C position;
+        Vec3_t position;
 
         BallGetPosition(pBall, &position);
         if (!(position.mZ >= 3.3f)) {
-            Vector_80039F5C direction;
+            Vec3_t direction;
             BallGetVelocity(pBall, &direction);
             Vec2Sub(&position, &p->mMotion.mPos, &position);
             int directionAngle = MathArcTan2(direction.mY, direction.mX);

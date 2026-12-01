@@ -3,8 +3,8 @@
    when the player is open. */
 
 #include <math.h>
-#include "game/Message_800F01CC.h"
-#include "game/Object_80039F5C.h"
+#include "game/PlyrStateMsg.h"
+#include "game/PlyrInfo.h"
 #include "game/LevelData.h"
 #include "game/ScrmPlayResult.h"
 #include "game/AudmonEvent.h"
@@ -39,17 +39,17 @@ struct RouteRunBlock_t {
 
 extern "C" {
 void CatchResetSearch(void *p);
-void PlyrRefSetPlayer(Object_80039F5C *p, int *pRef);
-void PlyrTrackRelease(Object_80039F5C *p, int *pRecord, int a);
-void PlyrTrackHeadOnJoint(Object_80039F5C *p, int ref, int joint, int a, int b);
-int DefCoverIsBallInView(Object_80039F5C *p, int angle);
-void fn_800F0BF8(Object_80039F5C *p, int a, int angle);
-int PlyrRunLegEnter(Object_80039F5C *p);
-int PlyrRunLegUpdate(Object_80039F5C *p);
-int PlyrTryQueueMsg62(Object_80039F5C *p, int a, short b);
-int fn_80112928(Object_80039F5C *p);
-Object_80039F5C *AssignFindNearestPlayer(Object_80039F5C *p, int team, unsigned char a, unsigned char count, float *pOut, int b);
-Object_80039F5C *AssignFindNearestInCone(Object_80039F5C *p, int team, unsigned char a, unsigned char count, int angle, float *pOut, int b);
+void PlyrRefSetPlayer(PlyrInfo_t *p, int *pRef);
+void PlyrTrackRelease(PlyrInfo_t *p, int *pRecord, int a);
+void PlyrTrackHeadOnJoint(PlyrInfo_t *p, int ref, int joint, int a, int b);
+int DefCoverIsBallInView(PlyrInfo_t *p, int angle);
+void fn_800F0BF8(PlyrInfo_t *p, int a, int angle);
+int PlyrRunLegEnter(PlyrInfo_t *p);
+int PlyrRunLegUpdate(PlyrInfo_t *p);
+int PlyrTryQueueMsg62(PlyrInfo_t *p, int a, short b);
+int fn_80112928(PlyrInfo_t *p);
+PlyrInfo_t *AssignFindNearestPlayer(PlyrInfo_t *p, int team, unsigned char a, unsigned char count, float *pOut, int b);
+PlyrInfo_t *AssignFindNearestInCone(PlyrInfo_t *p, int team, unsigned char a, unsigned char count, int angle, float *pOut, int b);
 int ScrmGetDefenseTeam(void);
 int ScrmTestPlayFlag(int bit);
 float ScrmGetSidelineX(void);
@@ -59,10 +59,10 @@ int MathArcTan2(float y, float x);
 int MathAngleDiff(int a, int b);
 void Vec2Sub(void *pOut, void *pA, void *pB);
 float SyncRandGetFloat(int stream);
-float Vec2Distance(Vector_80039F5C *pA, Vector_80039F5C *pB);
-void Vec3ClosestPointOnSegment(Vector_80039F5C *pA, Vector_80039F5C *pB, Vector_80039F5C *pPoint, Vector_80039F5C *pOut, float *pDist,
+float Vec2Distance(Vec3_t *pA, Vec3_t *pB);
+void Vec3ClosestPointOnSegment(Vec3_t *pA, Vec3_t *pB, Vec3_t *pPoint, Vec3_t *pOut, float *pDist,
                  float *pT);
-void PlyrRunLegSaveRemaining(Object_80039F5C *p);
+void PlyrRunLegSaveRemaining(PlyrInfo_t *p);
 }
 
 static float _RouteRun_fEdgeMargin = 4.0f;
@@ -71,7 +71,7 @@ static float _RouteRun_fAvoidConeDeg = 40.0f;
 static float _RouteRun_fAvoidTurnDeg = 30.0f;
 static float _RouteRun_fAvoidTurnWideDeg = 50.0f;
 
-extern "C" int RouteRunAvoidDefenders(Object_80039F5C *p, RouteRunBlock_t *pBlock)
+extern "C" int RouteRunAvoidDefenders(PlyrInfo_t *p, RouteRunBlock_t *pBlock)
 {
     int angle = pBlock->mUnknown16;
     int found = 0;
@@ -80,7 +80,7 @@ extern "C" int RouteRunAvoidDefenders(Object_80039F5C *p, RouteRunBlock_t *pBloc
 
     for (i = 0; i < count; i++) {
         int check = 0;
-        Object_80039F5C *pOther = PlyrGet(ScrmGetDefenseTeam(), i);
+        PlyrInfo_t *pOther = PlyrGet(ScrmGetDefenseTeam(), i);
 
         switch (pOther->mpState->mId) {
         case 10:
@@ -140,17 +140,17 @@ extern "C" int RouteRunAvoidDefenders(Object_80039F5C *p, RouteRunBlock_t *pBloc
     return found;
 }
 
-extern "C" int RouteRunSidestepDefender(Object_80039F5C *p, RouteRunBlock_t *pBlock)
+extern "C" int RouteRunSidestepDefender(PlyrInfo_t *p, RouteRunBlock_t *pBlock)
 {
     int angle = pBlock->mUnknown16;
-    Object_80039F5C *pBest = 0;
+    PlyrInfo_t *pBest = 0;
     int found = 0;
     int bestDiff = 0x1000000;
     unsigned int count = 7;
     unsigned char i;
 
     for (i = 0; i < count; i++) {
-        Object_80039F5C *pOther = PlyrGet(ScrmGetDefenseTeam(), i);
+        PlyrInfo_t *pOther = PlyrGet(ScrmGetDefenseTeam(), i);
 
         switch (pOther->mUnknown2914) {
         case 10:
@@ -200,16 +200,16 @@ extern "C" int RouteRunSidestepDefender(Object_80039F5C *p, RouteRunBlock_t *pBl
     return found;
 }
 
-extern "C" int RouteRunAvoidWalls(Object_80039F5C *p, RouteRunBlock_t *pBlock)
+extern "C" int RouteRunAvoidWalls(PlyrInfo_t *p, RouteRunBlock_t *pBlock)
 {
     int found = 0;
     LevelData_t *pLevel = LevelGetData();
     unsigned int i;
 
     for (i = 0; i < pLevel->mUnknown136; i++) {
-        Vector_80039F5C a;
-        Vector_80039F5C b;
-        Vector_80039F5C nearest;
+        Vec3_t a;
+        Vec3_t b;
+        Vec3_t nearest;
         float dist;
         float t;
 
@@ -237,7 +237,7 @@ extern "C" int RouteRunAvoidWalls(Object_80039F5C *p, RouteRunBlock_t *pBlock)
     return found;
 }
 
-extern "C" int RouteRunPostTurn(Object_80039F5C *p, RouteRunBlock_t *pBlock)
+extern "C" int RouteRunPostTurn(PlyrInfo_t *p, RouteRunBlock_t *pBlock)
 {
     int result = 0;
 
@@ -248,7 +248,7 @@ extern "C" int RouteRunPostTurn(Object_80039F5C *p, RouteRunBlock_t *pBlock)
     return result;
 }
 
-extern "C" int RouteRunIsOpen(Object_80039F5C *p)
+extern "C" int RouteRunIsOpen(PlyrInfo_t *p)
 {
     float dist;
 
@@ -261,7 +261,7 @@ extern "C" int RouteRunIsOpen(Object_80039F5C *p)
     return 1;
 }
 
-extern "C" int RouteRunCanSprint(Object_80039F5C *p, RouteRunBlock_t *pBlock)
+extern "C" int RouteRunCanSprint(PlyrInfo_t *p, RouteRunBlock_t *pBlock)
 {
     unsigned int angle = pBlock->mUnknown16 & 0xFFFFFF;
     unsigned int facing = p->mMotion.mFacing & 0xFFFFFF;
@@ -283,7 +283,7 @@ extern "C" int RouteRunCanSprint(Object_80039F5C *p, RouteRunBlock_t *pBlock)
     return ok;
 }
 
-extern "C" int RouteRunEnter(Object_80039F5C *p)
+extern "C" int RouteRunEnter(PlyrInfo_t *p)
 {
     RouteRunBlock_t *pBlock = (RouteRunBlock_t *)&p->mUnknown336;
     int result;
@@ -332,7 +332,7 @@ extern "C" int RouteRunEnter(Object_80039F5C *p)
     return result;
 }
 
-extern "C" int RouteRunUpdate(Object_80039F5C *p)
+extern "C" int RouteRunUpdate(PlyrInfo_t *p)
 {
     RouteRunBlock_t *pBlock = (RouteRunBlock_t *)&p->mUnknown336;
     int result;
@@ -345,7 +345,7 @@ extern "C" int RouteRunUpdate(Object_80039F5C *p)
     }
     pBlock->mUnknown24++;
     if (!(p->mFlags & 0x4000) && BallGetCurrentHolder() && ScrmTestPlayFlag(0)) {
-        Message_800F01CC message;
+        PlyrStateMsg_t message;
 
         memset(&message, 0, 4);
         message.mId = 33;
@@ -380,14 +380,14 @@ extern "C" int RouteRunUpdate(Object_80039F5C *p)
             }
         }
         if (!result && pBlock->mUnknown60 == 0 && p->mUnknown16 != 2 && PlyrStateQueueFind(0, p->mpState, 19, 1) == 0xFFFF) {
-            Vector_80039F5C delta;
+            Vec3_t delta;
             float dist;
 
             delta.mX = pBlock->mUnknown0 - p->mMotion.mPos.mX;
             delta.mY = pBlock->mUnknown4 - p->mMotion.mPos.mY;
             dist = Vec2Magnitude(&delta);
             if (dist > 2.5f && dist < 6.0f) {
-                Object_80039F5C *pCarrier;
+                PlyrInfo_t *pCarrier;
 
                 if (pBlock->mUnknown61 == 0 && MathAngleDiff(pBlock->mUnknown16, p->mMotion.mFacing) <= 0x38E37
                     && RouteRunIsOpen(p) == 1 && BallGetCurrentHolder()) {
@@ -418,7 +418,7 @@ extern "C" int RouteRunUpdate(Object_80039F5C *p)
     return result;
 }
 
-extern "C" int RouteRunExit(Object_80039F5C *p)
+extern "C" int RouteRunExit(PlyrInfo_t *p)
 {
     PlyrTrackRelease(p, &p->mUnknown16, 8);
     PlyrRunLegSaveRemaining(p);

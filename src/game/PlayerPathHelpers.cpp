@@ -3,7 +3,7 @@
    chosen by which side of his team spot the player is on, and the release of
    the joint controllers a player was holding. */
 
-#include "game/Object_80039F5C.h"
+#include "game/PlyrInfo.h"
 #include "game/ScrmPlayResult.h"
 #include "game/ScrmGetTeamPlayerCount.h"
 #include <math.h>
@@ -16,21 +16,21 @@ struct PlayerJointCtrlFlags_t {
 };
 
 extern "C" {
-void PlyrTrackRelease(Object_80039F5C *p, int *pRecord, int a);
+void PlyrTrackRelease(PlyrInfo_t *p, int *pRecord, int a);
 int ScrmGetDefenseTeam(void);
-void PlyrResetAnimKeys(Object_80039F5C *p);
+void PlyrResetAnimKeys(PlyrInfo_t *p);
 FieldPoint_t ScrmGetTeamSetupSpot(int team);
 int AnimStStartState(void *, void *, void *, unsigned short, float, void *);
 }
 
-extern "C" int PlayerPathIsLaneClear(Object_80039F5C *p, FieldPoint_t *pTarget)
+extern "C" int PlayerPathIsLaneClear(PlyrInfo_t *p, FieldPoint_t *pTarget)
 {
     int team = ScrmGetDefenseTeam();
     int i;
     int count = ScrmGetTeamPlayerCount(team);
 
     for (i = 0; i < count; i++) {
-        Object_80039F5C *pOther = PlyrGet(team, i);
+        PlyrInfo_t *pOther = PlyrGet(team, i);
         if (pOther != p && fabsf(pOther->mMotion.mPos.mX - pTarget->mX) < 0.7f
             && p->mMotion.mPos.mY > pOther->mMotion.mPos.mY) {
             return 0;
@@ -39,7 +39,7 @@ extern "C" int PlayerPathIsLaneClear(Object_80039F5C *p, FieldPoint_t *pTarget)
     return 1;
 }
 
-extern "C" void PlayerPathStartSideAnim(Object_80039F5C *p, int a, int b)
+extern "C" void PlayerPathStartSideAnim(PlyrInfo_t *p, int a, int b)
 {
     p->mFlags &= ~4;
     PlyrResetAnimKeys(p);
@@ -54,7 +54,7 @@ extern "C" void PlayerPathStartSideAnim(Object_80039F5C *p, int a, int b)
     AnimStStartState(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 189, 1.0f, p);
 }
 
-extern "C" void PlayerReleaseFlaggedJointCtrls(Object_80039F5C *p)
+extern "C" void PlayerReleaseFlaggedJointCtrls(PlyrInfo_t *p)
 {
     PlayerJointCtrlFlags_t *pBlock = (PlayerJointCtrlFlags_t *)&p->mUnknown336;
     if (pBlock->mUnknown50 == 1 && (p->mFlags & 0x80)) {
@@ -72,7 +72,7 @@ extern "C" void PlayerReleaseFlaggedJointCtrls(Object_80039F5C *p)
     }
 }
 
-extern "C" void PlayerReleaseJointCtrls(Object_80039F5C *p)
+extern "C" void PlayerReleaseJointCtrls(PlyrInfo_t *p)
 {
     PlayerJointCtrlFlags_t *pBlock = (PlayerJointCtrlFlags_t *)&p->mUnknown336;
     if (pBlock->mUnknown50 == 1) {

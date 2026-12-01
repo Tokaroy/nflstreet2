@@ -1,6 +1,6 @@
 /* Pre-game coin toss: allocates the 'ctos' state, lines up three players per side through a scripted camera shot, runs the call / result / choice state machine and applies the outcome (offense team and field direction). */
-#include "game/Message_800F01CC.h"
-#include "game/Object_80039F5C.h"
+#include "game/PlyrStateMsg.h"
+#include "game/PlyrInfo.h"
 #include <string.h>
 #include "game/SyncRandGetRange.h"
 #include "game/SyncStateRegister.h"
@@ -71,8 +71,8 @@ struct CoinTossCamEntry_t {
 
 extern "C" {
 void PlyrLineUpReset(int a);
-void PlyrSnapToMovePoint(Object_80039F5C *p);
-void PlyrOverlayAnimStopAll(Object_80039F5C *p);
+void PlyrSnapToMovePoint(PlyrInfo_t *p);
+void PlyrOverlayAnimStopAll(PlyrInfo_t *p);
 void InGameSetInputPaused(int unknown);
 int FELoopIsMainFEActive(void);
 void PlyrRefSet(int *pRef, int a, int b, int c);
@@ -102,10 +102,10 @@ void CoinTossPlacePlayers(void);
 void CoinTossSendPlayersToSpots(unsigned char *pUnused, CoinTossSpot_t *pA, CoinTossSpot_t *pB);
 void CoinTossSnapPlayers(void);
 int CoinTossDecide(int mode);
-void CoinTossLockPlayer(Object_80039F5C *p);
-void CoinTossUnlockPlayer(Object_80039F5C *p);
-void CoinTossHoldPlayer(Object_80039F5C *p);
-void CoinTossReleasePlayer(Object_80039F5C *p);
+void CoinTossLockPlayer(PlyrInfo_t *p);
+void CoinTossUnlockPlayer(PlyrInfo_t *p);
+void CoinTossHoldPlayer(PlyrInfo_t *p);
+void CoinTossReleasePlayer(PlyrInfo_t *p);
 void CoinTossAllocState(void);
 void CoinTossClearState(void);
 void CoinTossStart(void);
@@ -232,14 +232,14 @@ void CoinTossSendPlayersToSpots(unsigned char *pUnused, CoinTossSpot_t *pA, Coin
 {
     unsigned char side;
     unsigned short i;
-    Message_800F01CC message;
+    PlyrStateMsg_t message;
 
     for (side = 0; side < 2; side++) {
         int *pRefs = side == 0 ? _CoinToss_pState->mRefs0 : _CoinToss_pState->mRefs1;
         CoinTossSpot_t *pTable = side == 0 ? pA : pB;
 
         for (i = 0; i < 3; i++) {
-            Object_80039F5C *p = PlyrRefGetPlayer(&pRefs[i]);
+            PlyrInfo_t *p = PlyrRefGetPlayer(&pRefs[i]);
             CoinTossXY_t dir;
             int angle;
 
@@ -323,30 +323,30 @@ int CoinTossDecide(int mode)
     return result;
 }
 
-void CoinTossLockPlayer(Object_80039F5C *p)
+void CoinTossLockPlayer(PlyrInfo_t *p)
 {
     p->mpUnknown4->mUnknown20 |= 0x10;
     SyncRandGetFloat(0);
 }
 
-void CoinTossUnlockPlayer(Object_80039F5C *p)
+void CoinTossUnlockPlayer(PlyrInfo_t *p)
 {
     if (p != 0) {
         PlyrOverlayAnimStopAll(p);
     }
 }
 
-void CoinTossHoldPlayer(Object_80039F5C *p)
+void CoinTossHoldPlayer(PlyrInfo_t *p)
 {
-    Block_80170E64 *pBlock = p->mpUnknown4;
+    ObjModel_t *pBlock = p->mpUnknown4;
 
     CoinTossLockPlayer(p);
     pBlock->mUnknown20 |= 0x400;
 }
 
-void CoinTossReleasePlayer(Object_80039F5C *p)
+void CoinTossReleasePlayer(PlyrInfo_t *p)
 {
-    Block_80170E64 *pBlock = p->mpUnknown4;
+    ObjModel_t *pBlock = p->mpUnknown4;
 
     CoinTossUnlockPlayer(p);
     pBlock->mUnknown20 &= ~0x400;

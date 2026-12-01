@@ -7,7 +7,7 @@
 #include <math.h>
 #include "engine/viewport.h"
 #include "game/GameCamera.h"
-#include "game/Object_80039F5C.h"
+#include "game/PlyrInfo.h"
 
 struct PassIconObjDesc_t {
     int mUnknown0;
@@ -21,7 +21,7 @@ int PauseIsOpen(void);
 int CamGameGetCurrentSlot(void);
 GameCamera_t *CamGameGetCamera(int index);
 int PassIconsAreShown(void);
-int PassIconGetPosition(int index, Vector_80039F5C *pOut);
+int PassIconGetPosition(int index, Vec3_t *pOut);
 int PassIconsWereShown(void);
 float ScrmGetEndLineY(void);
 void MatSetStack(int a);
@@ -57,11 +57,11 @@ extern "C" void PassIconObjFree(void) {}
 extern "C" int PassIconObjDraw(PassIconObj_t *pInstance)
 {
     if ((PassIconsAreShown() == 1 || PassIconsWereShown() == 1) && _PassIconObj_bEnabled == 1 && PauseIsOpen() == 0) {
-        Vector_80039F5C *pPos = &pInstance->mUnknown04;
+        Vec3_t *pPos = &pInstance->mUnknown04;
         if (PassIconGetPosition(pInstance->mUnknown1C, pPos) == 1) {
             GameCamera_t *pCamera;
             float scale = 1.0f;
-            Vector_80039F5C pos;
+            Vec3_t pos;
 
             pCamera = CamGameGetCamera(CamGameGetCurrentSlot());
             scale = fabsf(pInstance->mUnknown04.mY - pCamera->mHeader.mUnknown04[1]) / (ScrmGetEndLineY() * 2.0f) * 2.0f + 0.3f;

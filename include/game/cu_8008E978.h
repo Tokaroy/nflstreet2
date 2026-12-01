@@ -1,8 +1,8 @@
 #ifndef GAME_CU_8008E978_H
 #define GAME_CU_8008E978_H
 
-#include "game/Object_80039F5C.h"
-#include "game/Params_80092E54.h"
+#include "game/PlyrInfo.h"
+#include "game/AnmsSceneParams.h"
 
 struct Ball_t;
 
@@ -12,14 +12,14 @@ struct Ball_t;
 struct Frame_80141210 { unsigned char mUnknown0[0x14]; int mUnknown14; float mUnknown18, mUnknown1C, mUnknown20, mUnknown24; unsigned char mUnknown28[2]; unsigned short mUnknown2A; unsigned char mUnknown2C[4]; float mUnknown30, mUnknown34, mUnknown38, mUnknown3C; };
 struct Frame_800DF7CC;
 
-/* One of the mUnknown6 48-byte entries at +32 of an Actor_801C009C;
+/* One of the mUnknown6 48-byte entries at +32 of an AnmsSeqBank_t;
    AnmsPlaceBallObjects looks for the id 'JMA'. */
 struct AnmsActorProp_t {
     int mId;
     unsigned char mUnknown4[44];
 };
 
-struct Actor_801C009C {
+struct AnmsSeqBank_t {
     union {
         struct { unsigned short mUnknown0, mUnknown2; };
         int mUnknown0Word;
@@ -37,7 +37,7 @@ struct Actor_801C009C {
 
 /* One of the four 912-byte records at +128 of the block AnmsInit
    allocates. */
-struct AnmsCharacter_t : Params_80092E54 {
+struct AnmsCharacter_t : AnmsSceneParams_t {
     unsigned char mUnknownEC[0x2A0];
     int mUnknown38C;
 };
@@ -49,7 +49,7 @@ struct CondTable_t;
 struct AnmsScriptTable_t {
     unsigned char mUnknown0[4];
     int mUnknown4;
-    Actor_801C009C *mpUnknown8[1];
+    AnmsSeqBank_t *mpUnknown8[1];
 };
 
 /* One of the six 20-byte entries at +4 of AnmsState_t. */
@@ -103,7 +103,7 @@ struct AnmsQueueEntry_t {
     int mUnknown8;
     int mUnknownC;
     int mUnknown10;
-    Vector_80039F5C mUnknown14;
+    Vec3_t mUnknown14;
     void (*mpCallback20)(void *p);
     int mUnknown24;
 };
@@ -125,9 +125,9 @@ struct PlyrIKEntry_t {
     void *mpUnknown8;
     float mUnknownC;
     float mUnknown10;
-    Vector_80039F5C *mpUnknown14;
-    Vector_80039F5C mUnknown18;
-    Vector_80039F5C mUnknown24;
+    Vec3_t *mpUnknown14;
+    Vec3_t mUnknown18;
+    Vec3_t mUnknown24;
     int mUnknown30[3];
     unsigned char mUnknown3C;
     unsigned char mUnknown3D;
@@ -167,10 +167,10 @@ struct GameEndState_t {
 };
 
 extern "C" {
-Actor_801C009C *AnmsGetScript(int,int);
+AnmsSeqBank_t *AnmsGetScript(int,int);
 AnmsCharacter_t *AnmsGetScene(unsigned int);
 AnimPlayback_t *AnimPlaybackGet(unsigned int);
-Actor_801C009C *AnimPlaybackGetScript(unsigned int,int);
+AnmsSeqBank_t *AnimPlaybackGetScript(unsigned int,int);
 }
 
 /* Partial view of the object whose word +40 PlyrContactGetDodgeChance decodes as a

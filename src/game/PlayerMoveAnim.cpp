@@ -1,14 +1,14 @@
 /* Chooses a player's movement animation (stand, run, turn, reverse) from the current and
    wanted heading and speed; one function per movement state. */
 
-#include "game/Object_80039F5C.h"
+#include "game/PlyrInfo.h"
 #include "game/Ball.h"
 #include "game/AnimStCalls.h"
 
 extern "C" {
-int PlyrSurfaceTrySlip(Object_80039F5C *p);
-void PlyrTurnSetTarget(Object_80039F5C *p, int angle, int a, int b, float scale);
-int PlayerActionAnimIsPassReady(Object_80039F5C *p);
+int PlyrSurfaceTrySlip(PlyrInfo_t *p);
+void PlyrTurnSetTarget(PlyrInfo_t *p, int angle, int a, int b, float scale);
+int PlayerActionAnimIsPassReady(PlyrInfo_t *p);
 int ScrmGetDefenseTeam(void);
 int MathAngleDiff(int a, int b);
 }
@@ -24,10 +24,10 @@ extern float gPlyrMoveBackSpeed;
    reversal with PlayerMoveAnimCheckReverse. The keys are animation ids, the ones the
    animation player reports and starts. */
 
-extern "C" int PlayerMoveAnimWantsReverse(Object_80039F5C *p, int key)
+extern "C" int PlayerMoveAnimWantsReverse(PlyrInfo_t *p, int key)
 {
     PlyrMoveCmd_t *pNext = &p->mUnknown528;
-    Object_800B26B0 *pMotion = &p->mMotion;
+    Motion_t *pMotion = &p->mMotion;
     int result = 0;
 
     if (key == 74 && pNext->mUnknown0 != 0.0f
@@ -46,7 +46,7 @@ extern "C" int PlayerMoveAnimWantsReverse(Object_80039F5C *p, int key)
     return result;
 }
 
-extern "C" int PlayerMoveAnimCheckReverse(Object_80039F5C *p, unsigned short key)
+extern "C" int PlayerMoveAnimCheckReverse(PlyrInfo_t *p, unsigned short key)
 {
     int result = 0;
 
@@ -56,7 +56,7 @@ extern "C" int PlayerMoveAnimCheckReverse(Object_80039F5C *p, unsigned short key
     return result;
 }
 
-extern "C" int PlayerMoveAnimSelectByHeading(Object_80039F5C *p, int diff, unsigned short *pKey)
+extern "C" int PlayerMoveAnimSelectByHeading(PlyrInfo_t *p, int diff, unsigned short *pKey)
 {
     PlyrMoveCmd_t *pCur = &p->mUnknown512;
     PlyrMoveCmd_t *pNext = &p->mUnknown528;
@@ -93,7 +93,7 @@ extern "C" int PlayerMoveAnimSelectByHeading(Object_80039F5C *p, int diff, unsig
     return result;
 }
 
-extern "C" int PlayerMoveAnimSelectTurn(Object_80039F5C *p, int flag)
+extern "C" int PlayerMoveAnimSelectTurn(PlyrInfo_t *p, int flag)
 {
     PlyrMoveCmd_t *pCur = &p->mUnknown512;
     PlyrMoveCmd_t *pNext = &p->mUnknown528;
@@ -162,7 +162,7 @@ extern "C" int PlayerMoveAnimSelectTurn(Object_80039F5C *p, int flag)
     return key;
 }
 
-extern "C" void PlayerMoveAnimUpdateStand(Object_80039F5C *p)
+extern "C" void PlayerMoveAnimUpdateStand(PlyrInfo_t *p)
 {
     PlyrMoveCmd_t *pCur = &p->mUnknown512;
     PlyrMoveCmd_t *pNext = &p->mUnknown528;
@@ -198,7 +198,7 @@ extern "C" void PlayerMoveAnimUpdateStand(Object_80039F5C *p)
     }
 }
 
-extern "C" void PlayerMoveAnimUpdateHold(Object_80039F5C *p)
+extern "C" void PlayerMoveAnimUpdateHold(PlyrInfo_t *p)
 {
     PlyrMoveCmd_t *pCur = &p->mUnknown512;
     PlyrMoveCmd_t *pNext = &p->mUnknown528;
@@ -214,9 +214,9 @@ extern "C" void PlayerMoveAnimUpdateHold(Object_80039F5C *p)
     }
 }
 
-extern "C" void PlayerMoveAnimUpdateSpecial(Object_80039F5C *p);
+extern "C" void PlayerMoveAnimUpdateSpecial(PlyrInfo_t *p);
 
-extern "C" void PlayerMoveAnimUpdateMove(Object_80039F5C *p)
+extern "C" void PlayerMoveAnimUpdateMove(PlyrInfo_t *p)
 {
     int changed = 0;
     PlyrMoveCmd_t *pCur = &p->mUnknown512;
@@ -248,7 +248,7 @@ extern "C" void PlayerMoveAnimUpdateMove(Object_80039F5C *p)
     }
 }
 
-extern "C" void PlayerMoveAnimUpdateKeep(Object_80039F5C *p)
+extern "C" void PlayerMoveAnimUpdateKeep(PlyrInfo_t *p)
 {
     PlyrMoveCmd_t *pCur = &p->mUnknown512;
     PlyrMoveCmd_t *pNext = &p->mUnknown528;
@@ -258,7 +258,7 @@ extern "C" void PlayerMoveAnimUpdateKeep(Object_80039F5C *p)
     pNext->mUnknown0 = pCur->mUnknown0;
 }
 
-extern "C" void PlayerMoveAnimUpdateLimited(Object_80039F5C *p)
+extern "C" void PlayerMoveAnimUpdateLimited(PlyrInfo_t *p)
 {
     PlyrMoveCmd_t *pCur = &p->mUnknown512;
     PlyrMoveCmd_t *pNext = &p->mUnknown528;
@@ -325,7 +325,7 @@ extern "C" void PlayerMoveAnimUpdateLimited(Object_80039F5C *p)
     }
 }
 
-extern "C" void PlayerMoveAnimUpdateDefault(Object_80039F5C *p)
+extern "C" void PlayerMoveAnimUpdateDefault(PlyrInfo_t *p)
 {
     PlyrMoveCmd_t *pCur = &p->mUnknown512;
     PlyrMoveCmd_t *pNext = &p->mUnknown528;
@@ -340,7 +340,7 @@ extern "C" void PlayerMoveAnimUpdateDefault(Object_80039F5C *p)
     }
 }
 
-extern "C" void PlayerMoveAnimUpdateSpecial(Object_80039F5C *p)
+extern "C" void PlayerMoveAnimUpdateSpecial(PlyrInfo_t *p)
 {
     PlyrMoveCmd_t *pCur = &p->mUnknown512;
     PlyrMoveCmd_t *pNext = &p->mUnknown528;

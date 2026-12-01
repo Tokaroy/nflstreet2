@@ -22,24 +22,24 @@ extern "C" int HotRtIsRouteEligible(unsigned char (*pEntries)[4])
     return result;
 }
 
-extern "C" void HotRtBuildMessages(Object_80039F5C *p, Message_800F01CC *pMessages)
+extern "C" void HotRtBuildMessages(PlyrInfo_t *p, PlyrStateMsg_t *pMessages)
 {
     int count = 0;
 
-    memset(&pMessages[count], 0, sizeof(Message_800F01CC));
+    memset(&pMessages[count], 0, sizeof(PlyrStateMsg_t));
     pMessages[count].mId = 31;
     pMessages[count].mUnknown1[0] = 48;
     count++;
-    memset(&pMessages[count], 0, sizeof(Message_800F01CC));
+    memset(&pMessages[count], 0, sizeof(PlyrStateMsg_t));
     pMessages[count].mId = 19;
     pMessages[count].mUnknown1[0] = 40;
     pMessages[count].mUnknown1[1] = 32;
     pMessages[count].mUnknown1[2] = 255;
     count++;
-    memset(&pMessages[count], 0, sizeof(Message_800F01CC));
+    memset(&pMessages[count], 0, sizeof(PlyrStateMsg_t));
     pMessages[count].mId = 21;
     count++;
-    memset(&pMessages[count], 0, sizeof(Message_800F01CC));
+    memset(&pMessages[count], 0, sizeof(PlyrStateMsg_t));
     pMessages[count].mId = 0;
 }
 
@@ -74,13 +74,13 @@ static void _StrippedFillZeroThree(float *p)
 }
 }
 
-extern "C" Object_80039F5C *HotRtFindReceiver(void)
+extern "C" PlyrInfo_t *HotRtFindReceiver(void)
 {
-    Object_80039F5C *p = 0;
+    PlyrInfo_t *p = 0;
 
     if (AssignPlayHasSlots() != 0 && AssignGetPlayFlag16() == 0) {
         if (MiniGameGetType() == 4) {
-            Vector_80039F5C pos;
+            Vec3_t pos;
 
             BallGetPosition(BallGetCurrent(), &pos);
             return PlyrFindNearest(&pos, 0, ScrmGetOffenseTeam());
@@ -88,7 +88,7 @@ extern "C" Object_80039F5C *HotRtFindReceiver(void)
             int team = ScrmGetOffenseTeam();
             unsigned char count = 0;
             FieldPoint_t spot = ScrmGetBallSpot();
-            Object_80039F5C *pCandidates[3] = { 0 };
+            PlyrInfo_t *pCandidates[3] = { 0 };
             unsigned char i;
             unsigned int best;
             unsigned char lookup;
@@ -125,7 +125,7 @@ extern "C" Object_80039F5C *HotRtFindReceiver(void)
 extern "C" int HotRtAssignReceiver(int unused)
 {
     int result = 0;
-    Object_80039F5C *p = HotRtFindReceiver();
+    PlyrInfo_t *p = HotRtFindReceiver();
 
     if (p != 0) {
         result = 1;
@@ -135,15 +135,15 @@ extern "C" int HotRtAssignReceiver(int unused)
     return result;
 }
 
-extern "C" Message_800F01CC *HotRtGetPlayerMessages(Object_80039F5C *p)
+extern "C" PlyrStateMsg_t *HotRtGetPlayerMessages(PlyrInfo_t *p)
 {
-    Message_800F01CC *pFound = 0;
+    PlyrStateMsg_t *pFound = 0;
     unsigned char team = p->mIdBytes[2];
     unsigned int count = ScrmGetTeamPlayerCount(team);
     unsigned char i;
 
     for (i = 0; i < count; i++) {
-        Object_80039F5C *pObject = _HotRt_pState->mpObjects[team][i];
+        PlyrInfo_t *pObject = _HotRt_pState->mpObjects[team][i];
 
         if (pObject != 0 && pObject == p) {
             pFound = _HotRt_pState->mMessages[team][i];
@@ -167,7 +167,7 @@ extern "C" void HotRtCancel(int team)
     HudHideEvent31(team);
 }
 
-extern "C" void HotRtApplyMessages(Object_80039F5C *p, Message_800F01CC *pMessages)
+extern "C" void HotRtApplyMessages(PlyrInfo_t *p, PlyrStateMsg_t *pMessages)
 {
     unsigned char i;
     int result = 0xFFFF;

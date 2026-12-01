@@ -261,7 +261,7 @@ extern "C" int GameSkillPassesCoverRoll(int a, unsigned int value)
     return level == 0;
 }
 
-extern "C" float GameSkillScaleCatchChance(Object_80039F5C *p, float value)
+extern "C" float GameSkillScaleCatchChance(PlyrInfo_t *p, float value)
 {
     int team = p->mIdBytes[2];
 
@@ -348,7 +348,7 @@ extern "C" float GameSkillBoostCatchChance(int team, float value)
     return value;
 }
 
-extern "C" float GameSkillOffsetCatchChance(Object_80039F5C *p, float value)
+extern "C" float GameSkillOffsetCatchChance(PlyrInfo_t *p, float value)
 {
     if (p->mUnknown8 != 255) {
         if (GameSkillGetTeamLevel(ScrmGetOffenseTeam()) == 0) {
@@ -397,7 +397,7 @@ extern "C" float GameSkillAdjustJarChance(int team, float value)
     return value;
 }
 
-extern "C" int GameSkillScaleHitValue(Object_80039F5C *p, int value)
+extern "C" int GameSkillScaleHitValue(PlyrInfo_t *p, int value)
 {
     int team = p->mIdBytes[2];
     int flag = 0;
@@ -425,7 +425,7 @@ extern "C" int GameSkillScaleHitValue(Object_80039F5C *p, int value)
     return value;
 }
 
-extern "C" int GameSkillScalePursueDelay(Object_80039F5C *p, int value)
+extern "C" int GameSkillScalePursueDelay(PlyrInfo_t *p, int value)
 {
     int team = p->mIdBytes[2];
     int flag = 0;
@@ -534,7 +534,7 @@ extern "C" unsigned int GameSkillGetMoveBudget(int team)
     return result;
 }
 
-extern "C" short GameSkillScaleMoveDelay(Object_80039F5C *p, short value)
+extern "C" short GameSkillScaleMoveDelay(PlyrInfo_t *p, short value)
 {
     short result;
 
@@ -546,7 +546,7 @@ extern "C" short GameSkillScaleMoveDelay(Object_80039F5C *p, short value)
     return result;
 }
 
-extern "C" int GameSkillGetTackleTurnLimit(Object_80039F5C *p)
+extern "C" int GameSkillGetTackleTurnLimit(PlyrInfo_t *p)
 {
     int team = p->mIdBytes[2];
     int flag = 0;
@@ -572,7 +572,7 @@ extern "C" int GameSkillGetTackleTurnLimit(Object_80039F5C *p)
     }
 }
 
-extern "C" void GameSkillAdjustDiveChance(Object_80039F5C *p, float *pA, float *pB)
+extern "C" void GameSkillAdjustDiveChance(PlyrInfo_t *p, float *pA, float *pB)
 {
     int team = p->mIdBytes[2];
     int flag = 0;
@@ -596,7 +596,7 @@ extern "C" void GameSkillAdjustDiveChance(Object_80039F5C *p, float *pA, float *
     }
 }
 
-extern "C" void GameSkillScaleFumbleChance(Object_80039F5C *p, int *pValue)
+extern "C" void GameSkillScaleFumbleChance(PlyrInfo_t *p, int *pValue)
 {
     int team = p->mIdBytes[2];
     int flag = 0;
@@ -616,7 +616,7 @@ extern "C" void GameSkillScaleFumbleChance(Object_80039F5C *p, int *pValue)
     }
 }
 
-extern "C" int GameSkillAdjustContestedCatch(Object_80039F5C *p, signed char value)
+extern "C" int GameSkillAdjustContestedCatch(PlyrInfo_t *p, signed char value)
 {
     int team = p->mIdBytes[2];
     int flag = 0;
@@ -630,7 +630,7 @@ extern "C" int GameSkillAdjustContestedCatch(Object_80039F5C *p, signed char val
     return value;
 }
 
-extern "C" int GameSkillGetPitchThreshold(Object_80039F5C *p)
+extern "C" int GameSkillGetPitchThreshold(PlyrInfo_t *p)
 {
     int result;
 

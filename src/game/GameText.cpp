@@ -6,7 +6,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "game/Entry_80219044.h"
-#include "game/Object_80039F5C.h"
+#include "game/PlyrInfo.h"
 #include "game/ScrmPlayResult.h"
 #include <string.h>
 #include "game/TDbCompilePerformOp.h"
@@ -471,7 +471,7 @@ void GameTextQueuePlayerPortraits(void)
     void *pList = UIGLibraryGetGlobal(1);
     for (unsigned char team = 0; team < 2; ++team) {
         for (unsigned char index = 0; index < 7; ++index) {
-            Object_80039F5C *p = PlyrGet(team, index);
+            PlyrInfo_t *p = PlyrGet(team, index);
             if (p->mUnknown9[2] != 0) {
                 int id = MsgGameGetPlayerPortrait(p->mUnknown2908);
                 if (id > 630) {
@@ -866,7 +866,7 @@ void GameTextFormatWithCommas(int value, char *pText, int length)
     }
 }
 
-void GameTextFormatInitialAndName(Object_80039F5C *p, char *pText, int length)
+void GameTextFormatInitialAndName(PlyrInfo_t *p, char *pText, int length)
 {
     signed char initial = p->mUnknown2927[0];
     if (initial == 0 || initial == ' ') {

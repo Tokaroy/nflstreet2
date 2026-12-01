@@ -3,10 +3,10 @@
 
 #include "game/Point2.h"
 
-struct Object_80039F5C;
+struct PlyrInfo_t;
 
 extern "C" {
-void PossCalcBallSpot(Object_80039F5C *p, void *pBall, Point2_t *pOut, int a);
+void PossCalcBallSpot(PlyrInfo_t *p, void *pBall, Point2_t *pOut, int a);
 int PossCheckBallOut(void *pBall, Point2_t *pPos);
 }
 

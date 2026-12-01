@@ -3,7 +3,7 @@
    of the sound options is highlighted, pauses or resumes the music to match, and applies a
    changed widescreen setting when the screen closes. */
 #include "game/FELoop.h"
-#include "game/Object_80039F5C.h"
+#include "game/PlyrInfo.h"
 #include "engine/viewporttypes.h"
 #include "game/OptionsScreen.h"
 #include "game/SndgMusic.h"
@@ -22,7 +22,7 @@ extern "C" {
 int SndgChannelGetStream(int idx);
 void SndgChannelSetStream(int idx, int handle);
 void SndgChannelFadeStream(int idx, int a, int volume);
-void SndgChannelSetPosition(int idx, Vector_80039F5C *pos);
+void SndgChannelSetPosition(int idx, Vec3_t *pos);
 void SndgChannelPurgeStream(int idx);
 unsigned char SndgMusicGetSongCount(void);
 void SndgMusicPlaySong(int a, int b, int c);
@@ -270,7 +270,7 @@ int OptAudioHandleMessage(unsigned int id, OptAudioArgs_t *pParams, int c, int *
 
 void OptAudioUpdate(int unknown)
 {
-    Status_801F4834 status;
+    SndStreamPlayStatus_t status;
     unsigned short a;
     unsigned short b;
     SndStreamFile_t pair;

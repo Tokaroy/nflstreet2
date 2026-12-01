@@ -65,7 +65,7 @@ extern "C" void AudmonEventSend(void)
     StyleTrackerHandleAudioEvent(p);
 }
 
-extern "C" void AudmonEventPost(int type, Vector_80039F5C *pPos)
+extern "C" void AudmonEventPost(int type, Vec3_t *pPos)
 {
     AudmonEvent_t *p = AudmonEventGetRecord();
 
@@ -79,7 +79,7 @@ extern "C" void AudmonEventPost(int type, Vector_80039F5C *pPos)
     AudmonEventSend();
 }
 
-extern "C" void AudmonEventPostArgs(int type, Vector_80039F5C *pPos, int a, int b, int c)
+extern "C" void AudmonEventPostArgs(int type, Vec3_t *pPos, int a, int b, int c)
 {
     AudmonEvent_t *p = AudmonEventGetRecord();
 
@@ -96,7 +96,7 @@ extern "C" void AudmonEventPostArgs(int type, Vector_80039F5C *pPos, int a, int 
     AudmonEventSend();
 }
 
-extern "C" void AudmonEventPostId(int type, Vector_80039F5C *pPos, int id, int a, int b, int c)
+extern "C" void AudmonEventPostId(int type, Vec3_t *pPos, int id, int a, int b, int c)
 {
     AudmonEvent_t *p = AudmonEventGetRecord();
 

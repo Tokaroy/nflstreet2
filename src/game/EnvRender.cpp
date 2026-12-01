@@ -4,7 +4,7 @@
 #include "engine/vptmanager.h"
 #include "game/GameVpt.h"
 #include "game/InGame.h"
-#include "game/Object_80039F5C.h"
+#include "game/PlyrInfo.h"
 #include "game/skyobj.h"
 #include "game/EnvFogSettings.h"
 
@@ -12,7 +12,7 @@
 /* Item of the type-6 pool of src/game/EnvObj.cpp. */
 struct EnvObj {
     char mUnknown0[4];
-    Vector_80039F5C mUnknown4;
+    Vec3_t mUnknown4;
     char mUnknown10[4];
     int mUnknown14;
     char mUnknown18[8];
@@ -30,7 +30,7 @@ struct EnvObjOverlay {
 
 struct EnvViewport {
     char mUnknown0[4];
-    Vector_80039F5C mUnknown4;
+    Vec3_t mUnknown4;
 };
 
 extern "C" {
@@ -61,7 +61,7 @@ void ModelObjSetParamNop(Object_80235588 *p, int a);
 void ModelObjSetAmbientColor(Object_80235588 *p, int a, float b, float c, float d, float e);
 void ModelObjSetFlagsNop(Object_80235588 *p, int a);
 void ModelObjSetDepthOffset(Object_80235588 *p, float a);
-void ModelObjSetEyePos(Vector_80039F5C *p);
+void ModelObjSetEyePos(Vec3_t *p);
 void LLFogSetViewport(Viewport_t *p);
 void LLFogSetType(int a);
 void LLFogSetRange(float a, float b);

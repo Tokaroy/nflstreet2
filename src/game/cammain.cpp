@@ -20,7 +20,7 @@
    reference word). */
 struct CamFocusTarget_t {
     char mPad00[4];
-    Vector_80039F5C mPos;
+    Vec3_t mPos;
     char mPad10[0x14];
     int mUnknown24;
 };
@@ -37,11 +37,11 @@ extern CamFuncs_t CamFreeFloatDef;
 extern CamTypeDef_t _Replay_CamType;
 extern char gMiniGameJumpBall[];
 
-void PlyrRefSetPlayer(Object_80039F5C *p, int *pRef);
+void PlyrRefSetPlayer(PlyrInfo_t *p, int *pRef);
 CamMode_t *CamPlayGetDefMode(int id);
 void CamPlayGetPosLimits(int id, int mode, float *pA, float *pB);
 int MiniGameGetType(void);
-void MiniGameJumpBallGetCameraSpot(void *p, Vector_80039F5C *pOut);
+void MiniGameJumpBallGetCameraSpot(void *p, Vec3_t *pOut);
 int ScrmIsFieldFlipped(void);
 void CamConvertHdrToMatrix(void *p, GameCamera_t *pCamera);
 void CamSetZScale(GameCamera_t *pCamera, float value);
@@ -62,9 +62,9 @@ void MatPushUnit(void);
 void MatPop(void);
 void MatRotX(int angle);
 void MatRotZ(int angle);
-void MatTranslate(Vector_80039F5C *pPos);
-void Vec3Add(Vector_80039F5C *pOut, Vector_80039F5C *pA, Vector_80039F5C *pB);
-void Vec3Mat34Mul(Vector_80039F5C *pOut, Vector_80039F5C *pIn);
+void MatTranslate(Vec3_t *pPos);
+void Vec3Add(Vec3_t *pOut, Vec3_t *pA, Vec3_t *pB);
+void Vec3Mat34Mul(Vec3_t *pOut, Vec3_t *pIn);
 
 void CamInterpUpdateSnap(CamInterp_t *pInterp, int steps);
 }
@@ -84,7 +84,7 @@ CamTypeDefEntry_t _CamMainTypeDefs[5] = {
 };
 }
 
-static inline void ZeroVector(Vector_80039F5C *pVec)
+static inline void ZeroVector(Vec3_t *pVec)
 {
     pVec->mX = pVec->mY = pVec->mZ = 0.0f;
 }
@@ -96,7 +96,7 @@ unsigned char CamMainIsFlipped(GameCamera_t *pCamera)
     return ((pCamera->mUnknown94 >> 3) & 1) ^ ScrmIsFieldFlipped();
 }
 
-void CamMainFlipPos(Vector_80039F5C *pVec)
+void CamMainFlipPos(Vec3_t *pVec)
 {
     pVec->mX = -pVec->mX;
     pVec->mY = -pVec->mY;
@@ -115,7 +115,7 @@ void _CamMainProcessFollow(GameCamera_t *pCamera)
             CamMainWarpToDest(pCamera);
             pCamera->mUnknown94 &= ~4;
         } else {
-            Vector_80039F5C pos;
+            Vec3_t pos;
 
             _CamMainGetFocusPos(pCamera->mUnknownA8, pCamera->mUnknownAC, &pCamera->mUnknownB8);
             _CamMainCalcFollowPos(pCamera, &pCamera->mUnknownB8, &pos);
@@ -133,10 +133,10 @@ void _CamMainProcessFollow(GameCamera_t *pCamera)
     }
 }
 
-void _CamMainCalcFollowPos(GameCamera_t *pCamera, Vector_80039F5C *pTarget, Vector_80039F5C *pOut)
+void _CamMainCalcFollowPos(GameCamera_t *pCamera, Vec3_t *pTarget, Vec3_t *pOut)
 {
-    Vector_80039F5C offset;
-    Vector_80039F5C target;
+    Vec3_t offset;
+    Vec3_t target;
 
     offset.mX = pCamera->mUnknownC4;
     offset.mY = pCamera->mUnknownC8;
@@ -160,7 +160,7 @@ void _CamMainCalcFollowPos(GameCamera_t *pCamera, Vector_80039F5C *pTarget, Vect
     }
 }
 
-void _CamMainGetCameraPos(GameCamera_t *pCamera, Vector_80039F5C *pOut)
+void _CamMainGetCameraPos(GameCamera_t *pCamera, Vec3_t *pOut)
 {
     if (pCamera->mUnknown98 == 0) {
         pOut->mX = pCamera->mUnknown2C;
@@ -171,12 +171,12 @@ void _CamMainGetCameraPos(GameCamera_t *pCamera, Vector_80039F5C *pOut)
 
 /* Position of a camera target: kind 1 is a ball index, 2 a packed object
    reference, 3 to 5 a CamFocusTarget_t pointer. */
-void _CamMainGetFocusPos(int kind, int ref, Vector_80039F5C *pOut)
+void _CamMainGetFocusPos(int kind, int ref, Vec3_t *pOut)
 {
     switch (kind) {
     case 1: {
         Ball_t *pBall = BallGet(ref);
-        Object_80039F5C *pObject = BallGetHolder(pBall);
+        PlyrInfo_t *pObject = BallGetHolder(pBall);
 
         if (pObject == 0) {
             BallGetPosition(pBall, pOut);
@@ -191,7 +191,7 @@ void _CamMainGetFocusPos(int kind, int ref, Vector_80039F5C *pOut)
         break;
     }
     case 2: {
-        Object_80039F5C *pObject = PlyrRefGetPlayer(&ref);
+        PlyrInfo_t *pObject = PlyrRefGetPlayer(&ref);
 
         pOut->mX = pObject->mMotion.mPos.mX;
         pOut->mY = pObject->mMotion.mPos.mY;
@@ -246,8 +246,8 @@ void _CamMainGetFocusOrient(int kind, int ref, int *pAngles)
 
 void _CamMainGetAngleToFocus(GameCamera_t *pCamera, int *pAngles)
 {
-    Vector_80039F5C from;
-    Vector_80039F5C to;
+    Vec3_t from;
+    Vec3_t to;
     int angles[3];
     float dz;
     float c;
@@ -413,7 +413,7 @@ void CamMainFollowBall(GameCamera_t *pCamera)
     CamMainFollow(pCamera, 1, BallGetCurrentIndex(), 0);
 }
 
-void CamMainSetOffset(GameCamera_t *pCamera, Vector_80039F5C *pOffset)
+void CamMainSetOffset(GameCamera_t *pCamera, Vec3_t *pOffset)
 {
     switch (pCamera->mUnknown98) {
     case 0:
@@ -527,7 +527,7 @@ void CamMainSetActive(GameCamera_t *pCamera, int on, int a, int b)
 
 void CamMainWarpToDest(GameCamera_t *pCamera)
 {
-    Vector_80039F5C pos;
+    Vec3_t pos;
     int angles[3];
 
     switch (pCamera->mUnknown98) {
@@ -617,8 +617,8 @@ void CamMainUpdate(void *p, GameCamera_t *pCamera)
     }
 }
 
-void CamEaseVecStart(CamEaseVec_t *pEase, Vector_80039F5C *pBase, Vector_80039F5C *pFrom,
-                 Vector_80039F5C *pTo, float fromScale, float toScale, CamInterpFunc_t update,
+void CamEaseVecStart(CamEaseVec_t *pEase, Vec3_t *pBase, Vec3_t *pFrom,
+                 Vec3_t *pTo, float fromScale, float toScale, CamInterpFunc_t update,
                  float time)
 {
     pEase->mBase.mX = pBase->mX;
@@ -636,7 +636,7 @@ void CamEaseVecStart(CamEaseVec_t *pEase, Vector_80039F5C *pBase, Vector_80039F5
 
 void CamEaseVecUpdate(CamEaseVec_t *pEase, int steps)
 {
-    Vector_80039F5C offset;
+    Vec3_t offset;
     int angles[3];
 
     pEase->mX.mUpdate(&pEase->mX, steps);

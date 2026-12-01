@@ -11,7 +11,7 @@
 #include "game/fn_801F40F4.h"
 #include "game/Vec3Magnitude.h"
 #include "game/SyncRandGetRange.h"
-#include "game/Object_80039F5C.h"
+#include "game/PlyrInfo.h"
 #include "engine/spchevnt.h"
 #include "engine/Speech.h"
 
@@ -49,7 +49,7 @@ extern char File_ChatdataStr[];
 int SndgChannelGetStream(int a);
 void SndgChannelSetVolume(int idx, unsigned char percent);
 void SndgChannelFadeStream(int a, int b, int c);
-void SndgChannelSetPosition(int a, Vector_80039F5C *pPos);
+void SndgChannelSetPosition(int a, Vec3_t *pPos);
 void SndgSetVolumeOption(int a, unsigned char b);
 void SndgSpchHandleEvent(AudmonEvent_t *pRecord);
 void SndgSpchClearPlayFlags(int a);
@@ -380,8 +380,8 @@ extern "C" void SpchIGInitFrontEnd(void)
 
 extern "C" void SpchIGUpdate(void)
 {
-    Status_801F4834 status;
-    Vector_80039F5C pos;
+    SndStreamPlayStatus_t status;
+    Vec3_t pos;
     int handle;
     int first;
     int second;
@@ -492,7 +492,7 @@ extern "C" void SpchIGResumeChannel(int index)
 
 extern "C" void SpchIGStopChannel(int index)
 {
-    Status_801F4834 status;
+    SndStreamPlayStatus_t status;
 
     if (SpchIGGetChannelStream(index) != 0) {
         SndStreamGetStatus(SpchIGGetChannelStream(index), &status);
@@ -528,9 +528,9 @@ extern "C" void SpchIGPurgeChannel(int index)
 
 extern "C" void SpchIGFindNearestOpponent(int handle)
 {
-    Vector_80039F5C delta;
-    Object_80039F5C *pObject;
-    Object_80039F5C *pOther;
+    Vec3_t delta;
+    PlyrInfo_t *pObject;
+    PlyrInfo_t *pOther;
     int *pNearest;
     int team;
     unsigned short i;
@@ -589,7 +589,7 @@ extern "C" void SpchIGSetCommentaryOn(unsigned char value)
 
 extern "C" int SpchIGIsChannelIdle(int index)
 {
-    Status_801F4834 status;
+    SndStreamPlayStatus_t status;
 
     SndStreamGetStatus(SpchIGGetChannelStream(index), &status);
     return status.mUnknown0 == 0;

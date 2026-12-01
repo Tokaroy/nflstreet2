@@ -2,7 +2,7 @@
 #define GAME_FEPLYRMODEL_H
 
 #include "engine/AnimChannel.h"
-#include "game/Object_8003DEC4.h"
+#include "game/PlyrObj.h"
 
 /* Argument of MotionClear, MotionIntegrate and MotionApplyInput. */
 struct Object_800B267C {
@@ -23,7 +23,7 @@ struct FEPlyrModel_t {
     char mUnknown0[1];
     unsigned char mUnknown1;
     char mUnknown2[2];
-    Object_8003DEC4 *mUnknown4;
+    PlyrObj_t *mUnknown4;
     unsigned char mUnknown8;
     unsigned char mUnknown9;
     char mUnknown10[2];

@@ -32,8 +32,8 @@ extern "C" void GameEndHideTeams(void)
 
     count = ScrmGetTeamPlayerCount(0);
     for (i = 0; i < count; i++) {
-        Object_80039F5C *p = PlyrGet(0, i);
-        Block_80170E64 *pBlock;
+        PlyrInfo_t *p = PlyrGet(0, i);
+        ObjModel_t *pBlock;
 
         p->mMotion.mPos.mX = 55.0f;
         p->mMotion.mPos.mY = -100.0f;
@@ -44,8 +44,8 @@ extern "C" void GameEndHideTeams(void)
     }
     count = ScrmGetTeamPlayerCount(1);
     for (i = 0; i < count; i++) {
-        Object_80039F5C *p = PlyrGet(1, i);
-        Block_80170E64 *pBlock;
+        PlyrInfo_t *p = PlyrGet(1, i);
+        ObjModel_t *pBlock;
 
         p->mMotion.mPos.mX = 55.0f;
         p->mMotion.mPos.mY = -100.0f;
@@ -61,7 +61,7 @@ extern "C" void GameEndShowTeams(void)
 {
     unsigned short count = 7;
     unsigned short i;
-    Block_80170E64 *p;
+    ObjModel_t *p;
 
     for (i = 0; i < count; i++) {
         p = PlyrGet(0, i)->mpUnknown4;
@@ -78,7 +78,7 @@ extern "C" void GameEndLoadScene(int a, int b)
 {
     char *pBuffer;
     int size;
-    Params_80092E54 request;
+    AnmsSceneParams_t request;
 
     if (a == 9999) {
         return;
@@ -137,11 +137,11 @@ extern "C" void GameEndCastScene(GameEndSlot_t *pEntries, int index)
     int winner = ScrmGetWinner();
 
     if (!(_GameEnd_pState->mUnknown16 & 0x80)) {
-        Actor_801C009C *pActor = AnmsGetScript(pEntries[index].mUnknown0, 5);
+        AnmsSeqBank_t *pActor = AnmsGetScript(pEntries[index].mUnknown0, 5);
         GameEndHideTeams();
         for (unsigned int j = 0; j < pActor->mUnknown4; j++) {
             int slot = AnmsGetPinnedTagIndex(AnimSeqncrGetPlayerPtr(pActor, j)->mUnknown0);
-            Object_80039F5C *p = StoryEventsFindLineupPlayer(pEntries[index].mUnknown0, slot);
+            PlyrInfo_t *p = StoryEventsFindLineupPlayer(pEntries[index].mUnknown0, slot);
 
             if (p != 0) {
                 p->mUnknown9[2] = 1;
@@ -189,9 +189,9 @@ extern "C" void GameEndCastScene(GameEndSlot_t *pEntries, int index)
 
 extern "C" void GameEndPostSceneSpeech(GameEndSlot_t *pEntries, int index)
 {
-    Object_80039F5C *pObject = 0;
-    Object_80039F5C *pOther = 0;
-    Actor_801C009C *pActor;
+    PlyrInfo_t *pObject = 0;
+    PlyrInfo_t *pOther = 0;
+    AnmsSeqBank_t *pActor;
     int key;
 
     if (!(_GameEnd_pState->mUnknown16 & 0x80)) {
@@ -201,9 +201,9 @@ extern "C" void GameEndPostSceneSpeech(GameEndSlot_t *pEntries, int index)
         pActor = AnmsGetScript(pEntries[index].mUnknown0, 2);
         key = AnmsBankGetEntryParam(2, (unsigned short)pEntries[index].mUnknown0);
     }
-    pObject = (Object_80039F5C *)AnmsGetPinnedPlayer(AnmsGetPinnedTagIndex(AnimSeqncrGetPlayerPtr(pActor, 0)->mUnknown0));
+    pObject = (PlyrInfo_t *)AnmsGetPinnedPlayer(AnmsGetPinnedTagIndex(AnimSeqncrGetPlayerPtr(pActor, 0)->mUnknown0));
     if (pActor->mUnknown4 > 1) {
-        pOther = (Object_80039F5C *)AnmsGetPinnedPlayer(AnmsGetPinnedTagIndex(AnimSeqncrGetPlayerPtr(pActor, 1)->mUnknown0));
+        pOther = (PlyrInfo_t *)AnmsGetPinnedPlayer(AnmsGetPinnedTagIndex(AnimSeqncrGetPlayerPtr(pActor, 1)->mUnknown0));
     }
     if (!(_GameEnd_pState->mUnknown16 & 0x80)) {
         AnmsFindPlayerPair(key, &pObject, &pOther);
@@ -281,7 +281,7 @@ extern "C" void GameEndClearPlayerMessages(void)
     unsigned char i;
 
     for (i = 0; i <= 6; i++) {
-        Object_80039F5C *p = PlyrGet(0, i);
+        PlyrInfo_t *p = PlyrGet(0, i);
 
         PlyrClearPendingMsg(p, 0);
         PlyrStateQueueClear(0, p->mQueue);
@@ -631,8 +631,8 @@ extern "C" int GameEndUpdateLeaderScene(void *p, float dt)
 
     if (InGameEndGameIsOpen() != 0) {
         if (AnmsUpdateScene(_GameEnd_pState->mUnknown8) == 0) {
-            Message_800F01CC message;
-            Object_80039F5C *pObject;
+            PlyrStateMsg_t message;
+            PlyrInfo_t *pObject;
 
             memset(&message, 0, sizeof(message));
             message.mId = 9;
@@ -876,7 +876,7 @@ extern "C" void GameEndResetPlayerStates(void)
         unsigned int index;
 
         for (index = 0; index < count; index++) {
-            Object_80039F5C *p = PlyrGet((unsigned char)i, index);
+            PlyrInfo_t *p = PlyrGet((unsigned char)i, index);
 
             PlyrStateQueueExitAndClear(0, p->mpState, p);
         }
@@ -895,9 +895,9 @@ extern "C" void GameEndLoadLeaderScene(void)
 
 extern "C" void GameEndSetupLeaderScene(void)
 {
-    Message_800F01CC message;
-    Object_80039F5C *pObject0;
-    Object_80039F5C *pObject1;
+    PlyrStateMsg_t message;
+    PlyrInfo_t *pObject0;
+    PlyrInfo_t *pObject1;
     unsigned int i;
 
     memset(&message, 0, sizeof(message));
@@ -912,7 +912,7 @@ extern "C" void GameEndSetupLeaderScene(void)
         unsigned int index;
 
         for (index = 0; index < count; index++) {
-            Object_80039F5C *p = PlyrGet((unsigned char)i, index);
+            PlyrInfo_t *p = PlyrGet((unsigned char)i, index);
 
             PlyrStateQueueExitAndClear(0, p->mpState, p);
             if (p != pObject0 && p != pObject1) {

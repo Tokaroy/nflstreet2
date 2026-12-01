@@ -20,7 +20,7 @@ extern "C" int AnimPlaybackSlotAcquire(AnimPlayback_t *pPlayback, int *pSlot)
 {
     int load = 1;
     unsigned int i = 0;
-    Actor_801C009C *pActor = AnimPlaybackGetScript(pPlayback->mUnknown0, pPlayback->mUnknown4);
+    AnmsSeqBank_t *pActor = AnimPlaybackGetScript(pPlayback->mUnknown0, pPlayback->mUnknown4);
     int id = pActor->mUnknown2 + _AnimPlayback_aiSlotBase[pPlayback->mUnknown4];
 
     for (i = 0; i < 2; i++) {
@@ -156,7 +156,7 @@ extern "C" void AnimPlaybackSysShutdown(void)
 
 /* The request is the 48-byte AnimPlayback_t record that is stored into
    the free slot. */
-extern "C" int AnimPlaybackStart(Params_80096A58 *pParams)
+extern "C" int AnimPlaybackStart(AnimPlaybackParams_t *pParams)
 {
     AnimPlayback_t *pPlayback = (AnimPlayback_t *)pParams;
     int index = AnimPlaybackFindFree();
@@ -248,10 +248,10 @@ extern "C" AnimPlayback_t *AnimPlaybackGet(unsigned int index)
     return p;
 }
 
-extern "C" Actor_801C009C *AnimPlaybackGetScript(unsigned int a, int b)
+extern "C" AnmsSeqBank_t *AnimPlaybackGetScript(unsigned int a, int b)
 {
     AnmsScriptTable_t *pTable = AnimPlaybackGetTable(b);
-    Actor_801C009C *pActor;
+    AnmsSeqBank_t *pActor;
 
     if (a < pTable->mUnknown4) {
         pActor = pTable->mpUnknown8[a];

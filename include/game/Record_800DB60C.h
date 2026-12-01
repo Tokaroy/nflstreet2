@@ -1,7 +1,7 @@
 #ifndef GAME_RECORD_800DB60C_H
 #define GAME_RECORD_800DB60C_H
 
-#include "game/Object_80039F5C.h"
+#include "game/PlyrInfo.h"
 
 /* Record passed as the first argument of PlayerActionAnimPitchTryStart and PlayerActionAnimArmPitch.
    The accessed prefix is declared; the original full size is not established. */
@@ -17,7 +17,7 @@ struct Record_800DB60C {
 };
 
 extern "C" {
-void PlayerActionAnimPitchTryStart(Record_800DB60C *pRecord, Object_80039F5C *p);
+void PlayerActionAnimPitchTryStart(Record_800DB60C *pRecord, PlyrInfo_t *p);
 }
 
 #endif

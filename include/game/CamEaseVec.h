@@ -2,16 +2,16 @@
 #define GAME_CAMEASEVEC_H
 
 #include "game/CamInterp.h"
-#include "game/Object_80039F5C.h"
+#include "game/PlyrInfo.h"
 
 /* Three eased angles and an eased distance around mBase; CamEaseVecUpdate
    advances them and leaves the resulting point in mResult. */
 struct CamEaseVec_t {
-    Vector_80039F5C mBase;
+    Vec3_t mBase;
     CamInterp_t mX;
     CamInterp_t mY;
     CamInterp_t mZ;
-    Vector_80039F5C mResult;
+    Vec3_t mResult;
     CamInterp_t mScale;
 };
 

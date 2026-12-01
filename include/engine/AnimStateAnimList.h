@@ -2,7 +2,7 @@
 #define ENGINE_ANIMSTATEANIMLIST_H
 
 /* The state animation list types alone, without the animation library prototypes, so that game
-   files which keep their own caller view of AnimFileGetStateAnimList (include/game/Table_80089904.h) can
+   files which keep their own caller view of AnimFileGetStateAnimList (include/game/AnimFileStateAnimList.h) can
    declare storage of the list's real type. include/engine/animemot.h includes this header. */
 
 typedef struct AnimListEntry_t {

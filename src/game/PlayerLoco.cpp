@@ -4,12 +4,12 @@
    blend set, set the two pose elements and scale the cycle duration with the
    player's speed. */
 #include <string.h>
-#include "game/Block_801BE60C.h"
-#include "game/Object_80039F5C.h"
+#include "game/AnimStStateData.h"
+#include "game/PlyrInfo.h"
 #include "game/AnimMomentumActor.h"
 #include "game/LocoBlendSet.h"
 #include "game/Object_801BBD5C.h"
-#include "game/Table_80089904.h"
+#include "game/AnimFileStateAnimList.h"
 #include "game/Ball.h"
 #include "game/AnimChanStartAnim.h"
 #include "game/AnimStCalls.h"
@@ -17,18 +17,18 @@
 #include "game/Vec3Magnitude.h"
 
 extern "C" {
-int PlayerAnimTablePickBest(Table_80089904 *pTable, const unsigned char *pValues);
-int PlayerAnimTablePickRandomBest(Table_80089904 *pTable, Key_80110630 *pKey);
+int PlayerAnimTablePickBest(AnimFileStateAnimList_t *pTable, const unsigned char *pValues);
+int PlayerAnimTablePickRandomBest(AnimFileStateAnimList_t *pTable, Key_80110630 *pKey);
 int AnimChanIsMirrored(AnimChannel_t *pEntry);
 void AnimChanSetMirrored(AnimChannel_t *pEntry, int value);
 void AnimMomentumInit(AnimMomentum_t *p, AnimMomentumActor_t *pOther, int entry);
 void AnimMomentumUpdate(AnimMomentum_t *p, AnimMomentumActor_t *pOther);
-void PlyrHandSetPoseByKey(Object_80039F5C *p, int a, int b, int c);
+void PlyrHandSetPoseByKey(PlyrInfo_t *p, int a, int b, int c);
 int PreSnapIsReady(void *p);
 int PlayerLocoFindSampleIndex(Object_801BBD5C *pObject, float value);
-float PlayerLocoUpdateBlendWeights(int index, Block_801BE60C *pBlock, LocoBlendSet_t *pObject, AnimChannel_t *pEntries,
+float PlayerLocoUpdateBlendWeights(int index, AnimStStateData_t *pBlock, LocoBlendSet_t *pObject, AnimChannel_t *pEntries,
                   float value);
-int PlayerActionAnimIsPassReady(Object_80039F5C *p);
+int PlayerActionAnimIsPassReady(PlyrInfo_t *p);
 Object_801BBD5C *AnimFileGetStateData(unsigned short a, unsigned short b);
 void AnimSeqSetDuration(AnimSeq_t *p, float value);
 int MathArcTan2(float y, float x);
@@ -37,8 +37,8 @@ void Vec2Sub(void *pOut, void *pA, void *pB);
 
 extern void *gPreSnapPhase;
 
-int PlayerMoveGetKind(Object_80039F5C *p);
-int PlayerMoveIsVariantPending(Object_80039F5C *p);
+int PlayerMoveGetKind(PlyrInfo_t *p);
+int PlayerMoveIsVariantPending(PlyrInfo_t *p);
 }
 
 /* Payload that AnimStGetStateData returns for this handler's key: the channel index
@@ -48,8 +48,8 @@ struct PlayerLocoMomentumPayload_t {
     AnimMomentum_t mState;
 };
 
-extern "C" int PlayerLocoHandleMomentumState(Table_80089904 *pTable, unsigned short key, void *pRecord,
-                                             AnimChannel_t *pEntries, Object_80039F5C *p, unsigned int phase)
+extern "C" int PlayerLocoHandleMomentumState(AnimFileStateAnimList_t *pTable, unsigned short key, void *pRecord,
+                                             AnimChannel_t *pEntries, PlyrInfo_t *p, unsigned int phase)
 {
     PlayerLocoMomentumPayload_t *pPayload = (PlayerLocoMomentumPayload_t *)AnimStGetStateData(p->mpUnknown792, key);
 
@@ -80,7 +80,7 @@ extern "C" int PlayerLocoHandleMomentumState(Table_80089904 *pTable, unsigned sh
     return 0;
 }
 
-extern "C" void PlayerLocoSetupBlendSets(Table_80089904 *pTable, Block_801BE60C *pBlock, Object_80039F5C *p)
+extern "C" void PlayerLocoSetupBlendSets(AnimFileStateAnimList_t *pTable, AnimStStateData_t *pBlock, PlyrInfo_t *p)
 {
     pBlock->mpUnknown18 = 0;
     pBlock->mpUnknown14 = 0;
@@ -117,9 +117,9 @@ extern "C" void PlayerLocoSetupBlendSets(Table_80089904 *pTable, Block_801BE60C 
     pBlock->mUnknown20.mUnknown16 = pBlock->mUnknown20.mUnknown17;
 }
 
-extern "C" void PlayerLocoSetPoseElements(Table_80089904 *pTable, Object_80039F5C *p, int index, int swap)
+extern "C" void PlayerLocoSetPoseElements(AnimFileStateAnimList_t *pTable, PlyrInfo_t *p, int index, int swap)
 {
-    Info_80089904 *pInfo = pTable->mEntries[index].mpInfo;
+    AnimFileStateAnimInfo_t *pInfo = pTable->mEntries[index].mpInfo;
     unsigned char a = pInfo->mType;
     unsigned char b = pInfo->mUnknown6;
 
@@ -134,7 +134,7 @@ extern "C" void PlayerLocoSetPoseElements(Table_80089904 *pTable, Object_80039F5
     }
 }
 
-extern "C" void PlayerLocoSelectSecondaryState(Table_80089904 *pTable, Block_801BE60C *pBlock, Object_80039F5C *p, int swap)
+extern "C" void PlayerLocoSelectSecondaryState(AnimFileStateAnimList_t *pTable, AnimStStateData_t *pBlock, PlyrInfo_t *p, int swap)
 {
     unsigned char values[4];
 
@@ -147,7 +147,7 @@ extern "C" void PlayerLocoSelectSecondaryState(Table_80089904 *pTable, Block_801
     PlayerLocoSetupBlendSets(pTable, pBlock, p);
 }
 
-extern "C" void PlayerLocoSelectStates(Table_80089904 *pTable, Block_801BE60C *pBlock, Object_80039F5C *p, int swap)
+extern "C" void PlayerLocoSelectStates(AnimFileStateAnimList_t *pTable, AnimStStateData_t *pBlock, PlyrInfo_t *p, int swap)
 {
     unsigned char values[4];
 
@@ -158,7 +158,7 @@ extern "C" void PlayerLocoSelectStates(Table_80089904 *pTable, Block_801BE60C *p
     PlayerLocoSelectSecondaryState(pTable, pBlock, p, swap);
 }
 
-extern "C" int PlayerLocoSelectBlendSet(Object_80039F5C *p, Block_801BE60C *pBlock, unsigned char *pKind)
+extern "C" int PlayerLocoSelectBlendSet(PlyrInfo_t *p, AnimStStateData_t *pBlock, unsigned char *pKind)
 {
     unsigned char id = 0;
     int changed = 0;
@@ -203,7 +203,7 @@ extern "C" int PlayerLocoSelectBlendSet(Object_80039F5C *p, Block_801BE60C *pBlo
     return changed;
 }
 
-extern "C" int PlayerLocoGetBlendIndex(Object_80039F5C *p, Object_801BBD5C *pObject)
+extern "C" int PlayerLocoGetBlendIndex(PlyrInfo_t *p, Object_801BBD5C *pObject)
 {
     float value = p->mMotion.mUnknown28;
 
@@ -213,7 +213,7 @@ extern "C" int PlayerLocoGetBlendIndex(Object_80039F5C *p, Object_801BBD5C *pObj
     return PlayerLocoFindSampleIndex(pObject, value);
 }
 
-extern "C" void PlayerLocoSetCycleDuration(float value, Block_801BE60C *pBlock, LocoBlendSet_t *pObject,
+extern "C" void PlayerLocoSetCycleDuration(float value, AnimStStateData_t *pBlock, LocoBlendSet_t *pObject,
                                            AnimChannel_t *pRecords)
 {
     pBlock->mUnknown20.mUnknown10 = PlayerLocoUpdateBlendWeights(pBlock->mUnknown20.mUnknown14Half, pBlock, pObject, pRecords, value);
@@ -225,7 +225,7 @@ extern "C" void PlayerLocoSetCycleDuration(float value, Block_801BE60C *pBlock, 
     }
 }
 
-extern "C" int PlayerLocoIsEngaged(Object_80039F5C *p, int a)
+extern "C" int PlayerLocoIsEngaged(PlyrInfo_t *p, int a)
 {
     Block_8011E240 *pBlock = &p->mBlock1032;
     int result = 0;
@@ -243,7 +243,7 @@ extern "C" int PlayerLocoIsEngaged(Object_80039F5C *p, int a)
                 if (pBlock->mUnknown20 == 1) {
                     result = 1;
                 } else {
-                    Object_80039F5C *pOther = PlyrRefGetPlayer(&pBlock->mUnknown4);
+                    PlyrInfo_t *pOther = PlyrRefGetPlayer(&pBlock->mUnknown4);
                     if (pOther) {
                         Pair_802270A4 delta;
                         Vec2Sub(&delta, &pOther->mMotion, &p->mMotion);
@@ -263,7 +263,7 @@ extern "C" int PlayerLocoIsEngaged(Object_80039F5C *p, int a)
     return result;
 }
 
-extern "C" int PlayerLocoUseAltCategory(Object_80039F5C *, Object_80039F5C *, int, int)
+extern "C" int PlayerLocoUseAltCategory(PlyrInfo_t *, PlyrInfo_t *, int, int)
 {
     int mode = GamePlayGetMode();
 
@@ -273,12 +273,12 @@ extern "C" int PlayerLocoUseAltCategory(Object_80039F5C *, Object_80039F5C *, in
     return 0;
 }
 
-extern "C" int PlayerLocoUseSpecialCategory(Object_80039F5C *)
+extern "C" int PlayerLocoUseSpecialCategory(PlyrInfo_t *)
 {
     return 0;
 }
 
-extern "C" int PlayerLocoGetPrimaryCategory(Object_80039F5C *p, int team, int a, unsigned char *pOut)
+extern "C" int PlayerLocoGetPrimaryCategory(PlyrInfo_t *p, int team, int a, unsigned char *pOut)
 {
     int result;
 

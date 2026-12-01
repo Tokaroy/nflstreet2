@@ -5,7 +5,7 @@
 #include "game/GamePlayGetMode.h"
 #include <string.h>
 #include "game/fn_801D2B7C.h"
-#include "game/Object_80039F5C.h"
+#include "game/PlyrInfo.h"
 
 /* Registration of one record type: active flag, sub-record count and update callback. */
 struct CollideTypeReg_t {
@@ -217,8 +217,8 @@ extern "C" void CollideTestPair(CollideObject_t *pA, CollideObject_t *pB)
     radiusA = pA->mUnknown18;
     radiusB = pB->mUnknown18;
     if (GamePlayGetMode() == 2 && pA->mUnknown2E == 0 && pB->mUnknown2E == 0) {
-        Object_80039F5C *pObjectA = PlyrRefGetPlayer(&pA->mUnknown28);
-        Object_80039F5C *pObjectB = PlyrRefGetPlayer(&pB->mUnknown28);
+        PlyrInfo_t *pObjectA = PlyrRefGetPlayer(&pA->mUnknown28);
+        PlyrInfo_t *pObjectB = PlyrRefGetPlayer(&pB->mUnknown28);
 
         if ((pObjectA->mId >> 8 & 0xFF) == ScrmGetDefenseTeam() && (pObjectB->mId >> 8 & 0xFF) == ScrmGetDefenseTeam()) {
             pA->mUnknown18 += 0.4f;

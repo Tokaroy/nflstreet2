@@ -192,7 +192,7 @@ extern "C" void PlayCallSetupDefense(void)
 
 extern "C" void PlayCallStartHuddleScene(void)
 {
-    Params_80096A58 params;
+    AnimPlaybackParams_t params;
     int pick = _PlayCall_iLastHuddleScene;
 
     _PlayCall_pState->mUnknown14 = -1;
@@ -426,7 +426,7 @@ void PlayCallPhase::OnUpdate(float dt)
 
     int count = GameClockGetTimerValue(3);
     if (count != _PlayCall_iShownClock && count >= 0) {
-        Arg_8021D7B8 arg;
+        UISHintArgT arg;
         _PlayCall_iShownClock = count;
         arg.i = count;
         UISProcessHint(gUISMainInfo, 0x80000007, 1, &arg);
@@ -500,7 +500,7 @@ extern "C" void PlayCallSetupTeam(int team)
     PlayBookFormation_t *pTeam = PlayBookGetFormation(team);
     int count = ScrmGetTeamPlayerCount(team);
     for (; i < count; i++) {
-        Object_80039F5C *p = PlyrGet(team, i);
+        PlyrInfo_t *p = PlyrGet(team, i);
         ids[i] = p->mUnknown2908;
         PlaySetGetEntryRoles(pTeam, i, &a, &b);
         p->mUnknown2914 = a;

@@ -9085,7 +9085,7 @@
             "evidence": "evidence.tsv source-form 0x8014F19C-0x8014F36C"
           },
           {
-            "function": "IsBestPlayerStat__21MiniGameCrushCarrierCiiiP15Object_80039F5Cii",
+            "function": "IsBestPlayerStat__21MiniGameCrushCarrierCiiiP10PlyrInfo_tii",
             "evidence": "evidence.tsv source-form 0x8014FDD0-0x8014FF2C"
           },
           {
@@ -19964,7 +19964,7 @@
       "evidence": "evidence.tsv unit row 0x800EC76C-0x800EF224, the whole native .rodata data row 0x8029DE70-0x8029DF40, and the .sdata data rows 0x803EADF4-0x803EAE00 for src/game/Handoff.cpp. Two linked text runs surround the 372-byte TurnToPlayPickDirection holdout. The earlier .sdata at 0x803EADE4-0x803EADF4 retains original storage.",
       "link_roots": {
         "discarded": [
-          "_HandoffSteerClear__FP15Object_80039F5CT0P14HandoffBlock_t"
+          "_HandoffSteerClear__FP10PlyrInfo_tT0P14HandoffBlock_t"
         ],
         "evidence": "evidence.tsv linker row 0x8029DED0-0x8029DEE4: _HandoffSteerClear has native local linkage and no references. Its code has no target extent and its literal pool is retained."
       },

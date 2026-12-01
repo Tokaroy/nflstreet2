@@ -4,8 +4,8 @@
    recorded poses back and blends between them. */
 
 #include "game/AnimFrameHeader.h"
-#include "game/Object_8003DEC4.h"
-#include "game/Object_801BC084.h"
+#include "game/PlyrObj.h"
+#include "game/AnimFileSlotData.h"
 #include "game/FEPlyrModel.h"
 #include "game/bitstream.h"
 #include "game/Ball.h"
@@ -22,22 +22,22 @@ struct PlyrPoseQuant_t {
 extern "C" {
 void ReplayReadPacked3(void *pStream, float *pValues, int bits, float scale);
 void ReplayWritePacked3(void *pStream, float *pValues, int bits, float scale);
-void PlyrHandInitPose(Object_8003DEC4 *pObject, PlyrPosePart_t *pElement, int a);
+void PlyrHandInitPose(PlyrObj_t *pObject, PlyrPosePart_t *pElement, int a);
 int PlyrHandUpdateBlend(PlyrPosePart_t *pElements, unsigned int index);
 int PlyrHandGetBlend(PlyrPosePart_t *pElements, unsigned int index);
-void PlyrSwing9Init(Object_8003DEC4 *pObject, Block_800C2788 *pBlock, int a);
-void PlyrSwing5Init(Object_8003DEC4 *pObject, Block_800C2EC0 *pBlock, int a);
-void ParticleTrailStopAfterimage(Object_8003DEC4 *pObject);
+void PlyrSwing9Init(PlyrObj_t *pObject, PlyrSwing9_t *pBlock, int a);
+void PlyrSwing5Init(PlyrObj_t *pObject, PlyrSwing5_t *pBlock, int a);
+void ParticleTrailStopAfterimage(PlyrObj_t *pObject);
 int ScrmIsFieldFlipped(void);
 void AnimBlendPose(AnimPose_t *pOut, AnimPose_t *pA, AnimPose_t *pB, AnimPose_t *pC, float t,
                  unsigned char a);
 short *AnimAllocPoseChannels(int count);
-void AnimBlendEntries(Object_8003DEC4 *pObject, int a, int count);
-void AnimBlendRootAngles(Object_8003DEC4 *pObject, void *a, unsigned short b, void *c);
-void AnimBlendRawEntries(Object_8003DEC4 *pObject, int a, unsigned int b, int count);
+void AnimBlendEntries(PlyrObj_t *pObject, int a, int count);
+void AnimBlendRootAngles(PlyrObj_t *pObject, void *a, unsigned short b, void *c);
+void AnimBlendRawEntries(PlyrObj_t *pObject, int a, unsigned int b, int count);
 void AnimResetWeights(float *p);
-void AnimBuildPoseMatrices(Object_8003DEC4 *pObject);
-void *AnimFileGetFrame(Object_801BC084 *pRecord, int b, int handle, unsigned int c);
+void AnimBuildPoseMatrices(PlyrObj_t *pObject);
+void *AnimFileGetFrame(AnimFileSlotData_t *pRecord, int b, int handle, unsigned int c);
 int AnimFileGetSlotFromFileNum(int a, int b);
 void OrientLerpAngle(int *pOut, int a, int b, float t);
 void MatSetStack(int a);
@@ -56,8 +56,8 @@ void MatScale(float a);
 void MatStore(float m[4][4]);
 void MatGetPos(float *p);
 void MatGetRotByOrder(int *p, int a);
-void QuatIdentity(Quat_801EB488 *pRot);
-void QuatFromEuler(Quat_801EB488 *pOut, int a, int b, int c);
+void QuatIdentity(Quat_t *pRot);
+void QuatFromEuler(Quat_t *pOut, int a, int b, int c);
 void Vec3Lerp(float *pOut, float *pA, float *pB, float t);
 
 float _PlyrPose_afBlinkWeights[7] = {0.75f, 0.9f, 0.95f, 1.0f, 0.95f, 0.9f, 0.75f};
@@ -156,7 +156,7 @@ void PlyrPoseRead(AnimPose_t *pPose, BitStream_t *pStream)
     pPose->mUnknown32 = (int)ReadBitStream(pStream, 16) << 8;
 }
 
-void PlyrPoseWritePart(Object_8003DEC4 *pObject, unsigned int index, BitStream_t *pStream)
+void PlyrPoseWritePart(PlyrObj_t *pObject, unsigned int index, BitStream_t *pStream)
 {
     unsigned long long bits = 1;
 
@@ -183,7 +183,7 @@ int PlyrPoseReadPart(PlyrPosePart_t *pElement, BitStream_t *pStream)
     return bits & 1;
 }
 
-void PlyrPoseBlendRawEntries(Object_8003DEC4 *pObject, int a, unsigned int index);
+void PlyrPoseBlendRawEntries(PlyrObj_t *pObject, int a, unsigned int index);
 
 /* 4.12 fixed-point lerp of two halfwords. */
 static inline short _PlyrPoseLerp12(short a, short b, short t)
@@ -191,7 +191,7 @@ static inline short _PlyrPoseLerp12(short a, short b, short t)
     return a + (((b - a) * t) >> 12);
 }
 
-void PlyrPoseLerpPart(Object_8003DEC4 *pObject, BitStream_t *pStreamA, BitStream_t *pStreamB, float t, unsigned int index,
+void PlyrPoseLerpPart(PlyrObj_t *pObject, BitStream_t *pStreamA, BitStream_t *pStreamB, float t, unsigned int index,
                  int skip)
 {
     PlyrPosePart_t from;
@@ -219,7 +219,7 @@ void PlyrPoseLerpPart(Object_8003DEC4 *pObject, BitStream_t *pStreamA, BitStream
     }
 }
 
-void PlyrPoseWriteBlend(Object_8003DEC4 *pObject, BitStream_t *pStream)
+void PlyrPoseWriteBlend(PlyrObj_t *pObject, BitStream_t *pStream)
 {
     unsigned int count = pObject->mUnknown828 > 7 ? 7 : pObject->mUnknown828;
     unsigned int blends = pObject->mUnknown260 > 2 ? 2 : pObject->mUnknown260;
@@ -231,10 +231,10 @@ void PlyrPoseWriteBlend(Object_8003DEC4 *pObject, BitStream_t *pStream)
     WriteBitStream(pStream, pObject->mUnknown264[1].mUnknown6, 16);
 }
 
-void PlyrPoseSetBlend(Object_8003DEC4 *pObject, AnimBlendList *pBlend);
-void PlyrPoseClearBlend(Object_8003DEC4 *pObject);
+void PlyrPoseSetBlend(PlyrObj_t *pObject, AnimBlendList *pBlend);
+void PlyrPoseClearBlend(PlyrObj_t *pObject);
 
-void PlyrPoseLerpBlend(Object_8003DEC4 *pObject, BitStream_t *pStreamA, BitStream_t *pStreamB, float t, int skip)
+void PlyrPoseLerpBlend(PlyrObj_t *pObject, BitStream_t *pStreamA, BitStream_t *pStreamB, float t, int skip)
 {
     AnimBlendList blend;
     float from;
@@ -296,7 +296,7 @@ void PlyrPoseLerpBlend(Object_8003DEC4 *pObject, BitStream_t *pStreamA, BitStrea
     }
 }
 
-void PlyrPoseApplyBlink(Object_8003DEC4 *pObject)
+void PlyrPoseApplyBlink(PlyrObj_t *pObject)
 {
     short index;
     float *pValues;
@@ -319,11 +319,11 @@ void PlyrPoseApplyBlink(Object_8003DEC4 *pObject)
     }
 }
 
-void PlyrPoseBuildWorldMatrix(Object_8003DEC4 *pObject);
+void PlyrPoseBuildWorldMatrix(PlyrObj_t *pObject);
 
 void PlyrPoseSetFromModel(FEPlyrModel_t *pRecord)
 {
-    Object_8003DEC4 *pObject = pRecord->mUnknown4;
+    PlyrObj_t *pObject = pRecord->mUnknown4;
     Object_800B267C *pMotion = &pRecord->mUnknown424;
 
     if (!ScrmIsFieldFlipped()) {
@@ -341,7 +341,7 @@ void PlyrPoseSetFromModel(FEPlyrModel_t *pRecord)
     PlyrPoseBuildWorldMatrix(pObject);
 }
 
-void PlyrPoseBuildWorldMatrix(Object_8003DEC4 *pObject)
+void PlyrPoseBuildWorldMatrix(PlyrObj_t *pObject)
 {
     MatPushUnit();
     MatTranslate(pObject->mUnknown4);
@@ -355,7 +355,7 @@ void PlyrPoseBuildWorldMatrix(Object_8003DEC4 *pObject)
     MatPop();
 }
 
-void PlyrPoseGetBoneTransform(Object_8003DEC4 *pObject, int bone, float *pOut, int *pAngles)
+void PlyrPoseGetBoneTransform(PlyrObj_t *pObject, int bone, float *pOut, int *pAngles)
 {
     MatPush();
     MatLoad(pObject->mUnknown908);
@@ -368,7 +368,7 @@ void PlyrPoseGetBoneTransform(Object_8003DEC4 *pObject, int bone, float *pOut, i
     MatPop();
 }
 
-void PlyrPoseGetAttachTransform(Object_8003DEC4 *pObject, float *pOut, Quat_801EB488 *pRot)
+void PlyrPoseGetAttachTransform(PlyrObj_t *pObject, float *pOut, Quat_t *pRot)
 {
     short bone = pObject->mUnknown44.mUnknown6;
 
@@ -392,22 +392,22 @@ void PlyrPoseGetAttachTransform(Object_8003DEC4 *pObject, float *pOut, Quat_801E
     }
 }
 
-void PlyrPoseBlendEntries(Object_8003DEC4 *pObject, int a)
+void PlyrPoseBlendEntries(PlyrObj_t *pObject, int a)
 {
     AnimBlendEntries(pObject, a, pObject->mUnknown100->mUnknown6);
 }
 
-void PlyrPoseBlendRootAngles(Object_8003DEC4 *pObject, void *a, unsigned short b, void *c)
+void PlyrPoseBlendRootAngles(PlyrObj_t *pObject, void *a, unsigned short b, void *c)
 {
     AnimBlendRootAngles(pObject, a, b, c);
 }
 
-void PlyrPoseBlendRawEntries(Object_8003DEC4 *pObject, int a, unsigned int index)
+void PlyrPoseBlendRawEntries(PlyrObj_t *pObject, int a, unsigned int index)
 {
     AnimBlendRawEntries(pObject, a, index, pObject->mUnknown100->mUnknown6);
 }
 
-void PlyrPoseSetBlend(Object_8003DEC4 *pObject, AnimBlendList *pBlend)
+void PlyrPoseSetBlend(PlyrObj_t *pObject, AnimBlendList *pBlend)
 {
     pObject->mUnknown260 = pBlend->mUnknown0;
     if (pObject->mUnknown816 && pBlend->mUnknown0) {
@@ -426,7 +426,7 @@ void PlyrPoseSetBlend(Object_8003DEC4 *pObject, AnimBlendList *pBlend)
     PlyrPoseApplyBlink(pObject);
 }
 
-void PlyrPoseClearBlend(Object_8003DEC4 *pObject)
+void PlyrPoseClearBlend(PlyrObj_t *pObject)
 {
     pObject->mUnknown20 &= ~0x10;
     if (pObject->mUnknown820) {
@@ -434,7 +434,7 @@ void PlyrPoseClearBlend(Object_8003DEC4 *pObject)
     }
 }
 
-void PlyrPoseInit(Object_8003DEC4 *pObject, AnimSkeleton_t *pSkeleton, AnimSkeleton_t **ppExtra,
+void PlyrPoseInit(PlyrObj_t *pObject, AnimSkeleton_t *pSkeleton, AnimSkeleton_t **ppExtra,
                  AnimSkeleton_t *pSkeleton280, AnimSkeleton_t *pSkeleton596)
 {
     unsigned int i;
@@ -474,7 +474,7 @@ void PlyrPoseInit(Object_8003DEC4 *pObject, AnimSkeleton_t *pSkeleton, AnimSkele
     }
     pObject->mUnknown104 = pSkeleton280;
     if (pSkeleton280) {
-        memset(&pObject->mUnknown280, 0, sizeof(Block_800C2788));
+        memset(&pObject->mUnknown280, 0, sizeof(PlyrSwing9_t));
         pObject->mUnknown280.mUnknown312 = pSkeleton280;
         pObject->mUnknown280.mUnknown1 = 13;
         pObject->mUnknown280.mUnknown256.mUnknown4 = pSkeleton280->mUnknown6;
@@ -489,7 +489,7 @@ void PlyrPoseInit(Object_8003DEC4 *pObject, AnimSkeleton_t *pSkeleton, AnimSkele
     }
     pObject->mUnknown108 = pSkeleton596;
     if (pSkeleton596) {
-        memset(&pObject->mUnknown596, 0, sizeof(Block_800C2EC0));
+        memset(&pObject->mUnknown596, 0, sizeof(PlyrSwing5_t));
         pObject->mUnknown596.mUnknown216 = pSkeleton596;
         pObject->mUnknown596.mUnknown1 = 11;
         pObject->mUnknown596.mUnknown160.mUnknown4 = pSkeleton596->mUnknown6;
@@ -505,7 +505,7 @@ void PlyrPoseInit(Object_8003DEC4 *pObject, AnimSkeleton_t *pSkeleton, AnimSkele
     pObject->mUnknown972 = 0;
 }
 
-void PlyrPoseFree(Object_8003DEC4 *pObject)
+void PlyrPoseFree(PlyrObj_t *pObject)
 {
     unsigned int i;
 
@@ -524,7 +524,7 @@ void PlyrPoseFree(Object_8003DEC4 *pObject)
     }
 }
 
-void PlyrPoseUpdate(Object_8003DEC4 *pObject)
+void PlyrPoseUpdate(PlyrObj_t *pObject)
 {
     MatSetStack(1);
     MatResetStack();
@@ -536,7 +536,7 @@ void PlyrPoseUpdate(Object_8003DEC4 *pObject)
     AnimBuildPoseMatrices(pObject);
 }
 
-void PlyrPoseDelayBlink(Object_8003DEC4 *pObject)
+void PlyrPoseDelayBlink(PlyrObj_t *pObject)
 {
     if (pObject->mUnknown828 > 8) {
         pObject->mUnknown828++;
@@ -545,7 +545,7 @@ void PlyrPoseDelayBlink(Object_8003DEC4 *pObject)
     }
 }
 
-void PlyrPoseStartBlink(Object_8003DEC4 *pObject)
+void PlyrPoseStartBlink(PlyrObj_t *pObject)
 {
     pObject->mUnknown828 = 6;
 }
@@ -571,7 +571,7 @@ static inline unsigned char _PlyrPoseFlagBit(unsigned int flags, int shift)
     return (flags >> shift) & 1;
 }
 
-void PlyrPoseWriteState(Object_8003DEC4 *pObject, BitStream_t *pStream)
+void PlyrPoseWriteState(PlyrObj_t *pObject, BitStream_t *pStream)
 {
     unsigned int bit11;
 
@@ -589,7 +589,7 @@ void PlyrPoseWriteState(Object_8003DEC4 *pObject, BitStream_t *pStream)
     WriteBitStream(pStream, (pObject->mUnknown36 >> 12) & 0xFFF, 12);
 }
 
-void PlyrPoseReadState(Object_8003DEC4 *pObject, BitStream_t *pStreamA, BitStream_t *pStreamB, BitStream_t *pStreamC,
+void PlyrPoseReadState(PlyrObj_t *pObject, BitStream_t *pStreamA, BitStream_t *pStreamB, BitStream_t *pStreamC,
                  BitStream_t *pStreamD, float t)
 {
     short valuesB[192];

@@ -8,8 +8,8 @@
 #include "game/PlayerObjInit.h"
 #include "game/PlyrNameTag.h"
 #include "game/GameModules.h"
-#include "game/Object_80039F5C.h"
-#include "game/Object_8003DEC4.h"
+#include "game/PlyrInfo.h"
+#include "game/PlyrObj.h"
 #include "game/Object_8008044C.h"
 #include "game/Point2.h"
 #include "game/bitstream.h"
@@ -29,7 +29,7 @@ static AnimSkeleton_t *_PlyrObjs_pBodySkel = 0;
 static AnimSkeleton_t *_PlyrObjs_apMirrorSkels[2] = {0, 0};
 static AnimSkeleton_t *_PlyrObjs_pSkel19 = 0;
 static AnimSkeleton_t *_PlyrObjs_pSkel5 = 0;
-static Object_8003DEC4 **_PlyrObjs_ppPlayers = 0;
+static PlyrObj_t **_PlyrObjs_ppPlayers = 0;
 static unsigned short _PlyrObjs_uNumPlayers = 0;
 static unsigned short _PlyrObjs_uTeamSize = 0;
 static unsigned char _PlyrObjs_bShadowPhase = 1;
@@ -41,7 +41,7 @@ static int _PlyrObjs_aiDefaultPlayerIds[14] = {4, 1, 7, 6, 3, 0, 5, 10, 15, 17, 
 extern "C" {
 extern void *gPlyrAnimHandlers, *gPlyrOverlayAnimHandlers, *gPlyrHandAnimHandlers;
 unsigned char PlayerObjIsDrawReady();
-void PlyrPoseGetBoneTransform(Object_8003DEC4 *, int, float *, int *);
+void PlyrPoseGetBoneTransform(PlyrObj_t *, int, float *, int *);
 void Vec3Add(void *, void *, void *);
 void Vec2Sub(void *, void *, void *);
 void Vec3Scale(void *, void *, float);
@@ -57,8 +57,8 @@ Region_8003BDF0 *LevelGetData();
 int LevelFindArea(float *);
 void LevelGetQuadBase(void *, void *, void *);
 float LevelGetQuadHeight(void *);
-void PlyrObjsClipShadowToLevel(Object_8003DEC4 *, Point2_t *, int);
-void PlyrObjsClipShadowQuad(Object_8003DEC4 *, float *, Point2_t *, Point2_t *,
+void PlyrObjsClipShadowToLevel(PlyrObj_t *, Point2_t *, int);
+void PlyrObjsClipShadowQuad(PlyrObj_t *, float *, Point2_t *, Point2_t *,
                  Point2_t *, int, float);
 int PlyrObjsIntersectLines(Point2_t *, Point2_t *, Point2_t *,
                 Point2_t *, float *, float *);
@@ -75,8 +75,8 @@ unsigned int LLLightGetProjectorColor(int);
 void PlyrRenderDrawShadows();
 void PlyrRenderDrawClippedShadows();
 void PlyrRenderDrawTrails();
-void PlyrPoseWriteState(Object_8003DEC4 *, BitStream_t *);
-void PlyrPoseReadState(Object_8003DEC4 *, BitStream_t *, BitStream_t *, BitStream_t *,
+void PlyrPoseWriteState(PlyrObj_t *, BitStream_t *);
+void PlyrPoseReadState(PlyrObj_t *, BitStream_t *, BitStream_t *, BitStream_t *,
                  BitStream_t *, float);
 void PlyrAnimInstallFrontEndHandlers();
 void PlyrAnimInstallGameHandlers();
@@ -173,7 +173,7 @@ void PlyrObjsShadowAdd() {}
 void PlyrObjsTrailAdd() {}
 void PlyrObjsShadowDelete() {}
 void PlyrObjsTrailDelete() {}
-void PlyrObjsBuildShadow(Object_8003DEC4 *object, float *color, Point2_t *axis,
+void PlyrObjsBuildShadow(PlyrObj_t *object, float *color, Point2_t *axis,
                  int angle) {
   if (PlayerObjIsDrawReady() && (object->mUnknown20 & 1) &&
       !(object->mUnknown20 & 2))
@@ -251,7 +251,7 @@ void PlyrObjsBuildShadow(Object_8003DEC4 *object, float *color, Point2_t *axis,
     }
   }
 }
-void PlyrObjsClipShadowToLevel(Object_8003DEC4 *object, Point2_t *axis, int angle) {
+void PlyrObjsClipShadowToLevel(PlyrObj_t *object, Point2_t *axis, int angle) {
   Region_8003BDF0 *regions = LevelGetData();
   if (!regions)
     return;
@@ -276,7 +276,7 @@ void PlyrObjsClipShadowToLevel(Object_8003DEC4 *object, Point2_t *axis, int angl
       PlyrObjsClipShadowQuad(object, center, axis, &a, &b, angle, scale);
   }
 }
-void PlyrObjsClipShadowQuad(Object_8003DEC4 *object, float *center, Point2_t *axis,
+void PlyrObjsClipShadowQuad(PlyrObj_t *object, float *center, Point2_t *axis,
                  Point2_t *a, Point2_t *b, int angle, float scale) {
   float position[3];
   float points[3][3];
@@ -605,7 +605,7 @@ void PlyrObjsInitSkel5Pose(AnimSkeleton_t *skeleton) {
 
 void PlyrObjsWriteState(BitStream_t *stream) {
   for (unsigned int i = 0; i < _PlyrObjs_uNumPlayers; ++i) {
-    Object_8003DEC4 *object = _PlyrObjs_ppPlayers[i];
+    PlyrObj_t *object = _PlyrObjs_ppPlayers[i];
     PlyrPoseWriteState(object, stream);
     WriteBitStream(stream, object->mUnknown5188.mUnknown568, 1);
     WriteBitStream(stream, (unsigned long long)object->mUnknown5188.mUnknown56C,
@@ -619,7 +619,7 @@ void PlyrObjsWriteState(BitStream_t *stream) {
 void PlyrObjsReadState(BitStream_t *a, BitStream_t *b, BitStream_t *c, BitStream_t *d,
                  float t) {
   for (unsigned int i = 0; i < _PlyrObjs_uNumPlayers; ++i) {
-    Object_8003DEC4 *object = _PlyrObjs_ppPlayers[i];
+    PlyrObj_t *object = _PlyrObjs_ppPlayers[i];
     PlyrPoseReadState(object, a, b, c, d, t);
     object->mUnknown972 = LevelFindArea(object->mUnknown4);
     ReadBitStream(b, 1);
@@ -702,7 +702,7 @@ int PlyrObjsCreatePlayers(int owner, int mode) {
   int result = 0;
   Object_8008044C object;
   ResTrackPause();
-  _PlyrObjs_ppPlayers = (Object_8003DEC4 **)fn_801D2B7C(_PlyrObjs_uNumPlayers * 4, 0, 0);
+  _PlyrObjs_ppPlayers = (PlyrObj_t **)fn_801D2B7C(_PlyrObjs_uNumPlayers * 4, 0, 0);
   result = SysGetLastError();
   if (_PlyrObjs_ppPlayers) {
     PlayerCursorOpen(&object, 0, mode ? 0x54415453 : 0x454D4147);
@@ -802,17 +802,17 @@ int PlyrObjsCreatePlayers(int owner, int mode) {
       FaceMorphBuildWeights(&block, &init.mUnknown5C);
       if (owner) {
         _PlyrObjs_ppPlayers[i] =
-            (Object_8003DEC4 *)ObjNewInList(owner, 0, 0, &init);
+            (PlyrObj_t *)ObjNewInList(owner, 0, 0, &init);
         ObjSetPriority(owner, _PlyrObjs_ppPlayers[i], 10);
         _PlyrObjs_ppPlayers[i]->mUnknown988 =
             PlyrNameTagNew(init.mUnknown57 * 7 + init.mUnknown58);
         PlyrNameTagSetText(_PlyrObjs_ppPlayers[i]->mUnknown988, " ");
       } else {
-        _PlyrObjs_ppPlayers[i] = (Object_8003DEC4 *)ObjNew(0, 0, &init);
+        _PlyrObjs_ppPlayers[i] = (PlyrObj_t *)ObjNew(0, 0, &init);
         _PlyrObjs_ppPlayers[i]->mUnknown988 = 0;
       }
       if (_PlyrObjs_pHandleA && _PlyrObjs_pHandleB) {
-        Object_8003DEC4 *player = _PlyrObjs_ppPlayers[i];
+        PlyrObj_t *player = _PlyrObjs_ppPlayers[i];
         player->mUnknown4256.mPairs[0].mX = 0.0f;
         player->mUnknown4256.mPairs[0].mY = 0.0f;
         player->mUnknown4256.mPairs[1].mX = 1.0f;
@@ -961,14 +961,14 @@ void PlyrObjsSetTeamIds(int side, int *values) {
 }
 int PlyrObjsGetCount() { return _PlyrObjs_uNumPlayers; }
 int PlyrObjsGetPerTeam() { return 7; }
-Object_8003DEC4 *PlyrObjsGet(int index) {
-  Object_8003DEC4 *result = 0;
+PlyrObj_t *PlyrObjsGet(int index) {
+  PlyrObj_t *result = 0;
   if (_PlyrObjs_ppPlayers)
     result = _PlyrObjs_ppPlayers[index];
   return result;
 }
-Object_8003DEC4 *PlyrObjsFindByKey(int value) {
-  Object_8003DEC4 *result = 0;
+PlyrObj_t *PlyrObjsFindByKey(int value) {
+  PlyrObj_t *result = 0;
   for (unsigned char i = 0; i < _PlyrObjs_uNumPlayers; ++i)
     if (_PlyrObjs_ppPlayers[i]->mUnknown4956 == value) {
       result = _PlyrObjs_ppPlayers[i];
@@ -976,18 +976,18 @@ Object_8003DEC4 *PlyrObjsFindByKey(int value) {
     }
   return result;
 }
-Object_8003DEC4 *PlyrObjsGetBySide(int side, unsigned char index) {
-  Object_8003DEC4 *result = 0;
+PlyrObj_t *PlyrObjsGetBySide(int side, unsigned char index) {
+  PlyrObj_t *result = 0;
   if (_PlyrObjs_ppPlayers)
     result = PlyrObjsGet(side * 7 + index);
   return result;
 }
-Object_8003DEC4 *PlyrObjsFindNearest(Point2_t *point, float *distance) {
+PlyrObj_t *PlyrObjsFindNearest(Point2_t *point, float *distance) {
   float value = 10000.0f;
-  Object_8003DEC4 *result = 0;
+  PlyrObj_t *result = 0;
   if (_PlyrObjs_ppPlayers)
     for (unsigned int i = 0; i < _PlyrObjs_uNumPlayers; ++i) {
-      Object_8003DEC4 *player = _PlyrObjs_ppPlayers[i];
+      PlyrObj_t *player = _PlyrObjs_ppPlayers[i];
       float current = Vec2Distance(player->mUnknown4, point);
       if (!(current >= value)) {
         result = player;
@@ -1000,24 +1000,24 @@ Object_8003DEC4 *PlyrObjsFindNearest(Point2_t *point, float *distance) {
 }
 AnimSkeleton_t *PlyrObjsGetBodySkeleton() { return _PlyrObjs_pBodySkel; }
 AnimSkeleton_t *PlyrObjsGetSkel19() { return _PlyrObjs_pSkel19; }
-void PlyrObjsGetPlayerRef(Block_80170E64 *object, int *reference) {
+void PlyrObjsGetPlayerRef(ObjModel_t *object, int *reference) {
   PlyrRefSet(reference, 0, 0, 0);
   if (object)
     for (unsigned int team = 0; team < 2; ++team)
       for (unsigned int i = 0; i < 7; ++i) {
-        Object_80039F5C *player =
+        PlyrInfo_t *player =
             PlyrGet((unsigned char)team, (unsigned short)i);
         if (player->mpUnknown4 == object)
           *reference = player->mId;
       }
 }
-Object_80039F5C *PlyrObjsFindPlayer(Block_80170E64 *object) {
+PlyrInfo_t *PlyrObjsFindPlayer(ObjModel_t *object) {
   struct {
     unsigned char mBytes[3];
     unsigned char mKind;
   } reference;
   int *key = (int *)&reference;
-  Object_80039F5C *result = 0;
+  PlyrInfo_t *result = 0;
   PlyrObjsGetPlayerRef(object, key);
   if (reference.mKind == 1)
     result = PlyrRefGetPlayer(key);
@@ -1029,7 +1029,7 @@ void PlyrObjsRegisterState() {
 }
 void PlyrObjsSetDrawFlag(int a) { PlyrRenderSetHideFlagged(a); }
 void PlyrObjsSetBodyType(int index, int value) {
-  Object_8003DEC4 *object = PlyrObjsGet(index);
+  PlyrObj_t *object = PlyrObjsGet(index);
   if (value == 7)
     value = 2;
   object->mUnknown1016 = value;

@@ -8,7 +8,7 @@
 #include "game/BigObj.h"
 #include "game/BigObjInst.h"
 #include "game/ScrmPlayResult.h"
-#include "game/Record_800B15FC.h"
+#include "game/GameEventRecord.h"
 #include "game/AudmonEvent.h"
 #include "game/GamePlayGetMode.h"
 #include "game/AnimStCalls.h"
@@ -28,23 +28,23 @@ struct PlyrAnimRecord_t {
 extern float gFrameTimeScale;
 
 extern "C" {
-BigObjInst *BallModelGetLinkedObj(Block_80170E64 *pBlock);
+BigObjInst *BallModelGetLinkedObj(ObjModel_t *pBlock);
 BigObj_t *BigObjGet(int index);
 float StadiumGetPrecipFactor(void);
 int StadiumGetTempLevel(void);
 void GameEventCommit(void);
 unsigned char PlyrCtrlGetTeamPad(int team);
-void PlyrCtrlAssignPad(Object_80039F5C *p, int port);
-void PlyrBallHandUpdate(Object_80039F5C *p);
+void PlyrCtrlAssignPad(PlyrInfo_t *p, int port);
+void PlyrBallHandUpdate(PlyrInfo_t *p);
 void LooseBallBroadcast(int index);
-void PlyrRefSetPlayer(Object_80039F5C *p, int *pRef);
-void PlyrGetJointWorldPos(Object_80039F5C *p, int joint, Vector_80039F5C *pOut, void *pA);
-int PossIsWristNearJoint(Ball_t *pBall, Object_80039F5C *p, int a);
+void PlyrRefSetPlayer(PlyrInfo_t *p, int *pRef);
+void PlyrGetJointWorldPos(PlyrInfo_t *p, int joint, Vec3_t *pOut, void *pA);
+int PossIsWristNearJoint(Ball_t *pBall, PlyrInfo_t *p, int a);
 void PossEndIncompletePass(void);
-int PossTryCatch(Ball_t *pBall, Object_80039F5C *p, unsigned int type);
-int PossTryReceivePitch(Ball_t *pBall, Object_80039F5C *p, unsigned int type);
+int PossTryCatch(Ball_t *pBall, PlyrInfo_t *p, unsigned int type);
+int PossTryReceivePitch(Ball_t *pBall, PlyrInfo_t *p, unsigned int type);
 void PossStartFumble(void);
-void PossGrabBall(Object_80039F5C *p);
+void PossGrabBall(PlyrInfo_t *p);
 void PossResetMissedCatch(void);
 void PossUpdateMissedCatch(Ball_t *pBall);
 void ClockRuleRestartOnReady(void);
@@ -61,7 +61,7 @@ void MatRotY(int a);
 void MatRotZ(int a);
 void MatTranslate(void *a);
 void MatGetPos(float *p);
-void QuatFromMat(Quat_801EB488 *pRot);
+void QuatFromMat(Quat_t *pRot);
 void Vec2Scale(void *pOut, void *p, float scale);
 void Vec2ScaleAcc(void *pPoint, void *pVelocity, float scale);
 void Vec2Sub(void *pOut, void *pA, void *pB);
@@ -72,34 +72,34 @@ int StadiumGetVenue(void);
 int ScrmIsFieldFlipped(void);
 float SyncRandGetFloat(int stream);
 int MathArcTan2(float y, float x);
-void Vec3Add(Vector_80039F5C *pOut, Vector_80039F5C *pA, Vector_80039F5C *pB);
-void Vec3Normalize(Vector_80039F5C *pOut, Vector_80039F5C *pIn);
-void Vec3Scale(Vector_80039F5C *pOut, Vector_80039F5C *pV, float scale);
-void Vec3RotateZYX(Vector_80039F5C *pOut, Vector_80039F5C *pIn, int a, int b, int c);
-void QuatIdentity(Quat_801EB488 *pRot);
-float QuatLength(Quat_801EB488 *pRot);
-void QuatNormalize(Quat_801EB488 *pOut, Quat_801EB488 *pIn);
-void QuatMultiply(Quat_801EB488 *pOut, Quat_801EB488 *pA, Quat_801EB488 *pB);
-void QuatSubtract(Quat_801EB488 *pOut, Quat_801EB488 *pA, Quat_801EB488 *pB);
-void QuatInverse(Quat_801EB488 *pOut, Quat_801EB488 *pIn);
-void QuatFromAxisAngle(Quat_801EB488 *pOut, Vector_80039F5C *pAxis, int angle);
-void QuatFromEuler(Quat_801EB488 *pOut, int a, int b, int c);
-void QuatSlerp(Quat_801EB488 *pOut, Quat_801EB488 *pA, Quat_801EB488 *pB, float t);
-void Vec3ScaleAcc(Vector_80039F5C *pOut, Vector_80039F5C *pV, float scale);
+void Vec3Add(Vec3_t *pOut, Vec3_t *pA, Vec3_t *pB);
+void Vec3Normalize(Vec3_t *pOut, Vec3_t *pIn);
+void Vec3Scale(Vec3_t *pOut, Vec3_t *pV, float scale);
+void Vec3RotateZYX(Vec3_t *pOut, Vec3_t *pIn, int a, int b, int c);
+void QuatIdentity(Quat_t *pRot);
+float QuatLength(Quat_t *pRot);
+void QuatNormalize(Quat_t *pOut, Quat_t *pIn);
+void QuatMultiply(Quat_t *pOut, Quat_t *pA, Quat_t *pB);
+void QuatSubtract(Quat_t *pOut, Quat_t *pA, Quat_t *pB);
+void QuatInverse(Quat_t *pOut, Quat_t *pIn);
+void QuatFromAxisAngle(Quat_t *pOut, Vec3_t *pAxis, int angle);
+void QuatFromEuler(Quat_t *pOut, int a, int b, int c);
+void QuatSlerp(Quat_t *pOut, Quat_t *pA, Quat_t *pB, float t);
+void Vec3ScaleAcc(Vec3_t *pOut, Vec3_t *pV, float scale);
 int BallIsContactRaised(Ball_t *pBall);
 void BallSetSpinMode(Ball_t *pBall, int a);
 void BallPredictLanding(Ball_t *pBall);
-void PlyrPoseGetAttachTransform(void *pObject, Vector_80039F5C *pPos, Quat_801EB488 *pRot);
-void PlyrGetBallHoldTransform(Object_80039F5C *p, Vector_80039F5C *pPos, Quat_801EB488 *pRot);
-void Vec3ScaleLength(Vector_80039F5C *pOut, Vector_80039F5C *pIn, float length);
-int Vec3Equal(Vector_80039F5C *pA, Vector_80039F5C *pB, float eps);
+void PlyrPoseGetAttachTransform(void *pObject, Vec3_t *pPos, Quat_t *pRot);
+void PlyrGetBallHoldTransform(PlyrInfo_t *p, Vec3_t *pPos, Quat_t *pRot);
+void Vec3ScaleLength(Vec3_t *pOut, Vec3_t *pIn, float length);
+int Vec3Equal(Vec3_t *pA, Vec3_t *pB, float eps);
 void BallStatePreUpdate(Ball_t *pBall, float dt);
 void BallStateHitGround(Ball_t *pBall, float dt);
-void BallApplyImpulse(Ball_t *pBall, Vector_80039F5C *pA, Vector_80039F5C *pB);
-void WeatherGetWindVector(Vector_80039F5C *pOut);
-void BallTransformShapePoint(Vector_80039F5C *pPos, Quat_801EB488 *pRot, int index, Vector_80039F5C *pOut);
+void BallApplyImpulse(Ball_t *pBall, Vec3_t *pA, Vec3_t *pB);
+void WeatherGetWindVector(Vec3_t *pOut);
+void BallTransformShapePoint(Vec3_t *pPos, Quat_t *pRot, int index, Vec3_t *pOut);
 void BallUpdateGroundPoint(Ball_t *pBall);
-void BallFindLowestPoint(Ball_t *pBall, Vector_80039F5C *pOut, int *pIndex);
+void BallFindLowestPoint(Ball_t *pBall, Vec3_t *pOut, int *pIndex);
 }
 
 float _BallPhys_fBounce = 0.35f;
@@ -108,7 +108,7 @@ float _BallPhys_fWindHead = 1.4f;
 float _BallPhys_fWobbleLift = 1.25f;
 float _BallPhys_fCatchHeight = 1.25f;
 
-static inline void ClearVector(Vector_80039F5C *pV)
+static inline void ClearVector(Vec3_t *pV)
 {
     pV->mX = pV->mY = pV->mZ = 0.0f;
 }
@@ -120,7 +120,7 @@ float BallGetFriction(Ball_t *pBall, int index);
 
 int BallIsOverField(Ball_t *pBall)
 {
-    Vector_80039F5C pos;
+    Vec3_t pos;
     int result = 1;
 
     if (StadiumGetVenue() == 1) {
@@ -178,7 +178,7 @@ int BallIsUnsupported(Ball_t *pBall)
 
 void BallApplyGravity(Ball_t *pBall, float value)
 {
-    Vector_80039F5C v;
+    Vec3_t v;
 
     v.mX = 0.0f;
     v.mY = 0.0f;
@@ -188,9 +188,9 @@ void BallApplyGravity(Ball_t *pBall, float value)
 
 void BallApplySideSpin(Ball_t *pBall, unsigned int time)
 {
-    Vector_80039F5C v;
-    Vector_80039F5C dir;
-    Vector_80039F5C pos;
+    Vec3_t v;
+    Vec3_t dir;
+    Vec3_t pos;
     float range;
 
     if (fabsf(pBall->mState.mUnknownE0) > 0.0f) {
@@ -208,7 +208,7 @@ void BallApplySideSpin(Ball_t *pBall, unsigned int time)
     }
 }
 
-void BallGetBounceForce(Ball_t *pBall, Vector_80039F5C *pOut)
+void BallGetBounceForce(Ball_t *pBall, Vec3_t *pOut)
 {
     float scale = BallGetRestitution(pBall, pBall->mState.mUnknownA0);
 
@@ -217,9 +217,9 @@ void BallGetBounceForce(Ball_t *pBall, Vector_80039F5C *pOut)
     pOut->mZ = pBall->mState.mUnknown54.mZ * scale;
 }
 
-void BallVecAddScaled(Vector_80039F5C *pV, float scale)
+void BallVecAddScaled(Vec3_t *pV, float scale)
 {
-    Vector_80039F5C delta;
+    Vec3_t delta;
 
     if (pV) {
         float x = pV->mX;
@@ -233,9 +233,9 @@ void BallVecAddScaled(Vector_80039F5C *pV, float scale)
     }
 }
 
-void BallVecJitter(Vector_80039F5C *pV, float scale)
+void BallVecJitter(Vec3_t *pV, float scale)
 {
-    Vector_80039F5C delta;
+    Vec3_t delta;
     float size = Vec3Magnitude(pV) * scale;
 
     delta.mX = size * (SyncRandGetFloat(0) - 0.5f);
@@ -246,12 +246,12 @@ void BallVecJitter(Vector_80039F5C *pV, float scale)
 
 void BallApplyGroundFriction(Ball_t *pBall, float dt)
 {
-    Vector_80039F5C pos;
-    Quat_801EB488 rot;
-    Vector_80039F5C point;
-    Vector_80039F5C force;
-    Vector_80039F5C dir;
-    Vector_80039F5C v;
+    Vec3_t pos;
+    Quat_t rot;
+    Vec3_t point;
+    Vec3_t force;
+    Vec3_t dir;
+    Vec3_t v;
     float size;
 
     if (!BallIsUnsupported(pBall)) {
@@ -277,9 +277,9 @@ void BallApplyGroundFriction(Ball_t *pBall, float dt)
     }
 }
 
-void BallSpinToQuat(Vector_80039F5C *pV, Quat_801EB488 *pRot)
+void BallSpinToQuat(Vec3_t *pV, Quat_t *pRot)
 {
-    Vector_80039F5C axis;
+    Vec3_t axis;
     int angle = (int)(Vec3Magnitude(pV) * 2670176.75f);
 
     Vec3Normalize(&axis, pV);
@@ -289,12 +289,12 @@ void BallSpinToQuat(Vector_80039F5C *pV, Quat_801EB488 *pRot)
 
 void BallUpdateRotation(Ball_t *pBall, float dt)
 {
-    Quat_801EB488 spin;
-    Quat_801EB488 rest;
-    Quat_801EB488 tilt;
-    Quat_801EB488 roll;
+    Quat_t spin;
+    Quat_t rest;
+    Quat_t tilt;
+    Quat_t roll;
     int angles[3];
-    Vector_80039F5C v;
+    Vec3_t v;
     float size;
 
     switch (pBall->mState.mUnknownD0) {
@@ -390,7 +390,7 @@ void BallClampToWorld(Ball_t *pBall)
     pBall->mState.mPos.mZ = pBall->mState.mPos.mZ > 30.0f ? 30.0f : pBall->mState.mPos.mZ;
 }
 
-void BallFlipPosition(Vector_80039F5C *pOut, Vector_80039F5C *pIn, int flip)
+void BallFlipPosition(Vec3_t *pOut, Vec3_t *pIn, int flip)
 {
     if (flip) {
         pOut->mX = -pIn->mX;
@@ -403,10 +403,10 @@ void BallFlipPosition(Vector_80039F5C *pOut, Vector_80039F5C *pIn, int flip)
     }
 }
 
-void BallFlipRotation(Quat_801EB488 *pOut, Quat_801EB488 *pIn, int flip)
+void BallFlipRotation(Quat_t *pOut, Quat_t *pIn, int flip)
 {
-    Quat_801EB488 turn;
-    Quat_801EB488 rot;
+    Quat_t turn;
+    Quat_t rot;
 
     if (flip) {
         QuatFromEuler(&turn, 0x800000, 0, 0);
@@ -493,7 +493,7 @@ void BallStartSpin(Ball_t *pBall, int mode, float spin, float rate)
 
 void BallRecordBounce(Ball_t *pBall)
 {
-    Block_80170E64 *pBlock = pBall->mpUnknown00;
+    ObjModel_t *pBlock = pBall->mpUnknown00;
     int flip;
 
     if (Vec3Magnitude(&pBall->mState.mUnknown54) > 0.3f && pBlock->mUnknown152 == 0) {
@@ -506,16 +506,16 @@ void BallRecordBounce(Ball_t *pBall)
 
 void BallSyncModel(Ball_t *pBall)
 {
-    Block_80170E64 *pBlock = pBall->mpUnknown00;
+    ObjModel_t *pBlock = pBall->mpUnknown00;
     int flip = ScrmIsFieldFlipped();
 
     BallFlipPosition(&pBlock->mUnknown4, &pBall->mState.mPos, flip);
     BallFlipRotation(&pBlock->mUnknown108, &pBall->mState.mUnknown18, flip);
 }
 
-static void BallGetWindDrift(Vector_80039F5C *pAccel, Vector_80039F5C *pOut, float t)
+static void BallGetWindDrift(Vec3_t *pAccel, Vec3_t *pOut, float t)
 {
-    Vector_80039F5C wind;
+    Vec3_t wind;
 
     WeatherGetWindVector(&wind);
     Vec3Scale(pAccel, &wind, 0.0f);
@@ -524,8 +524,8 @@ static void BallGetWindDrift(Vector_80039F5C *pAccel, Vector_80039F5C *pOut, flo
 
 static void BallApplyWindForce(Ball_t *pBall, float scale)
 {
-    Vector_80039F5C wind;
-    Vector_80039F5C force;
+    Vec3_t wind;
+    Vec3_t force;
 
     WeatherGetWindVector(&wind);
     wind.mY *= wind.mY > 0.0f ? _BallPhys_fWindTail : _BallPhys_fWindHead;
@@ -535,8 +535,8 @@ static void BallApplyWindForce(Ball_t *pBall, float scale)
 
 static void BallApplyWindForceDamped(Ball_t *pBall, float scale)
 {
-    Vector_80039F5C wind;
-    Vector_80039F5C force;
+    Vec3_t wind;
+    Vec3_t force;
 
     WeatherGetWindVector(&wind);
     if (wind.mY > 0.0f) {
@@ -548,8 +548,8 @@ static void BallApplyWindForceDamped(Ball_t *pBall, float scale)
 
 void BallApplyContactForce(Ball_t *pBall, float dt)
 {
-    Vector_80039F5C force;
-    Vector_80039F5C jitter;
+    Vec3_t force;
+    Vec3_t jitter;
     float size;
 
     BallGetBounceForce(pBall, &force);
@@ -577,9 +577,9 @@ void BallApplyContactForce(Ball_t *pBall, float dt)
 
 static void BallApplyWobble(Ball_t *pBall)
 {
-    Vector_80039F5C *pVel = &pBall->mState.mUnknown54;
-    Vector_80039F5C force;
-    Vector_80039F5C point;
+    Vec3_t *pVel = &pBall->mState.mUnknown54;
+    Vec3_t force;
+    Vec3_t point;
     int count = ++pBall->mState.mUnknownE4;
 
     if ((pBall->mState.mFlags & 0x20) && count == 3) {
@@ -622,11 +622,11 @@ void BallStepGroundContact(Ball_t *pBall, float dt)
 
 void BallFollowHolder(Ball_t *pBall, float dt)
 {
-    Quat_801EB488 rot;
-    Quat_801EB488 turn;
-    Object_80039F5C *pHolder = PlyrRefGetPlayer(&pBall->mState.mUnknownB4);
-    Block_80170E64 *pHolderBlock = pHolder->mpUnknown4;
-    Block_80170E64 *pBlock = BallGetModel(pBall);
+    Quat_t rot;
+    Quat_t turn;
+    PlyrInfo_t *pHolder = PlyrRefGetPlayer(&pBall->mState.mUnknownB4);
+    ObjModel_t *pHolderBlock = pHolder->mpUnknown4;
+    ObjModel_t *pBlock = BallGetModel(pBall);
 
     PlyrGetBallHoldTransform(pHolder, &pBall->mState.mPos, &rot);
     QuatFromEuler(&turn, 0, 0, 0xFFC00000);
@@ -644,7 +644,7 @@ void BallFollowHolder(Ball_t *pBall, float dt)
 
 void BallStepMotion(Ball_t *pBall, float dt)
 {
-    Block_80170E64 *pBlock;
+    ObjModel_t *pBlock;
 
     pBall->mState.mUnknown28.mX = pBall->mState.mPos.mX;
     pBall->mState.mUnknown28.mY = pBall->mState.mPos.mY;
@@ -666,7 +666,7 @@ void BallStepMotion(Ball_t *pBall, float dt)
 
 void BallRestAtAngles(Ball_t *pBall, int *pAngles)
 {
-    Vector_80039F5C low;
+    Vec3_t low;
     int index;
 
     QuatFromEuler(&pBall->mState.mUnknown18, pAngles[2], pAngles[1], pAngles[0]);
@@ -698,7 +698,7 @@ void BallClearPassFlag(Ball_t *pBall)
     pBall->mState.mFlags &= ~8;
 }
 
-void BallSolveFallToHeight(Ball_t *pBall, float height, float *pTime, Vector_80039F5C *pLanding)
+void BallSolveFallToHeight(Ball_t *pBall, float height, float *pTime, Vec3_t *pLanding)
 {
     FieldPoint_t pos;
     float vz = pBall->mState.mUnknown54.mZ;
@@ -734,8 +734,8 @@ void BallPredictLanding(Ball_t *pBall)
 
 float BallGetHeightAtTime(Ball_t *pBall, float t)
 {
-    Vector_80039F5C vel;
-    Vector_80039F5C pos;
+    Vec3_t vel;
+    Vec3_t pos;
     float g = 0.0029814816f;
 
     BallGetVelocity(pBall, &vel);
@@ -753,9 +753,9 @@ void BallResetPhysics(Ball_t *pBall)
     pBall->mState.mUnknownEC = 1.35f;
 }
 
-void BallLaunchToTarget(Ball_t *pBall, Vector_80039F5C *pTarget, int mode, float speed, float spin, float rate)
+void BallLaunchToTarget(Ball_t *pBall, Vec3_t *pTarget, int mode, float speed, float spin, float rate)
 {
-    Vector_80039F5C delta;
+    Vec3_t delta;
     float time;
 
     pBall->mState.mUnknown48.mX = pTarget->mX;
@@ -768,7 +768,7 @@ void BallLaunchToTarget(Ball_t *pBall, Vector_80039F5C *pTarget, int mode, float
     BallStartSpin(pBall, mode, spin, rate);
 }
 
-void BallLaunchWithVelocity(Ball_t *pBall, Vector_80039F5C *pVelocity, int mode, float spin, float rate)
+void BallLaunchWithVelocity(Ball_t *pBall, Vec3_t *pVelocity, int mode, float spin, float rate)
 {
     pBall->mState.mUnknown54.mX = pVelocity->mX;
     pBall->mState.mUnknown54.mY = pVelocity->mY;
@@ -806,7 +806,7 @@ void BallSetSpinMode(Ball_t *pBall, int mode)
     pBall->mState.mUnknownD0 = mode;
 }
 
-int BallPlayerHandsFree(Object_80039F5C *p)
+int BallPlayerHandsFree(PlyrInfo_t *p)
 {
     PlyrAnimRecord_t *pRecords = (PlyrAnimRecord_t *)p->mpUnknown792;
     unsigned char i;
@@ -834,7 +834,7 @@ int BallPlayerHandsFree(Object_80039F5C *p)
     return result;
 }
 
-int BallCanPlayerTouch(Ball_t *pBall, Object_80039F5C *p, unsigned int type, int facing)
+int BallCanPlayerTouch(Ball_t *pBall, PlyrInfo_t *p, unsigned int type, int facing)
 {
     FieldPoint_t delta;
     unsigned short state = BallStateGet(pBall, 0);
@@ -886,7 +886,7 @@ int BallCanPlayerTouch(Ball_t *pBall, Object_80039F5C *p, unsigned int type, int
 
 void BallStateHeldEnter(Ball_t *pBall)
 {
-    Block_80170E64 *pBlock = BallGetModel(pBall);
+    ObjModel_t *pBlock = BallGetModel(pBall);
 
     pBall->mState.mUnknownBC = 0;
     pBall->mState.mUnknownC4 = 1;
@@ -916,9 +916,9 @@ void BallStateLooseExit(Ball_t *pBall)
 
 void BallStateStepTimed(Ball_t *pBall, float dt)
 {
-    Vector_80039F5C pos;
+    Vec3_t pos;
     int counting = 1;
-    Object_80039F5C *pHolder = BallGetHolder(pBall);
+    PlyrInfo_t *pHolder = BallGetHolder(pBall);
 
     BallStepDefault(pBall, dt);
     pBall->mState.mUnknownC0 = SyncTimeGetGameTime();
@@ -952,7 +952,7 @@ void BallStateDeadEnter(Ball_t *pBall)
 
 void BallStateHeldExit(Ball_t *pBall)
 {
-    Block_80170E64 *pBlock = BallGetModel(pBall);
+    ObjModel_t *pBlock = BallGetModel(pBall);
 
     pBlock->mUnknown20 &= ~2;
     pBall->mState.mUnknownC0 = SyncTimeGetGameTime();
@@ -995,9 +995,9 @@ void BallStatePitchHitGround(Ball_t *pBall, float dt)
 
 int BallStateHandoffTouch(Ball_t *pBall, void *pData, unsigned int type)
 {
-    Object_80039F5C *p = (Object_80039F5C *)pData;
+    PlyrInfo_t *p = (PlyrInfo_t *)pData;
     int mode;
-    Record_800B15FC *pRecord;
+    GameEventRecord_t *pRecord;
     int port;
 
     if (pBall == BallGetCurrent() && BallGetTarget(pBall) == p) {
@@ -1031,7 +1031,7 @@ int BallStateHandoffTouch(Ball_t *pBall, void *pData, unsigned int type)
 
 int BallStateLooseTouch(Ball_t *pBall, void *pData, unsigned int type)
 {
-    Object_80039F5C *p = (Object_80039F5C *)pData;
+    PlyrInfo_t *p = (PlyrInfo_t *)pData;
     int arg;
     int result = 0;
     int mode = GamePlayGetMode();
@@ -1051,8 +1051,8 @@ int BallStateLooseTouch(Ball_t *pBall, void *pData, unsigned int type)
 
 int BallStatePassTouch(Ball_t *pBall, void *pData, unsigned int type)
 {
-    Object_80039F5C *p = (Object_80039F5C *)pData;
-    Vector_80039F5C vel;
+    PlyrInfo_t *p = (PlyrInfo_t *)pData;
+    Vec3_t vel;
     int result = 0;
 
     if (BallCanPlayerTouch(pBall, p, type, 0)) {
@@ -1072,7 +1072,7 @@ int BallStatePassTouch(Ball_t *pBall, void *pData, unsigned int type)
 
 int BallStatePitchTouch(Ball_t *pBall, void *pData, unsigned int type)
 {
-    Object_80039F5C *p = (Object_80039F5C *)pData;
+    PlyrInfo_t *p = (PlyrInfo_t *)pData;
     // FAKEMATCH: redundant zero initializer, only to keep the target branch layout
     int result = 0;
 
@@ -1092,9 +1092,9 @@ void BallStatePlacedMove(Ball_t *pBall, float dt)
 
 void BallStatePlacedUpdate(Ball_t *pBall, float dt)
 {
-    Vector_80039F5C pos;
+    Vec3_t pos;
     int angles[3];
-    Quat_801EB488 turn;
+    Quat_t turn;
     BigObjInst *pPlace = BallModelGetLinkedObj(BallGetModel(BallGetCurrent()));
     BigObj_t *pObject = BigObjGet(pPlace->mUnknown4);
     short *pRot = pObject->mpUnknown220;

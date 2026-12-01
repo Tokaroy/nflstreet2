@@ -2,21 +2,21 @@
    remembers the player and has the commentator call it. */
 
 #include "game/ScrmGetTeamPlayerCount.h"
-#include "game/Object_80039F5C.h"
+#include "game/PlyrInfo.h"
 #include "engine/spchevnt.h"
 
 extern "C" {
 void SpchIGGetPlayerCategory(int *pResult, int value);
 int ScrmGetOffenseTeam(void);
 int ScrmGetDefenseTeam(void);
-float Vec3Distance(Vector_80039F5C *pPosition, Vector_80039F5C *pOther);
+float Vec3Distance(Vec3_t *pPosition, Vec3_t *pOther);
 }
 
 static int _SpchIG_iMissedCatchPlayer = 0;
 
-extern "C" void SpchIGSayMissedCatch(Vector_80039F5C *pOther)
+extern "C" void SpchIGSayMissedCatch(Vec3_t *pOther)
 {
-    Vector_80039F5C position;
+    Vec3_t position;
     unsigned short i;
     int a;
     unsigned int count;
@@ -26,7 +26,7 @@ extern "C" void SpchIGSayMissedCatch(Vector_80039F5C *pOther)
     a = ScrmGetOffenseTeam();
     count = ScrmGetTeamPlayerCount(a);
     for (i = 0; i < count; i++) {
-        Object_80039F5C *pObject = PlyrGet(a, i);
+        PlyrInfo_t *pObject = PlyrGet(a, i);
         if (pObject->mFlags & 0x10000000) {
             position.mX = pObject->mMotion.mPos.mX;
             position.mY = pObject->mMotion.mPos.mY;

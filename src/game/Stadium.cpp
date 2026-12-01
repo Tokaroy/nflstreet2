@@ -590,7 +590,7 @@ extern "C" void *StadiumGetLightDir(void)
     return _Stadium_sState.mUnknown10;
 }
 
-extern "C" Vector_80039F5C *StadiumGetSunPos(void)
+extern "C" Vec3_t *StadiumGetSunPos(void)
 {
     return &_Stadium_sState.mUnknown1C;
 }

@@ -4,9 +4,9 @@
 #include <math.h>
 #include "game/StyleTracker.h"
 #include "game/OptionRunControl.h"
-#include "game/Input_800B6D34.h"
-#include "game/Message_800F01CC.h"
-#include "game/Object_80039F5C.h"
+#include "game/PlyrCtrlInput.h"
+#include "game/PlyrStateMsg.h"
+#include "game/PlyrInfo.h"
 #include "game/ScrmPlayResult.h"
 #include "game/Ball.h"
 #include "game/PlayBookDb.h"
@@ -18,29 +18,29 @@
 
 
 extern "C" {
-unsigned char *PlyrGetPendingMsg(Object_80039F5C *p);
-int PlyrCtrlRunInput(Object_80039F5C *p);
-void PlyrCtrlOffenseInput(Object_80039F5C *p);
-void PlyrCtrlFlagCarrierInput(Object_80039F5C *p);
-void PlayerMoveUpdateRun(Object_80039F5C *p);
-void PlayerMoveGetRunMode(Object_80039F5C *p, unsigned char *pOut);
-int PlayerMoveTryStartRun(Object_80039F5C *p);
-void PlayerMoveBegin(Object_80039F5C *p, int a, int b);
-void PlyrStateQueuePush(int a, State_80039F5C *pState, Message_800F01CC *pMessage, Object_80039F5C *p);
-int PitchIsTargetValid(Object_80039F5C *p, Object_80039F5C *pTarget, int kind);
-int PitchIsLaneClear(Object_80039F5C *p, Object_80039F5C *pTarget, int kind);
-int fn_801067D8(Object_80039F5C *p);
-int PlyrTryQueueMsg62(Object_80039F5C *p, int a, short b);
-void AssignEngageStart(Object_80039F5C *p, Object_80039F5C *pOther, int a, int b);
-void AssignEngageSetMode(Object_80039F5C *p, int a);
+unsigned char *PlyrGetPendingMsg(PlyrInfo_t *p);
+int PlyrCtrlRunInput(PlyrInfo_t *p);
+void PlyrCtrlOffenseInput(PlyrInfo_t *p);
+void PlyrCtrlFlagCarrierInput(PlyrInfo_t *p);
+void PlayerMoveUpdateRun(PlyrInfo_t *p);
+void PlayerMoveGetRunMode(PlyrInfo_t *p, unsigned char *pOut);
+int PlayerMoveTryStartRun(PlyrInfo_t *p);
+void PlayerMoveBegin(PlyrInfo_t *p, int a, int b);
+void PlyrStateQueuePush(int a, State_80039F5C *pState, PlyrStateMsg_t *pMessage, PlyrInfo_t *p);
+int PitchIsTargetValid(PlyrInfo_t *p, PlyrInfo_t *pTarget, int kind);
+int PitchIsLaneClear(PlyrInfo_t *p, PlyrInfo_t *pTarget, int kind);
+int fn_801067D8(PlyrInfo_t *p);
+int PlyrTryQueueMsg62(PlyrInfo_t *p, int a, short b);
+void AssignEngageStart(PlyrInfo_t *p, PlyrInfo_t *pOther, int a, int b);
+void AssignEngageSetMode(PlyrInfo_t *p, int a);
 void AssignPlayInfoSetSpotIndex(int a);
-int AssignGapGetHeading(Object_80039F5C *p, int angle);
-void AssignDirEvaluate(Directions_8012430C *pOut, int kind, Object_80039F5C *p);
+int AssignGapGetHeading(PlyrInfo_t *p, int angle);
+void AssignDirEvaluate(Directions_8012430C *pOut, int kind, PlyrInfo_t *p);
 unsigned char AssignDirGetBestOctant(Directions_8012430C *pValues, int angle);
-Object_80039F5C *AssignFindNearestPlayer(Object_80039F5C *p, int team, unsigned char a, unsigned char count, float *pOut, int b);
-Object_80039F5C *AssignFindNearestInCone(Object_80039F5C *p, int team, unsigned char a, unsigned char count, int angle, float *pOut, int b);
-int AssignIsLaneClear(Object_80039F5C *p, Object_80039F5C *pOther, Object_80039F5C **pOut);
-float AssignDirGetTotalCost(Object_80039F5C *p, int kind);
+PlyrInfo_t *AssignFindNearestPlayer(PlyrInfo_t *p, int team, unsigned char a, unsigned char count, float *pOut, int b);
+PlyrInfo_t *AssignFindNearestInCone(PlyrInfo_t *p, int team, unsigned char a, unsigned char count, int angle, float *pOut, int b);
+int AssignIsLaneClear(PlyrInfo_t *p, PlyrInfo_t *pOther, PlyrInfo_t **pOut);
+float AssignDirGetTotalCost(PlyrInfo_t *p, int kind);
 int AssignDirGetBestHeading(Directions_8012430C *pValues);
 void CamGameSetModeAll(int a);
 void PassIconsShow(int mode);
@@ -77,9 +77,9 @@ static float _OptionRun_fMinWidth = 2.0f;
 static float _OptionRun_fFacingLimitDeg = 60.0f;
 static float _OptionRun_fLineMargin = 3.0f;
 
-extern "C" int OptionRunCanPitchTo(Object_80039F5C *p, Vector_80039F5C *pPos, Object_80039F5C *pOther);
+extern "C" int OptionRunCanPitchTo(PlyrInfo_t *p, Vec3_t *pPos, PlyrInfo_t *pOther);
 
-extern "C" int OptionRunHasQueuedRun(Object_80039F5C *p)
+extern "C" int OptionRunHasQueuedRun(PlyrInfo_t *p)
 {
     State_80039F5C *pState = p->mpState;
     int result = 0;
@@ -90,7 +90,7 @@ extern "C" int OptionRunHasQueuedRun(Object_80039F5C *p)
     return result;
 }
 
-extern "C" int OptionRunIsWide(Object_80039F5C *p, int a, int b)
+extern "C" int OptionRunIsWide(PlyrInfo_t *p, int a, int b)
 {
     int result = 0;
 
@@ -118,7 +118,7 @@ extern "C" int OptionRunIsWide(Object_80039F5C *p, int a, int b)
     return result;
 }
 
-extern "C" void OptionRunScoreDirections(Object_80039F5C *p, int index, int side, Directions_8012430C *pValues)
+extern "C" void OptionRunScoreDirections(PlyrInfo_t *p, int index, int side, Directions_8012430C *pValues)
 {
     float *pA = 0;
     float *pB = 0;
@@ -141,9 +141,9 @@ extern "C" void OptionRunScoreDirections(Object_80039F5C *p, int index, int side
     }
 }
 
-extern "C" int OptionRunIsThreat(Object_80039F5C *p, Object_80039F5C *pOther)
+extern "C" int OptionRunIsThreat(PlyrInfo_t *p, PlyrInfo_t *pOther)
 {
-    Object_80039F5C *pFound;
+    PlyrInfo_t *pFound;
     FieldPoint_t delta;
     int result = 1;
 
@@ -159,10 +159,10 @@ extern "C" int OptionRunIsThreat(Object_80039F5C *p, Object_80039F5C *pOther)
     return result;
 }
 
-extern "C" Object_80039F5C *OptionRunFindThreat(Object_80039F5C *p, int angle, float maxA, float maxB)
+extern "C" PlyrInfo_t *OptionRunFindThreat(PlyrInfo_t *p, int angle, float maxA, float maxB)
 {
     float distance;
-    Object_80039F5C *pOther =
+    PlyrInfo_t *pOther =
         AssignFindNearestInCone(p, p->mIdBytes[2] ^ 1, 0, ScrmGetTeamPlayerCount(p->mIdBytes[2] ^ 1), angle, &distance, 1);
 
     if (pOther != 0) {
@@ -186,15 +186,15 @@ static inline int IsShortOfGoal(FieldPoint_t spot)
     return spot.mY < ScrmGetGoalLineY() - 5.0f;
 }
 
-extern "C" int OptionRunDecide(Object_80039F5C *p, OptionRunControl_t *pControl)
+extern "C" int OptionRunDecide(PlyrInfo_t *p, OptionRunControl_t *pControl)
 {
     int result = 0;
 
     if (p == BallGetCurrentHolder()) {
-        Object_80039F5C *pTarget = PlyrRefGetPlayer(&pControl->mUnknown64);
+        PlyrInfo_t *pTarget = PlyrRefGetPlayer(&pControl->mUnknown64);
         float own = AssignDirGetTotalCost(p, 3);
         float target = AssignDirGetTotalCost(pTarget, 3);
-        Object_80039F5C *pOther;
+        PlyrInfo_t *pOther;
 
         if (pControl->mUnknown81 == 0 && own < 42.0f && OptionRunFindThreat(p, 0x200000, 5.5f, 0.0f) != 0 &&
             PitchIsLaneClear(p, pTarget, 9) && OptionRunCanPitchTo(p, 0, 0)) {
@@ -250,16 +250,16 @@ extern "C" int OptionRunDecide(Object_80039F5C *p, OptionRunControl_t *pControl)
     return result;
 }
 
-extern "C" int OptionRunThrow(Object_80039F5C *p, int kind, int arg)
+extern "C" int OptionRunThrow(PlyrInfo_t *p, int kind, int arg)
 {
     OptionRunControl_t *pControl = (OptionRunControl_t *)&p->mUnknown336;
-    Object_80039F5C *pTarget = PlyrRefGetPlayer(&pControl->mUnknown64);
+    PlyrInfo_t *pTarget = PlyrRefGetPlayer(&pControl->mUnknown64);
     int result = 0;
-    Object_80039F5C *pCurrent = BallGetCurrentHolder();
+    PlyrInfo_t *pCurrent = BallGetCurrentHolder();
 
     if (pCurrent == p) {
         if (PitchIsTargetValid(pCurrent, pTarget, kind)) {
-            Message_800F01CC message;
+            PlyrStateMsg_t message;
 
             result = 1;
             PlayerMoveBegin(pCurrent, arg, 25);
@@ -280,7 +280,7 @@ extern "C" int OptionRunThrow(Object_80039F5C *p, int kind, int arg)
     return result;
 }
 
-extern "C" void OptionRunSteerCarrier(Object_80039F5C *p, Directions_8012430C *pValues, OptionRunControl_t *pControl)
+extern "C" void OptionRunSteerCarrier(PlyrInfo_t *p, Directions_8012430C *pValues, OptionRunControl_t *pControl)
 {
     int angle;
 
@@ -311,7 +311,7 @@ extern "C" void OptionRunSteerCarrier(Object_80039F5C *p, Directions_8012430C *p
     CarrierRunTryMoves(p, 0, &pControl->mUnknown56);
 }
 
-extern "C" void OptionRunSteerTrailer(Object_80039F5C *p, Directions_8012430C *pValues, OptionRunControl_t *pControl)
+extern "C" void OptionRunSteerTrailer(PlyrInfo_t *p, Directions_8012430C *pValues, OptionRunControl_t *pControl)
 {
     pControl->mUnknown44 = AssignDirGetBestOctant(pValues, -1) << 21;
     pControl->mUnknown40 = 0.72f;
@@ -321,18 +321,18 @@ extern "C" void OptionRunSteerTrailer(Object_80039F5C *p, Directions_8012430C *p
     p->mUnknown512.mUnknown0 = pControl->mUnknown40;
 }
 
-extern "C" void OptionRunEnd(Object_80039F5C *p, int a, int b)
+extern "C" void OptionRunEnd(PlyrInfo_t *p, int a, int b)
 {
-    Message_800F01CC message;
+    PlyrStateMsg_t message;
 
     memset(&message, 0, 4);
     message.mId = 1;
     PlyrStateQueueSet(0, p->mpState, &message, p);
 }
 
-extern "C" void OptionRunGiveUp(Object_80039F5C *p)
+extern "C" void OptionRunGiveUp(PlyrInfo_t *p)
 {
-    Message_800F01CC message;
+    PlyrStateMsg_t message;
 
     AssignEngageStart(p, 0, 0, 1);
     AssignEngageSetMode(p, 2);
@@ -342,12 +342,12 @@ extern "C" void OptionRunGiveUp(Object_80039F5C *p)
     PlyrStateQueueSet(0, p->mpState, &message, p);
 }
 
-extern "C" void OptionRunSwitchCamera(Object_80039F5C *p)
+extern "C" void OptionRunSwitchCamera(PlyrInfo_t *p)
 {
     CamGameSetModeAll(2);
 }
 
-extern "C" int OptionRunIsOutOfRoom(Object_80039F5C *p, OptionRunControl_t *pControl)
+extern "C" int OptionRunIsOutOfRoom(PlyrInfo_t *p, OptionRunControl_t *pControl)
 {
     int result;
 
@@ -372,7 +372,7 @@ extern "C" int OptionRunIsOutOfRoom(Object_80039F5C *p, OptionRunControl_t *pCon
     return result;
 }
 
-extern "C" int OptionRunUseCarryGait(Object_80039F5C *p, int a)
+extern "C" int OptionRunUseCarryGait(PlyrInfo_t *p, int a)
 {
     float y = p->mMotion.mPos.mY;
     int result = 1;
@@ -391,9 +391,9 @@ extern "C" int OptionRunUseCarryGait(Object_80039F5C *p, int a)
     return result;
 }
 
-extern "C" void OptionRunFacePartner(Object_80039F5C *p, OptionRunControl_t *pControl)
+extern "C" void OptionRunFacePartner(PlyrInfo_t *p, OptionRunControl_t *pControl)
 {
-    Object_80039F5C *pTarget = PlyrRefGetPlayer(&pControl->mUnknown64);
+    PlyrInfo_t *pTarget = PlyrRefGetPlayer(&pControl->mUnknown64);
 
     if (pTarget != 0) {
         FieldPoint_t delta;
@@ -403,7 +403,7 @@ extern "C" void OptionRunFacePartner(Object_80039F5C *p, OptionRunControl_t *pCo
     }
 }
 
-extern "C" int OptionRunEnter(Object_80039F5C *p)
+extern "C" int OptionRunEnter(PlyrInfo_t *p)
 {
     OptionRunControl_t *pControl = (OptionRunControl_t *)&p->mUnknown336;
 
@@ -428,7 +428,7 @@ extern "C" int OptionRunEnter(Object_80039F5C *p)
     return 0;
 }
 
-extern "C" int OptionRunExit(Object_80039F5C *p)
+extern "C" int OptionRunExit(PlyrInfo_t *p)
 {
     OptionRunControl_t *pControl = (OptionRunControl_t *)&p->mUnknown336;
 
@@ -436,7 +436,7 @@ extern "C" int OptionRunExit(Object_80039F5C *p)
     return 1;
 }
 
-extern "C" int OptionRunUpdate(Object_80039F5C *p)
+extern "C" int OptionRunUpdate(PlyrInfo_t *p)
 {
     OptionRunControl_t *pControl = (OptionRunControl_t *)&p->mUnknown336;
     int done = 0;
@@ -521,7 +521,7 @@ extern "C" int OptionRunUpdate(Object_80039F5C *p)
     return done;
 }
 
-extern "C" int OptionRunInput(Object_80039F5C *p)
+extern "C" int OptionRunInput(PlyrInfo_t *p)
 {
     OptionRunControl_t *pControl = (OptionRunControl_t *)&p->mUnknown336;
     int result = 0;
@@ -534,7 +534,7 @@ extern "C" int OptionRunInput(Object_80039F5C *p)
             PlyrCtrlRunInput(p);
         }
     } else {
-        Input_800B6D34 input;
+        PlyrCtrlInput_t input;
 
         PlyrCtrlReadInput(p, &input);
         if ((input.mBytes92[4] & 1) || (input.mBytes92[4] & 0x10)) {
@@ -565,7 +565,7 @@ extern "C" int OptionRunInput(Object_80039F5C *p)
     return result;
 }
 
-extern "C" void OptionRunMirror(Object_80039F5C *p)
+extern "C" void OptionRunMirror(PlyrInfo_t *p)
 {
     unsigned char i;
     PlayBookFormation_t *pObject;
@@ -590,7 +590,7 @@ extern "C" void OptionRunMirror(Object_80039F5C *p)
     }
 }
 
-extern "C" int OptionRunCanPitchTo(Object_80039F5C *p, Vector_80039F5C *pPos, Object_80039F5C *pOther)
+extern "C" int OptionRunCanPitchTo(PlyrInfo_t *p, Vec3_t *pPos, PlyrInfo_t *pOther)
 {
     signed char line = (signed char)(int)ScrmGetGoalLineY();
     signed char y = (signed char)(int)p->mMotion.mPos.mY;

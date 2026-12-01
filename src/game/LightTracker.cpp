@@ -3,13 +3,13 @@
 
 #include "engine/viewport.h"
 #include "game/LevelData.h"
-#include "game/Object_80039F5C.h"
+#include "game/PlyrInfo.h"
 #include "game/LightTracker.h"
 
 extern "C" {
 void MatSetStack(int a);
 void Vec3Normalize(float *pOut, float *pIn);
-void Vec3Mat33Mul(Vector_80039F5C *pOut, Vector_80039F5C *pIn);
+void Vec3Mat33Mul(Vec3_t *pOut, Vec3_t *pIn);
 }
 
 extern "C" {
@@ -35,7 +35,7 @@ int LightTrackerUpdate(LightTracker_t *pTracker, LightSource_t *pSource, float *
     }
     if (pTracker->mId != -1) {
         LevelMarker_t *pObject = LevelGetMarker(pTracker->mId);
-        Vector_80039F5C direction;
+        Vec3_t direction;
         float scale;
         unsigned int count = pTracker->mCount;
 

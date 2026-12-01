@@ -2,7 +2,7 @@
    animated particle textures, full-screen colour tints and the orange ground pulse quad. */
 #include <dolphin/gx/GXPixel.h>
 #include "engine/viewport.h"
-#include "game/Vector_80039F5C.h"
+#include "game/Vec3.h"
 #include <dolphin/gx/GXTexture.h>
 #include "game/fn_801D2B7C.h"
 #include "engine/animTexLib.h"
@@ -191,10 +191,10 @@ static inline float _FxRemap(float x, float x0, float x1, float y0, float y1)
 extern "C" {
 void FxGroundPulseDraw(float scale, void *position)
 {
-    Vector_80039F5C offset;
-    Vector_80039F5C vertex;
+    Vec3_t offset;
+    Vec3_t vertex;
     unsigned char color[3] = {255, 125, 25};
-    Vector_80039F5C corners[4] = {
+    Vec3_t corners[4] = {
         {-3.0f, 3.0f, 0.15f}, {-3.0f, -3.0f, 0.15f},
         {3.0f, -3.0f, 0.15f}, {3.0f, 3.0f, 0.15f}
     };

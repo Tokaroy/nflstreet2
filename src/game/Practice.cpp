@@ -7,11 +7,11 @@ extern "C" void PracticeRemoveDefense(void)
     unsigned short i;
 
     for (i = 0; i < 7; i++) {
-        Object_80039F5C *p = PlyrGet(team, i);
+        PlyrInfo_t *p = PlyrGet(team, i);
         Ball_t *pBall = BallFindHeldBy(p);
 
         if (pBall != 0) {
-            Vector_80039F5C velocity;
+            Vec3_t velocity;
 
             velocity.mX = velocity.mY = velocity.mZ = 0.0f;
             BallSetVelocity(pBall, &velocity);
@@ -33,7 +33,7 @@ extern "C" void PracticeRestoreDefense(void)
     unsigned int count = ScrmGetTeamPlayerCount(team);
 
     for (i = 0; i < count; i++) {
-        Object_80039F5C *p = PlyrGet(team, i);
+        PlyrInfo_t *p = PlyrGet(team, i);
 
         p->mMotion.mPos.mX = ScrmGetSidelineX() + 2.0f;
         p->mMotion.mPos.mY = 12.0f - i * 2.0f;
@@ -52,8 +52,8 @@ extern "C" void PracticeStartHook(void)
 
 extern "C" int PracticeUpdateVoiceEvents(void)
 {
-    Status_801F4834 status;
-    Position_801F4934 position;
+    SndStreamPlayStatus_t status;
+    SndStreamRequestStatus_t position;
     int done = 0;
 
     SndStreamGetStatus(SndgChannelGetStream(4), &status);
@@ -66,8 +66,8 @@ extern "C" int PracticeUpdateVoiceEvents(void)
         PracticeVoiceEvent_t *pEvent = _Practice_pState->mpUnknown178++;
         int team = (pEvent->mType & 0x80) ? ScrmGetOffenseTeam() : ScrmGetDefenseTeam();
         int mode = 1;
-        Object_80039F5C *p;
-        Object_801618D8 *pItem;
+        PlyrInfo_t *p;
+        PlyrStar_t *pItem;
         int i;
         int j;
 
@@ -208,7 +208,7 @@ extern "C" void PracticeStateInit(void)
     }
     if (p->mUnknown182) {
         Ball_t *pBall;
-        Vector_80039F5C pos;
+        Vec3_t pos;
         int angles[3];
 
         p->mUnknown180 = GameInfoGet(2);
@@ -488,7 +488,7 @@ extern "C" void PracticeOnPlayEnd(void)
 
 extern "C" void PracticeResetField(void)
 {
-    Vector_80039F5C pos;
+    Vec3_t pos;
     int angles[3];
     FieldPoint_t point;
     Ball_t *pBall;
@@ -530,7 +530,7 @@ extern "C" void PracticeResetField(void)
         int count = ScrmGetTeamPlayerCount((unsigned char)team);
 
         for (int i = 0; i < count; i++) {
-            Object_80039F5C *p = PlyrGet((unsigned char)team, (unsigned short)i);
+            PlyrInfo_t *p = PlyrGet((unsigned char)team, (unsigned short)i);
             unsigned char a;
             unsigned char b;
 
@@ -557,7 +557,7 @@ extern "C" void PracticeStartVoiceEvents(void)
     int i;
 
     for (i = 0; i <= 4; i++) {
-        Object_801618D8 *p = PlyrStarGetPulse(i);
+        PlyrStar_t *p = PlyrStarGetPulse(i);
 
         p->mUnknown100 = 0;
         p->mUnknown20 &= ~2;
@@ -579,7 +579,7 @@ extern "C" void PracticeEndVoiceEvents(void)
     int i;
 
     for (i = 0; i <= 4; i++) {
-        Object_801618D8 *p = PlyrStarGetPulse(i);
+        PlyrStar_t *p = PlyrStarGetPulse(i);
 
         p->mUnknown100 = 0;
         p->mUnknown20 &= ~2;

@@ -4,7 +4,7 @@
    half-the-distance rule, picking the next down, the new line to gain and the team in possession. */
 #include "game/Entry_800B206C.h"
 #include "game/ScrmGetBallSpot.h"
-#include "game/Object_80039F5C.h"
+#include "game/PlyrInfo.h"
 #include "game/Point2.h"
 #include "game/Ball.h"
 #include "game/GamePlayGetMode.h"
@@ -84,14 +84,14 @@ int MathAngleDiff(int, int);
 void Vec2Sub(void *, void *, void *);
 int BallStateGet(void *, int *);
 int ScrmGetPlayTurnovers(void);
-void PenaltyApplyDiscipline(float *, Object_80039F5C *, int);
-void PenaltyCallReportFoul(Object_80039F5C *, int, Object_80039F5C *, float);
+void PenaltyApplyDiscipline(float *, PlyrInfo_t *, int);
+void PenaltyCallReportFoul(PlyrInfo_t *, int, PlyrInfo_t *, float);
 int GameClockGetPeriod(void);
 void ClockRuleSetFlags(unsigned int);
 void SortArray(int, void *, int, int,
                  int (*)(Entry_800B206C *, Entry_800B206C *), int, int, int);
-int PenaltyIsPlayingBall(Object_80039F5C *, Object_80039F5C *, void *);
-void PenaltyCallInterference(int, Object_80039F5C *, Object_80039F5C *);
+int PenaltyIsPlayingBall(PlyrInfo_t *, PlyrInfo_t *, void *);
+void PenaltyCallInterference(int, PlyrInfo_t *, PlyrInfo_t *);
 extern const char *gPossJointNames[];
 unsigned int ScrmGetTeamPlayerCount(int team);
 void ScrmEndPlay(void);
@@ -100,7 +100,7 @@ int ScrmIsNotReplay(void);
 int PlayBookGetReceiver(int team, int index, unsigned char *pOut);
 int CharSkelGetJointByName(void *p, const char *pName);
 float Vec2Magnitude(void *);
-void PenaltyApplyDiscipline(float *value, Object_80039F5C *, int) {
+void PenaltyApplyDiscipline(float *value, PlyrInfo_t *, int) {
   unsigned int factor = 127;
   float normalized = (float)factor * 0.003921568859368563f;
   *value *= (float)(1.2000000476837158 - (double)normalized * 0.4);
@@ -583,7 +583,7 @@ void PenaltyEnforceKind17(PenaltySituation_t *in, PenaltyOutcome_t *out) {
       out->mUnknown0 = -out->mUnknown0;
   }
 }
-int PenaltyCanFoulInState(Object_80039F5C *player) {
+int PenaltyCanFoulInState(PlyrInfo_t *player) {
   int result = 0;
   switch (player->mpState->mId) {
   case 24:
@@ -605,8 +605,8 @@ int PenaltyCanFoulInState(Object_80039F5C *player) {
   }
   return result;
 }
-void PenaltyPickInterferenceByFacing(Object_80039F5C *a, float valueA, int angleA,
-                 Object_80039F5C *b, float valueB, int angleB, void *context) {
+void PenaltyPickInterferenceByFacing(PlyrInfo_t *a, float valueA, int angleA,
+                 PlyrInfo_t *b, float valueB, int angleB, void *context) {
   int selected = 0;
   float normalized = 0.0f;
   int limit;
@@ -694,7 +694,7 @@ float PenaltyApplyCallCount(float value) {
   }
   return value;
 }
-float PenaltyApplyAngleFactor(float value, Object_80039F5C *a, Object_80039F5C *b) {
+float PenaltyApplyAngleFactor(float value, PlyrInfo_t *a, PlyrInfo_t *b) {
   float adjusted = value;
   if (MathAngleDiff(a->mMotion.mUnknown32, b->mMotion.mUnknown32) <= 0x200000)
     adjusted *= 0.8f;
@@ -702,7 +702,7 @@ float PenaltyApplyAngleFactor(float value, Object_80039F5C *a, Object_80039F5C *
     adjusted = value * 1.25f;
   return adjusted;
 }
-int PenaltySkipInterference(Ball_t *ball, Object_80039F5C *player) {
+int PenaltySkipInterference(Ball_t *ball, PlyrInfo_t *player) {
   int reject = 0;
   if (GamePlayGetMode() != 3)
     reject = 1;
@@ -722,7 +722,7 @@ int PenaltySkipInterference(Ball_t *ball, Object_80039F5C *player) {
     reject = 1;
   return reject;
 }
-int PenaltySkipInterferenceAt(Object_80039F5C *a, Object_80039F5C *b, Vector_80039F5C point) {
+int PenaltySkipInterferenceAt(PlyrInfo_t *a, PlyrInfo_t *b, Vec3_t point) {
   int reject = 0;
   if (!a || !b)
     reject = 1;
@@ -732,13 +732,13 @@ int PenaltySkipInterferenceAt(Object_80039F5C *a, Object_80039F5C *b, Vector_800
     reject = 1;
   return reject;
 }
-int PenaltyIsPlayingBall(Object_80039F5C *a, Object_80039F5C *b, void *) {
+int PenaltyIsPlayingBall(PlyrInfo_t *a, PlyrInfo_t *b, void *) {
   Point2_t toPlayer, fromPlayer, toBall;
   Vec2Sub(&toPlayer, &b->mMotion.mPos, &a->mMotion.mPos);
   int toward = MathArcTan2(toPlayer.mY, toPlayer.mX);
   Vec2Sub(&fromPlayer, &a->mMotion.mPos, &b->mMotion.mPos);
   int away = MathArcTan2(fromPlayer.mY, fromPlayer.mX);
-  Vector_80039F5C point;
+  Vec3_t point;
   BallGetLandingPoint(BallGetCurrent(), &point);
   point.mZ = 0.0f;
   int reject = 0;
@@ -764,7 +764,7 @@ int PenaltyIsPlayingBall(Object_80039F5C *a, Object_80039F5C *b, void *) {
   }
   return reject;
 }
-int PenaltyHasInterferenceContact(Object_80039F5C *a, Object_80039F5C *b) {
+int PenaltyHasInterferenceContact(PlyrInfo_t *a, PlyrInfo_t *b) {
   int result = 0;
   float value = 1.0f;
   if (a && b) {
@@ -780,7 +780,7 @@ int PenaltyHasInterferenceContact(Object_80039F5C *a, Object_80039F5C *b) {
   }
   return result;
 }
-void PenaltyCallInterference(int type, Object_80039F5C *a, Object_80039F5C *b) {
+void PenaltyCallInterference(int type, PlyrInfo_t *a, PlyrInfo_t *b) {
   float value = 0.0f;
   if (a && b) {
     value = 0.25f;
@@ -789,8 +789,8 @@ void PenaltyCallInterference(int type, Object_80039F5C *a, Object_80039F5C *b) {
     PenaltyCallReportFoul(a, 9, b, value);
   }
 }
-void PenaltyPickInterferenceNear(Object_80039F5C *a, Object_80039F5C *b, float valueB,
-                 Vector_80039F5C *point, float valueA) {
+void PenaltyPickInterferenceNear(PlyrInfo_t *a, PlyrInfo_t *b, float valueB,
+                 Vec3_t *point, float valueA) {
   if (!(point->mY >= a->mMotion.mPos.mY)) {
     if (!(valueB >= valueA) && PenaltyCanFoulInState(b)) {
       if (!PenaltyIsPlayingBall(b, a, point))
@@ -801,8 +801,8 @@ void PenaltyPickInterferenceNear(Object_80039F5C *a, Object_80039F5C *b, float v
     }
   }
 }
-void PenaltyPickInterferenceFar(Object_80039F5C *a, Object_80039F5C *b, float valueA,
-                 Vector_80039F5C *point, float valueB, int angleA, int angleB) {
+void PenaltyPickInterferenceFar(PlyrInfo_t *a, PlyrInfo_t *b, float valueA,
+                 Vec3_t *point, float valueB, int angleA, int angleB) {
   if (!(valueA >= valueB) && PenaltyCanFoulInState(b)) {
     if (!PenaltyIsPlayingBall(b, a, point))
       PenaltyCallInterference(4, b, a);
@@ -873,7 +873,7 @@ void PenaltyEnforce(int type, PenaltySituation_t *in, PenaltyOutcome_t *out) {
     PenaltyCallSetFlags(4, 1);
 }
 unsigned int PenaltyGetKindFlags(int type) { return _Penalty_aKindInfo[type].mUnknown4; }
-void PenaltyCheckDefenderContact(Object_80039F5C *player);
+void PenaltyCheckDefenderContact(PlyrInfo_t *player);
 void PenaltyCheckAllPlayers(void) {
   for (unsigned char team = 0; team <= 1; team++) {
     unsigned int count = ScrmGetTeamPlayerCount(team);
@@ -886,14 +886,14 @@ void PenaltyCheckOffside(void) {
   line = ScrmGetBallSpot();
   unsigned int count = ScrmGetTeamPlayerCount(ScrmGetDefenseTeam());
   for (unsigned short i = 0; i < count; i++) {
-    Object_80039F5C *player = PlyrGet(ScrmGetDefenseTeam(), i);
+    PlyrInfo_t *player = PlyrGet(ScrmGetDefenseTeam(), i);
     if (!(player->mMotion.mPos.mY >= line.mY + 3.0f)) {
       if (!(player->mMotion.mPos.mY >= line.mY + 0.15625f)) {
         PenaltyCallReportFoul(player, 2, 0, 1.0f);
         return;
       }
       for (unsigned short j = 0; j <= 4; j++) {
-        Vector_80039F5C pos, dir;
+        Vec3_t pos, dir;
         int joint =
             CharSkelGetJointByName(player->mpUnknown4->mpUnknown100, gPossJointNames[j]);
         PlyrGetJointWorldPos(player, joint, &pos, &dir);
@@ -905,7 +905,7 @@ void PenaltyCheckOffside(void) {
     }
   }
 }
-void PenaltyCheckDefenderContact(Object_80039F5C *player) {
+void PenaltyCheckDefenderContact(PlyrInfo_t *player) {
   int mode = GamePlayGetMode();
   int live = ScrmGetDown();
   if (mode != 2 || !live || BallStateGet(BallGetCurrent(), 0) != 6)
@@ -927,12 +927,12 @@ void PenaltyCheckOffenseKind1(void) {
   if (ScrmGetDown() && state != 6)
     PenaltyCallReportFoul(PlyrGet(ScrmGetOffenseTeam(), 0), 1, 0, 1.0f);
 }
-void PenaltyCheckGrounding(Object_80039F5C *player) {
+void PenaltyCheckGrounding(PlyrInfo_t *player) {
   if (PenaltyCallGetFrequency(8) <= 0.0f)
     return;
   FieldPoint_t line;
   line = ScrmGetBallSpot();
-  Vector_80039F5C ball;
+  Vec3_t ball;
   if (!BallGetLandingPoint(BallGetCurrent(), &ball))
     return;
   if (player->mFlags & 0x8000) {
@@ -957,15 +957,15 @@ void PenaltyCheckGrounding(Object_80039F5C *player) {
 }
 void PenaltyCheckPassInterference(void) {
   Ball_t *ball = BallGetCurrent();
-  Object_80039F5C *carrier = 0;
+  PlyrInfo_t *carrier = 0;
   if (ball)
     carrier = BallGetTarget(ball);
   if (PenaltySkipInterference(ball, carrier))
     return;
-  Object_80039F5C *tackler = PlyrRefGetPlayer(&carrier->mUnknown560.mUnknown40);
+  PlyrInfo_t *tackler = PlyrRefGetPlayer(&carrier->mUnknown560.mUnknown40);
   if (!PenaltyHasInterferenceContact(carrier, tackler))
     return;
-  Vector_80039F5C pos, ballPos;
+  Vec3_t pos, ballPos;
   BallGetLandingPoint(ball, &pos);
   BallGetPosition(ball, &ballPos);
   if (PenaltySkipInterferenceAt(carrier, tackler, pos))
@@ -984,7 +984,7 @@ void PenaltyCheckPassInterference(void) {
     PenaltyPickInterferenceFar(carrier, tackler, carrierDistance, &ballPos,
                 tacklerDistance, carrierAngle, tacklerAngle);
 }
-void PenaltyRollPassPlayFoul(Object_80039F5C *player) {
+void PenaltyRollPassPlayFoul(PlyrInfo_t *player) {
   if (GamePlayGetMode() != 3)
     return;
   float chance = 450.0f;
@@ -999,7 +999,7 @@ int PenaltyRollFacemask(void) {
     return 1;
   return 0;
 }
-void PenaltyRollRoughing(Object_80039F5C *player) {
+void PenaltyRollRoughing(PlyrInfo_t *player) {
   if (GamePlayGetMode() != 3 || BallFindHeldBy(player))
     return;
   float chance = 75.0f;

@@ -4,7 +4,7 @@
 
 static unsigned int _PlayerActionAnim_iSteerFrames = 0;
 
-extern "C" int PlayerActionAnimGetTurnSide(Object_80039F5C *p)
+extern "C" int PlayerActionAnimGetTurnSide(PlyrInfo_t *p)
 {
     int result;
     if (AssignPlayInfoGetPassRecord()->mUnknown4 == 11) {
@@ -22,8 +22,8 @@ extern "C" int PlayerActionAnimGetTurnSide(Object_80039F5C *p)
     return result;
 }
 
-extern "C" int PlayerActionAnimDirectionPhase(Table_80089904 *pTable, int key, void *pContext,
-    AnimChannel_t *pEntries, Object_80039F5C *p, int phase)
+extern "C" int PlayerActionAnimDirectionPhase(AnimFileStateAnimList_t *pTable, int key, void *pContext,
+    AnimChannel_t *pEntries, PlyrInfo_t *p, int phase)
 {
     if (phase != 0) {
         return 0;
@@ -40,11 +40,11 @@ extern "C" int PlayerActionAnimDirectionPhase(Table_80089904 *pTable, int key, v
     return 0;
 }
 
-extern "C" void PlayerActionAnimReleasePitch(Object_80039F5C *p, Ball_t *pBall, Record_800DB074 *pRecord)
+extern "C" void PlayerActionAnimReleasePitch(PlyrInfo_t *p, Ball_t *pBall, Record_800DB074 *pRecord)
 {
     Record_8011F518 *pRecord8011F518 = AssignPlayInfoGetPassRecord();
     pRecord8011F518->mUnknown8 = pRecord->mUnknown16;
-    Object_80039F5C *pOther = PlyrRefGetPlayer(&pRecord->mUnknown12);
+    PlyrInfo_t *pOther = PlyrRefGetPlayer(&pRecord->mUnknown12);
     if (pOther) {
         FieldPoint_t delta;
         Vec2Sub(&delta, &p->mMotion.mPos, &pOther->mMotion.mPos);
@@ -55,10 +55,10 @@ extern "C" void PlayerActionAnimReleasePitch(Object_80039F5C *p, Ball_t *pBall, 
     PitchReleaseBall(p, pBall);
 }
 
-extern "C" void PlayerActionAnimAdjustToss(Object_80039F5C *p, Ball_t *pBall, Record_800DB074 *pRecord)
+extern "C" void PlayerActionAnimAdjustToss(PlyrInfo_t *p, Ball_t *pBall, Record_800DB074 *pRecord)
 {
-    Vector_80039F5C ball;
-    Vector_80039F5C joint;
+    Vec3_t ball;
+    Vec3_t joint;
 
     BallGetPosition(pBall, &ball);
     PlyrGetJointWorldPos(p, 12, &joint, 0);
@@ -89,9 +89,9 @@ extern "C" void PlayerActionAnimAdjustToss(Object_80039F5C *p, Ball_t *pBall, Re
     pRequest->mUnknown0 -= pRequest->mUnknown0 * scale;
     pRequest->mUnknown4 -= pRequest->mUnknown4 * scale;
     if (PlyrBallReleasePerform(p)) {
-        Object_80039F5C *pOther = PlyrRefGetPlayer(&pRecord->mUnknown12);
+        PlyrInfo_t *pOther = PlyrRefGetPlayer(&pRecord->mUnknown12);
         if (pOther) {
-            Record_800B15FC *pMessage = GameEventNewRecord();
+            GameEventRecord_t *pMessage = GameEventNewRecord();
             PlyrRefSetPlayer(pOther, &pMessage->mUnknown0);
             pMessage->mUnknownC = p->mMotion.mPos.mX;
             pMessage->mUnknown10 = p->mMotion.mPos.mY;
@@ -101,7 +101,7 @@ extern "C" void PlayerActionAnimAdjustToss(Object_80039F5C *p, Ball_t *pBall, Re
     }
 }
 
-extern "C" void PlayerActionAnimGetReleaseTime(Object_80039F5C *p, float *pOut)
+extern "C" void PlayerActionAnimGetReleaseTime(PlyrInfo_t *p, float *pOut)
 {
     float value = 12.0f;
     unsigned short kind = AnimStGetCurrentState(p->mpUnknown792);
@@ -122,7 +122,7 @@ extern "C" void PlayerActionAnimGetReleaseTime(Object_80039F5C *p, float *pOut)
     }
 }
 
-extern "C" void PlayerActionAnimArmPitch(Record_800DB074 *pRecord, Object_80039F5C *p, Ball_t *pBall)
+extern "C" void PlayerActionAnimArmPitch(Record_800DB074 *pRecord, PlyrInfo_t *p, Ball_t *pBall)
 {
     PlayerActionAnimGetReleaseTime(p, &pRecord->mUnknown20);
     if (PitchIsReadyToRelease(p, pBall, pRecord->mUnknown20)) {
@@ -131,9 +131,9 @@ extern "C" void PlayerActionAnimArmPitch(Record_800DB074 *pRecord, Object_80039F
     pRecord->mUnknown20 += (unsigned int)SyncTimeGetGameTime();
 }
 
-extern "C" void PlayerActionAnimArmToss(Record_800DB074 *pRecord, Object_80039F5C *p, Ball_t *pBall)
+extern "C" void PlayerActionAnimArmToss(Record_800DB074 *pRecord, PlyrInfo_t *p, Ball_t *pBall)
 {
-    Vector_80039F5C pos;
+    Vec3_t pos;
 
     PlayerActionAnimGetReleaseTime(p, &pRecord->mUnknown20);
     pRecord->mUnknown0 = 1;
@@ -142,7 +142,7 @@ extern "C" void PlayerActionAnimArmToss(Record_800DB074 *pRecord, Object_80039F5
     pRecord->mUnknown20 += (unsigned int)SyncTimeGetGameTime();
 }
 
-extern "C" void PlayerActionAnimPitchInit(Record_800DB074 *pRecord, Object_80039F5C *p, Object_80039F5C *pOther, float value)
+extern "C" void PlayerActionAnimPitchInit(Record_800DB074 *pRecord, PlyrInfo_t *p, PlyrInfo_t *pOther, float value)
 {
     pRecord->mUnknown0 = 0;
     pRecord->mUnknown1 = 0;
@@ -163,7 +163,7 @@ extern "C" void PlayerActionAnimPitchInit(Record_800DB074 *pRecord, Object_80039
     }
 }
 
-extern "C" void PlayerActionAnimPitchTryStart(Record_800DB074 *pRecord, Object_80039F5C *p)
+extern "C" void PlayerActionAnimPitchTryStart(Record_800DB074 *pRecord, PlyrInfo_t *p)
 {
     if (pRecord->mUnknown0 != 1 && pRecord->mUnknown1 != 1) {
         Ball_t *pBall = BallFindHeldBy(p);
@@ -173,7 +173,7 @@ extern "C" void PlayerActionAnimPitchTryStart(Record_800DB074 *pRecord, Object_8
     }
 }
 
-extern "C" void PlayerActionAnimTossUpdate(Record_800DB074 *pRecord, Object_80039F5C *p)
+extern "C" void PlayerActionAnimTossUpdate(Record_800DB074 *pRecord, PlyrInfo_t *p)
 {
     int done = 0;
 
@@ -190,7 +190,7 @@ extern "C" void PlayerActionAnimTossUpdate(Record_800DB074 *pRecord, Object_8003
         } else if (!fn_80106618(p)) {
             pRecord->mUnknown0 = 0;
         } else {
-            Vector_80039F5C pos;
+            Vec3_t pos;
             BallGetPosition(pBall, &pos);
             if (pRecord->mUnknown8 < pos.mZ) {
                 pRecord->mUnknown8 = pos.mZ;
@@ -203,7 +203,7 @@ extern "C" void PlayerActionAnimTossUpdate(Record_800DB074 *pRecord, Object_8003
     }
 }
 
-extern "C" void PlayerActionAnimPitchUpdate(Record_800DB074 *pRecord, Object_80039F5C *p)
+extern "C" void PlayerActionAnimPitchUpdate(Record_800DB074 *pRecord, PlyrInfo_t *p)
 {
     int done = 0;
 
@@ -241,7 +241,7 @@ static void PlayerActionAnimSetSpeedRatio(Record_800DB074 *pRecord, float value)
 }
 }
 
-extern "C" void PlayerActionAnimAiConsiderPitch(Record_800DB60C *pRecord, Object_80039F5C *p)
+extern "C" void PlayerActionAnimAiConsiderPitch(Record_800DB60C *pRecord, PlyrInfo_t *p)
 {
     int allow = 1;
     int failed = 0;
@@ -267,7 +267,7 @@ extern "C" void PlayerActionAnimAiConsiderPitch(Record_800DB60C *pRecord, Object
         allow = allow == 0;
     }
     FieldPoint_t point;
-    Object_80039F5C *pOther = PitchFindTarget(p, 0, &point);
+    PlyrInfo_t *pOther = PitchFindTarget(p, 0, &point);
     if (!pOther) {
         return;
     }
@@ -316,7 +316,7 @@ extern "C" void PlayerActionAnimAiConsiderPitch(Record_800DB60C *pRecord, Object
     }
 }
 
-extern "C" int PlayerActionAnimIsPitchArmed(Object_80039F5C *p)
+extern "C" int PlayerActionAnimIsPitchArmed(PlyrInfo_t *p)
 {
     Record_800DB60C *pRecord = 0;
     switch (p->mpState->mId) {
@@ -343,7 +343,7 @@ extern "C" int PlayerActionAnimIsPitchArmed(Object_80039F5C *p)
     return result;
 }
 
-extern "C" int PlayerActionAnimIsAiPasser(Object_80039F5C *p, unsigned char *pOut)
+extern "C" int PlayerActionAnimIsAiPasser(PlyrInfo_t *p, unsigned char *pOut)
 {
     int result;
 
@@ -365,7 +365,7 @@ extern "C" int PlayerActionAnimIsAiPasser(Object_80039F5C *p, unsigned char *pOu
     return result;
 }
 
-extern "C" void PlayerActionAnimSteerPassReady(Object_80039F5C *p, int angle, float value)
+extern "C" void PlayerActionAnimSteerPassReady(PlyrInfo_t *p, int angle, float value)
 {
     int dir = 0x755555;
     int result;
@@ -487,7 +487,7 @@ extern "C" void PlayerActionAnimSteerPassReady(Object_80039F5C *p, int angle, fl
     }
 }
 
-extern "C" int PlayerActionAnimIsPassReady(Object_80039F5C *p)
+extern "C" int PlayerActionAnimIsPassReady(PlyrInfo_t *p)
 {
     int result = 0;
     unsigned char flag;
@@ -524,7 +524,7 @@ extern "C" int PlayerActionAnimIsPassReady(Object_80039F5C *p)
     return result;
 }
 
-extern "C" int PlayerActionAnimIsPassPending(Object_80039F5C *p)
+extern "C" int PlayerActionAnimIsPassPending(PlyrInfo_t *p)
 {
     int result = 0;
     unsigned char flag;
@@ -555,9 +555,9 @@ extern "C" int PlayerActionAnimIsPassPending(Object_80039F5C *p)
 }
 
 extern "C" int PlayerActionAnimFacingCallback(List_800DC36C *pList, unsigned short key, void *pA,
-                           AnimChannel_t *pRecords, Object_80039F5C *p, unsigned int phase)
+                           AnimChannel_t *pRecords, PlyrInfo_t *p, unsigned int phase)
 {
-    Block_801BE60C *pBlock = AnimStGetStateData(p->mpUnknown792, key);
+    AnimStStateData_t *pBlock = AnimStGetStateData(p->mpUnknown792, key);
     int side;
     int i;
 
@@ -607,7 +607,7 @@ extern "C" void PlayerActionAnimResetSteerFrames(void)
     _PlayerActionAnim_iSteerFrames = 0;
 }
 
-extern "C" int PlayerActionAnimSetTurnAngle(Object_80039F5C *p, Record_800DC584 *pRecord)
+extern "C" int PlayerActionAnimSetTurnAngle(PlyrInfo_t *p, Record_800DC584 *pRecord)
 {
     PlyrMoveCmd_t *pBlock = &p->mUnknown512;
     int delta = MathAngleDiff(pBlock->mUnknown4, pBlock->mUnknown8);
@@ -625,7 +625,7 @@ extern "C" int PlayerActionAnimSetTurnAngle(Object_80039F5C *p, Record_800DC584 
     return result;
 }
 
-extern "C" float PlayerActionAnimGetSignedSpeed(Object_801BBD5C *pObject, Object_80039F5C *p)
+extern "C" float PlayerActionAnimGetSignedSpeed(Object_801BBD5C *pObject, PlyrInfo_t *p)
 {
     float value = p->mMotion.mUnknown28;
     if (MathAngleDiff((p->mMotion.mUnknown32 - p->mMotion.mFacing) & 0xFFFFFF, pObject->mUnknown20) > 0x400000) {
@@ -634,17 +634,17 @@ extern "C" float PlayerActionAnimGetSignedSpeed(Object_801BBD5C *pObject, Object
     return value;
 }
 
-extern "C" int PlayerActionAnimFindSpeedSample(Object_801BBD5C *pObject, Object_80039F5C *p)
+extern "C" int PlayerActionAnimFindSpeedSample(Object_801BBD5C *pObject, PlyrInfo_t *p)
 {
     return PlayerLocoFindSampleIndex(pObject, PlayerActionAnimGetSignedSpeed(pObject, p));
 }
 
-extern "C" float PlayerActionAnimUpdateSpeedBlend(Object_801BBD5C *pObject, Object_80039F5C *p, int index, void *pA, int b)
+extern "C" float PlayerActionAnimUpdateSpeedBlend(Object_801BBD5C *pObject, PlyrInfo_t *p, int index, void *pA, int b)
 {
     return PlayerLocoUpdateBlendWeights(index, pA, pObject, b, PlayerActionAnimGetSignedSpeed(pObject, p));
 }
 
-extern "C" int PlayerActionAnimTurnPhase(Table_80089904 *pTable, unsigned short key, void *pA, AnimChannel_t *pEntries, Object_80039F5C *p, unsigned int mode)
+extern "C" int PlayerActionAnimTurnPhase(AnimFileStateAnimList_t *pTable, unsigned short key, void *pA, AnimChannel_t *pEntries, PlyrInfo_t *p, unsigned int mode)
 {
     Record_800DC6F4 *pRecord = (Record_800DC6F4 *)AnimStGetStateData(p->mpUnknown792, key);
     switch (mode) {
@@ -754,7 +754,7 @@ extern "C" int PlayerActionAnimTurnPhase(Table_80089904 *pTable, unsigned short 
     return 0;
 }
 
-extern "C" int PlayerActionAnimSpeedBlendPhase(Table_80089904 *pTable, unsigned short key, void *pA, AnimChannel_t *pEntries, Object_80039F5C *p, unsigned int mode)
+extern "C" int PlayerActionAnimSpeedBlendPhase(AnimFileStateAnimList_t *pTable, unsigned short key, void *pA, AnimChannel_t *pEntries, PlyrInfo_t *p, unsigned int mode)
 {
     Record_800DCC14 *pRecord = (Record_800DCC14 *)AnimStGetStateData(p->mpUnknown792, key);
     Object_801BBD5C *pObject;
@@ -766,7 +766,7 @@ extern "C" int PlayerActionAnimSpeedBlendPhase(Table_80089904 *pTable, unsigned 
         index = PlayerActionAnimFindSpeedSample(pObject, p);
         unsigned char anim = pTable->mEntries[index].mUnknown0;
         pRecord->mUnknown4 = 1.0f;
-        PlayerLocoStartBlendPair((LocoBlendSet_t *)pObject, (Block_801BE60C *)pRecord, p, anim, (signed char)index, key, (FEPlyrModel_t *)pA, pEntries);
+        PlayerLocoStartBlendPair((LocoBlendSet_t *)pObject, (AnimStStateData_t *)pRecord, p, anim, (signed char)index, key, (FEPlyrModel_t *)pA, pEntries);
         pRecord->mUnknown12 = index;
         PlayerActionAnimUpdateSpeedBlend(pObject, p, index, pRecord, (int)pEntries);
         pRecord->mUnknown16 = 0;
@@ -788,13 +788,13 @@ extern "C" int PlayerActionAnimSpeedBlendPhase(Table_80089904 *pTable, unsigned 
                 // first read only leaves the entry address formed before the compare
                 anim = pTable->mEntries[index].mUnknown0;
                 pRecord->mUnknown16 = 8;
-                PlayerLocoSwitchBlendPair((LocoBlendSet_t *)pObject, (Block_801BE60C *)pRecord, p, anim, (signed char)index, key, pA, pEntries, 8);
+                PlayerLocoSwitchBlendPair((LocoBlendSet_t *)pObject, (AnimStStateData_t *)pRecord, p, anim, (signed char)index, key, pA, pEntries, 8);
             }
         }
         if (pRecord->mUnknown16 > 0) {
             --pRecord->mUnknown16;
-            PlayerLocoSetFadeFraction((Block_801BE60C *)pRecord, 8.0f, pRecord->mUnknown16);
-            PlayerLocoFadeOldPair((Block_801BE60C *)pRecord, pA, pEntries);
+            PlayerLocoSetFadeFraction((AnimStStateData_t *)pRecord, 8.0f, pRecord->mUnknown16);
+            PlayerLocoFadeOldPair((AnimStStateData_t *)pRecord, pA, pEntries);
         } else {
             pRecord->mUnknown16 = 0;
             pRecord->mUnknown4 = 1.0f;
@@ -805,7 +805,7 @@ extern "C" int PlayerActionAnimSpeedBlendPhase(Table_80089904 *pTable, unsigned 
     return 0;
 }
 
-static inline int _PlayerActionAnimIsReactionValid(Object_80039F5C *p, unsigned char kind, unsigned char role, FieldPoint_t *pPoint)
+static inline int _PlayerActionAnimIsReactionValid(PlyrInfo_t *p, unsigned char kind, unsigned char role, FieldPoint_t *pPoint)
 {
     switch (kind) {
     // FAKEMATCH: the empty case 1 leaves no compare in this switch of the target (it tests 2, 3 and 7);
@@ -832,7 +832,7 @@ static inline int _PlayerActionAnimIsReactionValid(Object_80039F5C *p, unsigned 
     return 1;
 }
 
-extern "C" int PlayerActionAnimScoreReaction(Object_80039F5C *p, unsigned char *pInfo)
+extern "C" int PlayerActionAnimScoreReaction(PlyrInfo_t *p, unsigned char *pInfo)
 {
     FieldPoint_t point;
     point = ScrmGetBallSpot();
@@ -920,7 +920,7 @@ extern "C" int PlayerActionAnimScoreReaction(Object_80039F5C *p, unsigned char *
     return result;
 }
 
-extern "C" int PlayerActionAnimReactionPhase(Table_80089904 *pTable, unsigned short key, void *pA, AnimChannel_t *pEntries, Object_80039F5C *p, unsigned int mode)
+extern "C" int PlayerActionAnimReactionPhase(AnimFileStateAnimList_t *pTable, unsigned short key, void *pA, AnimChannel_t *pEntries, PlyrInfo_t *p, unsigned int mode)
 {
     Record_800DD2E8 *pRecord = (Record_800DD2E8 *)AnimStGetStateData(p->mpUnknown792, key);
     int found = 0;
@@ -994,7 +994,7 @@ extern "C" int PlayerActionAnimReactionPhase(Table_80089904 *pTable, unsigned sh
     return 0;
 }
 
-extern "C" int PlayerActionAnimIsReactionAlt(Object_80039F5C *p)
+extern "C" int PlayerActionAnimIsReactionAlt(PlyrInfo_t *p)
 {
     int result = 0;
     unsigned short key = AnimStGetCurrentState(p->mpUnknown792);
@@ -1004,7 +1004,7 @@ extern "C" int PlayerActionAnimIsReactionAlt(Object_80039F5C *p)
     return result;
 }
 
-extern "C" int PlayerActionAnimGetReactionKind(Object_80039F5C *p)
+extern "C" int PlayerActionAnimGetReactionKind(PlyrInfo_t *p)
 {
     unsigned short key = AnimStGetCurrentState(p->mpUnknown792);
     if (key >= 85 && key <= 86) {
@@ -1013,7 +1013,7 @@ extern "C" int PlayerActionAnimGetReactionKind(Object_80039F5C *p)
     return 0;
 }
 
-extern "C" int PlayerActionAnimDepthPhase(Table_80089904 *pTable, unsigned short key, void *pA, void *pB, Object_80039F5C *p, unsigned int mode)
+extern "C" int PlayerActionAnimDepthPhase(AnimFileStateAnimList_t *pTable, unsigned short key, void *pA, void *pB, PlyrInfo_t *p, unsigned int mode)
 {
     if (mode == 0) {
         PlyrResetAnimKeys(p);
@@ -1030,14 +1030,14 @@ extern "C" int PlayerActionAnimDepthPhase(Table_80089904 *pTable, unsigned short
     return 0;
 }
 
-extern "C" int PlayerActionAnimIsVariantFree(Object_80039F5C *p, int value, unsigned short key)
+extern "C" int PlayerActionAnimIsVariantFree(PlyrInfo_t *p, int value, unsigned short key)
 {
     int result = 1;
     if (InGameIsPlaying()) {
         unsigned char i;
         unsigned int count = ScrmGetTeamPlayerCount(p->mIdBytes[2]);
         for (i = 0; i < count; i++) {
-            Object_80039F5C *pOther = PlyrGet(p->mIdBytes[2], i);
+            PlyrInfo_t *pOther = PlyrGet(p->mIdBytes[2], i);
             if (pOther != p) {
                 Record_800DD780 *pRecord = (Record_800DD780 *)AnimStGetStateData(pOther->mpUnknown792, key);
                 if (pRecord && pRecord->mUnknown16 == value && pRecord->mUnknown0 <= 59) {
@@ -1053,7 +1053,7 @@ extern "C" int PlayerActionAnimVariantAllowed(void *p, int value) {
     return 1;
 }
 
-extern "C" int PlayerActionAnimGetIdleMask(Object_80039F5C *p)
+extern "C" int PlayerActionAnimGetIdleMask(PlyrInfo_t *p)
 {
     int result = p->mUnknown1008Word;
     if (result == -1) {
@@ -1095,7 +1095,7 @@ extern "C" int PlayerActionAnimGetIdleMask(Object_80039F5C *p)
     return result;
 }
 
-extern "C" void PlayerActionAnimLoadVariantList(Table_80089904 *pTable, unsigned short a, unsigned char value)
+extern "C" void PlayerActionAnimLoadVariantList(AnimFileStateAnimList_t *pTable, unsigned short a, unsigned char value)
 {
     unsigned char values[4];
     values[0] = value;
@@ -1105,8 +1105,8 @@ extern "C" void PlayerActionAnimLoadVariantList(Table_80089904 *pTable, unsigned
     AnimFileGetStateAnimList(a, pTable->mEntries[PlayerAnimTablePickBest(pTable, values)].mUnknown2 & 0x7FFF, pTable);
 }
 
-extern "C" void PlayerActionAnimStartVariant(Table_80089904 *pTable, Object_80039F5C *p, unsigned short key, void *pA, void *pB,
-                            Object_80039F5C *pOther, Record_800DDCE4 *pRecord, int mask)
+extern "C" void PlayerActionAnimStartVariant(AnimFileStateAnimList_t *pTable, PlyrInfo_t *p, unsigned short key, void *pA, void *pB,
+                            PlyrInfo_t *pOther, Record_800DDCE4 *pRecord, int mask)
 {
     unsigned short weights[32];
     int total = 0;
@@ -1185,7 +1185,7 @@ extern "C" void PlayerActionAnimStartVariant(Table_80089904 *pTable, Object_8003
     }
 }
 
-extern "C" void PlayerActionAnimApplyVariantFlag(Object_80039F5C *p, Record_800DDCE4 *pRecord)
+extern "C" void PlayerActionAnimApplyVariantFlag(PlyrInfo_t *p, Record_800DDCE4 *pRecord)
 {
     if (p->mIdBytes[3] == 1) {
         if (pRecord->mUnknown9) {
@@ -1196,7 +1196,7 @@ extern "C" void PlayerActionAnimApplyVariantFlag(Object_80039F5C *p, Record_800D
     }
 }
 
-extern "C" int PlayerActionAnimIdlePhase(Table_80089904 *pTable, unsigned short key, void *pA, void *pB, Object_80039F5C *p, unsigned int mode)
+extern "C" int PlayerActionAnimIdlePhase(AnimFileStateAnimList_t *pTable, unsigned short key, void *pA, void *pB, PlyrInfo_t *p, unsigned int mode)
 {
     Record_800DDCE4 *pRecord = (Record_800DDCE4 *)AnimStGetStateData(p->mpUnknown792, key);
     int mask;
@@ -1234,7 +1234,7 @@ extern "C" int PlayerActionAnimIdlePhase(Table_80089904 *pTable, unsigned short 
     return 0;
 }
 
-extern "C" void PlayerActionAnimSetTurnKeys(Object_80039F5C *p)
+extern "C" void PlayerActionAnimSetTurnKeys(PlyrInfo_t *p)
 {
     PlyrResetAnimKeys(p);
     if (p->mIdBytes[3] != 1 && BallFindHeldBy(p)) {
@@ -1269,7 +1269,7 @@ template <class T> static inline T _Max(T a, T b)
     return a < b ? b : a;
 }
 
-extern "C" unsigned short PlayerActionAnimFindTurnEntry(Table_80089904 *pTable, Object_80039F5C *p, unsigned short key, int *pAngle, float *pTime, float *pRate)
+extern "C" unsigned short PlayerActionAnimFindTurnEntry(AnimFileStateAnimList_t *pTable, PlyrInfo_t *p, unsigned short key, int *pAngle, float *pTime, float *pRate)
 {
     int facing = p->mMotion.mFacing & 0xFFFFFF;
     int desired = p->mUnknown512.mUnknown8 & 0xFFFFFF;
@@ -1310,7 +1310,7 @@ extern "C" unsigned short PlayerActionAnimFindTurnEntry(Table_80089904 *pTable, 
     return chosen;
 }
 
-extern "C" int PlayerActionAnimTurnInPlacePhase(Table_80089904 *pTable, unsigned short key, void *pA, AnimChannel_t *pEntries, Object_80039F5C *p, unsigned int mode)
+extern "C" int PlayerActionAnimTurnInPlacePhase(AnimFileStateAnimList_t *pTable, unsigned short key, void *pA, AnimChannel_t *pEntries, PlyrInfo_t *p, unsigned int mode)
 {
     Record_800DE19C *pRecord = (Record_800DE19C *)AnimStGetStateData(p->mpUnknown792, key);
     switch (mode) {
@@ -1370,7 +1370,7 @@ extern "C" int PlayerActionAnimIsFlaggedKey(unsigned int id)
     return result;
 }
 
-extern "C" void PlayerActionAnimSetupAlign(Block_800DE3B0 *pBlock, Object_80039F5C *p, Command_800DE3B0 *pCommand)
+extern "C" void PlayerActionAnimSetupAlign(Block_800DE3B0 *pBlock, PlyrInfo_t *p, Command_800DE3B0 *pCommand)
 {
     int desired = MathArcTan2(pCommand->mUnknown0.mUnknown4, pCommand->mUnknown0.mUnknown0) & 0xFFFFFF;
     State_800DE3B0 *pState = (State_800DE3B0 *)p->mUnknown1160.mUnknown12;
@@ -1397,9 +1397,9 @@ extern "C" void PlayerActionAnimSetupAlign(Block_800DE3B0 *pBlock, Object_80039F
     }
 }
 
-extern "C" void PlayerActionAnimFindAlignTarget(Object_80039F5C *p, Block_800DE3B0 *pBlock, int id)
+extern "C" void PlayerActionAnimFindAlignTarget(PlyrInfo_t *p, Block_800DE3B0 *pBlock, int id)
 {
-    Table_80089904 *pTable = AnimStGetStateAnimList(p->mpUnknown796->mUnknown2, AnimStGetCurrentState(p->mpUnknown792));
+    AnimFileStateAnimList_t *pTable = AnimStGetStateAnimList(p->mpUnknown796->mUnknown2, AnimStGetCurrentState(p->mpUnknown792));
     Entry_800DE51C *pFallback = 0;
     int fallbackKey = 0;
     Entry_800DE51C *pChosen = 0;
@@ -1425,7 +1425,7 @@ extern "C" void PlayerActionAnimFindAlignTarget(Object_80039F5C *p, Block_800DE3
     }
     if (pChosen && pChosen->mUnknown0 == id) {
         pBlock->mUnknown1C = 1;
-        Object_80039F5C *pOther = 0;
+        PlyrInfo_t *pOther = 0;
         switch (p->mpState->mId) {
         case 16: {
             unsigned char *pFlags = (unsigned char *)&p->mUnknown1160;
@@ -1483,10 +1483,10 @@ extern "C" void PlayerActionAnimFindAlignTarget(Object_80039F5C *p, Block_800DE3
     }
 }
 
-extern "C" void PlayerActionAnimBlendAlign(Object_80039F5C *p, Block_800DE3B0 *pBlock)
+extern "C" void PlayerActionAnimBlendAlign(PlyrInfo_t *p, Block_800DE3B0 *pBlock)
 {
     AnimChannel_t *pEntry = &p->mpUnknown800[pBlock->mUnknown1D];
-    Object_800B26B0 *pMotion = &p->mMotion;
+    Motion_t *pMotion = &p->mMotion;
     pBlock->mUnknown0 += 0.03333333507180214f;
     if (!(pBlock->mUnknown0 < 1.0f)) {
         pBlock->mUnknown1C = 0;
@@ -1511,34 +1511,34 @@ extern "C" void PlayerActionAnimBlendAlign(Object_80039F5C *p, Block_800DE3B0 *p
     }
 }
 
-extern "C" void PlayerActionAnimBuildAlignCommand(Object_80039F5C *p, Block_800DE3B0 *pBlock, int key, void *pData, int angle, Entry_800DE51C *pRecord)
+extern "C" void PlayerActionAnimBuildAlignCommand(PlyrInfo_t *p, Block_800DE3B0 *pBlock, int key, void *pData, int angle, Entry_800DE51C *pRecord)
 {
     int active = AnimStGetCurrentState(p->mpUnknown792);
     unsigned char table[3048];
     union { Command_800CEE74 command; Command_800DE3B0 view; } command;
     switch (active) {
     case 181: case 186:
-        AnimFileGetStateAnimList(1, key, (Table_80089904 *)table);
+        AnimFileGetStateAnimList(1, key, (AnimFileStateAnimList_t *)table);
         PlyrContactCommandInit(&command.command, p, PlyrRefGetPlayer(&p->mUnknown336), pData, angle, (unsigned short)key, pBlock->mUnknown1F);
-        PlyrContactCommandSetAnchor(&command.command, (Table_80089904 *)table, 0);
+        PlyrContactCommandSetAnchor(&command.command, (AnimFileStateAnimList_t *)table, 0);
         PlayerActionAnimSetupAlign(pBlock, p, &command.view);
         break;
     case 195: case 196: case 197: case 210: case 224: case 228: case 229: case 230: case 235: case 237:
-        AnimFileGetStateAnimList(1, key, (Table_80089904 *)table);
+        AnimFileGetStateAnimList(1, key, (AnimFileStateAnimList_t *)table);
         PlyrContactCommandInit(&command.command, p, 0, 0, 0, (unsigned short)key, pBlock->mUnknown1F);
-        PlyrContactCommandSetAnchor(&command.command, (Table_80089904 *)table, pRecord->mUnknown0);
+        PlyrContactCommandSetAnchor(&command.command, (AnimFileStateAnimList_t *)table, pRecord->mUnknown0);
         PlayerActionAnimSetupAlign(pBlock, p, &command.view);
         break;
     }
 }
 
-extern "C" void PlayerActionAnimUpdatePairAlign(Object_80039F5C *p, Block_800DE3B0 *pBlock)
+extern "C" void PlayerActionAnimUpdatePairAlign(PlyrInfo_t *p, Block_800DE3B0 *pBlock)
 {
     State_800DE3B0 *pState = (State_800DE3B0 *)p->mUnknown1160.mUnknown12;
     AnimChannel_t *pEntry = &p->mpUnknown800[pBlock->mUnknown1D];
     AnimChannel_t *pOtherEntry = 0;
-    Object_80039F5C *pOther = 0;
-    Block_801BE60C *pOtherBlock = 0;
+    PlyrInfo_t *pOther = 0;
+    AnimStStateData_t *pOtherBlock = 0;
     int index;
     if (AnimStGetCurrentState(p->mpUnknown792) == 181 || AnimStGetCurrentState(p->mpUnknown792) == 186) {
         pOther = PlyrGet(p->mIdBytes[2] ^ 1, p->mpState->mUnknown3[0]);
@@ -1618,7 +1618,7 @@ extern "C" void PlayerActionAnimUpdatePairAlign(Object_80039F5C *p, Block_800DE3
     }
     if (pBlock->mUnknown3F == 0) {
         --pBlock->mUnknown3F;
-        Vector_80039F5C position;
+        Vec3_t position;
         position.mX = pBlock->mUnknown4.mUnknown0;
         position.mY = pBlock->mUnknown4.mUnknown4;
         position.mZ = pBlock->mUnknownC.mUnknown0;
@@ -1632,10 +1632,10 @@ extern "C" void PlayerActionAnimUpdatePairAlign(Object_80039F5C *p, Block_800DE3
     }
 }
 
-extern "C" void PlayerActionAnimShiftPartner(Object_80039F5C *p, FieldPoint_t offset, int angle, int key)
+extern "C" void PlayerActionAnimShiftPartner(PlyrInfo_t *p, FieldPoint_t offset, int angle, int key)
 {
     if (key == AnimStGetCurrentState(p->mpUnknown792)) {
-        Block_801BE60C *pRecord = AnimStGetStateData(p->mpUnknown792, key);
+        AnimStStateData_t *pRecord = AnimStGetStateData(p->mpUnknown792, key);
         if (pRecord) {
             if (pRecord->mUnknown1C) {
                 pRecord->mUnknown4 += offset.mX;
@@ -1648,7 +1648,7 @@ extern "C" void PlayerActionAnimShiftPartner(Object_80039F5C *p, FieldPoint_t of
     }
 }
 
-extern "C" int PlayerActionAnimGenericPhase(Table_80089904 *pTable, unsigned short key, void *pData, AnimChannel_t *pEntries, Object_80039F5C *p, unsigned int mode)
+extern "C" int PlayerActionAnimGenericPhase(AnimFileStateAnimList_t *pTable, unsigned short key, void *pData, AnimChannel_t *pEntries, PlyrInfo_t *p, unsigned int mode)
 {
     Block_800DE3B0 *pBlock = (Block_800DE3B0 *)AnimStGetStateData(p->mpUnknown792, key);
     switch (mode) {
@@ -1680,7 +1680,7 @@ extern "C" int PlayerActionAnimGenericPhase(Table_80089904 *pTable, unsigned sho
                     }
                 }
             }
-            Object_80039F5C *pA, *pB;
+            PlyrInfo_t *pA, *pB;
             if (p->mpState->mId == 16) {
                 pA = p;
                 pB = PlyrRefGetPlayer(&p->mUnknown336);
@@ -1712,7 +1712,7 @@ extern "C" int PlayerActionAnimGenericPhase(Table_80089904 *pTable, unsigned sho
                     pBlock->mUnknown4.mUnknown0 = -pBlock->mUnknown4.mUnknown0;
                     pBlock->mUnknown4.mUnknown4 = -pBlock->mUnknown4.mUnknown4;
                     pBlock->mUnknown14 = (pBlock->mUnknown14 + 0x800000) & 0xFFFFFF;
-                } else if (key == 181 || key == 186) PlayerActionAnimMirrorAlign(p, (Block_801BE60C *)pBlock);
+                } else if (key == 181 || key == 186) PlayerActionAnimMirrorAlign(p, (AnimStStateData_t *)pBlock);
             }
             if (key == 181 || key == 186) PlayerActionAnimUpdatePairAlign(p, pBlock);
             if (pBlock->mUnknown1C) PlayerActionAnimBlendAlign(p, pBlock);
@@ -1733,7 +1733,7 @@ extern "C" int PlayerActionAnimGenericPhase(Table_80089904 *pTable, unsigned sho
     return 0;
 }
 
-extern "C" void PlayerActionAnimMirrorAlign(Object_80039F5C *p, Block_801BE60C *pRecord)
+extern "C" void PlayerActionAnimMirrorAlign(PlyrInfo_t *p, AnimStStateData_t *pRecord)
 {
     Block_800DF654 *pBlock = (Block_800DF654 *)p->mUnknown1160.mUnknown12;
     pRecord->mUnknown4 = -pRecord->mUnknown4;

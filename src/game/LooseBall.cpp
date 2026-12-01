@@ -7,10 +7,10 @@
 
 #include "game/StyleTracker.h"
 #include "engine/animchan.h"
-#include "game/Block_801BE60C.h"
-#include "game/Input_800B6D34.h"
-#include "game/Message_800F01CC.h"
-#include "game/Object_80039F5C.h"
+#include "game/AnimStStateData.h"
+#include "game/PlyrCtrlInput.h"
+#include "game/PlyrStateMsg.h"
+#include "game/PlyrInfo.h"
 #include "game/ScrmPlayResult.h"
 #include "game/Ball.h"
 #include "game/PlyrStateQueueFind.h"
@@ -24,7 +24,7 @@
 #include "game/AnimStCalls.h"
 #include "game/PlyrCtrlGetTeamPad.h"
 #include "game/AnimChanStartAnim.h"
-#include "game/Table_80089904.h"
+#include "game/AnimFileStateAnimList.h"
 #include "engine/AnimStateAnimList.h"
 
 #define MIN(a, b) ((a) > (b) ? (b) : (a))
@@ -32,8 +32,8 @@
 
 /* Player block at +336 in the loose-ball state. */
 struct LooseBallBlock_t {
-    Vector_80039F5C mUnknown0;
-    Vector_80039F5C mUnknown12;
+    Vec3_t mUnknown0;
+    Vec3_t mUnknown12;
     float mUnknown24;
     int mUnknown28;
     float mUnknown32;
@@ -62,32 +62,32 @@ static float _LooseBall_fThreatRange = 2.0f;
 static float _LooseBall_fThreatAngle = 15.0f;
 static AnimStateAnimList_t _LooseBall_AnimTable;
 extern float gPlyrMoveFwdSpeed;
-int PlyrRollContestedCatch(Object_80039F5C *p);
-float Vec3Distance(Vector_80039F5C *pA, Vector_80039F5C *pB);
-int CatchFindAnim(Object_80039F5C *p, Ball_t *pBall, int a, int mode, void *pBlock, int b, int c, int d, int e,
+int PlyrRollContestedCatch(PlyrInfo_t *p);
+float Vec3Distance(Vec3_t *pA, Vec3_t *pB);
+int CatchFindAnim(PlyrInfo_t *p, Ball_t *pBall, int a, int mode, void *pBlock, int b, int c, int d, int e,
                 float f);
-int CatchStartAnim(Object_80039F5C *p, int a, unsigned char index);
-Object_80039F5C *AssignFindNearestPlayer(Object_80039F5C *p, int team, unsigned char a, unsigned char count, float *pOut, int b);
-void BallSolveFallToHeight(Ball_t *pBall, float height, float *pTime, Vector_80039F5C *pLanding);
+int CatchStartAnim(PlyrInfo_t *p, int a, unsigned char index);
+PlyrInfo_t *AssignFindNearestPlayer(PlyrInfo_t *p, int team, unsigned char a, unsigned char count, float *pOut, int b);
+void BallSolveFallToHeight(Ball_t *pBall, float height, float *pTime, Vec3_t *pLanding);
 int CharSkelGetJointByName(void *p, const char *pName);
 int BallStateCheckPlayerHit(Ball_t *pBall, void *pData, int value);
 void Vec2Sub(void *pOut, void *pA, void *pB);
-void Vec3Scale(Vector_80039F5C *pOut, Vector_80039F5C *pV, float scale);
-void Vec3Add(Vector_80039F5C *pOut, Vector_80039F5C *pA, Vector_80039F5C *pB);
+void Vec3Scale(Vec3_t *pOut, Vec3_t *pV, float scale);
+void Vec3Add(Vec3_t *pOut, Vec3_t *pA, Vec3_t *pB);
 int MathArcTan2(float y, float x);
 int MathAngleDiff(int a, int b);
 void CatchResetSearch(void *p);
-int PlyrCtrlDefenseInput(Object_80039F5C *p);
-void PlyrStateQueuePush(int a, State_80039F5C *pState, Message_800F01CC *pMessage, Object_80039F5C *p);
+int PlyrCtrlDefenseInput(PlyrInfo_t *p);
+void PlyrStateQueuePush(int a, State_80039F5C *pState, PlyrStateMsg_t *pMessage, PlyrInfo_t *p);
 void Vec2Rotate(void *pOut, void *pIn, int angle);
 void Vec3ScaleAcc(void *pOut, void *pV, float scale);
-int DefCoverIsBallInView(Object_80039F5C *p, int angle);
+int DefCoverIsBallInView(PlyrInfo_t *p, int angle);
 void PlyrFindNearest(void *pPos, float *pExtra, int team);
-void PlyrSetPendingMsg(Object_80039F5C *p, Message_800F01CC *pMessage, int value);
+void PlyrSetPendingMsg(PlyrInfo_t *p, PlyrStateMsg_t *pMessage, int value);
 int ScrmGetSnapDefense(void);
-void AssignEngageEnd(Object_80039F5C *p);
-void AssignEngageSetMode(Object_80039F5C *p, int a);
-int PlyrTryQueueMsg62(Object_80039F5C *p, int a, short b);
+void AssignEngageEnd(PlyrInfo_t *p);
+void AssignEngageSetMode(PlyrInfo_t *p, int a);
+int PlyrTryQueueMsg62(PlyrInfo_t *p, int a, short b);
 int BallStateGet(Ball_t *pBall, int *pOut);
 int MiniGameGetType(void);
 int ScrmGetOffenseTeam(void);
@@ -96,24 +96,24 @@ int AnimStStartState(void *a, void *b, void *c, unsigned short d, float f, void 
 float ScrmGetSidelineX(void);
 float ScrmGetEndLineY(void);
 float ScrmGetDistanceToBounds(FieldPoint_t *pPos);
-Object_80039F5C *AssignFindNearestInCone(Object_80039F5C *p, int team, unsigned char a, unsigned char count, int angle, float *pOut, int b);
-int fn_8011EAC0(Object_80039F5C *p, Object_80039F5C *pOther);
-int AssignEngageIsFree(Object_80039F5C *p);
-void AssignEngageRelease(Object_80039F5C *p);
-int LooseBallStartAnim(Object_80039F5C *p, int a, int b, int c);
+PlyrInfo_t *AssignFindNearestInCone(PlyrInfo_t *p, int team, unsigned char a, unsigned char count, int angle, float *pOut, int b);
+int fn_8011EAC0(PlyrInfo_t *p, PlyrInfo_t *pOther);
+int AssignEngageIsFree(PlyrInfo_t *p);
+void AssignEngageRelease(PlyrInfo_t *p);
+int LooseBallStartAnim(PlyrInfo_t *p, int a, int b, int c);
 int LooseBallGetEdge(Ball_t *pBall);
-int LooseBallFindAnim(Object_80039F5C *p, LooseBallBlock_t *pState, Ball_t *pBall, int a, int b);
+int LooseBallFindAnim(PlyrInfo_t *p, LooseBallBlock_t *pState, Ball_t *pBall, int a, int b);
 }
 
-extern "C" int LooseBallTryEngage(Object_80039F5C *p, Ball_t *pBall) {
+extern "C" int LooseBallTryEngage(PlyrInfo_t *p, Ball_t *pBall) {
     int result = 0;
-    Vector_80039F5C pos;
+    Vec3_t pos;
     FieldPoint_t delta;
     float distance;
     BallGetPosition(pBall, &pos);
     Vec2Sub(&delta, &pos, &p->mMotion.mPos);
     if (Vec2Magnitude(&delta) > _LooseBall_fEngageMinDist) {
-        Object_80039F5C *pOther = AssignFindNearestInCone(p, p->mIdBytes[2] ^ 1, 0, ScrmGetTeamPlayerCount(p->mIdBytes[2] ^ 1),
+        PlyrInfo_t *pOther = AssignFindNearestInCone(p, p->mIdBytes[2] ^ 1, 0, ScrmGetTeamPlayerCount(p->mIdBytes[2] ^ 1),
                                               (int)(_LooseBall_fEngageAngle * 46603.37890625f), &distance, 1);
         if (pOther && distance < _LooseBall_fEngageRange)
             result = fn_8011EAC0(p, pOther);
@@ -127,22 +127,22 @@ extern "C" int LooseBallTryEngage(Object_80039F5C *p, Ball_t *pBall) {
     return result;
 }
 
-extern "C" int LooseBallCanQueueMessage(Object_80039F5C *p) {
+extern "C" int LooseBallCanQueueMessage(PlyrInfo_t *p) {
     if (p->mpState->mId != 28)
         return 1;
     return 0;
 }
 
-extern "C" void LooseBallPredictPos(Vector_80039F5C *pOut, Ball_t *pBall, float scale) {
-    Vector_80039F5C step;
-    Vector_80039F5C velocity;
+extern "C" void LooseBallPredictPos(Vec3_t *pOut, Ball_t *pBall, float scale) {
+    Vec3_t step;
+    Vec3_t velocity;
     BallGetPosition(pBall, pOut);
     BallGetVelocity(pBall, &velocity);
     Vec3Scale(&step, &velocity, scale);
     Vec3Add(pOut, pOut, &step);
 }
 
-extern "C" int LooseBallStartAnim(Object_80039F5C *p, int a, int b, int c) {
+extern "C" int LooseBallStartAnim(PlyrInfo_t *p, int a, int b, int c) {
     int result = 0xFFFF;
     if (AssignEngageIsFree(p)) {
         AssignEngageRelease(p);
@@ -160,13 +160,13 @@ extern "C" int LooseBallStartAnim(Object_80039F5C *p, int a, int b, int c) {
     return result;
 }
 
-extern "C" int LooseBallCanReach(Object_80039F5C *p, Ball_t *pBall) {
+extern "C" int LooseBallCanReach(PlyrInfo_t *p, Ball_t *pBall) {
     return 1;
 }
 
 extern "C" int LooseBallGetEdge(Ball_t *pBall) {
     int result = 5;
-    Vector_80039F5C pos;
+    Vec3_t pos;
     BallGetPosition(pBall, &pos);
     if (pos.mX > ScrmGetSidelineX() - 3.0f)
         result = 0;
@@ -179,7 +179,7 @@ extern "C" int LooseBallGetEdge(Ball_t *pBall) {
     return result;
 }
 
-extern "C" int LooseBallGetEdgeFacing(Ball_t *pBall, Object_80039F5C *p) {
+extern "C" int LooseBallGetEdgeFacing(Ball_t *pBall, PlyrInfo_t *p) {
     switch (LooseBallGetEdge(pBall)) {
     case 0:
         if (MathAngleDiff(p->mMotion.mFacing, 0xC00000) <= 0xFFFFF)
@@ -249,11 +249,11 @@ extern "C" int LooseBallGetEdgeFacing(Ball_t *pBall, Object_80039F5C *p) {
     return 1;
 }
 
-extern "C" int LooseBallFindAnim(Object_80039F5C *p, LooseBallBlock_t *state, Ball_t *pBall, int type, int force) {
-    Vector_80039F5C target;
-    Vector_80039F5C offset;
-    Vector_80039F5C ballPos;
-    Vector_80039F5C velocity;
+extern "C" int LooseBallFindAnim(PlyrInfo_t *p, LooseBallBlock_t *state, Ball_t *pBall, int type, int force) {
+    Vec3_t target;
+    Vec3_t offset;
+    Vec3_t ballPos;
+    Vec3_t velocity;
     Ball_t *pCurrent = BallGet(state->mUnknown43);
     BallGetPosition(pCurrent, &ballPos);
     float dist = 0.0f;
@@ -263,9 +263,9 @@ extern "C" int LooseBallFindAnim(Object_80039F5C *p, LooseBallBlock_t *state, Ba
         BallGetVelocity(pCurrent, &velocity);
         if (!force && (Vec3Magnitude(&velocity) >= 100.0f || !LooseBallCanReach(p, pCurrent)))
             goto done;
-        AnimFileGetStateAnimList(1, 48, (Table_80089904 *)&_LooseBall_AnimTable);
+        AnimFileGetStateAnimList(1, 48, (AnimFileStateAnimList_t *)&_LooseBall_AnimTable);
         for (signed char i = 0; i < _LooseBall_AnimTable.mCount; i++) {
-            Info_80089904 *pInfo = (Info_80089904 *)_LooseBall_AnimTable.mEntries[i].mpUnknown4;
+            AnimFileStateAnimInfo_t *pInfo = (AnimFileStateAnimInfo_t *)_LooseBall_AnimTable.mEntries[i].mpUnknown4;
             if (type != pInfo->mType)
                 continue;
             float time = pInfo->mUnknown32;
@@ -327,13 +327,13 @@ done:
     return state->mUnknown44 != -1;
 }
 
-extern "C" void LooseBallUserRecover(Object_80039F5C *p) {
+extern "C" void LooseBallUserRecover(PlyrInfo_t *p) {
     LooseBallBlock_t *state = (LooseBallBlock_t *)&p->mUnknown336;
     if (LooseBallFindAnim(p, state, BallGet(state->mUnknown43), 1, 1))
         state->mUnknown40 = LooseBallStartAnim(p, 0, 0, 0);
 }
 
-extern "C" int LooseBallCanChase(Object_80039F5C *p, LooseBallBlock_t *state) {
+extern "C" int LooseBallCanChase(PlyrInfo_t *p, LooseBallBlock_t *state) {
     int result = 1;
     int value;
     BallStateGet(BallGet(state->mUnknown43), &value);
@@ -342,8 +342,8 @@ extern "C" int LooseBallCanChase(Object_80039F5C *p, LooseBallBlock_t *state) {
     return result;
 }
 
-extern "C" void LooseBallSteer(Object_80039F5C *p, LooseBallBlock_t *state, Vector_80039F5C *pTarget) {
-    Vector_80039F5C delta;
+extern "C" void LooseBallSteer(PlyrInfo_t *p, LooseBallBlock_t *state, Vec3_t *pTarget) {
+    Vec3_t delta;
     delta.mX = CLAMP(pTarget->mX, -ScrmGetSidelineX(), ScrmGetSidelineX());
     delta.mY = CLAMP(pTarget->mY, -ScrmGetEndLineY(), ScrmGetEndLineY());
     delta.mZ = pTarget->mZ;
@@ -373,11 +373,11 @@ extern "C" void LooseBallSteer(Object_80039F5C *p, LooseBallBlock_t *state, Vect
 }
 
 extern "C" void LooseBallBroadcast(int id) {
-    Message_800F01CC message;
-    Vector_80039F5C pos;
-    Vector_80039F5C delta;
+    PlyrStateMsg_t message;
+    Vec3_t pos;
+    Vec3_t delta;
     int owner;
-    Object_80039F5C *pOther;
+    PlyrInfo_t *pOther;
     if (ScrmIsNotReplay())
         return;
     Ball_t *pBall = BallGet(id);
@@ -414,13 +414,13 @@ extern "C" void LooseBallBroadcast(int id) {
                 if (LooseBallCanQueueMessage(pOther))
                     PlyrSetPendingMsg(pOther, &message, value);
                 else
-                    PlyrStateQueueInsertNext(0, pOther->mpState, &message, (Object_80039F5C *)&pOther);
+                    PlyrStateQueueInsertNext(0, pOther->mpState, &message, (PlyrInfo_t *)&pOther);
             }
         }
     }
 }
 
-extern "C" int LooseBallEnter(Object_80039F5C *p) {
+extern "C" int LooseBallEnter(PlyrInfo_t *p) {
     LooseBallBlock_t *state = (LooseBallBlock_t *)&p->mUnknown336;
     state->mUnknown40 = 0xFFFF;
     state->mUnknown45 = -1;
@@ -431,7 +431,7 @@ extern "C" int LooseBallEnter(Object_80039F5C *p) {
         if (p->mIdBytes[2] == ScrmGetOffenseTeam()) {
             AssignEngageEnd(p);
         } else {
-            Object_80039F5C *pOther = PlyrRefGetPlayer(&p->mUnknown1036);
+            PlyrInfo_t *pOther = PlyrRefGetPlayer(&p->mUnknown1036);
             if (pOther)
                 AssignEngageEnd(pOther);
         }
@@ -441,7 +441,7 @@ extern "C" int LooseBallEnter(Object_80039F5C *p) {
     return 0;
 }
 
-extern "C" int LooseBallExit(Object_80039F5C *p) {
+extern "C" int LooseBallExit(PlyrInfo_t *p) {
     LooseBallBlock_t *state = (LooseBallBlock_t *)&p->mUnknown336;
     if (state->mUnknown40 != 0xFFFF) {
         state->mUnknown42 = 1;
@@ -451,16 +451,16 @@ extern "C" int LooseBallExit(Object_80039F5C *p) {
     return 1;
 }
 
-extern "C" int LooseBallUpdate(Object_80039F5C *p) {
+extern "C" int LooseBallUpdate(PlyrInfo_t *p) {
     LooseBallBlock_t *state = (LooseBallBlock_t *)&p->mUnknown336;
-    Vector_80039F5C target;
-    Vector_80039F5C predicted;
-    Vector_80039F5C ballPos;
-    Vector_80039F5C delta;
-    Message_800F01CC message;
-    Vector_80039F5C velocity;
-    Vector_80039F5C left;
-    Vector_80039F5C right;
+    Vec3_t target;
+    Vec3_t predicted;
+    Vec3_t ballPos;
+    Vec3_t delta;
+    PlyrStateMsg_t message;
+    Vec3_t velocity;
+    Vec3_t left;
+    Vec3_t right;
     int owner;
     float distance;
     int result = 0;
@@ -563,7 +563,7 @@ extern "C" int LooseBallUpdate(Object_80039F5C *p) {
                 if (LooseBallGetEdge(pBall) != 5)
                     type = 5;
                 int team = p->mIdBytes[2] ^ 1;
-                Object_80039F5C *pOther = AssignFindNearestPlayer(p, team, 0, ScrmGetTeamPlayerCount(team), &distance, 0);
+                PlyrInfo_t *pOther = AssignFindNearestPlayer(p, team, 0, ScrmGetTeamPlayerCount(team), &distance, 0);
                 if (pOther) {
                     FieldPoint_t offset;
                     Vec2Sub(&offset, &ballPos, &pOther->mMotion.mPos);
@@ -601,7 +601,7 @@ extern "C" int LooseBallUpdate(Object_80039F5C *p) {
             goto done;
         }
         if (pBall == BallGetCurrent()) {
-            Object_80039F5C *pHolder = BallGetHolder(pBall);
+            PlyrInfo_t *pHolder = BallGetHolder(pBall);
             if (pHolder) {
                 if (pHolder != p) {
                     if (MiniGameGetType()) {
@@ -643,7 +643,7 @@ done:
     return result;
 }
 
-extern "C" int LooseBallIsIdleOrKind2(Object_80039F5C *p) {
+extern "C" int LooseBallIsIdleOrKind2(PlyrInfo_t *p) {
     LooseBallBlock_t *state = (LooseBallBlock_t *)&p->mUnknown336;
     int result = 1;
     if (state->mUnknown40 != 0xFFFF)
@@ -651,8 +651,8 @@ extern "C" int LooseBallIsIdleOrKind2(Object_80039F5C *p) {
     return result;
 }
 
-extern "C" int LooseBallAnimEvent(Table_80089904 *table, unsigned short key, void *record, void *entries,
-                            Object_80039F5C *p, int phase) {
+extern "C" int LooseBallAnimEvent(AnimFileStateAnimList_t *table, unsigned short key, void *record, void *entries,
+                            PlyrInfo_t *p, int phase) {
     if (phase == 0) {
         LooseBallBlock_t *state = (LooseBallBlock_t *)&p->mUnknown336;
         AnimChanStartAnim(record, entries, table->mEntries[state->mUnknown44].mUnknown0,
@@ -661,10 +661,10 @@ extern "C" int LooseBallAnimEvent(Table_80089904 *table, unsigned short key, voi
     return 0;
 }
 
-extern "C" int LooseBallInput(Object_80039F5C *p) {
+extern "C" int LooseBallInput(PlyrInfo_t *p) {
     if (((LooseBallBlock_t *)&p->mUnknown336)->mUnknown40 != 0xFFFF)
         return 0;
-    Input_800B6D34 input;
+    PlyrCtrlInput_t input;
     PlyrCtrlReadInput(p, &input);
     if (input.mBytes92[0] & 1) {
         LooseBallUserRecover(p);
@@ -675,6 +675,6 @@ extern "C" int LooseBallInput(Object_80039F5C *p) {
     return PlyrCtrlDefenseInput(p);
 }
 
-extern "C" int LooseBallIsIdle(Object_80039F5C *p) {
+extern "C" int LooseBallIsIdle(PlyrInfo_t *p) {
     return ((LooseBallBlock_t *)&p->mUnknown336)->mUnknown40 == 0xFFFF;
 }

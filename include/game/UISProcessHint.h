@@ -2,7 +2,7 @@
 #define GAME_UISPROCESSHINT_H
 
 /* One word of the argument block posted through UISProcessHint. */
-union Arg_8021D7B8 {
+union UISHintArgT {
     int i;
     float f;
     void *p;

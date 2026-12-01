@@ -1,7 +1,7 @@
 /* Draws particle emitters: sets up the "ParticleOnePass" (textured) and "ParticleFlat" shaders and
    draws each particle as a coloured, rotated, camera-facing quad. */
 #include <dolphin/gx/GXPixel.h>
-#include "game/Object_80039F5C.h"
+#include "game/PlyrInfo.h"
 #include "game/ParticleRender.h"
 #include "engine/animTexLib.h"
 #include <dolphin/gx/GXEnum.h>
@@ -38,7 +38,7 @@ struct ShaderDescPasses_t {
 
 struct Particle_t {
     char mUnknown0[12];
-    Vector_80039F5C mPosition;
+    Vec3_t mPosition;
     char mUnknown18[34];
     unsigned short mUnknown3A;
     char mUnknown3C[4];
@@ -62,14 +62,14 @@ int TMShaderLibAddShader(ShaderTable_t *pTable, ShaderDesc_t *pShader, void (*pS
 void TMShaderLibRegister(const char *pName, ShaderTable_t *pTable);
 void TMShaderLibUnregister(const char *pName);
 int TMShaderLibGetShader(const char *pName);
-void Vec3Scale(Vector_80039F5C *pOut, Vector_80039F5C *pV, float scale);
+void Vec3Scale(Vec3_t *pOut, Vec3_t *pV, float scale);
 void Vec3Add(float *pOut, float *pA, float *pB);
-void Vec3Mat33Mul(Vector_80039F5C *pOut, Vector_80039F5C *pIn);
-void Vec3Mat34Mul(Vector_80039F5C *pOut, Vector_80039F5C *pIn);
+void Vec3Mat33Mul(Vec3_t *pOut, Vec3_t *pIn);
+void Vec3Mat34Mul(Vec3_t *pOut, Vec3_t *pIn);
 void GXSetNumChans(int a);
 void GXSetChanCtrl(int a, int b, int c, int d, int e, int f, int g);
 
-static Vector_80039F5C _ParticleRender_aCorners[4] = {
+static Vec3_t _ParticleRender_aCorners[4] = {
     { -1.0f, -1.0f, 0.0f },
     { -1.0f, 1.0f, 0.0f },
     { 1.0f, 1.0f, 0.0f },
@@ -178,9 +178,9 @@ int ParticleRenderEmitter(PsysEmitter_t *pEmitter, int mode)
             for (i = 0; i < count; i++) {
                 pParticle = pEmitter->mppUnknown3C0[i];
                 float color[4];
-                Vector_80039F5C position;
-                Vector_80039F5C vertex;
-                Vector_80039F5C corner;
+                Vec3_t position;
+                Vec3_t vertex;
+                Vec3_t corner;
                 float coords[4][2];
                 float scale;
                 float size;
@@ -217,9 +217,9 @@ int ParticleRenderEmitter(PsysEmitter_t *pEmitter, int mode)
             for (i = 0; i < count; i++) {
                 pParticle = pEmitter->mppUnknown3C0[i];
                 float color[4];
-                Vector_80039F5C position;
-                Vector_80039F5C vertex;
-                Vector_80039F5C corner;
+                Vec3_t position;
+                Vec3_t vertex;
+                Vec3_t corner;
                 float size;
                 int j;
 

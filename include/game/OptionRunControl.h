@@ -1,7 +1,7 @@
 #ifndef GAME_OPTION_RUN_CONTROL_H
 #define GAME_OPTION_RUN_CONTROL_H
 
-#include "game/Object_80039F5C.h"
+#include "game/PlyrInfo.h"
 #include "game/Directions_8012430C.h"
 
 /* Eight bytes at +56 of OptionRunControl_t, passed to CarrierRunTryMoves as one
@@ -41,11 +41,11 @@ struct OptionRunControl_t {
 };
 
 extern "C" {
-int CarrierRunFindLeadBlocker(Object_80039F5C *p);
-void CarrierRunKeepInBounds(Object_80039F5C *p, OptionRunControl_t *pControl, int a);
-void CarrierRunTryMoves(Object_80039F5C *p, OptionRunControl_t *pControl, OptionRunMove_t *pBlock);
-void CarrierRunSetSpeed(Object_80039F5C *p, OptionRunControl_t *pControl, int a);
-void CarrierRunResetControl(Object_80039F5C *p, OptionRunControl_t *pControl);
+int CarrierRunFindLeadBlocker(PlyrInfo_t *p);
+void CarrierRunKeepInBounds(PlyrInfo_t *p, OptionRunControl_t *pControl, int a);
+void CarrierRunTryMoves(PlyrInfo_t *p, OptionRunControl_t *pControl, OptionRunMove_t *pBlock);
+void CarrierRunSetSpeed(PlyrInfo_t *p, OptionRunControl_t *pControl, int a);
+void CarrierRunResetControl(PlyrInfo_t *p, OptionRunControl_t *pControl);
 }
 
 #endif

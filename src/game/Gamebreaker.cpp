@@ -9,9 +9,9 @@ extern "C" void GamebreakerSetTutorialHud(int value)
     }
 }
 
-extern "C" Object_80039F5C *GamebreakerPickCinemaPlayer(int team)
+extern "C" PlyrInfo_t *GamebreakerPickCinemaPlayer(int team)
 {
-    Object_80039F5C *p = 0;
+    PlyrInfo_t *p = 0;
     unsigned int count = ScrmGetActivePlayerCount(team);
     unsigned char i;
 
@@ -45,11 +45,11 @@ extern "C" Object_80039F5C *GamebreakerPickCinemaPlayer(int team)
     return p;
 }
 
-extern "C" void GamebreakerGetPlayers(int team, Object_80039F5C **ppOut)
+extern "C" void GamebreakerGetPlayers(int team, PlyrInfo_t **ppOut)
 {
     int mode = GamePlayGetMode();
-    Object_80039F5C *pFirst;
-    Object_80039F5C *pSecond;
+    PlyrInfo_t *pFirst;
+    PlyrInfo_t *pSecond;
     Ball_t *pBall;
     int ref;
 
@@ -95,8 +95,8 @@ extern "C" void GamebreakerGetPlayers(int team, Object_80039F5C **ppOut)
             ppOut[0] = pFirst;
             ppOut[1] = pSecond;
         } else {
-            Vector_80039F5C delta;
-            Vector_80039F5C ballPos;
+            Vec3_t delta;
+            Vec3_t ballPos;
             float distance;
 
             BallGetPosition(pBall, &ballPos);
@@ -139,7 +139,7 @@ extern "C" void GamebreakerRefreshRatings(void)
         unsigned char i;
 
         for (i = 0; i < count; i++) {
-            Object_80039F5C *p = PlyrGet(team, i);
+            PlyrInfo_t *p = PlyrGet(team, i);
 
             PlyrRestoreRatings((PlyrRatings_t *)p->mRatings, (PlyrRatings_t *)p->mUnknown3020);
             PlyrAdjustRatings(p->mRatings, team, i, &p->mUnknown2900);
@@ -195,13 +195,13 @@ extern "C" void GamebreakerApplyDefense(int team)
 
 extern "C" void GamebreakerUpdateOffense(int team)
 {
-    Object_80039F5C *pair[2];
+    PlyrInfo_t *pair[2];
     unsigned char i;
-    Object_8003DEC4 *pObject;
+    PlyrObj_t *pObject;
 
     GamebreakerGetPlayers(team, pair);
     if (pair[0] == _Gamebreaker_apTintedPlayers[team][1] || pair[1] == _Gamebreaker_apTintedPlayers[team][0]) {
-        Object_80039F5C *pSwap = pair[1];
+        PlyrInfo_t *pSwap = pair[1];
 
         pair[1] = pair[0];
         pair[0] = pSwap;
@@ -209,13 +209,13 @@ extern "C" void GamebreakerUpdateOffense(int team)
     for (i = 0; i <= 1; i++) {
         if (_Gamebreaker_apTintedPlayers[team][i] != pair[i]) {
             if (_Gamebreaker_apTintedPlayers[team][i] != 0) {
-                pObject = (Object_8003DEC4 *)_Gamebreaker_apTintedPlayers[team][i]->mpUnknown4;
+                pObject = (PlyrObj_t *)_Gamebreaker_apTintedPlayers[team][i]->mpUnknown4;
                 ParticleTrailClearTint(&pObject->mUnknown5188);
                 ParticleTrailStopAfterimage(pObject);
             }
             _Gamebreaker_apTintedPlayers[team][i] = pair[i];
             if (_Gamebreaker_apTintedPlayers[team][i] != 0) {
-                pObject = (Object_8003DEC4 *)_Gamebreaker_apTintedPlayers[team][i]->mpUnknown4;
+                pObject = (PlyrObj_t *)_Gamebreaker_apTintedPlayers[team][i]->mpUnknown4;
                 ParticleTrailSetTint(&pObject->mUnknown5188, 20.0f, 20.0f, 20.0f);
             }
         }
@@ -239,13 +239,13 @@ extern "C" void GamebreakerUpdateOffense(int team)
 
 extern "C" void GamebreakerUpdateDefense(int team)
 {
-    Object_80039F5C *pair[2];
+    PlyrInfo_t *pair[2];
     unsigned char i;
-    Object_8003DEC4 *pObject;
+    PlyrObj_t *pObject;
 
     GamebreakerGetPlayers(team, pair);
     if (pair[0] == _Gamebreaker_apTintedPlayers[team][1] || pair[1] == _Gamebreaker_apTintedPlayers[team][0]) {
-        Object_80039F5C *pSwap = pair[1];
+        PlyrInfo_t *pSwap = pair[1];
 
         pair[1] = pair[0];
         pair[0] = pSwap;
@@ -253,13 +253,13 @@ extern "C" void GamebreakerUpdateDefense(int team)
     for (i = 0; i <= 1; i++) {
         if (_Gamebreaker_apTintedPlayers[team][i] != pair[i]) {
             if (_Gamebreaker_apTintedPlayers[team][i] != 0) {
-                pObject = (Object_8003DEC4 *)_Gamebreaker_apTintedPlayers[team][i]->mpUnknown4;
+                pObject = (PlyrObj_t *)_Gamebreaker_apTintedPlayers[team][i]->mpUnknown4;
                 ParticleTrailClearTint(&pObject->mUnknown5188);
                 ParticleTrailStopAfterimage(pObject);
             }
             _Gamebreaker_apTintedPlayers[team][i] = pair[i];
             if (_Gamebreaker_apTintedPlayers[team][i] != 0) {
-                pObject = (Object_8003DEC4 *)_Gamebreaker_apTintedPlayers[team][i]->mpUnknown4;
+                pObject = (PlyrObj_t *)_Gamebreaker_apTintedPlayers[team][i]->mpUnknown4;
                 ParticleTrailSetTint(&pObject->mUnknown5188, 20.0f, 20.0f, 20.0f);
             }
         }
@@ -293,7 +293,7 @@ extern "C" void GamebreakerRemoveOffense(int team)
     _Gamebreaker_apTeamState[team]->mUnknown74[5] = 1;
     count = ScrmGetTeamPlayerCount(team);
     for (i = 0; i < count; i++) {
-        Object_8003DEC4 *pObject = (Object_8003DEC4 *)PlyrGet(team, i)->mpUnknown4;
+        PlyrObj_t *pObject = (PlyrObj_t *)PlyrGet(team, i)->mpUnknown4;
 
         ParticleTrailClearTint(&pObject->mUnknown5188);
         ParticleTrailStopAfterimage(pObject);
@@ -312,7 +312,7 @@ extern "C" void GamebreakerRemoveDefense(int team)
     _Gamebreaker_apTeamState[team]->mUnknown74[8] = 1;
     count = ScrmGetTeamPlayerCount(team);
     for (i = 0; i < count; i++) {
-        Object_8003DEC4 *pObject = (Object_8003DEC4 *)PlyrGet(team, i)->mpUnknown4;
+        PlyrObj_t *pObject = (PlyrObj_t *)PlyrGet(team, i)->mpUnknown4;
 
         ParticleTrailClearTint(&pObject->mUnknown5188);
         ParticleTrailStopAfterimage(pObject);
@@ -321,7 +321,7 @@ extern "C" void GamebreakerRemoveDefense(int team)
 
 extern "C" void GamebreakerStartCinematic(int team)
 {
-    Params_80092E54 request;
+    AnmsSceneParams_t request;
     int none = 0;
 
     if (_Gamebreaker_iCinemaScene == -1) {
@@ -393,7 +393,7 @@ extern "C" int GamebreakerSelectCinemaType(int team)
 extern "C" void GamebreakerBoostRatings(int team)
 {
     if (GamebreakerIsActive(team)) {
-        Object_80039F5C *pair[2];
+        PlyrInfo_t *pair[2];
         unsigned char i;
 
         GamebreakerGetPlayers(team, pair);
@@ -587,7 +587,7 @@ extern "C" void GamebreakerActivate(int team)
             args[1] = 1;
             UISProcessHint(gUISMainInfo, 0x80000016, 2, args);
             if (TutorialIsActive() == 0 && team == ScrmGetDefenseTeam() && PlyrCtrlGetTeamPad(ScrmGetOffenseTeam()) == 0xFF) {
-                Object_80039F5C *p = PlyrFindByRole(ScrmGetOffenseTeam(), 0, 0);
+                PlyrInfo_t *p = PlyrFindByRole(ScrmGetOffenseTeam(), 0, 0);
                 unsigned char side;
 
                 if (p == 0) {
@@ -607,7 +607,7 @@ extern "C" void GamebreakerActivate(int team)
                     unsigned char i;
 
                     for (i = 0; i < count; i++) {
-                        Object_80039F5C *pPlayer = PlyrGet(side, i);
+                        PlyrInfo_t *pPlayer = PlyrGet(side, i);
                         unsigned char level;
                         unsigned char secondary;
 
@@ -806,7 +806,7 @@ extern "C" int GamebreakerIsCutscenePlaying(void)
 extern "C" int GamebreakerUpdateCutscene(void)
 {
     AnmsCharacter_t *pCharacter = 0;
-    Object_80039F5C *p;
+    PlyrInfo_t *p;
 
     if (_Gamebreaker_iCinemaScene == -1) {
         if (_Gamebreaker_bCutscenePlaying != 0) {
@@ -974,9 +974,9 @@ extern "C" int GamebreakerAnyFlagCleared(void)
     return result;
 }
 
-extern "C" int GamebreakerIsPlayer(int team, Object_80039F5C *p)
+extern "C" int GamebreakerIsPlayer(int team, PlyrInfo_t *p)
 {
-    Object_80039F5C *pair[2];
+    PlyrInfo_t *pair[2];
     int result;
 
     GamebreakerGetPlayers(team, pair);
@@ -1065,8 +1065,8 @@ extern "C" void GamebreakerEndCutscene(void)
     if (GamebreakerIsCutscenePlaying() != 0) {
         AnmsCharacter_t *pCharacter = AnmsGetScene(_Gamebreaker_iCinemaScene);
 
-        ParticleTrailStopAfterimage((Object_8003DEC4 *)(pCharacter->mUnknown14[0])->mpUnknown4);
-        ParticleTrailStopAfterimage((Object_8003DEC4 *)(pCharacter->mUnknown14[1])->mpUnknown4);
+        ParticleTrailStopAfterimage((PlyrObj_t *)(pCharacter->mUnknown14[0])->mpUnknown4);
+        ParticleTrailStopAfterimage((PlyrObj_t *)(pCharacter->mUnknown14[1])->mpUnknown4);
         AnmsEndScene(_Gamebreaker_iCinemaScene);
         if (SpchIGGetSceneSpeaker() != 0) {
             AudmonEventPostId(130, 0, 0, 0, 0, 0);
@@ -1129,18 +1129,18 @@ static const GamebreakerAward_t _Gamebreaker_aAwards[27] = {
     {9000, 9000, 0, 1},
 };
 
-extern "C" void GamebreakerOnEvent(int event, int team, Object_80039F5C *p)
+extern "C" void GamebreakerOnEvent(int event, int team, PlyrInfo_t *p)
 {
     int other = team == 0;
     int isUser = team == ScrmGetSnapOffense();
-    Object_80039F5C *pair[2];
+    PlyrInfo_t *pair[2];
     unsigned int amount;
 
     if (GamebreakerIsActive(team)) {
         if (p != 0 && _Gamebreaker_aAwards[event].mUnknown9 != 0) {
             GamebreakerGetPlayers(team, pair);
             if (GamebreakerSceneIsRunning() == 0 && (p == pair[0] || p == pair[1])) {
-                ParticleTrailStartAfterimage((Object_8003DEC4 *)p->mpUnknown4);
+                ParticleTrailStartAfterimage((PlyrObj_t *)p->mpUnknown4);
                 AudmonEventPost(14, &p->mMotion.mPos);
             }
         }
@@ -1169,7 +1169,7 @@ extern "C" void GamebreakerOnEvent(int event, int team, Object_80039F5C *p)
         if (_Gamebreaker_aAwards[event].mUnknown9 != 0) {
             GamebreakerGetPlayers(other, pair);
             if (GamebreakerSceneIsRunning() == 0 && (p == pair[0] || p == pair[1])) {
-                ParticleTrailStartAfterimage((Object_8003DEC4 *)p->mpUnknown4);
+                ParticleTrailStartAfterimage((PlyrObj_t *)p->mpUnknown4);
                 AudmonEventPost(14, &p->mMotion.mPos);
             }
         }
@@ -1249,7 +1249,7 @@ extern "C" void GamebreakerSceneNullHook(void)
 
 extern "C" int GamebreakerSceneRequestLoad(int a, int b, char *pBuffer, int size)
 {
-    Params_80092E54 request;
+    AnmsSceneParams_t request;
 
     memset(&request, 0, sizeof(request));
     request.mUnknown0 = b;
@@ -1273,7 +1273,7 @@ extern "C" void GamebreakerSceneAssignCast(unsigned int step)
 
         FormationLineupFetchUser(PlayBookGetTeam((unsigned char)i)->mUnknown20.mUnknown14.mUnknown8.mUnknown4, i);
         for (; j < count; j++) {
-            Object_80039F5C *p = PlyrGet((unsigned char)i, j);
+            PlyrInfo_t *p = PlyrGet((unsigned char)i, j);
             int slot = FormationLineupFindSlot(p->mUnknown2908, isOffense);
 
             if (MiniGameIsEnabled() != 0 && MiniGameGetType() == 4) {
@@ -1321,8 +1321,8 @@ extern "C" void GamebreakerSceneResetPlayerStates(void)
         unsigned int count = ScrmGetTeamPlayerCount(team);
 
         for (; i < count; i++) {
-            Object_80039F5C *p = PlyrObjsFindPlayer((Block_80170E64 *)PlyrObjsGetBySide(team, i));
-            Message_800F01CC message;
+            PlyrInfo_t *p = PlyrObjsFindPlayer((ObjModel_t *)PlyrObjsGetBySide(team, i));
+            PlyrStateMsg_t message;
 
             PlyrStateQueueExitAndClear(0, p->mpState, p);
             memset(&message, 0, sizeof(message));
@@ -1392,7 +1392,7 @@ extern "C" void GamebreakerSceneEnd(int skipPlayerReset)
         int lost = 0;
         unsigned int i;
         unsigned int step;
-        Vector_80039F5C pos;
+        Vec3_t pos;
 
         ReplayHandleCommand(gpReplay, 3, 0);
         ReplayHandleCommand(gpReplay, 1, 0);
@@ -1498,22 +1498,22 @@ extern "C" void GamebreakerSceneResetCamera(void)
 
 extern "C" void GamebreakerSceneHandOffBall(void)
 {
-    Object_80039F5C *pCarrier;
-    Object_80039F5C *p;
-    Message_800F01CC message;
+    PlyrInfo_t *pCarrier;
+    PlyrInfo_t *p;
+    PlyrStateMsg_t message;
     unsigned int i;
     unsigned int count;
     int team;
     int index;
 
-    pCarrier = (Object_80039F5C *)AnmsGetPinnedPlayer(AnmsGetPinnedTagIndex(_Gamebreaker_aSceneIds[_GamebreakerScene_sState.mUnknown0][6]));
+    pCarrier = (PlyrInfo_t *)AnmsGetPinnedPlayer(AnmsGetPinnedTagIndex(_Gamebreaker_aSceneIds[_GamebreakerScene_sState.mUnknown0][6]));
     BallGiveToPlayer(BallGetCurrent(), pCarrier);
     pCarrier->mFlags &= ~4;
 
     team = ScrmGetDefenseTeam();
     count = ScrmGetTeamPlayerCount(team);
     for (i = 0; i < count; i++) {
-        p = PlyrObjsFindPlayer((Block_80170E64 *)PlyrObjsGetBySide(team, i));
+        p = PlyrObjsFindPlayer((ObjModel_t *)PlyrObjsGetBySide(team, i));
         if (p != pCarrier) {
             p->mFlags &= ~4;
             if (p->mUnknown9[2] != 0) {
@@ -1540,7 +1540,7 @@ extern "C" void GamebreakerSceneHandOffBall(void)
     team = ScrmGetOffenseTeam();
     count = ScrmGetTeamPlayerCount(team);
     for (i = 0; i < count; i++) {
-        p = PlyrObjsFindPlayer((Block_80170E64 *)PlyrObjsGetBySide(team, i));
+        p = PlyrObjsFindPlayer((ObjModel_t *)PlyrObjsGetBySide(team, i));
         if (p != pCarrier) {
             p->mFlags &= ~4;
             if (p->mUnknown9[2] != 0) {
@@ -1580,9 +1580,9 @@ extern "C" void GamebreakerSceneHandOffBall(void)
     PlyrStarSetShown(1, 1);
 }
 
-extern "C" void GamebreakerScenePostEvent(int event, Object_80039F5C *p)
+extern "C" void GamebreakerScenePostEvent(int event, PlyrInfo_t *p)
 {
-    Record_800B15FC *pRecord;
+    GameEventRecord_t *pRecord;
 
     if (event == 17 || event == 18) {
         return;

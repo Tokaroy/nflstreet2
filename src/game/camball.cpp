@@ -67,7 +67,7 @@ FieldPoint_t ScrmGetBallSpot(void);
 float ScrmGetLineToGain(void);
 int ScrmIsFieldFlipped(void);
 void BannerClear(int a);
-void Vec3Lerp(Vector_80039F5C *pOut, Vector_80039F5C *pA, Vector_80039F5C *pB, float t);
+void Vec3Lerp(Vec3_t *pOut, Vec3_t *pA, Vec3_t *pB, float t);
 int CamRLerp(int *pValue, int *pVel, int target, int a, int b);
 int CamLerp(float *pValue, float *pVel, float target, float a, float b);
 void CamSetFieldOfView(BallCamera_t *pCamera, float a, float b);
@@ -76,7 +76,7 @@ int MathArcTan2(float y, float x);
 void CamBallStart(BallCamera_t *pCamera);
 void CamBallProcess(BallCamera_t *pCamera);
 void CamBallUpdateFov(BallCamera_t *pCamera, int smooth);
-void CamBallGetHolderTarget(Object_80039F5C *pPlayer, Vector_80039F5C *pOut, float t);
+void CamBallGetHolderTarget(PlyrInfo_t *pPlayer, Vec3_t *pOut, float t);
 void CamBallSetAngles(BallCamera_t *pCamera, int *pAngles, int smooth);
 float CamBallCalcFov(BallCamera_t *pCamera, float a, float b);
 }
@@ -104,7 +104,7 @@ void CamBallStart(BallCamera_t *pCamera)
 {
     BallCameraState_t *pState = &pCamera->mUnknownF8;
     Ball_t *pBall = BallGetCurrent();
-    Vector_80039F5C ballPos;
+    Vec3_t ballPos;
     int info[2];
 
     BallGetPosition(pBall, &ballPos);
@@ -145,9 +145,9 @@ void CamBallProcess(BallCamera_t *pCamera)
     int replay = GamePlayGetMode() == 3;
     int changed;
     Ball_t *pBall;
-    Object_80039F5C *pPlayer;
-    Vector_80039F5C ballPos;
-    Vector_80039F5C mirrored;
+    PlyrInfo_t *pPlayer;
+    Vec3_t ballPos;
+    Vec3_t mirrored;
     int info[2];
     int mode;
     float speed;
@@ -173,7 +173,7 @@ void CamBallProcess(BallCamera_t *pCamera)
         break;
     case 1:
         if (pPlayer) {
-            CamBallGetHolderTarget(pPlayer, (Vector_80039F5C *)&pCamera->mUnknownF8.mUnknown54, pState->mUnknown30);
+            CamBallGetHolderTarget(pPlayer, (Vec3_t *)&pCamera->mUnknownF8.mUnknown54, pState->mUnknown30);
         } else {
             pState->mUnknown54[0] = ballPos.mX;
             pState->mUnknown54[1] = ballPos.mY;
@@ -190,7 +190,7 @@ void CamBallProcess(BallCamera_t *pCamera)
         }
         if (replay && (_CamBall_iReplayHoldFrames-- < 0 || a == 0)) {
             if (pPlayer) {
-                CamBallGetHolderTarget(pPlayer, (Vector_80039F5C *)&pState->mUnknown54, pState->mUnknown30);
+                CamBallGetHolderTarget(pPlayer, (Vec3_t *)&pState->mUnknown54, pState->mUnknown30);
             } else {
                 pState->mUnknown54[0] = ballPos.mX;
                 pState->mUnknown54[1] = ballPos.mY;
@@ -285,10 +285,10 @@ void CamBallUpdateFov(BallCamera_t *pCamera, int smooth)
     CamSetFieldOfView(pCamera, pState->mUnknown30, pCamera->mUnknown24);
 }
 
-void CamBallGetHolderTarget(Object_80039F5C *pPlayer, Vector_80039F5C *pOut, float t)
+void CamBallGetHolderTarget(PlyrInfo_t *pPlayer, Vec3_t *pOut, float t)
 {
-    Vector_80039F5C a;
-    Vector_80039F5C b;
+    Vec3_t a;
+    Vec3_t b;
 
     if (t <= _CamBall_aHolderJoints[0].mUnknown0) {
         BallCameraJoint_t *pEnd = &_CamBall_aHolderJoints[1];

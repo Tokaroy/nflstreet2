@@ -1,7 +1,7 @@
 #ifndef GAME_BALL_H
 #define GAME_BALL_H
 
-#include "game/Object_80039F5C.h"
+#include "game/PlyrInfo.h"
 #include "game/Collide.h"
 
 /* The part of a Ball_t entry that the block snapshot saves,
@@ -9,18 +9,18 @@
 struct BallState_t {
     CollideObject_t *mpRecord;
     unsigned int mFlags;
-    Vector_80039F5C mPos;
-    Quat_801EB488 mUnknown18;
-    Vector_80039F5C mUnknown28;
-    Quat_801EB488 mUnknown34;
+    Vec3_t mPos;
+    Quat_t mUnknown18;
+    Vec3_t mUnknown28;
+    Quat_t mUnknown34;
     float mUnknown44;
-    Vector_80039F5C mUnknown48;
-    Vector_80039F5C mUnknown54;
-    Quat_801EB488 mUnknown60;
-    Vector_80039F5C mUnknown70;
-    Vector_80039F5C mUnknown7C;
-    Vector_80039F5C mUnknown88;
-    Vector_80039F5C mUnknown94;
+    Vec3_t mUnknown48;
+    Vec3_t mUnknown54;
+    Quat_t mUnknown60;
+    Vec3_t mUnknown70;
+    Vec3_t mUnknown7C;
+    Vec3_t mUnknown88;
+    Vec3_t mUnknown94;
     int mUnknownA0;
     /* State machine of src/game/BallState.cpp: current state and its
        argument, then the previous state and its argument. */
@@ -49,7 +49,7 @@ struct BallState_t {
 
 /* 0xF8-byte entry of BallBlock_t; BallGet returns entry i. */
 struct Ball_t {
-    Block_80170E64 *mpUnknown00;
+    ObjModel_t *mpUnknown00;
     BallState_t mState;
 };
 
@@ -75,7 +75,7 @@ void BallSetCurrent(unsigned char index);
 Ball_t *BallGetCurrent(void);
 unsigned char BallGetCurrentIndex(void);
 unsigned char BallGetIndex(Ball_t *pBall);
-unsigned char BallFindByModel(Block_80170E64 *pBlock);
+unsigned char BallFindByModel(ObjModel_t *pBlock);
 void BallsCreateModels(int a);
 void BallsDestroyModels(int a);
 void BallsProcessMotion(float step);
@@ -85,34 +85,34 @@ void BallsSyncModels(float step);
 void BallsResetScales(void);
 void BallReleaseStill(Ball_t *pBall, int a, int b);
 void BallRelease(Ball_t *pBall, int a, int b);
-void BallGiveToPlayer(Ball_t *pBall, Object_80039F5C *p);
+void BallGiveToPlayer(Ball_t *pBall, PlyrInfo_t *p);
 Ball_t *BallGet(int index);
-Object_80039F5C *BallGetHolder(Ball_t *pBall);
-Object_80039F5C *BallGetLastHolder(Ball_t *pBall);
-Object_80039F5C *BallGetCurrentHolder(void);
-Object_80039F5C *BallGetCurrentLastHolder(void);
-Object_80039F5C *BallGetTarget(Ball_t *pBall);
-void BallSetTarget(Ball_t *pBall, Object_80039F5C *p);
-Object_80039F5C *BallGetCurrentTarget(void);
-void BallSetCurrentTarget(Object_80039F5C *p);
-Ball_t *BallFindHeldBy(Object_80039F5C *p);
-Ball_t *BallFindTargeting(Object_80039F5C *p);
-void BallGetPosition(Ball_t *pBall, Vector_80039F5C *pOut);
-void BallSetPosition(Ball_t *pBall, Vector_80039F5C *pPos);
-void BallGetTopPosition(Ball_t *pBall, Vector_80039F5C *pOut);
-void BallSetPrevPosition(Ball_t *pBall, Vector_80039F5C *p);
+PlyrInfo_t *BallGetHolder(Ball_t *pBall);
+PlyrInfo_t *BallGetLastHolder(Ball_t *pBall);
+PlyrInfo_t *BallGetCurrentHolder(void);
+PlyrInfo_t *BallGetCurrentLastHolder(void);
+PlyrInfo_t *BallGetTarget(Ball_t *pBall);
+void BallSetTarget(Ball_t *pBall, PlyrInfo_t *p);
+PlyrInfo_t *BallGetCurrentTarget(void);
+void BallSetCurrentTarget(PlyrInfo_t *p);
+Ball_t *BallFindHeldBy(PlyrInfo_t *p);
+Ball_t *BallFindTargeting(PlyrInfo_t *p);
+void BallGetPosition(Ball_t *pBall, Vec3_t *pOut);
+void BallSetPosition(Ball_t *pBall, Vec3_t *pPos);
+void BallGetTopPosition(Ball_t *pBall, Vec3_t *pOut);
+void BallSetPrevPosition(Ball_t *pBall, Vec3_t *p);
 void BallSetRotation(Ball_t *pBall, int *pAngles);
-void BallGetVelocity(Ball_t *pBall, Vector_80039F5C *pOut);
-void BallSetVelocity(Ball_t *pBall, Vector_80039F5C *p);
-void BallGetSpin(Ball_t *pBall, Vector_80039F5C *pOut);
+void BallGetVelocity(Ball_t *pBall, Vec3_t *pOut);
+void BallSetVelocity(Ball_t *pBall, Vec3_t *p);
+void BallGetSpin(Ball_t *pBall, Vec3_t *pOut);
 void BallClearSpin(Ball_t *pBall);
 int BallGetStateFrames(Ball_t *pBall);
 int BallGetStateStartTick(Ball_t *pBall);
 void BallsStart(int count);
-int BallGetLandingPoint(Ball_t *pBall, Vector_80039F5C *pOut);
+int BallGetLandingPoint(Ball_t *pBall, Vec3_t *pOut);
 int BallGetLandingTime(Ball_t *pBall, float *pOut);
 void BallUpdateCollRecord(CollideObject_t *pRecord);
-Block_80170E64 *BallGetModel(Ball_t *pBall);
+ObjModel_t *BallGetModel(Ball_t *pBall);
 CollideSet_t *BallGetCollRecords(void);
 void BallsMirror(void);
 void BallSetTransferKind(Ball_t *pBall, int value);

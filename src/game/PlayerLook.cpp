@@ -6,7 +6,7 @@
 #include "game/FELoop.h"
 #include "game/PlyrNameTag.h"
 #include "game/DbCursor.h"
-#include "game/Object_8003DEC4.h"
+#include "game/PlyrObj.h"
 #include "game/PlayerObjInit.h"
 #include "game/Object_8008044C.h"
 #include "game/PlayerLookRecord.h"
@@ -125,8 +125,8 @@ extern unsigned char gPlayerObjDrawReady;
 
 int MsgPlayerPickupIsOpen(void);
 int PlyrObjsGetCount(void);
-void PlyrPoseInit(Object_8003DEC4 *pPlayer, int a, void *b, int c, int d);
-void PlyrPoseFree(Object_8003DEC4 *pPlayer);
+void PlyrPoseInit(PlyrObj_t *pPlayer, int a, void *b, int c, int d);
+void PlyrPoseFree(PlyrObj_t *pPlayer);
 unsigned char CheatFlagsIsSet(int index);
 int StoryEventsGetCurrentEvent(void);
 void GearDbOpen(DbCursor *pObject);
@@ -162,15 +162,15 @@ void PlaTexCacheGetHairTexture(int a, int *pId, int *pPalette);
 int EditMenuIsOpen(void);
 void PlyrRenderInit(int a, int b, int c, int d);
 void PlyrRenderShutdown(void);
-void PlyrRenderInitPlayer(Object_8003DEC4 *pPlayer, PlayerObjInit_t *pInit);
-void PlyrRenderDrawPlayer(Object_8003DEC4 *pPlayer);
-void PlyrRenderFreePlayer(Object_8003DEC4 *pPlayer);
-void PlyrTexRequestNameplate(Object_8003DEC4 *pPlayer);
+void PlyrRenderInitPlayer(PlyrObj_t *pPlayer, PlayerObjInit_t *pInit);
+void PlyrRenderDrawPlayer(PlyrObj_t *pPlayer);
+void PlyrRenderFreePlayer(PlyrObj_t *pPlayer);
+void PlyrTexRequestNameplate(PlyrObj_t *pPlayer);
 int MiniGameGetType(void);
 int snprintf(char *pBuffer, int size, const char *pFormat, ...);
-int ObjNewType_(int a, int b, int c, void (*pA)(Object_8003DEC4 *, PlayerObjInit_t *), void (*pB)(Object_8003DEC4 *));
+int ObjNewType_(int a, int b, int c, void (*pA)(PlyrObj_t *, PlayerObjInit_t *), void (*pB)(PlyrObj_t *));
 int ObjDelType(int a);
-void ObjSetListObjFunc(int handle, int a, int b, int (*pCallback)(Object_8003DEC4 *, int));
+void ObjSetListObjFunc(int handle, int a, int b, int (*pCallback)(PlyrObj_t *, int));
 }
 
 static Object_8008044C _PlayerLook_sPlayerCursor;
@@ -740,7 +740,7 @@ extern "C" void PlayerLookLoadBonuses(int index, int unused, int id)
 
 extern "C" void PlayerLookSetGear(int player, int slot, int value)
 {
-    Object_8003DEC4 *pPlayer = PlyrObjsGet(player);
+    PlyrObj_t *pPlayer = PlyrObjsGet(player);
 
     _PlayerLook_aLooks[pPlayer->mUnknown4971].mInfo.mValues[slot] = value;
     _PlayerLook_aLooks[pPlayer->mUnknown4971].mUnknown70 = PlayerLookGetHatKind(pPlayer->mUnknown4971);
@@ -758,7 +758,7 @@ extern "C" void PlayerLookApply(int player)
     int id2;
     int palette2;
     int clearLogo;
-    Object_8003DEC4 *pPlayer;
+    PlyrObj_t *pPlayer;
     unsigned char key;
     unsigned char index;
     int i;
@@ -1207,7 +1207,7 @@ extern "C" void PlayerLookGetFeatures(int index, FaceFeatures_t *pBlock)
     *pBlock = _PlayerLook_aLooks[index].mBlock;
 }
 
-extern "C" void PlayerObjCreate(Object_8003DEC4 *pPlayer, PlayerObjInit_t *pInit)
+extern "C" void PlayerObjCreate(PlyrObj_t *pPlayer, PlayerObjInit_t *pInit)
 {
     memset(pPlayer, 0x19F0, 0);
     PlyrPoseInit(pPlayer, pInit->mUnknown04, pInit->mUnknown08, pInit->mUnknown10, pInit->mUnknown14);
@@ -1216,7 +1216,7 @@ extern "C" void PlayerObjCreate(Object_8003DEC4 *pPlayer, PlayerObjInit_t *pInit
     PlyrRenderInitPlayer(pPlayer, pInit);
 }
 
-extern "C" void PlayerObjDestroy(Object_8003DEC4 *pPlayer)
+extern "C" void PlayerObjDestroy(PlyrObj_t *pPlayer)
 {
     PlyrRenderFreePlayer(pPlayer);
     PlyrPoseFree(pPlayer);
@@ -1242,7 +1242,7 @@ extern "C" void PlayerObjAddObjType(int owner, int type, int count)
     }
 }
 
-extern "C" int PlayerObjDraw(Object_8003DEC4 *pPlayer, int unused)
+extern "C" int PlayerObjDraw(PlyrObj_t *pPlayer, int unused)
 {
     PlyrNameTag_t *pItem = pPlayer->mUnknown988;
 

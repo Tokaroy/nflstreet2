@@ -187,7 +187,7 @@ void PauseInstallRequests(void)
 
 void PauseCameraStart(void)
 {
-    Params_80096A58 params;
+    AnimPlaybackParams_t params;
 
     _Pause_State.mUnknown136 = -1;
     if (GamePlayGetMode() == 1) {

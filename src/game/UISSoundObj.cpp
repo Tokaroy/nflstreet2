@@ -1,6 +1,6 @@
 /* UI Studio sound object: the front-end screen object that plays a menu sound effect,
    picked from a table by sound group and index, when the screen sends it a message. */
-#include "game/Object_80039F5C.h"
+#include "game/PlyrInfo.h"
 
 struct UISSoundArgs_t {
     unsigned short mUnknown0;
@@ -8,7 +8,7 @@ struct UISSoundArgs_t {
 };
 
 extern "C" {
-int SndgSfxPlay(int index, Vector_80039F5C *pPos);
+int SndgSfxPlay(int index, Vec3_t *pPos);
 
 void UISSoundObjCreate(void *p);
 void UISSoundObjDraw(void *p);

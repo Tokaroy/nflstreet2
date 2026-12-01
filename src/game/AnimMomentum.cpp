@@ -6,9 +6,9 @@
 
 #include "game/Vec3Magnitude.h"
 #include "game/Vec2Add.h"
-#include "game/Object_80039F5C.h"
+#include "game/PlyrInfo.h"
 #include "game/AnimMomentumActor.h"
-#include "game/Block_801BE60C.h"
+#include "game/AnimStStateData.h"
 #include "game/AnimStCalls.h"
 
 extern "C" {
@@ -112,9 +112,9 @@ extern "C" void AnimMomentumUpdateLinked(AnimMomentum_t *p, AnimMomentumActor_t 
         if (p->mUnknown17 == 255) return;
         if ((pOther->mUnknownC & 8) && p->mUnknown16) return;
         unsigned short id = AnimStGetCurrentState(pOther->mpUnknown318);
-        Object_80039F5C *pThird = PlyrRefGetPlayer(&pOther->mUnknown150);
+        PlyrInfo_t *pThird = PlyrRefGetPlayer(&pOther->mUnknown150);
         if (!pThird) return;
-        Block_801BE60C *pResult = AnimStGetStateData(pThird->mpUnknown792, id);
+        AnimStStateData_t *pResult = AnimStGetStateData(pThird->mpUnknown792, id);
         if (!pResult) return;
         AnimMomentum_t *pState = &pResult->mUnknown20;
         int flag;

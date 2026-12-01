@@ -13,9 +13,9 @@
 #include "engine/vptmanager.h"
 #include "game/GameCamera.h"
 #include "game/GameVpt.h"
-#include "game/Object_80039F5C.h"
+#include "game/PlyrInfo.h"
 #include "game/ScrmPlayResult.h"
-#include "game/RecordList_8002E7C0.h"
+#include "game/ReplayShotList.h"
 #include "game/Ball.h"
 #include "game/cammain.h"
 #include "game/Replay.h"
@@ -88,7 +88,7 @@ struct ReplayPoint_t {
    whole by ReplayCamStart); mPos is the focus point. */
 struct ReplayFocus_t {
     int mUnknown00;
-    Vector_80039F5C mPos;
+    Vec3_t mPos;
     int mUnknown10;
 };
 
@@ -119,9 +119,9 @@ void ReplayCursorSetVisible(unsigned char value);
 void PlyrMgrSetLeadFlags(void);
 void PlyrMgrClearLeadFlags(void);
 void PlyrMgrRefreshModels(void);
-Block_80170E64 *PlyrObjsFindNearest(Vector_80039F5C *pPos, float *pDist);
-void PlyrObjsGetPlayerRef(Block_80170E64 *pBlock, int *pOut);
-Block_80170E64 *BigObjFindNearest(Vector_80039F5C *pPos, float *pDist);
+ObjModel_t *PlyrObjsFindNearest(Vec3_t *pPos, float *pDist);
+void PlyrObjsGetPlayerRef(ObjModel_t *pBlock, int *pOut);
+ObjModel_t *BigObjFindNearest(Vec3_t *pPos, float *pDist);
 void PlyrPoseSetBlendFlag(int a);
 void DivotSaveState(void);
 void DivotRestoreState(void);
@@ -131,8 +131,8 @@ void PauseBlock(void);
 void PauseUnblock(void);
 int PauseIsOpen(void);
 void PauseSetPollDelay(int value);
-void AudmonEventPost(int type, Vector_80039F5C *pPos);
-int SndgSfxPlay(int index, Vector_80039F5C *pPos);
+void AudmonEventPost(int type, Vec3_t *pPos);
+int SndgSfxPlay(int index, Vec3_t *pPos);
 void SndgReplayReset(void);
 void SndgEventSetReplayKind(int a);
 void SndgEventReloadCrowdBanks(void);
@@ -142,7 +142,7 @@ void SndgEventPlayReplaySfx(int a);
 void SndgMusicSetMode(int a);
 void SndgMusicResume(void);
 void CelebrationReplayScriptHook(int a, int b);
-void PlyrRefSetPlayer(Object_80039F5C *p, int *pRef);
+void PlyrRefSetPlayer(PlyrInfo_t *p, int *pRef);
 void GameClockSetPeriod(int state);
 unsigned int GameClockGetPeriod(void);
 void GameClockSetTimer(int index, int value);
@@ -214,8 +214,8 @@ int SysGetSystemTime(void);
 void UISGetActiveScreen(void *p, unsigned short *pA, unsigned short *pB);
 void UISProcessEvent(void *p, int a, int b, int c, float *pD, unsigned char e);
 void Vec2Rotate(FieldPoint_t *pOut, FieldPoint_t *pIn, int angle);
-float Vec3Distance(Vector_80039F5C *pPos, Vector_80039F5C *pOther);
-void Vec3Lerp(Vector_80039F5C *pOut, Vector_80039F5C *pA, Vector_80039F5C *pB, float t);
+float Vec3Distance(Vec3_t *pPos, Vec3_t *pOther);
+void Vec3Lerp(Vec3_t *pOut, Vec3_t *pA, Vec3_t *pB, float t);
 int SyncTimeGetGameTime(void);
 
 /* Animation state and animation of each player ([team][index]), filled by
@@ -225,7 +225,7 @@ extern unsigned short gPlyrAnimReplayAnims[2][7];
 
 /* File-static: nothing on GameCube calls these, and the linker drops them. */
 extern "C" {
-static Block_80170E64 *GetHighlightedObject(void);
+static ObjModel_t *GetHighlightedObject(void);
 static void PrintPlayerDebugLine(int line, char *pBuf, int);
 static void PrintDebugHelpLine(int line, char *pBuf, int, int *pCount);
 static void SetFocusHeight(unsigned char reset, float height);
@@ -265,27 +265,27 @@ void ReplayDirectorEnter(void);
 void ReplayDirectorExit(void);
 int ReplayDirectorIsActive(void);
 void ReplayDirectorHandleInput(Type_803EA368 *p, int a, unsigned int id, float value);
-void ReplayDirectorUpdateFocus(ReplayFocus_t *pFocus, Block_80170E64 **ppTarget);
+void ReplayDirectorUpdateFocus(ReplayFocus_t *pFocus, ObjModel_t **ppTarget);
 void ReplayDirectorUpdate(Type_803EA368 *p);
 void ReplayShotListStartStub(void);
 void ReplaySetEventMark(Type_803EA368 *p, int id, int value, int index);
 void ReplayInitShotTimer(Type_803EA368 *p, Timer_8002E7C0 *pTimer);
-Record_8002E7C0 *ReplayShotListAdd(RecordList_8002E7C0 *pList);
+Record_8002E7C0 *ReplayShotListAdd(ReplayShotList_t *pList);
 float ReplayEventDeltaY(int a, int b);
 int ReplayTestConditions(ReplayCond_t *pCond);
-void ReplayBuildShotList(Type_803EA368 *p, RecordList_8002E7C0 *pList);
+void ReplayBuildShotList(Type_803EA368 *p, ReplayShotList_t *pList);
 void ReplayStartShot(Type_803EA368 *p, Timer_8002E7C0 *pTimer);
-void ReplayShotListClear(RecordList_8002E7C0 *pList);
-void ReplayShotListStart(Type_803EA368 *p, RecordList_8002E7C0 *pList);
+void ReplayShotListClear(ReplayShotList_t *pList);
+void ReplayShotListStart(Type_803EA368 *p, ReplayShotList_t *pList);
 int ReplayPickScript(int mode);
 void ReplayCamInit(GameCamera_t *pCamera, CameraDesc_t *pDesc);
 void ReplayCamUninit(GameCamera_t *pCamera);
 void ReplayCamUpdate(void *p, GameCamera_t *pCamera);
 GameCamera_t *ReplayCamCreate(ReplayCamDesc_t *pDesc);
-void ReplayCamSetBallHighlight(Object_80039F5C *p);
+void ReplayCamSetBallHighlight(PlyrInfo_t *p);
 void ReplayCamUpdateFocus(void);
 void ReplayCamGetMoveOffset(FieldPoint_t *pOut, unsigned int input, float amount);
-Block_80170E64 *ReplayCamFindNearestObject(GameCamera_t *pCamera, float *pDist, unsigned char *pFound);
+ObjModel_t *ReplayCamFindNearestObject(GameCamera_t *pCamera, float *pDist, unsigned char *pFound);
 void ReplayCamSetFieldMargins(void);
 void ReplayCamApplyDistance(GameCamera_t *pCamera);
 void ReplayCamMoveCursor(GameCamera_t *pCamera, unsigned int input, float amount);
@@ -307,7 +307,7 @@ void ReplayHideGameIcons(Type_803EA368 *p);
 void ReplayShowGameIcons(Type_803EA368 *p);
 void ReplayReadFrame(Type_803EA368 *p);
 void ReplayChannelsShutdown(void);
-Object_80039F5C *ReplayGetFocusPlayers(Object_80039F5C **ppA, Object_80039F5C **ppB);
+PlyrInfo_t *ReplayGetFocusPlayers(PlyrInfo_t **ppA, PlyrInfo_t **ppB);
 void ReplaySetBallIndex(int value);
 unsigned char ReplayIsBufferFull(Type_803EA368 *p);
 void ReplayCamProcessStub(void);
@@ -340,7 +340,7 @@ static int _Replay_iBallIndex = 0;
 static int _Replay_iCreateCleared;
 static int _Replay_iUnreferenced;
 static int _Replay_iCamYaw;
-static Block_80170E64 *_Replay_pTarget;
+static ObjModel_t *_Replay_pTarget;
 static int _Replay_iTargetTime;
 static unsigned char _Replay_bTargetIsBall;
 static float _Replay_fMaxDist;
@@ -357,8 +357,8 @@ static unsigned char _Replay_bWrapped;
 static int _Replay_iFrameCount;
 static int _Replay_iFirstFrame;
 static int _Replay_iFrameIndex;
-static Object_80039F5C *_Replay_pFocusA;
-static Object_80039F5C *_Replay_pFocusB;
+static PlyrInfo_t *_Replay_pFocusA;
+static PlyrInfo_t *_Replay_pFocusB;
 static float _Replay_fFrameBlend;
 
 /* .bss */
@@ -441,7 +441,7 @@ extern "C" void ReplaySaveGameState(ReplayGameState_t *p)
     unsigned char team;
     unsigned int i;
     unsigned int count;
-    Object_80039F5C *pObject;
+    PlyrInfo_t *pObject;
 
     for (team = 0; team <= 1; team++) {
         count = ScrmGetTeamPlayerCount(team);
@@ -469,7 +469,7 @@ extern "C" void ReplayRestoreGameState(ReplayGameState_t *p)
     unsigned char team;
     unsigned int i;
     unsigned int count;
-    Object_80039F5C *pObject;
+    PlyrInfo_t *pObject;
 
     for (team = 0; team <= 1; team++) {
         count = ScrmGetTeamPlayerCount(team);
@@ -1008,7 +1008,7 @@ extern "C" void ReplayHandleInput(Type_803EA368 *p, int a, unsigned int id, floa
                     break;
                 case 9:
                     if (value == 1.0f && ReplayPickScript(1)) {
-                        RecordList_8002E7C0 *pList = &p->mpUnknownDA0->mUnknown128;
+                        ReplayShotList_t *pList = &p->mpUnknownDA0->mUnknown128;
 
                         ReplayShotListClear(pList);
                         ReplayBuildShotList(p, pList);
@@ -1254,7 +1254,7 @@ extern "C" void ReplaySetHoldFlag(Type_803EA368 *p, unsigned char value) { p->mU
 static void PrintPlayerDebugLine(int line, char *pBuf, int)
 {
     int id;
-    Object_80039F5C *p;
+    PlyrInfo_t *p;
 
     PlyrObjsGetPlayerRef(GetHighlightedObject(), &id);
     p = PlyrRefGetPlayer(&id);
@@ -1326,7 +1326,7 @@ extern "C" int ReplayDirectorIsActive(void) { return 0; }
 
 extern "C" void ReplayDirectorHandleInput(Type_803EA368 *p, int a, unsigned int id, float value) {}
 
-extern "C" void ReplayDirectorUpdateFocus(ReplayFocus_t *p, Block_80170E64 **ppTarget) {}
+extern "C" void ReplayDirectorUpdateFocus(ReplayFocus_t *p, ObjModel_t **ppTarget) {}
 
 extern "C" void ReplayDirectorUpdate(Type_803EA368 *p) {}
 
@@ -1351,7 +1351,7 @@ extern "C" void ReplayInitShotTimer(Type_803EA368 *p, Timer_8002E7C0 *pTimer)
     }
 }
 
-extern "C" Record_8002E7C0 *ReplayShotListAdd(RecordList_8002E7C0 *pList)
+extern "C" Record_8002E7C0 *ReplayShotListAdd(ReplayShotList_t *pList)
 {
     Record_8002E7C0 *pRecord = 0;
 
@@ -1453,7 +1453,7 @@ extern "C" int ReplayTestConditions(ReplayCond_t *pCond)
             if (last == -1) {
                 ok = 0;
             } else {
-                Object_80039F5C *pObject;
+                PlyrInfo_t *pObject;
 
                 needMatch = 1;
                 pObject = ReplayEventGetObject(gpReplay, last);
@@ -1625,14 +1625,14 @@ extern "C" int ReplayTestConditions(ReplayCond_t *pCond)
     return ok;
 }
 
-extern "C" void ReplayBuildShotList(Type_803EA368 *p, RecordList_8002E7C0 *pList)
+extern "C" void ReplayBuildShotList(Type_803EA368 *p, ReplayShotList_t *pList)
 {
     Record_8002E7C0 *pRecord = 0;
     Timer_8002E7C0 *pTimer = 0;
     int last = -1;
     int count = 0;
     ReplayCommand_t *pCmd;
-    Vector_80039F5C origin;
+    Vec3_t origin;
     FieldPoint_t pt;
     float range[3];
 
@@ -1688,7 +1688,7 @@ extern "C" void ReplayBuildShotList(Type_803EA368 *p, RecordList_8002E7C0 *pList
             ReplayEventGetPos(p, pCmd->mArg, pRecord->mUnknown1C.mUnknown1C);
             break;
         case 0xA:
-            *(Vector_80039F5C *)pRecord->mUnknown1C.mUnknown1C = origin;
+            *(Vec3_t *)pRecord->mUnknown1C.mUnknown1C = origin;
             break;
         case 0xB:
             pRecord->mUnknown1C.mUnknown1C[0] = pCmd->mArg;
@@ -1741,7 +1741,7 @@ extern "C" void ReplayBuildShotList(Type_803EA368 *p, RecordList_8002E7C0 *pList
             ReplayEventGetPos(p, pCmd->mArg, pRecord->mUnknown1C.mUnknown00);
             break;
         case 0x19:
-            *(Vector_80039F5C *)pRecord->mUnknown1C.mUnknown00 = origin;
+            *(Vec3_t *)pRecord->mUnknown1C.mUnknown00 = origin;
             break;
         case 0x1A:
             pRecord->mUnknown1C.mUnknown00[0] = pCmd->mArg;
@@ -1838,7 +1838,7 @@ extern "C" void ReplayBuildShotList(Type_803EA368 *p, RecordList_8002E7C0 *pList
             ReplayEventGetPos(p, pCmd->mArg, pRecord->mUnknown5C.mUnknown1C);
             break;
         case 0x2F:
-            *(Vector_80039F5C *)pRecord->mUnknown5C.mUnknown1C = origin;
+            *(Vec3_t *)pRecord->mUnknown5C.mUnknown1C = origin;
             break;
         case 0x30:
             pRecord->mUnknown5C.mUnknown1C[0] = pCmd->mArg;
@@ -1870,7 +1870,7 @@ extern "C" void ReplayBuildShotList(Type_803EA368 *p, RecordList_8002E7C0 *pList
             ReplayEventGetPos(p, pCmd->mArg, pRecord->mUnknown5C.mUnknown00);
             break;
         case 0x39:
-            *(Vector_80039F5C *)pRecord->mUnknown5C.mUnknown00 = origin;
+            *(Vec3_t *)pRecord->mUnknown5C.mUnknown00 = origin;
             break;
         case 0x3A:
             pRecord->mUnknown5C.mUnknown00[0] = pCmd->mArg;
@@ -1904,17 +1904,17 @@ extern "C" void ReplayStartShot(Type_803EA368 *p, Timer_8002E7C0 *pTimer)
     pTimer->mUnknown10 = 0;
 }
 
-extern "C" Record_8002E7C0 *ReplayShotListGetCurrent(RecordList_8002E7C0 *pList)
+extern "C" Record_8002E7C0 *ReplayShotListGetCurrent(ReplayShotList_t *pList)
 {
     return &pList->mUnknown000[pList->mUnknown580];
 }
 
-extern "C" int ReplayShotListHasNext(RecordList_8002E7C0 *pList)
+extern "C" int ReplayShotListHasNext(ReplayShotList_t *pList)
 {
     return pList->mUnknown580 + 1 < pList->mUnknown57C;
 }
 
-extern "C" void ReplayShotListAdvance(Type_803EA368 *p, RecordList_8002E7C0 *pList)
+extern "C" void ReplayShotListAdvance(Type_803EA368 *p, ReplayShotList_t *pList)
 {
     Record_8002E7C0 *pCur = &pList->mUnknown000[pList->mUnknown580];
     Record_8002E7C0 *pNext = &pList->mUnknown000[pList->mUnknown580 + 1];
@@ -1933,12 +1933,12 @@ extern "C" void ReplayShotListAdvance(Type_803EA368 *p, RecordList_8002E7C0 *pLi
     ReplayStartShot(p, &pList->mUnknown000[pList->mUnknown580].mUnknown04);
 }
 
-extern "C" void ReplayShotListClear(RecordList_8002E7C0 *pList)
+extern "C" void ReplayShotListClear(ReplayShotList_t *pList)
 {
-    memset(pList, 0, sizeof(RecordList_8002E7C0));
+    memset(pList, 0, sizeof(ReplayShotList_t));
 }
 
-extern "C" void ReplayShotListStart(Type_803EA368 *p, RecordList_8002E7C0 *pList)
+extern "C" void ReplayShotListStart(Type_803EA368 *p, ReplayShotList_t *pList)
 {
     BannerClear(7);
     if (pList->mUnknown584 & 1) {
@@ -2009,7 +2009,7 @@ extern "C" void ReplayCamUpdate(void *p, GameCamera_t *pCamera)
 extern "C" GameCamera_t *ReplayCamCreate(ReplayCamDesc_t *pDesc)
 {
     CameraDesc_t desc;
-    Object_80039F5C *pObject;
+    PlyrInfo_t *pObject;
     GameCamera_t *pCamera;
 
     CamMainInitDesc(&desc);
@@ -2037,7 +2037,7 @@ extern "C" GameCamera_t *ReplayCamCreate(ReplayCamDesc_t *pDesc)
         _Replay_bFreeCam = 0;
     }
     if (pDesc->mUnknown00 == 1) {
-        RecordList_8002E7C0 *pList = &pCamera->mUnknown128;
+        ReplayShotList_t *pList = &pCamera->mUnknown128;
         Type_803EA368 *p = gpReplay;
 
         ReplayShotListClear(pList);
@@ -2058,10 +2058,10 @@ extern "C" GameCamera_t *ReplayCamCreate(ReplayCamDesc_t *pDesc)
     return pCamera;
 }
 
-extern "C" void ReplayCamSetBallHighlight(Object_80039F5C *p)
+extern "C" void ReplayCamSetBallHighlight(PlyrInfo_t *p)
 {
     int on = 0;
-    Block_80170E64 *pBlock;
+    ObjModel_t *pBlock;
 
     if (p && (p->mpUnknown4->mUnknown20 & 0x200)) {
         on = 1;
@@ -2076,9 +2076,9 @@ extern "C" void ReplayCamSetBallHighlight(Object_80039F5C *p)
 
 extern "C" void ReplayCamUpdateFocus(void)
 {
-    Object_80039F5C *pA;
-    Object_80039F5C *pB;
-    Object_80039F5C *p = ReplayGetFocusPlayers(&pA, &pB);
+    PlyrInfo_t *pA;
+    PlyrInfo_t *pB;
+    PlyrInfo_t *p = ReplayGetFocusPlayers(&pA, &pB);
 
     if (_Replay_pTarget) {
         if (_Replay_bTargetIsBall == 1 && p) {
@@ -2093,15 +2093,15 @@ extern "C" void ReplayCamUpdateFocus(void)
                     Vec3Lerp(&_Replay_Focus.mPos, &pB->mpUnknown4->mUnknown4, &pA->mpUnknown4->mUnknown4, t);
                 }
             } else {
-                Vector_80039F5C *pFocus = &_Replay_Focus.mPos;
+                Vec3_t *pFocus = &_Replay_Focus.mPos;
 
                 pFocus->mX = p->mpUnknown4->mUnknown4.mX;
                 pFocus->mY = p->mpUnknown4->mUnknown4.mY;
                 pFocus->mZ = p->mpUnknown4->mUnknown4.mZ;
             }
         } else {
-            Block_80170E64 *pBlock = _Replay_pTarget;
-            Vector_80039F5C *pFocus = &_Replay_Focus.mPos;
+            ObjModel_t *pBlock = _Replay_pTarget;
+            Vec3_t *pFocus = &_Replay_Focus.mPos;
 
             pFocus->mX = pBlock->mUnknown4.mX;
             pFocus->mY = pBlock->mUnknown4.mY;
@@ -2136,10 +2136,10 @@ extern "C" void ReplayCamGetMoveOffset(FieldPoint_t *pOut, unsigned int dir, flo
     Vec2Rotate(pOut, pOut, -_Replay_iCamYaw);
 }
 
-extern "C" Block_80170E64 *ReplayCamFindNearestObject(GameCamera_t *pCamera, float *pDist, unsigned char *pFound)
+extern "C" ObjModel_t *ReplayCamFindNearestObject(GameCamera_t *pCamera, float *pDist, unsigned char *pFound)
 {
-    Block_80170E64 *pBest = PlyrObjsFindNearest(&_Replay_Focus.mPos, pDist);
-    Block_80170E64 *p;
+    ObjModel_t *pBest = PlyrObjsFindNearest(&_Replay_Focus.mPos, pDist);
+    ObjModel_t *p;
     float dist;
 
     if (_Replay_bFreeCam) {
@@ -2220,7 +2220,7 @@ extern "C" void ReplayCamSetFieldMargins(void)
 
 extern "C" void ReplayCamComputeMaxDistance(GameCamera_t *pCamera, ReplayFocus_t *pTarget)
 {
-    float dist = Vec3Distance(&pTarget->mPos, (Vector_80039F5C *)pCamera->mHeader.mUnknown04);
+    float dist = Vec3Distance(&pTarget->mPos, (Vec3_t *)pCamera->mHeader.mUnknown04);
     float overX = fabsf(pCamera->mHeader.mUnknown04[0]) - (ScrmGetSidelineX() + _Replay_fViewMarginX + _Replay_fCamMarginX);
     float overY = fabsf(pCamera->mHeader.mUnknown04[1]) - (ScrmGetEndLineY() + _Replay_fViewMarginY + _Replay_fCamMarginY);
     float overZ = fabsf(pCamera->mHeader.mUnknown04[2]) - 9.2f;
@@ -2272,7 +2272,7 @@ extern "C" void ReplayCamMoveCursor(GameCamera_t *pCamera, unsigned int input, f
         if (_Replay_pTarget == 0) {
             float dist;
             unsigned char flag;
-            Block_80170E64 *pTarget = ReplayCamFindNearestObject(pCamera, &dist, &flag);
+            ObjModel_t *pTarget = ReplayCamFindNearestObject(pCamera, &dist, &flag);
 
             if (pTarget != 0) {
                 FieldPoint_t clamped;
@@ -2556,7 +2556,7 @@ extern "C" void ReplayCamInitDesc(ReplayCamDesc_t *pDesc)
 
 
 /* Accessors that nothing on GameCube calls; the linker drops them. */
-static Block_80170E64 *GetHighlightedObject(void) { return _Replay_pTarget; }
+static ObjModel_t *GetHighlightedObject(void) { return _Replay_pTarget; }
 
 static void SetFocusHeight(unsigned char reset, float height)
 {
@@ -2867,7 +2867,7 @@ extern "C" void ReplayChannelsShutdown(void)
     ReplayAuxRamShutdown();
 }
 
-extern "C" Object_80039F5C *ReplayGetFocusPlayers(Object_80039F5C **ppA, Object_80039F5C **ppB)
+extern "C" PlyrInfo_t *ReplayGetFocusPlayers(PlyrInfo_t **ppA, PlyrInfo_t **ppB)
 {
     if (ppA && ppB) {
         *ppA = _Replay_pFocusA;
@@ -2879,7 +2879,7 @@ extern "C" Object_80039F5C *ReplayGetFocusPlayers(Object_80039F5C **ppA, Object_
     return _Replay_pFocusB;
 }
 
-extern "C" void ReplaySetFocusPlayers(Object_80039F5C *pA, Object_80039F5C *pB)
+extern "C" void ReplaySetFocusPlayers(PlyrInfo_t *pA, PlyrInfo_t *pB)
 {
     _Replay_pFocusA = pA;
     _Replay_pFocusB = pB;

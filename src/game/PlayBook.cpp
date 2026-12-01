@@ -18,7 +18,7 @@
 #include "game/PlyrCtrlGetTeamPad.h"
 #include "game/ScrmGetBallSpot.h"
 #include "game/PlayBookTeam.h"
-#include "game/Object_80039F5C.h"
+#include "game/PlyrInfo.h"
 #include "game/ScrmPlayResult.h"
 #include "game/ScrmGetTeamPlayerCount.h"
 #include "game/SyncRandGetRange.h"
@@ -804,7 +804,7 @@ void PlayCallApplyPlay(int team, int value)
             PlayBookFormation_t *pBook = PlayBookGetFormation((unsigned char)t);
             int count = ScrmGetTeamPlayerCount((unsigned char)t);
             for (int i = 0; i < count; ++i) {
-                Object_80039F5C *p = PlyrGet((unsigned char)t, i);
+                PlyrInfo_t *p = PlyrGet((unsigned char)t, i);
                 unsigned char a, b;
                 PlaySetGetEntryRoles(pBook, i, &a, &b);
                 p->mUnknown2914 = a;

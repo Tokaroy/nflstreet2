@@ -6,7 +6,7 @@
 #include "game/ScrmGetBallSpot.h"
 #include "game/PlayArtState.h"
 #include "game/ScrmPlayResult.h"
-#include "game/Object_80039F5C.h"
+#include "game/PlyrInfo.h"
 #include "game/ScrmGetTeamPlayerCount.h"
 #include "game/ResLoad.h"
 #include <dolphin/mtx.h>

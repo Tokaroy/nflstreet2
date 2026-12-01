@@ -2,16 +2,16 @@
 // contact animation lists.
 
 
-extern "C" int PlyrAnimPathHitsWall(Object_80039F5C *p, int skip, unsigned short key, int index, Command_800CEE74 *pRecord,
-                           Vector_80039F5C *pPoint, int angle)
+extern "C" int PlyrAnimPathHitsWall(PlyrInfo_t *p, int skip, unsigned short key, int index, Command_800CEE74 *pRecord,
+                           Vec3_t *pPoint, int angle)
 {
     int result = 0;
     int nearCorner = 0;
-    Vector_80039F5C start;
-    Vector_80039F5C end;
-    Vector_80039F5C a;
-    Vector_80039F5C b;
-    Vector_80039F5C closest;
+    Vec3_t start;
+    Vec3_t end;
+    Vec3_t a;
+    Vec3_t b;
+    Vec3_t closest;
     unsigned char value;
     int outAngle;
     float distance;
@@ -59,10 +59,10 @@ extern "C" int PlyrAnimPathHitsWall(Object_80039F5C *p, int skip, unsigned short
     return result;
 }
 
-extern "C" void PlayerActionAnimStartStateAlign(Object_80039F5C *p, Block_800DE3B0 *pBlock, int key)
+extern "C" void PlayerActionAnimStartStateAlign(PlyrInfo_t *p, Block_800DE3B0 *pBlock, int key)
 {
     Entry_800DE51C *pRecord = 0;
-    Table_80089904 *pTable = AnimStGetStateAnimList(p->mpUnknown796->mUnknown2, AnimStGetCurrentState(p->mpUnknown792));
+    AnimFileStateAnimList_t *pTable = AnimStGetStateAnimList(p->mpUnknown796->mUnknown2, AnimStGetCurrentState(p->mpUnknown792));
     unsigned int i;
 
     pBlock->mUnknown3F = pBlock->mUnknown3E = -1;
@@ -87,7 +87,7 @@ extern "C" void PlayerActionAnimStartStateAlign(Object_80039F5C *p, Block_800DE3
 
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 
-extern "C" void PlyrAnimStartStateWithArgs(Object_80039F5C *p, int a, int index, int value, int flag)
+extern "C" void PlyrAnimStartStateWithArgs(PlyrInfo_t *p, int a, int index, int value, int flag)
 {
     if (flag != 0) {
         index |= 0x8000;
@@ -99,8 +99,8 @@ extern "C" void PlyrAnimStartStateWithArgs(Object_80039F5C *p, int a, int index,
     AnimStStartState(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, a, 1.0f, p);
 }
 
-extern "C" int PlyrAnimPairAlignHandler(Table_80089904 *pTable, unsigned short key, void *pA, AnimChannel_t *pEntries,
-                           Object_80039F5C *p, unsigned int mode)
+extern "C" int PlyrAnimPairAlignHandler(AnimFileStateAnimList_t *pTable, unsigned short key, void *pA, AnimChannel_t *pEntries,
+                           PlyrInfo_t *p, unsigned int mode)
 {
     Block_800DE3B0 *pBlock = (Block_800DE3B0 *)AnimStGetStateData(p->mpUnknown792, key);
 
@@ -131,7 +131,7 @@ extern "C" int PlyrAnimPairAlignHandler(Table_80089904 *pTable, unsigned short k
 
             if (side != pBlock->mUnknown1E) {
                 pBlock->mUnknown1E = side;
-                PlayerActionAnimMirrorAlign(p, (Block_801BE60C *)pBlock);
+                PlayerActionAnimMirrorAlign(p, (AnimStStateData_t *)pBlock);
             }
             PlayerActionAnimUpdatePairAlign(p, pBlock);
             AnimMomentumUpdate(&pBlock->mUnknown20, p);
@@ -146,21 +146,21 @@ extern "C" int PlyrAnimPairAlignHandler(Table_80089904 *pTable, unsigned short k
     return 0;
 }
 
-extern "C" int PlyrAnimPickWallAnim(Object_80039F5C *p, Command_800CEE74 *pCommand, int *pValue, int *pB)
+extern "C" int PlyrAnimPickWallAnim(PlyrInfo_t *p, Command_800CEE74 *pCommand, int *pValue, int *pB)
 {
-    Vector_80039F5C point;
-    Vector_80039F5C a;
-    Vector_80039F5C b;
-    Vector_80039F5C target;
-    Vector_80039F5C best;
-    Vector_80039F5C closest;
+    Vec3_t point;
+    Vec3_t a;
+    Vec3_t b;
+    Vec3_t target;
+    Vec3_t best;
+    Vec3_t closest;
     FieldPoint_t offset;
     float distance;
     float factor;
     FieldPoint_t delta;
     float playerDistance;
     float playerFactor;
-    Table_80089904 *pTable = 0;
+    AnimFileStateAnimList_t *pTable = 0;
     int found = 0;
     int row = -1;
     int rowAngle = 0;
@@ -203,7 +203,7 @@ extern "C" int PlyrAnimPickWallAnim(Object_80039F5C *p, Command_800CEE74 *pComma
     if (pTable != 0) {
         entry = SyncRandGetRange(0, pTable->mCount);
         for (tries = pTable->mCount; tries != 0; tries--, entry++) {
-            Info_80089904 *pInfo;
+            AnimFileStateAnimInfo_t *pInfo;
 
             if (entry >= pTable->mCount) {
                 entry = 0;
@@ -314,7 +314,7 @@ extern "C" int PlyrAnimPickWallAnim(Object_80039F5C *p, Command_800CEE74 *pComma
     return -1;
 }
 
-extern "C" int PlyrIsIdleForCpu(Object_80039F5C *p)
+extern "C" int PlyrIsIdleForCpu(PlyrInfo_t *p)
 {
     if (p->mUnknown8 != 255) {
         return 0;

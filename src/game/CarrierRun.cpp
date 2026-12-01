@@ -5,12 +5,12 @@
 #include "engine/animchan.h"
 #include "game/StyleTracker.h"
 #include "game/OptionRunControl.h"
-#include "game/Message_800F01CC.h"
-#include "game/Object_80039F5C.h"
+#include "game/PlyrStateMsg.h"
+#include "game/PlyrInfo.h"
 #include "game/AnimMomentumActor.h"
 #include "game/ScrmPlayResult.h"
 #include "game/Plan_80121264.h"
-#include "game/Table_80089904.h"
+#include "game/AnimFileStateAnimList.h"
 #include "game/AudmonEvent.h"
 #include "game/ReplayEvent.h"
 #include "game/Ball.h"
@@ -29,38 +29,38 @@
 #include <math.h>
 
 extern "C" {
-void PlyrOverlayAnimNotify(Object_80039F5C *p, int a, int b);
+void PlyrOverlayAnimNotify(PlyrInfo_t *p, int a, int b);
 void DefReactOnOffenseMove(int a, void *pA, void *pB);
 int GamebreakerIsActive(int team);
 int GamebreakerIsDisabled(void);
 int GameSkillGetTeamLevel(int team);
-short GameSkillScaleMoveDelay(Object_80039F5C *p, short value);
-int PlyrCtrlRunInput(Object_80039F5C *p);
-void PlyrCtrlFlagCarrierInput(Object_80039F5C *p);
-void PlayerMoveUpdateRun(Object_80039F5C *p);
-void PlayerMoveGetRunMode(Object_80039F5C *p, unsigned char *pOut);
-int PlayerMoveTryStartRun(Object_80039F5C *p);
-int CatchUpAdjustMoveTimer(Object_80039F5C *p, int value);
-void PlyrStateQueuePush(int a, State_80039F5C *pState, Message_800F01CC *pMessage, Object_80039F5C *p);
-void PlyrRunLegEncode(Message_800F01CC *, void *, void *);
-int PlyrTryQueueMsg62(Object_80039F5C *p, int a, short b);
-void CarrierTightropeStart(Object_80039F5C *p);
-int CarrierSpinStart(Object_80039F5C *p, int a, int b, int c);
-int AssignEngageIsEngaged(Object_80039F5C *p);
-void AssignGapPlan(Object_80039F5C *p, Plan_80121264 *pPlan, int angle);
+short GameSkillScaleMoveDelay(PlyrInfo_t *p, short value);
+int PlyrCtrlRunInput(PlyrInfo_t *p);
+void PlyrCtrlFlagCarrierInput(PlyrInfo_t *p);
+void PlayerMoveUpdateRun(PlyrInfo_t *p);
+void PlayerMoveGetRunMode(PlyrInfo_t *p, unsigned char *pOut);
+int PlayerMoveTryStartRun(PlyrInfo_t *p);
+int CatchUpAdjustMoveTimer(PlyrInfo_t *p, int value);
+void PlyrStateQueuePush(int a, State_80039F5C *pState, PlyrStateMsg_t *pMessage, PlyrInfo_t *p);
+void PlyrRunLegEncode(PlyrStateMsg_t *, void *, void *);
+int PlyrTryQueueMsg62(PlyrInfo_t *p, int a, short b);
+void CarrierTightropeStart(PlyrInfo_t *p);
+int CarrierSpinStart(PlyrInfo_t *p, int a, int b, int c);
+int AssignEngageIsEngaged(PlyrInfo_t *p);
+void AssignGapPlan(PlyrInfo_t *p, Plan_80121264 *pPlan, int angle);
 Entry_801230B8 *AssignGapGetBestOrNull(Plan_80121264 *pPlan);
-void AssignDirEvaluate(Directions_8012430C *pOut, int kind, Object_80039F5C *p);
+void AssignDirEvaluate(Directions_8012430C *pOut, int kind, PlyrInfo_t *p);
 unsigned char AssignDirGetBestOctant(Directions_8012430C *pValues, int angle);
-void GetOpenGetRunOnPoint(Object_80039F5C *p, FieldPoint_t *pOut);
-void PlayerCutStartAnim(Object_80039F5C *p);
+void GetOpenGetRunOnPoint(PlyrInfo_t *p, FieldPoint_t *pOut);
+void PlayerCutStartAnim(PlyrInfo_t *p);
 void PlayerCutGetAnimOffset(int a, unsigned char b, int angle, FieldPoint_t *pOut);
-void CarrierRunCountRetreat(Object_80039F5C *p, OptionRunControl_t *pControl);
-void CarrierRunAddSideCosts(Object_80039F5C *p);
-void CarrierRunSteerToSideline(Object_80039F5C *p);
-void CarrierRunPickHeading(Object_80039F5C *p, int mode);
-void CarrierRunAvoidPlayer(Object_80039F5C *p, OptionRunControl_t *pControl, int *pMode, Entry_801230B8 *pEntry);
-int CarrierRunCheckRunOut(Object_80039F5C *p, OptionRunControl_t *pControl);
-int CarrierRunCheckBlocked(Object_80039F5C *p, OptionRunControl_t *pControl);
+void CarrierRunCountRetreat(PlyrInfo_t *p, OptionRunControl_t *pControl);
+void CarrierRunAddSideCosts(PlyrInfo_t *p);
+void CarrierRunSteerToSideline(PlyrInfo_t *p);
+void CarrierRunPickHeading(PlyrInfo_t *p, int mode);
+void CarrierRunAvoidPlayer(PlyrInfo_t *p, OptionRunControl_t *pControl, int *pMode, Entry_801230B8 *pEntry);
+int CarrierRunCheckRunOut(PlyrInfo_t *p, OptionRunControl_t *pControl);
+int CarrierRunCheckBlocked(PlyrInfo_t *p, OptionRunControl_t *pControl);
 void CamGameSetModeAll(int a);
 void PassIconsHide(void);
 int PassIconsAreShown(void);
@@ -77,7 +77,7 @@ float Vec2MagnitudeSqr(void *pV);
 
 }
 
-extern "C" int PlayerCutGetAnimTime(Object_80039F5C *p);
+extern "C" int PlayerCutGetAnimTime(PlyrInfo_t *p);
 
 extern "C" {
 int ScrmGetDown(void);
@@ -86,52 +86,52 @@ float ScrmGetSidelineX(void);
 float ScrmGetGoalLineY(void);
 float ScrmGetEndLineY(void);
 float ScrmGetDistanceToBounds(void *p);
-float PlyrMoveGetRatedSpeed(Object_80039F5C *p, float a, float b);
+float PlyrMoveGetRatedSpeed(PlyrInfo_t *p, float a, float b);
 void GetOpenGetDepthRange(float *pA, float *pB);
 void Vec2FromAngle(FieldPoint_t *pOut, int angle, float length);
 void Vec2Rotate(FieldPoint_t *pOut, FieldPoint_t *pIn, int angle);
-void PlyrResetAnimKeys(Object_80039F5C *p);
-int PlyrCtrlRollWeakMove(Object_80039F5C *p);
-int CarrierMoveStart(Object_80039F5C *p, int a);
-int CarrierMovePickKind(Object_80039F5C *p, Object_80039F5C *pOther);
-int PlyrSurfaceRollSlip(Object_80039F5C *p);
-int fn_80112928(Object_80039F5C *p);
+void PlyrResetAnimKeys(PlyrInfo_t *p);
+int PlyrCtrlRollWeakMove(PlyrInfo_t *p);
+int CarrierMoveStart(PlyrInfo_t *p, int a);
+int CarrierMovePickKind(PlyrInfo_t *p, PlyrInfo_t *pOther);
+int PlyrSurfaceRollSlip(PlyrInfo_t *p);
+int fn_80112928(PlyrInfo_t *p);
 int AssignPlayHasSlots(void);
 int AssignIsPlayType11To18(void);
 int AssignPlayInfoGetSpotIndex(void);
 int ScrmGetPlayTurnovers(void);
 float MathSin(int angle);
-int PlyrTackleRollKind(Object_80039F5C *p);
-int PlyrTackleStart(Object_80039F5C *p, int a, int b);
-int CarrierStiffArmStart(Object_80039F5C *p, int a);
+int PlyrTackleRollKind(PlyrInfo_t *p);
+int PlyrTackleStart(PlyrInfo_t *p, int a, int b);
+int CarrierStiffArmStart(PlyrInfo_t *p, int a);
 int BallStateGetPrev(Ball_t *p, int *pOut);
 int BallStateGet(Ball_t *p, int *pOut);
-Object_80039F5C *AssignFindNearestInCone(Object_80039F5C *p, int team, unsigned char a, unsigned char count, int angle, float *pOut, int b);
-Object_80039F5C *AssignFindNearestPlayer(Object_80039F5C *p, int team, unsigned char a, unsigned char count, float *pOut, int b);
+PlyrInfo_t *AssignFindNearestInCone(PlyrInfo_t *p, int team, unsigned char a, unsigned char count, int angle, float *pOut, int b);
+PlyrInfo_t *AssignFindNearestPlayer(PlyrInfo_t *p, int team, unsigned char a, unsigned char count, float *pOut, int b);
 int AssignIsPlayType21(void);
 int ScrmGetOffenseTeam(void);
 int ScrmIsNearWin(int team);
-int PlayerMoveGetKind(Object_80039F5C *p);
+int PlayerMoveGetKind(PlyrInfo_t *p);
 float MathCos(int angle);
-Object_80039F5C *PitchFindTarget(Object_80039F5C *p, int mode, FieldPoint_t *pOut);
-int OptionRunCanPitchTo(Object_80039F5C *p, FieldPoint_t *pOut, Object_80039F5C *pOther);
-int PitchIsLaneClear(Object_80039F5C *p, Object_80039F5C *pOther, int a);
-float AssignDirGetTotalCost(Object_80039F5C *p, int kind);
+PlyrInfo_t *PitchFindTarget(PlyrInfo_t *p, int mode, FieldPoint_t *pOut);
+int OptionRunCanPitchTo(PlyrInfo_t *p, FieldPoint_t *pOut, PlyrInfo_t *pOther);
+int PitchIsLaneClear(PlyrInfo_t *p, PlyrInfo_t *pOther, int a);
+float AssignDirGetTotalCost(PlyrInfo_t *p, int kind);
 int AssignPlayInfoGetPitchCount(int a);
-int PitchIsTargetValid(Object_80039F5C *p, Object_80039F5C *pOther, int kind);
-int fn_801067D8(Object_80039F5C *p);
-int PitchStart(Object_80039F5C *p, int a);
+int PitchIsTargetValid(PlyrInfo_t *p, PlyrInfo_t *pOther, int kind);
+int fn_801067D8(PlyrInfo_t *p);
+int PitchStart(PlyrInfo_t *p, int a);
 int ScrmIsNotReplay(void);
 int ScrmIsFieldFlipped(void);
 struct BigObj_t;
-BigObj_t *BigObjFindNearestOfType(Vector_80039F5C *p, int a, float *pOut);
+BigObj_t *BigObjFindNearestOfType(Vec3_t *p, int a, float *pOut);
 float GameSkillJitterObstacleDistance(int team, float value);
 float SyncRandGetFloat(int a);
-int CarrierJukeStart(Object_80039F5C *p, int a, int b, int c);
+int CarrierJukeStart(PlyrInfo_t *p, int a, int b, int c);
 float AssignPlayInfoGetSpotX(void);
 int ScrmTestPlayFlag(int a);
-int CarrierRunTryJuke(Object_80039F5C *, Object_80039F5C *, float, int, int, int);
-int CarrierRunTrySpin(Object_80039F5C *, Object_80039F5C *, float, int, int, int);
+int CarrierRunTryJuke(PlyrInfo_t *, PlyrInfo_t *, float, int, int, int);
+int CarrierRunTrySpin(PlyrInfo_t *, PlyrInfo_t *, float, int, int, int);
 static int _CarrierRun_iMoveSearchAngle = 0x38E38E;
 static float _CarrierRun_fPitchRatingScale = 1.2f;
 static float _CarrierRun_fPitchNearRange = 3.0f;
@@ -139,91 +139,91 @@ static float _CarrierRun_fPitchFarRange = 7.0f;
 static unsigned char _CarrierRun_aucMoveOrder[3][7] = {
     {3, 4, 2, 0, 1, 6, 5}, {0, 1, 3, 4, 2, 6, 5}, {0, 1, 2, 3, 4, 6, 5}
 };
-Object_80039F5C *AssignFindNearestInLane(Object_80039F5C *p, int team, float *pOut, int angle, float a, int facing, float b);
+PlyrInfo_t *AssignFindNearestInLane(PlyrInfo_t *p, int team, float *pOut, int angle, float a, int facing, float b);
 extern float gPlyrMoveFwdSpeed;
 }
 
-extern "C" int fn_800F2828(Object_80039F5C *p, Object_80039F5C *pOther);
-extern "C" int AssignIsLaneClear(Object_80039F5C *p, Object_80039F5C *pOther, Object_80039F5C **pOut);
-extern "C" int fn_80110EB0(Object_80039F5C *p, Object_80039F5C *pOther);
+extern "C" int fn_800F2828(PlyrInfo_t *p, PlyrInfo_t *pOther);
+extern "C" int AssignIsLaneClear(PlyrInfo_t *p, PlyrInfo_t *pOther, PlyrInfo_t **pOut);
+extern "C" int fn_80110EB0(PlyrInfo_t *p, PlyrInfo_t *pOther);
 
 extern "C" void CatchResetSearch(void *p);
-extern "C" int AssignIsPassTarget(Object_80039F5C *p);
-extern "C" unsigned char PassLaneGetReceiverRating(Object_80039F5C *p, unsigned char *pA, unsigned char *pB);
+extern "C" int AssignIsPassTarget(PlyrInfo_t *p);
+extern "C" unsigned char PassLaneGetReceiverRating(PlyrInfo_t *p, unsigned char *pA, unsigned char *pB);
 
-extern "C" int DefCoverTryPlayLandingBall(Object_80039F5C *p);
-extern "C" int DefReactUpdate(Object_80039F5C *p, int a, int b);
+extern "C" int DefCoverTryPlayLandingBall(PlyrInfo_t *p);
+extern "C" int DefReactUpdate(PlyrInfo_t *p, int a, int b);
 extern "C" float PlayTrackGetPlayIdRate(void);
 extern "C" float PlayTrackGetResult5Rate(void);
-extern "C" int PlayerActionAiConsiderDive(Object_80039F5C *p);
-extern "C" int DefCoverGetBallSituation(Object_80039F5C *p);
-extern "C" int fn_800F2C1C(Object_80039F5C *p, int a);
-extern "C" int PlyrEngageTryShed(Object_80039F5C *p, int a);
+extern "C" int PlayerActionAiConsiderDive(PlyrInfo_t *p);
+extern "C" int DefCoverGetBallSituation(PlyrInfo_t *p);
+extern "C" int fn_800F2C1C(PlyrInfo_t *p, int a);
+extern "C" int PlyrEngageTryShed(PlyrInfo_t *p, int a);
 
-extern "C" Object_80039F5C *AssignFindNearestAhead(Object_80039F5C *p, float *pOut, int angle, float a, float b, int facing);
+extern "C" PlyrInfo_t *AssignFindNearestAhead(PlyrInfo_t *p, float *pOut, int angle, float a, float b, int facing);
 
 extern "C" int PlayBookGetReceiver(int team, int a, unsigned char *pOut);
 
 
 extern "C" {
-int GetOpenShouldRunOn(Object_80039F5C *p);
-int GetOpenIsOpenToCarrier(Object_80039F5C *p, float a, float b);
-int GetOpenFindOpenSpot(FieldPoint_t *out, Object_80039F5C *p, float lower, float upper);
-void GetOpenRunOn(Object_80039F5C *p);
-void GetOpenGetRunOnPoint(Object_80039F5C *p, FieldPoint_t *pOut);
-int GetOpenEnter(Object_80039F5C *p);
-int GetOpenUpdate(Object_80039F5C *p);
+int GetOpenShouldRunOn(PlyrInfo_t *p);
+int GetOpenIsOpenToCarrier(PlyrInfo_t *p, float a, float b);
+int GetOpenFindOpenSpot(FieldPoint_t *out, PlyrInfo_t *p, float lower, float upper);
+void GetOpenRunOn(PlyrInfo_t *p);
+void GetOpenGetRunOnPoint(PlyrInfo_t *p, FieldPoint_t *pOut);
+int GetOpenEnter(PlyrInfo_t *p);
+int GetOpenUpdate(PlyrInfo_t *p);
 void GetOpenGetDepthRange(float *pA, float *pB);
-int DirectedRunEnter(Object_80039F5C *p);
-int DirectedRunUpdate(Object_80039F5C *p);
-void PlayerCutStartAnim(Object_80039F5C *p);
-Info_80089904 *PlayerCutFindAnimInfo(int a, int b);
-void PlayerCutInitHeadings(Object_80039F5C *p);
-void PlayerCutPostChainedCut(Object_80039F5C *p, int value);
-void PlayerCutPostTurn(Object_80039F5C *p, int angle);
-int PlayerCutEnter(Object_80039F5C *p);
-int PlayerCutUpdate(Object_80039F5C *p);
+int DirectedRunEnter(PlyrInfo_t *p);
+int DirectedRunUpdate(PlyrInfo_t *p);
+void PlayerCutStartAnim(PlyrInfo_t *p);
+AnimFileStateAnimInfo_t *PlayerCutFindAnimInfo(int a, int b);
+void PlayerCutInitHeadings(PlyrInfo_t *p);
+void PlayerCutPostChainedCut(PlyrInfo_t *p, int value);
+void PlayerCutPostTurn(PlyrInfo_t *p, int angle);
+int PlayerCutEnter(PlyrInfo_t *p);
+int PlayerCutUpdate(PlyrInfo_t *p);
 int PlayerCutExit();
 void PlayerCutMirrorMessage(unsigned char *p);
-int PlayerCutGetTargetHeading(Object_80039F5C *p);
-int PlayerCutGetStartHeading(Object_80039F5C *p);
-int PlayerCutGetRunHeading(Object_80039F5C *p);
-int PlayerCutGetMessageTurn(Message_800F01CC *pMessage);
+int PlayerCutGetTargetHeading(PlyrInfo_t *p);
+int PlayerCutGetStartHeading(PlyrInfo_t *p);
+int PlayerCutGetRunHeading(PlyrInfo_t *p);
+int PlayerCutGetMessageTurn(PlyrStateMsg_t *pMessage);
 void PlayerCutGetAnimOffset(int a, unsigned char b, int angle, FieldPoint_t *pOut);
 int PlayerCutGetAnimLength(unsigned char a);
-int PlayerCutGetTimeLeft(Object_80039F5C *p);
-int PlayerCutGetAnimTime(Object_80039F5C *p);
-void PlayerCutGetEndPoint(Object_80039F5C *p, FieldPoint_t *pOut);
-float PlayerCutGetRunSpeed(Object_80039F5C *p, float value);
-int CarrierRunHasDefenderAhead(Object_80039F5C *p);
-void CarrierRunCountRetreat(Object_80039F5C *p, OptionRunControl_t *pControl);
-void CarrierRunAddSideCosts(Object_80039F5C *p);
-int CarrierRunCanUseSideline(Object_80039F5C *p);
-void CarrierRunSteerToSideline(Object_80039F5C *p);
-void CarrierRunPickHeading(Object_80039F5C *p, int mode);
-void CarrierRunAvoidPlayer(Object_80039F5C *p, OptionRunControl_t *control, int *pMode, Entry_801230B8 *entry);
-void CarrierRunKeepInBounds(Object_80039F5C *p, OptionRunControl_t *control, int);
-int CarrierRunIsShielded(Object_80039F5C *p, Object_80039F5C *pOther);
-int CarrierRunTryJuke(Object_80039F5C *p, Object_80039F5C *, float distance, int, int turn, int);
-int CarrierRunTrySpinOffBlock(Object_80039F5C *p, Object_80039F5C *pOther);
-int CarrierRunTrySpin(Object_80039F5C *p, Object_80039F5C *pOther, float distance, int angle, int turn, int);
-int CarrierRunTryHurdle(Object_80039F5C *p, Object_80039F5C *pOther, float distance, int angle, int turn, int opposed);
-int CarrierRunTryDive(Object_80039F5C *p, Object_80039F5C *pOther, float distance, int angle, int turn, int opposed);
-int CarrierRunTryStiffArm(Object_80039F5C *p, Object_80039F5C *pOther, float distance, int angle, int turn, int opposed);
-int CarrierRunTryNoMove(Object_80039F5C *p, Object_80039F5C *pOther, float distance, int angle, int turn, int opposed);
-int CarrierRunTryPitch(Object_80039F5C *p, Object_80039F5C *pOther, float distance, int angle, int turn, int opposed);
-int CarrierRunGetMoveRow(Object_80039F5C *p);
-void CarrierRunTryMoves(Object_80039F5C *p, OptionRunControl_t *control, OptionRunMove_t *block);
-void CarrierRunSetSpeed(Object_80039F5C *p, OptionRunControl_t *control, int mode);
-int CarrierRunFindLeadBlocker(Object_80039F5C *p);
-int CarrierRunCheckRunOut(Object_80039F5C *p, OptionRunControl_t *control);
-int CarrierRunCheckBlocked(Object_80039F5C *p, OptionRunControl_t *pControl);
-int CarrierRunEnter(Object_80039F5C *p);
-int CarrierRunExit(Object_80039F5C *p);
-int CarrierRunUpdate(Object_80039F5C *p);
-int CarrierRunNotify(Object_80039F5C *p);
-int CarrierRunInput(Object_80039F5C *p);
-void CarrierRunResetControl(Object_80039F5C *p, OptionRunControl_t *pControl);
+int PlayerCutGetTimeLeft(PlyrInfo_t *p);
+int PlayerCutGetAnimTime(PlyrInfo_t *p);
+void PlayerCutGetEndPoint(PlyrInfo_t *p, FieldPoint_t *pOut);
+float PlayerCutGetRunSpeed(PlyrInfo_t *p, float value);
+int CarrierRunHasDefenderAhead(PlyrInfo_t *p);
+void CarrierRunCountRetreat(PlyrInfo_t *p, OptionRunControl_t *pControl);
+void CarrierRunAddSideCosts(PlyrInfo_t *p);
+int CarrierRunCanUseSideline(PlyrInfo_t *p);
+void CarrierRunSteerToSideline(PlyrInfo_t *p);
+void CarrierRunPickHeading(PlyrInfo_t *p, int mode);
+void CarrierRunAvoidPlayer(PlyrInfo_t *p, OptionRunControl_t *control, int *pMode, Entry_801230B8 *entry);
+void CarrierRunKeepInBounds(PlyrInfo_t *p, OptionRunControl_t *control, int);
+int CarrierRunIsShielded(PlyrInfo_t *p, PlyrInfo_t *pOther);
+int CarrierRunTryJuke(PlyrInfo_t *p, PlyrInfo_t *, float distance, int, int turn, int);
+int CarrierRunTrySpinOffBlock(PlyrInfo_t *p, PlyrInfo_t *pOther);
+int CarrierRunTrySpin(PlyrInfo_t *p, PlyrInfo_t *pOther, float distance, int angle, int turn, int);
+int CarrierRunTryHurdle(PlyrInfo_t *p, PlyrInfo_t *pOther, float distance, int angle, int turn, int opposed);
+int CarrierRunTryDive(PlyrInfo_t *p, PlyrInfo_t *pOther, float distance, int angle, int turn, int opposed);
+int CarrierRunTryStiffArm(PlyrInfo_t *p, PlyrInfo_t *pOther, float distance, int angle, int turn, int opposed);
+int CarrierRunTryNoMove(PlyrInfo_t *p, PlyrInfo_t *pOther, float distance, int angle, int turn, int opposed);
+int CarrierRunTryPitch(PlyrInfo_t *p, PlyrInfo_t *pOther, float distance, int angle, int turn, int opposed);
+int CarrierRunGetMoveRow(PlyrInfo_t *p);
+void CarrierRunTryMoves(PlyrInfo_t *p, OptionRunControl_t *control, OptionRunMove_t *block);
+void CarrierRunSetSpeed(PlyrInfo_t *p, OptionRunControl_t *control, int mode);
+int CarrierRunFindLeadBlocker(PlyrInfo_t *p);
+int CarrierRunCheckRunOut(PlyrInfo_t *p, OptionRunControl_t *control);
+int CarrierRunCheckBlocked(PlyrInfo_t *p, OptionRunControl_t *pControl);
+int CarrierRunEnter(PlyrInfo_t *p);
+int CarrierRunExit(PlyrInfo_t *p);
+int CarrierRunUpdate(PlyrInfo_t *p);
+int CarrierRunNotify(PlyrInfo_t *p);
+int CarrierRunInput(PlyrInfo_t *p);
+void CarrierRunResetControl(PlyrInfo_t *p, OptionRunControl_t *pControl);
 }
 
 template <class T>
@@ -238,10 +238,10 @@ static inline T _CarrierRunClamp(T value, T low, T high)
     return !(value < low) ? (value <= high ? value : high) : low;
 }
 
-typedef int (*CarrierRunMoveTest_t)(Object_80039F5C *, Object_80039F5C *, float, int, int, int);
+typedef int (*CarrierRunMoveTest_t)(PlyrInfo_t *, PlyrInfo_t *, float, int, int, int);
 extern const CarrierRunMoveTest_t _CarrierRun_apMoveTests[7];
 
-extern "C" int CarrierRunHasDefenderAhead(Object_80039F5C *p)
+extern "C" int CarrierRunHasDefenderAhead(PlyrInfo_t *p)
 {
     int result = GameSkillGetTeamLevel(p->mIdBytes[2]) == 0;
     unsigned char i;
@@ -260,10 +260,10 @@ extern "C" int CarrierRunHasDefenderAhead(Object_80039F5C *p)
     return result;
 }
 
-extern "C" void CarrierRunCountRetreat(Object_80039F5C *p, OptionRunControl_t *pControl)
+extern "C" void CarrierRunCountRetreat(PlyrInfo_t *p, OptionRunControl_t *pControl)
 {
-    Vector_80039F5C position = p->mMotion.mPos;
-    Vector_80039F5C previous = p->mMotion.mUnknown12;
+    Vec3_t position = p->mMotion.mPos;
+    Vec3_t previous = p->mMotion.mUnknown12;
 
     ScrmGetGoalLineY();
     ScrmGetGoalLineY();
@@ -277,9 +277,9 @@ extern "C" void CarrierRunCountRetreat(Object_80039F5C *p, OptionRunControl_t *p
     }
 }
 
-extern "C" void CarrierRunAddSideCosts(Object_80039F5C *p)
+extern "C" void CarrierRunAddSideCosts(PlyrInfo_t *p)
 {
-    Object_800B26B0 *motion = &p->mMotion;
+    Motion_t *motion = &p->mMotion;
     float *values = ((OptionRunControl_t *)&p->mUnknown336)->mValues.mCost;
 
     if (ScrmGetDown() == 0) {
@@ -323,7 +323,7 @@ extern "C" void CarrierRunAddSideCosts(Object_80039F5C *p)
     }
 }
 
-extern "C" int CarrierRunCanUseSideline(Object_80039F5C *p)
+extern "C" int CarrierRunCanUseSideline(PlyrInfo_t *p)
 {
     int result = 1;
 
@@ -340,7 +340,7 @@ extern "C" int CarrierRunCanUseSideline(Object_80039F5C *p)
     return result;
 }
 
-extern "C" void CarrierRunSteerToSideline(Object_80039F5C *p)
+extern "C" void CarrierRunSteerToSideline(PlyrInfo_t *p)
 {
     OptionRunControl_t *control = (OptionRunControl_t *)&p->mUnknown336;
     float distance = 0.0f;
@@ -349,7 +349,7 @@ extern "C" void CarrierRunSteerToSideline(Object_80039F5C *p)
         && PlayerMoveGetKind(p)) {
         FieldPoint_t delta;
         int team = ScrmGetDefenseTeam();
-        Object_80039F5C *other = AssignFindNearestPlayer(p, team, 0, ScrmGetTeamPlayerCount(ScrmGetDefenseTeam()), &distance, 0);
+        PlyrInfo_t *other = AssignFindNearestPlayer(p, team, 0, ScrmGetTeamPlayerCount(ScrmGetDefenseTeam()), &distance, 0);
 
         Vec2Sub(&delta, &other->mMotion.mPos, &p->mMotion.mPos);
         int side = MathAngleDiff(MathArcTan2(delta.mY, delta.mX), 0) <= 0x3FFFFF;
@@ -393,12 +393,12 @@ extern "C" void CarrierRunSteerToSideline(Object_80039F5C *p)
     }
 }
 
-extern "C" void CarrierRunPickHeading(Object_80039F5C *p, int mode)
+extern "C" void CarrierRunPickHeading(PlyrInfo_t *p, int mode)
 {
     OptionRunControl_t *control = (OptionRunControl_t *)&p->mUnknown336;
-    Object_80039F5C *other = (Object_80039F5C *)mode;
+    PlyrInfo_t *other = (PlyrInfo_t *)mode;
     unsigned char index = control->mUnknown48;
-    Object_800B26B0 *motion = &p->mMotion;
+    Motion_t *motion = &p->mMotion;
     int angle = control->mUnknown44;
     Directions_8012430C *values = &control->mValues;
     FieldPoint_t ball;
@@ -428,7 +428,7 @@ extern "C" void CarrierRunPickHeading(Object_80039F5C *p, int mode)
             if (right == left) {
                 float distance;
                 int team = ScrmGetDefenseTeam();
-                Object_80039F5C *nearest = AssignFindNearestInCone(p, team, 0, ScrmGetTeamPlayerCount(ScrmGetDefenseTeam()),
+                PlyrInfo_t *nearest = AssignFindNearestInCone(p, team, 0, ScrmGetTeamPlayerCount(ScrmGetDefenseTeam()),
                                                      0x600000, &distance, 1);
 
                 if (nearest && !(distance >= 4.0f)) {
@@ -481,9 +481,9 @@ extern "C" void CarrierRunPickHeading(Object_80039F5C *p, int mode)
     }
 }
 
-extern "C" void CarrierRunAvoidPlayer(Object_80039F5C *p, OptionRunControl_t *control, int *pMode, Entry_801230B8 *entry)
+extern "C" void CarrierRunAvoidPlayer(PlyrInfo_t *p, OptionRunControl_t *control, int *pMode, Entry_801230B8 *entry)
 {
-    Object_800B26B0 *motion = &p->mMotion;
+    Motion_t *motion = &p->mMotion;
     int secondAngle = 0;
     int firstAngle = 0;
     float limit;
@@ -501,18 +501,18 @@ extern "C" void CarrierRunAvoidPlayer(Object_80039F5C *p, OptionRunControl_t *co
         limit = 2.5f;
     }
     float distance;
-    Object_80039F5C *other = AssignFindNearestAhead(p, &distance, 0x355555, limit, 0.35f, control->mUnknown44);
+    PlyrInfo_t *other = AssignFindNearestAhead(p, &distance, 0x355555, limit, 0.35f, control->mUnknown44);
     *pMode = (int)other;
     if (!other || distance >= limit) {
         return;
     }
     int blocked = 0;
     int linked = AssignEngageIsEngaged(other);
-    Vector_80039F5C point;
+    Vec3_t point;
     FieldPoint_t delta;
     int direction;
     if (linked) {
-        Object_80039F5C *partner = PlyrRefGetPlayer(&other->mUnknown1036);
+        PlyrInfo_t *partner = PlyrRefGetPlayer(&other->mUnknown1036);
         point.mX = (other->mMotion.mPos.mX + partner->mMotion.mPos.mX) * 0.5f;
         point.mY = (other->mMotion.mPos.mY + partner->mMotion.mPos.mY) * 0.5f;
         Vec2Sub(&delta, &other->mMotion.mPos, motion);
@@ -607,9 +607,9 @@ extern "C" void CarrierRunAvoidPlayer(Object_80039F5C *p, OptionRunControl_t *co
     }
 }
 
-extern "C" void CarrierRunKeepInBounds(Object_80039F5C *p, OptionRunControl_t *control, int)
+extern "C" void CarrierRunKeepInBounds(PlyrInfo_t *p, OptionRunControl_t *control, int)
 {
-    Object_800B26B0 *motion = &p->mMotion;
+    Motion_t *motion = &p->mMotion;
     int angle = control->mUnknown44;
     if (MiniGameGetType()) {
         if (MathAngleDiff(motion->mFacing, 0x400000) <= 0x3FFFFF) {
@@ -724,7 +724,7 @@ finish:
     control->mUnknown48 = ((angle + 0x100000) >> 21) & 7;
 }
 
-extern "C" int CarrierRunIsShielded(Object_80039F5C *p, Object_80039F5C *pOther)
+extern "C" int CarrierRunIsShielded(PlyrInfo_t *p, PlyrInfo_t *pOther)
 {
     OptionRunControl_t *state = (OptionRunControl_t *)&p->mUnknown336;
     int result = 0;
@@ -732,7 +732,7 @@ extern "C" int CarrierRunIsShielded(Object_80039F5C *p, Object_80039F5C *pOther)
     if (AssignEngageIsEngaged(pOther)) {
         result = 1;
     } else {
-        Object_80039F5C *pRef = PlyrRefGetPlayer(&pOther->mUnknown1036);
+        PlyrInfo_t *pRef = PlyrRefGetPlayer(&pOther->mUnknown1036);
 
         if (pRef) {
             FieldPoint_t delta;
@@ -751,9 +751,9 @@ extern "C" int CarrierRunIsShielded(Object_80039F5C *p, Object_80039F5C *pOther)
     return result;
 }
 
-extern "C" int CarrierRunTryJuke(Object_80039F5C *p, Object_80039F5C *, float distance, int, int turn, int)
+extern "C" int CarrierRunTryJuke(PlyrInfo_t *p, PlyrInfo_t *, float distance, int, int turn, int)
 {
-    Object_800B26B0 *motion = &p->mMotion;
+    Motion_t *motion = &p->mMotion;
     int kind = 1;
     int side = 0;
     if ((float)p->mRatings[0] < 165.75f || distance > 10.0f || turn > 0x271C70) {
@@ -768,7 +768,7 @@ extern "C" int CarrierRunTryJuke(Object_80039F5C *p, Object_80039F5C *, float di
     float reduction = scale * 0.8f;
 
     chance = (unsigned char)(int)((float)chance - reduction * (float)chance);
-    Object_80039F5C *pOther = AssignFindNearestInLane(p, p->mIdBytes[2] ^ 1, &distance, 0x271C71, 10.0f, motion->mFacing, 1.0f);
+    PlyrInfo_t *pOther = AssignFindNearestInLane(p, p->mIdBytes[2] ^ 1, &distance, 0x271C71, 10.0f, motion->mFacing, 1.0f);
     if (pOther && p->mIdBytes[2] != pOther->mIdBytes[2] && !AssignEngageIsEngaged(pOther)) {
         FieldPoint_t delta;
         Vec2Sub(&delta, &pOther->mMotion.mPos, motion);
@@ -814,9 +814,9 @@ extern "C" int CarrierRunTryJuke(Object_80039F5C *p, Object_80039F5C *, float di
     return 0;
 }
 
-extern "C" int CarrierRunTrySpinOffBlock(Object_80039F5C *p, Object_80039F5C *pOther)
+extern "C" int CarrierRunTrySpinOffBlock(PlyrInfo_t *p, PlyrInfo_t *pOther)
 {
-    Object_800B26B0 *pMotion = &p->mMotion;
+    Motion_t *pMotion = &p->mMotion;
 
     if (AssignEngageIsEngaged(pOther) && SyncRandGetRange(0, 100) < (unsigned int)(p->mRatings[0] >> 3 & 0x7FFFFFFF)) {
         FieldPoint_t delta;
@@ -838,9 +838,9 @@ extern "C" int CarrierRunTrySpinOffBlock(Object_80039F5C *p, Object_80039F5C *pO
     return 0;
 }
 
-extern "C" int CarrierRunTrySpin(Object_80039F5C *p, Object_80039F5C *pOther, float distance, int angle, int turn, int)
+extern "C" int CarrierRunTrySpin(PlyrInfo_t *p, PlyrInfo_t *pOther, float distance, int angle, int turn, int)
 {
-    Object_800B26B0 *motion = &p->mMotion;
+    Motion_t *motion = &p->mMotion;
     short *pRatings = p->mRatings;
     int kind = 1;
     int side = 0;
@@ -896,7 +896,7 @@ extern "C" int CarrierRunTrySpin(Object_80039F5C *p, Object_80039F5C *pOther, fl
         }
     }
     if (p->mUnknown560.mFlags.mBytes[0]) {
-        Object_80039F5C *pRef = PlyrRefGetPlayer(&p->mUnknown560.mUnknown44);
+        PlyrInfo_t *pRef = PlyrRefGetPlayer(&p->mUnknown560.mUnknown44);
         if (pRef && CarrierRunTrySpinOffBlock(p, pRef)) {
             return 1;
         }
@@ -908,7 +908,7 @@ extern "C" int CarrierRunTrySpin(Object_80039F5C *p, Object_80039F5C *pOther, fl
     return 0;
 }
 
-extern "C" int CarrierRunTryHurdle(Object_80039F5C *p, Object_80039F5C *pOther, float distance, int, int turn, int)
+extern "C" int CarrierRunTryHurdle(PlyrInfo_t *p, PlyrInfo_t *pOther, float distance, int, int turn, int)
 {
     if (!(ScrmGetDistanceToBounds(&p->mMotion.mPos) >= 4.0f)) {
         if (!(distance > 5.0f) && turn <= 0x3FFFFF
@@ -923,9 +923,9 @@ extern "C" int CarrierRunTryHurdle(Object_80039F5C *p, Object_80039F5C *pOther, 
     return 0;
 }
 
-extern "C" int CarrierRunTryDive(Object_80039F5C *p, Object_80039F5C *pOther, float distance, int, int turn, int)
+extern "C" int CarrierRunTryDive(PlyrInfo_t *p, PlyrInfo_t *pOther, float distance, int, int turn, int)
 {
-    Object_800B26B0 *motion = &p->mMotion;
+    Motion_t *motion = &p->mMotion;
     short *pRatings = p->mRatings;
 
     if (motion->mUnknown44 <= 0.0f) {
@@ -954,9 +954,9 @@ extern "C" int CarrierRunTryDive(Object_80039F5C *p, Object_80039F5C *pOther, fl
     return 0;
 }
 
-extern "C" int CarrierRunTryStiffArm(Object_80039F5C *p, Object_80039F5C *pOther, float distance, int angle, int, int)
+extern "C" int CarrierRunTryStiffArm(PlyrInfo_t *p, PlyrInfo_t *pOther, float distance, int angle, int, int)
 {
-    Object_800B26B0 *motion = &p->mMotion;
+    Motion_t *motion = &p->mMotion;
     short *pRatings = p->mRatings;
 
     if (!(pOther->mFlags & 0x800) && !AssignEngageIsEngaged(pOther) && !(distance > 4.5f)
@@ -994,19 +994,19 @@ extern "C" int CarrierRunTryStiffArm(Object_80039F5C *p, Object_80039F5C *pOther
     return 0;
 }
 
-extern "C" int CarrierRunTryNoMove(Object_80039F5C *, Object_80039F5C *, float, int, int, int)
+extern "C" int CarrierRunTryNoMove(PlyrInfo_t *, PlyrInfo_t *, float, int, int, int)
 {
     return 0;
 }
 
-extern "C" int CarrierRunTryPitch(Object_80039F5C *p, Object_80039F5C *, float, int, int, int)
+extern "C" int CarrierRunTryPitch(PlyrInfo_t *p, PlyrInfo_t *, float, int, int, int)
 {
     FieldPoint_t ball;
     FieldPoint_t aim;
     int result = 0;
 
     ball = ScrmGetBallSpot();
-    Object_80039F5C *other = PitchFindTarget(p, 1, &aim);
+    PlyrInfo_t *other = PitchFindTarget(p, 1, &aim);
     int valid = OptionRunCanPitchTo(p, &aim, other);
 
     if (other) {
@@ -1043,7 +1043,7 @@ extern "C" int CarrierRunTryPitch(Object_80039F5C *p, Object_80039F5C *, float, 
     return result;
 }
 
-extern "C" int CarrierRunGetMoveRow(Object_80039F5C *p)
+extern "C" int CarrierRunGetMoveRow(PlyrInfo_t *p)
 {
     unsigned int value = p->mUnknown2914;
 
@@ -1068,10 +1068,10 @@ extern "C" int CarrierRunGetMoveRow(Object_80039F5C *p)
     return 0;
 }
 
-extern "C" void CarrierRunTryMoves(Object_80039F5C *p, OptionRunControl_t *control, OptionRunMove_t *block)
+extern "C" void CarrierRunTryMoves(PlyrInfo_t *p, OptionRunControl_t *control, OptionRunMove_t *block)
 {
     if (ScrmIsNotReplay()) return;
-    Object_800B26B0 *motion = &p->mMotion;
+    Motion_t *motion = &p->mMotion;
 
     block->mUnknown0 = (signed char)(((unsigned char *)&block->mUnknown0)[1] - 1);
     if (block->mUnknown0 > 0) return;
@@ -1081,7 +1081,7 @@ extern "C" void CarrierRunTryMoves(Object_80039F5C *p, OptionRunControl_t *contr
     if (control) control->mUnknown51[0] = 7;
     float distance;
     int team = ScrmGetDefenseTeam();
-    Object_80039F5C *other = AssignFindNearestInCone(p, team, 0, ScrmGetTeamPlayerCount(ScrmGetDefenseTeam()), _CarrierRun_iMoveSearchAngle, &distance, 0);
+    PlyrInfo_t *other = AssignFindNearestInCone(p, team, 0, ScrmGetTeamPlayerCount(ScrmGetDefenseTeam()), _CarrierRun_iMoveSearchAngle, &distance, 0);
 
     if (!other) {
         team = ScrmGetOffenseTeam();
@@ -1107,7 +1107,7 @@ extern "C" void CarrierRunTryMoves(Object_80039F5C *p, OptionRunControl_t *contr
     int mode = MiniGameGetType();
 
     if (mode == 0 || mode == 2 || mode == 3 || mode == 1) return;
-    Vector_80039F5C position;
+    Vec3_t position;
 
     position.mX = motion->mPos.mX;
     position.mY = motion->mPos.mY;
@@ -1130,10 +1130,10 @@ extern "C" void CarrierRunTryMoves(Object_80039F5C *p, OptionRunControl_t *contr
     }
 }
 
-extern "C" void CarrierRunSetSpeed(Object_80039F5C *p, OptionRunControl_t *control, int mode)
+extern "C" void CarrierRunSetSpeed(PlyrInfo_t *p, OptionRunControl_t *control, int mode)
 {
     float distance = 0.0f;
-    Object_80039F5C *other = (Object_80039F5C *)control->mUnknown0;
+    PlyrInfo_t *other = (PlyrInfo_t *)control->mUnknown0;
 
     if (other && mode == 0) {
         control->mUnknown52 = 0;
@@ -1159,7 +1159,7 @@ extern "C" void CarrierRunSetSpeed(Object_80039F5C *p, OptionRunControl_t *contr
     }
 }
 
-extern "C" int CarrierRunFindLeadBlocker(Object_80039F5C *p)
+extern "C" int CarrierRunFindLeadBlocker(PlyrInfo_t *p)
 {
     int enabled = 0;
 
@@ -1178,7 +1178,7 @@ extern "C" int CarrierRunFindLeadBlocker(Object_80039F5C *p)
         unsigned short i;
 
         for (i = 0; i < count; i++) {
-            Object_80039F5C *other = PlyrGet(team, i);
+            PlyrInfo_t *other = PlyrGet(team, i);
 
             if ((unsigned int)(other->mUnknown1032 - 1) <= 1 || other->mQueue[0].mId == 47) {
                 if (!(ScrmGetBallSpot().mY - other->mMotion.mPos.mY <= 2.25f)
@@ -1192,7 +1192,7 @@ extern "C" int CarrierRunFindLeadBlocker(Object_80039F5C *p)
     return 0;
 }
 
-extern "C" int CarrierRunCheckRunOut(Object_80039F5C *p, OptionRunControl_t *control)
+extern "C" int CarrierRunCheckRunOut(PlyrInfo_t *p, OptionRunControl_t *control)
 {
     int result = 0;
 
@@ -1232,13 +1232,13 @@ extern "C" int CarrierRunCheckRunOut(Object_80039F5C *p, OptionRunControl_t *con
     return result;
 }
 
-extern "C" int CarrierRunCheckBlocked(Object_80039F5C *p, OptionRunControl_t *pControl)
+extern "C" int CarrierRunCheckBlocked(PlyrInfo_t *p, OptionRunControl_t *pControl)
 {
     int result = 0;
 
     if (p && pControl && BallGetCurrentHolder() == p) {
         float distance;
-        Object_80039F5C *pOther = AssignFindNearestInLane(p, p->mIdBytes[2], &distance, 0x200000,
+        PlyrInfo_t *pOther = AssignFindNearestInLane(p, p->mIdBytes[2], &distance, 0x200000,
                                            1.5f, p->mMotion.mFacing, 1.0f);
 
         if (pOther && AssignEngageIsEngaged(pOther)
@@ -1252,7 +1252,7 @@ extern "C" int CarrierRunCheckBlocked(Object_80039F5C *p, OptionRunControl_t *pC
     return result;
 }
 
-extern "C" int CarrierRunEnter(Object_80039F5C *p)
+extern "C" int CarrierRunEnter(PlyrInfo_t *p)
 {
     OptionRunControl_t *pControl = (OptionRunControl_t *)&p->mUnknown336;
 
@@ -1272,18 +1272,18 @@ extern "C" int CarrierRunEnter(Object_80039F5C *p)
     return 1;
 }
 
-extern "C" int CarrierRunExit(Object_80039F5C *p)
+extern "C" int CarrierRunExit(PlyrInfo_t *p)
 {
     PlyrOverlayAnimNotify(p, 2, 0);
     return 1;
 }
 
-extern "C" int CarrierRunUpdate(Object_80039F5C *p)
+extern "C" int CarrierRunUpdate(PlyrInfo_t *p)
 {
-    Object_800B26B0 *pMotion = &p->mMotion;
+    Motion_t *pMotion = &p->mMotion;
     OptionRunControl_t *pControl = (OptionRunControl_t *)&p->mUnknown336;
     Plan_80121264 plan;
-    Message_800F01CC message;
+    PlyrStateMsg_t message;
     int mode = 0;
 
     PlyrCtrlFlagCarrierInput(p);
@@ -1371,7 +1371,7 @@ extern "C" int CarrierRunUpdate(Object_80039F5C *p)
     return 0;
 }
 
-extern "C" int CarrierRunNotify(Object_80039F5C *p)
+extern "C" int CarrierRunNotify(PlyrInfo_t *p)
 {
     OptionRunControl_t *pControl = (OptionRunControl_t *)&p->mUnknown336;
 
@@ -1384,12 +1384,12 @@ extern "C" int CarrierRunNotify(Object_80039F5C *p)
     return 0;
 }
 
-extern "C" int CarrierRunInput(Object_80039F5C *p)
+extern "C" int CarrierRunInput(PlyrInfo_t *p)
 {
     return PlyrCtrlRunInput(p);
 }
 
-extern "C" void CarrierRunResetControl(Object_80039F5C *p, OptionRunControl_t *pControl)
+extern "C" void CarrierRunResetControl(PlyrInfo_t *p, OptionRunControl_t *pControl)
 {
     pControl->mUnknown36 = ScrmGetBallSpot().mY;
     pControl->mUnknown44 = 0;

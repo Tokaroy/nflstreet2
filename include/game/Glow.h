@@ -1,7 +1,7 @@
 #ifndef GAME_GLOW_H
 #define GAME_GLOW_H
 
-#include "game/Vector_80039F5C.h"
+#include "game/Vec3.h"
 
 /* One sprite of a glow: texture index, size, then red, green, blue and alpha. */
 struct GlowElement_t { int mUnknown0; float mUnknown4, mUnknown8, mUnknownC, mUnknown10, mUnknown14; };
@@ -17,7 +17,7 @@ struct Glow_t {
     unsigned char mUnknown10, mUnknown11;
     char mUnknown12[2];
     float mUnknown14;
-    Vector_80039F5C mUnknown18, mUnknown24;
+    Vec3_t mUnknown18, mUnknown24;
     float mUnknown30;
     unsigned char mUnknown34, mUnknown35, mUnknown36;
     char mUnknown37;
@@ -53,6 +53,6 @@ struct GlowFlicker_t {
     float mUnknown20;
 };
 
-extern "C" int GlowIsOnScreen(Vector_80039F5C *);
+extern "C" int GlowIsOnScreen(Vec3_t *);
 
 #endif

@@ -44,7 +44,7 @@ static const int _Hud_aiTeamColorIndex[4] = { 0, 1, 7, 3 };
 extern "C" void HudShowEvent31(int index)
 {
     unsigned char on = 1;
-    Arg_8021D7B8 args[2];
+    UISHintArgT args[2];
 
     if (!HudIsEvent31Shown(index)) {
         _Hud_abEvent31Shown[index] = on;
@@ -60,7 +60,7 @@ extern "C" void HudShowEvent31(int index)
 
 extern "C" void HudHideEvent31(int index)
 {
-    Arg_8021D7B8 args[2];
+    UISHintArgT args[2];
 
     if (HudIsEvent31Shown(index)) {
         _Hud_abEvent31Shown[index] = 0;
@@ -76,7 +76,7 @@ extern "C" void HudHideEvent31(int index)
 
 extern "C" void HudSetGameBreakerMeter(int a, float t, int b, int direct)
 {
-    Arg_8021D7B8 args[3];
+    UISHintArgT args[3];
     float first;
     float second;
 
@@ -110,7 +110,7 @@ extern "C" void HudSetGameBreakerMeter(int a, float t, int b, int direct)
 
 extern "C" void HudSetGameBreakerLevel(int a, int b)
 {
-    Arg_8021D7B8 args[2];
+    UISHintArgT args[2];
 
     args[0].i = a;
     args[1].i = b;
@@ -120,7 +120,7 @@ extern "C" void HudSetGameBreakerLevel(int a, int b)
 extern "C" void HudShowEvent3D(int index)
 {
     unsigned char on = 1;
-    Arg_8021D7B8 args[2];
+    UISHintArgT args[2];
 
     if (!HudIsEvent3DShown(index)) {
         _Hud_abEvent3DShown[index] = on;
@@ -136,7 +136,7 @@ extern "C" void HudShowEvent3D(int index)
 
 extern "C" void HudHideEvent3D(int index)
 {
-    Arg_8021D7B8 args[2];
+    UISHintArgT args[2];
 
     if (HudIsEvent3DShown(index)) {
         _Hud_abEvent3DShown[index] = 0;
@@ -152,7 +152,7 @@ extern "C" void HudHideEvent3D(int index)
 
 extern "C" void HudSetScoreTableRows(int a)
 {
-    Arg_8021D7B8 args[1];
+    UISHintArgT args[1];
 
     args[0].i = a;
     UISProcessHint(gUISMainInfo, 0x80000076, 1, args);
@@ -160,7 +160,7 @@ extern "C" void HudSetScoreTableRows(int a)
 
 extern "C" void HudSetScoreTableHeaders(const char *pText0, const char *pText1)
 {
-    Arg_8021D7B8 args[2];
+    UISHintArgT args[2];
 
     strncpy(_Hud_aScoreHeaderText[0], pText0, 32);
     _Hud_aScoreHeaderEntry[0].mLength = strlen(pText0) + 1;
@@ -175,8 +175,8 @@ extern "C" void HudSetScoreTableHeaders(const char *pText0, const char *pText1)
 
 extern "C" void HudSetScoreTableRow(int slot, const char *pText0, const char *pText1, const char *pText2, int key)
 {
-    Arg_8021D7B8 args[4];
-    Arg_8021D7B8 colour[5];
+    UISHintArgT args[4];
+    UISHintArgT colour[5];
     unsigned char red;
     unsigned char green;
     unsigned char blue;
@@ -213,7 +213,7 @@ extern "C" void HudSetScoreTableRow(int slot, const char *pText0, const char *pT
 
 extern "C" void HudSetGameBreakerHalf(int a, int b)
 {
-    Arg_8021D7B8 args[2];
+    UISHintArgT args[2];
 
     if (a == 0) {
         args[0].i = 0;
@@ -226,7 +226,7 @@ extern "C" void HudSetGameBreakerHalf(int a, int b)
 
 extern "C" void HudResetGameBreaker(int a)
 {
-    Arg_8021D7B8 args[1];
+    UISHintArgT args[1];
 
     if (a == 0) {
         args[0].i = 0;
@@ -238,7 +238,7 @@ extern "C" void HudResetGameBreaker(int a)
 
 extern "C" void HudShowPlayLeader(int a)
 {
-    Arg_8021D7B8 args[1];
+    UISHintArgT args[1];
 
     if (!GameRestartIsInProgress()) {
         if (a == 0) {
@@ -252,7 +252,7 @@ extern "C" void HudShowPlayLeader(int a)
 
 extern "C" void HudClearEvent71(void)
 {
-    Arg_8021D7B8 args[1];
+    UISHintArgT args[1];
 
     args[0].i = 0;
     UISProcessHint(gUISMainInfo, 0x80000071, 1, args);
@@ -260,7 +260,7 @@ extern "C" void HudClearEvent71(void)
 
 extern "C" void HudShowPlayerPopup(HudPopupPlayer_t *pObject, int a, const char *pText, int c, int d)
 {
-    Arg_8021D7B8 args[7];
+    UISHintArgT args[7];
     int red;
     int green;
     int blue;
@@ -337,7 +337,7 @@ extern "C" unsigned char HudIsEvent3DShown(int index)
 
 extern "C" void HudSetEvent1A(int a, int b)
 {
-    Arg_8021D7B8 args[2];
+    UISHintArgT args[2];
 
     args[0].i = a;
     args[1].i = b;

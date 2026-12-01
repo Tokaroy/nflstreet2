@@ -5,7 +5,7 @@
 #include "engine/viewport.h"
 #include "engine/vptmanager.h"
 #include "game/GameVpt.h"
-#include "game/Object_80039F5C.h"
+#include "game/PlyrInfo.h"
 #include "engine/texfile.h"
 #include "game/Object_80233EAC.h"
 #include "game/LightTracker.h"
@@ -58,7 +58,7 @@ struct DynObjInstance {
     DynObjPacket mUnknownC; unsigned char mUnknownF8[4];
     unsigned char mUnknownFC[12]; LightTracker_t mUnknown108;
 };
-struct DynObjPose { unsigned char mUnknown0[8]; Vector_80039F5C mUnknown8; unsigned char mUnknown14[0x4C]; Vector_80039F5C mUnknown60; };
+struct DynObjPose { unsigned char mUnknown0[8]; Vec3_t mUnknown8; unsigned char mUnknown14[0x4C]; Vec3_t mUnknown60; };
 struct DynObjSkeletonRef { void *mpUnknown0; };
 extern "C" {
 extern void *gpReplay;
@@ -136,7 +136,7 @@ int DynObjDraw(DynObj *p, int arg)
         fn_80234B20(work,m1,0); fn_80234B80(work); fn_80234DC4(work,0);
         if(!ReplayIsShowing(gpReplay)) fn_80233CBC(&s->mUnknownC.mUnknown10[4],0,p->mUnknown13C);
         if(p->mUnknown140) {
-            Vector_80039F5C delta;
+            Vec3_t delta;
             void *viewport=VptManagerGetCurrentCamera(GameVpt::GetViewport());
             Vec3Sub(&delta,&p->mUnknown4,static_cast<unsigned char *>(viewport)+4);
             float distance=Vec3Magnitude(&delta);
@@ -181,14 +181,14 @@ int DynObjFindCache(const char *name)
     for(int i=0;i<(int)_DynObj_uNumCaches;i++) if(!strcmp(name,_DynObj_apCaches[i]->mUnknown38))return i;
     return -1;
 }
-extern const Vector_80039F5C _DynObj_vUpAxis={0.0f,1.0f,0.0f};
+extern const Vec3_t _DynObj_vUpAxis={0.0f,1.0f,0.0f};
 /* Cull frame-based geometry when its transformed axis dotted with the
    viewport-to-pose direction falls below -0.2. */
 int DynObjIsFacingAway(DynObj *p)
 {
     int result=0;
     if(p->mUnknownE8.mWord&16) {
-        Vector_80039F5C delta,axis=_DynObj_vUpAxis;
+        Vec3_t delta,axis=_DynObj_vUpAxis;
         void *viewport=VptManagerGetCurrentCamera(0);MatPushUnit();MatRotQuat(&p->mpUnknown1D8->mUnknown60);
         Vec3Mat33Mul(&axis,&axis);MatPop();
         Vec3Sub(&delta,&p->mpUnknown1D8->mUnknown8,static_cast<unsigned char *>(viewport)+4);
@@ -202,7 +202,7 @@ int DynObjChildIsFacingAway(DynObjChild *p)
 {
     int result=0;
     if(p->mpUnknown50->mUnknownE8.mWord&16) {
-        Vector_80039F5C delta,axis=_DynObj_vUpAxis;
+        Vec3_t delta,axis=_DynObj_vUpAxis;
         void *viewport=VptManagerGetCurrentCamera(0);MatPushUnit();MatRotQuat(&p->mUnknown3C);
         Vec3Mat33Mul(&axis,&axis);MatPop();
         Vec3Sub(&delta,&p->mUnknown30,static_cast<unsigned char *>(viewport)+4);

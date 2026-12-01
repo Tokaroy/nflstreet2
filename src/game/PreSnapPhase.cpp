@@ -233,14 +233,14 @@ extern "C" void PreSnapUpdateCadence(void)
 extern "C" void PreSnapHandleButton(int index, unsigned int msg, float value)
 {
     int twoPlayer = MiniGameGetType() == 2;
-    Object_80039F5C *pObject = PlyrCtrlGetPadPlayer(index);
+    PlyrInfo_t *pObject = PlyrCtrlGetPadPlayer(index);
     int valid = pObject != 0 ? pObject->mUnknown8 != 255 : 0;
     int team;
     int other;
     int side;
     int involved;
     PreSnapState_t *pBlock;
-    Object_80039F5C *p;
+    PlyrInfo_t *p;
 
     team = ScrmGetOffenseTeam();
     other = ScrmGetDefenseTeam();
@@ -271,7 +271,7 @@ extern "C" void PreSnapHandleButton(int index, unsigned int msg, float value)
         }
         if (ok && PlayMotionIsActive() != 0) {
             int ref = PlayMotionGetSelectedRef();
-            Object_80039F5C *pCarrier = PlyrRefGetPlayer(&ref);
+            PlyrInfo_t *pCarrier = PlyrRefGetPlayer(&ref);
 
             if (!(__builtin_fabsf(pCarrier->mMotion.mPos.mX + ScrmGetBallSpot().mX) >= 4.0f)) {
                 ok = 0;
@@ -455,7 +455,7 @@ extern "C" void PreSnapHandlePlayButton(int index, unsigned int msg, float value
             }
             return;
         } else {
-            Object_80039F5C *p;
+            PlyrInfo_t *p;
 
             if (team != away) {
                 p = PlyrFindByRole(team, 0, 0);
@@ -490,7 +490,7 @@ extern "C" void PreSnapHandlePlayButton(int index, unsigned int msg, float value
             unsigned char i;
 
             for (i = 0; i < count; i++) {
-                Object_80039F5C *pPlayer = PlyrGet(t, i);
+                PlyrInfo_t *pPlayer = PlyrGet(t, i);
                 unsigned char a;
                 unsigned char b;
 
@@ -531,7 +531,7 @@ extern "C" void PreSnapHandleSwitchButton(int a, int kind, float value)
         skip = found;
     }
     if (skip == 0) {
-        Object_80039F5C *p;
+        PlyrInfo_t *p;
 
         switch (kind) {
         case 6:
@@ -722,7 +722,7 @@ extern "C" void PreSnapHandleLookButton(int index, int a, unsigned int msg, floa
             break;
         }
     } else {
-        Object_80039F5C *p;
+        PlyrInfo_t *p;
 
         switch (msg) {
         case 6:
@@ -955,7 +955,7 @@ void PreSnapPhase::ReleaseHeldBalls()
 
     for (i = 0; i < count; i++) {
         Ball_t *pBall = BallGet(i);
-        Object_80039F5C *p = BallGetHolder(pBall);
+        PlyrInfo_t *p = BallGetHolder(pBall);
 
         if (p != 0 && p->mIdBytes[3] == 1) {
             BallReleaseStill(pBall, 5, 0);
@@ -997,7 +997,7 @@ extern "C" int _PreSnapCompare(void *p, void *q)
 
 extern "C" void PreSnapStartKickoffScene(void)
 {
-    Params_80096A58 params;
+    AnimPlaybackParams_t params;
 
     _PreSnap_pState->mUnknown9C = -1;
     if (PlyrCtrlGetTeamPad(0) == 255 && PlyrCtrlGetTeamPad(1) == 255) {

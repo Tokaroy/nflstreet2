@@ -8,7 +8,7 @@
 #include "game/AppearanceNameTable.h"
 #include "game/FchrCursor.h"
 #include "game/FMCAPPORT.h"
-#include "game/Object_8003DEC4.h"
+#include "game/PlyrObj.h"
 #include "game/DbCursor.h"
 #include "game/Object_8008044C.h"
 #include "game/PlayerLook.h"

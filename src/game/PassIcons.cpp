@@ -3,7 +3,7 @@
 #include "game/PassIconObj.h"
 #include "game/PlayBookGetPlay.h"
 #include "game/PlyrStateQueueFind.h"
-#include "game/Object_80039F5C.h"
+#include "game/PlyrInfo.h"
 #include "game/GamePlayGetMode.h"
 
 extern "C" {
@@ -22,7 +22,7 @@ static PassIconObj_t *_PassIcon_pIcons[3];
 
 extern "C" {
 
-static int _PassIconIsEligible(Object_80039F5C *pPlayer)
+static int _PassIconIsEligible(PlyrInfo_t *pPlayer)
 {
     int result = 1;
     unsigned char i;
@@ -43,7 +43,7 @@ static int _PassIconIsEligible(Object_80039F5C *pPlayer)
         }
         if (result) {
             for (i = 0; i < 7 && result; i++) {
-                Object_80039F5C *pOther = PlyrGet(1, i);
+                PlyrInfo_t *pOther = PlyrGet(1, i);
                 if (pOther != 0) {
                     PlayBookPlay_t *pRecord = PlayBookGetPlay(ScrmGetOffenseTeam());
                     void *pResult = PlayAlignGetRoute(pRecord, ScrmGetOffenseTeam(), i);
@@ -111,7 +111,7 @@ int PassIconsAreLocked(void)
 
 int PassIconGetSlot(int index, int force)
 {
-    Object_80039F5C *pPlayer = 0;
+    PlyrInfo_t *pPlayer = 0;
     unsigned char *pFlags = (unsigned char *)PassIconStateGetFlags(0);
     int team = ScrmGetOffenseTeam();
     unsigned char found;
@@ -140,13 +140,13 @@ int PassIconGetSlot(int index, int force)
     return slot;
 }
 
-int PassIconGetPosition(int index, Vector_80039F5C *pOut)
+int PassIconGetPosition(int index, Vec3_t *pOut)
 {
     int result = 0;
     int slot = PassIconGetSlot(index, 0);
 
     if (slot != 0xFF) {
-        Object_80039F5C *pPlayer = PlyrGet(ScrmGetOffenseTeam(), slot);
+        PlyrInfo_t *pPlayer = PlyrGet(ScrmGetOffenseTeam(), slot);
         pOut->mX = pPlayer->mMotion.mPos.mX;
         pOut->mY = pPlayer->mMotion.mPos.mY;
         pOut->mZ = pPlayer->mMotion.mPos.mZ;

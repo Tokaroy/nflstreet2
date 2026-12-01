@@ -2,7 +2,7 @@
 // saved controlled players.
 
 
-extern "C" int PlyrCtrlAllowsBallAction(Object_80039F5C *p)
+extern "C" int PlyrCtrlAllowsBallAction(PlyrInfo_t *p)
 {
     return 1;
 }
@@ -86,11 +86,11 @@ extern "C" int _PlyrCtrlGetSize(void *p)
     return _PlyrCtrl_pState->mCount * sizeof(PlyrCtrlEntry_t) + sizeof(PlyrCtrlState_t);
 }
 
-extern "C" int CarrierTryMoveOrDive(Object_80039F5C *p, int mode)
+extern "C" int CarrierTryMoveOrDive(PlyrInfo_t *p, int mode)
 {
-    Object_800B26B0 *pMotion = &p->mMotion;
-    Object_80039F5C *pNearest;
-    Object_80039F5C *pOther;
+    Motion_t *pMotion = &p->mMotion;
+    PlyrInfo_t *pNearest;
+    PlyrInfo_t *pOther;
     float distance;
     float otherDistance;
     float limit;
@@ -127,10 +127,10 @@ extern "C" int CarrierTryMoveOrDive(Object_80039F5C *p, int mode)
     return CarrierMoveStart(p, mode);
 }
 
-extern "C" int PlyrCtrlTryCarrierAction(Object_80039F5C *p, Input_800B6D34 *pInput, int a)
+extern "C" int PlyrCtrlTryCarrierAction(PlyrInfo_t *p, PlyrCtrlInput_t *pInput, int a)
 {
     int result = 1;
-    Object_80039F5C *pControlled = BallGetCurrentHolder();
+    PlyrInfo_t *pControlled = BallGetCurrentHolder();
 
     if (pControlled == p && PlyrStateQueueFind(0, pControlled->mpState, 25, 0xFFFF) == 0xFFFF
         && (pInput->mUnknown95 & 0x40) && PitchStart(pControlled, a) != 0) {
@@ -140,10 +140,10 @@ extern "C" int PlyrCtrlTryCarrierAction(Object_80039F5C *p, Input_800B6D34 *pInp
     return result;
 }
 
-extern "C" void PlyrCtrlGetBallCatchPoint(Vector_80039F5C *pOut)
+extern "C" void PlyrCtrlGetBallCatchPoint(Vec3_t *pOut)
 {
     pOut->mX = pOut->mY = 0.0f;
-    Object_80039F5C *pOwner = BallGetCurrentTarget();
+    PlyrInfo_t *pOwner = BallGetCurrentTarget();
     float height;
     if (pOwner) {
         height = (pOwner->mUnknown2900 * 0.027777778f + 1.159353f) * 0.5f;
@@ -153,12 +153,12 @@ extern "C" void PlyrCtrlGetBallCatchPoint(Vector_80039F5C *pOut)
     BallSolveFallToHeight(BallGetCurrent(), height, 0, pOut);
 }
 
-extern "C" Object_80039F5C *PlyrCtrlFindSwitchTarget(unsigned char team, Vector_80039F5C *pPos, Vector_80039F5C *pVel, int carried)
+extern "C" PlyrInfo_t *PlyrCtrlFindSwitchTarget(unsigned char team, Vec3_t *pPos, Vec3_t *pVel, int carried)
 {
     FieldPoint_t line = ScrmGetBallSpot();
-    Object_80039F5C *pBest = 0;
-    Object_80039F5C *pCarrier = 0;
-    Object_80039F5C *pTarget = 0;
+    PlyrInfo_t *pBest = 0;
+    PlyrInfo_t *pCarrier = 0;
+    PlyrInfo_t *pTarget = 0;
     float best = 3.4028235e38f;
     FieldPoint_t pos;
     FieldPoint_t vel;
@@ -176,8 +176,8 @@ extern "C" Object_80039F5C *PlyrCtrlFindSwitchTarget(unsigned char team, Vector_
     if (carried) {
         Vec2ScaleAcc(&pos, &vel, _PlyrCtrl_uLeadFrames);
     } else {
-        PlyrCtrlGetBallCatchPoint((Vector_80039F5C *)&pos);
-        Object_80039F5C *pReceiver = BallGetTarget(BallGetCurrent());
+        PlyrCtrlGetBallCatchPoint((Vec3_t *)&pos);
+        PlyrInfo_t *pReceiver = BallGetTarget(BallGetCurrent());
 
         if (pReceiver != 0) {
             pTarget = fn_800FB9D4(pReceiver);
@@ -202,7 +202,7 @@ extern "C" Object_80039F5C *PlyrCtrlFindSwitchTarget(unsigned char team, Vector_
     }
     count = ScrmGetTeamPlayerCount(team);
     for (i = 0; i < count; i++) {
-        Object_80039F5C *p = PlyrGet(team, i);
+        PlyrInfo_t *p = PlyrGet(team, i);
         float score = 3.4028235e38f;
 
         if (p->mUnknown8 == 0xFF && !(p->mFlags & 0x800) && p->mUnknown9[2] != 0) {
@@ -256,7 +256,7 @@ extern "C" Object_80039F5C *PlyrCtrlFindSwitchTarget(unsigned char team, Vector_
     return pBest;
 }
 
-extern "C" void PlyrCtrlGetSideMoves(Object_80039F5C *p, Input_800B6D34 *pInput, int *pA, int *pB)
+extern "C" void PlyrCtrlGetSideMoves(PlyrInfo_t *p, PlyrCtrlInput_t *pInput, int *pA, int *pB)
 {
     *pA = *pB = 0;
     if (_PlyrCtrl_bFirstSideMove || _PlyrCtrl_bSecondSideMove) {
@@ -352,7 +352,7 @@ extern "C" void PlyrCtrlGetSideMoves(Object_80039F5C *p, Input_800B6D34 *pInput,
     }
 }
 
-extern "C" int PlyrCtrlGetSideMoveFirst(Object_80039F5C *p, Input_800B6D34 *pInput)
+extern "C" int PlyrCtrlGetSideMoveFirst(PlyrInfo_t *p, PlyrCtrlInput_t *pInput)
 {
     int a;
     int b;
@@ -361,7 +361,7 @@ extern "C" int PlyrCtrlGetSideMoveFirst(Object_80039F5C *p, Input_800B6D34 *pInp
     return a;
 }
 
-extern "C" int PlyrCtrlGetSideMoveSecond(Object_80039F5C *p, Input_800B6D34 *pInput)
+extern "C" int PlyrCtrlGetSideMoveSecond(PlyrInfo_t *p, PlyrCtrlInput_t *pInput)
 {
     int a;
     int b;
@@ -370,7 +370,7 @@ extern "C" int PlyrCtrlGetSideMoveSecond(Object_80039F5C *p, Input_800B6D34 *pIn
     return b;
 }
 
-extern "C" int PlyrCtrlIsStateFree(Object_80039F5C *p)
+extern "C" int PlyrCtrlIsStateFree(PlyrInfo_t *p)
 {
     unsigned char i = 1;
     int result = 1;
@@ -395,7 +395,7 @@ extern "C" int PlyrCtrlIsStateFree(Object_80039F5C *p)
     return result;
 }
 
-extern "C" int PlyrCtrlHandleHoldButton(Object_80039F5C *p, Input_800B6D34 *pInput, int mode)
+extern "C" int PlyrCtrlHandleHoldButton(PlyrInfo_t *p, PlyrCtrlInput_t *pInput, int mode)
 {
     int result = 0;
 
@@ -480,7 +480,7 @@ extern "C" void PlyrCtrlClearActionFlags(void)
 
 extern "C" void PlyrCtrlSetPadTeam(int index, unsigned char value)
 {
-    Object_80039F5C *p = PlyrCtrlGetPadPlayer(index);
+    PlyrInfo_t *p = PlyrCtrlGetPadPlayer(index);
 
     if (p != 0) {
         PlyrCtrlReleasePlayer(p);
@@ -506,10 +506,10 @@ extern "C" void PlyrCtrlFindTeamControllers(void)
     }
 }
 
-extern "C" Object_80039F5C *PlyrCtrlGetPadPlayer(int index)
+extern "C" PlyrInfo_t *PlyrCtrlGetPadPlayer(int index)
 {
     PlyrCtrlEntry_t *pEntry = &_PlyrCtrl_pState->mpEntries[index];
-    Object_80039F5C *p = 0;
+    PlyrInfo_t *p = 0;
 
     if (pEntry->mUnknown0 != 0xFF && pEntry->mUnknown1 != 0xFF) {
         p = PlyrGet(pEntry->mUnknown0, pEntry->mUnknown1);
@@ -549,7 +549,7 @@ extern "C" int PlyrCtrlGetPadTeam(int index)
     return _PlyrCtrl_pState->mpEntries[index].mUnknown0;
 }
 
-extern "C" void PlyrCtrlReleasePlayer(Object_80039F5C *p)
+extern "C" void PlyrCtrlReleasePlayer(PlyrInfo_t *p)
 {
     if (p->mUnknown8 != 0xFF) {
         _PlyrCtrl_pState->mpEntries[p->mUnknown8].mUnknown1 = 0xFF;
@@ -564,9 +564,9 @@ extern "C" void PlyrCtrlReleasePlayer(Object_80039F5C *p)
     p->mFlags &= ~0x4000;
 }
 
-extern "C" void PlyrCtrlAssignPad(Object_80039F5C *p, int index)
+extern "C" void PlyrCtrlAssignPad(PlyrInfo_t *p, int index)
 {
-    Object_80039F5C *pOther;
+    PlyrInfo_t *pOther;
 
     if (p->mUnknown8 != (unsigned char)index) {
         PlyrCtrlReleasePlayer(p);
@@ -592,7 +592,7 @@ extern "C" void PlyrCtrlAssignPad(Object_80039F5C *p, int index)
     }
 }
 
-extern "C" void PlyrCtrlSwapTo(Object_80039F5C *p, Object_80039F5C *pOther)
+extern "C" void PlyrCtrlSwapTo(PlyrInfo_t *p, PlyrInfo_t *pOther)
 {
     unsigned char index;
 
@@ -609,8 +609,8 @@ extern "C" void PlyrCtrlSwapTo(Object_80039F5C *p, Object_80039F5C *pOther)
 extern "C" void PlyrCtrlCycle(int team, int index, int slot, int mode)
 {
     PlayBookFormation_t *pTeam;
-    Object_80039F5C *p;
-    Object_80039F5C *pOther;
+    PlyrInfo_t *p;
+    PlyrInfo_t *pOther;
     short tries;
 
     if (MiniGameGetType() != 0 && MiniGameGetType() != 1) {
@@ -646,15 +646,15 @@ extern "C" void PlyrCtrlCycle(int team, int index, int slot, int mode)
 
 extern "C" void PlyrCtrlSwitchToBall(int index)
 {
-    Object_80039F5C *pNew = 0;
+    PlyrInfo_t *pNew = 0;
 
     if (MiniGameGetType() != 0 && MiniGameGetType() != 1 && GamePlayGetMode() == 3) {
-        Vector_80039F5C vel;
-        Vector_80039F5C target;
-        Vector_80039F5C pos;
-        Object_80039F5C *p;
+        Vec3_t vel;
+        Vec3_t target;
+        Vec3_t pos;
+        PlyrInfo_t *p;
         Ball_t *pBall;
-        Object_80039F5C *pCarrier;
+        PlyrInfo_t *pCarrier;
         int ballState;
 
         TutorialSetMoveDone(0x24, 1);
@@ -672,7 +672,7 @@ extern "C" void PlyrCtrlSwitchToBall(int index)
             BallGetPosition(pBall, &pos);
             BallGetVelocity(pBall, &vel);
             if (BallGetLandingPoint(pBall, &target) != 0) {
-                Object_80039F5C *pReceiver;
+                PlyrInfo_t *pReceiver;
 
                 Vec3Scale(&pos, &pos, 1.0f - 0.8f);
                 Vec3ScaleAcc(&pos, &target, 0.8f);
@@ -692,7 +692,7 @@ extern "C" void PlyrCtrlSwitchToBall(int index)
             PlyrCtrlReleasePlayer(p);
             PlyrCtrlAssignPad(pNew, index);
             if (BallStateGet(BallGetCurrent(), &state) == 5 && state == 1) {
-                Message_800F01CC message;
+                PlyrStateMsg_t message;
 
                 memset(&message, 0, sizeof(message));
                 message.mId = 0x39;
@@ -742,9 +742,9 @@ extern "C" void PlyrCtrlSaveForPlay(void)
     }
 }
 
-extern "C" void PlyrCtrlReadInput(Object_80039F5C *p, Input_800B6D34 *pInput)
+extern "C" void PlyrCtrlReadInput(PlyrInfo_t *p, PlyrCtrlInput_t *pInput)
 {
-    Input_800B6D34 empty;
+    PlyrCtrlInput_t empty;
     unsigned int mask;
 
     if (p->mUnknown8 != 0xFF) {
@@ -772,10 +772,10 @@ extern "C" void PlyrCtrlReadInput(Object_80039F5C *p, Input_800B6D34 *pInput)
     }
 }
 
-extern "C" void PlyrCtrlSteer(Object_80039F5C *p, Input_800B6D34 *pInput)
+extern "C" void PlyrCtrlSteer(PlyrInfo_t *p, PlyrCtrlInput_t *pInput)
 {
-    Vector_80039F5C stick;
-    Vector_80039F5C delta;
+    Vec3_t stick;
+    Vec3_t delta;
     float speed;
     int angle;
     int ballAngle;
@@ -872,7 +872,7 @@ extern "C" void PlyrCtrlSteer(Object_80039F5C *p, Input_800B6D34 *pInput)
     }
 }
 
-extern "C" int PlyrCtrlTryShedBlock(Input_800B6D34 *pInput, Ball_t *pBall, Object_80039F5C *p, Object_80039F5C *pTarget)
+extern "C" int PlyrCtrlTryShedBlock(PlyrCtrlInput_t *pInput, Ball_t *pBall, PlyrInfo_t *p, PlyrInfo_t *pTarget)
 {
     int result = 0;
 
@@ -910,28 +910,28 @@ extern "C" int PlyrCtrlTryShedBlock(Input_800B6D34 *pInput, Ball_t *pBall, Objec
     return result;
 }
 
-extern "C" int PlyrCtrlOffenseExtraMove(Object_80039F5C *p, Input_800B6D34 *pInput)
+extern "C" int PlyrCtrlOffenseExtraMove(PlyrInfo_t *p, PlyrCtrlInput_t *pInput)
 {
     return 0;
 }
 
-extern "C" int PlyrCtrlDefenseExtraMove(Object_80039F5C *p, Input_800B6D34 *pInput)
+extern "C" int PlyrCtrlDefenseExtraMove(PlyrInfo_t *p, PlyrCtrlInput_t *pInput)
 {
     return 0;
 }
 
-static inline int _AngleBetween(Vec2_t *pDelta, Object_800B26B0 *pTo, Object_800B26B0 *pFrom)
+static inline int _AngleBetween(Vec2_t *pDelta, Motion_t *pTo, Motion_t *pFrom)
 {
     Vec2Sub(pDelta, pTo, pFrom);
     return MathArcTan2(pDelta->mY, pDelta->mX);
 }
 
-extern "C" int PlyrCtrlIsInPursuitWindow(Object_80039F5C *p)
+extern "C" int PlyrCtrlIsInPursuitWindow(PlyrInfo_t *p)
 {
     int result = 0;
     int minAngle = (int)(_PlyrCtrl_uPursuitMinAngle * 46603.379f);
     int maxAngle = (int)(_PlyrCtrl_uPursuitMaxAngle * 46603.379f);
-    Object_80039F5C *pCarrier = BallGetCurrentHolder();
+    PlyrInfo_t *pCarrier = BallGetCurrentHolder();
     int angleSlack;
     int rangeSlack;
     Vec2_t delta;
@@ -966,9 +966,9 @@ extern "C" int PlyrCtrlIsInPursuitWindow(Object_80039F5C *p)
     return result;
 }
 
-extern "C" int PlyrCtrlRunInput(Object_80039F5C *p)
+extern "C" int PlyrCtrlRunInput(PlyrInfo_t *p)
 {
-    Input_800B6D34 input;
+    PlyrCtrlInput_t input;
     int mode = 0;
 
     PlyrCtrlReadInput(p, &input);
@@ -1023,12 +1023,12 @@ extern "C" int PlyrCtrlRunInput(Object_80039F5C *p)
     return 0;
 }
 
-extern "C" int PlyrCtrlDefenseInput(Object_80039F5C *p)
+extern "C" int PlyrCtrlDefenseInput(PlyrInfo_t *p)
 {
     unsigned char index = 0;
     Ball_t *pBall;
-    Object_80039F5C *pCarrier;
-    Input_800B6D34 input;
+    PlyrInfo_t *pCarrier;
+    PlyrCtrlInput_t input;
     int state;
 
     if (MiniGameGetType() == 1 && MiniGameJumpBallPickBall(p, &index) != 0) {
@@ -1137,10 +1137,10 @@ extern "C" int PlyrCtrlDefenseInput(Object_80039F5C *p)
     return 0;
 }
 
-extern "C" int PlyrCtrlOffenseInput(Object_80039F5C *p)
+extern "C" int PlyrCtrlOffenseInput(PlyrInfo_t *p)
 {
     Ball_t *pBall = BallGetCurrent();
-    Input_800B6D34 input;
+    PlyrCtrlInput_t input;
 
     PlyrCtrlReadInput(p, &input);
     if (input.mUnknown95 & 8) {
@@ -1181,7 +1181,7 @@ extern "C" int PlyrCtrlOffenseInput(Object_80039F5C *p)
     return 0;
 }
 
-extern "C" int PlyrCtrlStateInput(Object_80039F5C *p)
+extern "C" int PlyrCtrlStateInput(PlyrInfo_t *p)
 {
     if ((unsigned int)(GamePlayGetMode() - 3) <= 1) {
         if (p->mIdBytes[2] == ScrmGetOffenseTeam()) {
@@ -1201,9 +1201,9 @@ extern "C" int PlyrCtrlStateInput(Object_80039F5C *p)
     return 0;
 }
 
-extern "C" int PlyrCtrlSwitchInput(Object_80039F5C *p)
+extern "C" int PlyrCtrlSwitchInput(PlyrInfo_t *p)
 {
-    Input_800B6D34 input;
+    PlyrCtrlInput_t input;
 
     BallGetCurrent();
     PlyrCtrlReadInput(p, &input);
@@ -1214,9 +1214,9 @@ extern "C" int PlyrCtrlSwitchInput(Object_80039F5C *p)
     return 0;
 }
 
-extern "C" int PlyrCtrlDefenseSwitchInput(Object_80039F5C *p)
+extern "C" int PlyrCtrlDefenseSwitchInput(PlyrInfo_t *p)
 {
-    Input_800B6D34 input;
+    PlyrCtrlInput_t input;
 
     BallGetCurrent();
     PlyrCtrlReadInput(p, &input);
@@ -1226,7 +1226,7 @@ extern "C" int PlyrCtrlDefenseSwitchInput(Object_80039F5C *p)
     return 0;
 }
 
-extern "C" int PlyrCtrlNonCarrierSwitchInput(Object_80039F5C *p)
+extern "C" int PlyrCtrlNonCarrierSwitchInput(PlyrInfo_t *p)
 {
     if (p == BallGetCurrentHolder()) {
         return 0;
@@ -1306,7 +1306,7 @@ extern "C" unsigned int PlyrCtrlCountTeamPads(int team)
 
 extern "C" void PlyrCtrlHoldTeamInput(int team)
 {
-    Object_80039F5C *p;
+    PlyrInfo_t *p;
     int i;
 
     for (i = 0; i < _PlyrCtrl_pState->mCount; i++) {
@@ -1321,16 +1321,16 @@ extern "C" void PlyrCtrlHoldTeamInput(int team)
     }
 }
 
-extern "C" void PlyrCtrlFlagCarrierInput(Object_80039F5C *p)
+extern "C" void PlyrCtrlFlagCarrierInput(PlyrInfo_t *p)
 {
-    Object_80039F5C *pCurrent = BallGetCurrentHolder();
+    PlyrInfo_t *pCurrent = BallGetCurrentHolder();
 
     if (pCurrent == p && pCurrent->mUnknown8 != 0xFF && PlyrCtrlIsStateFree(pCurrent) != 0) {
         pCurrent->mFlags |= 0x4000;
     }
 }
 
-extern "C" int PlyrCtrlRollMovesRating(Object_80039F5C *p)
+extern "C" int PlyrCtrlRollMovesRating(PlyrInfo_t *p)
 {
     int rating = p->mRatings[0];
 
@@ -1340,7 +1340,7 @@ extern "C" int PlyrCtrlRollMovesRating(Object_80039F5C *p)
     return (unsigned short)SyncRandGetRange(0, 100) <= rating;
 }
 
-extern "C" int PlyrCtrlRollWeakMove(Object_80039F5C *p)
+extern "C" int PlyrCtrlRollWeakMove(PlyrInfo_t *p)
 {
     int rating;
     unsigned char roll;

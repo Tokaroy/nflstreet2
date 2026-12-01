@@ -1,5 +1,5 @@
-#ifndef GAME_OBJECT_8003DEC4_H
-#define GAME_OBJECT_8003DEC4_H
+#ifndef GAME_PLYROBJ_H
+#define GAME_PLYROBJ_H
 
 #include "game/FMCAPPORT.h"
 #include "game/ParticleTrail.h"
@@ -34,7 +34,7 @@ struct PlyrPosePart_t {
 };
 
 /* Block at +280, passed to PlyrSwing9Init. */
-struct Block_800C2788 {
+struct PlyrSwing9_t {
     char mUnknown0[1];
     unsigned char mUnknown1;
     unsigned char mUnknown2;
@@ -49,7 +49,7 @@ struct Block_800C2788 {
 };
 
 /* Block at +596, passed to PlyrSwing5Init. */
-struct Block_800C2EC0 {
+struct PlyrSwing5_t {
     char mUnknown0[1];
     unsigned char mUnknown1;
     unsigned char mUnknown2;
@@ -161,7 +161,7 @@ struct Projection_8003BA10 {
 
 /* Object returned by PlyrObjsGet (0x19F0 bytes, the size PlayerObjAddObjType passes
    to ObjNewType_). */
-struct Object_8003DEC4 {
+struct PlyrObj_t {
     char mUnknown0[4];
     float mUnknown4[3];
     char mUnknown16[4];
@@ -180,8 +180,8 @@ struct Object_8003DEC4 {
     unsigned char mUnknown260;
     char mUnknown261[3];
     Weight_80042530 mUnknown264[2];
-    Block_800C2788 mUnknown280;
-    Block_800C2EC0 mUnknown596;
+    PlyrSwing9_t mUnknown280;
+    PlyrSwing5_t mUnknown596;
     int mUnknown816;
     float *mUnknown820;
     char mUnknown824[4];
@@ -232,14 +232,14 @@ struct Object_8003DEC4 {
 };
 
 extern "C" {
-Object_8003DEC4 *PlyrObjsGet(int index);
+PlyrObj_t *PlyrObjsGet(int index);
 /* The callers zero-extend the index to 8 bits (clrlwi r4,r31,24 at
    0x800A926C). */
-Object_8003DEC4 *PlyrObjsGetBySide(int side, unsigned char index);
-void ParticleTrailStartAfterimage(Object_8003DEC4 *pObject);
+PlyrObj_t *PlyrObjsGetBySide(int side, unsigned char index);
+void ParticleTrailStartAfterimage(PlyrObj_t *pObject);
 /* Callback registered by PlayerObjAddObjType through ObjSetListObjFunc; its second
    argument is not read. */
-int PlayerObjDraw(Object_8003DEC4 *pObject, int unused);
+int PlayerObjDraw(PlyrObj_t *pObject, int unused);
 }
 
 #endif

@@ -1,7 +1,7 @@
 // PlyrTurn.cpp: easing a player's turn toward a target heading.
 
 
-extern "C" void PlyrTurnCheckReset(Object_80039F5C *p)
+extern "C" void PlyrTurnCheckReset(PlyrInfo_t *p)
 {
     switch (AnimStGetCurrentState(p->mpUnknown792)) {
     case 73:
@@ -16,7 +16,7 @@ extern "C" void PlyrTurnCheckReset(Object_80039F5C *p)
     }
 }
 
-extern "C" void PlyrTurnReset(Object_80039F5C *p)
+extern "C" void PlyrTurnReset(PlyrInfo_t *p)
 {
     unsigned int i;
 
@@ -27,7 +27,7 @@ extern "C" void PlyrTurnReset(Object_80039F5C *p)
     p->mTurn.mSettled = 0;
 }
 
-extern "C" void PlyrTurnSetTarget(Object_80039F5C *p, int angle, int rate, int which, float scale)
+extern "C" void PlyrTurnSetTarget(PlyrInfo_t *p, int angle, int rate, int which, float scale)
 {
     int delta = (angle - p->mMotion.mFacing) << 8 >> 8;
 
@@ -36,13 +36,13 @@ extern "C" void PlyrTurnSetTarget(Object_80039F5C *p, int angle, int rate, int w
     p->mTurn.mRate[which] = rate;
 }
 
-extern "C" void PlyrTurnApply(Object_80039F5C *p)
+extern "C" void PlyrTurnApply(PlyrInfo_t *p)
 {
-    Turn_800C8AF0 *pTurn = &p->mTurn;
+    PlyrTurn_t *pTurn = &p->mTurn;
     unsigned int i;
 
     if (pTurn != 0) {
-        Block_80170E64 *pBlock = p->mpUnknown4;
+        ObjModel_t *pBlock = p->mpUnknown4;
 
         for (i = 0; i <= 1; i++) {
             PlyrModelAddTwist(&pBlock->mModel44, pTurn->mAngle[i], i);
@@ -50,9 +50,9 @@ extern "C" void PlyrTurnApply(Object_80039F5C *p)
     }
 }
 
-extern "C" void PlyrTurnUpdateTwist(Object_80039F5C *p)
+extern "C" void PlyrTurnUpdateTwist(PlyrInfo_t *p)
 {
-    Turn_800C8AF0 *pTurn = &p->mTurn;
+    PlyrTurn_t *pTurn = &p->mTurn;
     unsigned int i;
 
     PlyrTurnCheckReset(p);
@@ -68,7 +68,7 @@ extern "C" void PlyrTurnUpdateTwist(Object_80039F5C *p)
     PlyrTurnApply(p);
 }
 
-extern "C" int PlyrTurnGetAngle(Object_80039F5C *p, int which)
+extern "C" int PlyrTurnGetAngle(PlyrInfo_t *p, int which)
 {
     return p->mTurn.mAngle[which];
 }

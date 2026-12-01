@@ -5,7 +5,7 @@
    change swaps in without a pop. */
 
 #include "engine/viewport.h"
-#include "game/Object_8003DEC4.h"
+#include "game/PlyrObj.h"
 #include "game/FEPlyrModel.h"
 #include "game/Object_8008044C.h"
 #include "game/FEPlyrLoad.h"
@@ -56,12 +56,12 @@ void BallModelRegisterType(int a);
 void BallModelUnregisterType(void);
 int BallModelDraw(FEPlyrScene_t *pObject, int a);
 void PlyrPoseSetFromModel(FEPlyrModel_t *pRecord);
-void PlyrPoseGetAttachTransform(Object_8003DEC4 *pObject, void *a, void *b);
-void PlyrPoseBlendEntries(Object_8003DEC4 *pObject, int a);
-void PlyrPoseBlendRootAngles(Object_8003DEC4 *pObject, void *a, unsigned short b, void *c);
-void PlyrPoseBlendRawEntries(Object_8003DEC4 *pObject, int a, unsigned int b);
-void PlyrPoseSetBlend(Object_8003DEC4 *pObject, int a);
-void PlyrPoseUpdate(Object_8003DEC4 *pObject);
+void PlyrPoseGetAttachTransform(PlyrObj_t *pObject, void *a, void *b);
+void PlyrPoseBlendEntries(PlyrObj_t *pObject, int a);
+void PlyrPoseBlendRootAngles(PlyrObj_t *pObject, void *a, unsigned short b, void *c);
+void PlyrPoseBlendRawEntries(PlyrObj_t *pObject, int a, unsigned int b);
+void PlyrPoseSetBlend(PlyrObj_t *pObject, int a);
+void PlyrPoseUpdate(PlyrObj_t *pObject);
 void PlayerLookSetGear(int index, int a, int b);
 void FEPlyrQueuePoseTransition(FEPlyrModel_t *pRecord, unsigned int a);
 void FEPlyrResetPoseTransitions(void);
@@ -141,7 +141,7 @@ extern "C" {
 void FEPlyrPlayAnim(int index, int a, int b);
 static void _FEPlyrStopMove(int index);
 
-static void _FEPlyrSetupModel(int index, Object_8003DEC4 *pObject)
+static void _FEPlyrSetupModel(int index, PlyrObj_t *pObject)
 {
     FEPlyrPlacement_t *pState = &_FEPlyr_aPlacement[index];
     FEPlyrModel_t *pRecord;
@@ -171,7 +171,7 @@ static void _FEPlyrSetupModel(int index, Object_8003DEC4 *pObject)
     FEPlyrPlayAnim(index, 82, 0);
 }
 
-static void _FEPlyrUpdatePartAnims(FEPlyrModel_t *pRecord, Object_8003DEC4 *pObject, float step)
+static void _FEPlyrUpdatePartAnims(FEPlyrModel_t *pRecord, PlyrObj_t *pObject, float step)
 {
     unsigned int i;
 
@@ -191,7 +191,7 @@ static void _FEPlyrUpdatePartAnims(FEPlyrModel_t *pRecord, Object_8003DEC4 *pObj
 
 static void _FEPlyrUpdateAnims(FEPlyrModel_t *pRecord, float step)
 {
-    Object_8003DEC4 *pObject = pRecord->mUnknown4;
+    PlyrObj_t *pObject = pRecord->mUnknown4;
     int result;
 
     PlyrStateQueueUpdate(0, (State_80039F5C *)pRecord->mUnknown3048, pRecord, 0);
@@ -225,13 +225,13 @@ static void _FEPlyrScreenToWorld(float x, float y, float z, float *pOut)
     Vec3RotateZYX(pOut, pOut, 0x400000, 0, -0x400000);
 }
 
-static void _FEPlyrBuildTransform(Object_8003DEC4 *pObject);
+static void _FEPlyrBuildTransform(PlyrObj_t *pObject);
 
 static void _FEPlyrUpdateModel(int index, unsigned int step)
 {
     FEPlyrPlacement_t *pState = &_FEPlyr_aPlacement[index];
     FEPlyrModel_t *pRecord = &_FEPlyr_aModels[index];
-    Object_8003DEC4 *pObject = pRecord->mUnknown4;
+    PlyrObj_t *pObject = pRecord->mUnknown4;
 
     pObject->mUnknown24 = pState->mUnknown16 * (float)pState->mUnknown24 * (1.0f / 72.0f);
     pObject->mUnknown24 = (pObject->mUnknown24 - pState->mUnknown16) * pState->mUnknown20 + pState->mUnknown16;
@@ -263,7 +263,7 @@ static void _FEPlyrUpdateModel(int index, unsigned int step)
     }
 }
 
-static void _FEPlyrBuildTransform(Object_8003DEC4 *pObject)
+static void _FEPlyrBuildTransform(PlyrObj_t *pObject)
 {
     MatPushUnit();
     MatRotX(0x400000);
@@ -278,7 +278,7 @@ static void _FEPlyrBuildTransform(Object_8003DEC4 *pObject)
 static void _FEPlyrDrawModel(int index, float a, float b, float c, float d)
 {
     FEPlyrModel_t *pRecord = &_FEPlyr_aModels[index];
-    Object_8003DEC4 *pObject = pRecord->mUnknown4;
+    PlyrObj_t *pObject = pRecord->mUnknown4;
     float projection[4][4];
     float view[4][4];
 
@@ -326,7 +326,7 @@ static void _FEPlyrRender(int index, float a, float b, float c, float d)
 static void _FEPlyrSetHoldFlag(int index, int enable)
 {
     FEPlyrModel_t *pRecord;
-    Object_8003DEC4 *pObject;
+    PlyrObj_t *pObject;
 
     if (index < 0 || index >= _FEPlyr_iCount) {
         return;
@@ -466,7 +466,7 @@ void FEPlyrSetHeight(int index, unsigned int value);
 
 void FEPlyrSetPlayer(int index, int a, int b)
 {
-    Object_8003DEC4 *pObject = PlyrObjsGet(index);
+    PlyrObj_t *pObject = PlyrObjsGet(index);
     char buffer[28];
 
     PlayerDbSeekId(&_FEPlyr_PlayerCursor, a, 0);
@@ -501,7 +501,7 @@ void FEPlyrUpdate(void)
         }
         PlaTexCacheUpdate();
         if (_FEPlyr_bPairMode && _FEPlyr_bSwapPending) {
-            Object_8003DEC4 *pObject = PlyrObjsGet(_FEPlyr_iBackIndex);
+            PlyrObj_t *pObject = PlyrObjsGet(_FEPlyr_iBackIndex);
 
             if (FEPlyrLoadIsQueued(_FEPlyr_iBackIndex) == 0 && FEPlyrLoadIsShown(pObject)) {
                 int index = _FEPlyr_iFrontIndex;

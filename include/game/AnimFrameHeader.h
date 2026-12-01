@@ -1,7 +1,7 @@
 #ifndef GAME_ANIMFRAMEHEADER_H
 #define GAME_ANIMFRAMEHEADER_H
 
-#include "game/Object_8003DEC4.h"
+#include "game/PlyrObj.h"
 #include "game/AnimQuantContext.h"
 
 /* Encoded frame blocks start with a count byte whose top two bits flag the

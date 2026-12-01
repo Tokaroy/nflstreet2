@@ -1,6 +1,6 @@
 /* Selects approach commands and advances lane movement during player alignment. */
 
-#include "game/Object_80039F5C.h"
+#include "game/PlyrInfo.h"
 #include "game/ScrmPlayResult.h"
 #include "game/AudmonEvent.h"
 #include "game/ScrmGetTeamPlayerCount.h"
@@ -28,21 +28,21 @@ FieldPoint_t ScrmGetTeamSetupSpot(int);
 void Vec2Sub(void *, void *, void *);
 int MathArcTan2(float, float);
 int MathAngleDiff(int, int);
-int PlyrTurnAnimFindArrive(Object_80039F5C *, int *, FieldPoint_t, int, int);
-int PlyrTurnAnimFindStart(Object_80039F5C *, int *, FieldPoint_t, int, int);
-int PlyrTurnAnimBegin(Object_80039F5C *, int, FieldPoint_t, int, int);
-void PlayerReleaseJointCtrls(Object_80039F5C *);
-int PlayerActionIsFacingPoint(Object_80039F5C *, FieldPoint_t *, float);
-void PlyrAlignStartShuffle(Object_80039F5C *, PlyrAlignApproachState_t *, int, float);
-void PlyrTurnSetTarget(Object_80039F5C *, int, int, int, float);
+int PlyrTurnAnimFindArrive(PlyrInfo_t *, int *, FieldPoint_t, int, int);
+int PlyrTurnAnimFindStart(PlyrInfo_t *, int *, FieldPoint_t, int, int);
+int PlyrTurnAnimBegin(PlyrInfo_t *, int, FieldPoint_t, int, int);
+void PlayerReleaseJointCtrls(PlyrInfo_t *);
+int PlayerActionIsFacingPoint(PlyrInfo_t *, FieldPoint_t *, float);
+void PlyrAlignStartShuffle(PlyrInfo_t *, PlyrAlignApproachState_t *, int, float);
+void PlyrTurnSetTarget(PlyrInfo_t *, int, int, int, float);
 int ScrmGetDefenseTeam(void);
 int ScrmGetOffenseTeam(void);
-int AssignFindNearestInLane(Object_80039F5C *, int, void *, int, float, int, float);
-int PlayerActionIsNearLine(Object_80039F5C *);
-void PlayerPathStartSideAnim(Object_80039F5C *, int, int);
-int PlayerPathIsLaneClear(Object_80039F5C *, FieldPoint_t *);
+int AssignFindNearestInLane(PlyrInfo_t *, int, void *, int, float, int, float);
+int PlayerActionIsNearLine(PlyrInfo_t *);
+void PlayerPathStartSideAnim(PlyrInfo_t *, int, int);
+int PlayerPathIsLaneClear(PlyrInfo_t *, FieldPoint_t *);
 
-void PlyrAlignMoveToTarget(Object_80039F5C *player, FieldPoint_t *target, int angle) {
+void PlyrAlignMoveToTarget(PlyrInfo_t *player, FieldPoint_t *target, int angle) {
   PlyrAlignApproachState_t *state = (PlyrAlignApproachState_t *)&player->mUnknown336;
   FieldPoint_t goal;
   FieldPoint_t delta;
@@ -197,7 +197,7 @@ void PlyrAlignMoveToTarget(Object_80039F5C *player, FieldPoint_t *target, int an
     state->unk_0x1 = 0;
   }
 }
-void PlyrAlignUpdateLane(Object_80039F5C *player) {
+void PlyrAlignUpdateLane(PlyrInfo_t *player) {
   PlyrAlignApproachState_t *state = (PlyrAlignApproachState_t *)&player->mUnknown336;
   FieldPoint_t delta;
   switch (state->mLanePhase) {

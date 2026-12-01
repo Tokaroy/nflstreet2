@@ -2,9 +2,9 @@
 // module that predicts the offense's play.
 
 
-extern "C" void DefCoverInterruptPlayer(Object_80039F5C *p)
+extern "C" void DefCoverInterruptPlayer(PlyrInfo_t *p)
 {
-    Message_800F01CC message;
+    PlyrStateMsg_t message;
 
     memset(&message, 0, sizeof(message));
     message.mId = 11;
@@ -59,7 +59,7 @@ extern "C" int DefCoverComputeStrongSide(State_8011F4EC *p)
     int carrierId = PlayMotionGetSelectedRef();
 
     do {
-        Object_80039F5C *pObject = PlyrGet(team, p->mUnknown199[i]);
+        PlyrInfo_t *pObject = PlyrGet(team, p->mUnknown199[i]);
         FieldPoint_t pos;
 
         if ((pObject->mFlags & 0x40000) || carrierId == pObject->mId) {
@@ -102,13 +102,13 @@ extern "C" void DefCoverClearState(State_8011F4EC *p)
     }
 }
 
-extern "C" int DefCoverShouldSwitchMark(Object_80039F5C *p, Object_80039F5C *pOther)
+extern "C" int DefCoverShouldSwitchMark(PlyrInfo_t *p, PlyrInfo_t *pOther)
 {
     int result = 0;
 
     if (p != 0 && pOther != 0 && SyncRandGetFloat(0) < p->mRatings[8] / 255.0f
         && DefCoverIsFacingPlayer(p, pOther, 0x400000) != 0) {
-        Object_80039F5C *pCarrier = BallGetCurrentHolder();
+        PlyrInfo_t *pCarrier = BallGetCurrentHolder();
 
         if (pCarrier != 0) {
             FieldPoint_t carrierDelta;
@@ -224,11 +224,11 @@ extern "C" void DefCoverUpdate(void)
     }
 }
 
-extern "C" int DefCoverGetBallSituation(Object_80039F5C *p)
+extern "C" int DefCoverGetBallSituation(PlyrInfo_t *p)
 {
     int check = 0;
     Ball_t *pBall = BallGetCurrent();
-    Object_80039F5C *pCarrier = BallGetCurrentHolder();
+    PlyrInfo_t *pCarrier = BallGetCurrentHolder();
 
     if (pCarrier != 0) {
         if (pCarrier->mIdBytes[3] == 1) {
@@ -240,7 +240,7 @@ extern "C" int DefCoverGetBallSituation(Object_80039F5C *p)
             pending = PlyrStateQueueFind(0, pCarrier->mpState, 18, 0xFFFF);
             if (pending != 0xFFFF || PlyrStateQueueFind(0, pCarrier->mpState, 15, 0xFFFF) != pending
                 || AssignIsPlayType2() != 0) {
-                Object_80039F5C *pTarget;
+                PlyrInfo_t *pTarget;
                 FieldPoint_t ball;
 
                 if (pCarrier->mFlags & 0x8000) {
@@ -274,7 +274,7 @@ extern "C" int DefCoverGetBallSituation(Object_80039F5C *p)
             if (check != 0) {
                 unsigned int limit = GameSkillGetBallReactFrames(p->mIdBytes[2]);
                 int kind = AssignPursueGet()->mpUnknown12[p->mIdBytes[1]];
-                Object_80039F5C *pHolder;
+                PlyrInfo_t *pHolder;
 
                 if (kind == 4) {
                     limit += 15;
@@ -318,14 +318,14 @@ extern "C" void DefCoverResetDefenders(void)
 {
     int i = 0;
     int team = ScrmGetDefenseTeam();
-    Message_800F01CC message;
+    PlyrStateMsg_t message;
     int count;
 
     memset(&message, 0, sizeof(message));
     message.mId = 2;
     count = ScrmGetActivePlayerCount(team);
     for (; i < count; i++) {
-        Object_80039F5C *p = PlyrGet(team, (unsigned char)i);
+        PlyrInfo_t *p = PlyrGet(team, (unsigned char)i);
 
         PlyrClearPendingMsg(p, 0);
         switch (p->mpState->mId) {
@@ -371,8 +371,8 @@ extern "C" void DefCoverSortReceivers(void)
         do {
             swapped = 0;
             for (i = 0; i <= 1; i++) {
-                Object_80039F5C *pA = PlyrGet(team, p->mUnknown19F[i]);
-                Object_80039F5C *pB = PlyrGet(team, p->mUnknown19F[i + 1]);
+                PlyrInfo_t *pA = PlyrGet(team, p->mUnknown19F[i]);
+                PlyrInfo_t *pB = PlyrGet(team, p->mUnknown19F[i + 1]);
 
                 if (pA->mMotion.mPos.mY < pB->mMotion.mPos.mY) {
                     unsigned char temp = p->mUnknown19F[i];
@@ -391,7 +391,7 @@ extern "C" void DefCoverBuildZones(void)
 {
     State_8011F4EC *p = fn_8011F4EC();
     Box_8009E674 *pBoxes;
-    Vector_80039F5C pos;
+    Vec3_t pos;
     FieldPoint_t ball;
     float offset;
     int i;
@@ -456,7 +456,7 @@ extern "C" int DefCoverGetStrongSide(void)
 
 /* Centre of zone box index of the play state; boxes 14-23 take their depth
    halfway between the box edge and the spot ScrmGetBallSpot returns. */
-extern "C" void DefCoverGetZoneCenter(Object_80039F5C *p, int index, FieldPoint_t *pOut)
+extern "C" void DefCoverGetZoneCenter(PlyrInfo_t *p, int index, FieldPoint_t *pOut)
 {
     State_8011F4EC *pState = fn_8011F4EC();
     Box_8009E674 *pBox = &pState->mUnknown18[index];
@@ -473,7 +473,7 @@ extern "C" void DefCoverGetZoneCenter(Object_80039F5C *p, int index, FieldPoint_
    not 31 or 32) whose spot lies inside zone box index. For boxes 0-9 the
    box's mUnknown4 edge is first lowered to 3 below p's depth, then raised to
    at least 4 past ScrmGetBallSpot's depth. Returns the new count. */
-extern "C" unsigned char DefCoverFindZoneReceivers(Object_80039F5C *p, unsigned int index)
+extern "C" unsigned char DefCoverFindZoneReceivers(PlyrInfo_t *p, unsigned int index)
 {
     State_8011F4EC *pState = fn_8011F4EC();
     float depth = ScrmGetBallSpot().mY;
@@ -498,7 +498,7 @@ extern "C" unsigned char DefCoverFindZoneReceivers(Object_80039F5C *p, unsigned 
     pState->mUnknown1A3 = 0;
     pState->mUnknown1A4 = 0;
     for (i = 0; i < pState->mUnknown198; i++) {
-        Object_80039F5C *pPlayer = PlyrGet(team, pState->mUnknown199[i]);
+        PlyrInfo_t *pPlayer = PlyrGet(team, pState->mUnknown199[i]);
 
         if (pPlayer->mpState->mId != 31 && pPlayer->mpState->mId != 32 && pState->mUnknown19C[i] != 0) {
             FieldPoint_t at;
@@ -515,10 +515,10 @@ extern "C" unsigned char DefCoverFindZoneReceivers(Object_80039F5C *p, unsigned 
 
 /* Returns the index-th player of the play state's roster list after sorting
    it by depth (mode 1), and that player's spot through pOut. */
-extern "C" Object_80039F5C *DefCoverGetZoneReceiverByDepth(unsigned int index, FieldPoint_t *pOut)
+extern "C" PlyrInfo_t *DefCoverGetZoneReceiverByDepth(unsigned int index, FieldPoint_t *pOut)
 {
     State_8011F4EC *pState;
-    Object_80039F5C *p;
+    PlyrInfo_t *p;
 
     if (pOut != 0) {
         pOut->mX = pOut->mY = 0.0f;
@@ -536,7 +536,7 @@ extern "C" Object_80039F5C *DefCoverGetZoneReceiverByDepth(unsigned int index, F
 
                 swapped = 0;
                 for (i = 0; i < pState->mUnknown1A3 - 1; i++) {
-                    Object_80039F5C *pB;
+                    PlyrInfo_t *pB;
                     FieldPoint_t a;
                     FieldPoint_t b;
 
@@ -564,10 +564,10 @@ extern "C" Object_80039F5C *DefCoverGetZoneReceiverByDepth(unsigned int index, F
     return p;
 }
 
-extern "C" Object_80039F5C *DefCoverGetZoneReceiverBySide(unsigned int index, int side, FieldPoint_t *pOut)
+extern "C" PlyrInfo_t *DefCoverGetZoneReceiverBySide(unsigned int index, int side, FieldPoint_t *pOut)
 {
     State_8011F4EC *pState = fn_8011F4EC();
-    Object_80039F5C *p;
+    PlyrInfo_t *p;
     int team;
     int n;
 
@@ -582,7 +582,7 @@ extern "C" Object_80039F5C *DefCoverGetZoneReceiverBySide(unsigned int index, in
 
             swapped = 0;
             for (i = 0; i < pState->mUnknown1A3 - 1; i++) {
-                Object_80039F5C *pB;
+                PlyrInfo_t *pB;
                 FieldPoint_t a;
                 FieldPoint_t b;
 
@@ -619,7 +619,7 @@ extern "C" Object_80039F5C *DefCoverGetZoneReceiverBySide(unsigned int index, in
     return p;
 }
 
-extern "C" int DefCoverIsZoneReceiver(Object_80039F5C *p)
+extern "C" int DefCoverIsZoneReceiver(PlyrInfo_t *p)
 {
     State_8011F4EC *pState = fn_8011F4EC();
     unsigned char id = p->mIdBytes[1];
@@ -643,7 +643,7 @@ extern "C" int DefCoverGetZoneSideline(int index)
     return pEntry->mUnknownC == ScrmGetSidelineX() ? 0 : -1;
 }
 
-extern "C" int DefCoverIsFacingPlayer(Object_80039F5C *p, Object_80039F5C *pOther, int angle)
+extern "C" int DefCoverIsFacingPlayer(PlyrInfo_t *p, PlyrInfo_t *pOther, int angle)
 {
     FieldPoint_t delta;
 
@@ -651,9 +651,9 @@ extern "C" int DefCoverIsFacingPlayer(Object_80039F5C *p, Object_80039F5C *pOthe
     return MathAngleDiff(MathArcTan2(delta.mY, delta.mX), p->mMotion.mFacing) < angle;
 }
 
-extern "C" int DefCoverIsBallInView(Object_80039F5C *p, int angle)
+extern "C" int DefCoverIsBallInView(PlyrInfo_t *p, int angle)
 {
-    Vector_80039F5C ball;
+    Vec3_t ball;
     FieldPoint_t delta;
     int heading;
 
@@ -663,7 +663,7 @@ extern "C" int DefCoverIsBallInView(Object_80039F5C *p, int angle)
     return MathAngleDiff(heading, p->mMotion.mFacing + PlyrTurnGetAngle(p, 0)) < angle;
 }
 
-extern "C" int DefCoverIsPlayingBall(Object_80039F5C *p)
+extern "C" int DefCoverIsPlayingBall(PlyrInfo_t *p)
 {
     if (p->mpState->mId == 28 || p->mUnknown16 == 2) {
         return 1;
@@ -671,10 +671,10 @@ extern "C" int DefCoverIsPlayingBall(Object_80039F5C *p)
     return 0;
 }
 
-extern "C" float DefCoverGetInterceptTime(Vector_80039F5C *p, Pair_802270A4 *pVelocity,
-                              Vector_80039F5C *pOther, float speed)
+extern "C" float DefCoverGetInterceptTime(Vec3_t *p, Pair_802270A4 *pVelocity,
+                              Vec3_t *pOther, float speed)
 {
-    Vector_80039F5C delta;
+    Vec3_t delta;
     Vec3Sub(&delta, pOther, p);
     float distance = Vec2Magnitude(&delta);
     float velocity = Vec2Magnitude(pVelocity);
@@ -700,16 +700,16 @@ extern "C" float DefCoverGetInterceptTime(Vector_80039F5C *p, Pair_802270A4 *pVe
    DefCoverScaleBallChance, CatchUpAdjustDefendBallChance and GameSkillScaleDefendChance and scaled by _DefPred_fEarlyBallChanceScale under
    the AssignEngageSysGetFrames threshold, then rolled against rating 8. With no current
    target it returns 1. */
-extern "C" int DefCoverRollPlayBall(Object_80039F5C *p)
+extern "C" int DefCoverRollPlayBall(PlyrInfo_t *p)
 {
     unsigned int chance = 0;
     FieldPoint_t ballSpot = ScrmGetBallSpot();
     int result = 0;
     Ball_t *pBall = BallGetCurrent();
-    Vector_80039F5C landing;
-    Vector_80039F5C velocity;
+    Vec3_t landing;
+    Vec3_t velocity;
     unsigned char state;
-    Object_80039F5C *pTarget;
+    PlyrInfo_t *pTarget;
 
     BallGetVelocity(pBall, &velocity);
     BallGetLandingPoint(pBall, &landing);
@@ -720,7 +720,7 @@ extern "C" int DefCoverRollPlayBall(Object_80039F5C *p)
 
         switch (state) {
         case 22: {
-            Object_80039F5C *pMark = PlyrRefGetPlayer(&p->mUnknown336);
+            PlyrInfo_t *pMark = PlyrRefGetPlayer(&p->mUnknown336);
             int facing = DefCoverIsBallInView(p, GameSkillGetVisionAngle(p->mIdBytes[2], 0));
 
             if (pTarget == pMark || (pMark != 0 && pMark->mpState->mId == 23)) {
@@ -783,7 +783,7 @@ extern "C" void DefCoverScaleBallChance(unsigned int *pValue)
 {
     float scale = 0.25f;
     Ball_t *pBall;
-    Vector_80039F5C spot;
+    Vec3_t spot;
 
     pBall = BallGetCurrent();
     if (pBall != 0 && BallGetLandingPoint(pBall, &spot) != 0) {
@@ -847,10 +847,10 @@ extern "C" int DefCoverIsAlignHeld(void)
     return fn_8011F4EC()->mUnknown10;
 }
 
-extern "C" int DefCoverFindSwitchReceiver(Object_80039F5C *p, Object_80039F5C **ppOut)
+extern "C" int DefCoverFindSwitchReceiver(PlyrInfo_t *p, PlyrInfo_t **ppOut)
 {
     unsigned int i;
-    Object_80039F5C *pOther;
+    PlyrInfo_t *pOther;
     int index;
     int id;
 
@@ -892,7 +892,7 @@ extern "C" int DefCoverFindSwitchReceiver(Object_80039F5C *p, Object_80039F5C **
    forced to 30 and the move kind picks a fixed angle (or p's motion
    +32 heading). In other states the step follows that heading with a
    length from rating 4, lbl_803ED6CC and gPlyrMoveFwdSpeed, times distance. */
-extern "C" void DefCoverPredictSpot(Object_80039F5C *p, FieldPoint_t *pOut, unsigned int distance, int predict)
+extern "C" void DefCoverPredictSpot(PlyrInfo_t *p, FieldPoint_t *pOut, unsigned int distance, int predict)
 {
     if (p != 0) {
         if (pOut != 0) {
@@ -986,19 +986,19 @@ static inline void _DefPredAssert(int)
    rating 3 against a distance-weighted chance and sends message 23 with
    the ball index. Returns whether a message was sent. */
 
-extern "C" int DefCoverTryPlayLandingBall(Object_80039F5C *p)
+extern "C" int DefCoverTryPlayLandingBall(PlyrInfo_t *p)
 {
     int sent = 0;
     Ball_t *pBall = BallGetCurrent();
 
     if ((unsigned short)BallStateGet(pBall, 0) == 4 && (ScrmTestPlayFlag(24) || ScrmTestPlayFlag(11) || ScrmTestPlayFlag(12))) {
-        Vector_80039F5C spot;
+        Vec3_t spot;
         float distance;
 
         BallGetLandingPoint(pBall, &spot);
         distance = Vec2Distance(&spot, &p->mMotion.mPos);
         if (distance < _DefPred_fLooseBallRange) {
-            Message_800F01CC message;
+            PlyrStateMsg_t message;
 
             if (p->mIdBytes[2] == ScrmGetDefenseTeam()) {
                 short rating = p->mRatings[8];
@@ -1029,7 +1029,7 @@ extern "C" int DefCoverTryPlayLandingBall(Object_80039F5C *p)
     return sent;
 }
 
-extern "C" int DefCoverRollAnticipate(Object_80039F5C *p, Object_80039F5C *pOther)
+extern "C" int DefCoverRollAnticipate(PlyrInfo_t *p, PlyrInfo_t *pOther)
 {
     int result = 0;
     short *pRatings = pOther->mRatings;
@@ -1042,21 +1042,21 @@ extern "C" int DefCoverRollAnticipate(Object_80039F5C *p, Object_80039F5C *pOthe
     return result;
 }
 
-extern "C" int DefCoverIsMatchupMan(Object_80039F5C *p)
+extern "C" int DefCoverIsMatchupMan(PlyrInfo_t *p)
 {
     int result = 0;
     PlayBookFormation_t *pObject = PlayBookGetFormation(p->mIdBytes[2]);
 
     if (p->mIdBytes[2] == ScrmGetDefenseTeam()) {
-        Message_800F01CC *pRecord = HotRtGetPlayerMessages(p);
+        PlyrStateMsg_t *pRecord = HotRtGetPlayerMessages(p);
 
         if (pRecord == 0) {
             if (pObject->mUnknown8.mUnknownF == 0) {
-                pRecord = (Message_800F01CC *)PlayAlignGetRoute(PlayBookGetPlay(p->mIdBytes[2]), p->mId >> 8 & 0xFF, p->mId >> 16 & 0xFF);
+                pRecord = (PlyrStateMsg_t *)PlayAlignGetRoute(PlayBookGetPlay(p->mIdBytes[2]), p->mId >> 8 & 0xFF, p->mId >> 16 & 0xFF);
             } else {
                 unsigned char index = PlaySetGetEntry(pObject, p->mIdBytes[1], 0)->mUnknownB;
 
-                pRecord = (Message_800F01CC *)PlayAlignGetRoute(PlayBookGetPlay(p->mIdBytes[2]), p->mIdBytes[2], index);
+                pRecord = (PlyrStateMsg_t *)PlayAlignGetRoute(PlayBookGetPlay(p->mIdBytes[2]), p->mIdBytes[2], index);
             }
         }
         if ((pRecord->mId & ~0x80) == 22 && (pRecord->mUnknown1[1] & 8)) {
@@ -1225,7 +1225,7 @@ extern "C" void DefPredRefreshRatings(void)
     for (int team = 0; team <= 1; team++) {
         int count = ScrmGetTeamPlayerCount((unsigned char)team);
         for (int i = 0; i < count; i++) {
-            Object_80039F5C *p = PlyrGet((unsigned char)team, (unsigned short)i);
+            PlyrInfo_t *p = PlyrGet((unsigned char)team, (unsigned short)i);
             PlyrRestoreRatings((PlyrRatings_t *)p->mRatings,
                          (const PlyrRatings_t *)p->mUnknown3020);
             PlyrAdjustRatings(p->mRatings, (unsigned char)team, (unsigned char)i, &p->mUnknown2900);

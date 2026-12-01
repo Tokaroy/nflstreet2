@@ -71,8 +71,8 @@ extern "C" void PlyrIKSolveChain(PlyrIKEntry_t *p, void *pResult, float *pTarget
 
 extern "C" void PlyrIKUpdateEntry(PlyrIKEntry_t *p)
 {
-    Vector_80039F5C *pMax;
-    Vector_80039F5C *pAccel;
+    Vec3_t *pMax;
+    Vec3_t *pAccel;
 
     if (p->mpUnknown14 != 0) {
         PlyrIKSolveChain(p, _PlyrIK_aJoints, &p->mUnknown18.mX);
@@ -162,7 +162,7 @@ extern "C" void PlyrIKSetupEntry(PlyrIKEntry_t *p, int index, AnimPose_t *pPose,
     pEntry->mUnknown3D = c;
 }
 
-extern "C" void PlyrIKSetTarget(PlyrIKEntry_t *pEntries, int index, Vector_80039F5C *pTarget, unsigned int count)
+extern "C" void PlyrIKSetTarget(PlyrIKEntry_t *pEntries, int index, Vec3_t *pTarget, unsigned int count)
 {
     PlyrIKEntry_t *p = &pEntries[index];
 
@@ -172,7 +172,7 @@ extern "C" void PlyrIKSetTarget(PlyrIKEntry_t *pEntries, int index, Vector_80039
             p->mUnknown18.mX = pTarget->mX;
             p->mUnknown18.mY = pTarget->mY;
             p->mUnknown18.mZ = pTarget->mZ;
-            Vector_80039F5C *pVector = &p->mUnknown24;
+            Vec3_t *pVector = &p->mUnknown24;
 
             pVector->mX = pVector->mY = pVector->mZ = 0.0f;
             p->mUnknown3C = 1;

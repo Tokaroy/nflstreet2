@@ -24,7 +24,7 @@ struct CtrlSelArgs_t {
 };
 
 extern "C" {
-int SndgSfxPlay(int index, Vector_80039F5C *pPos);
+int SndgSfxPlay(int index, Vec3_t *pPos);
 int MsgGameFindActivePort(void);
 int sprintf(char *pBuffer, const char *pFormat, ...);
 int ConGetChannelInfo(int a, int b);

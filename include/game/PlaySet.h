@@ -3,15 +3,15 @@
 
 #include "game/PlayBookDb.h"
 
-struct Object_80039F5C;
+struct PlyrInfo_t;
 
 extern "C" {
 PlayBookPosition_t *PlaySetGetEntry(PlayBookFormation_t *pObject, unsigned int index, const char **ppNames);
 int PlaySetGetNextOrder(PlayBookFormation_t *pObject, unsigned char index);
 int PlaySetGetPrevOrder(PlayBookFormation_t *pObject, unsigned char index);
 void PlaySetGetEntryRoles(PlayBookFormation_t *pObject, unsigned char index, unsigned char *pA, unsigned char *pB);
-Object_80039F5C *PlaySetGetKeyPlayer(PlayBookFormation_t *pObject);
-void PlaySetPointToRoleMate(Object_80039F5C *p);
+PlyrInfo_t *PlaySetGetKeyPlayer(PlayBookFormation_t *pObject);
+void PlaySetPointToRoleMate(PlyrInfo_t *p);
 }
 
 #endif

@@ -68,7 +68,7 @@ extern "C" void PlyrDbLoadTeamRecords(QueryCursor cursor, int team, unsigned sho
         }
         if (i <= 6) {
             unsigned short index = PlyrFindIdIndex(pValues, id);
-            Object_80039F5C *p = PlyrGet(team, index);
+            PlyrInfo_t *p = PlyrGet(team, index);
 
             PlyrLoadDbRecord(cursor, i, &p->mUnknown2900);
             p->mUnknown508 = p->mUnknown2904Float;

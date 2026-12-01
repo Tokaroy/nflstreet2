@@ -5,8 +5,8 @@
    when to cut it off, and without a defender takes a pocket spot by its lineup slot. */
 
 #include <math.h>
-#include "game/Object_80039F5C.h"
-#include "game/Input_800B6D34.h"
+#include "game/PlyrInfo.h"
+#include "game/PlyrCtrlInput.h"
 #include "game/ScrmGetBallSpot.h"
 #include <string.h>
 #include "game/Ball.h"
@@ -19,44 +19,44 @@ struct PassBlockControl_t {
 };
 
 extern "C" {
-void PlyrSteerAroundBlocker(Object_80039F5C *, Object_80039F5C *, PassBlockControl_t *);
-int AssignEngageIsInContact(Object_80039F5C *);
-int AssignIsInLane(Object_80039F5C *, Object_80039F5C *, int, float, float);
-Object_80039F5C *AssignFindNearestAhead(Object_80039F5C *, float *, int, float, float, int);
+void PlyrSteerAroundBlocker(PlyrInfo_t *, PlyrInfo_t *, PassBlockControl_t *);
+int AssignEngageIsInContact(PlyrInfo_t *);
+int AssignIsInLane(PlyrInfo_t *, PlyrInfo_t *, int, float, float);
+PlyrInfo_t *AssignFindNearestAhead(PlyrInfo_t *, float *, int, float, float, int);
 
 extern float gPlyrMoveFwdSpeed;
 unsigned int AssignEngageSysGetFrames(void);
-void AssignEngageSetMode(Object_80039F5C *, int);
-void AssignEngageStart(Object_80039F5C *, Object_80039F5C *, int, int);
+void AssignEngageSetMode(PlyrInfo_t *, int);
+void AssignEngageStart(PlyrInfo_t *, PlyrInfo_t *, int, int);
 int ScrmIsNotReplay(void);
-int DefCoverTryPlayLandingBall(Object_80039F5C *);
+int DefCoverTryPlayLandingBall(PlyrInfo_t *);
 int AssignIsSnapPlayType2Or17(void);
 int AssignIsPlayType2(void);
-int PlyrTryQueueMsg62(Object_80039F5C *, int, short);
+int PlyrTryQueueMsg62(PlyrInfo_t *, int, short);
 int ScrmUsesBothTeams(void);
 int PracticeIsActive(void);
 int PracticeIsDefenseOff(void);
-void PassBlockSteer(Object_80039F5C *, Object_80039F5C *, PassBlockControl_t *, FieldPoint_t);
-int AssignEngageIsFree(Object_80039F5C *);
-int PlyrCtrlStateInput(Object_80039F5C *);
-int PlyrCtrlSwitchInput(Object_80039F5C *);
-void PlyrCtrlSteer(Object_80039F5C *, Input_800B6D34 *);
+void PassBlockSteer(PlyrInfo_t *, PlyrInfo_t *, PassBlockControl_t *, FieldPoint_t);
+int AssignEngageIsFree(PlyrInfo_t *);
+int PlyrCtrlStateInput(PlyrInfo_t *);
+int PlyrCtrlSwitchInput(PlyrInfo_t *);
+void PlyrCtrlSteer(PlyrInfo_t *, PlyrCtrlInput_t *);
 
-void AssignEngageEnd(Object_80039F5C *);
+void AssignEngageEnd(PlyrInfo_t *);
 float ScrmGetSidelineX(void);
 int MathArcTan2(float, float);
 int MathAngleDiff(int, int);
 float Vec2Distance(void *, void *);
 void Vec2Sub(void *, void *, void *);
 float Vec2Magnitude(void *);
-int AssignGetPursuitHeading(Object_800B26B0 *, Object_800B26B0 *, float *, float, float, int, float);
+int AssignGetPursuitHeading(Motion_t *, Motion_t *, float *, float, float, int, float);
 int AssignIsPlayType21(void);
-Object_80039F5C *BallGetCurrentTarget(void);
-Object_80039F5C *BallGetCurrentHolder(void);
+PlyrInfo_t *BallGetCurrentTarget(void);
+PlyrInfo_t *BallGetCurrentHolder(void);
 int ScrmTestPlayFlag(int);
 int AssignIsPlayType5(void);
-void PlyrTurnSetTarget(Object_80039F5C *, int, int, int, float);
-int AssignIsLaneClear(Object_80039F5C *, Object_80039F5C *, Object_80039F5C **);
+void PlyrTurnSetTarget(PlyrInfo_t *, int, int, int, float);
+int AssignIsLaneClear(PlyrInfo_t *, PlyrInfo_t *, PlyrInfo_t **);
 int ScrmGetDefenseTeam(void);
 unsigned int SyncRandGetRange(unsigned int, unsigned int);
 unsigned char PlayBookGetReceiver(int, unsigned char, unsigned char *);
@@ -67,9 +67,9 @@ unsigned char _PassBlock_cFaceOffsetDeg = 0;
 
 static inline int AngleSub(int a, int b) { return (a - b) & 0xFFFFFF; }
 
-void PassBlockDropBack(Object_80039F5C *p, Object_80039F5C *other, PassBlockControl_t *aim, FieldPoint_t point)
+void PassBlockDropBack(PlyrInfo_t *p, PlyrInfo_t *other, PassBlockControl_t *aim, FieldPoint_t point)
 {
-    Object_800B26B0 *motion = &p->mMotion;
+    Motion_t *motion = &p->mMotion;
     float delta[2];
     aim->mUnknown8 = 0.4f;
     int fallback = 1;
@@ -100,13 +100,13 @@ void PassBlockDropBack(Object_80039F5C *p, Object_80039F5C *other, PassBlockCont
     }
 }
 
-int PassBlockShouldEngage(Object_80039F5C *p, Object_80039F5C *ball, Object_80039F5C *other,
-               FieldPoint_t reference, Vector_80039F5C location, int angle, int otherAngle, float distance)
+int PassBlockShouldEngage(PlyrInfo_t *p, PlyrInfo_t *ball, PlyrInfo_t *other,
+               FieldPoint_t reference, Vec3_t location, int angle, int otherAngle, float distance)
 {
     float delta[2];
     int result = 0;
-    Vector_80039F5C *pos = &p->mMotion.mPos;
-    Vector_80039F5C *otherPos = &other->mMotion.mPos;
+    Vec3_t *pos = &p->mMotion.mPos;
+    Vec3_t *otherPos = &other->mMotion.mPos;
     int reverse = (angle + 0x800000) & 0xFFFFFF;
     Vec2Sub(delta, otherPos, pos);
     if (MathAngleDiff(reverse, MathArcTan2(delta[1], delta[0])) > 0x471C72) {
@@ -121,7 +121,7 @@ int PassBlockShouldEngage(Object_80039F5C *p, Object_80039F5C *ball, Object_8003
                 result = 1;
             } else {
                 if (!ball) {
-                    Object_80039F5C *entry = BallGetCurrentTarget();
+                    PlyrInfo_t *entry = BallGetCurrentTarget();
                     if (entry) {
                         Vec2Sub(delta, otherPos, &entry->mMotion.mPos);
                         otherAngle = MathArcTan2(delta[1], delta[0]);
@@ -137,9 +137,9 @@ int PassBlockShouldEngage(Object_80039F5C *p, Object_80039F5C *ball, Object_8003
     return result;
 }
 
-void PassBlockFormPocket(Object_80039F5C *p, Object_80039F5C *ball, PassBlockControl_t *s, Vector_80039F5C location, FieldPoint_t point)
+void PassBlockFormPocket(PlyrInfo_t *p, PlyrInfo_t *ball, PassBlockControl_t *s, Vec3_t location, FieldPoint_t point)
 {
-    Vector_80039F5C *pos = &p->mMotion.mPos;
+    Vec3_t *pos = &p->mMotion.mPos;
     if (AssignIsPlayType21()) {
         s->mUnknown10 = 0x400000;
         s->mUnknown8 = 0.0f;
@@ -200,13 +200,13 @@ void PassBlockFormPocket(Object_80039F5C *p, Object_80039F5C *ball, PassBlockCon
     else s->mUnknown8 = 0.0f;
 }
 
-void PassBlockSteer(Object_80039F5C *p, Object_80039F5C *other, PassBlockControl_t *s, FieldPoint_t point)
+void PassBlockSteer(PlyrInfo_t *p, PlyrInfo_t *other, PassBlockControl_t *s, FieldPoint_t point)
 {
-    Object_800B26B0 *motion = &p->mMotion;
+    Motion_t *motion = &p->mMotion;
     float distance;
     float nearest;
-    Object_80039F5C *candidate;
-    Vector_80039F5C location;
+    PlyrInfo_t *candidate;
+    Vec3_t location;
     s->mUnknown4 = 99999.0f;
     --s->mUnknown19;
     if (!(s->mUnknown19 & 0x80)) return;
@@ -214,7 +214,7 @@ void PassBlockSteer(Object_80039F5C *p, Object_80039F5C *other, PassBlockControl
     if (rating > 510) rating = 510;
     signed char scaled = (unsigned int)rating >> 1;
     s->mUnknown19 = (255 - scaled) >> 6;
-    Object_80039F5C *ball = BallGetCurrentHolder();
+    PlyrInfo_t *ball = BallGetCurrentHolder();
     if (s->mUnknown1B & 1) {
         nearest = 999.0f;
         for (unsigned char i = 0; i <= 2; ++i) {
@@ -344,7 +344,7 @@ finish:
     PlyrSteerAroundBlocker(p, ball, s);
 }
 
-void PassBlockLeanIntoDefender(Object_80039F5C *p, Object_80039F5C *other)
+void PassBlockLeanIntoDefender(PlyrInfo_t *p, PlyrInfo_t *other)
 {
     if (other) {
         float delta[2];
@@ -360,19 +360,19 @@ void PassBlockLeanIntoDefender(Object_80039F5C *p, Object_80039F5C *other)
     }
 }
 
-void PlyrSteerAroundBlocker(Object_80039F5C *p, Object_80039F5C *, PassBlockControl_t *aim)
+void PlyrSteerAroundBlocker(PlyrInfo_t *p, PlyrInfo_t *, PassBlockControl_t *aim)
 {
-    Object_80039F5C *target;
-    Object_80039F5C *other = PlyrRefGetPlayer(&p->mUnknown1036);
+    PlyrInfo_t *target;
+    PlyrInfo_t *other = PlyrRefGetPlayer(&p->mUnknown1036);
     if (other) {
-        Vector_80039F5C *pos = &p->mMotion.mPos;
+        Vec3_t *pos = &p->mMotion.mPos;
         int clear = AssignIsLaneClear(p, other, &target);
         if (!clear) {
             float delta[2];
             Vec2Sub(delta, &target->mMotion.mPos, pos);
             float distance = Vec2Magnitude(delta);
             if (!(distance >= 2.25f)) {
-                Vector_80039F5C point;
+                Vec3_t point;
                 if (target->mUnknown1032 != 4) {
                     point.mX = target->mMotion.mPos.mX;
                     point.mY = target->mMotion.mPos.mY;
@@ -380,7 +380,7 @@ void PlyrSteerAroundBlocker(Object_80039F5C *p, Object_80039F5C *, PassBlockCont
                     point.mX += target->mMotion.mUnknown40 * 5.0f;
                     point.mY += target->mMotion.mUnknown44 * 5.0f;
                 } else {
-                    Object_80039F5C *linked = PlyrRefGetPlayer(&target->mUnknown1036);
+                    PlyrInfo_t *linked = PlyrRefGetPlayer(&target->mUnknown1036);
                     point.mX = (target->mMotion.mPos.mX + linked->mMotion.mPos.mX) * 0.5f;
                     point.mY = (target->mMotion.mPos.mY + linked->mMotion.mPos.mY) * 0.5f;
                 }
@@ -400,7 +400,7 @@ void PlyrSteerAroundBlocker(Object_80039F5C *p, Object_80039F5C *, PassBlockCont
     }
 }
 
-void PassBlockFlagDefenderAtLine(Object_80039F5C *p, Object_80039F5C *other)
+void PassBlockFlagDefenderAtLine(PlyrInfo_t *p, PlyrInfo_t *other)
 {
     if (other && ScrmTestPlayFlag(13) && !ScrmTestPlayFlag(0) && !BallGetCurrentHolder() && AssignIsPlayType5()) {
         if (!(other->mMotion.mPos.mY - ScrmGetBallSpot().mY >= 2.5f))
@@ -408,7 +408,7 @@ void PassBlockFlagDefenderAtLine(Object_80039F5C *p, Object_80039F5C *other)
     }
 }
 
-int PassBlockEnter(Object_80039F5C *p)
+int PassBlockEnter(PlyrInfo_t *p)
 {
     PassBlockControl_t *s = (PassBlockControl_t *)&p->mUnknown336;
     int *pRole = &p->mUnknown1032;
@@ -469,14 +469,14 @@ int PassBlockEnter(Object_80039F5C *p)
     return 0;
 }
 
-int PassBlockUpdate(Object_80039F5C *p)
+int PassBlockUpdate(PlyrInfo_t *p)
 {
     int apply = 0;
-    Object_80039F5C *ball = BallGetCurrentHolder();
+    PlyrInfo_t *ball = BallGetCurrentHolder();
     PassBlockControl_t *s = (PassBlockControl_t *)&p->mUnknown336;
     Block_8011E240 *block = &p->mBlock1032;
     int result = 0;
-    Message_800F01CC message;
+    PlyrStateMsg_t message;
     if (p == ball) {
         AssignEngageSetMode(p, 0);
         AssignEngageEnd(p);
@@ -518,7 +518,7 @@ int PassBlockUpdate(Object_80039F5C *p)
     if (!(p->mFlags & 0x4000)) {
         FieldPoint_t point;
         point = ScrmGetBallSpot();
-        Object_80039F5C *other = PlyrRefGetPlayer(&block->mUnknown4);
+        PlyrInfo_t *other = PlyrRefGetPlayer(&block->mUnknown4);
         if (block->mUnknown0 != 4 && block->mUnknown0 != 7) {
             if (ball && (ball->mFlags & 0x8000)) s->mUnknown1A = 0;
             if (s->mUnknown1A && !(p->mMotion.mPos.mY <= s->mUnknown4))
@@ -561,14 +561,14 @@ int PassBlockUpdate(Object_80039F5C *p)
     return result;
 }
 
-int PassBlockExit(Object_80039F5C *p)
+int PassBlockExit(PlyrInfo_t *p)
 {
     AssignEngageSetMode(p, 0);
     AssignEngageEnd(p);
     return 1;
 }
 
-int PassBlockInput(Object_80039F5C *p)
+int PassBlockInput(PlyrInfo_t *p)
 {
     int result = 0;
     if (AssignEngageIsFree(p))
@@ -576,10 +576,10 @@ int PassBlockInput(Object_80039F5C *p)
     else {
         Block_8011E240 *block = &p->mBlock1032;
         if (p->mUnknown1032 == 4 || p->mUnknown1032 == 7) {
-            Input_800B6D34 input;
+            PlyrCtrlInput_t input;
             PlyrCtrlReadInput(p, &input);
             PlyrCtrlSteer(p, &input);
-            Object_80039F5C *other = PlyrRefGetPlayer(&p->mUnknown1036);
+            PlyrInfo_t *other = PlyrRefGetPlayer(&p->mUnknown1036);
             float delta[2];
             Vec2Sub(delta, &other->mMotion.mPos, &p->mMotion.mPos);
             if (MathAngleDiff(p->mUnknown512.mUnknown4, MathArcTan2(delta[1], delta[0])) > 0x600000) {

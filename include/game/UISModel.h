@@ -1,15 +1,15 @@
 #ifndef GAME_UISMODEL_H
 #define GAME_UISMODEL_H
 
-#include "game/Object_80039F5C.h"
+#include "game/PlyrInfo.h"
 
 struct UISModelDesc_t {
     short mUnknown00;
     short mUnknown02;
-    Vector_80039F5C mUnknown04;
-    Vector_80039F5C mUnknown10;
-    Vector_80039F5C mUnknown1C;
-    Vector_80039F5C mUnknown28;
+    Vec3_t mUnknown04;
+    Vec3_t mUnknown10;
+    Vec3_t mUnknown1C;
+    Vec3_t mUnknown28;
 };
 
 struct UISModelRender_t {
@@ -28,12 +28,12 @@ struct UISModel_t {
     UISModelRender_t mUnknown48;
     unsigned char mUnknownA4[244];
     unsigned int mUnknown198;
-    Vector_80039F5C mUnknown19C;
+    Vec3_t mUnknown19C;
     int mUnknown1A8;
     int mUnknown1AC;
     int mUnknown1B0;
-    Vector_80039F5C mUnknown1B4;
-    Vector_80039F5C mUnknown1C0;
+    Vec3_t mUnknown1B4;
+    Vec3_t mUnknown1C0;
     short mUnknown1CC;
     short mUnknown1CE;
     float mUnknown1D0;

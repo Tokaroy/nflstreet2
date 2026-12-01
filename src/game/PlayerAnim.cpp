@@ -13,7 +13,7 @@ extern "C" void PlayerAnimLoadResident(int id,int flag,void *data)
 
 extern "C" int PlayerAnimUserOpcodeCallback(void *object,int event,unsigned int key)
 {
-    Object_80039F5C *p=(Object_80039F5C *)object;
+    PlyrInfo_t *p=(PlyrInfo_t *)object;
     BigObjInst *placed=(BigObjInst *)object;
     int mode=0;
     int result=0;
@@ -90,8 +90,8 @@ extern "C" int PlayerAnimUserOpcodeCallback(void *object,int event,unsigned int 
             }
             if(event==0xC017) PlyrTrackEnable(p,record);
             else {
-                PlyrTrackDisable(p,(Block_8009C6F4 *)record,8);
-                PlyrTrackRelease(p,(Block_8009C6F4 *)&p->mUnknown16,8);
+                PlyrTrackDisable(p,(PlyrTrack_t *)record,8);
+                PlyrTrackRelease(p,(PlyrTrack_t *)&p->mUnknown16,8);
             }
             result=1;break;
         }
@@ -100,13 +100,13 @@ extern "C" int PlayerAnimUserOpcodeCallback(void *object,int event,unsigned int 
         case 0xC01C: {
             short bone=(short)(AnimSeqGetOpcodeParameter()-1);
             short effect=(short)(AnimSeqGetOpcodeParameter()-1);
-            float position[4];int angles[3];Quat_801EB488 rotation;
-            PlyrPoseGetBoneTransform((Object_8003DEC4 *)p->mpUnknown4,_PlayerAnim_aiEffectBones[bone],position,angles);
+            float position[4];int angles[3];Quat_t rotation;
+            PlyrPoseGetBoneTransform((PlyrObj_t *)p->mpUnknown4,_PlayerAnim_aiEffectBones[bone],position,angles);
             QuatFromEuler(&rotation,angles[2],angles[1],angles[0]);
             ParticlesSpawnAt(_PlayerAnim_aiParticleEffects[effect],position,&rotation.mX,0);
             result=1;break;
         }
-        case 0xC022:ParticleTrailStopAfterimage((Object_8003DEC4 *)p->mpUnknown4);result=1;break;
+        case 0xC022:ParticleTrailStopAfterimage((PlyrObj_t *)p->mpUnknown4);result=1;break;
         case 0xC020:AnmsPostOpcodeAudio();result=1;break;
         case 0xC005:result=1;break;
         case 0xC009:result=1;break;

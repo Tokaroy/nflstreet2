@@ -334,17 +334,17 @@ extern "C" void PlyrAttachTeamModelsAndTags(int team)
     unsigned int count = ScrmGetTeamPlayerCount(team);
 
     for (i = 0; i < count; i++) {
-        Object_80039F5C *p = PlyrGet(team, i);
+        PlyrInfo_t *p = PlyrGet(team, i);
 
         PlyrAttachModel(p);
         PlyrSetNameTagAndScale(p);
     }
 }
 
-extern "C" void PlyrSetNameTagAndScale(Object_80039F5C *p)
+extern "C" void PlyrSetNameTagAndScale(PlyrInfo_t *p)
 {
     if (p) {
-        Object_8003DEC4 *model = (Object_8003DEC4 *)p->mpUnknown4;
+        PlyrObj_t *model = (PlyrObj_t *)p->mpUnknown4;
         char name[48];
         strcpy(name, p->mUnknown2927 + 21);
         strupr(name);

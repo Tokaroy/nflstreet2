@@ -3,17 +3,17 @@
 #include <math.h>
 #include "game/GamePlayGetMode.h"
 #include "game/Vec3Magnitude.h"
-#include "game/Object_80039F5C.h"
+#include "game/PlyrInfo.h"
 #include "game/ScrmPlayResult.h"
 #include "game/PlayerActionAnimShiftPartner.h"
 
 extern "C" {
 extern float gFrameTimeScale;
 
-void MotionSetTurn(Object_800B26B0 *pMotion, int a, int b, float c);
-void MotionSetFriction(Object_800B26B0 *pMotion, float scale);
-void PlyrMoveSteerByHeading(Object_80039F5C *pObject);
-void PlyrMoveTurnLimited(Object_80039F5C *pObject);
+void MotionSetTurn(Motion_t *pMotion, int a, int b, float c);
+void MotionSetFriction(Motion_t *pMotion, float scale);
+void PlyrMoveSteerByHeading(PlyrInfo_t *pObject);
+void PlyrMoveTurnLimited(PlyrInfo_t *pObject);
 float MathSin(int angle);
 float MathCos(int angle);
 int MathArcTan2(float y, float x);
@@ -33,7 +33,7 @@ static float _PlyrMoveModes_fTurnBrakeMin = 0.5f * gFrameTimeScale;
 static float _PlyrMoveModes_fSpeedScale = 1.35f * gFrameTimeScale;
 
 /* Indexed by the byte +15 of the record at +528 in PlyrMoveModeByType. */
-static void (*const _PlyrMoveModes_apTypeHandlers[31])(Object_80039F5C *) = {
+static void (*const _PlyrMoveModes_apTypeHandlers[31])(PlyrInfo_t *) = {
     PlyrMoveSteerByHeading, PlyrMoveSteerByHeading, PlyrMoveSteerByHeading, PlyrMoveSteerByHeading, PlyrMoveTurnLimited, PlyrMoveTurnLimited,
     PlyrMoveSteerByHeading, PlyrMoveSteerByHeading, PlyrMoveSteerByHeading, PlyrMoveSteerByHeading, PlyrMoveSteerByHeading, PlyrMoveSteerByHeading,
     PlyrMoveSteerByHeading, PlyrMoveSteerByHeading, PlyrMoveSteerByHeading, PlyrMoveSteerByHeading, PlyrMoveSteerByHeading, PlyrMoveSteerByHeading,
@@ -44,7 +44,7 @@ static void (*const _PlyrMoveModes_apTypeHandlers[31])(Object_80039F5C *) = {
 
 extern "C" {
 /* True when flag 0x800 is set and the player is on the ground (height 0). */
-int PlyrMoveIsFlaggedGrounded(Object_80039F5C *pObject)
+int PlyrMoveIsFlaggedGrounded(PlyrInfo_t *pObject)
 {
     if ((pObject->mFlags & 0x800) && pObject->mMotion.mPos.mZ == 0.0f) {
         return 1;
@@ -52,12 +52,12 @@ int PlyrMoveIsFlaggedGrounded(Object_80039F5C *pObject)
     return 0;
 }
 
-float PlyrMoveGetGroundScale(Object_80039F5C *pObject)
+float PlyrMoveGetGroundScale(PlyrInfo_t *pObject)
 {
     return Vec3Equal(&pObject->mMotion.mPos, &pObject->mMotion.mUnknown12, 1e-7f) ? 0.9f : 0.7f;
 }
 
-void PlyrMoveApplyGroundScale(Object_80039F5C *pObject)
+void PlyrMoveApplyGroundScale(PlyrInfo_t *pObject)
 {
     if (PlyrMoveIsFlaggedGrounded(pObject)) {
         float scale = PlyrMoveGetGroundScale(pObject);
@@ -69,10 +69,10 @@ void PlyrMoveApplyGroundScale(Object_80039F5C *pObject)
 /* Keeps the player turned toward and clear of the player referenced at
    +1036, or, while +545 is set, swings him around the point halfway to that
    player. */
-void PlyrMoveModeEngage(Object_80039F5C *pObject)
+void PlyrMoveModeEngage(PlyrInfo_t *pObject)
 {
-    Object_800B26B0 *pMotion = &pObject->mMotion;
-    Object_80039F5C *pTarget = PlyrRefGetPlayer(&pObject->mUnknown1036);
+    Motion_t *pMotion = &pObject->mMotion;
+    PlyrInfo_t *pTarget = PlyrRefGetPlayer(&pObject->mUnknown1036);
     PlyrMoveCmd_t *pControl = &pObject->mUnknown528;
     Block_8011E240 *pBlock = &pObject->mBlock1032;
     FieldPoint_t delta;
@@ -84,8 +84,8 @@ void PlyrMoveModeEngage(Object_80039F5C *pObject)
     distance = Vec2Magnitude(&delta);
     if (pObject->mUnknown545 == 0) {
         if (pBlock->mUnknown20 != 0) {
-            Vector_80039F5C joint;
-            Vector_80039F5C extra;
+            Vec3_t joint;
+            Vec3_t extra;
             int facing;
 
             PlyrGetJointWorldPos(pTarget, 11, &joint, &extra);
@@ -165,7 +165,7 @@ int PlyrMoveStepAngle(int current, int target, int step)
 
 /* Turns the facing toward +32 when +28 and +36 are nonzero and +32 is within
    0x2E38E3 of the facing, otherwise toward target. */
-int PlyrMoveStepFacing(Object_80039F5C *pObject, Object_800B26B0 *pMotion, int target, int step)
+int PlyrMoveStepFacing(PlyrInfo_t *pObject, Motion_t *pMotion, int target, int step)
 {
     int direction;
 
@@ -185,11 +185,11 @@ int PlyrMoveStepFacing(Object_80039F5C *pObject, Object_800B26B0 *pMotion, int t
    k grows with the angle to the direction +4 of the record at +512 and with the
    ratio of +28 to +36, and then turn the facing through PlyrMoveStepFacing by at most
    _PlyrMoveModes_iTurnStep. */
-void PlyrMoveSteerByHeading(Object_80039F5C *pObject)
+void PlyrMoveSteerByHeading(PlyrInfo_t *pObject)
 {
     if (pObject->mUnknown545 == 0) {
         PlyrMoveCmd_t *pControl = &pObject->mUnknown512;
-        Object_800B26B0 *pMotion = &pObject->mMotion;
+        Motion_t *pMotion = &pObject->mMotion;
         int angle = MathAngleDiff(pMotion->mUnknown32, pControl->mUnknown4);
         float factor = 0.0f;
 
@@ -227,16 +227,16 @@ void PlyrMoveSteerByHeading(Object_80039F5C *pObject)
     }
 }
 
-void PlyrMoveModeByType(Object_80039F5C *pObject)
+void PlyrMoveModeByType(PlyrInfo_t *pObject)
 {
     _PlyrMoveModes_apTypeHandlers[pObject->mUnknown528.mUnknown15](pObject);
 }
 
-void PlyrMoveSteerByFacing(Object_80039F5C *pObject)
+void PlyrMoveSteerByFacing(PlyrInfo_t *pObject)
 {
     if (pObject->mUnknown545 == 0) {
         PlyrMoveCmd_t *pControl = &pObject->mUnknown512;
-        Object_800B26B0 *pMotion = &pObject->mMotion;
+        Motion_t *pMotion = &pObject->mMotion;
         int angle = MathAngleDiff(pMotion->mFacing, pControl->mUnknown4);
         float factor = 0.0f;
 
@@ -269,11 +269,11 @@ void PlyrMoveSteerByFacing(Object_80039F5C *pObject)
     }
 }
 
-void PlyrMoveSteerScaled(Object_80039F5C *pObject)
+void PlyrMoveSteerScaled(PlyrInfo_t *pObject)
 {
     if (pObject->mUnknown545 == 0) {
         PlyrMoveCmd_t *pControl = &pObject->mUnknown512;
-        Object_800B26B0 *pMotion = &pObject->mMotion;
+        Motion_t *pMotion = &pObject->mMotion;
         int angle = MathAngleDiff(pMotion->mFacing, pControl->mUnknown4);
         float factor = 0.0f;
 

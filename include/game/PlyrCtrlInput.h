@@ -1,12 +1,12 @@
-#ifndef GAME_INPUT_800B6D34_H
-#define GAME_INPUT_800B6D34_H
+#ifndef GAME_PLYRCTRLINPUT_H
+#define GAME_PLYRCTRLINPUT_H
 
-#include "game/Object_80039F5C.h"
+#include "game/PlyrInfo.h"
 
 /* 104-byte record that PlyrCtrlReadInput fills for a player through AssignInputGet,
    which copies one of the blocks AssignInputRead builds into it. Only accessed
    members are named. */
-struct Input_800B6D34 {
+struct PlyrCtrlInput_t {
     unsigned int mUnknown0;
     float mUnknown4;
     float mUnknown8;
@@ -32,7 +32,7 @@ struct Input_800B6D34 {
 };
 
 extern "C" {
-void PlyrCtrlReadInput(Object_80039F5C *p, Input_800B6D34 *pInput);
+void PlyrCtrlReadInput(PlyrInfo_t *p, PlyrCtrlInput_t *pInput);
 }
 
 #endif

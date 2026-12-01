@@ -101,7 +101,7 @@ static void _FieldMarkerUpdateBeams(float dt)
 
 static void _FieldMarkerPlaceArrow(FieldMarkerArrow_t *pArrow)
 {
-    Vector_80039F5C side, across, toSecond, toThird, toFourth, point;
+    Vec3_t side, across, toSecond, toThird, toFourth, point;
     LevelQuad_t *pQuad = (LevelQuad_t *)gLevelData->mUnknown124 + SyncRandGetRange(1, gLevelData->mUnknown120);
     float u = SyncRandGetFloat(1);
     float v = SyncRandGetFloat(1);

@@ -52,8 +52,8 @@ extern "C" void GameClockTimerCountUp(GameClockTimer_t *p, unsigned int time)
 
 extern "C" void GameClockInit(int a, int b)
 {
-    void *pHandle = SyncStateRegister(0, (void **)&_GameClock_pState, sizeof(Block_8009D474), 0, 0x636C636B);
-    Block_8009D474 *p = (Block_8009D474 *)SyncStateGetData(pHandle);
+    void *pHandle = SyncStateRegister(0, (void **)&_GameClock_pState, sizeof(GameClockState_t), 0, 0x636C636B);
+    GameClockState_t *p = (GameClockState_t *)SyncStateGetData(pHandle);
 
     p->mUnknown0 = 0;
     p->mUnknown98 = 0;
@@ -97,13 +97,13 @@ extern "C" int GameClockUpdate(unsigned int time)
     if (_GameClock_pState->mEntries[1].mUnknown0 == 1) {
         int old = _GameClock_pState->mEntries[1].mUnknown8;
 
-        GameClockTimerCountDown((GameClockTimer_t *)&_GameClock_pState->mEntries[1], time);
+        GameClockTimerCountDown(&_GameClock_pState->mEntries[1], time);
         if (_GameClock_pState->mEntries[1].mUnknown8 != old) {
             ScrmStatAddPossessionTime(1);
         }
     }
     if (ScrmIsTimed() != 0) {
-        if (GameClockTimerIsExpired((GameClockTimer_t *)&_GameClock_pState->mEntries[1]) != 0) {
+        if (GameClockTimerIsExpired(&_GameClock_pState->mEntries[1]) != 0) {
             if (PracticeIsActive() != 0) {
                 GameClockSetTimer(1, GameClockGetTimerStart(1));
             } else {
@@ -114,8 +114,8 @@ extern "C" int GameClockUpdate(unsigned int time)
         flags |= 1;
     }
     if (_GameClock_pState->mEntries[0].mUnknown0 == 1) {
-        GameClockTimerCountDown((GameClockTimer_t *)&_GameClock_pState->mEntries[0], time);
-        if (GameClockTimerIsExpired((GameClockTimer_t *)&_GameClock_pState->mEntries[0]) != 0) {
+        GameClockTimerCountDown(&_GameClock_pState->mEntries[0], time);
+        if (GameClockTimerIsExpired(&_GameClock_pState->mEntries[0]) != 0) {
             if (PracticeIsActive() != 0) {
                 GameClockSetTimer(0, GameClockGetTimerStart(0));
             } else {
@@ -124,21 +124,21 @@ extern "C" int GameClockUpdate(unsigned int time)
         }
     }
     if (_GameClock_pState->mEntries[2].mUnknown0 == 1) {
-        GameClockTimerCountUp((GameClockTimer_t *)&_GameClock_pState->mEntries[2], time);
+        GameClockTimerCountUp(&_GameClock_pState->mEntries[2], time);
     }
     if (_GameClock_pState->mEntries[3].mUnknown0 == 1) {
-        GameClockTimerCountDown((GameClockTimer_t *)&_GameClock_pState->mEntries[3], time);
+        GameClockTimerCountDown(&_GameClock_pState->mEntries[3], time);
     }
     if (_GameClock_pState->mEntries[5].mUnknown0 == 1) {
-        GameClockTimerCountDown((GameClockTimer_t *)&_GameClock_pState->mEntries[5], time);
+        GameClockTimerCountDown(&_GameClock_pState->mEntries[5], time);
     }
     if (ChallengeIsActive() != 0) {
         int mode = GamePlayGetMode();
 
         if (_GameClock_pState->mEntries[4].mUnknown0 == 1) {
-            GameClockTimerCountDown((GameClockTimer_t *)&_GameClock_pState->mEntries[4], time);
+            GameClockTimerCountDown(&_GameClock_pState->mEntries[4], time);
         }
-        if (GameClockTimerIsExpired((GameClockTimer_t *)&_GameClock_pState->mEntries[4]) != 0 && GamePlayGetMode() != 1) {
+        if (GameClockTimerIsExpired(&_GameClock_pState->mEntries[4]) != 0 && GamePlayGetMode() != 1) {
             flags |= 1;
             if (mode == 3) {
                 ScrmEndPlay();
@@ -196,7 +196,7 @@ extern "C" int GameClockGetPeriod(void)
 
 extern "C" void GameClockStartTimer(int index, int value)
 {
-    Entry_8009D964 *pEntry = &_GameClock_pState->mEntries[index];
+    GameClockTimer_t *pEntry = &_GameClock_pState->mEntries[index];
 
     if (value != 0) {
         GameClockSetTimer(index, value);
@@ -206,8 +206,8 @@ extern "C" void GameClockStartTimer(int index, int value)
 
 extern "C" void GameClockStopTimer(int index)
 {
-    Block_8009D474 *p = _GameClock_pState;
-    Entry_8009D964 *pEntry = &p->mEntries[index];
+    GameClockState_t *p = _GameClock_pState;
+    GameClockTimer_t *pEntry = &p->mEntries[index];
 
     if (p != 0) {
         if (index != 1 || ClockRuleTestFlags(0x800) == 0) {
@@ -218,21 +218,21 @@ extern "C" void GameClockStopTimer(int index)
 
 extern "C" void GameClockPauseTimer(int index)
 {
-    Entry_8009D964 *pEntry = &_GameClock_pState->mEntries[index];
+    GameClockTimer_t *pEntry = &_GameClock_pState->mEntries[index];
 
     pEntry->mUnknown14 |= 1;
 }
 
 extern "C" void GameClockResumeTimer(int index)
 {
-    Entry_8009D964 *pEntry = &_GameClock_pState->mEntries[index];
+    GameClockTimer_t *pEntry = &_GameClock_pState->mEntries[index];
 
     pEntry->mUnknown14 &= ~1;
 }
 
 extern "C" void GameClockSetTimer(int index, int value)
 {
-    Entry_8009D964 *p = &_GameClock_pState->mEntries[index];
+    GameClockTimer_t *p = &_GameClock_pState->mEntries[index];
 
     p->mUnknown8 = value;
     p->mUnknown10 = p->mUnknown4;
@@ -245,35 +245,35 @@ extern "C" void GameClockSetGameLength(int value)
 
 extern "C" unsigned int GameClockGetTimerValue(int index)
 {
-    Entry_8009D964 *pEntry = &_GameClock_pState->mEntries[index];
+    GameClockTimer_t *pEntry = &_GameClock_pState->mEntries[index];
 
     return pEntry->mUnknown8;
 }
 
 extern "C" int GameClockGetTimerStart(int index)
 {
-    Entry_8009D964 *pEntry = &_GameClock_pState->mEntries[index];
+    GameClockTimer_t *pEntry = &_GameClock_pState->mEntries[index];
 
     return pEntry->mUnknownC;
 }
 
 extern "C" int GameClockGetTimerRate(int index)
 {
-    Entry_8009D964 *pEntry = &_GameClock_pState->mEntries[index];
+    GameClockTimer_t *pEntry = &_GameClock_pState->mEntries[index];
 
     return pEntry->mUnknown4;
 }
 
 extern "C" int GameClockIsTimerRunning(int index)
 {
-    Entry_8009D964 *pEntry = &_GameClock_pState->mEntries[index];
+    GameClockTimer_t *pEntry = &_GameClock_pState->mEntries[index];
 
     return pEntry->mUnknown0 == 1;
 }
 
 extern "C" int GameClockGetTimerTicks(int index)
 {
-    Entry_8009D964 *pEntry = &_GameClock_pState->mEntries[index];
+    GameClockTimer_t *pEntry = &_GameClock_pState->mEntries[index];
 
     return pEntry->mUnknown10;
 }

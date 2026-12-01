@@ -3,7 +3,7 @@
    face, hat, glasses and jewellery models (directly, queued and read once per id, or
    asynchronously with a completion callback), binds them to their skeletons and looks up the
    face and hair models of real players by name. */
-#include "game/Object_8003DEC4.h"
+#include "game/PlyrObj.h"
 #include "game/DbCursor.h"
 #include "game/Object_80233EAC.h"
 #include "game/PlaModel.h"
@@ -171,19 +171,19 @@ static void *_PlaModel_apGlassesData[14][2];
 static void *_PlaModel_apJewelData[14][2];
 
 static PlaModelLoadCallback_t _PlaModel_apFaceCallback[1];
-static Object_8003DEC4 *_PlaModel_apFacePlayer[1];
+static PlyrObj_t *_PlaModel_apFacePlayer[1];
 static int _PlaModel_aiHairPlayerIndex[1];
 static PlaModelLoadCallback_t _PlaModel_apHairCallback[1];
-static Object_8003DEC4 *_PlaModel_apHairPlayer[1];
+static PlyrObj_t *_PlaModel_apHairPlayer[1];
 static int _PlaModel_aiHatPlayerIndex[1];
 static PlaModelLoadCallback_t _PlaModel_apHatCallback[1];
-static Object_8003DEC4 *_PlaModel_apHatPlayer[1];
+static PlyrObj_t *_PlaModel_apHatPlayer[1];
 static int _PlaModel_aiGlassesPlayerIndex[1];
 static PlaModelLoadCallback_t _PlaModel_apGlassesCallback[1];
-static Object_8003DEC4 *_PlaModel_apGlassesPlayer[1];
+static PlyrObj_t *_PlaModel_apGlassesPlayer[1];
 static int _PlaModel_aiJewelPlayerIndex[1];
 static PlaModelLoadCallback_t _PlaModel_apJewelCallback[1];
-static Object_8003DEC4 *_PlaModel_apJewelPlayer[1];
+static PlyrObj_t *_PlaModel_apJewelPlayer[1];
 static void *_PlaModel_apBaseHeadData[2];
 static char *_PlaModel_apFaceData[2];
 static void *_PlaModel_apMorphHeadData[2];
@@ -1241,7 +1241,7 @@ void PlayerHeadGetHairModels(const char *pName, int style, int shape, int hat, P
     }
 }
 
-void fn_8015F82C(int id, Object_8003DEC4 *pPlayer, PlaModelLoadCallback_t pCallback)
+void fn_8015F82C(int id, PlyrObj_t *pPlayer, PlaModelLoadCallback_t pCallback)
 {
     int size0;
     int size1;
@@ -1267,7 +1267,7 @@ void fn_8015F82C(int id, Object_8003DEC4 *pPlayer, PlaModelLoadCallback_t pCallb
     }
 }
 
-void PlaModelLoadHairAsync(int index, PlayerHeadIds_t *pIds, Object_8003DEC4 *pPlayer, PlaModelLoadCallback_t pCallback)
+void PlaModelLoadHairAsync(int index, PlayerHeadIds_t *pIds, PlyrObj_t *pPlayer, PlaModelLoadCallback_t pCallback)
 {
     ModelLod_802DF190 *pLods;
 
@@ -1296,7 +1296,7 @@ void PlaModelLoadHairAsync(int index, PlayerHeadIds_t *pIds, Object_8003DEC4 *pP
     _PlaModel_apHairCallback[0](_PlaModel_apHairPlayer[0]);
 }
 
-void PlaModelLoadHatAsync(int index, int id, Object_8003DEC4 *pPlayer, PlaModelLoadCallback_t pCallback)
+void PlaModelLoadHatAsync(int index, int id, PlyrObj_t *pPlayer, PlaModelLoadCallback_t pCallback)
 {
     ModelLod_802DF190 *pLods;
 
@@ -1324,7 +1324,7 @@ void PlaModelLoadHatAsync(int index, int id, Object_8003DEC4 *pPlayer, PlaModelL
     _PlaModel_apHatCallback[0](_PlaModel_apHatPlayer[0]);
 }
 
-void PlaModelLoadGlassesAsync(int index, int id, Object_8003DEC4 *pPlayer, PlaModelLoadCallback_t pCallback)
+void PlaModelLoadGlassesAsync(int index, int id, PlyrObj_t *pPlayer, PlaModelLoadCallback_t pCallback)
 {
     ModelLod_802DF190 *pLods;
 
@@ -1352,7 +1352,7 @@ void PlaModelLoadGlassesAsync(int index, int id, Object_8003DEC4 *pPlayer, PlaMo
     _PlaModel_apGlassesCallback[0](_PlaModel_apGlassesPlayer[0]);
 }
 
-void PlaModelLoadJewelAsync(int index, int id, Object_8003DEC4 *pPlayer, PlaModelLoadCallback_t pCallback)
+void PlaModelLoadJewelAsync(int index, int id, PlyrObj_t *pPlayer, PlaModelLoadCallback_t pCallback)
 {
     ModelLod_802DF190 *pLods;
 

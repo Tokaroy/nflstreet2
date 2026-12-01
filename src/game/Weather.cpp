@@ -6,7 +6,7 @@
 #include "game/ParticleSys.h"
 #include "engine/viewport.h"
 #include "engine/vptmanager.h"
-#include "game/Object_80039F5C.h"
+#include "game/PlyrInfo.h"
 #include <string.h>
 #include <dolphin/gx/GXStruct.h>
 #include <dolphin/mtx.h>
@@ -16,7 +16,7 @@
 #include <dolphin/gx/GXPixel.h>
 
 struct WeatherParticle_t {
-  Vector_80039F5C mUnknown0;
+  Vec3_t mUnknown0;
   GXColor mUnknownC;
 };
 struct WeatherBounds_t {
@@ -26,7 +26,7 @@ struct WeatherBounds_t {
 };
 struct WeatherCameraView_t {
   unsigned char mUnknown0[4];
-  Vector_80039F5C mUnknown4;
+  Vec3_t mUnknown4;
   unsigned char mUnknown10[0x10];
   float mUnknown20;
   unsigned char mUnknown24[4];
@@ -34,20 +34,20 @@ struct WeatherCameraView_t {
   unsigned char mUnknown2C[0x70];
   int mUnknown9C;
   unsigned char mUnknownA0[0x64];
-  Vector_80039F5C mUnknown104;
+  Vec3_t mUnknown104;
   unsigned char mUnknown110[0x3C];
-  Vector_80039F5C mUnknown14C;
+  Vec3_t mUnknown14C;
   unsigned char mUnknown158[0xDF4];
-  Vector_80039F5C mUnknownF4C;
+  Vec3_t mUnknownF4C;
 };
 extern "C" {
 static float _Weather_afCellBox[2][4] = {{0.0f, 0.0f, 0.0f, 0.0f}, {16.0f, 16.0f, 8.0f, 0.0f}};
-static Vector_80039F5C _Weather_vDrift = {0.0f, 0.0f, 0.0f};
-static Vector_80039F5C _Weather_avRepeatSteps[4] = {
+static Vec3_t _Weather_vDrift = {0.0f, 0.0f, 0.0f};
+static Vec3_t _Weather_avRepeatSteps[4] = {
     {0.0f, 0.0f, 0.0f}, {-1.0f, -1.0f, 1.0f}, {1.0f, -1.0f, 0.0f}, {-1.0f, 1.0f, 1.0f}};
-static Vector_80039F5C _Weather_avCornerOffsets[4] = {
+static Vec3_t _Weather_avCornerOffsets[4] = {
     {-0.12f, -0.12f, 0.0f}, {-0.12f, 0.12f, 0.0f}, {0.12f, 0.12f, 0.0f}, {0.12f, -0.12f, 0.0f}};
-static Vector_80039F5C _Weather_avLineEnds[2] = {{0.0f, 0.0f, -0.05f}, {0.0f, 0.0f, 0.05f}};
+static Vec3_t _Weather_avLineEnds[2] = {{0.0f, 0.0f, -0.05f}, {0.0f, 0.0f, 0.05f}};
 static int _Weather_iSpinAngle = 0;
 static int _Weather_iRepeatSpin = 0x400000;
 static unsigned int _Weather_uParticleCount = 96;
@@ -195,7 +195,7 @@ void WeatherSetDrawPass(int mode) {
   _Weather_iDrawPass = mode;
 }
 void WeatherLoadCornerMatrices(int mode) {
-  Vector_80039F5C *offset;
+  Vec3_t *offset;
   float *matrix;
   if (mode == 1 || _Weather_iMode == 1) {
     matrix = MatGetCurMatrixPtr();
@@ -227,7 +227,7 @@ void WeatherLoadCornerMatrices(int mode) {
     MatPop();
   }
 }
-void WeatherGetViewExtent(float *matrix, Vector_80039F5C *out, float depth) {
+void WeatherGetViewExtent(float *matrix, Vec3_t *out, float depth) {
   out->mX = ((-matrix[2] + matrix[14]) * depth) / matrix[0];
   out->mY = ((-matrix[6] + matrix[14]) * depth) / matrix[5];
   out->mZ = depth;
@@ -236,14 +236,14 @@ void WeatherGetFrustumBounds(float *matrix, WeatherBounds_t *bounds, float a, fl
   MatSetStack(VptGetMatrixStack());
   MatPush();
   MatInvertRigid();
-  Vector_80039F5C low, high, point, transformed;
+  Vec3_t low, high, point, transformed;
   WeatherGetViewExtent(matrix, &low, a);
   WeatherGetViewExtent(matrix, &high, b);
   bounds->mUnknown0[0] = bounds->mUnknown0[1] = bounds->mUnknown0[2] = 10000.0f;
   bounds->mUnknown10[0] = bounds->mUnknown10[1] = bounds->mUnknown10[2] =
       -10000.0f;
   for (unsigned int i = 0; i <= 7; ++i) {
-    Vector_80039F5C *v = (i & 4) ? &high : &low;
+    Vec3_t *v = (i & 4) ? &high : &low;
     point.mX = v->mX;
     if ((i & 1) == 0)
       point.mX = -point.mX;
@@ -268,14 +268,14 @@ void WeatherGetFrustumBounds(float *matrix, WeatherBounds_t *bounds, float a, fl
   MatPop();
 }
 void WeatherGetDrawBounds(WeatherBounds_t *bounds, float *matrix,
-                 Vector_80039F5C *position) {
+                 Vec3_t *position) {
   int special = 0;
   WeatherCameraView_t *view = (WeatherCameraView_t *)VptManagerGetCurrentCamera(0);
   Viewport_t *object = view->mUnknown28;
   position->mX = view->mUnknown4.mX;
   position->mY = view->mUnknown4.mY;
   position->mZ = view->mUnknown4.mZ;
-  Vector_80039F5C point;
+  Vec3_t point;
   switch (view->mUnknown9C) {
   case 14:
     point.mX = view->mUnknown14C.mX;
@@ -319,7 +319,7 @@ void WeatherGetDrawBounds(WeatherBounds_t *bounds, float *matrix,
   _Weather_uRepeats = count;
 }
 void WeatherUpdateDrift(float a, float b, float step) {
-  Vector_80039F5C v;
+  Vec3_t v;
   Vec2FromAngle(&v, StadiumGetWindDir(), (a * b) * step);
   v.mZ = 0.0f;
   Vec3Add(&_Weather_vDrift, &_Weather_vDrift, &v);
@@ -349,7 +349,7 @@ void WeatherUpdateSpin(float a, float step) {
   }
 }
 void WeatherDrawCell(float x, float y, float z) {
-  Vector_80039F5C point;
+  Vec3_t point;
   point.mX = x;
   point.mY = y;
   point.mZ = z;
@@ -470,7 +470,7 @@ void WeatherRender(void) {
   MatTranslate(&_Weather_vDrift);
   WeatherBounds_t bounds;
   int range[3][2];
-  Vector_80039F5C position;
+  Vec3_t position;
   WeatherGetDrawBounds(&bounds, matrix[0], &position);
   MatPop();
   range[0][0] = (int)((bounds.mUnknown0[0] - 15.0f) * 0.0625f);

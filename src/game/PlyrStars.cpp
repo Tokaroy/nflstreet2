@@ -4,7 +4,7 @@
 
 #include <dolphin/gx/GXPixel.h>
 #include "engine/viewport.h"
-#include "game/Object_80039F5C.h"
+#include "game/PlyrInfo.h"
 #include "game/PlayBookTeam.h"
 #include "game/bitstream.h"
 #include "game/ResLoad.h"
@@ -14,7 +14,7 @@
 
 struct PlyrStar_t {
     unsigned char mUnknown0[4];
-    Vector_80039F5C mUnknown4;
+    Vec3_t mUnknown4;
     unsigned char mUnknown10[4];
     int mUnknown14;
     float mUnknown18, mUnknown1C;
@@ -25,7 +25,7 @@ struct PlyrStar_t {
     float mUnknown38;
     unsigned char mUnknown3C[192];
     int mUnknownFC;
-    Object_80039F5C *mUnknown100;
+    PlyrInfo_t *mUnknown100;
     int mUnknown104;
 };
 struct PlyrStarDesc_t {
@@ -55,10 +55,10 @@ static unsigned char _PlyrStar_bShowRings = 1;
 static unsigned char _PlyrStar_bShowArrows = 1;
 static unsigned char _PlyrStar_uBallPad = 0;
 static unsigned char _PlyrStar_bBallRingEnabled = 1;
-static Object_80039F5C *_PlyrStar_pBallPlayer = 0;
+static PlyrInfo_t *_PlyrStar_pBallPlayer = 0;
 static int _PlyrStar_iReplayBits;
-Object_80039F5C *BallGetCurrentHolder(void);
-Object_80039F5C *PlyrCtrlGetPadPlayer(int);
+PlyrInfo_t *BallGetCurrentHolder(void);
+PlyrInfo_t *PlyrCtrlGetPadPlayer(int);
 int GameTextGetPadPlayer(int);
 int ConGetCurrentContext(void);
 void MatSetStack(int);
@@ -86,7 +86,7 @@ void ModelObjSetParamNop(void *, int);
 void ModelObjSetAmbientColor(void *, int, float, float, float, float);
 void ModelObjSetModeNop(void *, int);
 void ModelObjRelocateModelRes(int);
-int PlyrGetIndex(Object_80039F5C *);
+int PlyrGetIndex(PlyrInfo_t *);
 int ScrmIsFieldFlipped(void);
 int ObjNewType_(int, int, int, void (*)(PlyrStar_t *, PlyrStarDesc_t *), void (*)(PlyrStar_t *));
 int ObjDelType(int);
@@ -98,13 +98,13 @@ void *FieldGetStaticsArchive(void);
 void ReplayRegisterChannel(void (*)(BitStream_t *),
                  void (*)(BitStream_t *, BitStream_t *, BitStream_t *, BitStream_t *, float), int,
                  const char *);
-int PlyrStarProjectOffscreen(Vector_80039F5C *, Vector_80039F5C *, int *, float *);
+int PlyrStarProjectOffscreen(Vec3_t *, Vec3_t *, int *, float *);
 void PlyrStarStartPulse(PlyrStar_t *);
 void PlyrStarClearLinks(void);
 
-Object_80039F5C *PlyrStarFindPlayer(int index, unsigned char *enabled) {
+PlyrInfo_t *PlyrStarFindPlayer(int index, unsigned char *enabled) {
     PlyrStar_t *item = _PlyrStar_apRing[index];
-    Object_80039F5C *current = BallGetCurrentHolder(), *player = 0;
+    PlyrInfo_t *current = BallGetCurrentHolder(), *player = 0;
     if (item && (PlyrCtrlGetTeamPad(0) != 255 || PlyrCtrlGetTeamPad(1) != 255)) {
         if (index != 8) {
             if (item->mUnknown2C != -1) {
@@ -113,7 +113,7 @@ Object_80039F5C *PlyrStarFindPlayer(int index, unsigned char *enabled) {
                     if (player && (player->mpUnknown4->mUnknown20 & 1) && !(player->mFlags & 0x400))
                         player = 0;
                 } else {
-                    Object_80039F5C *linked = PlyrRefGetPlayer(&item->mUnknown104);
+                    PlyrInfo_t *linked = PlyrRefGetPlayer(&item->mUnknown104);
                     if (linked->mFlags & 0x400) {
                         player = PlyrCtrlGetPadPlayer(item->mUnknown2C);
                         if (player && (player->mpUnknown4->mUnknown20 & 1) && !(player->mFlags & 0x400))
@@ -129,7 +129,7 @@ Object_80039F5C *PlyrStarFindPlayer(int index, unsigned char *enabled) {
                         !(current->mFlags & 0x400) && PlyrCtrlGetTeamPad((current->mId >> 8) & 255) == 255)
                         player = current;
                 } else {
-                    Object_80039F5C *linked = PlyrRefGetPlayer(&item->mUnknown104);
+                    PlyrInfo_t *linked = PlyrRefGetPlayer(&item->mUnknown104);
                     if (linked->mpUnknown4->mUnknown20 & 1)
                         player = linked;
                 }
@@ -225,7 +225,7 @@ int PlyrStarDraw(PlyrStar_t *item) {
             break;
         case 6:
             if (_PlyrStar_bShowArrows && item->mUnknown34 != 8) {
-                Vector_80039F5C point;
+                Vec3_t point;
                 float scale;
                 if (PlyrStarProjectOffscreen(&item->mUnknown4, &point, &item->mUnknown14, &scale)) {
                     MatMakeUnit();
@@ -331,7 +331,7 @@ void PlyrStarReadReplay(PlyrStar_t *item, BitStream_t *a, BitStream_t *b, BitStr
             item->mUnknown20 &= ~2;
         int id = (int)ReadBitStream(b, 5);
         if (active && id <= 13) {
-            Object_80039F5C *player = PlyrGet((unsigned char)(id / 7), (unsigned short)(id % 7));
+            PlyrInfo_t *player = PlyrGet((unsigned char)(id / 7), (unsigned short)(id % 7));
             PlyrStarSetPosition(item, (Vec2_t *)&player->mpUnknown4->mUnknown4, 0);
         }
     } else
@@ -493,7 +493,7 @@ unsigned char PlyrStarGetRingsShown(void) {
     return _PlyrStar_bShowRings;
 }
 void PlyrStarUpdate(void) {
-    Object_80039F5C *current = BallGetCurrentHolder();
+    PlyrInfo_t *current = BallGetCurrentHolder();
     _PlyrStar_pBallMarker->mUnknown20 &= ~2;
     for (unsigned char i = 0; i < 9; ++i) {
         PlyrStar_t *item = _PlyrStar_apRing[i], *other = _PlyrStar_apArrow[i];
@@ -502,7 +502,7 @@ void PlyrStarUpdate(void) {
             if (PlyrCtrlGetTeamPad(0) != 255 || PlyrCtrlGetTeamPad(1) != 255)
                 item->mUnknown100 = PlyrStarFindPlayer(i, &active);
             if (active == 1) {
-                Object_80039F5C *player = item->mUnknown100;
+                PlyrInfo_t *player = item->mUnknown100;
                 if (player->mFlags & 0x2000000) {
                     PlyrStarStartPulse(item);
                     player->mFlags &= ~0x2000000;
@@ -534,7 +534,7 @@ void PlyrStarUpdate(void) {
     }
     PlyrStarUpdatePulses();
 }
-int PlyrStarProjectOffscreen(Vector_80039F5C *input, Vector_80039F5C *out, int *angle, float *scale) {
+int PlyrStarProjectOffscreen(Vec3_t *input, Vec3_t *out, int *angle, float *scale) {
     struct PlyrStarClip_t {
         float mX, mY, mZ, mW;
     };
@@ -543,7 +543,7 @@ int PlyrStarProjectOffscreen(Vector_80039F5C *input, Vector_80039F5C *out, int *
     MatPush();
     MatLoadSlot(4);
     PlyrStarClip_t point;
-    Vector_80039F5C unused;
+    Vec3_t unused;
     PlyrStarClip_t original;
     unused.mX = input->mX;
     unused.mY = input->mY;
@@ -566,7 +566,7 @@ int PlyrStarProjectOffscreen(Vector_80039F5C *input, Vector_80039F5C *out, int *
             ratio = 1.0f / point.mW;
         point.mX *= ratio;
         point.mY *= ratio;
-        float scaleBlend = Vec3Magnitude((Vector_80039F5C *)&original) - 10.25f;
+        float scaleBlend = Vec3Magnitude((Vec3_t *)&original) - 10.25f;
         scaleBlend *= 0.11111111f;
         Vec2_t pair;
         pair.mX = point.mX;
@@ -634,7 +634,7 @@ void PlyrStarRegisterReplay(void) {
 PlyrStar_t *PlyrStarGetPulse(int index) {
     return _PlyrStar_apPulse[index];
 }
-void PlyrStarPlace(PlyrStar_t *item, Vector_80039F5C *point) {
+void PlyrStarPlace(PlyrStar_t *item, Vec3_t *point) {
     item->mUnknown4.mX = point->mX;
     item->mUnknown4.mY = point->mY;
     item->mUnknown4.mZ = point->mZ;
@@ -694,7 +694,7 @@ void PlyrStarClearLinks(void) {
         }
     }
 }
-Object_80039F5C *PlyrStarGetBallPlayer(void) {
+PlyrInfo_t *PlyrStarGetBallPlayer(void) {
     return _PlyrStar_pBallPlayer;
 }
 void PlyrStarSetBallRingEnabled(unsigned char value) {

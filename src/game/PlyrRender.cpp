@@ -5,8 +5,8 @@
 #include "engine/viewport.h"
 #include "game/StyleTracker.h"
 #include "game/PlayerObjInit.h"
-#include "game/Object_80039F5C.h"
-#include "game/Object_8003DEC4.h"
+#include "game/PlyrInfo.h"
+#include "game/PlyrObj.h"
 #include "game/FEPlyrLoad.h"
 #include "game/PlyrTex.h"
 #include "game/GameModeType.h"
@@ -18,7 +18,7 @@
 #include <dolphin/gx/GXTev.h>
 
 struct PlyrRenderSlot_t {
-    Object_8003DEC4 *mpUnknown0;
+    PlyrObj_t *mpUnknown0;
     unsigned int mUnknown4;
     unsigned int mUnknown8;
     void *mpUnknown12;
@@ -156,8 +156,8 @@ static float _PlyrRender_fFaceDepthBias = -0.0012f;
 static float _PlyrRender_fHairDepthBias = -0.0024f;
 static float _PlyrRender_fFaceDepthBiasNear = -0.0002f;
 static float _PlyrRender_fHairDepthBiasNear = -0.0004f;
-static void (*_PlyrRender_pHeadModelCallback)(Object_8003DEC4 *pPlayer) = 0;
-static Object_8003DEC4 *_PlyrRender_pHeadModelPlayer = 0;
+static void (*_PlyrRender_pHeadModelCallback)(PlyrObj_t *pPlayer) = 0;
+static PlyrObj_t *_PlyrRender_pHeadModelPlayer = 0;
 static unsigned char _PlyrRender_bHeadModelReady = 0;
 static PlyrRenderPartTable_t _PlyrRender_aPartTables[1] = {{56, _PlyrRender_aParts}};
 static unsigned char _PlyrRender_bPendingPlayerCall = 0;
@@ -170,20 +170,20 @@ extern float gFrameTimeScale;
 int InGameIsPlaying(void);
 int FELoopIsMainFEActive(void);
 int PlyrObjsGetCount(void);
-Object_80039F5C *PlyrObjsFindPlayer(Block_80170E64 *object);
+PlyrInfo_t *PlyrObjsFindPlayer(ObjModel_t *object);
 float MathMapRangeClamped(float x, float hi, float vhi, float lo, float vlo);
 int PlayerLookShowsHair(int index);
 unsigned char PlayerLookHidesHead(int index);
 unsigned char PlayerObjIsDrawReady(void);
 unsigned char CheatFlagsIsSet(int index);
 int StadiumIsCamPastEndLine(void);
-void PlyrOverlayAnimNotify(Object_80039F5C *p, int a, int b);
+void PlyrOverlayAnimNotify(PlyrInfo_t *p, int a, int b);
 int PlyrHandGetPartIndex(PlyrPosePart_t *pElements, int index);
 unsigned int PlyrCtrlCountTeamPads(int team);
-void PlyrSwing9Update(Object_8003DEC4 *pPlayer, Block_800C2788 *pBlock, int a);
-void PlyrSwing5Update(Object_8003DEC4 *pPlayer, Block_800C2EC0 *pBlock, int a);
-void ParticleTrailUpdateAfterimage(Object_8003DEC4 *pPlayer, float f);
-void FEPlyrLoadMarkDrawn(Object_8003DEC4 *pPlayer);
+void PlyrSwing9Update(PlyrObj_t *pPlayer, PlyrSwing9_t *pBlock, int a);
+void PlyrSwing5Update(PlyrObj_t *pPlayer, PlyrSwing5_t *pBlock, int a);
+void ParticleTrailUpdateAfterimage(PlyrObj_t *pPlayer, float f);
+void FEPlyrLoadMarkDrawn(PlyrObj_t *pPlayer);
 void *fn_8015E2FC(int a, int b, int c);
 int fn_8015E440(int a, int b);
 void fn_8015E73C(int id);
@@ -193,13 +193,13 @@ void fn_8015EB4C(int a, int b);
 void fn_8015EC74(int a, int b);
 void fn_8015ED9C(int a, int b);
 void fn_8015F3FC(int a);
-void fn_8015F82C(int id, Object_8003DEC4 *pPlayer, void (*pCallback)(Object_8003DEC4 *));
+void fn_8015F82C(int id, PlyrObj_t *pPlayer, void (*pCallback)(PlyrObj_t *));
 void PlyrModelAttachLod(void *a, void *b);
 void *PlaTexCacheGetArchive(void);
 ModelTexSlot_t *PlaTexCacheGetDescs(int player);
 void PlaTexCacheCloseArchive(void);
 void ParticleTrailDraw(ParticleTrailSet_t *p);
-void PlyrModelDrawNameplate(Object_8003DEC4 *pPlayer);
+void PlyrModelDrawNameplate(PlyrObj_t *pPlayer);
 void ConGetCurrentContext(void);
 void MatSetStack(void);
 void MatPush(void);
@@ -213,7 +213,7 @@ void MatScaleCol(float x, float y, float z);
 void MatStore(float (*pMatrix)[4]);
 int fn_801D2BB0(int a, void *p, int b, int c);
 void fn_801D2BD0(int handle);
-void ObjSetPriority(void *a, Object_8003DEC4 *pPlayer, int b);
+void ObjSetPriority(void *a, PlyrObj_t *pPlayer, int b);
 void ResLoadToBuffer(void *a, int b, int c);
 void ResUnLoad(void *a, int b);
 void *ResGetSize(void *a, int b);
@@ -295,15 +295,15 @@ void GXLoadPosMtxImm(float (*pMatrix)[4], int id);
 void GXSetCurrentMtx(int id);
 void GXLoadTexMtxImm(float (*pMatrix)[4], int id, int type);
 
-int PlyrHeadDrawFace(Object_8003DEC4 *pPlayer);
-void PlyrHeadDrawFaceAlpha(Object_8003DEC4 *pPlayer, int flag);
-int PlyrHeadBlendFace(Object_8003DEC4 *pPlayer);
+int PlyrHeadDrawFace(PlyrObj_t *pPlayer);
+void PlyrHeadDrawFaceAlpha(PlyrObj_t *pPlayer, int flag);
+int PlyrHeadBlendFace(PlyrObj_t *pPlayer);
 struct PlyrRenderPoseJoint_t { short mX, mY, mZ; };
-void PlyrRenderPoseModel(Object_8003DEC4 *pPlayer, float *pScale, float (*pMatrix)[4], ParticleTrailSet_t *pTrail,
+void PlyrRenderPoseModel(PlyrObj_t *pPlayer, float *pScale, float (*pMatrix)[4], ParticleTrailSet_t *pTrail,
                  int index, void *pModel, void **ppModels, unsigned int lod);
 void PlyrRenderLoadTexMtx(int id, float sx, float sy, float tx, float ty);
-void PlyrHeadGetEyeOffsets(Object_8003DEC4 *pPlayer, float *pA, float *pB);
-void PlyrHeadOnModelLoaded(Object_8003DEC4 *pPlayer);
+void PlyrHeadGetEyeOffsets(PlyrObj_t *pPlayer, float *pA, float *pB);
+void PlyrHeadOnModelLoaded(PlyrObj_t *pPlayer);
 void PlyrRenderBindPartTable(int index);
 void PlyrRenderUnbindPartTable(void);
 
@@ -335,7 +335,7 @@ void PlyrRenderVptCallback(Viewport_t *pObject)
     TMBufferReset(_PlyrRender_aBlendBuffer);
     TMModelResetChannels(&_PlyrRender_BlendModel);
     for (i = 0; i < _PlyrRender_uNumSlots; i++) {
-        Object_8003DEC4 *pPlayer = PlyrObjsGet(i);
+        PlyrObj_t *pPlayer = PlyrObjsGet(i);
 
         if (pPlayer->mUnknown20 & 8) {
             continue;
@@ -346,7 +346,7 @@ void PlyrRenderVptCallback(Viewport_t *pObject)
     }
 }
 
-int PlyrRenderCalcLight(Object_8003DEC4 *pPlayer)
+int PlyrRenderCalcLight(PlyrObj_t *pPlayer)
 {
     float r, g, b;
     int flash = 0;
@@ -431,7 +431,7 @@ int PlyrRenderCalcLight(Object_8003DEC4 *pPlayer)
     return light;
 }
 
-void PlyrRenderDrawModel(Object_8003DEC4 *pPlayer, unsigned int flags)
+void PlyrRenderDrawModel(PlyrObj_t *pPlayer, unsigned int flags)
 {
     PlyrRenderColor_t color = {255};
     float depth;
@@ -486,7 +486,7 @@ void PlyrRenderDrawModel(Object_8003DEC4 *pPlayer, unsigned int flags)
     GXSetCullMode(0);
 }
 
-int PlyrHeadDrawFace(Object_8003DEC4 *pPlayer)
+int PlyrHeadDrawFace(PlyrObj_t *pPlayer)
 {
     int result = 0;
     PlyrRenderSlot_t *pSlot = pPlayer->mUnknown1160;
@@ -522,7 +522,7 @@ int PlyrHeadDrawFace(Object_8003DEC4 *pPlayer)
     return result;
 }
 
-void PlyrHeadDrawFaceAlpha(Object_8003DEC4 *pPlayer, int flag)
+void PlyrHeadDrawFaceAlpha(PlyrObj_t *pPlayer, int flag)
 {
     if (flag) {
         TMRenderBindModel(&_PlyrRender_BlendModel);
@@ -539,7 +539,7 @@ static inline void _FxAssert(int)
 }
 #define FX_ASSERT(e) _FxAssert(e)
 
-void PlyrRenderDrawAfterimages(Object_8003DEC4 *pPlayer, PlyrRenderSlot_t *pSlot, unsigned int count)
+void PlyrRenderDrawAfterimages(PlyrObj_t *pPlayer, PlyrRenderSlot_t *pSlot, unsigned int count)
 {
     PlyrRenderColor_t color = {255};
     unsigned int i = 0;
@@ -586,7 +586,7 @@ void PlyrRenderDrawAfterimages(Object_8003DEC4 *pPlayer, PlyrRenderSlot_t *pSlot
     GXSetCullMode(0);
 }
 
-int PlyrHeadBlendFace(Object_8003DEC4 *pPlayer)
+int PlyrHeadBlendFace(PlyrObj_t *pPlayer)
 {
     int result = 0;
 
@@ -601,7 +601,7 @@ int PlyrHeadBlendFace(Object_8003DEC4 *pPlayer)
     return result;
 }
 
-void PlyrRenderPoseModel(Object_8003DEC4 *pPlayer, float *pScale, float (*pMatrix)[4], ParticleTrailSet_t *pTrail,
+void PlyrRenderPoseModel(PlyrObj_t *pPlayer, float *pScale, float (*pMatrix)[4], ParticleTrailSet_t *pTrail,
                  int index, void *pModel, void **ppModels, unsigned int lod)
 {
     float scale = 1.5f;
@@ -806,7 +806,7 @@ void PlyrRenderPoseModel(Object_8003DEC4 *pPlayer, float *pScale, float (*pMatri
     MatPop();
 }
 
-unsigned int PlyrRenderGetHideFlags(Object_8003DEC4 *pPlayer)
+unsigned int PlyrRenderGetHideFlags(PlyrObj_t *pPlayer)
 {
     unsigned int flags = 0;
     unsigned int state = pPlayer->mUnknown4216.mUnknown20;
@@ -840,7 +840,7 @@ void PlyrRenderInitPart(Part_8003DEC4 *pPart, int a, Joints_8003DEC4 *pJoints, v
     fn_80234DC0(pPart, 10);
 }
 
-void PlyrHeadInitFacePart(Part_8003DEC4 *pPart, void *pContext, Object_8003DEC4 *pPlayer)
+void PlyrHeadInitFacePart(Part_8003DEC4 *pPart, void *pContext, PlyrObj_t *pPlayer)
 {
     fn_80234A30(pPart, 0);
     fn_80234CA4(pPart, &pPlayer->mUnknown4064[1]);
@@ -852,7 +852,7 @@ void PlyrHeadInitFacePart(Part_8003DEC4 *pPart, void *pContext, Object_8003DEC4 
     pPlayer->mUnknown830 = 0x24;
 }
 
-void PlyrHeadBuildModel(Object_8003DEC4 *pPlayer, int unused)
+void PlyrHeadBuildModel(PlyrObj_t *pPlayer, int unused)
 {
     short values[53];
     int a;
@@ -921,13 +921,13 @@ void PlyrHeadBuildModel(Object_8003DEC4 *pPlayer, int unused)
     PlyrRenderUnbindPartTable();
 }
 
-void PlyrHeadFreeModel(Object_8003DEC4 *pPlayer)
+void PlyrHeadFreeModel(PlyrObj_t *pPlayer)
 {
     fn_80233728(&pPlayer->mUnknown1024[0]);
     fn_80233728(&pPlayer->mUnknown1024[1]);
 }
 
-void PlyrRenderBindParts(Object_8003DEC4 *pPlayer, PlyrRenderSlot_t *pSlot)
+void PlyrRenderBindParts(PlyrObj_t *pPlayer, PlyrRenderSlot_t *pSlot)
 {
     unsigned int i;
 
@@ -939,7 +939,7 @@ void PlyrRenderBindParts(Object_8003DEC4 *pPlayer, PlyrRenderSlot_t *pSlot)
     fn_80234CA4(&pPlayer->mUnknown1164[5], &pPlayer->mUnknown4064[1]);
     if ((pPlayer->mUnknown20 & 0x10) && pSlot->mUnknown8 == 0) {
         if (!(pPlayer->mUnknown20 & 8) && pPlayer->mUnknown820) {
-            if (PlyrObjsFindPlayer((Block_80170E64 *)pPlayer)->mpState->mId == 0x32) {
+            if (PlyrObjsFindPlayer((ObjModel_t *)pPlayer)->mpState->mId == 0x32) {
                 pPlayer->mUnknown820[pPlayer->mUnknown4972 + 2] = -1.0f;
             } else if (pPlayer->mUnknown20 & 0x40000) {
                 float f = pPlayer->mUnknown820[1];
@@ -997,7 +997,7 @@ void PlyrRenderBindParts(Object_8003DEC4 *pPlayer, PlyrRenderSlot_t *pSlot)
     }
 }
 
-void PlyrRenderInitLod(Object_8003DEC4 *pPlayer)
+void PlyrRenderInitLod(PlyrObj_t *pPlayer)
 {
     pPlayer->mUnknown4216.mUnknown24 = pPlayer->mUnknown1020;
     pPlayer->mUnknown4216.mpUnknown32 = &pPlayer->mUnknown908;
@@ -1011,12 +1011,12 @@ void PlyrRenderUpdateLods(void)
     ModelLodBalance(0);
 }
 
-void PlyrRenderFreeLod(Object_8003DEC4 *pPlayer)
+void PlyrRenderFreeLod(PlyrObj_t *pPlayer)
 {
     fn_802341E8(&pPlayer->mUnknown4216);
 }
 
-void PlyrRenderAddSlot(Object_8003DEC4 *pPlayer)
+void PlyrRenderAddSlot(PlyrObj_t *pPlayer)
 {
     pPlayer->mUnknown1160 = &_PlyrRender_aSlots[_PlyrRender_uNumSlots];
     _PlyrRender_aSlots[_PlyrRender_uNumSlots].mpUnknown0 = pPlayer;
@@ -1038,7 +1038,7 @@ void PlyrRenderLoadTexMtx(int id, float sx, float sy, float tx, float ty)
     GXLoadTexMtxImm(m, id, 1);
 }
 
-void PlyrHeadGetEyeOffsets(Object_8003DEC4 *pPlayer, float *pA, float *pB)
+void PlyrHeadGetEyeOffsets(PlyrObj_t *pPlayer, float *pA, float *pB)
 {
     if (pPlayer->mUnknown20 & 0x80) {
         pB[0] = MathMapRangeClamped((pPlayer->mUnknown44.mUnknown48[87] << 8) * (360.0f / 16777216.0f), 45.619f, -0.03f,
@@ -1057,7 +1057,7 @@ void PlyrHeadGetEyeOffsets(Object_8003DEC4 *pPlayer, float *pA, float *pB)
     }
 }
 
-void PlyrHeadOnModelLoaded(Object_8003DEC4 *pPlayer)
+void PlyrHeadOnModelLoaded(PlyrObj_t *pPlayer)
 {
     _PlyrRender_bHeadModelReady = 1;
 }
@@ -1091,7 +1091,7 @@ void PlyrRenderShutdown(void)
     }
 }
 
-void PlyrRenderInitPlayer(Object_8003DEC4 *pPlayer, Creation_8003D378 *pInit)
+void PlyrRenderInitPlayer(PlyrObj_t *pPlayer, Creation_8003D378 *pInit)
 {
     PlyrModelData_t *pModel;
     unsigned int i;
@@ -1191,7 +1191,7 @@ void PlyrRenderInitPlayer(Object_8003DEC4 *pPlayer, Creation_8003D378 *pInit)
     fn_80233CBC(&pPlayer->mUnknown1164[11].mUnknown20, 30, 0);
 }
 
-void PlyrRenderDrawPlayer(Object_8003DEC4 *pPlayer)
+void PlyrRenderDrawPlayer(PlyrObj_t *pPlayer)
 {
     PlyrRenderSlot_t *pSlot = pPlayer->mUnknown1160;
     unsigned int flags;
@@ -1245,7 +1245,7 @@ void PlyrRenderDrawPlayer(Object_8003DEC4 *pPlayer)
             return;
         }
         if (_PlyrRender_bPendingPlayerCall == 1) {
-            PlyrOverlayAnimNotify(PlyrObjsFindPlayer((Block_80170E64 *)pPlayer), 1, _PlyrRender_ucPendingPlayerArg);
+            PlyrOverlayAnimNotify(PlyrObjsFindPlayer((ObjModel_t *)pPlayer), 1, _PlyrRender_ucPendingPlayerArg);
             _PlyrRender_bPendingPlayerCall = 0;
         }
         PlyrRenderBindParts(pPlayer, pSlot);
@@ -1278,7 +1278,7 @@ void PlyrRenderDrawPlayer(Object_8003DEC4 *pPlayer)
     }
 }
 
-void PlyrRenderFreePlayer(Object_8003DEC4 *pPlayer)
+void PlyrRenderFreePlayer(PlyrObj_t *pPlayer)
 {
     unsigned int i;
 
@@ -1333,7 +1333,7 @@ void PlyrRenderDrawShadows(void)
     GXLoadPosMtxImm(m, 0);
     GXSetCurrentMtx(0);
     for (; i < PlyrObjsGetCount(); i++) {
-        Object_8003DEC4 *pPlayer = PlyrObjsGet(i);
+        PlyrObj_t *pPlayer = PlyrObjsGet(i);
         Projection_8003BA10 *pShadow = &pPlayer->mUnknown4256;
 
         if (pShadow->mUnknown673) {
@@ -1428,7 +1428,7 @@ void PlyrRenderDrawTrails(void)
     unsigned int i;
 
     for (i = 0; i < PlyrObjsGetCount(); i++) {
-        Object_8003DEC4 *pPlayer = PlyrObjsGet(i);
+        PlyrObj_t *pPlayer = PlyrObjsGet(i);
 
         if (pPlayer->mUnknown1160->mUnknown4 & 1) {
             continue;
@@ -1463,7 +1463,7 @@ void PlyrRenderUnbindPartTable(void)
     fn_802345BC(0);
 }
 
-void PlyrHeadSetModel(Object_8003DEC4 *pPlayer, int id, void (*pCallback)(Object_8003DEC4 *pPlayer))
+void PlyrHeadSetModel(PlyrObj_t *pPlayer, int id, void (*pCallback)(PlyrObj_t *pPlayer))
 {
     _PlyrRender_pHeadModelCallback = pCallback;
     _PlyrRender_bHeadModelReady = 0;
@@ -1472,7 +1472,7 @@ void PlyrHeadSetModel(Object_8003DEC4 *pPlayer, int id, void (*pCallback)(Object
     fn_8015F82C(id, pPlayer, PlyrHeadOnModelLoaded);
 }
 
-static void _PlyrHeadSetModelNow(Object_8003DEC4 *pPlayer, int id)
+static void _PlyrHeadSetModelNow(PlyrObj_t *pPlayer, int id)
 {
     short values[53];
 
@@ -1541,7 +1541,7 @@ static void _PlyrHeadSetModelNow(Object_8003DEC4 *pPlayer, int id)
 
 void PlyrHeadProcessModel(void)
 {
-    Object_8003DEC4 *pPlayer;
+    PlyrObj_t *pPlayer;
     short values[53];
 
     if (!_PlyrRender_pHeadModelPlayer || !_PlyrRender_bHeadModelReady) {

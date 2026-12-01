@@ -7,7 +7,7 @@
    until possession settles who made them. */
 #include "game/DbTableCursorInline.h"
 #include "game/StyleTracker.h"
-#include "game/Object_80039F5C.h"
+#include "game/PlyrInfo.h"
 #include "game/BigObj.h"
 #include "game/BigObjInst.h"
 #include "game/BigObjNode.h"
@@ -66,7 +66,7 @@ static unsigned char _Hotspot_bCaptured = 0;
 static int _Hotspot_iPendingNext = 0;
 
 int GamePlayGetMode(void);
-Object_80039F5C *BallGetCurrentHolder(void);
+PlyrInfo_t *BallGetCurrentHolder(void);
 int MiniGameGetType(void);
 int ScrmGetPlayTurnovers(void);
 void BigObjEmitParticles(void *, float, BigObjInst *, BigObj_t *);
@@ -75,7 +75,7 @@ void InGameSetLegendsUnlocked(int);
 void AudmonEventPostId(int, void *, int, int, int, int);
 void TeamUnlock(int, int);
 void TeamDbOpenQuery(DbCursor *, int);
-void PlyrRefSetPlayer(Object_80039F5C *, int *);
+void PlyrRefSetPlayer(PlyrInfo_t *, int *);
 int StadiumGetVenue(void);
 int MiniGameIsEnabled(void);
 int TutorialIsActive(void);
@@ -109,18 +109,18 @@ int HotspotClassifyPlay(HotspotPlay_t *pPlay)
     if (phase != 3) {
         return 0;
     }
-    Object_80039F5C *pPlayer = PlyrRefGetPlayer(pRef);
+    PlyrInfo_t *pPlayer = PlyrRefGetPlayer(pRef);
     unsigned short type = AnimStGetCurrentState(pPlayer->mpUnknown792);
     if (type == 181) {
         if (pPlayer->mpState->mId == 17) {
             int *pMate = &pPlayer->mUnknown336;
-            Object_80039F5C *pCarrier = BallGetCurrentHolder();
+            PlyrInfo_t *pCarrier = BallGetCurrentHolder();
             if (pCarrier && pCarrier == PlyrRefGetPlayer(pMate)) {
                 pPlay->mKind = 1;
                 found = 1;
             }
         } else {
-            Object_80039F5C *pCarrier = BallGetCurrentHolder();
+            PlyrInfo_t *pCarrier = BallGetCurrentHolder();
             pPlay->mRef = pPlayer->mUnknown336;
             if (pCarrier && pCarrier == pPlayer) {
                 pPlay->mKind = 1;
@@ -129,14 +129,14 @@ int HotspotClassifyPlay(HotspotPlay_t *pPlay)
         }
     } else if (type == 186) {
         if (pPlayer->mpState->mId == 16) {
-            Object_80039F5C *pCarrier = BallGetCurrentHolder();
+            PlyrInfo_t *pCarrier = BallGetCurrentHolder();
             if (pCarrier && pCarrier == pPlayer) {
                 pPlay->mKind = 2;
                 found = 1;
             }
         } else {
             int *pMate = &pPlayer->mUnknown336;
-            Object_80039F5C *pCarrier = BallGetCurrentHolder();
+            PlyrInfo_t *pCarrier = BallGetCurrentHolder();
             pPlay->mRef = *pMate;
             if (pCarrier && pCarrier == PlyrRefGetPlayer(pMate)) {
                 pPlay->mKind = 2;
@@ -298,7 +298,7 @@ void HotspotCapture(HotspotPlay_t *pPlay)
         DynObjSetPartState(pObject, 0, 1);
     }
     pObject->mUnknown232_31 = 1;
-    Object_80039F5C *pPlayer = PlyrRefGetPlayer(pRef);
+    PlyrInfo_t *pPlayer = PlyrRefGetPlayer(pRef);
     if (pPlayer) {
         AudmonEventPostId(53, &pPlayer->mMotion, *pRef, 0, 0, 0);
     }
@@ -374,7 +374,7 @@ int BigObjHotspotFrameUpdate(BigObjInst *pInst, BigObj_t *pOwner, int mode)
         _Hotspot_aLogo[0].mImage.mpUnknownC = 0;
         _Hotspot_aLogo[1].mImage.mpUnknownC = 0;
     } else if (pInst->mUnknown380) {
-        Vector_80039F5C position;
+        Vec3_t position;
         position.mX = pInst->mUnknown360.mX;
         position.mY = pInst->mUnknown360.mY;
         position.mZ = pInst->mUnknown360.mZ;
@@ -393,7 +393,7 @@ int BigObjHotspotFrameUpdate(BigObjInst *pInst, BigObj_t *pOwner, int mode)
                 play.mpNode = pNode;
                 if (HotspotClassifyPlay(&play) && HotspotIsNewOwner(&play)) {
                     if (PlyrCtrlGetTeamPad(_PlayerRefTeam(pInst->mUnknown376)) != 255) {
-                        Object_80039F5C *pPlayer = PlyrRefGetPlayer(&pInst->mUnknown376);
+                        PlyrInfo_t *pPlayer = PlyrRefGetPlayer(&pInst->mUnknown376);
                         if (AnimStGetCurrentState(pPlayer->mpUnknown792) == 228 || AnimStGetCurrentState(pPlayer->mpUnknown792) == 229) {
                             TutorialSetMoveDone(44, 1);
                         }
@@ -410,7 +410,7 @@ int BigObjHotspotFrameUpdate(BigObjInst *pInst, BigObj_t *pOwner, int mode)
     return 1;
 }
 
-void HotspotFrameTouch(BigObj_t *pObject, Object_80039F5C *pPlayer)
+void HotspotFrameTouch(BigObj_t *pObject, PlyrInfo_t *pPlayer)
 {
     int ref;
     PlyrRefSetPlayer(pPlayer, &ref);
@@ -457,7 +457,7 @@ void HotspotReset(void)
     HotspotClearQueue();
 }
 
-void HotspotResolvePending(Object_80039F5C *pPlayer)
+void HotspotResolvePending(PlyrInfo_t *pPlayer)
 {
     for (int i = 0; i < 15; i++) {
         if (_Hotspot_aPending[i].mpObject) {

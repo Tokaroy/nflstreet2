@@ -19,7 +19,7 @@
 /* The pool allocates 0x128 bytes. Only observed fields are exposed. */
 struct FieldLine_t {
     char mUnknown0[4];
-    Vector_80039F5C mUnknown4;
+    Vec3_t mUnknown4;
     char mUnknown10[0xC8];
     float mUnknownD8;
     float mUnknownDC;
@@ -36,9 +36,9 @@ struct FieldLine_t {
 
 /* Projection writes two three-component bounds with 16-byte stride. */
 struct FieldLineBounds_t {
-    Vector_80039F5C mUnknown0;
+    Vec3_t mUnknown0;
     char mUnknownC[4];
-    Vector_80039F5C mUnknown10;
+    Vec3_t mUnknown10;
     char mUnknown1C[4];
 };
 

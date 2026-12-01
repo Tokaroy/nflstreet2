@@ -1,6 +1,6 @@
 /* Player model parts: set-up of the model level-of-detail slots and their
    skeletons, and the jersey nameplate texture drawn from the player's name. */
-#include "game/Object_8003DEC4.h"
+#include "game/PlyrObj.h"
 #include "engine/texfile.h"
 #include "game/BmFont.h"
 
@@ -59,7 +59,7 @@ void PlyrModelLodAttach(void)
 /* Draws the string at +0x1058 of the player with the 0x801614C4 font into
    its texture slot 31, then copies the 64-byte +0x1C block of slot 9 over
    that of slot 31. */
-void PlyrModelDrawNameplate(Object_8003DEC4 *pPlayer)
+void PlyrModelDrawNameplate(PlyrObj_t *pPlayer)
 {
     unsigned char *pDest =
         ((PlyrTexData *)PlaTexCacheGetTexture(pPlayer->mUnknown4971, 31))->mpUnknown18->mpUnknownC;

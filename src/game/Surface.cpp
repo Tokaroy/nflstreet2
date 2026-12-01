@@ -32,7 +32,7 @@ extern "C" float SurfaceScaleAccel(int index, float value)
     return value * _Surface_afAccelScale[index];
 }
 
-extern "C" float PlyrSurfaceScaleTurn(Object_80039F5C *p, float value)
+extern "C" float PlyrSurfaceScaleTurn(PlyrInfo_t *p, float value)
 {
     if (p->mpUnknown780 != 0) {
         value = SurfaceScaleTurn(PlyrGetSurface(p), value);
@@ -40,7 +40,7 @@ extern "C" float PlyrSurfaceScaleTurn(Object_80039F5C *p, float value)
     return value;
 }
 
-extern "C" float PlyrSurfaceScaleSpeed(Object_80039F5C *p, float value)
+extern "C" float PlyrSurfaceScaleSpeed(PlyrInfo_t *p, float value)
 {
     if (p->mpUnknown780 != 0) {
         value = SurfaceScaleSpeed(PlyrGetSurface(p), value);
@@ -48,7 +48,7 @@ extern "C" float PlyrSurfaceScaleSpeed(Object_80039F5C *p, float value)
     return value;
 }
 
-extern "C" float PlyrSurfaceScaleAccel(Object_80039F5C *p, float value)
+extern "C" float PlyrSurfaceScaleAccel(PlyrInfo_t *p, float value)
 {
     if (p->mpUnknown780 != 0) {
         value = SurfaceScaleAccel(PlyrGetSurface(p), value);
@@ -67,7 +67,7 @@ extern "C" float SurfaceScaleAverageSpeed(float value)
     return sum * value;
 }
 
-extern "C" float PlyrSurfaceGetMomentum(Object_80039F5C *p)
+extern "C" float PlyrSurfaceGetMomentum(PlyrInfo_t *p)
 {
     float result = 0.0f;
 
@@ -79,7 +79,7 @@ extern "C" float PlyrSurfaceGetMomentum(Object_80039F5C *p)
     return result;
 }
 
-extern "C" float PlyrSurfaceGetSlipChance(Object_80039F5C *p, int index)
+extern "C" float PlyrSurfaceGetSlipChance(PlyrInfo_t *p, int index)
 {
     int kind = PlyrGetSurface(p);
     float result;
@@ -107,7 +107,7 @@ extern "C" float PlyrSurfaceGetSlipChance(Object_80039F5C *p, int index)
     return result;
 }
 
-extern "C" int PlyrSurfaceTrySlip(Object_80039F5C *p)
+extern "C" int PlyrSurfaceTrySlip(PlyrInfo_t *p)
 {
     int result = 0;
     short *pRating = &p->mRatings[0];
@@ -153,7 +153,7 @@ extern "C" int PlyrSurfaceTrySlip(Object_80039F5C *p)
     return result;
 }
 
-extern "C" int PlyrSurfaceRollSlip(Object_80039F5C *p)
+extern "C" int PlyrSurfaceRollSlip(PlyrInfo_t *p)
 {
     int result = 0;
     float chance = SyncRandGetFloat(0) * (1.0f / 255.0f);
@@ -169,7 +169,7 @@ extern "C" int PlyrSurfaceRollSlip(Object_80039F5C *p)
     return result;
 }
 
-extern "C" int PlyrGetSurface(Object_80039F5C *p)
+extern "C" int PlyrGetSurface(PlyrInfo_t *p)
 {
     if (p->mpUnknown780 == 0) {
         return 3;

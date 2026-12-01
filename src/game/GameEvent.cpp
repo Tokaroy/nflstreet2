@@ -4,7 +4,7 @@
 
 extern "C" void GameEventInit(void)
 {
-    Args_800B1478 args;
+    EvMonDesc_t args;
 
     args.mNumRecords = 75;
     args.mRecordSize = 28;
@@ -26,7 +26,7 @@ extern "C" void GameEventClear(void)
 extern "C" void GameEventCommit(void)
 {
     if (EvMonGetCount(_GameEvent_iMonitor) < 74) {
-        Record_800B15FC *pRecord = (Record_800B15FC *)EvMonGetRecord(_GameEvent_iMonitor, EvMonGetCount(_GameEvent_iMonitor));
+        GameEventRecord_t *pRecord = (GameEventRecord_t *)EvMonGetRecord(_GameEvent_iMonitor, EvMonGetCount(_GameEvent_iMonitor));
 
         pRecord->mUnknown18 = GameClockGetTimerValue(1);
         EvMonFire(_GameEvent_iMonitor, pRecord->mUnknown14 <= 61);
@@ -36,7 +36,7 @@ extern "C" void GameEventCommit(void)
 
 extern "C" void GameEventPost(int a, const float *pPos)
 {
-    Record_800B15FC *pRecord = GameEventNewRecord();
+    GameEventRecord_t *pRecord = GameEventNewRecord();
 
     pRecord->mUnknown14 = a;
     if (pPos != 0) {
@@ -51,18 +51,18 @@ extern "C" unsigned short GameEventGetCount(void)
     return EvMonGetCount(_GameEvent_iMonitor);
 }
 
-extern "C" Record_800B15FC *GameEventNewRecord(void)
+extern "C" GameEventRecord_t *GameEventNewRecord(void)
 {
-    Record_800B15FC *pRecord = (Record_800B15FC *)EvMonGetCurrentRecord(_GameEvent_iMonitor);
+    GameEventRecord_t *pRecord = (GameEventRecord_t *)EvMonGetCurrentRecord(_GameEvent_iMonitor);
 
-    memset(pRecord, 0, sizeof(Record_800B15FC));
+    memset(pRecord, 0, sizeof(GameEventRecord_t));
     PlyrRefSetPlayer(0, &pRecord->mUnknown0);
     return pRecord;
 }
 
-extern "C" Record_800B15FC *GameEventGetRecord(unsigned short index)
+extern "C" GameEventRecord_t *GameEventGetRecord(unsigned short index)
 {
-    return (Record_800B15FC *)EvMonGetRecord(_GameEvent_iMonitor, index);
+    return (GameEventRecord_t *)EvMonGetRecord(_GameEvent_iMonitor, index);
 }
 
 extern "C" void GameEventAddListener(int value)
@@ -70,9 +70,9 @@ extern "C" void GameEventAddListener(int value)
     EvMonAddListener(_GameEvent_iMonitor, value);
 }
 
-extern "C" void GameEventPostTackle(Object_80039F5C *pA, Object_80039F5C *pB)
+extern "C" void GameEventPostTackle(PlyrInfo_t *pA, PlyrInfo_t *pB)
 {
-    Record_800B15FC *pRecord = GameEventNewRecord();
+    GameEventRecord_t *pRecord = GameEventNewRecord();
 
     PlyrRefSetPlayer(pA, &pRecord->mUnknown0);
     pRecord->mUnknownC = pA->mMotion.mPos.mX;
@@ -91,7 +91,7 @@ extern "C" void GameEventPostTackle(Object_80039F5C *pA, Object_80039F5C *pB)
             pRecord->mUnknown16 = 0;
         }
     }
-    pRecord->mUnknown14 = sizeof(Record_800B15FC);
+    pRecord->mUnknown14 = sizeof(GameEventRecord_t);
     GameEventCommit();
 }
 

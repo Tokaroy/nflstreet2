@@ -312,8 +312,8 @@ struct SndgAmbLevelObj_t {
 
 /* Per sound slot: create, update and stop functions. */
 struct SndgAmbTypeFuncs_t {
-    void (*mCreate)(int index, Vector_80039F5C *pPos, void *pObject);
-    void (*mUpdate)(int index, Vector_80039F5C *pPos, void *pObject);
+    void (*mCreate)(int index, Vec3_t *pPos, void *pObject);
+    void (*mUpdate)(int index, Vec3_t *pPos, void *pObject);
     void (*mStop)(int index);
 };
 
@@ -386,7 +386,7 @@ typedef void (*SndgListenerUpdateFn)(SndgListener_t *);
 struct SndgListener_t {
     SndgFalloff_t *mParams;
     SndgListenerUpdateFn mUpdate;
-    Vector_80039F5C mOrigin;
+    Vec3_t mOrigin;
     int mAngle;
 };
 
@@ -394,7 +394,7 @@ struct SndgChannel_t {
     int mHandle;
     int m04;
     SndgListener_t mSource;
-    Vector_80039F5C mPosition;
+    Vec3_t mPosition;
     unsigned char m2C;
     unsigned char mScale;
     unsigned char m2E[2];
@@ -417,7 +417,7 @@ struct SndgPathCallbackKey_t {
 /* A sound request queued for replication through the "Sounds" stream (0x14 bytes). */
 struct SndgReplaySfx_t {
     unsigned int mId;
-    Vector_80039F5C mPos;
+    Vec3_t mPos;
     unsigned short mFlags;
     unsigned char mUnknown12;
 };
@@ -447,7 +447,7 @@ struct SndgSituation_t {
     int mFlags;
     float mUnknown1C;
     float mUnknown20;
-    Vector_80039F5C mUnknown24;
+    Vec3_t mUnknown24;
     int mUnknown30;
     unsigned char mUnknown34;
 };
@@ -474,7 +474,7 @@ int ReplayCursorGetPos(float *pValue);
 void SndgCrowdSetVolume(unsigned char value);
 void SndgEventProcess(AudmonEvent_t *pEvent);
 void SndgEventProcessInPlay(AudmonEvent_t *pEvent);
-void SndgEventPlayVariant18(Vector_80039F5C *pPos);
+void SndgEventPlayVariant18(Vec3_t *pPos);
 int SndgEventGetSurfaceHitSfx(int a, int b);
 void SndgMusicUpdate(void);
 void SndgMusicSetVolume(int value);
@@ -504,7 +504,7 @@ void SpchIGSayReceiverOpen(void);
 void SpchIGSetReceiverOpenPlayer(int a);
 void SpchIGSayStyling(void);
 void SpchIGSetStylingPlayer(int a);
-void SpchIGSayMissedCatch(Vector_80039F5C *pPos);
+void SpchIGSayMissedCatch(Vec3_t *pPos);
 void SpchIGSetMissedCatchPlayer(int a);
 void SpchIGSayStruggleCarrier(void);
 void SpchIGSetStruggleCarrier(int a);
@@ -579,10 +579,10 @@ void SndAemsUnloadSystem(void);
 int SndAemsLoadBank(void *pData, int b, int c);
 void SndAemsUnloadBank(int handle);
 int SysGetSystemTime(void);
-int Vec3GetAngle(Vector_80039F5C *a, Vector_80039F5C *b);
-int Vec3Equal(Vector_80039F5C *a, Vector_80039F5C *b, float eps);
+int Vec3GetAngle(Vec3_t *a, Vec3_t *b);
+int Vec3Equal(Vec3_t *a, Vec3_t *b, float eps);
 void Vec2Sub(void *pOut, void *a, void *b);
-float Vec3Distance(Vector_80039F5C *pPos, Vector_80039F5C *pOther);
+float Vec3Distance(Vec3_t *pPos, Vec3_t *pOther);
 unsigned int SyncRandGetRange(int a, int b);
 void SndgReplayReadEntry(SndgReplaySfx_t *pEntry, void *pStream0, void *pStream1, void *pStream2, void *pStream3,
                  float unknown);
@@ -591,28 +591,28 @@ void SndgAmbFreeObjects(void);
 void SndgAmbStartStadiumTrack(void);
 void SndgAmbOpenBanks(void);
 void SndgAmbCloseBanks(void);
-void SndgAmbCalcPan(Vector_80039F5C *pPos, unsigned short *pPan, short *pSpan);
-float SndgAmbCameraDistance(Vector_80039F5C *pPos);
+void SndgAmbCalcPan(Vec3_t *pPos, unsigned short *pPan, short *pSpan);
+float SndgAmbCameraDistance(Vec3_t *pPos);
 int SndgAmbType4CalcParams(Sound0 *pEntry, void *pObject, int index, int init);
-void SndgAmbType4Create(int index, Vector_80039F5C *pPos, void *pObject);
-void SndgAmbType4Update(int index, Vector_80039F5C *pPos, void *pObject);
+void SndgAmbType4Create(int index, Vec3_t *pPos, void *pObject);
+void SndgAmbType4Update(int index, Vec3_t *pPos, void *pObject);
 void SndgAmbType4Stop(int index);
-void SndgAmbType5Create(int index, Vector_80039F5C *pPos, void *pObject);
-void SndgAmbType6Create(int index, Vector_80039F5C *pPos, void *pObject);
-void SndgAmbType7Create(int index, Vector_80039F5C *pPos, void *pObject);
-void SndgAmbType8Create(int index, Vector_80039F5C *pPos, void *pObject);
-void SndgAmbType9Create(int index, Vector_80039F5C *pPos, void *pObject);
-void SndgAmbType10Create(int index, Vector_80039F5C *pPos, void *pObject);
-void SndgAmbType11Create(int index, Vector_80039F5C *pPos, void *pObject);
-void SndgAmbType12Create(int index, Vector_80039F5C *pPos, void *pObject);
-void SndgAmbType5Update(int index, Vector_80039F5C *pPos, void *pObject);
-void SndgAmbType6Update(int index, Vector_80039F5C *pPos, void *pObject);
-void SndgAmbType7Update(int index, Vector_80039F5C *pPos, void *pObject);
-void SndgAmbType8Update(int index, Vector_80039F5C *pPos, void *pObject);
-void SndgAmbType9Update(int index, Vector_80039F5C *pPos, void *pObject);
-void SndgAmbType10Update(int index, Vector_80039F5C *pPos, void *pObject);
-void SndgAmbType11Update(int index, Vector_80039F5C *pPos, void *pObject);
-void SndgAmbType12Update(int index, Vector_80039F5C *pPos, void *pObject);
+void SndgAmbType5Create(int index, Vec3_t *pPos, void *pObject);
+void SndgAmbType6Create(int index, Vec3_t *pPos, void *pObject);
+void SndgAmbType7Create(int index, Vec3_t *pPos, void *pObject);
+void SndgAmbType8Create(int index, Vec3_t *pPos, void *pObject);
+void SndgAmbType9Create(int index, Vec3_t *pPos, void *pObject);
+void SndgAmbType10Create(int index, Vec3_t *pPos, void *pObject);
+void SndgAmbType11Create(int index, Vec3_t *pPos, void *pObject);
+void SndgAmbType12Create(int index, Vec3_t *pPos, void *pObject);
+void SndgAmbType5Update(int index, Vec3_t *pPos, void *pObject);
+void SndgAmbType6Update(int index, Vec3_t *pPos, void *pObject);
+void SndgAmbType7Update(int index, Vec3_t *pPos, void *pObject);
+void SndgAmbType8Update(int index, Vec3_t *pPos, void *pObject);
+void SndgAmbType9Update(int index, Vec3_t *pPos, void *pObject);
+void SndgAmbType10Update(int index, Vec3_t *pPos, void *pObject);
+void SndgAmbType11Update(int index, Vec3_t *pPos, void *pObject);
+void SndgAmbType12Update(int index, Vec3_t *pPos, void *pObject);
 void SndgAmbSilenceAll(void);
 void SndgAmbType5Stop(int index);
 void SndgAmbType6Stop(int index);
@@ -626,8 +626,8 @@ int SndgAmbIsActive(void);
 void SndgAmbInit(void);
 void SndgAmbShutdown(void);
 int SndgAmbObjExists(int type, unsigned int index);
-void SndgAmbObjCreate(int type, unsigned int index, Vector_80039F5C *pPos, void *pObject);
-void SndgAmbObjUpdate(int type, unsigned int index, Vector_80039F5C *pPos, void *pObject);
+void SndgAmbObjCreate(int type, unsigned int index, Vec3_t *pPos, void *pObject);
+void SndgAmbObjUpdate(int type, unsigned int index, Vec3_t *pPos, void *pObject);
 unsigned int SndgAmbObjFindSlot(int type, int value);
 int SndgAmbTypeUsesPathNodes(int type);
 int SndgAmbIsPathNodeName(SndgAmbObjInfo_t *p);
@@ -658,14 +658,14 @@ void SndgUnloadBank(unsigned int index);
 int SndgGetBank(unsigned int index);
 int SndgIsBankLoaded(unsigned int index);
 int SndgIsBankReady(unsigned int index);
-int SndgSfxPlay(int index, Vector_80039F5C *pPos);
-int SndgSfxPlayVolume(int index, Vector_80039F5C *pPos, unsigned char c);
+int SndgSfxPlay(int index, Vec3_t *pPos);
+int SndgSfxPlayVolume(int index, Vec3_t *pPos, unsigned char c);
 void SndgSfxStop(int index);
 void SndgSfxSetVolume(int index, int a, unsigned char volume);
 void SndgUpdate(int a);
 void SndgNullHook(void);
 void SndgLoadSequence(int index);
-void SndgCalcPan(Vector_80039F5C *a, Vector_80039F5C *b, int angle, unsigned short *pOut0, short *pOut1);
+void SndgCalcPan(Vec3_t *a, Vec3_t *b, int angle, unsigned short *pOut0, short *pOut1);
 unsigned char SndgIsInit(void);
 int SndgSfxIsPlaying(int index);
 unsigned char SndgSfxGetVolume(int index);
@@ -673,7 +673,7 @@ void SndgSetSfxRate(float value);
 void SndgHandleBallEvent(AudmonEvent_t *p);
 void SndgHandleEvent(AudmonEvent_t *p);
 void SndgListenerUpdate(SndgListener_t *src);
-void SndgCenterPanNear(Vector_80039F5C *origin, Vector_80039F5C *pos, unsigned short *pan, short *span);
+void SndgCenterPanNear(Vec3_t *origin, Vec3_t *pos, unsigned short *pan, short *span);
 void SndgChannelsReset(void);
 void SndgChannelsCreateStreams(int withThird);
 void SndgChannelsDestroyStreams(void);
@@ -682,14 +682,14 @@ void SndgChannelsDestroyFEStream(void);
 void SndgChannelsInitFE(void);
 void SndgChannelsShutdownFE(void);
 void SndgChannelsUpdate(int unknown);
-unsigned char SndgListenerAttenuate(SndgListener_t *src, Vector_80039F5C *pos, unsigned char volume);
-void SndgChannelSetPatchOpts(int idx, Vector_80039F5C *pos, Info_801F40F4 *out);
+unsigned char SndgListenerAttenuate(SndgListener_t *src, Vec3_t *pos, unsigned char volume);
+void SndgChannelSetPatchOpts(int idx, Vec3_t *pos, Info_801F40F4 *out);
 unsigned char SndgChannelScaleVolume(int idx, unsigned char volume);
 int SndgChannelGetStream(int idx);
 void SndgChannelSetStream(int idx, int handle);
 void SndgChannelSetVolume(int idx, unsigned char percent);
 void SndgChannelFadeStream(int idx, int a, int volume);
-void SndgChannelSetPosition(int idx, Vector_80039F5C *pos);
+void SndgChannelSetPosition(int idx, Vec3_t *pos);
 void SndgChannelUpdatePan(int idx);
 int SndgChannelIsStreamBusy(int idx);
 void SndgChannelPurgeStream(int idx);
@@ -720,7 +720,7 @@ void SndgReplayShutdown(void);
 void SndgReplayRegister(void);
 int SndgReplayGetFrameSize(void);
 void SndgReplayQueueEntry(SndgReplaySfx_t *pEntry);
-void SndgReplayRecordSfx(int id, Vector_80039F5C *pPos, unsigned char unknown);
+void SndgReplayRecordSfx(int id, Vec3_t *pPos, unsigned char unknown);
 void SndgReplayReset(void);
 void SndgReplayUpdate(int unknown);
 void SndgSetVolumeOption(unsigned int index, unsigned int value);
@@ -996,7 +996,7 @@ SndgChannelDesc_t _Sndg_aChannelDefaults[9] = {
     { 0xFF, 0, 0 },
 };
 
-Vector_80039F5C _Sndg_vNoPosition = { 3.4028235e38f, 3.4028235e38f, 3.4028235e38f };
+Vec3_t _Sndg_vNoPosition = { 3.4028235e38f, 3.4028235e38f, 3.4028235e38f };
 
 }
 
@@ -1230,9 +1230,9 @@ extern "C" void SndgAmbCloseBanks(void)
     }
 }
 
-extern "C" void SndgAmbCalcPan(Vector_80039F5C *pPos, unsigned short *pPan, short *pSpan)
+extern "C" void SndgAmbCalcPan(Vec3_t *pPos, unsigned short *pPan, short *pSpan)
 {
-    Vector_80039F5C position;
+    Vec3_t position;
     GameCamera_t *pCamera;
     int angle;
 
@@ -1249,9 +1249,9 @@ extern "C" void SndgAmbCalcPan(Vector_80039F5C *pPos, unsigned short *pPan, shor
     SndgCalcPan(&position, pPos, angle, pPan, pSpan);
 }
 
-extern "C" float SndgAmbCameraDistance(Vector_80039F5C *pPos)
+extern "C" float SndgAmbCameraDistance(Vec3_t *pPos)
 {
-    Vector_80039F5C position;
+    Vec3_t position;
     GameCamera_t *pCamera;
 
     pCamera = CamGameGetCamera(CamGameGetCurrentSlot());
@@ -1279,8 +1279,8 @@ static inline int ClampVolume(int volume)
 
 extern "C" int SndgAmbType4CalcParams(Sound0 *pEntry, void *pObject, int index, int init)
 {
-    Vector_80039F5C position;
-    Vector_80039F5C other;
+    Vec3_t position;
+    Vec3_t other;
     float height;
     float distance;
     int result;
@@ -1317,7 +1317,7 @@ static inline unsigned int SoundVolume(int type)
     return volume;
 }
 
-extern "C" void SndgAmbType4Create(int index, Vector_80039F5C *pPos, void *pObject)
+extern "C" void SndgAmbType4Create(int index, Vec3_t *pPos, void *pObject)
 {
     if (_SndgAmb_pState->mSound0[index] == 0) {
         unsigned short pan;
@@ -1332,7 +1332,7 @@ extern "C" void SndgAmbType4Create(int index, Vector_80039F5C *pPos, void *pObje
     }
 }
 
-extern "C" void SndgAmbType4Update(int index, Vector_80039F5C *pPos, void *pObject)
+extern "C" void SndgAmbType4Update(int index, Vec3_t *pPos, void *pObject)
 {
     if (_SndgAmb_pState->mSound0[index] != 0) {
         int volume = _SndgAmb_iType4Volume;
@@ -1377,7 +1377,7 @@ extern "C" void SndgAmbType4Stop(int index)
     }
 }
 
-extern "C" void SndgAmbType5Create(int index, Vector_80039F5C *pPos, void *pObject)
+extern "C" void SndgAmbType5Create(int index, Vec3_t *pPos, void *pObject)
 {
     if (_SndgAmb_pState->mSound1[index] == 0) {
         unsigned short pan = 0;
@@ -1390,7 +1390,7 @@ extern "C" void SndgAmbType5Create(int index, Vector_80039F5C *pPos, void *pObje
     }
 }
 
-extern "C" void SndgAmbType6Create(int index, Vector_80039F5C *pPos, void *pObject)
+extern "C" void SndgAmbType6Create(int index, Vec3_t *pPos, void *pObject)
 {
     if (_SndgAmb_pState->mSound2[index] == 0) {
         unsigned short pan = 0;
@@ -1402,7 +1402,7 @@ extern "C" void SndgAmbType6Create(int index, Vector_80039F5C *pPos, void *pObje
     }
 }
 
-extern "C" void SndgAmbType7Create(int index, Vector_80039F5C *pPos, void *pObject)
+extern "C" void SndgAmbType7Create(int index, Vec3_t *pPos, void *pObject)
 {
     if (_SndgAmb_pState->mSound3[index] == 0) {
         unsigned int volume = SoundVolume(7);
@@ -1415,7 +1415,7 @@ extern "C" void SndgAmbType7Create(int index, Vector_80039F5C *pPos, void *pObje
     }
 }
 
-extern "C" void SndgAmbType8Create(int index, Vector_80039F5C *pPos, void *pObject)
+extern "C" void SndgAmbType8Create(int index, Vec3_t *pPos, void *pObject)
 {
     if (_SndgAmb_pState->mSound4[index] == 0) {
         unsigned short pan = 0;
@@ -1428,7 +1428,7 @@ extern "C" void SndgAmbType8Create(int index, Vector_80039F5C *pPos, void *pObje
     }
 }
 
-extern "C" void SndgAmbType9Create(int index, Vector_80039F5C *pPos, void *pObject)
+extern "C" void SndgAmbType9Create(int index, Vec3_t *pPos, void *pObject)
 {
     if (_SndgAmb_pState->mSound5[index] == 0) {
         unsigned short pan = 0;
@@ -1441,7 +1441,7 @@ extern "C" void SndgAmbType9Create(int index, Vector_80039F5C *pPos, void *pObje
     }
 }
 
-extern "C" void SndgAmbType10Create(int index, Vector_80039F5C *pPos, void *pObject)
+extern "C" void SndgAmbType10Create(int index, Vec3_t *pPos, void *pObject)
 {
     if (_SndgAmb_pState->mSound6[index] == 0) {
         unsigned short pan = 0;
@@ -1454,7 +1454,7 @@ extern "C" void SndgAmbType10Create(int index, Vector_80039F5C *pPos, void *pObj
     }
 }
 
-extern "C" void SndgAmbType11Create(int index, Vector_80039F5C *pPos, void *pObject)
+extern "C" void SndgAmbType11Create(int index, Vec3_t *pPos, void *pObject)
 {
     if (_SndgAmb_pState->mSound7[index] == 0) {
         unsigned short pan = 0;
@@ -1467,7 +1467,7 @@ extern "C" void SndgAmbType11Create(int index, Vector_80039F5C *pPos, void *pObj
     }
 }
 
-extern "C" void SndgAmbType12Create(int index, Vector_80039F5C *pPos, void *pObject)
+extern "C" void SndgAmbType12Create(int index, Vec3_t *pPos, void *pObject)
 {
     if (_SndgAmb_pState->mSound8[index] == 0) {
         unsigned short pan = 0;
@@ -1480,7 +1480,7 @@ extern "C" void SndgAmbType12Create(int index, Vector_80039F5C *pPos, void *pObj
 }
 
 #define UPDATE_VFP(name, list, type)                                      \
-    extern "C" void name(int index, Vector_80039F5C *pPos, void *pObject) \
+    extern "C" void name(int index, Vec3_t *pPos, void *pObject) \
     {                                                                     \
         if (_SndgAmb_pState->list[index] != 0) {                             \
             unsigned short pan = 0;                                       \
@@ -1496,7 +1496,7 @@ extern "C" void SndgAmbType12Create(int index, Vector_80039F5C *pPos, void *pObj
     }
 
 #define UPDATE_VP(name, list, type)                                       \
-    extern "C" void name(int index, Vector_80039F5C *pPos, void *pObject) \
+    extern "C" void name(int index, Vec3_t *pPos, void *pObject) \
     {                                                                     \
         if (_SndgAmb_pState->list[index] != 0) {                             \
             unsigned short pan;                                           \
@@ -1643,14 +1643,14 @@ extern "C" int SndgAmbObjExists(int type, unsigned int index)
     return result;
 }
 
-extern "C" void SndgAmbObjCreate(int type, unsigned int index, Vector_80039F5C *pPos, void *pObject)
+extern "C" void SndgAmbObjCreate(int type, unsigned int index, Vec3_t *pPos, void *pObject)
 {
     if (SndgAmbIsActive() && _SndgAmb_aTypeFuncs[type - 4].mCreate && index < _SndgAmb_pState->mCounts[type - 4]) {
         _SndgAmb_aTypeFuncs[type - 4].mCreate(index, pPos, pObject);
     }
 }
 
-extern "C" void SndgAmbObjUpdate(int type, unsigned int index, Vector_80039F5C *pPos, void *pObject)
+extern "C" void SndgAmbObjUpdate(int type, unsigned int index, Vec3_t *pPos, void *pObject)
 {
     if (SndgAmbIsActive() && SndgAmbObjExists(type, index) && _SndgAmb_aTypeFuncs[type - 4].mUpdate &&
         index < _SndgAmb_pState->mCounts[type - 4]) {
@@ -2075,7 +2075,7 @@ extern "C" int SndgIsBankReady(unsigned int index)
     return SndgIsBankLoaded(index);
 }
 
-extern "C" int SndgSfxPlay(int index, Vector_80039F5C *pPos)
+extern "C" int SndgSfxPlay(int index, Vec3_t *pPos)
 {
     int result;
 
@@ -2088,7 +2088,7 @@ extern "C" int SndgSfxPlay(int index, Vector_80039F5C *pPos)
     return result;
 }
 
-extern "C" int SndgSfxPlayVolume(int index, Vector_80039F5C *pPos, unsigned char c)
+extern "C" int SndgSfxPlayVolume(int index, Vec3_t *pPos, unsigned char c)
 {
     int result = 0x7FFFFFFF;
     SndgSfx_t *pEntry;
@@ -2159,10 +2159,10 @@ extern "C" void SndgLoadSequence(int index)
     _Sndg_sState.m28[index] = SndLoadSeq(pEntry->m8, pEntry->mC);
 }
 
-extern "C" void SndgCalcPan(Vector_80039F5C *a, Vector_80039F5C *b, int angle, unsigned short *pOut0, short *pOut1)
+extern "C" void SndgCalcPan(Vec3_t *a, Vec3_t *b, int angle, unsigned short *pOut0, short *pOut1)
 {
-    Vector_80039F5C dir;
-    Vector_80039F5C flat;
+    Vec3_t dir;
+    Vec3_t flat;
     Vec2 delta;
     int rot;
 
@@ -2224,7 +2224,7 @@ extern "C" void SndgHandleBallEvent(AudmonEvent_t *p)
         }
         break;
     case 0x20: {
-        Vector_80039F5C vec;
+        Vec3_t vec;
         BallGetVelocity((Ball_t *)p->mUnknown10.mpObject, &vec);
         if (Vec3Magnitude(&vec) > 0.42f) {
             SndgEventPlayVariant18(&p->mPos);
@@ -2284,7 +2284,7 @@ extern "C" void SndgListenerUpdate(SndgListener_t *src)
         }
         src->mAngle = angle;
     } else if (ReplayCursorGetPos(&src->mOrigin.mX) == 0) {
-        Block_80170E64 *pBlock = BallGetModel(BallGetCurrent());
+        ObjModel_t *pBlock = BallGetModel(BallGetCurrent());
 
         src->mOrigin.mX = pBlock->mUnknown4.mX;
         src->mOrigin.mY = pBlock->mUnknown4.mY;
@@ -2292,9 +2292,9 @@ extern "C" void SndgListenerUpdate(SndgListener_t *src)
     }
 }
 
-extern "C" void SndgCenterPanNear(Vector_80039F5C *origin, Vector_80039F5C *pos, unsigned short *pan, short *span)
+extern "C" void SndgCenterPanNear(Vec3_t *origin, Vec3_t *pos, unsigned short *pan, short *span)
 {
-    Vector_80039F5C delta;
+    Vec3_t delta;
     float dist;
     short scale;
 
@@ -2327,7 +2327,7 @@ extern "C" void SndgChannelsReset(void)
     for (i = 0; i < 9; i++) {
         SndgChannelDesc_t *rec = &_Sndg_aChannelDefaults[i];
         SndgChannel_t *e = &_Sndg_aChannels[i];
-        Vector_80039F5C *origin = &e->mSource.mOrigin;
+        Vec3_t *origin = &e->mSource.mOrigin;
 
         e->mHandle = 0;
         e->m04 = 0;
@@ -2415,13 +2415,13 @@ extern "C" void SndgChannelsUpdate(int unknown)
     }
 }
 
-extern "C" unsigned char SndgListenerAttenuate(SndgListener_t *src, Vector_80039F5C *pos, unsigned char volume)
+extern "C" unsigned char SndgListenerAttenuate(SndgListener_t *src, Vec3_t *pos, unsigned char volume)
 {
     if (src->mParams) {
         float level = volume;
 
         if (pos && !Vec3Equal(pos, &_Sndg_vNoPosition, 1e-7f)) {
-            Vector_80039F5C delta;
+            Vec3_t delta;
             float dist;
             SndgFalloff_t *params;
 
@@ -2441,7 +2441,7 @@ extern "C" unsigned char SndgListenerAttenuate(SndgListener_t *src, Vector_80039
     return volume;
 }
 
-extern "C" void SndgChannelSetPatchOpts(int idx, Vector_80039F5C *pos, Info_801F40F4 *out)
+extern "C" void SndgChannelSetPatchOpts(int idx, Vec3_t *pos, Info_801F40F4 *out)
 {
     SndgChannel_t *e = &_Sndg_aChannels[idx];
 
@@ -2490,7 +2490,7 @@ extern "C" void SndgChannelFadeStream(int idx, int a, int volume)
     }
 }
 
-extern "C" void SndgChannelSetPosition(int idx, Vector_80039F5C *pos)
+extern "C" void SndgChannelSetPosition(int idx, Vec3_t *pos)
 {
     SndgChannel_t *e = &_Sndg_aChannels[idx];
 
@@ -2527,7 +2527,7 @@ extern "C" void SndgChannelUpdatePan(int idx)
 extern "C" int SndgChannelIsStreamBusy(int idx)
 {
     if (SndgChannelGetStream(idx)) {
-        Status_801F4834 status;
+        SndStreamPlayStatus_t status;
 
         SndStreamGetStatus(SndgChannelGetStream(idx), &status);
         if (status.mUnknown0 == 0) {
@@ -2880,7 +2880,7 @@ extern "C" void SndgReplayReadEntry(SndgReplaySfx_t *pEntry, void *pStream0, voi
                             void *pStream3, float unknown)
 {
     float pos[2];
-    Vector_80039F5C *pPos;
+    Vec3_t *pPos;
 
     pEntry->mId = ReadBitStream((BitStream_t *)pStream1, 8);
     pPos = &pEntry->mPos;
@@ -2996,7 +2996,7 @@ extern "C" void SndgReplayQueueEntry(SndgReplaySfx_t *pEntry)
     }
 }
 
-extern "C" void SndgReplayRecordSfx(int id, Vector_80039F5C *pPos, unsigned char unknown)
+extern "C" void SndgReplayRecordSfx(int id, Vec3_t *pPos, unsigned char unknown)
 {
     SndgReplaySfx_t entry;
 

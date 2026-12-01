@@ -9,10 +9,10 @@
 struct UISModelObj_t {
     short mUnknown0;
     short mUnknown2;
-    Vector_80039F5C mUnknown4;
-    Vector_80039F5C mUnknown16;
-    Vector_80039F5C mUnknown28;
-    Vector_80039F5C mUnknown40;
+    Vec3_t mUnknown4;
+    Vec3_t mUnknown16;
+    Vec3_t mUnknown28;
+    Vec3_t mUnknown40;
     UISModel_t *mpUnknown52;
 };
 

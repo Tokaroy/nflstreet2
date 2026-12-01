@@ -2,7 +2,7 @@
 // positions, poses, and the default animation-state handlers.
 
 
-extern "C" void PlyrObjectInit(Object_80039F5C *p, Block_80170E64 *pBlock)
+extern "C" void PlyrObjectInit(PlyrInfo_t *p, ObjModel_t *pBlock)
 {
     memset(p, 0, 0x408);
     MotionClear(&p->mMotion);
@@ -16,18 +16,18 @@ extern "C" void PlyrObjectInit(Object_80039F5C *p, Block_80170E64 *pBlock)
     p->mUnknown778 = -1;
     PlyrTurnReset(p);
     PlyrIKClearEntries((PlyrIKEntry_t *)p->mUnknown816);
-    PlyrTrackInit((Block_8009C6F4 *)&p->mUnknown16, &pBlock->mUnknown44);
-    PlyrTrackInit((Block_8009C6F4 *)&p->mUnknown108, &pBlock->mUnknown44);
-    PlyrTrackInit((Block_8009C6F4 *)&p->mUnknown200, &pBlock->mUnknown44);
+    PlyrTrackInit((PlyrTrack_t *)&p->mUnknown16, &pBlock->mUnknown44);
+    PlyrTrackInit((PlyrTrack_t *)&p->mUnknown108, &pBlock->mUnknown44);
+    PlyrTrackInit((PlyrTrack_t *)&p->mUnknown200, &pBlock->mUnknown44);
     p->mpUnknown780 = 0;
 }
 
-extern "C" Object_80039F5C *PlyrRefGetPlayer(int *pRef)
+extern "C" PlyrInfo_t *PlyrRefGetPlayer(int *pRef)
 {
     int ref = *pRef;
     int index = ref >> 16 & 0xFF;
     int team = ref >> 8 & 0xFF;
-    Object_80039F5C *p = 0;
+    PlyrInfo_t *p = 0;
 
     if ((ref & 0xFF) == 1) {
         p = PlyrGet(team, index);
@@ -35,7 +35,7 @@ extern "C" Object_80039F5C *PlyrRefGetPlayer(int *pRef)
     return p;
 }
 
-extern "C" void PlyrRefSetPlayer(Object_80039F5C *p, int *pRef)
+extern "C" void PlyrRefSetPlayer(PlyrInfo_t *p, int *pRef)
 {
     if (p != 0) {
         *pRef = p->mId;
@@ -49,13 +49,13 @@ extern "C" void PlyrRefSet(int *pRef, int a, int b, int c)
     *pRef = a | b << 8 | c << 16;
 }
 
-extern "C" void PlyrResetAnimKeys(Object_80039F5C *p)
+extern "C" void PlyrResetAnimKeys(PlyrInfo_t *p)
 {
     p->mUnknown1008.mUnknown0 = p->mUnknown1008.mUnknown1 = p->mUnknown1008.mUnknown2 = p->mUnknown1011 = 0xFF;
     p->mUnknown1012[0] = p->mUnknown1012[1] = p->mUnknown1012[2] = p->mUnknown1012[3] = 0xFF;
 }
 
-extern "C" void PlyrSetScale(Object_80039F5C *p, float scale)
+extern "C" void PlyrSetScale(PlyrInfo_t *p, float scale)
 {
     p->mUnknown768 = scale;
     if (p->mpUnknown4 != 0) {
@@ -63,7 +63,7 @@ extern "C" void PlyrSetScale(Object_80039F5C *p, float scale)
     }
 }
 
-extern "C" void PlyrBuildWorldMatrix(float m[4][4], Vector_80039F5C *pPos, int angle, float scale)
+extern "C" void PlyrBuildWorldMatrix(float m[4][4], Vec3_t *pPos, int angle, float scale)
 {
     MatPushUnit();
     MatTranslate((float *)pPos);
@@ -74,9 +74,9 @@ extern "C" void PlyrBuildWorldMatrix(float m[4][4], Vector_80039F5C *pPos, int a
     MatPop();
 }
 
-extern "C" void PlyrBuildInverseMatrix(float m[4][4], Vector_80039F5C *pPos, int angle, float scale)
+extern "C" void PlyrBuildInverseMatrix(float m[4][4], Vec3_t *pPos, int angle, float scale)
 {
-    Vector_80039F5C pos;
+    Vec3_t pos;
 
     MatPushUnit();
     MatScale(1.0f / scale);
@@ -90,15 +90,15 @@ extern "C" void PlyrBuildInverseMatrix(float m[4][4], Vector_80039F5C *pPos, int
     MatPop();
 }
 
-extern "C" void PlyrUpdateMatrices(Object_80039F5C *p)
+extern "C" void PlyrUpdateMatrices(PlyrInfo_t *p)
 {
     PlyrBuildWorldMatrix(p->mUnknown640, &p->mMotion.mPos, p->mMotion.mFacing, p->mUnknown768);
     PlyrBuildInverseMatrix(p->mUnknown704, &p->mMotion.mPos, p->mMotion.mFacing, p->mUnknown768);
 }
 
-extern "C" void PlyrGetJointLocal(Object_80039F5C *p, int joint, Vector_80039F5C *pOut, void *pAngles)
+extern "C" void PlyrGetJointLocal(PlyrInfo_t *p, int joint, Vec3_t *pOut, void *pAngles)
 {
-    Block_80170E64 *pBlock = p->mpUnknown4;
+    ObjModel_t *pBlock = p->mpUnknown4;
 
     MatPush();
     MatLoad((float *)pBlock->mUnknown44.mUnknown52[joint]);
@@ -107,9 +107,9 @@ extern "C" void PlyrGetJointLocal(Object_80039F5C *p, int joint, Vector_80039F5C
     MatPop();
 }
 
-extern "C" void PlyrGetJointWorldPos(Object_80039F5C *p, int joint, Vector_80039F5C *pOut, void *pAngles)
+extern "C" void PlyrGetJointWorldPos(PlyrInfo_t *p, int joint, Vec3_t *pOut, void *pAngles)
 {
-    Block_80170E64 *pBlock = p->mpUnknown4;
+    ObjModel_t *pBlock = p->mpUnknown4;
 
     MatPush();
     MatLoad((float *)p->mUnknown640);
@@ -121,14 +121,14 @@ extern "C" void PlyrGetJointWorldPos(Object_80039F5C *p, int joint, Vector_80039
     MatPop();
 }
 
-extern "C" void PlyrGetBallHoldTransform(Object_80039F5C *p, Vector_80039F5C *pOut, Quat_801EB488 *pRot)
+extern "C" void PlyrGetBallHoldTransform(PlyrInfo_t *p, Vec3_t *pOut, Quat_t *pRot)
 {
     PlyrGetJointBallTransform(p, pOut, pRot, p->mpUnknown4->mUnknown44.mUnknown6);
 }
 
-extern "C" void PlyrGetJointBallTransform(Object_80039F5C *p, Vector_80039F5C *pOut, Quat_801EB488 *pRot, int joint)
+extern "C" void PlyrGetJointBallTransform(PlyrInfo_t *p, Vec3_t *pOut, Quat_t *pRot, int joint)
 {
-    Block_80170E64 *pBlock = p->mpUnknown4;
+    ObjModel_t *pBlock = p->mpUnknown4;
 
     if (joint != -1) {
         float (*m)[4] = pBlock->mUnknown44.mUnknown52[joint];
@@ -150,7 +150,7 @@ extern "C" void PlyrGetJointBallTransform(Object_80039F5C *p, Vector_80039F5C *p
     }
 }
 
-extern "C" void PlyrCopyState(Object_80039F5C *p, const Object_80039F5C *pOther)
+extern "C" void PlyrCopyState(PlyrInfo_t *p, const PlyrInfo_t *pOther)
 {
     p->mId = pOther->mId;
     memcpy(&p->mUnknown8, &pOther->mUnknown8, 8);
@@ -159,9 +159,9 @@ extern "C" void PlyrCopyState(Object_80039F5C *p, const Object_80039F5C *pOther)
     memcpy(p->mUnknown1012, pOther->mUnknown1012, 4);
 }
 
-extern "C" void PlyrResetPose(Object_80039F5C *p, int reset)
+extern "C" void PlyrResetPose(PlyrInfo_t *p, int reset)
 {
-    Block_80170E64 *pBlock;
+    ObjModel_t *pBlock;
 
     if (reset) {
         memset(&p->mUnknown16, 0, 92);
@@ -202,16 +202,16 @@ extern "C" int PlyrSyncComparePoseEntries(void *pA, void *pB)
     return result;
 }
 
-extern "C" int PlyrSyncCompare(Object_80039F5C *pA, Object_80039F5C *pB)
+extern "C" int PlyrSyncCompare(PlyrInfo_t *pA, PlyrInfo_t *pB)
 {
     int result = SyncStateCompareBytes(pA, pB, 0x310);
 
     return result | PlyrSyncComparePoseEntries(pA->mUnknown816, pB->mUnknown816);
 }
 
-extern "C" void PlyrApplyPose(Object_80039F5C *p)
+extern "C" void PlyrApplyPose(PlyrInfo_t *p)
 {
-    Object_8003DEC4 *pObject = (Object_8003DEC4 *)p->mpUnknown4;
+    PlyrObj_t *pObject = (PlyrObj_t *)p->mpUnknown4;
 
     pObject->mUnknown24 = p->mUnknown768;
     pObject->mUnknown28 = p->mUnknown772;
@@ -222,7 +222,7 @@ extern "C" void PlyrApplyPose(Object_80039F5C *p)
     PlyrPoseUpdate(pObject);
 }
 
-extern "C" int PlayerAnimStateStartBest(Table_80089904 *pTable, void *a, void *b, Object_80039F5C *pRecord, unsigned short c)
+extern "C" int PlayerAnimStateStartBest(AnimFileStateAnimList_t *pTable, void *a, void *b, PlyrInfo_t *pRecord, unsigned short c)
 {
     int index = PlayerAnimTablePickRandomBest(pTable, (unsigned char *)&pRecord->mUnknown1008);
 
@@ -232,7 +232,7 @@ extern "C" int PlayerAnimStateStartBest(Table_80089904 *pTable, void *a, void *b
     return 0;
 }
 
-extern "C" int PlayerAnimStateDefault(Table_80089904 *pTable, unsigned short c, void *a, void *b, Object_80039F5C *pRecord,
+extern "C" int PlayerAnimStateDefault(AnimFileStateAnimList_t *pTable, unsigned short c, void *a, void *b, PlyrInfo_t *pRecord,
                            unsigned int count)
 {
     if (count <= 1) {
@@ -241,14 +241,14 @@ extern "C" int PlayerAnimStateDefault(Table_80089904 *pTable, unsigned short c, 
     return 0;
 }
 
-extern "C" signed char PlayerAnimTablePickRandomBest(Table_80089904 *pTable, const unsigned char *pValues)
+extern "C" signed char PlayerAnimTablePickRandomBest(AnimFileStateAnimList_t *pTable, const unsigned char *pValues)
 {
     int i;
     int best = -1;
     signed char result = -1;
 
     for (i = 0; i < pTable->mCount; i++) {
-        Info_80089904 *pInfo = pTable->mEntries[i].mpInfo;
+        AnimFileStateAnimInfo_t *pInfo = pTable->mEntries[i].mpInfo;
         int score = SyncRandGetRange(0, 10);
         const unsigned char *pBytes = &pInfo->mValue;
         int k;
@@ -266,7 +266,7 @@ extern "C" signed char PlayerAnimTablePickRandomBest(Table_80089904 *pTable, con
     return result;
 }
 
-extern "C" int PlayerAnimTablePickBest(Table_80089904 *pTable, const unsigned char *pValues)
+extern "C" int PlayerAnimTablePickBest(AnimFileStateAnimList_t *pTable, const unsigned char *pValues)
 {
     int i;
     int best = -1;
@@ -290,8 +290,8 @@ extern "C" int PlayerAnimTablePickBest(Table_80089904 *pTable, const unsigned ch
     return result;
 }
 
-extern "C" void PlayerAnimStateFillDefaults(int (**pCallbacks)(Table_80089904 *, unsigned short, void *, void *,
-                                               Object_80039F5C *, unsigned int),
+extern "C" void PlayerAnimStateFillDefaults(int (**pCallbacks)(AnimFileStateAnimList_t *, unsigned short, void *, void *,
+                                               PlyrInfo_t *, unsigned int),
                             unsigned int count)
 {
     unsigned int i;
@@ -301,7 +301,7 @@ extern "C" void PlayerAnimStateFillDefaults(int (**pCallbacks)(Table_80089904 *,
     }
 }
 
-extern "C" float PlayerAnimSlotFindValue(Object_80039F5C *p, int id)
+extern "C" float PlayerAnimSlotFindValue(PlyrInfo_t *p, int id)
 {
     float result = 0.0f;
     for (unsigned int i = 0; i <= 3; i++) {

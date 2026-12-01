@@ -5,7 +5,7 @@
 #include "game/Object_801BBD5C.h"
 #include "game/AnimChanStartAnim.h"
 #include "game/SyncRandGetRange.h"
-#include "game/Table_80089904.h"
+#include "game/AnimFileStateAnimList.h"
 #include "game/AnimStCalls.h"
 #include <string.h>
 
@@ -40,7 +40,7 @@ static unsigned char _FEPlyrPose_bSelectNew = 1;
 static int _FEPlyrPose_iLastSelection = -1;
 
 extern "C" {
-int FEPlyrFindRunPose(FEPlyrModel_t *pRecord, Table_80089904 *pTable, unsigned int value)
+int FEPlyrFindRunPose(FEPlyrModel_t *pRecord, AnimFileStateAnimList_t *pTable, unsigned int value)
 {
     unsigned char values[4];
     int best = -1;
@@ -72,7 +72,7 @@ int FEPlyrFindRunPose(FEPlyrModel_t *pRecord, Table_80089904 *pTable, unsigned i
     return best;
 }
 
-int FEPlyrSelectPoseAnimation(FEPlyrModel_t *pRecord, Table_80089904 *pTable,
+int FEPlyrSelectPoseAnimation(FEPlyrModel_t *pRecord, AnimFileStateAnimList_t *pTable,
                 unsigned int value, int type)
 {
     int result = -1;
@@ -87,7 +87,7 @@ int FEPlyrSelectPoseAnimation(FEPlyrModel_t *pRecord, Table_80089904 *pTable,
             int current = PlayerDbGetPybt(EditMenuGetPlayerCursor());
             for (int i = 0; i < pTable->mCount; i++) {
                 unsigned short score = 0;
-                Info_80089904 *pInfo = pTable->mEntries[i].mpInfo;
+                AnimFileStateAnimInfo_t *pInfo = pTable->mEntries[i].mpInfo;
                 if (pInfo->mValue == value) {
                     score = 1000;
                 }
@@ -222,7 +222,7 @@ void FEPlyrQueuePoseTransition(FEPlyrModel_t *pRecord, unsigned int value)
     }
 }
 
-int FEPlyrPoseTransitionCallback(Table_80089904 *pTable, unsigned short event, void *a, void *b,
+int FEPlyrPoseTransitionCallback(AnimFileStateAnimList_t *pTable, unsigned short event, void *a, void *b,
                 FEPlyrModel_t *pRecord, unsigned int phase)
 {
     int index = pRecord->mUnknown1;

@@ -7,25 +7,25 @@
 #include "game/AssignIsPathClear.h"
 #include "game/Directions_8012430C.h"
 #include "game/Queue_800EFE0C.h"
-#include "game/State_800FDA58.h"
+#include "game/PlyrLineUpState.h"
 #include <math.h>
 #include <string.h>
 #include "game/PlyrCtrlGetTeamPad.h"
 #include "game/Block_803EB028.h"
 #include "game/Command_800CEE74.h"
-#include "game/Input_800B6D34.h"
+#include "game/PlyrCtrlInput.h"
 #include "game/Lookup_8012078C.h"
-#include "game/Message_800F01CC.h"
-#include "game/Object_80039F5C.h"
+#include "game/PlyrStateMsg.h"
+#include "game/PlyrInfo.h"
 #include "game/ScrmPlayResult.h"
 #include "game/Plan_80121264.h"
-#include "game/Record_800B15FC.h"
+#include "game/GameEventRecord.h"
 #include "game/Record_8011F518.h"
 #include "game/PlayBookTeam.h"
 #include "game/State_803EB098.h"
 #include "game/AudmonEvent.h"
 #include "game/Query_800CE770.h"
-#include "game/Table_80089904.h"
+#include "game/AnimFileStateAnimList.h"
 #include "engine/AnimStateAnimList.h"
 #include "game/Ball.h"
 #include "game/PlayBookDb.h"
@@ -46,7 +46,7 @@
 #include "game/AnimChanStartAnim.h"
 #include "game/PreSnapPhase.h"
 #include "game/Record_8011F4F8.h"
-#include "game/Block_801BE60C.h"
+#include "game/AnimStStateData.h"
 #include "game/cu_8008E978.h"
 #include "game/GameEndPhase.h"
 #include "game/Move_8011AB38.h"
@@ -146,7 +146,7 @@ struct Pair_8011BAE0 {
 
 struct Entry_8011AFCC {
     char mUnknown0[60];
-    Object_80039F5C *mpUnknown60;
+    PlyrInfo_t *mpUnknown60;
     char mUnknown64[4];
     float mUnknown68;
     char mUnknown72[8];
@@ -189,7 +189,7 @@ struct State_8010CAE8 {
 };
 
 struct State_8010D80C {
-    Vector_80039F5C mUnknown0;
+    Vec3_t mUnknown0;
     char mUnknown12[4];
     float mUnknown16;
     char mUnknown20[6];
@@ -236,35 +236,35 @@ struct State_80111794 {
 };
 
 extern "C" {
-void PlyrCtrlSteer(Object_80039F5C *p, Input_800B6D34 *pInput);
+void PlyrCtrlSteer(PlyrInfo_t *p, PlyrCtrlInput_t *pInput);
 }
 
 extern "C" {
-int PlyrCtrlNonCarrierSwitchInput(Object_80039F5C *p);
+int PlyrCtrlNonCarrierSwitchInput(PlyrInfo_t *p);
 }
 
 extern "C" {
-int TurboTrySpend(Object_80039F5C *p, int a, int b);
+int TurboTrySpend(PlyrInfo_t *p, int a, int b);
 }
 
 extern "C" {
-void PlyrCtrlFlagCarrierInput(Object_80039F5C *p);
+void PlyrCtrlFlagCarrierInput(PlyrInfo_t *p);
 }
 
 extern "C" {
-int PlyrCtrlStateInput(Object_80039F5C *p);
+int PlyrCtrlStateInput(PlyrInfo_t *p);
 }
 
 extern "C" {
-int PlyrCtrlSwitchInput(Object_80039F5C *p);
+int PlyrCtrlSwitchInput(PlyrInfo_t *p);
 }
 
 extern "C" {
-int PlayerMoveGetKind(Object_80039F5C *p);
+int PlayerMoveGetKind(PlyrInfo_t *p);
 }
 
 extern "C" {
-void PlayerMoveSetResult(Object_80039F5C *p, int a);
+void PlayerMoveSetResult(PlyrInfo_t *p, int a);
 }
 
 extern "C" {
@@ -339,7 +339,7 @@ struct State_80105898 {
 
 extern float lbl_803EAEF4;
 
-extern Object_80039F5C *lbl_803EAF10;
+extern PlyrInfo_t *lbl_803EAF10;
 
 extern unsigned char lbl_802DAB60[];
 
@@ -347,12 +347,12 @@ extern unsigned char _Assign_abAnimInUse[];
 
 /* 24-byte entry of a queue's handler table, indexed by a queued message id. */
 struct Handlers_800EFC68 {
-    int (*mpUnknown0)(Object_80039F5C *p);
-    int (*mpUnknown4)(Object_80039F5C *p);
-    int (*mpUnknown8)(Object_80039F5C *p);
-    int (*mpUnknown12)(Object_80039F5C *p);
-    int (*mpUnknown16)(Object_80039F5C *p, int value);
-    void (*mpUnknown20)(Message_800F01CC *pMessage);
+    int (*mpUnknown0)(PlyrInfo_t *p);
+    int (*mpUnknown4)(PlyrInfo_t *p);
+    int (*mpUnknown8)(PlyrInfo_t *p);
+    int (*mpUnknown12)(PlyrInfo_t *p);
+    int (*mpUnknown16)(PlyrInfo_t *p, int value);
+    void (*mpUnknown20)(PlyrStateMsg_t *pMessage);
 };
 
 /* 196-byte record returned by TimedSlotsGet. */
@@ -383,7 +383,7 @@ struct Record_800B8694 {
 struct Entry_800F0EFC {
     unsigned int *mpUnknown0;
     int *mpUnknown4;
-    Input_800B6D34 mBlock;
+    PlyrCtrlInput_t mBlock;
     unsigned char mUnknown112;
     char mUnknown113[3];
 };
@@ -450,9 +450,9 @@ struct Info_800F3A6C {
    the accessed prefix is declared; the size is unknown. */
 struct Points_800F3A6C {
     Ball_t *mpUnknown0;
-    Vector_80039F5C mUnknown4;
-    Vector_80039F5C mUnknown16;
-    Vector_80039F5C mUnknown28;
+    Vec3_t mUnknown4;
+    Vec3_t mUnknown16;
+    Vec3_t mUnknown28;
     FieldPoint_t mUnknown40;
     float mUnknown48;
 };
@@ -462,7 +462,7 @@ struct Points_800F3A6C {
 struct Block_800F3344 {
     unsigned short mUnknown0;
     char mUnknown2[2];
-    Vector_80039F5C mUnknown4;
+    Vec3_t mUnknown4;
     unsigned int mUnknown16;
 };
 
@@ -480,7 +480,7 @@ struct Block_800F2AA0 {
     unsigned char mUnknown0;
 };
 
-/* Four bytes matched against the Info_80089904 records by fn_800F2CB4. */
+/* Four bytes matched against the AnimFileStateAnimInfo_t records by fn_800F2CB4. */
 struct Key_800F2CB4 {
     unsigned char mUnknown0;
     unsigned char mUnknown1;
@@ -544,23 +544,23 @@ struct State_801045BC {
 };
 
 extern "C" {
-void PlyrSetPendingMsg(Object_80039F5C *p, Message_800F01CC *pMessage, int value);
+void PlyrSetPendingMsg(PlyrInfo_t *p, PlyrStateMsg_t *pMessage, int value);
 }
 
 extern "C" {
-void PlyrCtrlAssignPad(Object_80039F5C *p, int port);
+void PlyrCtrlAssignPad(PlyrInfo_t *p, int port);
 }
 
 extern "C" {
-void PlayerMoveBegin(Object_80039F5C *p, int a, int b);
+void PlayerMoveBegin(PlyrInfo_t *p, int a, int b);
 }
 
 extern "C" {
-void PlyrContactSendKnock(Object_80039F5C *p);
+void PlyrContactSendKnock(PlyrInfo_t *p);
 }
 
 extern "C" {
-int PlyrContactSendPush(Object_80039F5C *p, Object_80039F5C *pOther);
+int PlyrContactSendPush(PlyrInfo_t *p, PlyrInfo_t *pOther);
 }
 
 extern "C" {
@@ -586,19 +586,19 @@ extern float lbl_803EAF58;
 }
 
 extern "C" {
-void PlyrRefSetPlayer(Object_80039F5C *p, int *pRef);
+void PlyrRefSetPlayer(PlyrInfo_t *p, int *pRef);
 }
 
 extern "C" {
-int DefCoverFindSwitchReceiver(Object_80039F5C *p, Object_80039F5C **ppOut);
+int DefCoverFindSwitchReceiver(PlyrInfo_t *p, PlyrInfo_t **ppOut);
 }
 
 extern "C" {
-int DefCoverIsMatchupMan(Object_80039F5C *p);
+int DefCoverIsMatchupMan(PlyrInfo_t *p);
 }
 
 extern "C" {
-void ScrmPlayerSendLineUp(Object_80039F5C *p);
+void ScrmPlayerSendLineUp(PlyrInfo_t *p);
 }
 
 extern "C" {
@@ -610,7 +610,7 @@ void CatchResetSearch(void *p);
 }
 
 extern "C" {
-int DefCoverFindZoneReceivers(Object_80039F5C *p, int a);
+int DefCoverFindZoneReceivers(PlyrInfo_t *p, int a);
 }
 
 extern "C" {
@@ -618,27 +618,27 @@ int DefCoverIsZoneReceiver(void *p);
 }
 
 extern "C" {
-int CatchFindReachAnim(Object_80039F5C *p, Ball_t *pBall, int a, int b, int c, int d, int e);
+int CatchFindReachAnim(PlyrInfo_t *p, Ball_t *pBall, int a, int b, int c, int d, int e);
 }
 
 extern "C" {
-int CatchFindLeadInReachAnim(Object_80039F5C *p, Ball_t *pBall, int a, int *pOut, int *pOut2);
+int CatchFindLeadInReachAnim(PlyrInfo_t *p, Ball_t *pBall, int a, int *pOut, int *pOut2);
 }
 
 extern "C" {
-int CatchStartAnim(Object_80039F5C *p, int a, unsigned char index);
+int CatchStartAnim(PlyrInfo_t *p, int a, unsigned char index);
 }
 
 extern "C" {
-int CatchStartLeadInAnim(Object_80039F5C *p, int a, int b, int c, int index);
+int CatchStartLeadInAnim(PlyrInfo_t *p, int a, int b, int c, int index);
 }
 
 extern "C" {
-int PlyrGetZoneIndex(Object_80039F5C *p);
+int PlyrGetZoneIndex(PlyrInfo_t *p);
 }
 
 extern "C" {
-float PlayerGetActionScale(int kind, Object_80039F5C *p);
+float PlayerGetActionScale(int kind, PlyrInfo_t *p);
 }
 
 extern "C" {
@@ -650,19 +650,19 @@ void PlyrContactClearFoul(Object_800CE674 *p);
 }
 
 extern "C" {
-void fn_800D7A0C(Object_80039F5C *p, int a);
+void fn_800D7A0C(PlyrInfo_t *p, int a);
 }
 
 extern "C" {
-int PlyrTackleStart(Object_80039F5C *p, int a, int b);
+int PlyrTackleStart(PlyrInfo_t *p, int a, int b);
 }
 
 extern "C" {
-int PlyrContactSendBump(Object_80039F5C *p, Object_80039F5C *pOther);
+int PlyrContactSendBump(PlyrInfo_t *p, PlyrInfo_t *pOther);
 }
 
 extern "C" {
-void PlyrCollideRemoveExempt(Object_80039F5C *p, Object_80039F5C *pOther);
+void PlyrCollideRemoveExempt(PlyrInfo_t *p, PlyrInfo_t *pOther);
 }
 
 extern "C" {
@@ -670,7 +670,7 @@ int MiniGameGetType(void);
 }
 
 extern "C" {
-int MiniGameJumpBallPickBall(Object_80039F5C *p, unsigned char *pIndex);
+int MiniGameJumpBallPickBall(PlyrInfo_t *p, unsigned char *pIndex);
 }
 
 extern "C" {
@@ -686,11 +686,11 @@ extern float gPlyrMoveFwdSpeed;
 }
 
 extern "C" {
-void PlyrClearPendingMsg(Object_80039F5C *p, int a);
+void PlyrClearPendingMsg(PlyrInfo_t *p, int a);
 }
 
 extern "C" {
-void PlyrTrackStopLook(Object_80039F5C *p);
+void PlyrTrackStopLook(PlyrInfo_t *p);
 }
 
 extern "C" {
@@ -698,7 +698,7 @@ int PlayResultGetSummaryKind(void);
 }
 
 extern "C" {
-void PlyrOverlayAnimNotify(Object_80039F5C *p, int a, int b);
+void PlyrOverlayAnimNotify(PlyrInfo_t *p, int a, int b);
 }
 
 extern "C" {
@@ -746,7 +746,7 @@ extern float lbl_803EAE1C;
 }
 
 extern "C" {
-extern Input_800B6D34 _Assign_EmptyInput;
+extern PlyrCtrlInput_t _Assign_EmptyInput;
 }
 
 extern "C" {
@@ -758,11 +758,11 @@ extern int *gPadStateConfigParams[];
 }
 
 extern "C" {
-void DefReactOnOffenseMove(int a, Object_80039F5C *p, Object_80039F5C *pOther);
+void DefReactOnOffenseMove(int a, PlyrInfo_t *p, PlyrInfo_t *pOther);
 }
 
 extern "C" {
-int PlayerActionAnimGetReactionKind(Object_80039F5C *p);
+int PlayerActionAnimGetReactionKind(PlyrInfo_t *p);
 }
 
 extern "C" {
@@ -770,11 +770,11 @@ unsigned int ScrmGetTeamPlayerCount(int team);
 }
 
 extern "C" {
-int PlyrCtrlRunInput(Object_80039F5C *p);
+int PlyrCtrlRunInput(PlyrInfo_t *p);
 }
 
 extern "C" {
-int CarrierMoveStart(Object_80039F5C *p, int a);
+int CarrierMoveStart(PlyrInfo_t *p, int a);
 }
 
 extern "C" {
@@ -782,7 +782,7 @@ int GameSkillRollEngageGain(int team);
 }
 
 extern "C" {
-int PlyrContactIsGamebreakerOffense(Object_80039F5C *p);
+int PlyrContactIsGamebreakerOffense(PlyrInfo_t *p);
 }
 
 extern "C" {
@@ -790,7 +790,7 @@ void HudSetMashPlayers(int a, int b, unsigned char c);
 }
 
 extern "C" {
-void ScrmSetTackler(Object_80039F5C *p);
+void ScrmSetTackler(PlyrInfo_t *p);
 }
 
 extern "C" {
@@ -806,11 +806,11 @@ int Crc32Update(const void *p, int size, int seed);
 }
 
 extern "C" {
-int PlyrTurnGetAngle(Object_80039F5C *p, int a);
+int PlyrTurnGetAngle(PlyrInfo_t *p, int a);
 }
 
 extern "C" {
-unsigned char *PlyrGetPendingMsg(Object_80039F5C *p);
+unsigned char *PlyrGetPendingMsg(PlyrInfo_t *p);
 }
 
 extern "C" {
@@ -830,7 +830,7 @@ void PlayResultSetEventBit(int bit);
 }
 
 extern "C" {
-void HandoffCamStart(Object_80039F5C *p, Object_80039F5C *pOther);
+void HandoffCamStart(PlyrInfo_t *p, PlyrInfo_t *pOther);
 }
 
 extern "C" {
@@ -862,11 +862,11 @@ int ScrmHasFieldFlippedInPlay(void);
 }
 
 extern "C" {
-int PlayerActionAnimIsPassReady(Object_80039F5C *p);
+int PlayerActionAnimIsPassReady(PlyrInfo_t *p);
 }
 
 extern "C" {
-void PlayerActionAnimSteerPassReady(Object_80039F5C *p, int angle, float value);
+void PlayerActionAnimSteerPassReady(PlyrInfo_t *p, int angle, float value);
 }
 
 extern "C" float Vec2MagnitudeSqr(void *p);
@@ -884,15 +884,15 @@ unsigned char DefCoverGetLinebackerSet(void);
 }
 
 extern "C" {
-int DefCoverIsLinebackerMatchup(Object_80039F5C *p);
+int DefCoverIsLinebackerMatchup(PlyrInfo_t *p);
 }
 
 extern "C" {
-void *HotRtGetPlayerMessages(Object_80039F5C *p);
+void *HotRtGetPlayerMessages(PlyrInfo_t *p);
 }
 
 extern "C" {
-void PlyrResetAnimKeys(Object_80039F5C *p);
+void PlyrResetAnimKeys(PlyrInfo_t *p);
 }
 
 extern "C" {
@@ -908,11 +908,11 @@ int MemFill(void *pDest, int size, int value, int width);
 }
 
 extern "C" {
-void GamebreakerOnEvent(int event, int team, Object_80039F5C *p);
+void GamebreakerOnEvent(int event, int team, PlyrInfo_t *p);
 }
 
 extern "C" {
-int PlyrCtrlRollWeakMove(Object_80039F5C *p);
+int PlyrCtrlRollWeakMove(PlyrInfo_t *p);
 }
 
 extern "C" {
@@ -932,11 +932,11 @@ float MathInverse(float value);
 }
 
 extern "C" {
-int PlyrCtrlRollMovesRating(Object_80039F5C *p);
+int PlyrCtrlRollMovesRating(PlyrInfo_t *p);
 }
 
 extern "C" {
-void AudmonEventPostId(int type, Vector_80039F5C *pPos, int id, int a, int b, int c);
+void AudmonEventPostId(int type, Vec3_t *pPos, int id, int a, int b, int c);
 }
 
 extern "C" {
@@ -946,7 +946,7 @@ extern float gFrameTimeScale;
 extern "C" void Vec2ScaleAcc(void *pOut, void *p, float scale);
 
 extern "C" {
-int PlyrSurfaceTrySlip(Object_80039F5C *p);
+int PlyrSurfaceTrySlip(PlyrInfo_t *p);
 }
 
 extern "C" {
@@ -954,7 +954,7 @@ int PlyrContactRunEngageQuery(Query_800CE770 *pQuery);
 }
 
 extern "C" {
-float PlyrSurfaceScaleAccel(Object_80039F5C *p, float value);
+float PlyrSurfaceScaleAccel(PlyrInfo_t *p, float value);
 }
 
 extern "C" {
@@ -962,7 +962,7 @@ int AnimStStartState(void *a, void *b, void *c, unsigned short d, float e, void 
 }
 
 extern "C" {
-Object_80039F5C *MiniGameJumpBallGetPlayer(void *pSet, int index);
+PlyrInfo_t *MiniGameJumpBallGetPlayer(void *pSet, int index);
 }
 
 extern "C" {
@@ -974,15 +974,15 @@ extern unsigned char lbl_803EAE20[8];
 }
 
 extern "C" {
-int GameSkillPassesCoverRoll(Object_80039F5C *p, int value);
+int GameSkillPassesCoverRoll(PlyrInfo_t *p, int value);
 }
 
 extern "C" {
-void PlyrTurnSetTarget(Object_80039F5C *p, int angle, int a, int b, float scale);
+void PlyrTurnSetTarget(PlyrInfo_t *p, int angle, int a, int b, float scale);
 }
 
 extern "C" {
-void BallSolveFallToHeight(Ball_t *pBall, float height, float *pTime, Vector_80039F5C *pLanding);
+void BallSolveFallToHeight(Ball_t *pBall, float height, float *pTime, Vec3_t *pLanding);
 }
 
 extern "C" {
@@ -990,7 +990,7 @@ void MiniGameJumpBallGetPassSpot(void *pSet, FieldPoint_t *pOut);
 }
 
 extern "C" {
-int GameSkillGetJumpBallDelay(Object_80039F5C *p);
+int GameSkillGetJumpBallDelay(PlyrInfo_t *p);
 }
 
 extern "C" void Vec2Normalize(void *pOut, void *p);
@@ -1000,11 +1000,11 @@ float MathCos(int angle);
 }
 
 extern "C" {
-int CatchCanUseLeadIn(Object_80039F5C *p);
+int CatchCanUseLeadIn(PlyrInfo_t *p);
 }
 
 extern "C" {
-int CatchFindLeadInAnim(Object_80039F5C *p, Ball_t *pBall, float range, void *pBlock, int a, int b, int c, int *pOutA,
+int CatchFindLeadInAnim(PlyrInfo_t *p, Ball_t *pBall, float range, void *pBlock, int a, int b, int c, int *pOutA,
                 int *pOutB);
 }
 
@@ -1014,7 +1014,7 @@ extern char gMiniGameJumpBall[];
 
 /* One 12-byte entry of the receiver list built by fn_800FAECC. */
 struct Entry_800FAECC {
-    Object_80039F5C *mpPlayer;
+    PlyrInfo_t *mpPlayer;
     float mX;
     unsigned char mKind;
 };
@@ -1049,7 +1049,7 @@ int HandoffCamIsActive(void);
 }
 
 extern "C" {
-void QbPassRestoreReceiverOptions(Object_80039F5C *p);
+void QbPassRestoreReceiverOptions(PlyrInfo_t *p);
 }
 
 extern unsigned int lbl_802DAB48[];
@@ -1241,7 +1241,7 @@ float ScrmGetGoalLineY(void);
 }
 
 extern "C" {
-int PlayerCutGetRunHeading(Object_80039F5C *p);
+int PlayerCutGetRunHeading(PlyrInfo_t *p);
 }
 
 extern "C" {
@@ -1271,7 +1271,7 @@ int PlayerCutGetAnimLength(unsigned char a);
 }
 
 extern "C" {
-int PlayerCutGetAnimTime(Object_80039F5C *p);
+int PlayerCutGetAnimTime(PlyrInfo_t *p);
 }
 
 extern "C" {
@@ -1359,19 +1359,19 @@ int GameSkillGetRethinkFrames(int team);
 }
 
 extern "C" {
-Object_80039F5C *PlyrRefGetPlayer(int *pRef);
+PlyrInfo_t *PlyrRefGetPlayer(int *pRef);
 }
 
 extern "C" {
-Object_80039F5C *PlyrGet(int team, unsigned short index);
+PlyrInfo_t *PlyrGet(int team, unsigned short index);
 }
 
 extern "C" {
-int DefReactUpdate(Object_80039F5C *p, int a, int b);
+int DefReactUpdate(PlyrInfo_t *p, int a, int b);
 }
 
 extern "C" {
-int DefCoverGetBallSituation(Object_80039F5C *p);
+int DefCoverGetBallSituation(PlyrInfo_t *p);
 }
 
 extern "C" {
@@ -1379,7 +1379,7 @@ unsigned char PlyrCtrlGetTeamPad(int team);
 }
 
 extern "C" {
-int DefCoverRollPlayBall(Object_80039F5C *p);
+int DefCoverRollPlayBall(PlyrInfo_t *p);
 }
 
 extern float gPlyrMoveFwdSpeed;
@@ -1395,11 +1395,11 @@ unsigned char PreSnapIsAudibleCalled(void);
 }
 
 extern "C" {
-void DivotSkipNextSteps(Object_80039F5C *p);
+void DivotSkipNextSteps(PlyrInfo_t *p);
 }
 
 extern "C" {
-void PhysPushObjects(Object_800B26B0 *pMotion, float value);
+void PhysPushObjects(Motion_t *pMotion, float value);
 }
 
 struct State_800FDAC8 {
@@ -1413,11 +1413,11 @@ struct State_800FDAC8 {
 };
 
 extern "C" {
-int PlyrTurnAnimFindArrive(Object_80039F5C *p, int *pOut, FieldPoint_t target, int angle, int flag);
+int PlyrTurnAnimFindArrive(PlyrInfo_t *p, int *pOut, FieldPoint_t target, int angle, int flag);
 }
 
 extern "C" {
-int PlyrTurnAnimFindStart(Object_80039F5C *p, int *pOut, FieldPoint_t target, int angle, int flag);
+int PlyrTurnAnimFindStart(PlyrInfo_t *p, int *pOut, FieldPoint_t target, int angle, int flag);
 }
 
 extern "C" {
@@ -1487,19 +1487,19 @@ float ScrmGetSpotLimitX(void);
 }
 
 extern "C" {
-float PlyrMoveGetRatedSpeed(Object_80039F5C *,float,float);
+float PlyrMoveGetRatedSpeed(PlyrInfo_t *,float,float);
 }
 
 extern "C" {
-int PlayerCutGetStartHeading(Object_80039F5C *);
+int PlayerCutGetStartHeading(PlyrInfo_t *);
 }
 
 extern "C" {
-int PlayerCutGetTargetHeading(Object_80039F5C *);
+int PlayerCutGetTargetHeading(PlyrInfo_t *);
 }
 
 extern "C" {
-float PlayerCutGetRunSpeed(Object_80039F5C *,float);
+float PlayerCutGetRunSpeed(PlyrInfo_t *,float);
 }
 
 extern "C" {
@@ -1507,7 +1507,7 @@ int PlayBookGetReceiver(int,int,unsigned char *);
 }
 
 extern "C" {
-void PlyrRefSetPlayer(Object_80039F5C *,int *);
+void PlyrRefSetPlayer(PlyrInfo_t *,int *);
 }
 
 extern "C" {
@@ -1523,11 +1523,11 @@ void AnimStCutToCurrentState(void *,void *,void *,void *);
 }
 
 extern "C" {
-void PlyrTurnSetTarget(Object_80039F5C *,int,int,int,float);
+void PlyrTurnSetTarget(PlyrInfo_t *,int,int,int,float);
 }
 
 extern "C" {
-void PlyrTrackLookAtPlayer(Object_80039F5C *,Object_80039F5C *);
+void PlyrTrackLookAtPlayer(PlyrInfo_t *,PlyrInfo_t *);
 }
 
 extern "C" {
@@ -1568,7 +1568,7 @@ static inline float MapRange(float v, float inLo, float inHi, float outLo, float
 extern unsigned char _Assign_uPassAccuracyMin;
 
 extern "C" {
-int TurboTrySpend(Object_80039F5C *p, int kind, int apply);
+int TurboTrySpend(PlyrInfo_t *p, int kind, int apply);
 }
 
 extern "C" {
@@ -1591,7 +1591,7 @@ struct State_801021C0 {
 };
 
 extern "C" {
-void PenaltyRollRoughing(Object_80039F5C *p);
+void PenaltyRollRoughing(PlyrInfo_t *p);
 }
 
 struct State_80102470 {
@@ -1663,25 +1663,25 @@ void CatchLoadAnimLists(int kind);
 }
 
 extern "C" {
-void BallLaunchWithVelocity(Ball_t *pBall, Vector_80039F5C *pVelocity, int mode, float spin, float rate);
+void BallLaunchWithVelocity(Ball_t *pBall, Vec3_t *pVelocity, int mode, float spin, float rate);
 }
 
 struct Type_803EA368;
 
 extern Type_803EA368 *gpReplay;
 
-extern "C" void ReplayEventAdd(Type_803EA368 *p, int id, Object_80039F5C *pObject, Vector_80039F5C *pPos, int *pFacing);
+extern "C" void ReplayEventAdd(Type_803EA368 *p, int id, PlyrInfo_t *pObject, Vec3_t *pPos, int *pFacing);
 
 extern "C" {
 void SpchIGSetPassTarget(int id);
 }
 
 extern "C" {
-void BallLaunchToTarget(Ball_t *pBall, Vector_80039F5C *pTarget, int mode, float speed, float spin, float side);
+void BallLaunchToTarget(Ball_t *pBall, Vec3_t *pTarget, int mode, float speed, float spin, float side);
 }
 
 extern "C" {
-void MiniGameJumpBallGetLandingSpot(int index, Vector_80039F5C *pOut);
+void MiniGameJumpBallGetLandingSpot(int index, Vec3_t *pOut);
 }
 
 extern "C" {
@@ -1689,11 +1689,11 @@ int TutorialAreMovesDone(unsigned long long mask);
 }
 
 extern "C" {
-float PlyrMoveGetRatedSpeed(Object_80039F5C *p, float a, float b);
+float PlyrMoveGetRatedSpeed(PlyrInfo_t *p, float a, float b);
 }
 
 extern "C" {
-void PenaltyCheckGrounding(Object_80039F5C *p);
+void PenaltyCheckGrounding(PlyrInfo_t *p);
 }
 
 extern float lbl_803EAEC8;
@@ -1723,23 +1723,23 @@ extern float _Assign_fPassRangeMax;
 
 extern "C" float SurfaceScaleAverageSpeed(float limit);
 
-extern "C" float TurboGetMovesLeft(Object_80039F5C *p);
+extern "C" float TurboGetMovesLeft(PlyrInfo_t *p);
 
 extern "C" float MathSin(int angle);
 
 extern "C" int MathArcSin(float);
 
-extern "C" int PlayerCutGetTargetHeading(Object_80039F5C *p);
+extern "C" int PlayerCutGetTargetHeading(PlyrInfo_t *p);
 
-extern "C" int PlayerCutGetStartHeading(Object_80039F5C *p);
+extern "C" int PlayerCutGetStartHeading(PlyrInfo_t *p);
 
-extern "C" int PlayerCutGetMessageTurn(Message_800F01CC *pMessage);
+extern "C" int PlayerCutGetMessageTurn(PlyrStateMsg_t *pMessage);
 
 extern "C" void PlayerCutGetAnimOffset(int a, unsigned char b, int angle, FieldPoint_t *pOut);
 
 extern "C" int PlayerCutGetAnimLength(unsigned char a);
 
-extern "C" int PlayerCutGetTimeLeft(Object_80039F5C *p);
+extern "C" int PlayerCutGetTimeLeft(PlyrInfo_t *p);
 
 struct State_80104328 {
     FieldPoint_t mTarget;
@@ -1750,7 +1750,7 @@ extern "C" float PenaltyCallGetFrequency(int);
 struct Block_800F4A74_80104C9C {
     unsigned short mUnknown0;
     char mUnknown2[2];
-    Vector_80039F5C mUnknown4;
+    Vec3_t mUnknown4;
     unsigned int mUnknown16;
     int mUnknown20;
     int mUnknown24;
@@ -1798,14 +1798,14 @@ struct Reach_80105630 {
 
 extern "C" int SyncTimeGetGameTime(void);
 
-extern "C" void PlyrTrackRelease(Object_80039F5C *p, int *pRecord, int a);
+extern "C" void PlyrTrackRelease(PlyrInfo_t *p, int *pRecord, int a);
 
 extern "C" int BallStateGetPrev(Ball_t *pBall, int *pOut);
 
-extern "C" Reach_80105630 *PlyrTrackStartHand(Object_80039F5C *p, void (*pCallback)(Object_80039F5C *, Vector_80039F5C *, Reach_80105630 *),
+extern "C" Reach_80105630 *PlyrTrackStartHand(PlyrInfo_t *p, void (*pCallback)(PlyrInfo_t *, Vec3_t *, Reach_80105630 *),
                                        int a, unsigned int delay, int b);
 
-extern "C" void PlyrTrackHeadOnJoint(Object_80039F5C *p, int ref, int joint, int a, int b);
+extern "C" void PlyrTrackHeadOnJoint(PlyrInfo_t *p, int ref, int joint, int a, int b);
 
 extern "C" float AnimSeqGetTimeToOpcode(AnimSeq_t *p, int key);
 
@@ -1821,12 +1821,12 @@ struct Turn_8010680C {
     unsigned char mUnknown8;
 };
 
-extern "C" int PlayerAnimTablePickRandomBest(Table_80089904 *pTable, Key_80110630 *pKey);
+extern "C" int PlayerAnimTablePickRandomBest(AnimFileStateAnimList_t *pTable, Key_80110630 *pKey);
 
 struct Block_800F4A74_801077D8 {
     unsigned short mUnknown0;
     char mUnknown2[2];
-    Vector_80039F5C mUnknown4;
+    Vec3_t mUnknown4;
     unsigned int mUnknown16;
     int mUnknown20;
     int mUnknown24;
@@ -1857,13 +1857,13 @@ struct Block_800F4A74_801077D8 {
 };
 
 extern "C" {
-float DefCoverGetInterceptTime(Vector_80039F5C *p, void *pVelocity, Vector_80039F5C *pOther, float speed);
+float DefCoverGetInterceptTime(Vec3_t *p, void *pVelocity, Vec3_t *pOther, float speed);
 }
 
 struct Block_800F4A74_8010810C {
     unsigned short mUnknown0;
     char mUnknown2[2];
-    Vector_80039F5C mUnknown4;
+    Vec3_t mUnknown4;
     unsigned int mUnknown16;
     int mUnknown20;
     int mUnknown24;
@@ -1927,7 +1927,7 @@ struct Block_80109150 {
 struct Block_800F4A74_80108A94 {
     unsigned short mUnknown0;
     char mUnknown2[2];
-    Vector_80039F5C mUnknown4;
+    Vec3_t mUnknown4;
     unsigned int mUnknown16;
     int mUnknown20;
     int mUnknown24;
@@ -1958,12 +1958,12 @@ struct Block_800F4A74_80108A94 {
 };
 
 struct Sphere_80108DF8 {
-    Vector_80039F5C mCenter;
+    Vec3_t mCenter;
     float mRadius;
 };
 
 extern "C" {
-int PlyrRollContestedCatch(Object_80039F5C *p);
+int PlyrRollContestedCatch(PlyrInfo_t *p);
 }
 
 extern "C" {
@@ -1980,7 +1980,7 @@ unsigned int GameSkillGetTeamLevel(int team);
 struct Block_800F4A74_80109248 {
     unsigned short mUnknown0;
     char mUnknown2[2];
-    Vector_80039F5C mUnknown4;
+    Vec3_t mUnknown4;
     unsigned int mUnknown16;
     int mUnknown20;
     int mUnknown24;
@@ -2072,12 +2072,12 @@ struct Block_80109F34 {
 
 /* The two players fn_80109990 writes. */
 struct Pair_80109990 {
-    Object_80039F5C *mpUnknown0;
-    Object_80039F5C *mpUnknown4;
+    PlyrInfo_t *mpUnknown0;
+    PlyrInfo_t *mpUnknown4;
 };
 
 extern "C" {
-int PlyrTurnAnimFindStart(Object_80039F5C *p, int *pIndex, FieldPoint_t target, int angle, int check);
+int PlyrTurnAnimFindStart(PlyrInfo_t *p, int *pIndex, FieldPoint_t target, int angle, int check);
 }
 
 extern "C" {
@@ -2085,11 +2085,11 @@ int AnmsIsSceneActive(unsigned char index);
 }
 
 extern "C" {
-Object_80039F5C *AnmsGetSceneFirstPlayer(AnmsCharacter_t *pCharacter);
+PlyrInfo_t *AnmsGetSceneFirstPlayer(AnmsCharacter_t *pCharacter);
 }
 
 extern "C" {
-Object_80039F5C *AnmsGetSceneSecondPlayer(AnmsCharacter_t *pCharacter);
+PlyrInfo_t *AnmsGetSceneSecondPlayer(AnmsCharacter_t *pCharacter);
 }
 
 /* View of the block at player +336 that fn_8010A4E8 clears and seeds: two
@@ -2106,7 +2106,7 @@ struct Block_8010A4E8 {
 };
 
 extern "C" {
-int DefReactIsTurning(Object_80039F5C *p);
+int DefReactIsTurning(PlyrInfo_t *p);
 }
 
 extern "C" {
@@ -2140,31 +2140,31 @@ struct Block_8010A640 {
 };
 
 extern "C" {
-int PlyrTurnAnimFindArrive(Object_80039F5C *p, int *pIndex, FieldPoint_t target, int angle, int beyond);
+int PlyrTurnAnimFindArrive(PlyrInfo_t *p, int *pIndex, FieldPoint_t target, int angle, int beyond);
 }
 
 extern "C" {
-void PlyrLineUpSendToSideline(Object_80039F5C *p);
+void PlyrLineUpSendToSideline(PlyrInfo_t *p);
 }
 
 extern "C" {
-int PlayerActionRunCrossesLine(Object_80039F5C *p, Vector_80039F5C *pTarget);
+int PlayerActionRunCrossesLine(PlyrInfo_t *p, Vec3_t *pTarget);
 }
 
 extern "C" {
-int PlyrTrackUpdateLook(Object_80039F5C *p);
+int PlyrTrackUpdateLook(PlyrInfo_t *p);
 }
 
 extern "C" {
-int PlyrMoveIsFacingHeading(Object_80039F5C *p);
+int PlyrMoveIsFacingHeading(PlyrInfo_t *p);
 }
 
 extern "C" {
-void ScrmPlayerToHuddle(Object_80039F5C *p);
+void ScrmPlayerToHuddle(PlyrInfo_t *p);
 }
 
 extern "C" {
-void PossReleaseBall(Object_80039F5C *p);
+void PossReleaseBall(PlyrInfo_t *p);
 }
 
 extern "C" {
@@ -2257,7 +2257,7 @@ int ScrmGetPlayTurnovers(void);
 }
 
 extern "C" {
-int PlayerActionAnimIsPassPending(Object_80039F5C *p);
+int PlayerActionAnimIsPassPending(PlyrInfo_t *p);
 }
 
 extern "C" {
@@ -2321,7 +2321,7 @@ void StyleTrackerFinishRun(void);
 struct Block_8010D090 {
     char mUnknown0[24];
     char mUnknown24[20];
-    Vector_80039F5C mUnknown44;
+    Vec3_t mUnknown44;
 };
 
 /* View of the ball carrier's block at player +336: fn_8010D090 checks byte
@@ -2333,7 +2333,7 @@ struct Carrier_8010D090 {
 };
 
 struct State_8010D80C_8010D434 {
-    Vector_80039F5C mUnknown0;
+    Vec3_t mUnknown0;
     char mUnknown12[4];
     float mUnknown16;
     char mUnknown20[6];
@@ -2344,7 +2344,7 @@ struct State_8010D80C_8010D434 {
 /* View of the block at player +336 that PlyrTakeSnapSetup fills: a position, a
    scale, an animation pair and two flag bytes. */
 struct Block_8010D508 {
-    Vector_80039F5C mUnknown0;
+    Vec3_t mUnknown0;
     char mUnknown12[4];
     float mUnknown16;
     int mUnknown20;
@@ -2353,17 +2353,17 @@ struct Block_8010D508 {
     unsigned char mUnknown27;
 };
 
-/* View of the record a Table_80089904 entry points to, as PlyrTakeSnapSetup reads
+/* View of the record a AnimFileStateAnimList_t entry points to, as PlyrTakeSnapSetup reads
    it: two positions at +8 and +20 and a scale at +32. */
 struct Info_8010D508 {
     char mUnknown0[8];
-    Vector_80039F5C mUnknown8;
-    Vector_80039F5C mUnknown20;
+    Vec3_t mUnknown8;
+    Vec3_t mUnknown20;
     float mUnknown32;
 };
 
 extern "C" {
-int PlayerAnimTablePickRandomBest(Table_80089904 *pTable, Key_80110630 *pKey);
+int PlayerAnimTablePickRandomBest(AnimFileStateAnimList_t *pTable, Key_80110630 *pKey);
 }
 
 extern "C" void Vec2Rotate(void *pOut, void *p, int angle);
@@ -2473,20 +2473,20 @@ struct State_801113DC {
     char mUnknown8[4];
     unsigned char mUnknown12;
     char mUnknown13[3];
-    Object_80039F5C *mpUnknown16;
+    PlyrInfo_t *mpUnknown16;
     char mUnknown20[1];
 };
 
 extern "C" {
-int DefCoverTryPlayLandingBall(Object_80039F5C *p);
+int DefCoverTryPlayLandingBall(PlyrInfo_t *p);
 }
 
 extern "C" {
-void PlayerActionAnimPitchInit(void *pBlock, Object_80039F5C *p, Object_80039F5C *pOther, float value);
+void PlayerActionAnimPitchInit(void *pBlock, PlyrInfo_t *p, PlyrInfo_t *pOther, float value);
 }
 
 extern "C" {
-void PlyrCollideAddExempt(Object_80039F5C *p, Object_80039F5C *pOther);
+void PlyrCollideAddExempt(PlyrInfo_t *p, PlyrInfo_t *pOther);
 }
 
 extern "C" {
@@ -2494,7 +2494,7 @@ void TutorialSetMoveDone(int a, int b);
 }
 
 extern "C" {
-Object_80039F5C *ScrmGetTackler(void);
+PlyrInfo_t *ScrmGetTackler(void);
 }
 
 extern "C" {
@@ -2603,7 +2603,7 @@ struct State_80115248 {
     char mUnknown0[12];
     float mUnknown12;
     char mUnknown16[4];
-    Object_80039F5C *mpUnknown20;
+    PlyrInfo_t *mpUnknown20;
 };
 
 /* The bytes at player +336 as AssignZoneComputeSpot drives them. */
@@ -2632,7 +2632,7 @@ struct Field_8011569C {
 };
 
 extern "C" {
-Object_80039F5C *DefCoverGetZoneReceiverByDepth(unsigned int index, FieldPoint_t *pOut);
+PlyrInfo_t *DefCoverGetZoneReceiverByDepth(unsigned int index, FieldPoint_t *pOut);
 }
 
 extern "C" {
@@ -2640,15 +2640,15 @@ int DefCoverGetZoneSideline(int side);
 }
 
 extern "C" {
-void PenaltyCallReportFoul(Object_80039F5C *, int, Object_80039F5C *, float);
+void PenaltyCallReportFoul(PlyrInfo_t *, int, PlyrInfo_t *, float);
 }
 
 extern "C" {
-Object_80039F5C *PlyrCtrlGetPadPlayer(int index);
+PlyrInfo_t *PlyrCtrlGetPadPlayer(int index);
 }
 
 extern "C" {
-int PlyrContactRatePath(int mode, Object_80039F5C *p);
+int PlyrContactRatePath(int mode, PlyrInfo_t *p);
 }
 
 extern "C" {
@@ -2660,23 +2660,23 @@ float PlyrContactGetHitSpeed(Object_800CE674 *p);
 }
 
 extern "C" {
-void fn_800D7A18(Object_80039F5C *p);
+void fn_800D7A18(PlyrInfo_t *p);
 }
 
 extern "C" {
-void PlayerActionAnimPitchUpdate(void *pBlock, Object_80039F5C *p);
+void PlayerActionAnimPitchUpdate(void *pBlock, PlyrInfo_t *p);
 }
 
 extern "C" {
-void PlayerActionAnimAiConsiderPitch(void *pBlock, Object_80039F5C *p);
+void PlayerActionAnimAiConsiderPitch(void *pBlock, PlyrInfo_t *p);
 }
 
 extern "C" {
-void PlayerActionAnimShiftPartner(Object_80039F5C *p, FieldPoint_t offset, int angle, int key);
+void PlayerActionAnimShiftPartner(PlyrInfo_t *p, FieldPoint_t offset, int angle, int key);
 }
 
 extern "C" {
-int PlayerActionDiveIsActive(Object_80039F5C *p);
+int PlayerActionDiveIsActive(PlyrInfo_t *p);
 }
 
 extern "C" {
@@ -2688,15 +2688,15 @@ void CamPlayStartJitter(int a);
 }
 
 extern "C" {
-void ScrmSpotRecordHit(Object_80039F5C *p, Object_80039F5C *pOther);
+void ScrmSpotRecordHit(PlyrInfo_t *p, PlyrInfo_t *pOther);
 }
 
 extern "C" {
-void PossFumble(Object_80039F5C *p);
+void PossFumble(PlyrInfo_t *p);
 }
 
 extern "C" {
-void PossTryFumble(Object_80039F5C *p, Object_80039F5C *pOther);
+void PossTryFumble(PlyrInfo_t *p, PlyrInfo_t *pOther);
 }
 
 extern "C" {
@@ -2704,11 +2704,11 @@ void PossStartFumble(void);
 }
 
 extern "C" {
-void PossGrabBall(Object_80039F5C *p);
+void PossGrabBall(PlyrInfo_t *p);
 }
 
 extern "C" {
-int PossCheckDownedBall(Object_80039F5C *p);
+int PossCheckDownedBall(PlyrInfo_t *p);
 }
 
 extern "C" {
@@ -2726,7 +2726,7 @@ void RumbleStart(int a, int b, int c);
 extern "C" float Vec2DistanceSqr(void *pA, void *pB);
 
 extern "C" {
-void Vec3ClosestPointOnSegment(Vector_80039F5C *pA, Vector_80039F5C *pB, Vector_80039F5C *pC, Vector_80039F5C *pOut, float *pValue,
+void Vec3ClosestPointOnSegment(Vec3_t *pA, Vec3_t *pB, Vec3_t *pC, Vec3_t *pOut, float *pValue,
                  float *pOther);
 }
 
@@ -2917,7 +2917,7 @@ extern float lbl_803EB000;
 }
 
 extern "C" {
-static inline int IsBallAway(const Vector_80039F5C &ball)
+static inline int IsBallAway(const Vec3_t &ball)
 {
     int away = 0;
     if (ball.mY > ScrmGetBallSpot().mY + 3.0f) {
@@ -2940,7 +2940,7 @@ struct Record_80117934 {
 /* View of the block at player +336 used by fn_80117934. */
 struct Block_80117934 {
     char mUnknown0[20];
-    Object_80039F5C *mpUnknown20;
+    PlyrInfo_t *mpUnknown20;
 };
 
 extern "C" float lbl_803EAFE4;
@@ -2952,11 +2952,11 @@ struct State_80117AA4 {
     char mUnknown0[17];
     unsigned char mUnknown17;
     char mUnknown18[2];
-    Object_80039F5C *mpUnknown20;
+    PlyrInfo_t *mpUnknown20;
 };
 
 extern "C" {
-Object_80039F5C *DefCoverGetZoneReceiverBySide(unsigned int index, int side, FieldPoint_t *pOut);
+PlyrInfo_t *DefCoverGetZoneReceiverBySide(unsigned int index, int side, FieldPoint_t *pOut);
 }
 
 extern "C" {
@@ -3075,7 +3075,7 @@ int PlyrContactRunEngageQuery(Query_800CE770 *p);
 }
 
 extern "C" {
-int PlyrTurnGetAngle(Object_80039F5C *p, int which);
+int PlyrTurnGetAngle(PlyrInfo_t *p, int which);
 }
 
 extern "C" {
@@ -3087,7 +3087,7 @@ extern int _Assign_aiShedMoves[];
 }
 
 extern "C" {
-int GamebreakerIsPlayer(int team, Object_80039F5C *p);
+int GamebreakerIsPlayer(int team, PlyrInfo_t *p);
 }
 
 extern "C" {
@@ -3217,7 +3217,7 @@ float GameSkillGetWideBlockScale(int team, int value);
 }
 
 extern "C" {
-Object_80039F5C *BallGetCurrentHolder(void);
+PlyrInfo_t *BallGetCurrentHolder(void);
 }
 
 extern "C" {
@@ -3225,7 +3225,7 @@ void GameSkillBoostEngageStrengths(int team, Block_80119DB4 *p);
 }
 
 extern "C" {
-int TurboTrySpend(Object_80039F5C *p, int kind, int value);
+int TurboTrySpend(PlyrInfo_t *p, int kind, int value);
 }
 
 extern "C" {
@@ -3249,11 +3249,11 @@ extern Move_8011AB38 *_Assign_apBlockMoves[2][3][5];
 }
 
 extern "C" {
-int PlyrContactIsShallowPath(int mode, Object_80039F5C *p);
+int PlyrContactIsShallowPath(int mode, PlyrInfo_t *p);
 }
 
 extern "C" {
-int LooseBallIsIdle(Object_80039F5C *p);
+int LooseBallIsIdle(PlyrInfo_t *p);
 }
 
 /* View of the block at player +1072 used by AssignEngageTrySpecialMove and AssignEngagePickMoveTable. */
@@ -3274,11 +3274,11 @@ int PlyrContactQueryPairRecords(Query_800CE770 *pQuery, Record_800CE608 *pA, Rec
 }
 
 extern "C" {
-void PlyrContactApplyRecord(Object_80039F5C *p, Record_800CE608 *pRecord);
+void PlyrContactApplyRecord(PlyrInfo_t *p, Record_800CE608 *pRecord);
 }
 
 extern "C" {
-void AudmonEventPostArgs(int type, Vector_80039F5C *pPos, int a, int b, int c);
+void AudmonEventPostArgs(int type, Vec3_t *pPos, int a, int b, int c);
 }
 
 /* View of the 108 bytes at player +1032 as AssignEngageUpdateMoves uses them. */
@@ -3295,7 +3295,7 @@ struct Block_8011AB38 {
     unsigned char mUnknown94;
 };
 
-static inline void SetMove_8011AB38(Object_80039F5C *p, Block_8011AB38 *pState)
+static inline void SetMove_8011AB38(PlyrInfo_t *p, Block_8011AB38 *pState)
 {
     p->mUnknown512.mUnknown14 = 5;
     p->mUnknown512.mUnknown4 = pState->mUnknown56;
@@ -3306,7 +3306,7 @@ static inline void SetMove_8011AB38(Object_80039F5C *p, Block_8011AB38 *pState)
 struct Entry_8011AFCC_8011B2A4 {
     int mUnknown0;
     char mUnknown4[56];
-    Object_80039F5C *mpUnknown60;
+    PlyrInfo_t *mpUnknown60;
     int mUnknown64;
     float mUnknown68;
     float mUnknown72;
@@ -3317,7 +3317,7 @@ struct Entry_8011AFCC_8011B2A4 {
 struct Entry_8011AFCC_8011B4F8 {
     int mUnknown0;
     char mUnknown4[56];
-    Object_80039F5C *mpUnknown60;
+    PlyrInfo_t *mpUnknown60;
     int mUnknown64;
     float mUnknown68;
     float mUnknown72;
@@ -3339,7 +3339,7 @@ struct Score_8011D0BC {
 struct Entry_8011AFCC_8011BCDC {
     Entry_8011AFCC_8011BCDC *mpUnknown0;
     Score_8011D0BC mUnknown4[7];
-    Object_80039F5C *mpUnknown60;
+    PlyrInfo_t *mpUnknown60;
     int mUnknown64;
     float mUnknown68;
     float mUnknown72;
@@ -3364,7 +3364,7 @@ extern float _Assign_fEngagePairBonus;
 }
 
 extern "C" {
-Object_80039F5C *PlyrFindByRole(int team, int a, unsigned char n);
+PlyrInfo_t *PlyrFindByRole(int team, int a, unsigned char n);
 }
 
 extern "C" void Vec2Add(void *pOut, void *pA, void *pB);
@@ -3390,7 +3390,7 @@ int MathArcSin(float value);
 }
 
 struct State_80125304 {
-    Object_80039F5C *mpUnknown0;
+    PlyrInfo_t *mpUnknown0;
     unsigned short mUnknown4;
 };
 
@@ -3401,7 +3401,7 @@ struct State_80125594 {
 };
 
 extern "C" {
-void PlyrCtrlReadInput(Object_80039F5C *p, Input_800B6D34 *pInput);
+void PlyrCtrlReadInput(PlyrInfo_t *p, PlyrCtrlInput_t *pInput);
 }
 
 extern "C" float Vec2Distance(void *pA, void *pB);
@@ -3415,12 +3415,12 @@ extern float _Assign_fReleaseRunSpeed;
 }
 
 extern "C" {
-typedef void (*Score_8012430C)(Directions_8012430C *, Object_80039F5C *, Object_80039F5C *);
+typedef void (*Score_8012430C)(Directions_8012430C *, PlyrInfo_t *, PlyrInfo_t *);
 }
 
 
 extern "C" {
-int PlayerActionAiConsiderDive(Object_80039F5C *p);
+int PlayerActionAiConsiderDive(PlyrInfo_t *p);
 }
 
 extern "C" {
@@ -3441,229 +3441,229 @@ unsigned int SyncRandGetRange(int a, int b);
 }
 
 extern "C" {
-int PursueGetTackleChance(Object_80039F5C *p, Object_80039F5C *pOther, Vector_80039F5C target, unsigned int *pOut, float distance);
+int PursueGetTackleChance(PlyrInfo_t *p, PlyrInfo_t *pOther, Vec3_t target, unsigned int *pOut, float distance);
 }
 
 extern "C" int ScrmGetActivePlayerCount(int team);
-extern "C" void PlayerCutGetEndPoint(Object_80039F5C *p, FieldPoint_t *pOut);
-extern "C" Object_80039F5C *PlyrFindNearest(Vector_80039F5C *pPos, float *pOut, int team);
+extern "C" void PlayerCutGetEndPoint(PlyrInfo_t *p, FieldPoint_t *pOut);
+extern "C" PlyrInfo_t *PlyrFindNearest(Vec3_t *pPos, float *pOut, int team);
 extern "C" int GamebreakerGetPassFlag(int team);
 extern "C" const float lbl_803ED6CC;
-extern "C" int DefCoverIsBallInView(Object_80039F5C *p, int angle);
-extern "C" int PlyrTurnAnimBegin(Object_80039F5C *p, int index, FieldPoint_t target, int angle, int beyond);
+extern "C" int DefCoverIsBallInView(PlyrInfo_t *p, int angle);
+extern "C" int PlyrTurnAnimBegin(PlyrInfo_t *p, int index, FieldPoint_t target, int angle, int beyond);
 extern "C" int BallStateGet(Ball_t *p, int *pArg);
-extern "C" int CatchFindAnim(Object_80039F5C *p, Ball_t *pBall, int a, int mode, float range, void *pBlock, int b, int c, int d, int e);
-extern "C" void DefCoverPredictSpot(Object_80039F5C *p, FieldPoint_t *pOut, unsigned int distance, int predict);
-extern "C" int DefCoverRollAnticipate(Object_80039F5C *p, Object_80039F5C *pOther);
-extern "C" void DefCoverGetZoneCenter(Object_80039F5C *p, int index, FieldPoint_t *pOut);
+extern "C" int CatchFindAnim(PlyrInfo_t *p, Ball_t *pBall, int a, int mode, float range, void *pBlock, int b, int c, int d, int e);
+extern "C" void DefCoverPredictSpot(PlyrInfo_t *p, FieldPoint_t *pOut, unsigned int distance, int predict);
+extern "C" int DefCoverRollAnticipate(PlyrInfo_t *p, PlyrInfo_t *pOther);
+extern "C" void DefCoverGetZoneCenter(PlyrInfo_t *p, int index, FieldPoint_t *pOut);
 
 /* Forward declarations of the functions this file defines, in address order. */
 extern "C" void PlyrStateQueuePop(int a, State_80039F5C *pQueue);
-extern "C" void PlyrStateQueueEnterHead(int a, State_80039F5C *pQueue, Object_80039F5C *p);
-extern "C" void PlyrStateQueuePush(int a, State_80039F5C *pQueue, Message_800F01CC *pMessage, Object_80039F5C *p);
+extern "C" void PlyrStateQueueEnterHead(int a, State_80039F5C *pQueue, PlyrInfo_t *p);
+extern "C" void PlyrStateQueuePush(int a, State_80039F5C *pQueue, PlyrStateMsg_t *pMessage, PlyrInfo_t *p);
 extern "C" void PlyrStateQueueRemove(int a, State_80039F5C *pQueue, int id);
-extern "C" void PlyrStateQueueSet(int a, State_80039F5C *pQueue, Message_800F01CC *pMessage, Object_80039F5C *p);
-extern "C" void PlyrStateQueueReplaceHead(int a, State_80039F5C *pQueue, Message_800F01CC *pMessage, Object_80039F5C *p);
-extern "C" void fn_800F0960(Object_80039F5C *p, Block_800F0C6C *pBlock);
-extern "C" int fn_800F0B84(Object_80039F5C *p);
-extern "C" int AssignInputMaskHeld(Input_800B6D34 *pBlock, unsigned int *pMasks, int index);
-extern "C" void AssignInputRead(Input_800B6D34 *pBlock, int index);
-extern "C" int CarrierJukePickSide(Object_80039F5C *p, Object_80039F5C *pOther);
-extern "C" int CarrierJukePickKind(Object_80039F5C *p, Object_80039F5C *pOther, float distance);
-extern "C" int fn_800F2920(Object_80039F5C *p);
-extern "C" int fn_800F2A40(Object_80039F5C *p);
-extern "C" int fn_800F2C1C(Object_80039F5C *p, int a);
-extern "C" void JumpBallChaseGetGeometry(Object_80039F5C *pA, Object_80039F5C *pB, Info_800F3A6C *pInfo, Points_800F3A6C *pPoints);
-extern "C" int fn_800F4E14(Object_80039F5C *p, Object_800F4E14 *pInfo);
-extern "C" int PlyrMoveToSpotIsPast(Object_80039F5C *p, Record_800F4E88 *pRecord);
-extern "C" void fn_800F4F08(Object_80039F5C *p, Record_800F4E88 *pRecord);
-extern "C" int fn_800F5208(Object_80039F5C *p, Record_800F4E88 *pRecord);
-extern "C" int PlyrMoveToSpotShouldBlock(Object_80039F5C *p);
-extern "C" int fn_800F5CBC(Object_80039F5C *p, Record_800F4E88 *pRecord);
-extern "C" void fn_800F60BC(Object_80039F5C *p);
-extern "C" unsigned int AssignBlockCountOnTarget(Object_80039F5C *pTarget);
-extern "C" int AssignIsTargetBreakingUpfield(Object_80039F5C *p, Object_80039F5C *pOther);
-extern "C" int AssignTurnAwayFromPlayers(int angle, Object_80039F5C *p);
+extern "C" void PlyrStateQueueSet(int a, State_80039F5C *pQueue, PlyrStateMsg_t *pMessage, PlyrInfo_t *p);
+extern "C" void PlyrStateQueueReplaceHead(int a, State_80039F5C *pQueue, PlyrStateMsg_t *pMessage, PlyrInfo_t *p);
+extern "C" void fn_800F0960(PlyrInfo_t *p, Block_800F0C6C *pBlock);
+extern "C" int fn_800F0B84(PlyrInfo_t *p);
+extern "C" int AssignInputMaskHeld(PlyrCtrlInput_t *pBlock, unsigned int *pMasks, int index);
+extern "C" void AssignInputRead(PlyrCtrlInput_t *pBlock, int index);
+extern "C" int CarrierJukePickSide(PlyrInfo_t *p, PlyrInfo_t *pOther);
+extern "C" int CarrierJukePickKind(PlyrInfo_t *p, PlyrInfo_t *pOther, float distance);
+extern "C" int fn_800F2920(PlyrInfo_t *p);
+extern "C" int fn_800F2A40(PlyrInfo_t *p);
+extern "C" int fn_800F2C1C(PlyrInfo_t *p, int a);
+extern "C" void JumpBallChaseGetGeometry(PlyrInfo_t *pA, PlyrInfo_t *pB, Info_800F3A6C *pInfo, Points_800F3A6C *pPoints);
+extern "C" int fn_800F4E14(PlyrInfo_t *p, Object_800F4E14 *pInfo);
+extern "C" int PlyrMoveToSpotIsPast(PlyrInfo_t *p, Record_800F4E88 *pRecord);
+extern "C" void fn_800F4F08(PlyrInfo_t *p, Record_800F4E88 *pRecord);
+extern "C" int fn_800F5208(PlyrInfo_t *p, Record_800F4E88 *pRecord);
+extern "C" int PlyrMoveToSpotShouldBlock(PlyrInfo_t *p);
+extern "C" int fn_800F5CBC(PlyrInfo_t *p, Record_800F4E88 *pRecord);
+extern "C" void fn_800F60BC(PlyrInfo_t *p);
+extern "C" unsigned int AssignBlockCountOnTarget(PlyrInfo_t *pTarget);
+extern "C" int AssignIsTargetBreakingUpfield(PlyrInfo_t *p, PlyrInfo_t *pOther);
+extern "C" int AssignTurnAwayFromPlayers(int angle, PlyrInfo_t *p);
 extern "C" void AssignSteerDeadZone(float *p);
-extern "C" void AssignSteerClampToField(Object_80039F5C *p, Vector_80039F5C *pDelta);
-extern "C" void AssignSteerDepthPastLine(Object_80039F5C *p, Object_80039F5C *pOther, FieldPoint_t *pTarget, Vector_80039F5C *pOut);
-extern "C" void AssignSteerDepthToTarget(Object_80039F5C *p, Object_80039F5C *pOther, FieldPoint_t *pTarget, Vector_80039F5C *pOut);
-extern "C" void AssignSteerLateralToTarget(Object_80039F5C *p, Object_80039F5C *pOther, FieldPoint_t *pTarget, Vector_80039F5C *pOut);
-extern "C" void AssignSteerDepthWithMargin(Object_80039F5C *p, Object_80039F5C *pOther, FieldPoint_t *pTarget, Vector_80039F5C *pOut);
-extern "C" void AssignSteerLateralByGap(Object_80039F5C *p, Object_80039F5C *pOther, float *pX, float *pOut);
-extern "C" void AssignSteerNonLateralTarget(Object_80039F5C *p, Object_80039F5C *pOther, Vector_80039F5C *pOut);
-extern "C" void AssignSteerFollowLateralTarget(Object_80039F5C *p, Object_80039F5C *pOther, Vector_80039F5C *pOut);
-extern "C" void fn_800F7B64(Object_80039F5C *p, Object_80039F5C *pOther, Vector_80039F5C *pOut);
-extern "C" void fn_800F7F68(Object_80039F5C *p, Object_80039F5C *pOther, Vector_80039F5C *pOut);
-extern "C" void fn_800F8588(Object_80039F5C *p, Object_80039F5C *pOther);
-extern "C" void fn_800F8A88(Object_80039F5C *p, Object_80039F5C *pOther);
-extern "C" int AssignBlockIdleUpdate(Object_80039F5C *p);
-extern "C" int AssignBlockApproachUpdate(Object_80039F5C *p);
-extern "C" int fn_800F9024(Object_80039F5C *p);
-extern "C" int AssignBlockAngleBackUpdate(Object_80039F5C *p);
-extern "C" Object_80039F5C *fn_800F9480(Object_80039F5C *p);
-extern "C" Object_80039F5C *AssignFindUnblockedSlotPlayer(Object_80039F5C *p);
-extern "C" FieldPoint_t AssignGetFormationPos(Object_80039F5C *p);
+extern "C" void AssignSteerClampToField(PlyrInfo_t *p, Vec3_t *pDelta);
+extern "C" void AssignSteerDepthPastLine(PlyrInfo_t *p, PlyrInfo_t *pOther, FieldPoint_t *pTarget, Vec3_t *pOut);
+extern "C" void AssignSteerDepthToTarget(PlyrInfo_t *p, PlyrInfo_t *pOther, FieldPoint_t *pTarget, Vec3_t *pOut);
+extern "C" void AssignSteerLateralToTarget(PlyrInfo_t *p, PlyrInfo_t *pOther, FieldPoint_t *pTarget, Vec3_t *pOut);
+extern "C" void AssignSteerDepthWithMargin(PlyrInfo_t *p, PlyrInfo_t *pOther, FieldPoint_t *pTarget, Vec3_t *pOut);
+extern "C" void AssignSteerLateralByGap(PlyrInfo_t *p, PlyrInfo_t *pOther, float *pX, float *pOut);
+extern "C" void AssignSteerNonLateralTarget(PlyrInfo_t *p, PlyrInfo_t *pOther, Vec3_t *pOut);
+extern "C" void AssignSteerFollowLateralTarget(PlyrInfo_t *p, PlyrInfo_t *pOther, Vec3_t *pOut);
+extern "C" void fn_800F7B64(PlyrInfo_t *p, PlyrInfo_t *pOther, Vec3_t *pOut);
+extern "C" void fn_800F7F68(PlyrInfo_t *p, PlyrInfo_t *pOther, Vec3_t *pOut);
+extern "C" void fn_800F8588(PlyrInfo_t *p, PlyrInfo_t *pOther);
+extern "C" void fn_800F8A88(PlyrInfo_t *p, PlyrInfo_t *pOther);
+extern "C" int AssignBlockIdleUpdate(PlyrInfo_t *p);
+extern "C" int AssignBlockApproachUpdate(PlyrInfo_t *p);
+extern "C" int fn_800F9024(PlyrInfo_t *p);
+extern "C" int AssignBlockAngleBackUpdate(PlyrInfo_t *p);
+extern "C" PlyrInfo_t *fn_800F9480(PlyrInfo_t *p);
+extern "C" PlyrInfo_t *AssignFindUnblockedSlotPlayer(PlyrInfo_t *p);
+extern "C" FieldPoint_t AssignGetFormationPos(PlyrInfo_t *p);
 extern "C" int fn_800F9CB4(void);
-extern "C" Object_80039F5C *fn_800F9E3C(Object_80039F5C *p, int flag);
-extern "C" void AssignBlockRefreshTarget(Object_80039F5C *p, int *pRef);
+extern "C" PlyrInfo_t *fn_800F9E3C(PlyrInfo_t *p, int flag);
+extern "C" void AssignBlockRefreshTarget(PlyrInfo_t *p, int *pRef);
 extern "C" int fn_800FA098();
-extern "C" Object_80039F5C *fn_800FB844(Object_80039F5C *p);
-extern "C" Object_80039F5C *fn_800FB9D4(Object_80039F5C *p);
+extern "C" PlyrInfo_t *fn_800FB844(PlyrInfo_t *p);
+extern "C" PlyrInfo_t *fn_800FB9D4(PlyrInfo_t *p);
 extern "C" void fn_800FBB70(void);
-extern "C" Object_80039F5C *AssignFindDefenderOnReceiver(Object_80039F5C *pTarget, Object_80039F5C *pOther);
-extern "C" unsigned char AssignGetCoverSlot(Object_80039F5C *p, Object_80039F5C *pOther);
-extern "C" unsigned char AssignGetReceiverSlot(Object_80039F5C *p);
-extern "C" unsigned char AssignCountBlockersRightOf(Object_80039F5C *p);
-extern "C" unsigned char AssignCountBlockersLeftOf(Object_80039F5C *p);
-extern "C" void fn_800FC290(Object_80039F5C *p, Block_800FCC24 *pBlock, FieldPoint_t target);
-extern "C" int fn_800FC4A8(Object_80039F5C *p, Block_800FCC24 *pBlock, int mode);
-extern "C" int fn_800FC648(Object_80039F5C *p, Block_800FCC24 *pBlock);
-extern "C" int fn_800FC7A0(Object_80039F5C *p, Block_800FCC24 *pBlock);
-extern "C" int fn_800FCE58(Object_80039F5C *p, Block_800FCC24 *pBlock);
-extern "C" int fn_800FCFC0(Object_80039F5C *p);
-extern "C" void PlyrRunLegClampToField(Object_80039F5C *p, Block_800FD650 *pBlock);
-extern "C" int PlyrRunLegEnter(Object_80039F5C *p);
-extern "C" int PlyrRunLegSteer(Object_80039F5C *p);
-extern "C" void PlyrRunLegSaveRemaining(Object_80039F5C *p);
-extern "C" int AssignGetFormationAngle(Object_80039F5C *p);
-extern "C" int fn_800FD828(Object_80039F5C *p);
-extern "C" void PlyrLineUpStartMove(Object_80039F5C *p);
-extern "C" void fn_800FE03C(Object_80039F5C *p, FieldPoint_t *pOut);
-extern "C" void AssignAvoidGetPosition(Object_80039F5C *p, Object_80039F5C *pOther, FieldPoint_t *pOut);
-extern "C" void AssignAvoidGetVelocity(Object_80039F5C *p, Object_80039F5C *pOther, FieldPoint_t *pOut);
-extern "C" int PlyrGotoPointUpdate(Object_80039F5C *p);
-extern "C" void fn_800FF598(State_800FDA58 *s, Object_80039F5C *p, FieldPoint_t *point, int angle, float value);
-extern "C" void PlyrSnapToMovePoint(Object_80039F5C *p);
-extern "C" void fn_800FF868(Object_80039F5C *p,State_800FFDFC *,Object_80039F5C *other);
-extern "C" void PlyrEscortGetOffset(Object_80039F5C *p, float *out);
-extern "C" int fn_800FFA10(Object_80039F5C *p, Object_80039F5C *other);
-extern "C" void PlyrCalcCarrierOffsetPoint(Object_80039F5C *p, Object_80039F5C *other, float *value, FieldPoint_t *out);
-extern "C" void fn_800FFD2C(Object_80039F5C *p, FieldPoint_t *point);
-extern "C" int PlyrBallReleaseHasBall(Object_80039F5C *p);
-extern "C" int AssignPassIsLaneClear(Object_80039F5C *p, int angle, int mode);
-extern "C" void fn_8010016C(Object_80039F5C *p, FieldPoint_t *point, Object_80039F5C *other, float speed);
-extern "C" int AssignPassPredictReceiver(Ball_t *ball, Object_80039F5C *p, float value, Vector_80039F5C *out);
-extern "C" void AssignPassGetAccuracyScales(Object_80039F5C *p,int,float *a,float *b);
+extern "C" PlyrInfo_t *AssignFindDefenderOnReceiver(PlyrInfo_t *pTarget, PlyrInfo_t *pOther);
+extern "C" unsigned char AssignGetCoverSlot(PlyrInfo_t *p, PlyrInfo_t *pOther);
+extern "C" unsigned char AssignGetReceiverSlot(PlyrInfo_t *p);
+extern "C" unsigned char AssignCountBlockersRightOf(PlyrInfo_t *p);
+extern "C" unsigned char AssignCountBlockersLeftOf(PlyrInfo_t *p);
+extern "C" void fn_800FC290(PlyrInfo_t *p, Block_800FCC24 *pBlock, FieldPoint_t target);
+extern "C" int fn_800FC4A8(PlyrInfo_t *p, Block_800FCC24 *pBlock, int mode);
+extern "C" int fn_800FC648(PlyrInfo_t *p, Block_800FCC24 *pBlock);
+extern "C" int fn_800FC7A0(PlyrInfo_t *p, Block_800FCC24 *pBlock);
+extern "C" int fn_800FCE58(PlyrInfo_t *p, Block_800FCC24 *pBlock);
+extern "C" int fn_800FCFC0(PlyrInfo_t *p);
+extern "C" void PlyrRunLegClampToField(PlyrInfo_t *p, Block_800FD650 *pBlock);
+extern "C" int PlyrRunLegEnter(PlyrInfo_t *p);
+extern "C" int PlyrRunLegSteer(PlyrInfo_t *p);
+extern "C" void PlyrRunLegSaveRemaining(PlyrInfo_t *p);
+extern "C" int AssignGetFormationAngle(PlyrInfo_t *p);
+extern "C" int fn_800FD828(PlyrInfo_t *p);
+extern "C" void PlyrLineUpStartMove(PlyrInfo_t *p);
+extern "C" void fn_800FE03C(PlyrInfo_t *p, FieldPoint_t *pOut);
+extern "C" void AssignAvoidGetPosition(PlyrInfo_t *p, PlyrInfo_t *pOther, FieldPoint_t *pOut);
+extern "C" void AssignAvoidGetVelocity(PlyrInfo_t *p, PlyrInfo_t *pOther, FieldPoint_t *pOut);
+extern "C" int PlyrGotoPointUpdate(PlyrInfo_t *p);
+extern "C" void fn_800FF598(PlyrLineUpState_t *s, PlyrInfo_t *p, FieldPoint_t *point, int angle, float value);
+extern "C" void PlyrSnapToMovePoint(PlyrInfo_t *p);
+extern "C" void fn_800FF868(PlyrInfo_t *p,State_800FFDFC *,PlyrInfo_t *other);
+extern "C" void PlyrEscortGetOffset(PlyrInfo_t *p, float *out);
+extern "C" int fn_800FFA10(PlyrInfo_t *p, PlyrInfo_t *other);
+extern "C" void PlyrCalcCarrierOffsetPoint(PlyrInfo_t *p, PlyrInfo_t *other, float *value, FieldPoint_t *out);
+extern "C" void fn_800FFD2C(PlyrInfo_t *p, FieldPoint_t *point);
+extern "C" int PlyrBallReleaseHasBall(PlyrInfo_t *p);
+extern "C" int AssignPassIsLaneClear(PlyrInfo_t *p, int angle, int mode);
+extern "C" void fn_8010016C(PlyrInfo_t *p, FieldPoint_t *point, PlyrInfo_t *other, float speed);
+extern "C" int AssignPassPredictReceiver(Ball_t *ball, PlyrInfo_t *p, float value, Vec3_t *out);
+extern "C" void AssignPassGetAccuracyScales(PlyrInfo_t *p,int,float *a,float *b);
 extern "C" unsigned int AssignRandomAngle(void);
-extern "C" void AssignPassApplyError(Object_80039F5C *p, float, Vector_80039F5C *point, FieldPoint_t *offset, float factor, float skill);
-extern "C" Object_80039F5C *fn_80100EA0(Object_80039F5C *p, int angle);
-extern "C" void AssignPassRecordPressure(Object_80039F5C *p);
-extern "C" void fn_80101130(Object_80039F5C *p, Object_80039F5C *other, unsigned short *out);
-extern "C" void AssignPassGetFacingTarget(Object_80039F5C *p, unsigned char *kind, FieldPoint_t *point, int *angle);
-extern "C" void AssignPassSetAnimCode(Object_80039F5C *p, int mode, FieldPoint_t *point);
-extern "C" int AssignPassPickAnim(Object_80039F5C *p, List_801018B4 *pList, int a, int b, int *pOut);
-extern "C" void AssignGetPassAccuracy(Object_80039F5C *p, float *pOut);
-extern "C" int PlyrBallReleaseStartAnim(Object_80039F5C *p);
-extern "C" int PlyrBallReleasePickSide(Object_80039F5C *p);
-extern "C" void fn_80102D78(Object_80039F5C *p);
-extern "C" void fn_801039D8(Object_80039F5C *p);
-extern "C" int PlyrBallReleasePerform(Object_80039F5C *p);
-extern "C" float AssignGetPassSpeed(Object_80039F5C *p, Object_80039F5C *pOther, float scale, short *pCount);
-extern "C" void fn_80103F80(Ball_t *pBall, Vector_80039F5C pos, Vector_80039F5C velocity, float speed, int angle, float ballSpeed, Vector_80039F5C *pOut, Object_80039F5C *p);
-extern "C" void fn_80104328(Object_80039F5C *p, unsigned int count, int *pTime, Vector_80039F5C *pPos, int *pAngle);
-extern "C" int fn_80104610(Object_80039F5C *p);
-extern "C" int PitchPickSide(Object_80039F5C *p, Object_80039F5C *pOther);
+extern "C" void AssignPassApplyError(PlyrInfo_t *p, float, Vec3_t *point, FieldPoint_t *offset, float factor, float skill);
+extern "C" PlyrInfo_t *fn_80100EA0(PlyrInfo_t *p, int angle);
+extern "C" void AssignPassRecordPressure(PlyrInfo_t *p);
+extern "C" void fn_80101130(PlyrInfo_t *p, PlyrInfo_t *other, unsigned short *out);
+extern "C" void AssignPassGetFacingTarget(PlyrInfo_t *p, unsigned char *kind, FieldPoint_t *point, int *angle);
+extern "C" void AssignPassSetAnimCode(PlyrInfo_t *p, int mode, FieldPoint_t *point);
+extern "C" int AssignPassPickAnim(PlyrInfo_t *p, List_801018B4 *pList, int a, int b, int *pOut);
+extern "C" void AssignGetPassAccuracy(PlyrInfo_t *p, float *pOut);
+extern "C" int PlyrBallReleaseStartAnim(PlyrInfo_t *p);
+extern "C" int PlyrBallReleasePickSide(PlyrInfo_t *p);
+extern "C" void fn_80102D78(PlyrInfo_t *p);
+extern "C" void fn_801039D8(PlyrInfo_t *p);
+extern "C" int PlyrBallReleasePerform(PlyrInfo_t *p);
+extern "C" float AssignGetPassSpeed(PlyrInfo_t *p, PlyrInfo_t *pOther, float scale, short *pCount);
+extern "C" void fn_80103F80(Ball_t *pBall, Vec3_t pos, Vec3_t velocity, float speed, int angle, float ballSpeed, Vec3_t *pOut, PlyrInfo_t *p);
+extern "C" void fn_80104328(PlyrInfo_t *p, unsigned int count, int *pTime, Vec3_t *pPos, int *pAngle);
+extern "C" int fn_80104610(PlyrInfo_t *p);
+extern "C" int PitchPickSide(PlyrInfo_t *p, PlyrInfo_t *pOther);
 extern "C" int fn_801047C8(void);
-extern "C" void AssignClampTargetBehindBall(Object_80039F5C *p, Object_80039F5C *pOther, Ball_t *pBall, Vector_80039F5C *pTarget);
-extern "C" void AssignClampTargetInsideSideline(Object_80039F5C *p, Ball_t *pBall, Vector_80039F5C *pTarget);
-extern "C" void AssignScatterByRating(Object_80039F5C *p, Vector_80039F5C *pOut);
-extern "C" void PitchScatterTarget(Object_80039F5C *p, float scale, int angle, FieldPoint_t *pPoint, float *pValue);
-extern "C" void AssignNudgeUpfield(Vector_80039F5C *p);
-extern "C" void AssignGetLeadVelocity(Object_80039F5C *p, Vector_80039F5C *pOut);
-extern "C" void AssignPredictPosition(Object_80039F5C *p, Vector_80039F5C *pOut, float scale);
-extern "C" void PitchStartAnim(Object_80039F5C *p);
-extern "C" void PitchGetCatchPoint(int mode, Ball_t *pBall, Object_80039F5C *p, Object_80039F5C *pOther, float speed, Vector_80039F5C *pTarget, int unused);
-extern "C" Object_80039F5C *PitchFindTarget(Object_80039F5C *p, int aggressive, FieldPoint_t *pOut);
-extern "C" int PitchIsTargetValid(Object_80039F5C *p, Object_80039F5C *pTarget, int kind);
-extern "C" void PitchReleaseBall(Object_80039F5C *p, Ball_t *pBall);
-extern "C" int fn_80106618(Object_80039F5C *p);
-extern "C" void AssignSetPassRecord(Record_8011F518 *pRecord, Object_80039F5C *p, int a, int b);
-extern "C" void PlyrPlayBallReadThrow(Object_80039F5C *p);
-extern "C" void AssignBlockUpdatePassCoverage(Object_80039F5C *p, Block_800F4A74_80104C9C *pBlock);
-extern "C" void fn_801074B4(Object_80039F5C *p, Points_800F3A6C *pInfo);
+extern "C" void AssignClampTargetBehindBall(PlyrInfo_t *p, PlyrInfo_t *pOther, Ball_t *pBall, Vec3_t *pTarget);
+extern "C" void AssignClampTargetInsideSideline(PlyrInfo_t *p, Ball_t *pBall, Vec3_t *pTarget);
+extern "C" void AssignScatterByRating(PlyrInfo_t *p, Vec3_t *pOut);
+extern "C" void PitchScatterTarget(PlyrInfo_t *p, float scale, int angle, FieldPoint_t *pPoint, float *pValue);
+extern "C" void AssignNudgeUpfield(Vec3_t *p);
+extern "C" void AssignGetLeadVelocity(PlyrInfo_t *p, Vec3_t *pOut);
+extern "C" void AssignPredictPosition(PlyrInfo_t *p, Vec3_t *pOut, float scale);
+extern "C" void PitchStartAnim(PlyrInfo_t *p);
+extern "C" void PitchGetCatchPoint(int mode, Ball_t *pBall, PlyrInfo_t *p, PlyrInfo_t *pOther, float speed, Vec3_t *pTarget, int unused);
+extern "C" PlyrInfo_t *PitchFindTarget(PlyrInfo_t *p, int aggressive, FieldPoint_t *pOut);
+extern "C" int PitchIsTargetValid(PlyrInfo_t *p, PlyrInfo_t *pTarget, int kind);
+extern "C" void PitchReleaseBall(PlyrInfo_t *p, Ball_t *pBall);
+extern "C" int fn_80106618(PlyrInfo_t *p);
+extern "C" void AssignSetPassRecord(Record_8011F518 *pRecord, PlyrInfo_t *p, int a, int b);
+extern "C" void PlyrPlayBallReadThrow(PlyrInfo_t *p);
+extern "C" void AssignBlockUpdatePassCoverage(PlyrInfo_t *p, Block_800F4A74_80104C9C *pBlock);
+extern "C" void fn_801074B4(PlyrInfo_t *p, Points_800F3A6C *pInfo);
 extern "C" void PlyrPlayBallGetBallInfo(Points_800F3A6C *pInfo, int index);
-extern "C" void PlyrPlayBallGetGeometry(Object_80039F5C *pA, Object_80039F5C *pB, Result_801076F0 *pOut, Input_801076F0 *pIn);
-extern "C" void PlyrPlayBallCheckInFront(Object_80039F5C *p, Object_80039F5C *pOther, Block_800F4A74_801077D8 *pBlock, Info_800F3A6C *pInfo, Points_800F3A6C *pPoints);
-extern "C" void PlyrPlayBallGetLandingSpot(Object_80039F5C *p, Object_80039F5C *pOther, FieldPoint_t *pA, FieldPoint_t *pB, Points_800F3A6C *pInfo);
-extern "C" void PlyrPlayBallGetFallSpot(Object_80039F5C *p, Object_80039F5C *pOther, FieldPoint_t *pA, FieldPoint_t *pB, Info_800F3A6C *pResult, Points_800F3A6C *pInfo, float *pScale);
-extern "C" void PlyrPlayBallGetCatchSpot(Object_80039F5C *p, Object_80039F5C *pOther, FieldPoint_t *pA, FieldPoint_t *pB, Info_800F3A6C *pResult, Points_800F3A6C *pInfo, float *pScale);
-extern "C" void PlyrPlayBallGetReceiverSpot(Object_80039F5C *p, Object_80039F5C *pOther, FieldPoint_t *pA, FieldPoint_t *pB, Input_801076F0 *pIn);
-extern "C" void PlyrPlayBallSteerToSpot(Object_80039F5C *p, Object_80039F5C *pOther, FieldPoint_t *pA, FieldPoint_t *pB, Points_800F3A6C *pInfo, Info_800F3A6C *pResult, float scale);
-extern "C" void PlyrPlayBallUpdateTurn(Object_80039F5C *p, Object_80039F5C *pOther, Result_801076F0 *pInfo);
-extern "C" void PlyrPlayBallApplySteer(Object_80039F5C *p, Points_800F3A6C *pInfo);
-extern "C" void PlyrPlayBallTryCatch(Object_80039F5C *p, Points_800F3A6C *pInfo, int quick);
-extern "C" void fn_801096D4(Object_80039F5C *p);
+extern "C" void PlyrPlayBallGetGeometry(PlyrInfo_t *pA, PlyrInfo_t *pB, Result_801076F0 *pOut, Input_801076F0 *pIn);
+extern "C" void PlyrPlayBallCheckInFront(PlyrInfo_t *p, PlyrInfo_t *pOther, Block_800F4A74_801077D8 *pBlock, Info_800F3A6C *pInfo, Points_800F3A6C *pPoints);
+extern "C" void PlyrPlayBallGetLandingSpot(PlyrInfo_t *p, PlyrInfo_t *pOther, FieldPoint_t *pA, FieldPoint_t *pB, Points_800F3A6C *pInfo);
+extern "C" void PlyrPlayBallGetFallSpot(PlyrInfo_t *p, PlyrInfo_t *pOther, FieldPoint_t *pA, FieldPoint_t *pB, Info_800F3A6C *pResult, Points_800F3A6C *pInfo, float *pScale);
+extern "C" void PlyrPlayBallGetCatchSpot(PlyrInfo_t *p, PlyrInfo_t *pOther, FieldPoint_t *pA, FieldPoint_t *pB, Info_800F3A6C *pResult, Points_800F3A6C *pInfo, float *pScale);
+extern "C" void PlyrPlayBallGetReceiverSpot(PlyrInfo_t *p, PlyrInfo_t *pOther, FieldPoint_t *pA, FieldPoint_t *pB, Input_801076F0 *pIn);
+extern "C" void PlyrPlayBallSteerToSpot(PlyrInfo_t *p, PlyrInfo_t *pOther, FieldPoint_t *pA, FieldPoint_t *pB, Points_800F3A6C *pInfo, Info_800F3A6C *pResult, float scale);
+extern "C" void PlyrPlayBallUpdateTurn(PlyrInfo_t *p, PlyrInfo_t *pOther, Result_801076F0 *pInfo);
+extern "C" void PlyrPlayBallApplySteer(PlyrInfo_t *p, Points_800F3A6C *pInfo);
+extern "C" void PlyrPlayBallTryCatch(PlyrInfo_t *p, Points_800F3A6C *pInfo, int quick);
+extern "C" void fn_801096D4(PlyrInfo_t *p);
 extern "C" void fn_80109990(Pair_80109990 *pOut);
-extern "C" int fn_80109A1C(Object_80039F5C *p, FieldPoint_t *pOut);
-extern "C" void fn_80109CA0(Object_80039F5C *p, int animation, unsigned char a, unsigned char b, unsigned char c);
-extern "C" int fn_80109D70(Object_80039F5C *p, FieldPoint_t *pOut);
-extern "C" int fn_80109E48(Object_80039F5C *p, int kind, int *pOut);
-extern "C" int fn_80109F34(Object_80039F5C *p);
-extern "C" int fn_8010A07C(Object_80039F5C *p);
-extern "C" int fn_8010A0A0(Object_80039F5C *p, int index);
-extern "C" int PlyrTryQueueMsg62(Object_80039F5C *p, int a, short b);
-extern "C" void PlyrSnapperSetPlayAnim(Object_80039F5C *p, unsigned char a, unsigned char b, unsigned char c);
-extern "C" void PlyrSnapperSetStore(Object_80039F5C *p, int a, short b);
-extern "C" int fn_8010B224(Object_80039F5C *p);
-extern "C" unsigned char fn_8010B738(Object_80039F5C *p, Table_8010B738 *pTable);
-extern "C" unsigned char AssignIsPlayerAhead(Object_80039F5C *p, Object_80039F5C *pOther);
-extern "C" int fn_8010BD58(Object_80039F5C *p);
-extern "C" void fn_8010BE54(Object_80039F5C *p);
-extern "C" int fn_8010CE90(Object_80039F5C *p, Ball_t *pBall);
-extern "C" void AssignPushRunAhead(Object_80039F5C *p, int kind);
-extern "C" void AssignSetRunSideCode(Object_80039F5C *p);
-extern "C" void PlyrTakeSnapStartCatch(Object_80039F5C *p, State_8010D80C_8010D434 *pState);
-extern "C" void PlyrTakeSnapSetup(Object_80039F5C *p);
-extern "C" void AssignCatchGetPoint(Object_80039F5C *p, Vector_80039F5C *pOut);
-extern "C" float AssignCatchGetTime(Object_80039F5C *p);
-extern "C" int PlyrTrackTargetShouldEscort(Object_80039F5C *p);
-extern "C" Object_80039F5C *AssignFindEscort(Object_80039F5C *p, Object_80039F5C *pExclude);
-extern "C" void PlyrTrackTargetLeadCarrier(Object_80039F5C *p, Steer_8010DAB4 *pOut);
-extern "C" void PlyrTrackTargetAvoidTraffic(Object_80039F5C *p, Steer_8010DAB4 *pOut);
-extern "C" void PlyrTrackTargetPickSteer(Object_80039F5C *p, Object_80039F5C *pTarget, Steer_8010DAB4 *pOut);
-extern "C" void fn_8010EF40(Object_80039F5C *p);
-extern "C" void PlyrTrackTargetCloseIn(Object_80039F5C *p, Object_80039F5C *pOther);
-extern "C" void fn_8010F1F4(Object_80039F5C *p, Object_80039F5C *pOther);
-extern "C" int fn_8010FD94(Object_80039F5C *p);
-extern "C" int fn_801101DC(Object_80039F5C *p);
-extern "C" int fn_801102A4(Object_80039F5C *p);
-extern "C" int fn_801105B0(Object_80039F5C *p);
-extern "C" unsigned short fn_8011067C(Table_8010B738 *pTable, Object_80039F5C *p, Block_8011067C *pBlock, int angle);
-extern "C" int CarrierTightropePickSide(Object_80039F5C *p);
-extern "C" void CatchGetHandReach(Object_80039F5C *p, int angle, float length, Vector_80039F5C *pOut);
-extern "C" int fn_80112C04(Object_80039F5C *p, Ball_t *pBall, int *pAngle, float *pValue);
-extern "C" int fn_80113088(Object_80039F5C *p);
-extern "C" int fn_80113498(Object_80039F5C *p);
-extern "C" int PlyrPointToMateUpdate(Object_80039F5C *p);
-extern "C" int fn_80113BCC(Object_80039F5C *p);
-extern "C" int fn_80113C18(Object_80039F5C *p, void *pState);
+extern "C" int fn_80109A1C(PlyrInfo_t *p, FieldPoint_t *pOut);
+extern "C" void fn_80109CA0(PlyrInfo_t *p, int animation, unsigned char a, unsigned char b, unsigned char c);
+extern "C" int fn_80109D70(PlyrInfo_t *p, FieldPoint_t *pOut);
+extern "C" int fn_80109E48(PlyrInfo_t *p, int kind, int *pOut);
+extern "C" int fn_80109F34(PlyrInfo_t *p);
+extern "C" int fn_8010A07C(PlyrInfo_t *p);
+extern "C" int fn_8010A0A0(PlyrInfo_t *p, int index);
+extern "C" int PlyrTryQueueMsg62(PlyrInfo_t *p, int a, short b);
+extern "C" void PlyrSnapperSetPlayAnim(PlyrInfo_t *p, unsigned char a, unsigned char b, unsigned char c);
+extern "C" void PlyrSnapperSetStore(PlyrInfo_t *p, int a, short b);
+extern "C" int fn_8010B224(PlyrInfo_t *p);
+extern "C" unsigned char fn_8010B738(PlyrInfo_t *p, Table_8010B738 *pTable);
+extern "C" unsigned char AssignIsPlayerAhead(PlyrInfo_t *p, PlyrInfo_t *pOther);
+extern "C" int fn_8010BD58(PlyrInfo_t *p);
+extern "C" void fn_8010BE54(PlyrInfo_t *p);
+extern "C" int fn_8010CE90(PlyrInfo_t *p, Ball_t *pBall);
+extern "C" void AssignPushRunAhead(PlyrInfo_t *p, int kind);
+extern "C" void AssignSetRunSideCode(PlyrInfo_t *p);
+extern "C" void PlyrTakeSnapStartCatch(PlyrInfo_t *p, State_8010D80C_8010D434 *pState);
+extern "C" void PlyrTakeSnapSetup(PlyrInfo_t *p);
+extern "C" void AssignCatchGetPoint(PlyrInfo_t *p, Vec3_t *pOut);
+extern "C" float AssignCatchGetTime(PlyrInfo_t *p);
+extern "C" int PlyrTrackTargetShouldEscort(PlyrInfo_t *p);
+extern "C" PlyrInfo_t *AssignFindEscort(PlyrInfo_t *p, PlyrInfo_t *pExclude);
+extern "C" void PlyrTrackTargetLeadCarrier(PlyrInfo_t *p, Steer_8010DAB4 *pOut);
+extern "C" void PlyrTrackTargetAvoidTraffic(PlyrInfo_t *p, Steer_8010DAB4 *pOut);
+extern "C" void PlyrTrackTargetPickSteer(PlyrInfo_t *p, PlyrInfo_t *pTarget, Steer_8010DAB4 *pOut);
+extern "C" void fn_8010EF40(PlyrInfo_t *p);
+extern "C" void PlyrTrackTargetCloseIn(PlyrInfo_t *p, PlyrInfo_t *pOther);
+extern "C" void fn_8010F1F4(PlyrInfo_t *p, PlyrInfo_t *pOther);
+extern "C" int fn_8010FD94(PlyrInfo_t *p);
+extern "C" int fn_801101DC(PlyrInfo_t *p);
+extern "C" int fn_801102A4(PlyrInfo_t *p);
+extern "C" int fn_801105B0(PlyrInfo_t *p);
+extern "C" unsigned short fn_8011067C(Table_8010B738 *pTable, PlyrInfo_t *p, Block_8011067C *pBlock, int angle);
+extern "C" int CarrierTightropePickSide(PlyrInfo_t *p);
+extern "C" void CatchGetHandReach(PlyrInfo_t *p, int angle, float length, Vec3_t *pOut);
+extern "C" int fn_80112C04(PlyrInfo_t *p, Ball_t *pBall, int *pAngle, float *pValue);
+extern "C" int fn_80113088(PlyrInfo_t *p);
+extern "C" int fn_80113498(PlyrInfo_t *p);
+extern "C" int PlyrPointToMateUpdate(PlyrInfo_t *p);
+extern "C" int fn_80113BCC(PlyrInfo_t *p);
+extern "C" int fn_80113C18(PlyrInfo_t *p, void *pState);
 extern "C" int fn_80114D14(int a, unsigned char b, int c, unsigned char d);
-extern "C" Object_80039F5C *PlyrHitGetOpponent(Object_80039F5C *p);
-extern "C" void PlyrHitImpactPushBack(Object_80039F5C *p, int angle);
-extern "C" void AssignZoneComputeSpot(Object_80039F5C *p);
-extern "C" int fn_801163B4(Object_80039F5C *p);
-extern "C" int fn_80116410(Object_80039F5C *p, Object_80039F5C *pOther, State_8011569C *pState, FieldPoint_t *pTarget);
-extern "C" int AssignZoneIsTargetCovered(void *pTarget, Object_80039F5C *p);
-extern "C" void AssignZoneGetOutsideX(Object_80039F5C *p, Object_80039F5C *pOther, float *pValue, float *pOut, float range);
-extern "C" int AssignZoneIsOutpaced(Object_80039F5C *p, Object_80039F5C *pOther, float *pOut);
-extern "C" int fn_80116AB8(Object_80039F5C *p);
-extern "C" int fn_801170E8(Object_80039F5C *p);
-extern "C" int fn_80117494(Object_80039F5C *p, FieldPoint_t *out);
-extern "C" Object_80039F5C *fn_80117794(int index);
-extern "C" Object_80039F5C *fn_80117934(void);
-extern "C" void fn_80117AA4(Object_80039F5C *p, FieldPoint_t *pOut, float *pSpeed);
-extern "C" void fn_801180FC(Object_80039F5C *p);
-extern "C" void fn_801187CC(Object_80039F5C *p, Object_80039F5C *pOther);
-extern "C" void fn_80118894(Record_80118894 *pA, Record_80118894 *pB, int a, int b, Object_80039F5C *pPlayerA, Object_80039F5C *pPlayerB);
-extern "C" int AssignEngageTryShed(Object_80039F5C *p, Pair_8011BAE0 *pPair);
+extern "C" PlyrInfo_t *PlyrHitGetOpponent(PlyrInfo_t *p);
+extern "C" void PlyrHitImpactPushBack(PlyrInfo_t *p, int angle);
+extern "C" void AssignZoneComputeSpot(PlyrInfo_t *p);
+extern "C" int fn_801163B4(PlyrInfo_t *p);
+extern "C" int fn_80116410(PlyrInfo_t *p, PlyrInfo_t *pOther, State_8011569C *pState, FieldPoint_t *pTarget);
+extern "C" int AssignZoneIsTargetCovered(void *pTarget, PlyrInfo_t *p);
+extern "C" void AssignZoneGetOutsideX(PlyrInfo_t *p, PlyrInfo_t *pOther, float *pValue, float *pOut, float range);
+extern "C" int AssignZoneIsOutpaced(PlyrInfo_t *p, PlyrInfo_t *pOther, float *pOut);
+extern "C" int fn_80116AB8(PlyrInfo_t *p);
+extern "C" int fn_801170E8(PlyrInfo_t *p);
+extern "C" int fn_80117494(PlyrInfo_t *p, FieldPoint_t *out);
+extern "C" PlyrInfo_t *fn_80117794(int index);
+extern "C" PlyrInfo_t *fn_80117934(void);
+extern "C" void fn_80117AA4(PlyrInfo_t *p, FieldPoint_t *pOut, float *pSpeed);
+extern "C" void fn_801180FC(PlyrInfo_t *p);
+extern "C" void fn_801187CC(PlyrInfo_t *p, PlyrInfo_t *pOther);
+extern "C" void fn_80118894(Record_80118894 *pA, Record_80118894 *pB, int a, int b, PlyrInfo_t *pPlayerA, PlyrInfo_t *pPlayerB);
+extern "C" int AssignEngageTryShed(PlyrInfo_t *p, Pair_8011BAE0 *pPair);
 extern "C" void AssignEngageTryWinBlock(void);
 extern "C" void AssignEngageTryStartContact(void);
 extern "C" void AssignEngageTryDoubleTeam(void);
-extern "C" void AssignEngageRollOutcome(Object_80039F5C *p, Object_80039F5C *pOther, Pair_8011BAE0 spot, int apply);
-extern "C" int AssignEngageTrySpecialMove(Object_80039F5C *p, Object_80039F5C *pOther);
-extern "C" Move_8011AB38 *AssignEngagePickMoveTable(Object_80039F5C *p, Object_80039F5C *pOther);
-extern "C" int AssignEngageCanBlock(Object_80039F5C *p, Object_80039F5C *pOther);
+extern "C" void AssignEngageRollOutcome(PlyrInfo_t *p, PlyrInfo_t *pOther, Pair_8011BAE0 spot, int apply);
+extern "C" int AssignEngageTrySpecialMove(PlyrInfo_t *p, PlyrInfo_t *pOther);
+extern "C" Move_8011AB38 *AssignEngagePickMoveTable(PlyrInfo_t *p, PlyrInfo_t *pOther);
+extern "C" int AssignEngageCanBlock(PlyrInfo_t *p, PlyrInfo_t *pOther);
 extern "C" void AssignEngageUpdateMoves(void);
 extern "C" void AssignSortEntriesAscending(Entry_8011AFCC *pEntries);
 extern "C" void AssignSortEntriesDescending(Entry_8011AFCC *pEntries);
@@ -3672,35 +3672,35 @@ extern "C" void AssignEngageListDefenders(Entry_8011AFCC_8011B4F8 *pEntries, Pai
 extern "C" void AssignEngageListBlockers(Entry_8011AFCC_8011B4F8 *pEntries, Pair_8011BAE0 target);
 extern "C" void AssignEngageGetFocusPoint(Pair_8011BAE0 *pOut);
 extern "C" void AssignEngageMatchBlockers(Entry_8011AFCC_8011BCDC *pA, Entry_8011AFCC_8011BCDC *pB, Pair_8011BAE0 pair);
-extern "C" int fn_8011D558(Vector_80039F5C *p, Vector_80039F5C *pA, Vector_80039F5C *pB, Vector_80039F5C *pC);
+extern "C" int fn_8011D558(Vec3_t *p, Vec3_t *pA, Vec3_t *pB, Vec3_t *pC);
 extern "C" void AssignEngageUncrossBlockers(Entry_8011AFCC *pEntries);
 extern "C" void AssignEntryListRemoveFirst(Entry_8011AFCC *pEntries);
 extern "C" void AssignEngagePickTargets(void);
-extern "C" void fn_8011DBC0(Object_80039F5C *p);
-extern "C" void fn_8011DBC4(Object_80039F5C *p);
-extern "C" void AssignEngageResetScales(Object_80039F5C *p, Block_8011DBC8 *pBlock);
-extern "C" int AssignIsSameBlockAnim(Object_80039F5C *p, Object_80039F5C *pOther);
+extern "C" void fn_8011DBC0(PlyrInfo_t *p);
+extern "C" void fn_8011DBC4(PlyrInfo_t *p);
+extern "C" void AssignEngageResetScales(PlyrInfo_t *p, Block_8011DBC8 *pBlock);
+extern "C" int AssignIsSameBlockAnim(PlyrInfo_t *p, PlyrInfo_t *pOther);
 extern "C" int AssignIsBlockMoveAnim(unsigned int id);
 extern "C" int fn_8011DCA8(unsigned int id);
 extern "C" void fn_8011DCDC(void);
 extern "C" unsigned int AssignEngageSysGetFrames(void);
-extern "C" void AssignEngageSetFlags(Object_80039F5C *p, unsigned char mask);
-extern "C" void AssignEngageClearFlags(Object_80039F5C *p, unsigned char mask);
-extern "C" void AssignEngageStart(Object_80039F5C *p, Object_80039F5C *pA, Object_80039F5C *pB, int value);
-extern "C" void AssignEngageEnd(Object_80039F5C *p);
-extern "C" void AssignEngageSetOpponent(Object_80039F5C *p, Object_80039F5C *pOther, int value);
-extern "C" void AssignEngageClear(Object_80039F5C *p);
-extern "C" void AssignEngageSetMode(Object_80039F5C *p, int a);
-extern "C" int AssignEngageIsInContact(Object_80039F5C *p);
-extern "C" int AssignEngageCanContact(Object_80039F5C *p, Object_80039F5C *pOther);
-extern "C" int AssignEngageIsFree(Object_80039F5C *p);
-extern "C" void AssignEngageRelease(Object_80039F5C *p);
-extern "C" void AssignEngageSysSetFocus(Object_80039F5C *p);
+extern "C" void AssignEngageSetFlags(PlyrInfo_t *p, unsigned char mask);
+extern "C" void AssignEngageClearFlags(PlyrInfo_t *p, unsigned char mask);
+extern "C" void AssignEngageStart(PlyrInfo_t *p, PlyrInfo_t *pA, PlyrInfo_t *pB, int value);
+extern "C" void AssignEngageEnd(PlyrInfo_t *p);
+extern "C" void AssignEngageSetOpponent(PlyrInfo_t *p, PlyrInfo_t *pOther, int value);
+extern "C" void AssignEngageClear(PlyrInfo_t *p);
+extern "C" void AssignEngageSetMode(PlyrInfo_t *p, int a);
+extern "C" int AssignEngageIsInContact(PlyrInfo_t *p);
+extern "C" int AssignEngageCanContact(PlyrInfo_t *p, PlyrInfo_t *pOther);
+extern "C" int AssignEngageIsFree(PlyrInfo_t *p);
+extern "C" void AssignEngageRelease(PlyrInfo_t *p);
+extern "C" void AssignEngageSysSetFocus(PlyrInfo_t *p);
 extern "C" int fn_8011E95C(void);
-extern "C" int AssignEngageIsEngaged(Object_80039F5C *p);
+extern "C" int AssignEngageIsEngaged(PlyrInfo_t *p);
 extern "C" int AssignIsBlockBeforeRoute(State_80039F5C *pState);
-extern "C" int fn_8011EAC0(Object_80039F5C *p, Object_80039F5C *pOther);
-extern "C" unsigned char fn_8011EE18(Object_80039F5C *p, Object_80039F5C *pCarrier);
+extern "C" int fn_8011EAC0(PlyrInfo_t *p, PlyrInfo_t *pOther);
+extern "C" unsigned char fn_8011EE18(PlyrInfo_t *p, PlyrInfo_t *pCarrier);
 extern "C" int AssignPlayInfoSyncCompare(void *p, void *q);
 extern "C" int AssignIsPlayType11To18(void);
 extern "C" int AssignPlayHasSlots(void);
@@ -3714,7 +3714,7 @@ extern "C" float AssignPlayInfoGetSpotX(void);
 extern "C" Record_8011F4E0 *AssignPlayInfoGetCover(void);
 extern "C" void *fn_8011F4EC(void);
 extern "C" int AssignIsSnapPlayType2Or17(void);
-extern "C" Object_80039F5C *AssignGetKeyPlayer(void);
+extern "C" PlyrInfo_t *AssignGetKeyPlayer(void);
 extern "C" void AssignPlayInfoAddPitch(int index);
 extern "C" int AssignPursueCompareX(void *pA, void *pB);
 extern "C" int AssignPursueCompareY(void *pA, void *pB);
@@ -3723,62 +3723,62 @@ extern "C" void AssignPursueSort(void);
 extern "C" int AssignPursueGetPositionGroup(unsigned short index);
 extern "C" void AssignPursueAssignKinds(void);
 extern "C" void AssignFlagsByBallHeading(void);
-extern "C" int AssignGetPursuitHeading(Vector_80039F5C *pA, Vector_80039F5C *pB, Vector_80039F5C *pDir, float speed, float dist, int, float range);
-extern "C" int PursuitGetInterceptAngle(Vector_80039F5C *pA, Vector_80039F5C *pB, float speed, Vector_80039F5C *pDir);
+extern "C" int AssignGetPursuitHeading(Vec3_t *pA, Vec3_t *pB, Vec3_t *pDir, float speed, float dist, int, float range);
+extern "C" int PursuitGetInterceptAngle(Vec3_t *pA, Vec3_t *pB, float speed, Vec3_t *pDir);
 extern "C" int fn_80120A50(FieldPoint_t *p, FieldPoint_t *pA, FieldPoint_t *pB, FieldPoint_t *pC);
 extern "C" void AssignListClearValue(int value, int *pList, unsigned char i, unsigned char count);
-extern "C" void AssignGapClassifyPoint(Object_80039F5C *p, Object_80039F5C *pOther, Entry_80120E98 *pEntry);
-extern "C" void AssignGetJointBounds(Object_80039F5C *p, FieldPoint_t *pMin, FieldPoint_t *pMax);
-extern "C" void AssignGapOrderPoints(Plan_80121264 *pPlan, Vector_80039F5C *pPos);
-extern "C" void AssignGapCollectPoints(Object_80039F5C *p, Plan_80121264 *pPlan);
+extern "C" void AssignGapClassifyPoint(PlyrInfo_t *p, PlyrInfo_t *pOther, Entry_80120E98 *pEntry);
+extern "C" void AssignGetJointBounds(PlyrInfo_t *p, FieldPoint_t *pMin, FieldPoint_t *pMax);
+extern "C" void AssignGapOrderPoints(Plan_80121264 *pPlan, Vec3_t *pPos);
+extern "C" void AssignGapCollectPoints(PlyrInfo_t *p, Plan_80121264 *pPlan);
 extern "C" int AssignGapIsInside(FieldPoint_t *pPos, Entry_80120E98 *pA, Entry_80120E98 *pB);
-extern "C" int fn_80121918(Object_80039F5C *p, Plan_80121264 *pPlan, Entry_801230B8 *pEntry);
+extern "C" int fn_80121918(PlyrInfo_t *p, Plan_80121264 *pPlan, Entry_801230B8 *pEntry);
 extern "C" int fn_80121BE8(FieldPoint_t *pA, FieldPoint_t *pB, FieldPoint_t *pTarget, int angle, int heading, float distB, float distA);
-extern "C" void AssignGapAdjustHeading(Object_80039F5C *p, Entry_801230B8 *pEntry, int angle);
-extern "C" void AssignGapBuildGaps(Object_80039F5C *p, Plan_80121264 *pPlan, int angle);
-extern "C" void AssignGapScore(Object_80039F5C *p, Plan_80121264 *pPlan, Entry_801230B8 *pEntry);
+extern "C" void AssignGapAdjustHeading(PlyrInfo_t *p, Entry_801230B8 *pEntry, int angle);
+extern "C" void AssignGapBuildGaps(PlyrInfo_t *p, Plan_80121264 *pPlan, int angle);
+extern "C" void AssignGapScore(PlyrInfo_t *p, Plan_80121264 *pPlan, Entry_801230B8 *pEntry);
 extern "C" Entry_801230B8 *AssignGapGetBest(Plan_80121264 *pPlan);
 extern "C" Entry_801230B8 *AssignGapGetBestOrNull(Plan_80121264 *pPlan);
 extern "C" int AssignDirCompareCost(void *pA, void *pB);
-extern "C" void AssignDirCostFieldShape(Directions_8012430C *pValues, Object_80039F5C *p);
-extern "C" void AssignDirCostCrowd(Directions_8012430C *pValues, Object_80039F5C *p, Object_80039F5C *);
-extern "C" void AssignDirCostLooseOpponents(Directions_8012430C *pValues, Object_80039F5C *p, Object_80039F5C *);
-extern "C" void AssignDirCostCone(Directions_8012430C *pValues, Object_80039F5C *p, Object_80039F5C *);
-extern "C" void AssignDirCostDefenseCone(Directions_8012430C *pValues, Object_80039F5C *p, Object_80039F5C *pExclude);
-extern "C" void AssignDirCostNone(Directions_8012430C *, Object_80039F5C *, Object_80039F5C *);
-extern "C" void AssignDirCostOpponents(Directions_8012430C *pValues, Object_80039F5C *p, Object_80039F5C *);
-extern "C" void AssignDirCostDefense(Directions_8012430C *pValues, Object_80039F5C *p, Object_80039F5C *);
+extern "C" void AssignDirCostFieldShape(Directions_8012430C *pValues, PlyrInfo_t *p);
+extern "C" void AssignDirCostCrowd(Directions_8012430C *pValues, PlyrInfo_t *p, PlyrInfo_t *);
+extern "C" void AssignDirCostLooseOpponents(Directions_8012430C *pValues, PlyrInfo_t *p, PlyrInfo_t *);
+extern "C" void AssignDirCostCone(Directions_8012430C *pValues, PlyrInfo_t *p, PlyrInfo_t *);
+extern "C" void AssignDirCostDefenseCone(Directions_8012430C *pValues, PlyrInfo_t *p, PlyrInfo_t *pExclude);
+extern "C" void AssignDirCostNone(Directions_8012430C *, PlyrInfo_t *, PlyrInfo_t *);
+extern "C" void AssignDirCostOpponents(Directions_8012430C *pValues, PlyrInfo_t *p, PlyrInfo_t *);
+extern "C" void AssignDirCostDefense(Directions_8012430C *pValues, PlyrInfo_t *p, PlyrInfo_t *);
 extern "C" float AssignDirGetSpreadCost(Directions_8012430C *pValues, unsigned int index);
-extern "C" void AssignDirEvaluate(Directions_8012430C *pOut, int kind, Object_80039F5C *p);
-extern "C" void AssignDirEvaluateVs(Directions_8012430C *pOut, int kind, Object_80039F5C *p, Object_80039F5C *a);
+extern "C" void AssignDirEvaluate(Directions_8012430C *pOut, int kind, PlyrInfo_t *p);
+extern "C" void AssignDirEvaluateVs(Directions_8012430C *pOut, int kind, PlyrInfo_t *p, PlyrInfo_t *a);
 extern "C" unsigned char AssignDirGetBestOctant(Directions_8012430C *pValues, int angle);
-extern "C" Object_80039F5C *AssignFindNearestPlayer(Object_80039F5C *p, int team, unsigned char a, unsigned char count, float *pOut, int b);
-extern "C" Object_80039F5C *AssignFindNearestInCone(Object_80039F5C *p, int team, unsigned char a, unsigned char count, int angle, float *pOut, int b);
-extern "C" int AssignIsLaneClear(Object_80039F5C *p, Object_80039F5C *pOther, Object_80039F5C **pOut);
-extern "C" int AssignIsInLane(Object_80039F5C *p, Object_80039F5C *pOther, int angle, float length, float width);
-extern "C" Object_80039F5C *AssignFindNearestAhead(Object_80039F5C *p, float *pOut, int angle, float length, float width, int facing);
-extern "C" Object_80039F5C *AssignFindNearestInLane(Object_80039F5C *p, int team, float *pOut, int angle, float length, int facing, float width);
-extern "C" Object_80039F5C *AssignFindNearestFreeInLane(Object_80039F5C *p, int team, float *pOut, int angle, float length, int facing, float width);
-extern "C" float AssignDirGetRankedCost(Object_80039F5C *p, int kind, int index);
-extern "C" float AssignDirGetTotalCost(Object_80039F5C *p, int kind);
-extern "C" float AssignDirGetTotalCostVs(Object_80039F5C *p, Object_80039F5C *a, int kind);
+extern "C" PlyrInfo_t *AssignFindNearestPlayer(PlyrInfo_t *p, int team, unsigned char a, unsigned char count, float *pOut, int b);
+extern "C" PlyrInfo_t *AssignFindNearestInCone(PlyrInfo_t *p, int team, unsigned char a, unsigned char count, int angle, float *pOut, int b);
+extern "C" int AssignIsLaneClear(PlyrInfo_t *p, PlyrInfo_t *pOther, PlyrInfo_t **pOut);
+extern "C" int AssignIsInLane(PlyrInfo_t *p, PlyrInfo_t *pOther, int angle, float length, float width);
+extern "C" PlyrInfo_t *AssignFindNearestAhead(PlyrInfo_t *p, float *pOut, int angle, float length, float width, int facing);
+extern "C" PlyrInfo_t *AssignFindNearestInLane(PlyrInfo_t *p, int team, float *pOut, int angle, float length, int facing, float width);
+extern "C" PlyrInfo_t *AssignFindNearestFreeInLane(PlyrInfo_t *p, int team, float *pOut, int angle, float length, int facing, float width);
+extern "C" float AssignDirGetRankedCost(PlyrInfo_t *p, int kind, int index);
+extern "C" float AssignDirGetTotalCost(PlyrInfo_t *p, int kind);
+extern "C" float AssignDirGetTotalCostVs(PlyrInfo_t *p, PlyrInfo_t *a, int kind);
 extern "C" int AssignDirGetBestHeading(Directions_8012430C *pValues);
-extern "C" int fn_80125214(Object_80039F5C *p, Object_80039F5C *pTarget);
-extern "C" int fn_80125304(Object_80039F5C *p);
-extern "C" int fn_801253A8(Object_80039F5C *p);
-extern "C" int fn_80125494(Object_80039F5C *p);
-extern "C" int fn_801254C8(Object_80039F5C *p);
-extern "C" int fn_80125510(Object_80039F5C *p, Message_800F01CC *pIn);
-extern "C" void PlyrChaseCarrierIntercept(Object_80039F5C *p, State_80125594 *pState);
-extern "C" void PlyrChaseCarrierCutOff(Object_80039F5C *p, State_80125594 *pState);
-extern "C" void PlyrChaseCarrierSteer(Object_80039F5C *p, State_80125594 *pState);
-extern "C" int PlyrChaseCarrierRollTackle(Object_80039F5C *p, State_80125594 *);
-extern "C" int PlyrChaseCarrierTryTackle(Object_80039F5C *p, State_80125594 *pState);
-extern "C" int PlyrChaseCarrierEnter(Object_80039F5C *p);
-extern "C" int PlyrChaseCarrierUpdate(Object_80039F5C *p);
+extern "C" int fn_80125214(PlyrInfo_t *p, PlyrInfo_t *pTarget);
+extern "C" int fn_80125304(PlyrInfo_t *p);
+extern "C" int fn_801253A8(PlyrInfo_t *p);
+extern "C" int fn_80125494(PlyrInfo_t *p);
+extern "C" int fn_801254C8(PlyrInfo_t *p);
+extern "C" int fn_80125510(PlyrInfo_t *p, PlyrStateMsg_t *pIn);
+extern "C" void PlyrChaseCarrierIntercept(PlyrInfo_t *p, State_80125594 *pState);
+extern "C" void PlyrChaseCarrierCutOff(PlyrInfo_t *p, State_80125594 *pState);
+extern "C" void PlyrChaseCarrierSteer(PlyrInfo_t *p, State_80125594 *pState);
+extern "C" int PlyrChaseCarrierRollTackle(PlyrInfo_t *p, State_80125594 *);
+extern "C" int PlyrChaseCarrierTryTackle(PlyrInfo_t *p, State_80125594 *pState);
+extern "C" int PlyrChaseCarrierEnter(PlyrInfo_t *p);
+extern "C" int PlyrChaseCarrierUpdate(PlyrInfo_t *p);
 
 extern "C" void PlyrStateQueuePop(int a, State_80039F5C *pQueue) {
-    Message_800F01CC *pEntries = (Message_800F01CC *)pQueue;
+    PlyrStateMsg_t *pEntries = (PlyrStateMsg_t *)pQueue;
 
     memmove(pEntries, pEntries + 1, (_Assign_apStateQueues[a]->mCount - 1) * 4);
     pEntries[_Assign_apStateQueues[a]->mCount - 1].mId = 0;
@@ -3787,10 +3787,10 @@ extern "C" void PlyrStateQueuePop(int a, State_80039F5C *pQueue) {
 /* The unit's own data, in target order. Neutral lbl_ names: no evidence names these objects yet. */
 extern "C" {
 char _Assign_szFileTag[] = "ASSIGN.C";
-Input_800B6D34 _Assign_EmptyInput = {0};
+PlyrCtrlInput_t _Assign_EmptyInput = {0};
 }
 
-static int (*_Assign_apBlockHandlers[4])(Object_80039F5C *p) = {
+static int (*_Assign_apBlockHandlers[4])(PlyrInfo_t *p) = {
     AssignBlockIdleUpdate, AssignBlockApproachUpdate, fn_800F9024, AssignBlockAngleBackUpdate,
 };
 
@@ -3904,7 +3904,7 @@ float lbl_803EAF00 = 2e1f;
 int lbl_803EAF04 = 180;
 float lbl_803EAF08 = 15.0f;
 float lbl_803EAF0C = 3.0f;
-Object_80039F5C *lbl_803EAF10 = 0;
+PlyrInfo_t *lbl_803EAF10 = 0;
 unsigned int lbl_803EAF14 = 0xA;
 float lbl_803EAF18 = 0.182f;
 float lbl_803EAF1C = 1.0f;
@@ -4032,7 +4032,7 @@ int _Assign_iNumStateQueues;
 unsigned char *_Assign_pZoneShift;
 }
 
-extern "C" void PlyrStateQueueEnterHead(int a, State_80039F5C *pQueue, Object_80039F5C *p) {
+extern "C" void PlyrStateQueueEnterHead(int a, State_80039F5C *pQueue, PlyrInfo_t *p) {
     p->mUnknown3088 = 0;
     if (_Assign_apStateQueues[a]->mpHandlers[pQueue->mId].mpUnknown0(p) == 1 && p->mUnknown3088 == 0) {
         PlyrStateQueuePop(a, pQueue);
@@ -4064,15 +4064,15 @@ extern "C" void PlyrStateQueueRegister(int a, Queue_800EFE0C *pQueue) {
 }
 
 extern "C" void PlyrStateQueueClear(int a, State_80039F5C *pQueue) {
-    Message_800F01CC *pEntries = (Message_800F01CC *)pQueue;
+    PlyrStateMsg_t *pEntries = (PlyrStateMsg_t *)pQueue;
 
     for (int i = 0; i < _Assign_apStateQueues[a]->mCount; i++) {
         pEntries[i].mId = 0;
     }
 }
 
-extern "C" void PlyrStateQueueExitAndClear(int a, State_80039F5C *pQueue, Object_80039F5C *p) {
-    Message_800F01CC *pEntries = (Message_800F01CC *)pQueue;
+extern "C" void PlyrStateQueueExitAndClear(int a, State_80039F5C *pQueue, PlyrInfo_t *p) {
+    PlyrStateMsg_t *pEntries = (PlyrStateMsg_t *)pQueue;
 
     _Assign_apStateQueues[a]->mpHandlers[pQueue->mId].mpUnknown4(p);
     for (int i = 0; i < _Assign_apStateQueues[a]->mCount; i++) {
@@ -4080,8 +4080,8 @@ extern "C" void PlyrStateQueueExitAndClear(int a, State_80039F5C *pQueue, Object
     }
 }
 
-extern "C" void PlyrStateQueueFlush(int a, State_80039F5C *pQueue, Object_80039F5C *p) {
-    Message_800F01CC *pEntries = (Message_800F01CC *)pQueue;
+extern "C" void PlyrStateQueueFlush(int a, State_80039F5C *pQueue, PlyrInfo_t *p) {
+    PlyrStateMsg_t *pEntries = (PlyrStateMsg_t *)pQueue;
 
     if (_Assign_apStateQueues[a]->mpHandlers[pQueue->mId].mpUnknown4(p) == 1) {
         pEntries[0].mId = 0;
@@ -4091,7 +4091,7 @@ extern "C" void PlyrStateQueueFlush(int a, State_80039F5C *pQueue, Object_80039F
     }
 }
 
-extern "C" void PlyrStateQueueUpdate(int a, State_80039F5C *pQueue, Object_80039F5C *p, int flag) {
+extern "C" void PlyrStateQueueUpdate(int a, State_80039F5C *pQueue, PlyrInfo_t *p, int flag) {
     int id = pQueue->mId;
     int done = 0;
 
@@ -4120,8 +4120,8 @@ extern "C" void PlyrStateQueueUpdate(int a, State_80039F5C *pQueue, Object_80039
     }
 }
 
-extern "C" void PlyrStateQueuePush(int a, State_80039F5C *pQueue, Message_800F01CC *pMessage, Object_80039F5C *p) {
-    Message_800F01CC *pEntries = (Message_800F01CC *)pQueue;
+extern "C" void PlyrStateQueuePush(int a, State_80039F5C *pQueue, PlyrStateMsg_t *pMessage, PlyrInfo_t *p) {
+    PlyrStateMsg_t *pEntries = (PlyrStateMsg_t *)pQueue;
 
     if (_Assign_apStateQueues[a]->mpHandlers[pQueue->mId].mpUnknown4(p) == 1) {
         int i;
@@ -4138,8 +4138,8 @@ extern "C" void PlyrStateQueuePush(int a, State_80039F5C *pQueue, Message_800F01
     }
 }
 
-extern "C" void PlyrStateQueueInsertNext(int a, State_80039F5C *pQueue, Message_800F01CC *pMessage, Object_80039F5C *p) {
-    Message_800F01CC *pEntries = (Message_800F01CC *)pQueue;
+extern "C" void PlyrStateQueueInsertNext(int a, State_80039F5C *pQueue, PlyrStateMsg_t *pMessage, PlyrInfo_t *p) {
+    PlyrStateMsg_t *pEntries = (PlyrStateMsg_t *)pQueue;
 
     if (pEntries[0].mId != 0) {
         int i;
@@ -4154,8 +4154,8 @@ extern "C" void PlyrStateQueueInsertNext(int a, State_80039F5C *pQueue, Message_
     }
 }
 
-extern "C" void PlyrStateQueueInsertAt(int a, State_80039F5C *pQueue, Message_800F01CC *pMessage, Object_80039F5C *p, int position) {
-    Message_800F01CC *pEntries = (Message_800F01CC *)pQueue;
+extern "C" void PlyrStateQueueInsertAt(int a, State_80039F5C *pQueue, PlyrStateMsg_t *pMessage, PlyrInfo_t *p, int position) {
+    PlyrStateMsg_t *pEntries = (PlyrStateMsg_t *)pQueue;
     Queue_800EFE0C *pInfo = _Assign_apStateQueues[a];
 
     if (pEntries[pInfo->mCount - 1].mId == 0) {
@@ -4180,8 +4180,8 @@ extern "C" void PlyrStateQueueInsertAt(int a, State_80039F5C *pQueue, Message_80
     }
 }
 
-extern "C" void PlyrStateQueueAppend(int a, State_80039F5C *pQueue, Message_800F01CC *pMessage, Object_80039F5C *p) {
-    Message_800F01CC *pEntries = (Message_800F01CC *)pQueue;
+extern "C" void PlyrStateQueueAppend(int a, State_80039F5C *pQueue, PlyrStateMsg_t *pMessage, PlyrInfo_t *p) {
+    PlyrStateMsg_t *pEntries = (PlyrStateMsg_t *)pQueue;
 
     if (pEntries[0].mId != 0) {
         int i;
@@ -4200,7 +4200,7 @@ extern "C" void PlyrStateQueueAppend(int a, State_80039F5C *pQueue, Message_800F
 }
 
 extern "C" void PlyrStateQueueRemove(int a, State_80039F5C *pQueue, int id) {
-    Message_800F01CC *pEntries = (Message_800F01CC *)pQueue;
+    PlyrStateMsg_t *pEntries = (PlyrStateMsg_t *)pQueue;
     int count = _Assign_apStateQueues[a]->mCount;
 
     for (int i = 0; i < count; i++) {
@@ -4212,8 +4212,8 @@ extern "C" void PlyrStateQueueRemove(int a, State_80039F5C *pQueue, int id) {
     }
 }
 
-extern "C" void PlyrStateQueueSet(int a, State_80039F5C *pQueue, Message_800F01CC *pMessage, Object_80039F5C *p) {
-    Message_800F01CC *pEntries = (Message_800F01CC *)pQueue;
+extern "C" void PlyrStateQueueSet(int a, State_80039F5C *pQueue, PlyrStateMsg_t *pMessage, PlyrInfo_t *p) {
+    PlyrStateMsg_t *pEntries = (PlyrStateMsg_t *)pQueue;
 
     if (_Assign_apStateQueues[a]->mpHandlers[pQueue->mId].mpUnknown4(p) == 1) {
         pEntries[0] = *pMessage;
@@ -4225,8 +4225,8 @@ extern "C" void PlyrStateQueueSet(int a, State_80039F5C *pQueue, Message_800F01C
     }
 }
 
-extern "C" void PlyrStateQueueReplaceHead(int a, State_80039F5C *pQueue, Message_800F01CC *pMessage, Object_80039F5C *p) {
-    Message_800F01CC *pEntries = (Message_800F01CC *)pQueue;
+extern "C" void PlyrStateQueueReplaceHead(int a, State_80039F5C *pQueue, PlyrStateMsg_t *pMessage, PlyrInfo_t *p) {
+    PlyrStateMsg_t *pEntries = (PlyrStateMsg_t *)pQueue;
 
     if (_Assign_apStateQueues[a]->mpHandlers[pQueue->mId].mpUnknown4(p) == 1) {
         pEntries[0] = *pMessage;
@@ -4236,8 +4236,8 @@ extern "C" void PlyrStateQueueReplaceHead(int a, State_80039F5C *pQueue, Message
     }
 }
 
-extern "C" void PlyrStateQueueForceHead(int a, State_80039F5C *pQueue, Message_800F01CC *pMessage, Object_80039F5C *p) {
-    Message_800F01CC *pEntries = (Message_800F01CC *)pQueue;
+extern "C" void PlyrStateQueueForceHead(int a, State_80039F5C *pQueue, PlyrStateMsg_t *pMessage, PlyrInfo_t *p) {
+    PlyrStateMsg_t *pEntries = (PlyrStateMsg_t *)pQueue;
 
     _Assign_apStateQueues[a]->mpHandlers[pQueue->mId].mpUnknown4(p);
     pEntries[0] = *pMessage;
@@ -4245,7 +4245,7 @@ extern "C" void PlyrStateQueueForceHead(int a, State_80039F5C *pQueue, Message_8
 }
 
 extern "C" int PlyrStateQueueFind(int a, void *pRecord, int id, int value) {
-    Message_800F01CC *pEntries = (Message_800F01CC *)pRecord;
+    PlyrStateMsg_t *pEntries = (PlyrStateMsg_t *)pRecord;
     int result = 0xFFFF;
     unsigned int i;
 
@@ -4266,7 +4266,7 @@ extern "C" int PlyrStateQueueFind(int a, void *pRecord, int id, int value) {
     return result;
 }
 
-extern "C" int PlyrStateQueueCallHandler(int a, State_80039F5C *pQueue, int which, int value, Object_80039F5C *p) {
+extern "C" int PlyrStateQueueCallHandler(int a, State_80039F5C *pQueue, int which, int value, PlyrInfo_t *p) {
     int result = 0;
 
     switch (which) {
@@ -4307,15 +4307,15 @@ extern "C" int PlyrStateNotifyDefault() {
     return 0;
 }
 
-extern "C" void PlyrStateMirrorMessage(int a, Message_800F01CC *pMessage) {
-    void (*pHandler)(Message_800F01CC *) = _Assign_apStateQueues[a]->mpHandlers[pMessage->mId].mpUnknown20;
+extern "C" void PlyrStateMirrorMessage(int a, PlyrStateMsg_t *pMessage) {
+    void (*pHandler)(PlyrStateMsg_t *) = _Assign_apStateQueues[a]->mpHandlers[pMessage->mId].mpUnknown20;
 
     if (pHandler != 0) {
         pHandler(pMessage);
     }
 }
 
-extern "C" void fn_800F0960(Object_80039F5C *p, Block_800F0C6C *pBlock) {
+extern "C" void fn_800F0960(PlyrInfo_t *p, Block_800F0C6C *pBlock) {
     int kind;
     int mode;
 
@@ -4394,7 +4394,7 @@ extern "C" void fn_800F0960(Object_80039F5C *p, Block_800F0C6C *pBlock) {
     p->mUnknown512.mUnknown14 = 0;
 }
 
-extern "C" int fn_800F0B84(Object_80039F5C *p) {
+extern "C" int fn_800F0B84(PlyrInfo_t *p) {
     int result = 0;
 
     if (AnimStGetCurrentState(p->mpUnknown792) == 47 || AnimStGetCurrentState(p->mpUnknown792) == 32
@@ -4404,9 +4404,9 @@ extern "C" int fn_800F0B84(Object_80039F5C *p) {
     return result;
 }
 
-extern "C" void fn_800F0BF8(Object_80039F5C *p, int a, int angle) {
+extern "C" void fn_800F0BF8(PlyrInfo_t *p, int a, int angle) {
     if (fn_800F0B84(p) != 0) {
-        Message_800F01CC message;
+        PlyrStateMsg_t message;
 
         memset(&message, 0, 4);
         message.mId = 52;
@@ -4416,7 +4416,7 @@ extern "C" void fn_800F0BF8(Object_80039F5C *p, int a, int angle) {
     }
 }
 
-extern "C" int fn_800F0C6C(Object_80039F5C *p) {
+extern "C" int fn_800F0C6C(PlyrInfo_t *p) {
     Block_800F0C6C *pBlock = (Block_800F0C6C *)&p->mUnknown336;
 
     pBlock->mUnknown4 = (p->mpState->mUnknown2 & 0x7F) << 17;
@@ -4429,9 +4429,9 @@ extern "C" int fn_800F0C6C(Object_80039F5C *p) {
     return 0;
 }
 
-extern "C" int fn_800F0CCC(Object_80039F5C *p) {
+extern "C" int fn_800F0CCC(PlyrInfo_t *p) {
     Block_800F0C6C *pBlock = (Block_800F0C6C *)&p->mUnknown336;
-    Object_800B26B0 *pMotion = &p->mMotion;
+    Motion_t *pMotion = &p->mMotion;
 
     if (pBlock->mUnknown9 != 0) {
         return 1;
@@ -4443,7 +4443,7 @@ extern "C" int fn_800F0CCC(Object_80039F5C *p) {
         pBlock->mUnknown8 = 1;
     }
     if (BallStateGet(BallGetCurrent(), 0) == 4 && p == BallGetTarget(BallGetCurrent())) {
-        Message_800F01CC message;
+        PlyrStateMsg_t message;
 
         memset(&message, 0, 4);
         message.mId = 23;
@@ -4466,7 +4466,7 @@ extern "C" int fn_800F0CCC(Object_80039F5C *p) {
     return 0;
 }
 
-extern "C" void fn_800F0E10(Message_800F01CC *pMessage) {
+extern "C" void fn_800F0E10(PlyrStateMsg_t *pMessage) {
     pMessage->mUnknown1[1] = (0x800000 - (pMessage->mUnknown1[1] << 17)) >> 17 & 0x7F;
 }
 
@@ -4506,7 +4506,7 @@ extern "C" int AssignInputSyncAlloc(void *p, int value) {
     return 0;
 }
 
-extern "C" int AssignInputMaskHeld(Input_800B6D34 *pBlock, unsigned int *pMasks, int index) {
+extern "C" int AssignInputMaskHeld(PlyrCtrlInput_t *pBlock, unsigned int *pMasks, int index) {
     int result = 0;
 
     if (pMasks != 0 && (pBlock->mUnknown0 & pMasks[index]) == pMasks[index]) {
@@ -4515,7 +4515,7 @@ extern "C" int AssignInputMaskHeld(Input_800B6D34 *pBlock, unsigned int *pMasks,
     return result;
 }
 
-extern "C" void AssignInputRead(Input_800B6D34 *pBlock, int index) {
+extern "C" void AssignInputRead(PlyrCtrlInput_t *pBlock, int index) {
     Record_800B8694 *pRecord;
     unsigned int i;
 
@@ -4632,7 +4632,7 @@ extern "C" void AssignInputRead(Input_800B6D34 *pBlock, int index) {
         pBlock->mUnknown0 |= 0x20000000;
     }
     if (pBlock->mUnknown12 != 0.0f || pBlock->mUnknown16 != 0.0f) {
-        Vector_80039F5C pair;
+        Vec3_t pair;
         float length;
         int angle;
 
@@ -4700,8 +4700,8 @@ extern "C" void AssignInputUpdateAll() {
     }
 }
 
-extern "C" void AssignInputGet(int index, Input_800B6D34 *pOut) {
-    Input_800B6D34 *pSource;
+extern "C" void AssignInputGet(int index, PlyrCtrlInput_t *pOut) {
+    PlyrCtrlInput_t *pSource;
 
     if (_Assign_pInputSync->mpEntries[index].mUnknown112 == 0) {
         pSource = &_Assign_pInputSync->mpEntries[index].mBlock;
@@ -4720,7 +4720,7 @@ extern "C" void AssignInputSetMapping(int index, int which) {
     _Assign_pInputSync->mpEntries[index].mpUnknown4 = gPadStateConfigParams[which];
 }
 
-extern "C" void AssignBlockEngageBegin(Object_80039F5C *p) {
+extern "C" void AssignBlockEngageBegin(PlyrInfo_t *p) {
     short *pRatings = p->mRatings;
     Block_800F0C6C *pBlock = (Block_800F0C6C *)&p->mUnknown336;
     int index = 0xFFFF;
@@ -4828,7 +4828,7 @@ extern "C" void AssignBlockEngageBegin(Object_80039F5C *p) {
     }
 }
 
-extern "C" void CarrierJukeBeginMove(Object_80039F5C *p) {
+extern "C" void CarrierJukeBeginMove(PlyrInfo_t *p) {
     Block_800F0C6C *pBlock = (Block_800F0C6C *)&p->mUnknown336;
     Command_800CEE74 command;
     int value;
@@ -4888,7 +4888,7 @@ extern "C" void CarrierJukeBeginMove(Object_80039F5C *p) {
     }
 }
 
-extern "C" int CarrierJukeCanStart(Object_80039F5C *p) {
+extern "C" int CarrierJukeCanStart(PlyrInfo_t *p) {
     int result = 0;
     int mode = GamePlayGetMode();
 
@@ -4923,8 +4923,8 @@ extern "C" int CarrierJukeCanStart(Object_80039F5C *p) {
     return result;
 }
 
-extern "C" int CarrierJukePickSide(Object_80039F5C *p, Object_80039F5C *pOther) {
-    Object_800B26B0 *pMotion = &p->mMotion;
+extern "C" int CarrierJukePickSide(PlyrInfo_t *p, PlyrInfo_t *pOther) {
+    Motion_t *pMotion = &p->mMotion;
     float margin = ScrmGetSidelineX() - fabsf(pMotion->mPos.mX);
     int result;
 
@@ -4981,8 +4981,8 @@ extern "C" int CarrierJukePickSide(Object_80039F5C *p, Object_80039F5C *pOther) 
     return result;
 }
 
-extern "C" int CarrierJukePickKind(Object_80039F5C *p, Object_80039F5C *pOther, float distance) {
-    Object_800B26B0 *pMotion = &p->mMotion;
+extern "C" int CarrierJukePickKind(PlyrInfo_t *p, PlyrInfo_t *pOther, float distance) {
+    Motion_t *pMotion = &p->mMotion;
     int result;
 
     ScrmGetSidelineX();
@@ -5009,16 +5009,16 @@ extern "C" int CarrierJukePickKind(Object_80039F5C *p, Object_80039F5C *pOther, 
     return result;
 }
 
-extern "C" int CarrierJukeStart(Object_80039F5C *p, int a, int b, int c) {
+extern "C" int CarrierJukeStart(PlyrInfo_t *p, int a, int b, int c) {
     int result = 0;
 
     if (CarrierJukeCanStart(p) != 0) {
-        Message_800F01CC message;
+        PlyrStateMsg_t message;
 
         if (b == 0 || a == 1) {
             float distance;
             int team = ScrmGetDefenseTeam();
-            Object_80039F5C *pOther = AssignFindNearestInCone(p, team, 0, ScrmGetTeamPlayerCount(ScrmGetDefenseTeam()), 0x2E38E3, &distance, 0);
+            PlyrInfo_t *pOther = AssignFindNearestInCone(p, team, 0, ScrmGetTeamPlayerCount(ScrmGetDefenseTeam()), 0x2E38E3, &distance, 0);
 
             if (b == 0) {
                 b = CarrierJukePickSide(p, pOther);
@@ -5038,12 +5038,12 @@ extern "C" int CarrierJukeStart(Object_80039F5C *p, int a, int b, int c) {
     return result;
 }
 
-extern "C" int CarrierJukeEnter(Object_80039F5C *p) {
+extern "C" int CarrierJukeEnter(PlyrInfo_t *p) {
     Block_800F23EC *pBlock = (Block_800F23EC *)&p->mUnknown336;
     int kind = p->mpState->mUnknown1;
 
     if (kind == 0) {
-        Input_800B6D34 input;
+        PlyrCtrlInput_t input;
         int index;
 
         PlyrCtrlReadInput(p, &input);
@@ -5076,10 +5076,10 @@ extern "C" int CarrierJukeEnter(Object_80039F5C *p) {
     return 0;
 }
 
-extern "C" int CarrierJukeUpdate(Object_80039F5C *p) {
+extern "C" int CarrierJukeUpdate(PlyrInfo_t *p) {
     int result = 0;
     Block_800F23EC *pBlock = (Block_800F23EC *)&p->mUnknown336;
-    Object_800B26B0 *pMotion = &p->mMotion;
+    Motion_t *pMotion = &p->mMotion;
 
     switch (pBlock->mUnknown6) {
     case 0:
@@ -5111,7 +5111,7 @@ extern "C" int CarrierJukeUpdate(Object_80039F5C *p) {
         }
         if (!(p->mFlags & 4)) {
             if (p->mUnknown9[0] != 1) {
-                Message_800F01CC message;
+                PlyrStateMsg_t message;
 
                 p->mFlags &= ~0x80000;
                 memset(&message, 0, 4);
@@ -5133,11 +5133,11 @@ extern "C" int CarrierJukeUpdate(Object_80039F5C *p) {
     return result;
 }
 
-extern "C" int CarrierJukeInput(Object_80039F5C *p) {
+extern "C" int CarrierJukeInput(PlyrInfo_t *p) {
     Block_800F23EC *pBlock = (Block_800F23EC *)&p->mUnknown336;
 
     if (pBlock->mUnknown6 == 0) {
-        Input_800B6D34 input;
+        PlyrCtrlInput_t input;
         unsigned int bit;
         int index;
 
@@ -5189,11 +5189,11 @@ extern "C" int CarrierJukeInput(Object_80039F5C *p) {
     return 0;
 }
 
-extern "C" int fn_800F2828(Object_80039F5C *a, Object_80039F5C *b) {
+extern "C" int fn_800F2828(PlyrInfo_t *a, PlyrInfo_t *b) {
     return AssignDirGetTotalCostVs(a, b, 6) < lbl_803EAE1C;
 }
 
-extern "C" int fn_800F285C(Object_80039F5C *p) {
+extern "C" int fn_800F285C(PlyrInfo_t *p) {
     if (GamePlayGetMode() != 3) {
         return 0;
     }
@@ -5219,11 +5219,11 @@ extern "C" int fn_800F285C(Object_80039F5C *p) {
     return 1;
 }
 
-extern "C" int fn_800F2920(Object_80039F5C *p) {
+extern "C" int fn_800F2920(PlyrInfo_t *p) {
     int id = p->mId;
 
     if ((id & 0xFF) == 1 && ((id >> 8) & 0xFF) == ScrmGetDefenseTeam() && p->mUnknown1032 == 4) {
-        Object_80039F5C *pTarget = PlyrRefGetPlayer(&p->mUnknown1036);
+        PlyrInfo_t *pTarget = PlyrRefGetPlayer(&p->mUnknown1036);
 
         if (pTarget != 0) {
             Query_800CE770 query;
@@ -5248,8 +5248,8 @@ extern "C" int fn_800F2920(Object_80039F5C *p) {
     return 0;
 }
 
-extern "C" int fn_800F2A40(Object_80039F5C *p) {
-    Object_80039F5C *pOther = BallGetCurrentHolder();
+extern "C" int fn_800F2A40(PlyrInfo_t *p) {
+    PlyrInfo_t *pOther = BallGetCurrentHolder();
 
     if (pOther != 0) {
         FieldPoint_t delta;
@@ -5260,7 +5260,7 @@ extern "C" int fn_800F2A40(Object_80039F5C *p) {
     return 1;
 }
 
-extern "C" int fn_800F2AA0(Object_80039F5C *p) {
+extern "C" int fn_800F2AA0(PlyrInfo_t *p) {
     Block_800F2AA0 *pBlock = (Block_800F2AA0 *)&p->mUnknown336;
     float scaled;
 
@@ -5280,7 +5280,7 @@ extern "C" int fn_800F2AA0(Object_80039F5C *p) {
     return 0;
 }
 
-extern "C" int fn_800F2B8C(Object_80039F5C *p) {
+extern "C" int fn_800F2B8C(PlyrInfo_t *p) {
     if (AnimStGetCurrentState(p->mpUnknown792) != 68 || (p->mFlags & 4)) {
         p->mFlags &= ~4;
         p->mUnknown512.mUnknown14 = 1;
@@ -5297,12 +5297,12 @@ extern "C" int fn_800F2C14() {
     return 0;
 }
 
-extern "C" int fn_800F2C1C(Object_80039F5C *p, int a) {
+extern "C" int fn_800F2C1C(PlyrInfo_t *p, int a) {
     if (fn_800F285C(p) != 0) {
         if ((p->mId & 0xFF) == 1 && p->mUnknown1032 == 4) {
             return fn_800F2920(p);
         } else {
-            Message_800F01CC message;
+            PlyrStateMsg_t message;
 
             memset(&message, 0, 4);
             message.mId = 5;
@@ -5314,7 +5314,7 @@ extern "C" int fn_800F2C1C(Object_80039F5C *p, int a) {
     return 0;
 }
 
-extern "C" int fn_800F2CB4(Table_80089904 *pTable, unsigned short event, void *a, void *b, Object_80039F5C *p, int skip) {
+extern "C" int fn_800F2CB4(AnimFileStateAnimList_t *pTable, unsigned short event, void *a, void *b, PlyrInfo_t *p, int skip) {
     int found = 0;
 
     if (skip == 0) {
@@ -5322,7 +5322,7 @@ extern "C" int fn_800F2CB4(Table_80089904 *pTable, unsigned short event, void *a
         int bestScore = 0;
         int kind = p->mpState->mUnknown1;
         Key_800F2CB4 key;
-        Vector_80039F5C delta;
+        Vec3_t delta;
         int i;
 
         if (p->mMotion.mUnknown28 > gPlyrMoveFwdSpeed * 0.4f) {
@@ -5335,7 +5335,7 @@ extern "C" int fn_800F2CB4(Table_80089904 *pTable, unsigned short event, void *a
         Vec2Sub(&delta, &delta, &p->mMotion.mPos);
         key.mUnknown1 = lbl_803EAE20[((MathArcTan2(delta.mY, delta.mX) - p->mMotion.mFacing) >> 21) & 7];
         for (i = 0; i < pTable->mCount; i++) {
-            Info_80089904 *pInfo = pTable->mEntries[i].mpInfo;
+            AnimFileStateAnimInfo_t *pInfo = pTable->mEntries[i].mpInfo;
             int score;
 
             if (key.mUnknown0 != pInfo->mValue) {
@@ -5381,13 +5381,13 @@ extern "C" int fn_800F2CB4(Table_80089904 *pTable, unsigned short event, void *a
     return 0;
 }
 
-extern "C" Object_80039F5C *JumpBallChaseFindRival(Object_80039F5C *pExclude, Points_800F3A6C *pInfo) {
-    Object_80039F5C *pBest = 0;
+extern "C" PlyrInfo_t *JumpBallChaseFindRival(PlyrInfo_t *pExclude, Points_800F3A6C *pInfo) {
+    PlyrInfo_t *pBest = 0;
     unsigned char index = 0;
     unsigned int i;
 
     for (i = 0; i < 4; i++) {
-        Object_80039F5C *p = MiniGameJumpBallGetPlayer(gMiniGameJumpBall, i);
+        PlyrInfo_t *p = MiniGameJumpBallGetPlayer(gMiniGameJumpBall, i);
 
         if (p == pExclude || MiniGameJumpBallPickBall(p, &index) == 0 || pInfo->mpUnknown0 != BallGet(index)) {
             continue;
@@ -5410,14 +5410,14 @@ extern "C" Object_80039F5C *JumpBallChaseFindRival(Object_80039F5C *pExclude, Po
     return pBest;
 }
 
-extern "C" int JumpBallChaseGetBall(Object_80039F5C *p, unsigned char *pIndex) {
+extern "C" int JumpBallChaseGetBall(PlyrInfo_t *p, unsigned char *pIndex) {
     int result = 0;
 
     *pIndex = 0;
     if (MiniGameJumpBallAllBallsThrown(gMiniGameJumpBall) != 0) {
         result = MiniGameJumpBallPickBall(p, pIndex);
         if (result != 0) {
-            Vector_80039F5C ball;
+            Vec3_t ball;
 
             BallGetPosition(BallGet(*pIndex), &ball);
             if ((ball.mX > ScrmGetSidelineX() + 3.0f && p->mMotion.mPos.mX > ScrmGetSidelineX() - 2.0f)
@@ -5429,12 +5429,12 @@ extern "C" int JumpBallChaseGetBall(Object_80039F5C *p, unsigned char *pIndex) {
     return result;
 }
 
-extern "C" void fn_800F30AC(Object_80039F5C *p, Object_80039F5C *pOther, Points_800F3A6C *pInfo) {
+extern "C" void fn_800F30AC(PlyrInfo_t *p, PlyrInfo_t *pOther, Points_800F3A6C *pInfo) {
     Block_800F4A74 *pBlock = (Block_800F4A74 *)&p->mUnknown336;
-    Vector_80039F5C target = pInfo->mUnknown16;
-    Vector_80039F5C origin = pInfo->mUnknown4;
-    Vector_80039F5C delta;
-    Vector_80039F5C *pDelta = &delta;
+    Vec3_t target = pInfo->mUnknown16;
+    Vec3_t origin = pInfo->mUnknown4;
+    Vec3_t delta;
+    Vec3_t *pDelta = &delta;
     int heading;
     int angle;
     int turn;
@@ -5482,8 +5482,8 @@ extern "C" void fn_800F30AC(Object_80039F5C *p, Object_80039F5C *pOther, Points_
     pBlock->mUnknown20 = result;
 }
 
-extern "C" void JumpBallChaseResetBlock(Object_80039F5C *p, Block_800F4A74 *pBlock, Points_800F3A6C *pInfo) {
-    Object_80039F5C *pOther = JumpBallChaseFindRival(p, pInfo);
+extern "C" void JumpBallChaseResetBlock(PlyrInfo_t *p, Block_800F4A74 *pBlock, Points_800F3A6C *pInfo) {
+    PlyrInfo_t *pOther = JumpBallChaseFindRival(p, pInfo);
 
     if (pOther == 0) {
         pBlock->mUnknown49 = 0;
@@ -5508,14 +5508,14 @@ extern "C" void JumpBallChaseResetBlock(Object_80039F5C *p, Block_800F4A74 *pBlo
     fn_800F30AC(p, pOther, pInfo);
 }
 
-extern "C" void fn_800F3344(Object_80039F5C *p, Object_80039F5C *pOther, Block_800F4A74 *pBlock) {
+extern "C" void fn_800F3344(PlyrInfo_t *p, PlyrInfo_t *pOther, Block_800F4A74 *pBlock) {
     Ball_t *pBall = BallGet(pBlock->mUnknown62);
     int result = pBlock->mUnknown49;
 
     if (pOther != 0 && GameSkillPassesCoverRoll(p, pBlock->mUnknown56) == 0) {
-        Vector_80039F5C start;
-        Vector_80039F5C target;
-        Vector_80039F5C velocity;
+        Vec3_t start;
+        Vec3_t target;
+        Vec3_t velocity;
         FieldPoint_t delta;
         FieldPoint_t apart;
         FieldPoint_t ahead;
@@ -5647,8 +5647,8 @@ extern "C" void fn_800F3344(Object_80039F5C *p, Object_80039F5C *pOther, Block_8
     }
 }
 
-extern "C" void fn_800F3838(Object_80039F5C *p, Object_80039F5C *pOther, Points_800F3A6C *pInfo) {
-    Object_800B26B0 *pMotion;
+extern "C" void fn_800F3838(PlyrInfo_t *p, PlyrInfo_t *pOther, Points_800F3A6C *pInfo) {
+    Motion_t *pMotion;
     FieldPoint_t delta;
     int angle;
     float distance;
@@ -5694,12 +5694,12 @@ extern "C" void fn_800F3838(Object_80039F5C *p, Object_80039F5C *pOther, Points_
 extern "C" void JumpBallChaseGetBallInfo(Points_800F3A6C *pInfo, int index) {
     pInfo->mpUnknown0 = BallGet(index);
     BallGetLandingPoint(pInfo->mpUnknown0, &pInfo->mUnknown4);
-    BallSolveFallToHeight(pInfo->mpUnknown0, 1.5f, &pInfo->mUnknown48, (Vector_80039F5C *)&pInfo->mUnknown40);
+    BallSolveFallToHeight(pInfo->mpUnknown0, 1.5f, &pInfo->mUnknown48, (Vec3_t *)&pInfo->mUnknown40);
     BallGetVelocity(pInfo->mpUnknown0, &pInfo->mUnknown28);
     BallGetPosition(pInfo->mpUnknown0, &pInfo->mUnknown16);
 }
 
-extern "C" void JumpBallChaseGetGeometry(Object_80039F5C *pA, Object_80039F5C *pB, Info_800F3A6C *pInfo, Points_800F3A6C *pPoints) {
+extern "C" void JumpBallChaseGetGeometry(PlyrInfo_t *pA, PlyrInfo_t *pB, Info_800F3A6C *pInfo, Points_800F3A6C *pPoints) {
     FieldPoint_t delta;
 
     Vec2Sub(&pInfo->mUnknown0, &pPoints->mUnknown16, &pB->mMotion.mPos);
@@ -5715,7 +5715,7 @@ extern "C" void JumpBallChaseGetGeometry(Object_80039F5C *pA, Object_80039F5C *p
     pInfo->mUnknown40 = Vec2Magnitude(&delta);
 }
 
-extern "C" void JumpBallChaseCheckInFront(Object_80039F5C *p, Object_80039F5C *pOther, Block_800F4A74 *pBlock, Info_800F3A6C *pInfo,
+extern "C" void JumpBallChaseCheckInFront(PlyrInfo_t *p, PlyrInfo_t *pOther, Block_800F4A74 *pBlock, Info_800F3A6C *pInfo,
                             Points_800F3A6C *pPoints) {
     float progress = 0.0f;
     int passing = 0;
@@ -5746,7 +5746,7 @@ extern "C" void JumpBallChaseCheckInFront(Object_80039F5C *p, Object_80039F5C *p
     }
 }
 
-extern "C" void fn_800F3D38(Object_80039F5C *p, Object_80039F5C *pOther, FieldPoint_t *pTarget, FieldPoint_t *pAim,
+extern "C" void fn_800F3D38(PlyrInfo_t *p, PlyrInfo_t *pOther, FieldPoint_t *pTarget, FieldPoint_t *pAim,
                             Info_800F3A6C *pInfo, Points_800F3A6C *pPoints, float *pValue) {
     Block_800F4A74 *pBlock = (Block_800F4A74 *)&p->mUnknown336;
     Ball_t *pBall = BallGet(pBlock->mUnknown62);
@@ -5796,7 +5796,7 @@ extern "C" void fn_800F3D38(Object_80039F5C *p, Object_80039F5C *pOther, FieldPo
     }
 }
 
-extern "C" void JumpBallChaseGetReceiverSpot(Object_80039F5C *p, Object_80039F5C *pOther, FieldPoint_t *pTarget, FieldPoint_t *pAim,
+extern "C" void JumpBallChaseGetReceiverSpot(PlyrInfo_t *p, PlyrInfo_t *pOther, FieldPoint_t *pTarget, FieldPoint_t *pAim,
                             Points_800F3A6C *pPoints) {
     if (p != 0 && pOther != 0 && pTarget != 0 && pAim != 0 && pPoints != 0) {
         if (pOther->mpState->mId == 28) {
@@ -5819,7 +5819,7 @@ extern "C" void JumpBallChaseGetReceiverSpot(Object_80039F5C *p, Object_80039F5C
     }
 }
 
-extern "C" void fn_800F4038(Object_80039F5C *p, Object_80039F5C *pOther, FieldPoint_t *pTarget, FieldPoint_t *pAim,
+extern "C" void fn_800F4038(PlyrInfo_t *p, PlyrInfo_t *pOther, FieldPoint_t *pTarget, FieldPoint_t *pAim,
                             Points_800F3A6C *pPoints, Info_800F3A6C *pInfo, float value) {
     FieldPoint_t toAim;
     FieldPoint_t toBall;
@@ -5942,7 +5942,7 @@ extern "C" void fn_800F4038(Object_80039F5C *p, Object_80039F5C *pOther, FieldPo
     pBlock->mUnknown44 = scale;
 }
 
-extern "C" void JumpBallChaseApplySteer(Object_80039F5C *p, Object_80039F5C *pOther, Points_800F3A6C *pPoints) {
+extern "C" void JumpBallChaseApplySteer(PlyrInfo_t *p, PlyrInfo_t *pOther, Points_800F3A6C *pPoints) {
     Block_800F4A74 *pBlock = (Block_800F4A74 *)&p->mUnknown336;
 
     if (pBlock->mUnknown44 != 0.0f) {
@@ -5975,7 +5975,7 @@ extern "C" void JumpBallChaseApplySteer(Object_80039F5C *p, Object_80039F5C *pOt
     }
 }
 
-extern "C" void JumpBallChaseSteerToSpot(Object_80039F5C *p) {
+extern "C" void JumpBallChaseSteerToSpot(PlyrInfo_t *p) {
     FieldPoint_t target = {0.0f, 0.0f};
     FieldPoint_t delta;
     Block_800F4A74 *pBlock;
@@ -5997,7 +5997,7 @@ extern "C" void JumpBallChaseSteerToSpot(Object_80039F5C *p) {
     p->mUnknown512.mUnknown0 = pBlock->mUnknown44;
 }
 
-extern "C" void JumpBallChaseTryCatch(Object_80039F5C *p, Object_80039F5C *pOther, Points_800F3A6C *pPoints, int value) {
+extern "C" void JumpBallChaseTryCatch(PlyrInfo_t *p, PlyrInfo_t *pOther, Points_800F3A6C *pPoints, int value) {
     int choice = 0x1FFFFFFF;
     int a = 0;
     int b = 0;
@@ -6033,7 +6033,7 @@ extern "C" void JumpBallChaseTryCatch(Object_80039F5C *p, Object_80039F5C *pOthe
     }
 }
 
-extern "C" int JumpBallChaseEnter(Object_80039F5C *p) {
+extern "C" int JumpBallChaseEnter(PlyrInfo_t *p) {
     Block_800F4A74 *pBlock = (Block_800F4A74 *)&p->mUnknown336;
 
     memset(pBlock, 0, 88);
@@ -6044,7 +6044,7 @@ extern "C" int JumpBallChaseEnter(Object_80039F5C *p) {
     return 0;
 }
 
-extern "C" int JumpBallChaseUpdate(Object_80039F5C *p) {
+extern "C" int JumpBallChaseUpdate(PlyrInfo_t *p) {
     if (p->mUnknown8 == 255) {
         Block_800F4A74 *pBlock = (Block_800F4A74 *)&p->mUnknown336;
         Points_800F3A6C points;
@@ -6052,7 +6052,7 @@ extern "C" int JumpBallChaseUpdate(Object_80039F5C *p) {
         FieldPoint_t target;
         FieldPoint_t aim;
         float value;
-        Object_80039F5C *pOther;
+        PlyrInfo_t *pOther;
 
         if (pBlock->mUnknown63 != 0) {
             JumpBallChaseGetBallInfo(&points, pBlock->mUnknown62);
@@ -6129,7 +6129,7 @@ extern "C" int JumpBallChaseUpdate(Object_80039F5C *p) {
     return 0;
 }
 
-extern "C" int fn_800F4E14(Object_80039F5C *p, Object_800F4E14 *pInfo) {
+extern "C" int fn_800F4E14(PlyrInfo_t *p, Object_800F4E14 *pInfo) {
     int result = 0;
 
     if (AnimStGetCurrentState(p->mpUnknown792) == 86) {
@@ -6141,7 +6141,7 @@ extern "C" int fn_800F4E14(Object_80039F5C *p, Object_800F4E14 *pInfo) {
     return result;
 }
 
-extern "C" int PlyrMoveToSpotIsPast(Object_80039F5C *p, Record_800F4E88 *pRecord) {
+extern "C" int PlyrMoveToSpotIsPast(PlyrInfo_t *p, Record_800F4E88 *pRecord) {
     FieldPoint_t delta;
     FieldPoint_t direction;
 
@@ -6151,10 +6151,10 @@ extern "C" int PlyrMoveToSpotIsPast(Object_80039F5C *p, Record_800F4E88 *pRecord
     return Vec2DotProduct(&delta, &direction) <= 0.0f;
 }
 
-extern "C" void fn_800F4F08(Object_80039F5C *p, Record_800F4E88 *pRecord) {
-    Object_800B26B0 *pMotion = &p->mMotion;
+extern "C" void fn_800F4F08(PlyrInfo_t *p, Record_800F4E88 *pRecord) {
+    Motion_t *pMotion = &p->mMotion;
     FieldPoint_t point;
-    Object_80039F5C *pOther;
+    PlyrInfo_t *pOther;
 
     point = ScrmGetBallSpot();
     pOther = BallGetCurrentHolder();
@@ -6214,12 +6214,12 @@ extern "C" void fn_800F4F08(Object_80039F5C *p, Record_800F4E88 *pRecord) {
     }
 }
 
-extern "C" int fn_800F5208(Object_80039F5C *p, Record_800F4E88 *pRecord) {
-    Object_800B26B0 *pMotion = &p->mMotion;
-    Object_800B26B0 *pHolderMotion;
-    Object_80039F5C *pTarget;
-    Object_80039F5C *pHolder;
-    Object_80039F5C *pTeamPlayer;
+extern "C" int fn_800F5208(PlyrInfo_t *p, Record_800F4E88 *pRecord) {
+    Motion_t *pMotion = &p->mMotion;
+    Motion_t *pHolderMotion;
+    PlyrInfo_t *pTarget;
+    PlyrInfo_t *pHolder;
+    PlyrInfo_t *pTeamPlayer;
     FieldPoint_t delta;
     float distance;
     float reach;
@@ -6247,8 +6247,8 @@ extern "C" int fn_800F5208(Object_80039F5C *p, Record_800F4E88 *pRecord) {
     }
     pHolder = BallGetCurrentHolder();
     if (!pHolder) {
-        Vector_80039F5C velocity;
-        Vector_80039F5C ballPos;
+        Vec3_t velocity;
+        Vec3_t ballPos;
 
         if (BallStateGet(BallGetCurrent(), 0) == 3) {
             BallGetVelocity(BallGetCurrent(), &velocity);
@@ -6389,11 +6389,11 @@ extern "C" int fn_800F5208(Object_80039F5C *p, Record_800F4E88 *pRecord) {
     return 0;
 }
 
-extern "C" int PlyrMoveToSpotShouldBlock(Object_80039F5C *p) {
-    Vector_80039F5C pos = p->mMotion.mPos;
+extern "C" int PlyrMoveToSpotShouldBlock(PlyrInfo_t *p) {
+    Vec3_t pos = p->mMotion.mPos;
     float distance;
-    Object_80039F5C *pNear;
-    Object_80039F5C *pOther;
+    PlyrInfo_t *pNear;
+    PlyrInfo_t *pOther;
     int flag;
 
     if (AssignIsPlayType11To18() && (AssignPlayInfoGetSpotIndex() & 1)) {
@@ -6423,10 +6423,10 @@ extern "C" int PlyrMoveToSpotShouldBlock(Object_80039F5C *p) {
     return 0;
 }
 
-extern "C" int fn_800F5CBC(Object_80039F5C *p, Record_800F4E88 *pRecord) {
-    Object_800B26B0 *pMotion;
-    Object_80039F5C *pNear;
-    Vector_80039F5C target;
+extern "C" int fn_800F5CBC(PlyrInfo_t *p, Record_800F4E88 *pRecord) {
+    Motion_t *pMotion;
+    PlyrInfo_t *pNear;
+    Vec3_t target;
     FieldPoint_t delta;
     FieldPoint_t point;
     float distance;
@@ -6458,7 +6458,7 @@ extern "C" int fn_800F5CBC(Object_80039F5C *p, Record_800F4E88 *pRecord) {
                 target.mX += 2.0f * pNear->mMotion.mUnknown40;
                 target.mY += 2.0f * pNear->mMotion.mUnknown44;
             } else {
-                Object_80039F5C *pPartner = PlyrRefGetPlayer(&pNear->mUnknown1036);
+                PlyrInfo_t *pPartner = PlyrRefGetPlayer(&pNear->mUnknown1036);
 
                 target.mX = (pNear->mMotion.mPos.mX + pPartner->mMotion.mPos.mX) * 0.5f;
                 target.mY = (pNear->mMotion.mPos.mY + pPartner->mMotion.mPos.mY) * 0.5f;
@@ -6507,7 +6507,7 @@ extern "C" int fn_800F5CBC(Object_80039F5C *p, Record_800F4E88 *pRecord) {
     return result;
 }
 
-extern "C" void fn_800F60BC(Object_80039F5C *p) {
+extern "C" void fn_800F60BC(PlyrInfo_t *p) {
     int facing = p->mMotion.mFacing & 0xFFFFFF;
 
     if ((facing >= 0x755556 && facing <= 0x8AAAAA) || facing < 0xAAAAA || facing > 0xF55556) {
@@ -6517,9 +6517,9 @@ extern "C" void fn_800F60BC(Object_80039F5C *p) {
     }
 }
 
-extern "C" int PlyrMoveToSpotEnter(Object_80039F5C *p) {
+extern "C" int PlyrMoveToSpotEnter(PlyrInfo_t *p) {
     Object_800F4E14_800F60BC *pBlock = (Object_800F4E14_800F60BC *)&p->mUnknown336;
-    Vector_80039F5C *pPos = &p->mMotion.mPos;
+    Vec3_t *pPos = &p->mMotion.mPos;
     int result;
 
     pBlock->mUnknown20 = (p->mpState->mUnknown2 << 17) & 0xFE0000;
@@ -6543,8 +6543,8 @@ extern "C" int PlyrMoveToSpotEnter(Object_80039F5C *p) {
     return 0;
 }
 
-extern "C" int PlyrMoveToSpotOrBlockEnter(Object_80039F5C *p) {
-    Message_800F01CC message;
+extern "C" int PlyrMoveToSpotOrBlockEnter(PlyrInfo_t *p) {
+    PlyrStateMsg_t message;
 
     if (PlyrMoveToSpotShouldBlock(p)) {
         memset(&message, 0, 4);
@@ -6566,10 +6566,10 @@ extern "C" int PlyrMoveToSpotOrBlockEnter(Object_80039F5C *p) {
     return 0;
 }
 
-extern "C" int PlyrMoveToSpotUpdate(Object_80039F5C *p) {
+extern "C" int PlyrMoveToSpotUpdate(PlyrInfo_t *p) {
     int result = 0;
     Record_800F4E88 *pRecord = (Record_800F4E88 *)&p->mUnknown336;
-    Message_800F01CC message;
+    PlyrStateMsg_t message;
     int direction;
 
     if (p == BallGetCurrentHolder()) {
@@ -6689,7 +6689,7 @@ static float _StrippedScaleByEight(float x)
 }
 }
 
-extern "C" int PlyrMoveToSpotExit(Object_80039F5C *p) {
+extern "C" int PlyrMoveToSpotExit(PlyrInfo_t *p) {
     AssignEngageSetMode(p, 0);
     AssignEngageEnd(p);
     return 1;
@@ -6699,16 +6699,16 @@ extern "C" void PlyrMoveToSpotMirrorMessage(unsigned char *p) {
     p[2] = ((0x800000 - (p[2] << 17)) >> 17) & 0x7F;
 }
 
-extern "C" unsigned int AssignBlockCountOnTarget(Object_80039F5C *pTarget) {
+extern "C" unsigned int AssignBlockCountOnTarget(PlyrInfo_t *pTarget) {
     unsigned int count = 0;
 
     if (pTarget) {
         unsigned int i = 0;
         unsigned int n = ScrmGetTeamPlayerCount(ScrmGetDefenseTeam());
         for (; i < n; i++) {
-            Object_80039F5C *p = PlyrGet(ScrmGetDefenseTeam(), i);
+            PlyrInfo_t *p = PlyrGet(ScrmGetDefenseTeam(), i);
             if (p->mpState->mId == 22) {
-                Object_80039F5C *pOther = PlyrRefGetPlayer(&p->mUnknown336);
+                PlyrInfo_t *pOther = PlyrRefGetPlayer(&p->mUnknown336);
                 if (pOther && pOther == pTarget) {
                     count++;
                 }
@@ -6718,7 +6718,7 @@ extern "C" unsigned int AssignBlockCountOnTarget(Object_80039F5C *pTarget) {
     return count;
 }
 
-extern "C" int AssignIsTargetBreakingUpfield(Object_80039F5C *p, Object_80039F5C *pOther) {
+extern "C" int AssignIsTargetBreakingUpfield(PlyrInfo_t *p, PlyrInfo_t *pOther) {
     int result = 0;
 
     if (p && pOther) {
@@ -6745,7 +6745,7 @@ extern "C" int AssignIsTargetBreakingUpfield(Object_80039F5C *p, Object_80039F5C
     return result;
 }
 
-extern "C" int AssignTurnAwayFromPlayers(int angle, Object_80039F5C *p) {
+extern "C" int AssignTurnAwayFromPlayers(int angle, PlyrInfo_t *p) {
     int found = 0;
     int result = angle;
     unsigned char team;
@@ -6756,7 +6756,7 @@ extern "C" int AssignTurnAwayFromPlayers(int angle, Object_80039F5C *p) {
         unsigned int n = ScrmGetTeamPlayerCount(team);
 
         for (i = 0; i < n; i++) {
-            Object_80039F5C *pOther = PlyrGet(team, i);
+            PlyrInfo_t *pOther = PlyrGet(team, i);
 
             if (Vec2Distance(&p->mMotion.mPos, &pOther->mMotion.mPos) <= _Assign_fCrowdRadius) {
                 FieldPoint_t delta;
@@ -6784,7 +6784,7 @@ extern "C" void AssignSteerDeadZone(float *p) {
     }
 }
 
-extern "C" void AssignSteerClampToField(Object_80039F5C *p, Vector_80039F5C *pDelta) {
+extern "C" void AssignSteerClampToField(PlyrInfo_t *p, Vec3_t *pDelta) {
     if (p && pDelta) {
         FieldPoint_t origin;
         FieldPoint_t target;
@@ -6808,7 +6808,7 @@ extern "C" void AssignSteerClampToField(Object_80039F5C *p, Vector_80039F5C *pDe
     }
 }
 
-extern "C" void AssignSteerDepthPastLine(Object_80039F5C *p, Object_80039F5C *pOther, FieldPoint_t *pTarget, Vector_80039F5C *pOut) {
+extern "C" void AssignSteerDepthPastLine(PlyrInfo_t *p, PlyrInfo_t *pOther, FieldPoint_t *pTarget, Vec3_t *pOut) {
     if (p && pOther && pOut) {
         FieldPoint_t origin;
 
@@ -6822,7 +6822,7 @@ extern "C" void AssignSteerDepthPastLine(Object_80039F5C *p, Object_80039F5C *pO
     }
 }
 
-extern "C" void AssignSteerDepthToTarget(Object_80039F5C *p, Object_80039F5C *pOther, FieldPoint_t *pTarget, Vector_80039F5C *pOut) {
+extern "C" void AssignSteerDepthToTarget(PlyrInfo_t *p, PlyrInfo_t *pOther, FieldPoint_t *pTarget, Vec3_t *pOut) {
     if (p && pOther && pOut) {
         FieldPoint_t delta;
 
@@ -6845,10 +6845,10 @@ extern "C" void AssignSteerDepthToTarget(Object_80039F5C *p, Object_80039F5C *pO
     }
 }
 
-extern "C" void AssignSteerLateralToTarget(Object_80039F5C *p, Object_80039F5C *pOther, FieldPoint_t *pTarget, Vector_80039F5C *pOut) {
+extern "C" void AssignSteerLateralToTarget(PlyrInfo_t *p, PlyrInfo_t *pOther, FieldPoint_t *pTarget, Vec3_t *pOut) {
     if (p && pOther && pOut) {
         FieldPoint_t origin = ScrmGetBallSpot();
-        Vector_80039F5C ball;
+        Vec3_t ball;
         FieldPoint_t delta;
         int side;
         int flag;
@@ -6899,7 +6899,7 @@ extern "C" void AssignSteerLateralToTarget(Object_80039F5C *p, Object_80039F5C *
     }
 }
 
-extern "C" void AssignSteerDepthWithMargin(Object_80039F5C *p, Object_80039F5C *pOther, FieldPoint_t *pTarget, Vector_80039F5C *pOut) {
+extern "C" void AssignSteerDepthWithMargin(PlyrInfo_t *p, PlyrInfo_t *pOther, FieldPoint_t *pTarget, Vec3_t *pOut) {
     if (p && pOther && pOut) {
         FieldPoint_t origin;
         FieldPoint_t delta;
@@ -6927,9 +6927,9 @@ extern "C" void AssignSteerDepthWithMargin(Object_80039F5C *p, Object_80039F5C *
     }
 }
 
-extern "C" void AssignSteerLateralByGap(Object_80039F5C *p, Object_80039F5C *pOther, float *pX, float *pOut) {
+extern "C" void AssignSteerLateralByGap(PlyrInfo_t *p, PlyrInfo_t *pOther, float *pX, float *pOut) {
     if (p && pOther && pOut) {
-        Vector_80039F5C pos;
+        Vec3_t pos;
         int side;
         int flag;
         float distance;
@@ -6962,7 +6962,7 @@ extern "C" void AssignSteerLateralByGap(Object_80039F5C *p, Object_80039F5C *pOt
     }
 }
 
-extern "C" void AssignSteerNonLateralTarget(Object_80039F5C *p, Object_80039F5C *pOther, Vector_80039F5C *pOut) {
+extern "C" void AssignSteerNonLateralTarget(PlyrInfo_t *p, PlyrInfo_t *pOther, Vec3_t *pOut) {
     float speed = 0.0f;
 
     if (p && pOther && pOut) {
@@ -7060,7 +7060,7 @@ extern "C" void AssignSteerNonLateralTarget(Object_80039F5C *p, Object_80039F5C 
     }
 }
 
-extern "C" void AssignSteerFollowLateralTarget(Object_80039F5C *p, Object_80039F5C *pOther, Vector_80039F5C *pOut) {
+extern "C" void AssignSteerFollowLateralTarget(PlyrInfo_t *p, PlyrInfo_t *pOther, Vec3_t *pOut) {
     if (p && pOther && pOut) {
         FieldPoint_t toBall;
         Block_800F7314 *pBlock = (Block_800F7314 *)&p->mUnknown336;
@@ -7142,7 +7142,7 @@ extern "C" void AssignSteerFollowLateralTarget(Object_80039F5C *p, Object_80039F
     }
 }
 
-extern "C" void fn_800F7B64(Object_80039F5C *p, Object_80039F5C *pOther, Vector_80039F5C *pOut) {
+extern "C" void fn_800F7B64(PlyrInfo_t *p, PlyrInfo_t *pOther, Vec3_t *pOut) {
     float lift = 0.0f;
     float side = 0.0f;
 
@@ -7226,13 +7226,13 @@ extern "C" void fn_800F7B64(Object_80039F5C *p, Object_80039F5C *pOther, Vector_
     }
 }
 
-extern "C" void fn_800F7F68(Object_80039F5C *p, Object_80039F5C *pOther, Vector_80039F5C *pOut) {
+extern "C" void fn_800F7F68(PlyrInfo_t *p, PlyrInfo_t *pOther, Vec3_t *pOut) {
     if (p && pOther && pOut) {
         FieldPoint_t toOther;
         FieldPoint_t fromOther;
         Block_800F7314 *pBlock;
         FieldPoint_t origin;
-        Vector_80039F5C target;
+        Vec3_t target;
         int angle;
 
         Vec2Sub(&toOther, &pOther->mMotion.mPos, &p->mMotion.mPos);
@@ -7256,7 +7256,7 @@ extern "C" void fn_800F7F68(Object_80039F5C *p, Object_80039F5C *pOther, Vector_
         target.mZ = 0.0f;
         target.mY += pOther->mMotion.mPos.mY;
         Vec2Sub(pOut, &target, &p->mMotion.mPos);
-        angle = AssignGetPursuitHeading((Vector_80039F5C *)&p->mMotion, &target, (Vector_80039F5C *)&pOther->mMotion.mUnknown40,
+        angle = AssignGetPursuitHeading((Vec3_t *)&p->mMotion, &target, (Vec3_t *)&pOther->mMotion.mUnknown40,
                             p->mMotion.mUnknown28, pOther->mMotion.mUnknown28, pOther->mMotion.mUnknown32,
                             Vec2Magnitude(&toOther));
         pBlock->mUnknown8 = angle;
@@ -7270,10 +7270,10 @@ extern "C" void fn_800F7F68(Object_80039F5C *p, Object_80039F5C *pOther, Vector_
     }
 }
 
-extern "C" void fn_800F81C0(Object_80039F5C *p, Object_80039F5C *pOther, Vector_80039F5C *pOut) {
+extern "C" void fn_800F81C0(PlyrInfo_t *p, PlyrInfo_t *pOther, Vec3_t *pOut) {
     if (p && pOther && pOut) {
         Ball_t *pBall = BallGetCurrent();
-        Vector_80039F5C *pPos = &p->mMotion.mPos;
+        Vec3_t *pPos = &p->mMotion.mPos;
         Block_800F8A88 *pBlock = (Block_800F8A88 *)&p->mUnknown336;
         FieldPoint_t origin;
         FieldPoint_t toBall;
@@ -7328,7 +7328,7 @@ extern "C" void fn_800F81C0(Object_80039F5C *p, Object_80039F5C *pOther, Vector_
     }
 }
 
-extern "C" void AssignBlockSteerToLine(Object_80039F5C *p, Object_80039F5C *pOther, Vector_80039F5C *pOut) {
+extern "C" void AssignBlockSteerToLine(PlyrInfo_t *p, PlyrInfo_t *pOther, Vec3_t *pOut) {
     if (p && pOther && pOut) {
         Block_800F8A88 *pBlock = (Block_800F8A88 *)&p->mUnknown336;
         float offset;
@@ -7354,7 +7354,7 @@ extern "C" void AssignBlockSteerToLine(Object_80039F5C *p, Object_80039F5C *pOth
     }
 }
 
-extern "C" void fn_800F8588(Object_80039F5C *p, Object_80039F5C *pOther) {
+extern "C" void fn_800F8588(PlyrInfo_t *p, PlyrInfo_t *pOther) {
     if (p && pOther) {
         Block_800F8A88 *pBlock = (Block_800F8A88 *)&p->mUnknown336;
         FieldPoint_t origin;
@@ -7397,7 +7397,7 @@ extern "C" void fn_800F8588(Object_80039F5C *p, Object_80039F5C *pOther) {
     }
 }
 
-extern "C" void AssignBlockApplySideFlag(Object_80039F5C *p, Object_80039F5C *pOther, Block_800F8A88 *pBlock) {
+extern "C" void AssignBlockApplySideFlag(PlyrInfo_t *p, PlyrInfo_t *pOther, Block_800F8A88 *pBlock) {
     if (p && pOther) {
         FieldPoint_t origin;
 
@@ -7410,15 +7410,15 @@ extern "C" void AssignBlockApplySideFlag(Object_80039F5C *p, Object_80039F5C *pO
     }
 }
 
-extern "C" void fn_800F88E4(Object_80039F5C *p, Object_80039F5C *pTarget) {
+extern "C" void fn_800F88E4(PlyrInfo_t *p, PlyrInfo_t *pTarget) {
     unsigned char *pMine = &p->mpState->mUnknown2;
     unsigned char *pTheirs = 0;
-    Object_80039F5C *pFound = 0;
+    PlyrInfo_t *pFound = 0;
     unsigned short i;
     unsigned int n = ScrmGetTeamPlayerCount(ScrmGetDefenseTeam());
 
     for (i = 0; i < n; i++) {
-        Object_80039F5C *pOther = PlyrGet(ScrmGetDefenseTeam(), i);
+        PlyrInfo_t *pOther = PlyrGet(ScrmGetDefenseTeam(), i);
 
         if (pOther->mpState->mId == 22 && pTarget == PlyrRefGetPlayer(&pOther->mUnknown336) && pOther != p) {
             pFound = pOther;
@@ -7427,7 +7427,7 @@ extern "C" void fn_800F88E4(Object_80039F5C *p, Object_80039F5C *pTarget) {
     }
     if (pFound && Vec2Distance(&pFound->mMotion.mPos, &pTarget->mMotion.mPos) < 5.0f
         && Vec2Distance(&p->mMotion.mPos, &pTarget->mMotion.mPos) < 5.0f) {
-        Vector_80039F5C ball;
+        Vec3_t ball;
         int right;
 
         BallGetPosition(BallGetCurrent(), &ball);
@@ -7447,7 +7447,7 @@ extern "C" void fn_800F88E4(Object_80039F5C *p, Object_80039F5C *pTarget) {
     }
 }
 
-extern "C" void fn_800F8A88(Object_80039F5C *p, Object_80039F5C *pOther) {
+extern "C" void fn_800F8A88(PlyrInfo_t *p, PlyrInfo_t *pOther) {
     Block_800F8A88 *pBlock = (Block_800F8A88 *)&p->mUnknown336;
     FieldPoint_t delta;
 
@@ -7456,7 +7456,7 @@ extern "C" void fn_800F8A88(Object_80039F5C *p, Object_80039F5C *pOther) {
     if (pOther->mpState->mId == 56) {
         pBlock->mUnknown12 = 0.0f;
     } else {
-        Vector_80039F5C out;
+        Vec3_t out;
         int unknown32;
 
         AssignBlockApplySideFlag(p, pOther, pBlock);
@@ -7515,16 +7515,16 @@ extern "C" void fn_800F8A88(Object_80039F5C *p, Object_80039F5C *pOther) {
     }
 }
 
-extern "C" int AssignBlockIdleUpdate(Object_80039F5C *p) {
+extern "C" int AssignBlockIdleUpdate(PlyrInfo_t *p) {
     return 0;
 }
 
-extern "C" int AssignBlockApproachUpdate(Object_80039F5C *p) {
+extern "C" int AssignBlockApproachUpdate(PlyrInfo_t *p) {
     Block_800F8D2C *pBlock = (Block_800F8D2C *)&p->mUnknown336;
-    Object_80039F5C *pOther = PlyrRefGetPlayer(&pBlock->mRef);
+    PlyrInfo_t *pOther = PlyrRefGetPlayer(&pBlock->mRef);
 
     if (pOther) {
-        Vector_80039F5C delta;
+        Vec3_t delta;
         int angle;
         int side;
         int direction;
@@ -7631,13 +7631,13 @@ extern "C" int AssignBlockApproachUpdate(Object_80039F5C *p) {
     return 0;
 }
 
-extern "C" int fn_800F9024(Object_80039F5C *p) {
+extern "C" int fn_800F9024(PlyrInfo_t *p) {
     Block_800F8D2C *pBlock = (Block_800F8D2C *)&p->mUnknown336;
-    Object_80039F5C *pOther = PlyrRefGetPlayer(&pBlock->mRef);
+    PlyrInfo_t *pOther = PlyrRefGetPlayer(&pBlock->mRef);
 
     if (pOther) {
-        Vector_80039F5C delta;
-        Vector_80039F5C ball;
+        Vec3_t delta;
+        Vec3_t ball;
         int angle;
         float limit;
         float t;
@@ -7729,12 +7729,12 @@ extern "C" int fn_800F9024(Object_80039F5C *p) {
     return 0;
 }
 
-extern "C" int AssignBlockAngleBackUpdate(Object_80039F5C *p) {
+extern "C" int AssignBlockAngleBackUpdate(PlyrInfo_t *p) {
     Block_800F930C *pBlock = (Block_800F930C *)&p->mUnknown336;
-    Object_80039F5C *pOther = PlyrRefGetPlayer(&pBlock->mRef);
+    PlyrInfo_t *pOther = PlyrRefGetPlayer(&pBlock->mRef);
 
     if (pOther) {
-        Vector_80039F5C delta;
+        Vec3_t delta;
 
         Vec3Sub(&delta, &pOther->mMotion.mPos, &p->mMotion.mPos);
         if (fabsf(delta.mX) <= 4.0f && delta.mY <= -3.0f && pBlock->mUnknown16 <= 60) {
@@ -7751,8 +7751,8 @@ extern "C" int AssignBlockAngleBackUpdate(Object_80039F5C *p) {
     return 0;
 }
 
-extern "C" Object_80039F5C *AssignGetCoveringDefender(Object_80039F5C *p) {
-    Object_80039F5C *pResult = 0;
+extern "C" PlyrInfo_t *AssignGetCoveringDefender(PlyrInfo_t *p) {
+    PlyrInfo_t *pResult = 0;
     Record_8011F4E0 *pRecord = AssignPlayInfoGetCover();
     unsigned char i;
 
@@ -7765,14 +7765,14 @@ extern "C" Object_80039F5C *AssignGetCoveringDefender(Object_80039F5C *p) {
     return pResult;
 }
 
-extern "C" void AssignSetCoverTarget(Object_80039F5C *p, Object_80039F5C *pOther) {
+extern "C" void AssignSetCoverTarget(PlyrInfo_t *p, PlyrInfo_t *pOther) {
     AssignPlayInfoGetCover()->mUnknown16[p->mIdBytes[1]] = pOther->mIdBytes[1];
 }
 
-extern "C" Object_80039F5C *fn_800F9480(Object_80039F5C *p) {
+extern "C" PlyrInfo_t *fn_800F9480(PlyrInfo_t *p) {
     int ref = 0;
     float best = -1000.0f;
-    Object_80039F5C *pResult = 0;
+    PlyrInfo_t *pResult = 0;
     Record_8011F4E0 *pRecord = AssignPlayInfoGetCover();
     FieldPoint_t origin;
     Block_800FAD2C *pBlock;
@@ -7783,7 +7783,7 @@ extern "C" Object_80039F5C *fn_800F9480(Object_80039F5C *p) {
     pBlock = (Block_800FAD2C *)fn_8011F4EC();
     n = ScrmGetTeamPlayerCount(p->mIdBytes[2]);
     for (i = 0; i <= 2; i++) {
-        Object_80039F5C *pOther = PlyrGet(p->mIdBytes[2] ^ 1, pBlock->mUnknown415[i]);
+        PlyrInfo_t *pOther = PlyrGet(p->mIdBytes[2] ^ 1, pBlock->mUnknown415[i]);
 
         if (pOther->mUnknown1032 == 0 && fabsf(p->mMotion.mPos.mX - pOther->mMotion.mPos.mX) < 20.0f) {
             unsigned int count = 0;
@@ -7791,7 +7791,7 @@ extern "C" Object_80039F5C *fn_800F9480(Object_80039F5C *p) {
 
             for (j = 0; j < n; j++) {
                 int valid = 1;
-                Object_80039F5C *pMate = PlyrGet(p->mIdBytes[2], j);
+                PlyrInfo_t *pMate = PlyrGet(p->mIdBytes[2], j);
                 int slot = PlyrStateQueueFind(0, pMate->mpState, 22, 0xFFFF);
 
                 if (slot != 0xFFFF) {
@@ -7826,21 +7826,21 @@ extern "C" Object_80039F5C *fn_800F9480(Object_80039F5C *p) {
     return pResult;
 }
 
-extern "C" Object_80039F5C *AssignFindUnblockedSlotPlayer(Object_80039F5C *p) {
-    Object_80039F5C *pResult = 0;
+extern "C" PlyrInfo_t *AssignFindUnblockedSlotPlayer(PlyrInfo_t *p) {
+    PlyrInfo_t *pResult = 0;
     Record_8011F4E0 *pRecord = AssignPlayInfoGetCover();
     int n = ScrmGetTeamPlayerCount(p->mIdBytes[2]);
     int i;
 
     for (i = 0; i <= 2; i++) {
-        Object_80039F5C *pOther = PlyrGet(p->mIdBytes[2] ^ 1, pRecord->mUnknown8[i]);
+        PlyrInfo_t *pOther = PlyrGet(p->mIdBytes[2] ^ 1, pRecord->mUnknown8[i]);
 
         if (pOther->mUnknown1032 == 0 && fabsf(p->mMotion.mPos.mX - pOther->mMotion.mPos.mX) < 10.0f) {
             int count = 0;
             int j;
 
             for (j = 0; j < n; j++) {
-                Object_80039F5C *pMate = PlyrGet(p->mIdBytes[2], j);
+                PlyrInfo_t *pMate = PlyrGet(p->mIdBytes[2], j);
                 int index = PlyrStateQueueFind(0, pMate->mpState, 22, 0xFFFF);
 
                 if (index != 0xFFFF && pMate->mpState[index].mUnknown1 == i + 1) {
@@ -7855,7 +7855,7 @@ extern "C" Object_80039F5C *AssignFindUnblockedSlotPlayer(Object_80039F5C *p) {
     return pResult;
 }
 
-extern "C" FieldPoint_t AssignGetFormationPos(Object_80039F5C *p) {
+extern "C" FieldPoint_t AssignGetFormationPos(PlyrInfo_t *p) {
     FieldPoint_t base;
     PlayBookFormation_t *pTeam;
     PlayBookPosition_t *pEntry;
@@ -7872,7 +7872,7 @@ extern "C" FieldPoint_t AssignGetFormationPos(Object_80039F5C *p) {
     return point;
 }
 
-extern "C" int fn_800F986C(Object_80039F5C *p) {
+extern "C" int fn_800F986C(PlyrInfo_t *p) {
     unsigned char count = 0;
     unsigned char kind = DefCoverGetLinebackerSet();
     int result = 16;
@@ -7957,11 +7957,11 @@ extern "C" int fn_800F986C(Object_80039F5C *p) {
     return result;
 }
 
-extern "C" Object_80039F5C *AssignGetSlotPlayer(unsigned char slot) {
+extern "C" PlyrInfo_t *AssignGetSlotPlayer(unsigned char slot) {
     Record_8011F4E0 *pRecord = AssignPlayInfoGetCover();
     unsigned char i = 0;
     unsigned char index = pRecord->mUnknown8[slot];
-    Object_80039F5C *p = PlyrGet(ScrmGetOffenseTeam(), index);
+    PlyrInfo_t *p = PlyrGet(ScrmGetOffenseTeam(), index);
 
     do {
         if (pRecord->mUnknown32[i] == AssignGetReceiverSlot(p)) {
@@ -7981,9 +7981,9 @@ extern "C" Object_80039F5C *AssignGetSlotPlayer(unsigned char slot) {
     return p;
 }
 
-extern "C" Object_80039F5C *AssignGetNextSlotPlayer(int forward, Object_80039F5C *p) {
+extern "C" PlyrInfo_t *AssignGetNextSlotPlayer(int forward, PlyrInfo_t *p) {
     Record_8011F4E0 *pRecord;
-    Object_80039F5C *pResult = 0;
+    PlyrInfo_t *pResult = 0;
     int id = 0;
     int found = 0;
     unsigned char i;
@@ -8004,7 +8004,7 @@ extern "C" Object_80039F5C *AssignGetNextSlotPlayer(int forward, Object_80039F5C
             slot = 2 - i;
         }
         if (found) {
-            Object_80039F5C *pSlot = AssignGetSlotPlayer(slot);
+            PlyrInfo_t *pSlot = AssignGetSlotPlayer(slot);
             if (pSlot) {
                 pResult = pSlot;
                 break;
@@ -8016,7 +8016,7 @@ extern "C" Object_80039F5C *AssignGetNextSlotPlayer(int forward, Object_80039F5C
     return pResult;
 }
 
-extern "C" int fn_800F9CAC(Entry_800FAECC *pEntries, unsigned char index, unsigned char count, Object_80039F5C *p) {
+extern "C" int fn_800F9CAC(Entry_800FAECC *pEntries, unsigned char index, unsigned char count, PlyrInfo_t *p) {
     return 1;
 }
 
@@ -8034,7 +8034,7 @@ extern "C" int fn_800F9CB4(void) {
 
     origin = ScrmGetBallSpot();
     for (i = 0; i <= 2; i++) {
-        Object_80039F5C *pOther = PlyrGet(team, pRecord->mUnknown8[i]);
+        PlyrInfo_t *pOther = PlyrGet(team, pRecord->mUnknown8[i]);
         float x = pOther->mMotion.mPos.mX;
         unsigned char kind = pOther->mUnknown2914;
 
@@ -8077,8 +8077,8 @@ extern "C" int fn_800F9CB4(void) {
     return origin.mX >= 0.0f;
 }
 
-extern "C" Object_80039F5C *fn_800F9E3C(Object_80039F5C *p, int flag) {
-    Object_80039F5C *pResult = 0;
+extern "C" PlyrInfo_t *fn_800F9E3C(PlyrInfo_t *p, int flag) {
+    PlyrInfo_t *pResult = 0;
     int team = ScrmGetOffenseTeam();
     unsigned char i;
     unsigned int n = ScrmGetTeamPlayerCount(ScrmGetDefenseTeam());
@@ -8088,7 +8088,7 @@ extern "C" Object_80039F5C *fn_800F9E3C(Object_80039F5C *p, int flag) {
         int index = PlayBookGetReceiver(team, i, &valid);
 
         if (valid && index != 0xFF) {
-            Object_80039F5C *pTarget = PlyrGet(team, index);
+            PlyrInfo_t *pTarget = PlyrGet(team, index);
             unsigned char kind = pTarget->mUnknown2914;
 
             if (((kind == 1 || kind == 2) && !flag) || kind == 4) {
@@ -8096,7 +8096,7 @@ extern "C" Object_80039F5C *fn_800F9E3C(Object_80039F5C *p, int flag) {
                 unsigned char j;
 
                 for (j = 0; j < n; j++) {
-                    Object_80039F5C *pOther = PlyrGet(ScrmGetDefenseTeam(), j);
+                    PlyrInfo_t *pOther = PlyrGet(ScrmGetDefenseTeam(), j);
                     int slot = PlyrStateQueueFind(0, pOther->mpState, 22, 0xFFFF);
 
                     if (slot != 0xFFFF && pOther->mpState[slot].mUnknown1 == AssignGetReceiverSlot(pTarget)) {
@@ -8119,11 +8119,11 @@ extern "C" Object_80039F5C *fn_800F9E3C(Object_80039F5C *p, int flag) {
     return pResult;
 }
 
-extern "C" void AssignBlockRefreshTarget(Object_80039F5C *p, int *pRef) {
-    Object_80039F5C *pOther = 0;
+extern "C" void AssignBlockRefreshTarget(PlyrInfo_t *p, int *pRef) {
+    PlyrInfo_t *pOther = 0;
 
     if (p->mUnknown2914 == 16) {
-        Object_80039F5C *pCurrent = PlyrRefGetPlayer(pRef);
+        PlyrInfo_t *pCurrent = PlyrRefGetPlayer(pRef);
         if (!pCurrent || AssignGetReceiverSlot(pCurrent) != p->mpState->mUnknown1) {
             if (DefCoverFindSwitchReceiver(p, &pOther)) {
                 PlyrRefSetPlayer(pOther, pRef);
@@ -8141,11 +8141,11 @@ extern "C" int fn_800FA098() {
     return 0;
 }
 
-extern "C" int AssignBlockEnter(Object_80039F5C *p) {
+extern "C" int AssignBlockEnter(PlyrInfo_t *p) {
     unsigned char slot = 0;
     Record_8011F4E0 *pRecord = AssignPlayInfoGetCover();
     Block_800F8A88 *pBlock = (Block_800F8A88 *)&p->mUnknown336;
-    Object_80039F5C *pTarget;
+    PlyrInfo_t *pTarget;
 
     pBlock->mUnknown24 = slot;
     if (pRecord->mUnknown4) {
@@ -8157,7 +8157,7 @@ extern "C" int AssignBlockEnter(Object_80039F5C *p) {
         slot = p->mpState->mUnknown1;
     }
     if (slot == 0xFE) {
-        Message_800F01CC message;
+        PlyrStateMsg_t message;
 
         memset(&message, 0, 4);
         message.mId = 85;
@@ -8166,7 +8166,7 @@ extern "C" int AssignBlockEnter(Object_80039F5C *p) {
         return 1;
     }
     if (slot == 0xFD) {
-        Message_800F01CC message;
+        PlyrStateMsg_t message;
 
         memset(&message, 0, 4);
         message.mId = 2;
@@ -8212,12 +8212,12 @@ extern "C" int AssignBlockEnter(Object_80039F5C *p) {
     return 0;
 }
 
-extern "C" int AssignBlockUpdate(Object_80039F5C *p)
+extern "C" int AssignBlockUpdate(PlyrInfo_t *p)
 {
     Block_800FA300 *pBlock;
-    Object_80039F5C *pTarget;
-    Object_80039F5C *pOther;
-    Message_800F01CC message;
+    PlyrInfo_t *pTarget;
+    PlyrInfo_t *pOther;
+    PlyrStateMsg_t message;
     int active = 0;
 
     PlyrTryQueueMsg62(p, 0, -1);
@@ -8238,7 +8238,7 @@ extern "C" int AssignBlockUpdate(Object_80039F5C *p)
         active = 1;
     }
     if (pTarget) {
-        if (fn_800FA098(p, pTarget) && fn_80125510(p, (Message_800F01CC *)pTarget)) {
+        if (fn_800FA098(p, pTarget) && fn_80125510(p, (PlyrStateMsg_t *)pTarget)) {
             return 0;
         }
         if (pTarget->mpState->mId != 20) {
@@ -8371,7 +8371,7 @@ extern "C" int AssignBlockUpdate(Object_80039F5C *p)
                     alone = 1;
                     count = ScrmGetTeamPlayerCount(ScrmGetDefenseTeam());
                     for (i = 0; i < count; i++) {
-                        Object_80039F5C *pMate = PlyrGet(ScrmGetDefenseTeam(), i);
+                        PlyrInfo_t *pMate = PlyrGet(ScrmGetDefenseTeam(), i);
 
                         if (pMate != p) {
                             int blocking = 0;
@@ -8457,7 +8457,7 @@ extern "C" int AssignBlockUpdate(Object_80039F5C *p)
                 }
             } else {
                 unsigned short chance = p->mRatings[8];
-                Vector_80039F5C pos;
+                Vec3_t pos;
 
                 if (PlyrCtrlGetTeamPad(p->mIdBytes[2]) == 255) {
                     chance = chance + (int)(chance * PlayTrackGetPlayIdRate());
@@ -8581,9 +8581,9 @@ extern "C" void fn_800FAECC(void) {
     count = 0;
     n = ScrmGetTeamPlayerCount(team);
     for (unsigned char i = 0; i < n; i++) {
-        Object_80039F5C *p = PlyrGet(team, i);
+        PlyrInfo_t *p = PlyrGet(team, i);
         unsigned short index;
-        Message_800F01CC *pRoutes;
+        PlyrStateMsg_t *pRoutes;
         int slot;
 
         if (!useAlt) {
@@ -8591,9 +8591,9 @@ extern "C" void fn_800FAECC(void) {
         } else {
             index = PlaySetGetEntry(pTeam, p->mIdBytes[1], 0)->mUnknownB;
         }
-        pRoutes = (Message_800F01CC *)HotRtGetPlayerMessages(PlyrGet(team, index));
+        pRoutes = (PlyrStateMsg_t *)HotRtGetPlayerMessages(PlyrGet(team, index));
         if (!pRoutes) {
-            pRoutes = (Message_800F01CC *)PlayAlignGetRoute(pInfoTeam, team, index);
+            pRoutes = (PlyrStateMsg_t *)PlayAlignGetRoute(pInfoTeam, team, index);
         }
         slot = PlyrStateQueueFind(0, pRoutes, 0x16, 0);
         if (slot != 0xFFFF) {
@@ -8622,7 +8622,7 @@ extern "C" void fn_800FAECC(void) {
         }
     }
     for (unsigned int i = 0; i < 3; i++) {
-        Object_80039F5C *pReceiver = AssignGetCoveringDefender(PlyrGet(ScrmGetOffenseTeam(), pRecord->mUnknown8[i]));
+        PlyrInfo_t *pReceiver = AssignGetCoveringDefender(PlyrGet(ScrmGetOffenseTeam(), pRecord->mUnknown8[i]));
         if (pReceiver) {
             pRecord->mUnknown32[pReceiver->mIdBytes[1]] = i + 1;
             taken[pReceiver->mIdBytes[1]] = 1;
@@ -8644,7 +8644,7 @@ extern "C" void fn_800FAECC(void) {
         if (taken[entries[k].mpPlayer->mIdBytes[1]] == 0) {
             unsigned char tries = 0;
             if (entries[k].mKind > 1 || allowSingle) {
-                Object_80039F5C *pSlot = 0;
+                PlyrInfo_t *pSlot = 0;
                 int done = 0;
                 while (!done && tries <= 2) {
                     pSlot = AssignGetNextSlotPlayer(forward, pSlot);
@@ -8665,7 +8665,7 @@ extern "C" void fn_800FAECC(void) {
 extern "C" void fn_800FB314(void) {
     Record_8011F4E0 *pRecord = AssignPlayInfoGetCover();
     unsigned char count = 0;
-    Object_80039F5C *pBlocked = 0;
+    PlyrInfo_t *pBlocked = 0;
     signed char blocked = -2;
     unsigned char order[3];
     unsigned char i;
@@ -8700,15 +8700,15 @@ extern "C" void fn_800FB314(void) {
 
                 swapped = 0;
                 for (i = 0; i <= last - 1; i++) {
-                    Vector_80039F5C posA;
-                    Vector_80039F5C posB;
-                    Object_80039F5C *pA = PlyrGet(team, order[i]);
-                    Object_80039F5C *pB = PlyrGet(team, order[i + 1]);
+                    Vec3_t posA;
+                    Vec3_t posB;
+                    PlyrInfo_t *pA = PlyrGet(team, order[i]);
+                    PlyrInfo_t *pB = PlyrGet(team, order[i + 1]);
                     float xA;
                     float xB;
 
-                    AssignFindDefenderOnReceiver(pA, (Object_80039F5C *)pA->mpState);
-                    AssignFindDefenderOnReceiver(pB, (Object_80039F5C *)pB->mpState);
+                    AssignFindDefenderOnReceiver(pA, (PlyrInfo_t *)pA->mpState);
+                    AssignFindDefenderOnReceiver(pB, (PlyrInfo_t *)pB->mpState);
                     xA = pA->mMotion.mPos.mX;
                     xB = pB->mMotion.mPos.mX;
                     if (!BallGetCurrentHolder()) {
@@ -8737,7 +8737,7 @@ extern "C" void fn_800FB314(void) {
             } while (swapped == 1);
             total = ScrmGetTeamPlayerCount(ScrmGetDefenseTeam());
             for (i = 0; i < total; i++) {
-                Object_80039F5C *p = PlyrGet(ScrmGetDefenseTeam(), i);
+                PlyrInfo_t *p = PlyrGet(ScrmGetDefenseTeam(), i);
                 unsigned short route = PlyrStateQueueFind(0, p->mpState, 0x16, 0xFFFF);
 
                 if (route != 0xFFFF && pRecord->mUnknown32[p->mIdBytes[1]] != blocked) {
@@ -8788,8 +8788,8 @@ extern "C" void AssignCoverTickSortSlots(void) {
                 swapped = 0;
                 for (i = 0; i < 2; i++) {
 
-                    Object_80039F5C *pA = PlyrGet(team, pRecord->mUnknown12[i]);
-                    Object_80039F5C *pB = PlyrGet(team, pRecord->mUnknown12[i + 1]);
+                    PlyrInfo_t *pA = PlyrGet(team, pRecord->mUnknown12[i]);
+                    PlyrInfo_t *pB = PlyrGet(team, pRecord->mUnknown12[i + 1]);
                     if (pA->mMotion.mPos.mX < pB->mMotion.mPos.mX) {
                         unsigned char t = pRecord->mUnknown12[i];
                         pRecord->mUnknown12[i] = pRecord->mUnknown12[i + 1];
@@ -8802,12 +8802,12 @@ extern "C" void AssignCoverTickSortSlots(void) {
     }
 }
 
-extern "C" void fn_800FB824(Object_80039F5C *p, Object_80039F5C *pOther) {
+extern "C" void fn_800FB824(PlyrInfo_t *p, PlyrInfo_t *pOther) {
     AssignSetCoverTarget(p, pOther);
 }
 
-extern "C" Object_80039F5C *fn_800FB844(Object_80039F5C *p) {
-    Object_80039F5C *pResult = 0;
+extern "C" PlyrInfo_t *fn_800FB844(PlyrInfo_t *p) {
+    PlyrInfo_t *pResult = 0;
     Record_8011F4E0 *pRecord = AssignPlayInfoGetCover();
 
     if (DefCoverIsMatchupMan(p)) {
@@ -8825,7 +8825,7 @@ extern "C" Object_80039F5C *fn_800FB844(Object_80039F5C *p) {
         behind = 1;
         n = ScrmGetTeamPlayerCount(ScrmGetDefenseTeam());
         for (i = 0; i < n; i++) {
-            Object_80039F5C *pOther = PlyrGet(ScrmGetDefenseTeam(), i);
+            PlyrInfo_t *pOther = PlyrGet(ScrmGetDefenseTeam(), i);
             if (pOther != p && DefCoverIsMatchupMan(pOther)) {
                 FieldPoint_t otherPos = AssignGetFormationPos(pOther);
                 if (otherPos.mX > pos.mX) {
@@ -8860,9 +8860,9 @@ extern "C" Object_80039F5C *fn_800FB844(Object_80039F5C *p) {
     return pResult;
 }
 
-extern "C" Object_80039F5C *fn_800FB9D4(Object_80039F5C *p)
+extern "C" PlyrInfo_t *fn_800FB9D4(PlyrInfo_t *p)
 {
-    Object_80039F5C *pResult = 0;
+    PlyrInfo_t *pResult = 0;
     float best = 1000.0f;
 
     if (p) {
@@ -8870,10 +8870,10 @@ extern "C" Object_80039F5C *fn_800FB9D4(Object_80039F5C *p)
         unsigned char i;
 
         for (i = 0; i < count; i++) {
-            Object_80039F5C *pOther = PlyrGet(ScrmGetDefenseTeam(), i);
+            PlyrInfo_t *pOther = PlyrGet(ScrmGetDefenseTeam(), i);
 
             if (pOther->mpState->mId == 22) {
-                Object_80039F5C *pTarget = PlyrRefGetPlayer(&pOther->mUnknown336);
+                PlyrInfo_t *pTarget = PlyrRefGetPlayer(&pOther->mUnknown336);
 
                 if (pTarget && pTarget == p) {
                     FieldPoint_t delta;
@@ -8908,7 +8908,7 @@ extern "C" void AssignCoverReset(void) {
     pRecord->mUnknown6 = 0;
     n = ScrmGetTeamPlayerCount(ScrmGetDefenseTeam());
     for (i = 0; i < n; i++) {
-        Object_80039F5C *p = PlyrGet(ScrmGetDefenseTeam(), i);
+        PlyrInfo_t *p = PlyrGet(ScrmGetDefenseTeam(), i);
         if (p->mpState->mId == 42) {
             Block_800FBAA8 *pBlock = (Block_800FBAA8 *)&p->mUnknown336;
             pBlock->mUnknown36 = 0;
@@ -8916,7 +8916,7 @@ extern "C" void AssignCoverReset(void) {
     }
 }
 
-static inline unsigned char SlotId_800FBB70(Object_80039F5C *p) {
+static inline unsigned char SlotId_800FBB70(PlyrInfo_t *p) {
     if (p) {
         return p->mIdBytes[1];
     }
@@ -8926,9 +8926,9 @@ static inline unsigned char SlotId_800FBB70(Object_80039F5C *p) {
 extern "C" void fn_800FBB70(void) {
     Record_8011F4E0 *pRecord = AssignPlayInfoGetCover();
     unsigned char i = 0;
-    Object_80039F5C *list[4];
+    PlyrInfo_t *list[4];
     FieldPoint_t ball;
-    Object_80039F5C **pp;
+    PlyrInfo_t **pp;
     int mode;
     unsigned int n;
     float x;
@@ -8938,14 +8938,14 @@ extern "C" void fn_800FBB70(void) {
     float low1;
     float low2;
     float low3;
-    Object_80039F5C *pHigh1;
-    Object_80039F5C *pHigh2;
-    Object_80039F5C *pHigh3;
-    Object_80039F5C *pSlot3;
-    Object_80039F5C *pSlot4;
-    Object_80039F5C *pLow3;
-    Object_80039F5C *pLow2;
-    Object_80039F5C *pLow1;
+    PlyrInfo_t *pHigh1;
+    PlyrInfo_t *pHigh2;
+    PlyrInfo_t *pHigh3;
+    PlyrInfo_t *pSlot3;
+    PlyrInfo_t *pSlot4;
+    PlyrInfo_t *pLow3;
+    PlyrInfo_t *pLow2;
+    PlyrInfo_t *pLow1;
 
     ball = ScrmGetBallSpot();
     for (; i < 4; i++) {
@@ -9063,14 +9063,14 @@ extern "C" void fn_800FBB70(void) {
     pRecord->mUnknown5 = 1;
 }
 
-extern "C" Object_80039F5C *AssignFindDefenderOnReceiver(Object_80039F5C *pTarget, Object_80039F5C *pOther) {
+extern "C" PlyrInfo_t *AssignFindDefenderOnReceiver(PlyrInfo_t *pTarget, PlyrInfo_t *pOther) {
     Record_8011F4E0 *pRecord = AssignPlayInfoGetCover();
-    Object_80039F5C *pResult = 0;
+    PlyrInfo_t *pResult = 0;
     unsigned short i;
     unsigned int n = ScrmGetTeamPlayerCount(ScrmGetDefenseTeam());
 
     for (i = 0; i < n; i++) {
-        Object_80039F5C *p = PlyrGet(ScrmGetDefenseTeam(), i);
+        PlyrInfo_t *p = PlyrGet(ScrmGetDefenseTeam(), i);
         unsigned short kind = AssignGetCoverSlot(p, pOther);
         if (kind >= 1 && kind <= 5 && PlyrGet(ScrmGetOffenseTeam(), pRecord->mUnknown8[kind - 1]) == pTarget) {
             pResult = p;
@@ -9080,7 +9080,7 @@ extern "C" Object_80039F5C *AssignFindDefenderOnReceiver(Object_80039F5C *pTarge
     return pResult;
 }
 
-extern "C" unsigned char AssignGetCoverSlot(Object_80039F5C *p, Object_80039F5C *pOther) {
+extern "C" unsigned char AssignGetCoverSlot(PlyrInfo_t *p, PlyrInfo_t *pOther) {
     Record_8011F4E0 *pRecord = AssignPlayInfoGetCover();
     unsigned char value;
 
@@ -9095,13 +9095,13 @@ extern "C" unsigned char AssignGetCoverSlot(Object_80039F5C *p, Object_80039F5C 
     return value;
 }
 
-extern "C" Object_80039F5C *AssignGetCoverReceiver(Object_80039F5C *p, Object_80039F5C *pOther) {
+extern "C" PlyrInfo_t *AssignGetCoverReceiver(PlyrInfo_t *p, PlyrInfo_t *pOther) {
     Record_8011F4E0 *pRecord = AssignPlayInfoGetCover();
     unsigned char slot = AssignGetCoverSlot(p, pOther);
     return PlyrGet(ScrmGetOffenseTeam(), pRecord->mUnknown8[slot - 1]);
 }
 
-extern "C" unsigned char AssignGetReceiverSlot(Object_80039F5C *p) {
+extern "C" unsigned char AssignGetReceiverSlot(PlyrInfo_t *p) {
     Record_8011F4E0 *pRecord = AssignPlayInfoGetCover();
     unsigned char id = p->mIdBytes[1];
     unsigned char i;
@@ -9114,13 +9114,13 @@ extern "C" unsigned char AssignGetReceiverSlot(Object_80039F5C *p) {
     return i;
 }
 
-extern "C" unsigned char AssignCountBlockersRightOf(Object_80039F5C *p) {
+extern "C" unsigned char AssignCountBlockersRightOf(PlyrInfo_t *p) {
     unsigned char count = 0;
     unsigned char i = 0;
     unsigned int n = ScrmGetTeamPlayerCount(ScrmGetDefenseTeam());
 
     for (; i < n; i++) {
-        Object_80039F5C *pOther = PlyrGet(ScrmGetDefenseTeam(), i);
+        PlyrInfo_t *pOther = PlyrGet(ScrmGetDefenseTeam(), i);
         if (PlyrStateQueueFind(0, pOther->mpState, 22, 0xFFFF) != 0xFFFF && pOther != p
             && pOther->mMotion.mPos.mX > p->mMotion.mPos.mX) {
             count++;
@@ -9129,13 +9129,13 @@ extern "C" unsigned char AssignCountBlockersRightOf(Object_80039F5C *p) {
     return count;
 }
 
-extern "C" unsigned char AssignCountBlockersLeftOf(Object_80039F5C *p) {
+extern "C" unsigned char AssignCountBlockersLeftOf(PlyrInfo_t *p) {
     unsigned char count = 0;
     unsigned char i = 0;
     unsigned int n = ScrmGetTeamPlayerCount(ScrmGetDefenseTeam());
 
     for (; i < n; i++) {
-        Object_80039F5C *pOther = PlyrGet(ScrmGetDefenseTeam(), i);
+        PlyrInfo_t *pOther = PlyrGet(ScrmGetDefenseTeam(), i);
         if (PlyrStateQueueFind(0, pOther->mpState, 22, 0xFFFF) != 0xFFFF && pOther != p
             && pOther->mMotion.mPos.mX < p->mMotion.mPos.mX) {
             count++;
@@ -9144,8 +9144,8 @@ extern "C" unsigned char AssignCountBlockersLeftOf(Object_80039F5C *p) {
     return count;
 }
 
-extern "C" void fn_800FC290(Object_80039F5C *p, Block_800FCC24 *pBlock, FieldPoint_t target) {
-    Object_800B26B0 *pMotion = &p->mMotion;
+extern "C" void fn_800FC290(PlyrInfo_t *p, Block_800FCC24 *pBlock, FieldPoint_t target) {
+    Motion_t *pMotion = &p->mMotion;
 
     pBlock->mUnknown32 = 1;
     pBlock->mUnknown4[1].mX = target.mX;
@@ -9184,7 +9184,7 @@ extern "C" void fn_800FC290(Object_80039F5C *p, Block_800FCC24 *pBlock, FieldPoi
     }
 }
 
-extern "C" int fn_800FC4A8(Object_80039F5C *p, Block_800FCC24 *pBlock, int mode) {
+extern "C" int fn_800FC4A8(PlyrInfo_t *p, Block_800FCC24 *pBlock, int mode) {
     int animation;
     float speed;
 
@@ -9222,10 +9222,10 @@ extern "C" int fn_800FC4A8(Object_80039F5C *p, Block_800FCC24 *pBlock, int mode)
     return 0;
 }
 
-extern "C" int fn_800FC648(Object_80039F5C *p, Block_800FCC24 *pBlock) {
-    Object_800B26B0 *pMotion = &p->mMotion;
-    Vector_80039F5C point;
-    Object_80039F5C *pOther;
+extern "C" int fn_800FC648(PlyrInfo_t *p, Block_800FCC24 *pBlock) {
+    Motion_t *pMotion = &p->mMotion;
+    Vec3_t point;
+    PlyrInfo_t *pOther;
     int result;
 
     point.mX = pBlock->mUnknown4[pBlock->mUnknown32].mX;
@@ -9254,7 +9254,7 @@ extern "C" int fn_800FC648(Object_80039F5C *p, Block_800FCC24 *pBlock) {
     return result;
 }
 
-extern "C" int fn_800FC7A0(Object_80039F5C *p, Block_800FCC24 *pBlock) {
+extern "C" int fn_800FC7A0(PlyrInfo_t *p, Block_800FCC24 *pBlock) {
     FieldPoint_t delta;
     int direction;
     float distance;
@@ -9332,7 +9332,7 @@ extern "C" int fn_800FC7A0(Object_80039F5C *p, Block_800FCC24 *pBlock) {
     return 0;
 }
 
-extern "C" int fn_800FCA78(Object_80039F5C *p) {
+extern "C" int fn_800FCA78(PlyrInfo_t *p) {
     Block_800FCC24 *pBlock = (Block_800FCC24 *)&p->mUnknown336;
     FieldPoint_t ball;
     PlayBookFormation_t *pTeam;
@@ -9369,12 +9369,12 @@ extern "C" int fn_800FCA78(Object_80039F5C *p) {
     return 0;
 }
 
-extern "C" int fn_800FCC24(Object_80039F5C *p) {
+extern "C" int fn_800FCC24(PlyrInfo_t *p) {
     int result = 0;
     Block_800FCC24 *pBlock = (Block_800FCC24 *)&p->mUnknown336;
     unsigned int flags = p->mFlags;
     unsigned int state = pBlock->mUnknown0;
-    Message_800F01CC message;
+    PlyrStateMsg_t message;
 
     p->mFlags = flags & ~0x40000;
     switch (state) {
@@ -9444,7 +9444,7 @@ extern "C" int fn_800FCC24(Object_80039F5C *p) {
     return result;
 }
 
-extern "C" int fn_800FCE58(Object_80039F5C *p, Block_800FCC24 *pBlock) {
+extern "C" int fn_800FCE58(PlyrInfo_t *p, Block_800FCC24 *pBlock) {
     FieldPoint_t ball = ScrmGetBallSpot();
     FieldPoint_t target;
     float t;
@@ -9459,20 +9459,20 @@ extern "C" int fn_800FCE58(Object_80039F5C *p, Block_800FCC24 *pBlock) {
     return ((int)(t * (side * 2.1457672e-05f) * 46603.38f) + (int)((1.0f - t) * (up * 2.1457672e-05f) * 46603.38f)) & 0xFFFFFF;
 }
 
-extern "C" int fn_800FCFC0(Object_80039F5C *p) {
+extern "C" int fn_800FCFC0(PlyrInfo_t *p) {
     int result = 0;
 
     if (p->mIdBytes[3] == 1 && p->mpState[1].mId == 18 && AssignPlayHasSlots()) {
         int team = ScrmGetDefenseTeam();
         unsigned char i = 0;
-        Vector_80039F5C *pPos = &p->mMotion.mPos;
+        Vec3_t *pPos = &p->mMotion.mPos;
         FieldPoint_t ball;
         float limit;
 
         ball = ScrmGetBallSpot();
         limit = ball.mY - 1.0f;
         for (; i < 7; i++) {
-            Object_80039F5C *pOther = PlyrGet(team, i);
+            PlyrInfo_t *pOther = PlyrGet(team, i);
             if (pOther && pOther->mMotion.mPos.mY < limit
                 && fabsf(pOther->mMotion.mPos.mX - ball.mX) < 6.0f) {
                 if (pOther->mUnknown1032 == 0) {
@@ -9498,7 +9498,7 @@ extern "C" int fn_800FCFC0(Object_80039F5C *p) {
     return result;
 }
 
-extern "C" void PlyrRunLegClampToField(Object_80039F5C *p, Block_800FD650 *pBlock) {
+extern "C" void PlyrRunLegClampToField(PlyrInfo_t *p, Block_800FD650 *pBlock) {
     float limit = ScrmGetSidelineX() - 1.0f;
     float x = fabsf(p->mMotion.mPos.mX);
     int clamped = 0;
@@ -9526,8 +9526,8 @@ extern "C" void PlyrRunLegClampToField(Object_80039F5C *p, Block_800FD650 *pBloc
     }
 }
 
-extern "C" int PlyrRunLegEnter(Object_80039F5C *p) {
-    Vector_80039F5C *pPos = &p->mMotion.mPos;
+extern "C" int PlyrRunLegEnter(PlyrInfo_t *p) {
+    Vec3_t *pPos = &p->mMotion.mPos;
     Block_800FD650 *pBlock = (Block_800FD650 *)&p->mUnknown336;
     FieldPoint_t offset;
 
@@ -9546,16 +9546,16 @@ extern "C" int PlyrRunLegEnter(Object_80039F5C *p) {
     return 0;
 }
 
-extern "C" int PlyrRunLegExit(Object_80039F5C *p) {
+extern "C" int PlyrRunLegExit(PlyrInfo_t *p) {
     if (p) {
         PlyrRunLegSaveRemaining(p);
     }
     return 1;
 }
 
-extern "C" int PlyrRunLegUpdate(Object_80039F5C *p) {
+extern "C" int PlyrRunLegUpdate(PlyrInfo_t *p) {
     Block_800FD650 *pBlock;
-    Vector_80039F5C *pPos;
+    Vec3_t *pPos;
     int result;
 
     PlyrTryQueueMsg62(p, 0, -1);
@@ -9601,10 +9601,10 @@ extern "C" int PlyrRunLegUpdate(Object_80039F5C *p) {
     return result;
 }
 
-extern "C" int PlyrRunLegSteer(Object_80039F5C *p) {
+extern "C" int PlyrRunLegSteer(PlyrInfo_t *p) {
     int result = 0;
     Block_800FD650 *pBlock = (Block_800FD650 *)&p->mUnknown336;
-    Vector_80039F5C *pPos = &p->mMotion.mPos;
+    Vec3_t *pPos = &p->mMotion.mPos;
 
     if (!(p->mFlags & 0x4000) || p->mpState->mId == 68) {
         FieldPoint_t delta;
@@ -9624,7 +9624,7 @@ extern "C" int PlyrRunLegSteer(Object_80039F5C *p) {
     return result;
 }
 
-extern "C" int PlyrRunLegNotify(Object_80039F5C *p, int mode) {
+extern "C" int PlyrRunLegNotify(PlyrInfo_t *p, int mode) {
     Block_800FD650 *pBlock = (Block_800FD650 *)&p->mUnknown336;
 
     if (mode == 1) {
@@ -9635,7 +9635,7 @@ extern "C" int PlyrRunLegNotify(Object_80039F5C *p, int mode) {
     return 0;
 }
 
-extern "C" void PlyrRunLegEncode(Message_800F01CC *pMessage, Vector_80039F5C *pFrom, FieldPoint_t *pTo) {
+extern "C" void PlyrRunLegEncode(PlyrStateMsg_t *pMessage, Vec3_t *pFrom, FieldPoint_t *pTo) {
     FieldPoint_t delta;
 
     Vec2Sub(&delta, pTo, pFrom);
@@ -9648,7 +9648,7 @@ extern "C" void PlyrRunLegMirrorMessage(State_80039F5C *pState)
     pState->mUnknown2 = ((0x800000 - (pState->mUnknown2 << 17)) & 0xFFFFFF) >> 17;
 }
 
-extern "C" void PlyrRunLegSaveRemaining(Object_80039F5C *p)
+extern "C" void PlyrRunLegSaveRemaining(PlyrInfo_t *p)
 {
     if (p && (p->mpState->mId == 3 || p->mpState->mId == 19)) {
         Block_800FD650 *pBlock = (Block_800FD650 *)&p->mUnknown336;
@@ -9663,7 +9663,7 @@ extern "C" void PlyrRunLegSaveRemaining(Object_80039F5C *p)
     }
 }
 
-extern "C" int AssignGetFormationAngle(Object_80039F5C *p)
+extern "C" int AssignGetFormationAngle(PlyrInfo_t *p)
 {
     PlayBookFormation_t *pTeam = PlayBookGetFormation(p->mIdBytes[2]);
     PlayBookPosition_t *pEntry = &pTeam->mUnknown8.mUnknown84[0][p->mIdBytes[1]];
@@ -9671,7 +9671,7 @@ extern "C" int AssignGetFormationAngle(Object_80039F5C *p)
     return pTeam->mUnknown8.mUnknownF == 1 ? pEntry->mUnknown24 : pEntry->mUnknown20;
 }
 
-extern "C" int fn_800FD828(Object_80039F5C *p)
+extern "C" int fn_800FD828(PlyrInfo_t *p)
 {
     float speed = 0.0f;
     int changed = 0;
@@ -9703,9 +9703,9 @@ extern "C" int fn_800FD828(Object_80039F5C *p)
     return changed;
 }
 
-extern "C" void PlyrLineUpStartMove(Object_80039F5C *p)
+extern "C" void PlyrLineUpStartMove(PlyrInfo_t *p)
 {
-    State_800FDA58 *pState = (State_800FDA58 *)&p->mUnknown336;
+    PlyrLineUpState_t *pState = (PlyrLineUpState_t *)&p->mUnknown336;
     FieldPoint_t point;
     int angle;
     unsigned char state;
@@ -9728,9 +9728,9 @@ extern "C" void PlyrLineUpStartMove(Object_80039F5C *p)
     PhysPushObjects(&p->mMotion, 1.25f);
 }
 
-extern "C" int PlyrLineUpEnter(Object_80039F5C *p)
+extern "C" int PlyrLineUpEnter(PlyrInfo_t *p)
 {
-    State_800FDA58 *pState = (State_800FDA58 *)&p->mUnknown336;
+    PlyrLineUpState_t *pState = (PlyrLineUpState_t *)&p->mUnknown336;
 
     pState->mUnknown48 = 0;
     pState->mUnknown52 = 0;
@@ -9746,7 +9746,7 @@ extern "C" int PlyrLineUpEnter(Object_80039F5C *p)
     return 0;
 }
 
-extern "C" int PlyrLineUpUpdate(Object_80039F5C *p)
+extern "C" int PlyrLineUpUpdate(PlyrInfo_t *p)
 {
     unsigned char state = p->mUnknown2914;
     FieldPoint_t target = {0.0f, 0.0f};
@@ -9872,9 +9872,9 @@ extern "C" int PlyrLineUpUpdate(Object_80039F5C *p)
     return 0;
 }
 
-extern "C" int PlyrLineUpInput(Object_80039F5C *p)
+extern "C" int PlyrLineUpInput(PlyrInfo_t *p)
 {
-    Input_800B6D34 input;
+    PlyrCtrlInput_t input;
 
     if (p->mIdBytes[2] == ScrmGetDefenseTeam()) {
         PlyrCtrlReadInput(p, &input);
@@ -9886,7 +9886,7 @@ extern "C" int PlyrLineUpInput(Object_80039F5C *p)
     return 0;
 }
 
-extern "C" void fn_800FE03C(Object_80039F5C *p, FieldPoint_t *pOut)
+extern "C" void fn_800FE03C(PlyrInfo_t *p, FieldPoint_t *pOut)
 {
     FieldPoint_t base;
     PlayBookFormation_t *pTeam;
@@ -9895,7 +9895,7 @@ extern "C" void fn_800FE03C(Object_80039F5C *p, FieldPoint_t *pOut)
     pTeam = PlayBookGetFormation(p->mIdBytes[2]);
     GetFormationPoint(pTeam, p->mIdBytes[1], pOut);
     if (DefCoverIsMatchupMan(p)) {
-        Object_80039F5C *pOther = fn_800FB844(p);
+        PlyrInfo_t *pOther = fn_800FB844(p);
 
         if (pOther) {
             PlayBookFormation_t *pOtherTeam = PlayBookGetFormation(pOther->mIdBytes[2]);
@@ -9972,20 +9972,20 @@ extern "C" void fn_800FE03C(Object_80039F5C *p, FieldPoint_t *pOut)
     pOut->mY = CLAMP(pOut->mY, 1.0f - ScrmGetEndLineY(), ScrmGetEndLineY() - 1.0f);
 }
 
-extern "C" void AssignAvoidGetPosition(Object_80039F5C *p, Object_80039F5C *pOther, FieldPoint_t *pOut)
+extern "C" void AssignAvoidGetPosition(PlyrInfo_t *p, PlyrInfo_t *pOther, FieldPoint_t *pOut)
 {
     pOut->mX = p->mMotion.mPos.mX;
     pOut->mY = p->mMotion.mPos.mY;
 }
 
-extern "C" void AssignAvoidGetVelocity(Object_80039F5C *p, Object_80039F5C *pOther, FieldPoint_t *pOut)
+extern "C" void AssignAvoidGetVelocity(PlyrInfo_t *p, PlyrInfo_t *pOther, FieldPoint_t *pOut)
 {
     pOut->mX = p->mMotion.mUnknown40;
     pOut->mY = p->mMotion.mUnknown44;
 }
 
 extern "C" {
-void fn_800FE444(Object_80039F5C *p, int angle, FieldPoint_t *point, float length)
+void fn_800FE444(PlyrInfo_t *p, int angle, FieldPoint_t *point, float length)
 {
     FieldPoint_t delta;
     int to;
@@ -10012,13 +10012,13 @@ void fn_800FE444(Object_80039F5C *p, int angle, FieldPoint_t *point, float lengt
 }
 
 extern "C" {
-void fn_800FE564(Object_80039F5C *p, Object_80039F5C *other, Object_80039F5C *target, float limit)
+void fn_800FE564(PlyrInfo_t *p, PlyrInfo_t *other, PlyrInfo_t *target, float limit)
 {
     FieldPoint_t a;
     FieldPoint_t b;
     FieldPoint_t av;
     FieldPoint_t bv;
-    State_800FDA58 *state;
+    PlyrLineUpState_t *state;
     float base;
     float radius;
     float dx;
@@ -10035,7 +10035,7 @@ void fn_800FE564(Object_80039F5C *p, Object_80039F5C *other, Object_80039F5C *ta
 
     AssignAvoidGetPosition(p, other, &a);
     AssignAvoidGetPosition(other, p, &b);
-    state = (State_800FDA58 *)&p->mUnknown336;
+    state = (PlyrLineUpState_t *)&p->mUnknown336;
     if (Vec2Distance(&a, &b) >= limit) {
         return;
     }
@@ -10115,7 +10115,7 @@ void fn_800FE564(Object_80039F5C *p, Object_80039F5C *other, Object_80039F5C *ta
 }
 
 extern "C" {
-void AssignAvoidGetGoalDistTime(Object_80039F5C *p, FieldPoint_t *point, float *value, float *distance, float *time)
+void AssignAvoidGetGoalDistTime(PlyrInfo_t *p, FieldPoint_t *point, float *value, float *distance, float *time)
 {
     *distance = Vec2Distance(point, &p->mMotion.mPos);
     *distance = *distance > 15.0f ? 15.0f : *distance;
@@ -10128,9 +10128,9 @@ void AssignAvoidGetGoalDistTime(Object_80039F5C *p, FieldPoint_t *point, float *
 }
 
 extern "C" {
-void AssignRescanAvoidance(Object_80039F5C *p, FieldPoint_t *point, float *speed)
+void AssignRescanAvoidance(PlyrInfo_t *p, FieldPoint_t *point, float *speed)
 {
-    State_800FDA58 *s = (State_800FDA58 *)&p->mUnknown336;
+    PlyrLineUpState_t *s = (PlyrLineUpState_t *)&p->mUnknown336;
     float distance;
     float time;
     FieldPoint_t goal;
@@ -10167,10 +10167,10 @@ void AssignRescanAvoidance(Object_80039F5C *p, FieldPoint_t *point, float *speed
             int i;
 
             for (i = 0; i < count; i++) {
-                Object_80039F5C *other = PlyrGet((unsigned char)team, (unsigned short)i);
+                PlyrInfo_t *other = PlyrGet((unsigned char)team, (unsigned short)i);
 
                 if (other != p) {
-                    fn_800FE564(p, other, (Object_80039F5C *)point, distance);
+                    fn_800FE564(p, other, (PlyrInfo_t *)point, distance);
                 }
             }
         }
@@ -10179,11 +10179,11 @@ void AssignRescanAvoidance(Object_80039F5C *p, FieldPoint_t *point, float *speed
 }
 
 extern "C" {
-void fn_800FEB60(Object_80039F5C *p, FieldPoint_t *point, float *speed)
+void fn_800FEB60(PlyrInfo_t *p, FieldPoint_t *point, float *speed)
 {
     float distance;
     float time;
-    State_800FDA58 *s;
+    PlyrLineUpState_t *s;
     FieldPoint_t direction;
     FieldPoint_t normal;
     FieldPoint_t projected;
@@ -10197,7 +10197,7 @@ void fn_800FEB60(Object_80039F5C *p, FieldPoint_t *point, float *speed)
     float scale;
 
     AssignAvoidGetGoalDistTime(p, point, speed, &distance, &time);
-    s = (State_800FDA58 *)&p->mUnknown336;
+    s = (PlyrLineUpState_t *)&p->mUnknown336;
     if (s->mUnknown40 >= time) {
         return;
     }
@@ -10243,7 +10243,7 @@ void fn_800FEB60(Object_80039F5C *p, FieldPoint_t *point, float *speed)
 }
 
 extern "C" {
-float fn_800FEDBC(State_800FDA58 *s, Object_80039F5C *p, float distance)
+float fn_800FEDBC(PlyrLineUpState_t *s, PlyrInfo_t *p, float distance)
 {
     FieldPoint_t goal;
     int mode;
@@ -10292,22 +10292,22 @@ float fn_800FEDBC(State_800FDA58 *s, Object_80039F5C *p, float distance)
 }
 
 extern "C" {
-int PlyrGotoPointEnter(Object_80039F5C *p)
+int PlyrGotoPointEnter(PlyrInfo_t *p)
 {
     FieldPoint_t point;
     point.mX=(float)(signed char)p->mpState->mUnknown1*0.25f;
     point.mY=(float)(signed char)p->mpState->mUnknown2*0.5f;
-    fn_800FF598((State_800FDA58 *)&p->mUnknown336,p,&point,p->mpState->mUnknown3[0]<<16,-1.0f);
+    fn_800FF598((PlyrLineUpState_t *)&p->mUnknown336,p,&point,p->mpState->mUnknown3[0]<<16,-1.0f);
     return 0;
 }
 }
 
 extern "C" {
-int PlyrGotoPointUpdate(Object_80039F5C *p)
+int PlyrGotoPointUpdate(PlyrInfo_t *p)
 {
     int mode = GamePlayGetMode();
     int special = mode == 4;
-    State_800FDA58 *s = (State_800FDA58 *)&p->mUnknown336;
+    PlyrLineUpState_t *s = (PlyrLineUpState_t *)&p->mUnknown336;
     FieldPoint_t point;
     FieldPoint_t delta;
     float distance;
@@ -10434,9 +10434,9 @@ int PlyrGotoPointUpdate(Object_80039F5C *p)
 }
 }
 
-extern "C" int PlyrMoveToPointNotify(Object_80039F5C *p, int a)
+extern "C" int PlyrMoveToPointNotify(PlyrInfo_t *p, int a)
 {
-    State_800FDA58 *pState = (State_800FDA58 *)&p->mUnknown336;
+    PlyrLineUpState_t *pState = (PlyrLineUpState_t *)&p->mUnknown336;
 
     if (a == 1) {
         pState->mUnknown4 = (pState->mUnknown4 + 0x800000) & 0xFFFFFF;
@@ -10451,7 +10451,7 @@ extern "C" int PlyrMoveToPointNotify(Object_80039F5C *p, int a)
 }
 
 extern "C" {
-void fn_800FF598(State_800FDA58 *s, Object_80039F5C *p, FieldPoint_t *point, int angle, float value)
+void fn_800FF598(PlyrLineUpState_t *s, PlyrInfo_t *p, FieldPoint_t *point, int angle, float value)
 {
     s->mUnknown0 = 0;
     s->mUnknown8 = point->mX;
@@ -10491,10 +10491,10 @@ void fn_800FF598(State_800FDA58 *s, Object_80039F5C *p, FieldPoint_t *point, int
 }
 
 extern "C" {
-void PlyrSnapToMovePoint(Object_80039F5C *p)
+void PlyrSnapToMovePoint(PlyrInfo_t *p)
 {
-    State_800FDA58 *s=(State_800FDA58 *)&p->mUnknown336;
-    Object_800B26B0 *motion = &p->mMotion;
+    PlyrLineUpState_t *s=(PlyrLineUpState_t *)&p->mUnknown336;
+    Motion_t *motion = &p->mMotion;
 
     motion->mPos.mX = s->mUnknown8;
     motion->mPos.mY = s->mUnknown12;
@@ -10518,7 +10518,7 @@ void PlyrSnapToMovePoint(Object_80039F5C *p)
 }
 }
 
-extern "C" int PlyrLinemanSetEnter(Object_80039F5C *p)
+extern "C" int PlyrLinemanSetEnter(PlyrInfo_t *p)
 {
     State_800FF7A8 *pState = (State_800FF7A8 *)&p->mUnknown336;
 
@@ -10531,7 +10531,7 @@ extern "C" int PlyrLinemanSetEnter(Object_80039F5C *p)
 }
 
 extern "C" {
-int PlyrLinemanSetUpdate(Object_80039F5C *p)
+int PlyrLinemanSetUpdate(PlyrInfo_t *p)
 {
     PlyrTryQueueMsg62(p, 0, -1);
     if (p->mUnknown560.mUnknown53 != 0) {
@@ -10549,27 +10549,27 @@ extern "C" int PlyrLinemanSetExit() {
 }
 
 extern "C" {
-void fn_800FF868(Object_80039F5C *p,State_800FFDFC *,Object_80039F5C *other)
+void fn_800FF868(PlyrInfo_t *p,State_800FFDFC *,PlyrInfo_t *other)
 {
     FieldPoint_t delta;Vec2Sub(&delta,&other->mMotion.mPos,&p->mMotion.mPos);
     PlyrTurnSetTarget(p,MathArcTan2(delta.mY,delta.mX)&0xFFFFFF,1,0,0.5f);PlyrTrackLookAtPlayer(p,other);
 }
 }
 
-extern "C" void fn_800FF8DC(Object_80039F5C *p, State_800FFDFC *pState)
+extern "C" void fn_800FF8DC(PlyrInfo_t *p, State_800FFDFC *pState)
 {
     PlyrTrackStopLook(p);
 }
 
 extern "C" {
-void PlyrEscortGetOffset(Object_80039F5C *p, float *out)
+void PlyrEscortGetOffset(PlyrInfo_t *p, float *out)
 {
     State_80039F5C *state = p->mpState;
 
     out[0] = (float)(signed char)state->mUnknown1 * 0.0625f;
     out[1] = (float)(signed char)state->mUnknown2 * 0.0625f;
     if (MiniGameGetType() == 2) {
-        Vector_80039F5C ball;
+        Vec3_t ball;
 
         BallGetPosition(BallGetCurrent(), &ball);
         if (p->mMotion.mPos.mX > ball.mX + 2.0f) {
@@ -10586,7 +10586,7 @@ void PlyrEscortGetOffset(Object_80039F5C *p, float *out)
 }
 
 extern "C" {
-int fn_800FFA10(Object_80039F5C *p, Object_80039F5C *other)
+int fn_800FFA10(PlyrInfo_t *p, PlyrInfo_t *other)
 {
     State_80039F5C *state = other->mpState;
     int result = 1;
@@ -10599,7 +10599,7 @@ int fn_800FFA10(Object_80039F5C *p, Object_80039F5C *other)
         if (Vec2Distance(&p->mMotion.mPos, &other->mMotion.mPos) > 9.0f
             || p->mMotion.mPos.mY > other->mMotion.mPos.mY) {
             if (MiniGameGetType() != 2 || ScrmTestPlayFlag(20) != 0) {
-                Message_800F01CC message;
+                PlyrStateMsg_t message;
 
                 result = 0;
                 memset(&message, 0, 4);
@@ -10610,7 +10610,7 @@ int fn_800FFA10(Object_80039F5C *p, Object_80039F5C *other)
         break;
     case 25:
         if (state->mUnknown2 == 9) {
-            Message_800F01CC message;
+            PlyrStateMsg_t message;
 
             memset(&message, 0, 4);
             if (state->mUnknown1 == p->mIdBytes[1]) {
@@ -10631,7 +10631,7 @@ extern "C" {
 // FAKEMATCH: empty release form of a debug hook (stripped debug code); only PlyrCalcCarrierOffsetPoint calls it.
 static inline void _DebugPoint(FieldPoint_t *) {}
 
-void PlyrCalcCarrierOffsetPoint(Object_80039F5C *p, Object_80039F5C *other, float *value, FieldPoint_t *out)
+void PlyrCalcCarrierOffsetPoint(PlyrInfo_t *p, PlyrInfo_t *other, float *value, FieldPoint_t *out)
 {
     float factor;
 
@@ -10684,7 +10684,7 @@ void PlyrCalcCarrierOffsetPoint(Object_80039F5C *p, Object_80039F5C *other, floa
 }
 
 extern "C" {
-void fn_800FFD2C(Object_80039F5C *p, FieldPoint_t *point)
+void fn_800FFD2C(PlyrInfo_t *p, FieldPoint_t *point)
 {
     FieldPoint_t delta;
     int angle;
@@ -10704,7 +10704,7 @@ void fn_800FFD2C(Object_80039F5C *p, FieldPoint_t *point)
 }
 }
 
-extern "C" int PlyrEscortEnter(Object_80039F5C *p)
+extern "C" int PlyrEscortEnter(PlyrInfo_t *p)
 {
     State_800FFDFC *pState = (State_800FFDFC *)&p->mUnknown336;
 
@@ -10713,11 +10713,11 @@ extern "C" int PlyrEscortEnter(Object_80039F5C *p)
     return 0;
 }
 
-extern "C" int PlyrEscortUpdate(Object_80039F5C *p)
+extern "C" int PlyrEscortUpdate(PlyrInfo_t *p)
 {
-    Object_80039F5C *pOther = BallGetCurrentHolder();
+    PlyrInfo_t *pOther = BallGetCurrentHolder();
     State_800FFDFC *pState = (State_800FFDFC *)&p->mUnknown336;
-    Message_800F01CC message;
+    PlyrStateMsg_t message;
     FieldPoint_t point;
 
     if (PlyrTryQueueMsg62(p, 0, -1) != 0) {
@@ -10751,7 +10751,7 @@ extern "C" int PlyrEscortUpdate(Object_80039F5C *p)
     return 0;
 }
 
-extern "C" int PlyrEscortExit(Object_80039F5C *p)
+extern "C" int PlyrEscortExit(PlyrInfo_t *p)
 {
     fn_800FF8DC(p, (State_800FFDFC *)&p->mUnknown336);
     return 1;
@@ -10762,7 +10762,7 @@ extern "C" void PlyrEscortMirrorMessage(State_80039F5C *pState)
     pState->mUnknown1 = -pState->mUnknown1;
 }
 
-extern "C" int PlyrBallReleaseHasBall(Object_80039F5C *p)
+extern "C" int PlyrBallReleaseHasBall(PlyrInfo_t *p)
 {
     if (MiniGameGetType() == 1) {
         int result = 0;
@@ -10776,9 +10776,9 @@ extern "C" int PlyrBallReleaseHasBall(Object_80039F5C *p)
 }
 
 extern "C" {
-int AssignPassIsLaneClear(Object_80039F5C *p, int angle, int mode)
+int AssignPassIsLaneClear(PlyrInfo_t *p, int angle, int mode)
 {
-    Vector_80039F5C point;
+    Vec3_t point;
     unsigned char filter[3] = {2, 10, 11};
     int result = 1;
 
@@ -10796,7 +10796,7 @@ int AssignPassIsLaneClear(Object_80039F5C *p, int angle, int mode)
 }
 }
 
-extern "C" int AssignIsInBlockState(Object_80039F5C *p)
+extern "C" int AssignIsInBlockState(PlyrInfo_t *p)
 {
     int result = 0;
 
@@ -10814,7 +10814,7 @@ extern "C" int AssignIsInBlockState(Object_80039F5C *p)
 }
 
 extern "C" {
-void fn_8010016C(Object_80039F5C *p, FieldPoint_t *point, Object_80039F5C *other, float speed)
+void fn_8010016C(PlyrInfo_t *p, FieldPoint_t *point, PlyrInfo_t *other, float speed)
 {
     float chance = (float)other->mRatings[6] * 0.00392156886f;
     FieldPoint_t middle;
@@ -10837,7 +10837,7 @@ void fn_8010016C(Object_80039F5C *p, FieldPoint_t *point, Object_80039F5C *other
     team = ScrmGetDefenseTeam();
     count = ScrmGetActivePlayerCount(team);
     for (i = 0; i < count; i++) {
-        Object_80039F5C *candidate = PlyrGet(team, (unsigned short)i);
+        PlyrInfo_t *candidate = PlyrGet(team, (unsigned short)i);
         FieldPoint_t pos;
         FieldPoint_t offset;
         FieldPoint_t future;
@@ -10871,14 +10871,14 @@ void fn_8010016C(Object_80039F5C *p, FieldPoint_t *point, Object_80039F5C *other
 }
 
 extern "C" {
-int AssignPassPredictReceiver(Ball_t *ball, Object_80039F5C *p, float value, Vector_80039F5C *out)
+int AssignPassPredictReceiver(Ball_t *ball, PlyrInfo_t *p, float value, Vec3_t *out)
 {
-    Vector_80039F5C pos;
-    Vector_80039F5C velocity = *(Vector_80039F5C *)&p->mMotion.mUnknown40;
-    Vector_80039F5C ballPos;
+    Vec3_t pos;
+    Vec3_t velocity = *(Vec3_t *)&p->mMotion.mUnknown40;
+    Vec3_t ballPos;
     State_80039F5C *queue = p->mpState;
     State_80039F5C *state;
-    Object_800B26B0 *motion = &p->mMotion;
+    Motion_t *motion = &p->mMotion;
     int angle = motion->mUnknown32;
     float speed = motion->mUnknown28;
 
@@ -10954,10 +10954,10 @@ int AssignPassPredictReceiver(Ball_t *ball, Object_80039F5C *p, float value, Vec
 }
 
 extern "C" {
-void AssignPassGetTargetPoint(Ball_t *ball, Object_80039F5C *p, Object_80039F5C *other, float value,
-                 Vector_80039F5C *out, unsigned char *kind)
+void AssignPassGetTargetPoint(Ball_t *ball, PlyrInfo_t *p, PlyrInfo_t *other, float value,
+                 Vec3_t *out, unsigned char *kind)
 {
-    Object_800B26B0 *motion = &other->mMotion;
+    Motion_t *motion = &other->mMotion;
 
     switch (*kind) {
     case 1:
@@ -10973,8 +10973,8 @@ void AssignPassGetTargetPoint(Ball_t *ball, Object_80039F5C *p, Object_80039F5C 
     case 0:
     case 4:
     case 6: {
-        Vector_80039F5C velocity = *(Vector_80039F5C *)&motion->mUnknown40;
-        Vector_80039F5C pos = motion->mPos;
+        Vec3_t velocity = *(Vec3_t *)&motion->mUnknown40;
+        Vec3_t pos = motion->mPos;
         float speed = motion->mUnknown28;
         State_80039F5C *state = other->mpState;
 
@@ -11020,7 +11020,7 @@ void AssignPassGetTargetPoint(Ball_t *ball, Object_80039F5C *p, Object_80039F5C 
 }
 
 extern "C" {
-void AssignPassGetAccuracyScales(Object_80039F5C *p,int,float *a,float *b)
+void AssignPassGetAccuracyScales(PlyrInfo_t *p,int,float *a,float *b)
 {
     float rating=1.0f-(float)p->mRatings[6]*0.00392156886f;
     *a=1.0f-lbl_803EAEA8*rating;*b=1.0f-lbl_803EAEAC*rating;
@@ -11033,7 +11033,7 @@ extern "C" unsigned int AssignRandomAngle(void)
 }
 
 extern "C" {
-void AssignPassGetErrorRadius(Object_80039F5C *p,float *out,float *maximum,float a,float b,float c)
+void AssignPassGetErrorRadius(PlyrInfo_t *p,float *out,float *maximum,float a,float b,float c)
 {
     if(out && maximum) {
         a += (1.0f - (float)p->mRatings[6] * 0.00392156886f) * 0.3f + 0.05f;
@@ -11045,12 +11045,12 @@ void AssignPassGetErrorRadius(Object_80039F5C *p,float *out,float *maximum,float
 }
 
 extern "C" {
-void AssignPassApplyError(Object_80039F5C *p, float, Vector_80039F5C *point, FieldPoint_t *offset, float factor, float skill)
+void AssignPassApplyError(PlyrInfo_t *p, float, Vec3_t *point, FieldPoint_t *offset, float factor, float skill)
 {
     float error = 0.0f;
     float amount = 0.0f;
     float maximum = 0.0f;
-    Vector_80039F5C delta;
+    Vec3_t delta;
     FieldPoint_t combined;
     FieldPoint_t unused;
     FieldPoint_t final;
@@ -11094,9 +11094,9 @@ void AssignPassApplyError(Object_80039F5C *p, float, Vector_80039F5C *point, Fie
 }
 
 extern "C" {
-Object_80039F5C *fn_80100EA0(Object_80039F5C *p, int angle)
+PlyrInfo_t *fn_80100EA0(PlyrInfo_t *p, int angle)
 {
-    Object_80039F5C *players[3];
+    PlyrInfo_t *players[3];
     unsigned char active;
     FieldPoint_t center;
     FieldPoint_t delta;
@@ -11104,7 +11104,7 @@ Object_80039F5C *fn_80100EA0(Object_80039F5C *p, int angle)
     FieldPoint_t maximum;
     unsigned char i;
     int best;
-    Object_80039F5C *result;
+    PlyrInfo_t *result;
 
     minimum.mX = 100.0f;
     minimum.mY = 100.0f;
@@ -11114,8 +11114,8 @@ Object_80039F5C *fn_80100EA0(Object_80039F5C *p, int angle)
         unsigned int index = PlayBookGetReceiver(p->mIdBytes[2], i, &active);
 
         if (index != 255 && active) {
-            Object_80039F5C *other = PlyrGet(p->mIdBytes[2], (unsigned short)index);
-            Vector_80039F5C *pos = &other->mMotion.mPos;
+            PlyrInfo_t *other = PlyrGet(p->mIdBytes[2], (unsigned short)index);
+            Vec3_t *pos = &other->mMotion.mPos;
 
             players[i] = other;
             if (pos->mX < minimum.mX) {
@@ -11155,14 +11155,14 @@ Object_80039F5C *fn_80100EA0(Object_80039F5C *p, int angle)
 }
 
 extern "C" {
-void AssignPassRecordPressure(Object_80039F5C *p)
+void AssignPassRecordPressure(PlyrInfo_t *p)
 {
     int team=ScrmGetDefenseTeam(),n=ScrmGetTeamPlayerCount(team);
     for(unsigned int i=0;(int)i<n;++i) {
-        Object_80039F5C *other=PlyrGet(team,(unsigned char)i);
+        PlyrInfo_t *other=PlyrGet(team,(unsigned char)i);
         FieldPoint_t delta;Vec2Sub(&delta,&other->mMotion.mPos,&p->mMotion.mPos);
         if(!(Vec2Magnitude(&delta)>=2.5f)) {
-            Record_800B15FC *record=GameEventNewRecord();PlyrRefSetPlayer(other,&record->mUnknown0);
+            GameEventRecord_t *record=GameEventNewRecord();PlyrRefSetPlayer(other,&record->mUnknown0);
             record->mUnknownC=p->mMotion.mPos.mX;record->mUnknown10=p->mMotion.mPos.mY;record->mUnknown14=33;
             GameEventCommit();return;
         }
@@ -11171,13 +11171,13 @@ void AssignPassRecordPressure(Object_80039F5C *p)
 }
 
 extern "C" {
-void fn_80101130(Object_80039F5C *p, Object_80039F5C *other, unsigned short *out)
+void fn_80101130(PlyrInfo_t *p, PlyrInfo_t *other, unsigned short *out)
 {
     Directions_8012430C values;
     unsigned char best;
     unsigned int facing;
     Lookup_8012078C *lookup;
-    Object_80039F5C *receiver;
+    PlyrInfo_t *receiver;
     FieldPoint_t delta;
     unsigned int octant;
     int difference;
@@ -11226,7 +11226,7 @@ void fn_80101130(Object_80039F5C *p, Object_80039F5C *other, unsigned short *out
 }
 
 extern "C" {
-void AssignPassGetSidelinePoint(Object_80039F5C *p,FieldPoint_t *point,int *angle)
+void AssignPassGetSidelinePoint(PlyrInfo_t *p,FieldPoint_t *point,int *angle)
 {
     if(point && angle) {
         point->mX=ScrmGetSidelineX()+14.0f;
@@ -11239,7 +11239,7 @@ void AssignPassGetSidelinePoint(Object_80039F5C *p,FieldPoint_t *point,int *angl
 }
 
 extern "C" {
-void AssignPassGetEndZonePoint(Object_80039F5C *p,FieldPoint_t *point,int *angle)
+void AssignPassGetEndZonePoint(PlyrInfo_t *p,FieldPoint_t *point,int *angle)
 {
     if(point && angle) {
         FieldPoint_t target;target.mX=0.0f;
@@ -11251,16 +11251,16 @@ void AssignPassGetEndZonePoint(Object_80039F5C *p,FieldPoint_t *point,int *angle
 }
 
 extern "C" {
-void AssignPassGetReceiverLead(Object_80039F5C *p, unsigned char *kind, FieldPoint_t *point, int *angle)
+void AssignPassGetReceiverLead(PlyrInfo_t *p, unsigned char *kind, FieldPoint_t *point, int *angle)
 {
-    Vector_80039F5C target;
+    Vec3_t target;
 
     target.mX = target.mY = target.mZ = 0.0f;
     if (point && angle && kind) {
-        State_800FDA58 *state = (State_800FDA58 *)&p->mUnknown336;
+        PlyrLineUpState_t *state = (PlyrLineUpState_t *)&p->mUnknown336;
         Ball_t *ball = BallFindHeldBy(p);
         Record_8011F4F8 *record = AssignPlayInfoGetBallRelease(state->mUnknown3Byte);
-        Object_80039F5C *other = PlyrGet(p->mIdBytes[2], (unsigned char)record->mUnknownA[0]);
+        PlyrInfo_t *other = PlyrGet(p->mIdBytes[2], (unsigned char)record->mUnknownA[0]);
         float speed;
 
         if (state->mUnknown0Bytes[0]) {
@@ -11285,7 +11285,7 @@ void AssignPassGetReceiverLead(Object_80039F5C *p, unsigned char *kind, FieldPoi
 }
 
 extern "C" {
-void AssignPassGetFacingTarget(Object_80039F5C *p, unsigned char *kind, FieldPoint_t *point, int *angle)
+void AssignPassGetFacingTarget(PlyrInfo_t *p, unsigned char *kind, FieldPoint_t *point, int *angle)
 {
     if (!p || !kind || !point || !angle) {
         return;
@@ -11315,7 +11315,7 @@ void AssignPassGetFacingTarget(Object_80039F5C *p, unsigned char *kind, FieldPoi
 }
 
 extern "C" {
-void AssignPassSetAnimCode(Object_80039F5C *p, int mode, FieldPoint_t *point)
+void AssignPassSetAnimCode(PlyrInfo_t *p, int mode, FieldPoint_t *point)
 {
     if (!p) {
         return;
@@ -11335,9 +11335,9 @@ void AssignPassSetAnimCode(Object_80039F5C *p, int mode, FieldPoint_t *point)
         p->mUnknown1008.mUnknown1 = 4;
         break;
     default: {
-        State_800FDA58 *state = (State_800FDA58 *)&p->mUnknown336;
+        PlyrLineUpState_t *state = (PlyrLineUpState_t *)&p->mUnknown336;
         Record_8011F4F8 *record = AssignPlayInfoGetBallRelease(state->mUnknown3Byte);
-        Object_80039F5C *other = 0;
+        PlyrInfo_t *other = 0;
         float distance;
 
         if (record && (unsigned char)record->mUnknownA[0] != 15) {
@@ -11361,7 +11361,7 @@ void AssignPassSetAnimCode(Object_80039F5C *p, int mode, FieldPoint_t *point)
 }
 }
 
-extern "C" int AssignPassPickAnim(Object_80039F5C *p, List_801018B4 *pList, int a, int b, int *pOut)
+extern "C" int AssignPassPickAnim(PlyrInfo_t *p, List_801018B4 *pList, int a, int b, int *pOut)
 {
     int flag = p->mUnknown2913 == 0;
     int bestScore = -1;
@@ -11434,7 +11434,7 @@ extern "C" int AssignPassPickAnim(Object_80039F5C *p, List_801018B4 *pList, int 
     return bestIndex;
 }
 
-extern "C" void AssignGetPassAccuracy(Object_80039F5C *p, float *pOut)
+extern "C" void AssignGetPassAccuracy(PlyrInfo_t *p, float *pOut)
 {
     if (p && pOut) {
         short rating = p->mRatings[6];
@@ -11444,7 +11444,7 @@ extern "C" void AssignGetPassAccuracy(Object_80039F5C *p, float *pOut)
     }
 }
 
-extern "C" int PlyrBallReleaseStartAnim(Object_80039F5C *p)
+extern "C" int PlyrBallReleaseStartAnim(PlyrInfo_t *p)
 {
     int flag = p->mUnknown776 == 1;
     unsigned char saved = p->mUnknown1008.mUnknown0;
@@ -11470,7 +11470,7 @@ extern "C" int PlyrBallReleaseStartAnim(Object_80039F5C *p)
     return result;
 }
 
-extern "C" int PlyrBallReleasePickSide(Object_80039F5C *p)
+extern "C" int PlyrBallReleasePickSide(PlyrInfo_t *p)
 {
     int flag = p->mUnknown776 == 1;
 
@@ -11481,10 +11481,10 @@ extern "C" int PlyrBallReleasePickSide(Object_80039F5C *p)
     return flag ? 3 : 1;
 }
 
-extern "C" int PlyrBallReleaseEnter(Object_80039F5C *p)
+extern "C" int PlyrBallReleaseEnter(PlyrInfo_t *p)
 {
-    Object_80039F5C *pOther = 0;
-    State_800FDA58 *pState;
+    PlyrInfo_t *pOther = 0;
+    PlyrLineUpState_t *pState;
     Record_8011F4F8 *pRequest;
     AnimChannel_t *pChannels;
     unsigned char hasBall;
@@ -11495,7 +11495,7 @@ extern "C" int PlyrBallReleaseEnter(Object_80039F5C *p)
     if (GamePlayGetMode() != 3 || PlyrBallReleaseHasBall(p) == 0) {
         return 1;
     }
-    pState = (State_800FDA58 *)&p->mUnknown336;
+    pState = (PlyrLineUpState_t *)&p->mUnknown336;
     pState->mUnknown3Byte = BallGetIndex(BallFindHeldBy(p));
     pRequest = AssignPlayInfoGetBallRelease(pState->mUnknown3Byte);
     p->mFlags &= ~0x1000;
@@ -11612,7 +11612,7 @@ extern "C" int PlyrBallReleaseEnter(Object_80039F5C *p)
     return 0;
 }
 
-extern "C" int PlyrBallReleaseUpdate(Object_80039F5C *p)
+extern "C" int PlyrBallReleaseUpdate(PlyrInfo_t *p)
 {
     State_801021C0 *pState = (State_801021C0 *)&p->mUnknown336;
 
@@ -11659,7 +11659,7 @@ extern "C" int PlyrBallReleaseUpdate(Object_80039F5C *p)
             }
         }
     } else {
-        Object_80039F5C *pOther;
+        PlyrInfo_t *pOther;
 
         pState->mUnknown4++;
         pOther = PlyrRefGetPlayer(&p->mUnknown560.mUnknown40);
@@ -11673,7 +11673,7 @@ extern "C" int PlyrBallReleaseUpdate(Object_80039F5C *p)
                 }
                 pState->mUnknown2 = 1;
                 if (PlyrContactSendPush(p, pOther) == 1) {
-                    Record_800B15FC *pEvent = GameEventNewRecord();
+                    GameEventRecord_t *pEvent = GameEventNewRecord();
 
                     PlyrRefSetPlayer(pOther, &pEvent->mUnknown0);
                     pEvent->mUnknownC = p->mMotion.mPos.mX;
@@ -11699,7 +11699,7 @@ extern "C" int PlyrBallReleaseUpdate(Object_80039F5C *p)
     return 0;
 }
 
-extern "C" int PlyrBallReleaseExit(Object_80039F5C *p)
+extern "C" int PlyrBallReleaseExit(PlyrInfo_t *p)
 {
     State_80102470 *pState = (State_80102470 *)&p->mUnknown336;
     unsigned int flags;
@@ -11721,9 +11721,9 @@ extern "C" int PlyrBallReleaseExit(Object_80039F5C *p)
     return 0;
 }
 
-extern "C" void PlyrBallReleaseStart(Object_80039F5C *p, int kind, int b, int c, int d)
+extern "C" void PlyrBallReleaseStart(PlyrInfo_t *p, int kind, int b, int c, int d)
 {
-    Message_800F01CC message;
+    PlyrStateMsg_t message;
 
     p->mUnknown512.mUnknown14 = 0;
     PlayerMoveBegin(p, d, 15);
@@ -11738,7 +11738,7 @@ extern "C" void PlyrBallReleaseStart(Object_80039F5C *p, int kind, int b, int c,
     }
     switch (kind) {
     case 4: {
-        Record_800B15FC *pRecord;
+        GameEventRecord_t *pRecord;
 
         PlyrStateQueuePush(0, p->mpState, &message, p);
         pRecord = GameEventNewRecord();
@@ -11763,13 +11763,13 @@ extern "C" void PlyrBallReleaseStart(Object_80039F5C *p, int kind, int b, int c,
     }
 }
 
-extern "C" int PlyrBallReleaseInput(Object_80039F5C *p)
+extern "C" int PlyrBallReleaseInput(PlyrInfo_t *p)
 {
     State_80102664 *pState = (State_80102664 *)&p->mUnknown336;
     Record_8011F4F8 *pRecord = AssignPlayInfoGetBallRelease(pState->mUnknown3);
 
     if (pState->mUnknown0 == 1 && pRecord->mUnknownAByte != 15) {
-        Input_800B6D34 input;
+        PlyrCtrlInput_t input;
         unsigned char i;
         unsigned int bit;
 
@@ -11795,9 +11795,9 @@ extern "C" int PlyrBallReleaseInput(Object_80039F5C *p)
     return 0;
 }
 
-extern "C" int QbPassInput(Object_80039F5C *p)
+extern "C" int QbPassInput(PlyrInfo_t *p)
 {
-    Input_800B6D34 input;
+    PlyrCtrlInput_t input;
     int d = 0;
     unsigned char i;
 
@@ -11818,7 +11818,7 @@ extern "C" int QbPassInput(Object_80039F5C *p)
             unsigned int bit;
 
             if (input.mUnknown94 & 8) {
-                Object_80039F5C *pTarget = fn_80100EA0(p, p->mMotion.mFacing);
+                PlyrInfo_t *pTarget = fn_80100EA0(p, p->mMotion.mFacing);
 
                 PassIconsHide();
                 PassIconsClearReplayFlag();
@@ -11874,7 +11874,7 @@ extern "C" int QbPassInput(Object_80039F5C *p)
 }
 
 extern "C" int PlayerPassAnimFacingCallback(List_801018B4_80102A78 *pList, unsigned short animation, void *pData, AnimChannel_t *pEntries,
-                           Object_80039F5C *p, unsigned int mode)
+                           PlyrInfo_t *p, unsigned int mode)
 {
     Entry_801018B4_80102A78 *pEntry = 0;
     int delta = 0;
@@ -11948,17 +11948,17 @@ extern "C" int PlayerPassAnimFacingCallback(List_801018B4_80102A78 *pList, unsig
     return 0;
 }
 
-extern "C" void fn_80102D78(Object_80039F5C *p)
+extern "C" void fn_80102D78(PlyrInfo_t *p)
 {
     int result[2] = {0, 0};
-    Object_80039F5C *pTarget = 0;
+    PlyrInfo_t *pTarget = 0;
     Ball_t *pBall = BallFindHeldBy(p);
     Record_8011F4F8 *pRecord = AssignPlayInfoGetBallRelease(BallGetIndex(pBall));
-    Record_800B15FC *pEvent;
-    Vector_80039F5C ball;
-    Vector_80039F5C delta;
-    Vector_80039F5C velocity;
-    Vector_80039F5C target;
+    GameEventRecord_t *pEvent;
+    Vec3_t ball;
+    Vec3_t delta;
+    Vec3_t velocity;
+    Vec3_t target;
     float speed;
     float spin;
     float random;
@@ -12039,8 +12039,8 @@ extern "C" void fn_80102D78(Object_80039F5C *p)
         /* fall through */
     case 1:
     case 7: {
-        Object_800B26B0 *pMotion = &pTarget->mMotion;
-        Vector_80039F5C *pPos;
+        Motion_t *pMotion = &pTarget->mMotion;
+        Vec3_t *pPos;
         float limit;
         float distance;
         float ratio;
@@ -12049,7 +12049,7 @@ extern "C" void fn_80102D78(Object_80039F5C *p)
         if (pRecord->mUnknown1D == 1 || pRecord->mUnknown1D == 7) {
             AssignPassPredictReceiver(pBall, pTarget, speed, &target);
         } else {
-            Vector_80039F5C offset;
+            Vec3_t offset;
             int angle;
             float length;
 
@@ -12100,7 +12100,7 @@ extern "C" void fn_80102D78(Object_80039F5C *p)
             }
         }
         {
-            Object_80039F5C *pNearest = PlyrFindNearest(&pTarget->mMotion.mPos, 0, ScrmGetDefenseTeam());
+            PlyrInfo_t *pNearest = PlyrFindNearest(&pTarget->mMotion.mPos, 0, ScrmGetDefenseTeam());
 
             ReplayEventAdd(gpReplay, 5, pNearest, &pNearest->mMotion.mPos, &pNearest->mMotion.mFacing);
         }
@@ -12141,7 +12141,7 @@ extern "C" void fn_80102D78(Object_80039F5C *p)
     case 3:
         speed = gFrameTimeScale * 0.37f;
         if (pRecord->mUnknownAByte != 15) {
-            Object_80039F5C *pReceiver = PlyrGet(p->mIdBytes[2], pRecord->mUnknownAByte);
+            PlyrInfo_t *pReceiver = PlyrGet(p->mIdBytes[2], pRecord->mUnknownAByte);
 
             if (pReceiver->mMotion.mPos.mX > ScrmGetSidelineX() - 8.0f) {
                 target.mX = pReceiver->mMotion.mPos.mX + 14.0f;
@@ -12192,13 +12192,13 @@ extern "C" void fn_80102D78(Object_80039F5C *p)
     pRecord->mUnknownB = 0;
 }
 
-extern "C" void fn_801039D8(Object_80039F5C *p)
+extern "C" void fn_801039D8(PlyrInfo_t *p)
 {
-    Object_80039F5C *pTarget = 0;
+    PlyrInfo_t *pTarget = 0;
     Ball_t *pBall = BallFindHeldBy(p);
     Record_8011F4F8 *pRecord = AssignPlayInfoGetBallRelease(BallGetIndex(pBall));
-    Record_800B15FC *pEvent;
-    Vector_80039F5C velocity;
+    GameEventRecord_t *pEvent;
+    Vec3_t velocity;
 
     PassIconsHide();
     PassIconsClearReplayFlag();
@@ -12255,7 +12255,7 @@ extern "C" void fn_801039D8(Object_80039F5C *p)
     pRecord->mUnknownB = 0;
 }
 
-extern "C" int PlyrBallReleasePerform(Object_80039F5C *p)
+extern "C" int PlyrBallReleasePerform(PlyrInfo_t *p)
 {
     Record_8011F4F8 *pRecord = AssignPlayInfoGetBallRelease(BallGetIndex(BallFindHeldBy(p)));
 
@@ -12277,10 +12277,10 @@ extern "C" int PlyrBallReleasePerform(Object_80039F5C *p)
     return 1;
 }
 
-extern "C" int AssignIsPassTarget(Object_80039F5C *p)
+extern "C" int AssignIsPassTarget(PlyrInfo_t *p)
 {
     int result = 0;
-    Object_80039F5C *pOther = BallGetCurrentHolder();
+    PlyrInfo_t *pOther = BallGetCurrentHolder();
 
     if (pOther != 0) {
         State_80039F5C *pState = pOther->mpState;
@@ -12292,9 +12292,9 @@ extern "C" int AssignIsPassTarget(Object_80039F5C *p)
     return result;
 }
 
-extern "C" float AssignGetPassSpeed(Object_80039F5C *p, Object_80039F5C *pOther, float scale, short *pCount)
+extern "C" float AssignGetPassSpeed(PlyrInfo_t *p, PlyrInfo_t *pOther, float scale, short *pCount)
 {
-    Vector_80039F5C delta;
+    Vec3_t delta;
     float factor = 0.0f;
     float distance;
     float spread;
@@ -12319,10 +12319,10 @@ extern "C" float AssignGetPassSpeed(Object_80039F5C *p, Object_80039F5C *pOther,
     return result;
 }
 
-extern "C" void fn_80103F80(Ball_t *pBall, Vector_80039F5C pos, Vector_80039F5C velocity, float speed,
-                            int angle, float ballSpeed, Vector_80039F5C *pOut, Object_80039F5C *p)
+extern "C" void fn_80103F80(Ball_t *pBall, Vec3_t pos, Vec3_t velocity, float speed,
+                            int angle, float ballSpeed, Vec3_t *pOut, PlyrInfo_t *p)
 {
-    Vector_80039F5C ball;
+    Vec3_t ball;
     FieldPoint_t delta;
     int behind;
     int running;
@@ -12392,7 +12392,7 @@ extern "C" void fn_80103F80(Ball_t *pBall, Vector_80039F5C pos, Vector_80039F5C 
                    : (pOut->mX > ScrmGetSidelineX() - 1.0f ? ScrmGetSidelineX() - 1.0f : pOut->mX);
 }
 
-extern "C" void fn_80104328(Object_80039F5C *p, unsigned int count, int *pTime, Vector_80039F5C *pPos, int *pAngle)
+extern "C" void fn_80104328(PlyrInfo_t *p, unsigned int count, int *pTime, Vec3_t *pPos, int *pAngle)
 {
     State_80039F5C *pQueue = p->mpState;
     float speed = PlyrMoveGetRatedSpeed(p, 1.0f, 1.0f);
@@ -12441,7 +12441,7 @@ extern "C" void fn_80104328(Object_80039F5C *p, unsigned int count, int *pTime, 
                 *pTime += PlayerCutGetAnimLength(type);
                 pPos->mX += offset.mX;
                 pPos->mY += offset.mY;
-                *pAngle += PlayerCutGetMessageTurn((Message_800F01CC *)pEntry);
+                *pAngle += PlayerCutGetMessageTurn((PlyrStateMsg_t *)pEntry);
             }
         } else if (pEntry->mId == 19) {
             float distance = (unsigned int)pEntry->mUnknown1 * 0.125f;
@@ -12455,7 +12455,7 @@ extern "C" void fn_80104328(Object_80039F5C *p, unsigned int count, int *pTime, 
     }
 }
 
-extern "C" int fn_801045BC(Object_80039F5C *p)
+extern "C" int fn_801045BC(PlyrInfo_t *p)
 {
     int result = 0;
 
@@ -12469,7 +12469,7 @@ extern "C" int fn_801045BC(Object_80039F5C *p)
     return result;
 }
 
-extern "C" int fn_80104610(Object_80039F5C *p)
+extern "C" int fn_80104610(PlyrInfo_t *p)
 {
     int result = 0;
 
@@ -12479,7 +12479,7 @@ extern "C" int fn_80104610(Object_80039F5C *p)
     return result;
 }
 
-extern "C" int fn_80104688(Object_80039F5C *p)
+extern "C" int fn_80104688(PlyrInfo_t *p)
 {
     int result = 4;
     float value;
@@ -12494,7 +12494,7 @@ extern "C" int fn_80104688(Object_80039F5C *p)
     return result;
 }
 
-extern "C" int PitchPickSide(Object_80039F5C *p, Object_80039F5C *pOther)
+extern "C" int PitchPickSide(PlyrInfo_t *p, PlyrInfo_t *pOther)
 {
     int result = 0;
 
@@ -12519,9 +12519,9 @@ extern "C" int fn_801047C8(void)
     return result;
 }
 
-extern "C" void AssignClampTargetBehindBall(Object_80039F5C *p, Object_80039F5C *pOther, Ball_t *pBall, Vector_80039F5C *pTarget)
+extern "C" void AssignClampTargetBehindBall(PlyrInfo_t *p, PlyrInfo_t *pOther, Ball_t *pBall, Vec3_t *pTarget)
 {
-    Vector_80039F5C ball;
+    Vec3_t ball;
     int clamp;
 
     BallGetPosition(pBall, &ball);
@@ -12537,9 +12537,9 @@ extern "C" void AssignClampTargetBehindBall(Object_80039F5C *p, Object_80039F5C 
     }
 }
 
-extern "C" void AssignClampTargetInsideSideline(Object_80039F5C *p, Ball_t *pBall, Vector_80039F5C *pTarget)
+extern "C" void AssignClampTargetInsideSideline(PlyrInfo_t *p, Ball_t *pBall, Vec3_t *pTarget)
 {
-    Vector_80039F5C ball;
+    Vec3_t ball;
     float over;
 
     BallGetPosition(pBall, &ball);
@@ -12556,7 +12556,7 @@ extern "C" void AssignClampTargetInsideSideline(Object_80039F5C *p, Ball_t *pBal
     }
 }
 
-extern "C" void AssignScatterByRating(Object_80039F5C *p, Vector_80039F5C *pOut) {
+extern "C" void AssignScatterByRating(PlyrInfo_t *p, Vec3_t *pOut) {
     float rating = p->mRatings[6] / 255.0f;
     float range = (1.0f - rating * 0.5f) * 2.0f;
 
@@ -12566,7 +12566,7 @@ extern "C" void AssignScatterByRating(Object_80039F5C *p, Vector_80039F5C *pOut)
     }
 }
 
-extern "C" void PitchScatterTarget(Object_80039F5C *p, float scale, int angle, FieldPoint_t *pPoint, float *pValue) {
+extern "C" void PitchScatterTarget(PlyrInfo_t *p, float scale, int angle, FieldPoint_t *pPoint, float *pValue) {
     if (scale == 0.0f) {
         scale = p->mUnknown560.mUnknown28 / (gPlyrMoveFwdSpeed * 100621.117f);
     }
@@ -12584,11 +12584,11 @@ extern "C" void PitchScatterTarget(Object_80039F5C *p, float scale, int angle, F
     }
 }
 
-extern "C" void AssignNudgeUpfield(Vector_80039F5C *p) {
+extern "C" void AssignNudgeUpfield(Vec3_t *p) {
     p->mY += 1.0f;
 }
 
-extern "C" void AssignGetLeadVelocity(Object_80039F5C *p, Vector_80039F5C *pOut) {
+extern "C" void AssignGetLeadVelocity(PlyrInfo_t *p, Vec3_t *pOut) {
     State_80039F5C *pState = p->mpState;
     float speed;
 
@@ -12612,23 +12612,23 @@ extern "C" void AssignGetLeadVelocity(Object_80039F5C *p, Vector_80039F5C *pOut)
     pOut->mZ = 0.0f;
 }
 
-extern "C" void AssignPredictPosition(Object_80039F5C *p, Vector_80039F5C *pOut, float scale) {
-    Vector_80039F5C v;
+extern "C" void AssignPredictPosition(PlyrInfo_t *p, Vec3_t *pOut, float scale) {
+    Vec3_t v;
 
     AssignGetLeadVelocity(p, &v);
     Vec3Scale(pOut, &v, scale);
     Vec3Add(pOut, pOut, &p->mMotion.mPos);
 }
 
-extern "C" float PitchGetBallSpeed(Object_80039F5C *p, Object_80039F5C *pOther)
+extern "C" float PitchGetBallSpeed(PlyrInfo_t *p, PlyrInfo_t *pOther)
 {
     unsigned int frames;
-    Vector_80039F5C *pPos;
-    Vector_80039F5C *pOtherPos;
+    Vec3_t *pPos;
+    Vec3_t *pOtherPos;
     float count;
     float time;
     float gain;
-    Vector_80039F5C ahead;
+    Vec3_t ahead;
 
     if (AssignPlayInfoGetPassRecord()->mUnknown4 == 12) {
         frames = _Assign_uPitchFramesShort;
@@ -12648,11 +12648,11 @@ extern "C" float PitchGetBallSpeed(Object_80039F5C *p, Object_80039F5C *pOther)
     return time < time + gain ? time + gain : time;
 }
 
-extern "C" void PitchStartAnim(Object_80039F5C *p)
+extern "C" void PitchStartAnim(PlyrInfo_t *p)
 {
     FieldPoint_t goal;
     Record_8011F518 *pRecord;
-    Object_80039F5C *pOther;
+    PlyrInfo_t *pOther;
     unsigned short animation;
 
     PlyrResetAnimKeys(p);
@@ -12665,7 +12665,7 @@ extern "C" void PitchStartAnim(Object_80039F5C *p)
     } else if (pRecord->mUnknown4 == 11 || pRecord->mUnknown4 == 9 || pRecord->mUnknown4 == 10 ||
                pRecord->mUnknown4 == 2 || pRecord->mUnknown4 == 3 || pRecord->mUnknown4 == 4 ||
                pRecord->mUnknown4 == 5) {
-        Vector_80039F5C target;
+        Vec3_t target;
         FieldPoint_t dir;
 
         animation = pRecord->mUnknown4 != 10 ? 135 : 177;
@@ -12754,9 +12754,9 @@ extern "C" void PitchStartAnim(Object_80039F5C *p)
     p->mFlags &= ~4;
 }
 
-extern "C" float AssignGetBallTimeToPoint(Ball_t *pBall, Vector_80039F5C *pTarget, float speed)
+extern "C" float AssignGetBallTimeToPoint(Ball_t *pBall, Vec3_t *pTarget, float speed)
 {
-    Vector_80039F5C delta;
+    Vec3_t delta;
     float time;
     float clamped;
 
@@ -12774,13 +12774,13 @@ extern "C" float AssignGetBallTimeToPoint(Ball_t *pBall, Vector_80039F5C *pTarge
     return clamped * gFrameTimeScale;
 }
 
-extern "C" void PitchGetCatchPoint(int mode, Ball_t *pBall, Object_80039F5C *p, Object_80039F5C *pOther, float speed, Vector_80039F5C *pTarget, int unused)
+extern "C" void PitchGetCatchPoint(int mode, Ball_t *pBall, PlyrInfo_t *p, PlyrInfo_t *pOther, float speed, Vec3_t *pTarget, int unused)
 {
-    Vector_80039F5C delta;
-    Vector_80039F5C ball;
-    Vector_80039F5C hand;
-    Vector_80039F5C handDir;
-    Vector_80039F5C velocity;
+    Vec3_t delta;
+    Vec3_t ball;
+    Vec3_t hand;
+    Vec3_t handDir;
+    Vec3_t velocity;
     float distance;
     float runSpeed;
     int angle;
@@ -12808,7 +12808,7 @@ extern "C" void PitchGetCatchPoint(int mode, Ball_t *pBall, Object_80039F5C *p, 
     pTarget->mY = pTarget->mY >= pOther->mMotion.mPos.mY ? pTarget->mY : pOther->mMotion.mPos.mY;
 }
 
-extern "C" int PitchIsTargetFree(Object_80039F5C *p) {
+extern "C" int PitchIsTargetFree(PlyrInfo_t *p) {
     switch (p->mpState->mId) {
     case 5:
     case 10:
@@ -12824,20 +12824,20 @@ extern "C" int PitchIsTargetFree(Object_80039F5C *p) {
     return 1;
 }
 
-extern "C" Object_80039F5C *PitchFindTarget(Object_80039F5C *p, int aggressive, FieldPoint_t *pOut)
+extern "C" PlyrInfo_t *PitchFindTarget(PlyrInfo_t *p, int aggressive, FieldPoint_t *pOut)
 {
     float bestScore = 0.0f;
     unsigned int count = ScrmGetTeamPlayerCount(p->mIdBytes[2]);
-    Object_80039F5C *pBest = 0;
+    PlyrInfo_t *pBest = 0;
     int anyDepth = 0;
     unsigned char i;
 
     for (i = 0; i < count; i++) {
-        Object_80039F5C *pOther;
+        PlyrInfo_t *pOther;
         float distance;
         float score;
         float stamina;
-        Vector_80039F5C target;
+        Vec3_t target;
         FieldPoint_t spot;
         Ball_t *pBall;
         int side;
@@ -12893,17 +12893,17 @@ extern "C" Object_80039F5C *PitchFindTarget(Object_80039F5C *p, int aggressive, 
     return pBest;
 }
 
-extern "C" void PitchTrackReach(Object_80039F5C *p, Vector_80039F5C *pTarget, Reach_80105630 *pReach)
+extern "C" void PitchTrackReach(PlyrInfo_t *p, Vec3_t *pTarget, Reach_80105630 *pReach)
 {
     int done = 0;
     Record_8011F518 *pRecord = AssignPlayInfoGetPassRecord();
-    Object_80039F5C *pOther = PlyrRefGetPlayer(&pRecord->mUnknown0);
+    PlyrInfo_t *pOther = PlyrRefGetPlayer(&pRecord->mUnknown0);
 
     if (pOther != 0) {
         Ball_t *pBall = BallGet(pReach->mBall);
         char name[10];
-        Vector_80039F5C shoulder;
-        Vector_80039F5C dir;
+        Vec3_t shoulder;
+        Vec3_t dir;
         unsigned int now;
         float t;
         int turn;
@@ -12936,13 +12936,13 @@ extern "C" void PitchTrackReach(Object_80039F5C *p, Vector_80039F5C *pTarget, Re
     }
 }
 
-extern "C" int PitchEnter(Object_80039F5C *p) {
-    Message_800F01CC message;
-    Vector_80039F5C ball;
+extern "C" int PitchEnter(PlyrInfo_t *p) {
+    PlyrStateMsg_t message;
+    Vec3_t ball;
     FieldPoint_t delta;
     State_80105898 *pState = (State_80105898 *)&p->mUnknown336;
     Record_8011F518 *pRecord = AssignPlayInfoGetPassRecord();
-    Object_80039F5C *pTarget = PlyrGet(p->mIdBytes[2], p->mpState->mUnknown1);
+    PlyrInfo_t *pTarget = PlyrGet(p->mIdBytes[2], p->mpState->mUnknown1);
     int kind = 3;
 
     BallGetPosition(BallGetCurrent(), &ball);
@@ -12988,7 +12988,7 @@ extern "C" int PitchEnter(Object_80039F5C *p) {
     return 0;
 }
 
-extern "C" int PitchUpdate(Object_80039F5C *p) {
+extern "C" int PitchUpdate(PlyrInfo_t *p) {
     int result = 0;
     Record_8011F518 *pRecord = AssignPlayInfoGetPassRecord();
     State_80105898 *pState = (State_80105898 *)&p->mUnknown336;
@@ -12997,7 +12997,7 @@ extern "C" int PitchUpdate(Object_80039F5C *p) {
         return 1;
     }
     if (p->mFlags & 1) {
-        Object_80039F5C *pOther;
+        PlyrInfo_t *pOther;
 
         p->mFlags &= ~1;
         pState->mUnknown1 = 1;
@@ -13063,7 +13063,7 @@ extern "C" int PitchUpdate(Object_80039F5C *p) {
     return result;
 }
 
-extern "C" void PitchMirrorMessage(Message_800F01CC *pMessage) {
+extern "C" void PitchMirrorMessage(PlyrStateMsg_t *pMessage) {
     PlayBookFormation_t *pObject;
     unsigned int count;
     unsigned char i;
@@ -13083,12 +13083,12 @@ extern "C" void PitchMirrorMessage(Message_800F01CC *pMessage) {
     }
 }
 
-extern "C" int PitchIsTargetValid(Object_80039F5C *p, Object_80039F5C *pTarget, int kind) {
+extern "C" int PitchIsTargetValid(PlyrInfo_t *p, PlyrInfo_t *pTarget, int kind) {
     int result = 1;
     Ball_t *pBall = BallGetCurrent();
     unsigned char count = BallGetStateFrames(pBall);
     int state = BallStateGetPrev(pBall, 0);
-    Vector_80039F5C target;
+    Vec3_t target;
 
     if (count <= 21 && state == 4) {
         result = 0;
@@ -13109,7 +13109,7 @@ extern "C" int PitchIsTargetValid(Object_80039F5C *p, Object_80039F5C *pTarget, 
     return result;
 }
 
-extern "C" int PitchIsReadyToRelease(Object_80039F5C *p, Ball_t *pBall, float time) {
+extern "C" int PitchIsReadyToRelease(PlyrInfo_t *p, Ball_t *pBall, float time) {
     int ready = 0;
     Reach_80105630 *pReach = 0;
     Record_8011F518 *pRecord = AssignPlayInfoGetPassRecord();
@@ -13146,12 +13146,12 @@ extern "C" int PitchIsReadyToRelease(Object_80039F5C *p, Ball_t *pBall, float ti
     return pReach != 0;
 }
 
-extern "C" void PitchReleaseBall(Object_80039F5C *p, Ball_t *pBall) {
-    Vector_80039F5C target;
-    Vector_80039F5C velocity;
+extern "C" void PitchReleaseBall(PlyrInfo_t *p, Ball_t *pBall) {
+    Vec3_t target;
+    Vec3_t velocity;
     float speed;
     Record_8011F518 *pRecord = AssignPlayInfoGetPassRecord();
-    Object_80039F5C *pTarget = PlyrRefGetPlayer(&pRecord->mUnknown0);
+    PlyrInfo_t *pTarget = PlyrRefGetPlayer(&pRecord->mUnknown0);
 
     if (pRecord->mUnknown4 == 8) {
         BallReleaseStill(pBall, 2, 0);
@@ -13166,7 +13166,7 @@ extern "C" void PitchReleaseBall(Object_80039F5C *p, Ball_t *pBall) {
         BallSetTarget(pBall, pTarget);
     } else if (!(pRecord->mUnknown4 == 10 || pRecord->mUnknown4 == 1 || pRecord->mUnknown4 == 13 ||
                  pRecord->mUnknown4 == 3 || pRecord->mUnknown4 == 5 || pRecord->mUnknown4 == 7)) {
-        Record_800B15FC *pEvent;
+        GameEventRecord_t *pEvent;
 
         CatchLoadAnimLists(2);
         BallRelease(pBall, 3, 0);
@@ -13209,16 +13209,16 @@ extern "C" void PitchReleaseBall(Object_80039F5C *p, Ball_t *pBall) {
     }
 }
 
-extern "C" int PitchStart(Object_80039F5C *p, int a) {
+extern "C" int PitchStart(PlyrInfo_t *p, int a) {
     int result = 0;
-    Object_80039F5C *pTarget = PitchFindTarget(p, 1, 0);
+    PlyrInfo_t *pTarget = PitchFindTarget(p, 1, 0);
 
     if (pTarget == 0) {
         if (MiniGameGetType() == 0) {
             BallReleaseStill(BallGetCurrent(), 3, 1);
         }
     } else if (PitchIsTargetValid(p, pTarget, 11)) {
-        Message_800F01CC message;
+        PlyrStateMsg_t message;
 
         result = 1;
         memset(&message, 0, 4);
@@ -13232,9 +13232,9 @@ extern "C" int PitchStart(Object_80039F5C *p, int a) {
     return result;
 }
 
-extern "C" int PitchStartFromAction(Object_80039F5C *p, int a) {
+extern "C" int PitchStartFromAction(PlyrInfo_t *p, int a) {
     int result = 0;
-    Object_80039F5C *pTarget = PitchFindTarget(p, a, 0);
+    PlyrInfo_t *pTarget = PitchFindTarget(p, a, 0);
 
     if (pTarget != 0 && PitchIsTargetValid(p, pTarget, 11) && fn_80106618(p)) {
         AssignSetPassRecord(AssignPlayInfoGetPassRecord(), pTarget, 6, 11);
@@ -13245,7 +13245,7 @@ extern "C" int PitchStartFromAction(Object_80039F5C *p, int a) {
     return result;
 }
 
-extern "C" int fn_80106618(Object_80039F5C *p) {
+extern "C" int fn_80106618(PlyrInfo_t *p) {
     int *pValue;
 
     switch (p->mUnknown776) {
@@ -13265,7 +13265,7 @@ extern "C" int fn_80106618(Object_80039F5C *p) {
     return 0;
 }
 
-extern "C" void AssignSetPassRecord(Record_8011F518 *pRecord, Object_80039F5C *p, int a, int b) {
+extern "C" void AssignSetPassRecord(Record_8011F518 *pRecord, PlyrInfo_t *p, int a, int b) {
     PlyrRefSetPlayer(p, &pRecord->mUnknown0);
     pRecord->mUnknown4 = b;
     pRecord->mUnknown5 = a;
@@ -13273,38 +13273,38 @@ extern "C" void AssignSetPassRecord(Record_8011F518 *pRecord, Object_80039F5C *p
     pRecord->mUnknown12 = 0;
 }
 
-extern "C" int PitchIsLaneClear(Object_80039F5C *p, Object_80039F5C *pTarget, int kind) {
+extern "C" int PitchIsLaneClear(PlyrInfo_t *p, PlyrInfo_t *pTarget, int kind) {
     unsigned char filter[2] = {1, 0x11};
     int result = 1;
 
     if (kind == 9) {
         Ball_t *pBall = BallGetCurrent();
-        Vector_80039F5C pos;
-        Vector_80039F5C target;
+        Vec3_t pos;
+        Vec3_t target;
 
         PitchGetCatchPoint(6, pBall, p, pTarget, PitchGetBallSpeed(p, pTarget), &target, 0);
         pos.mX = p->mMotion.mPos.mX;
         pos.mY = p->mMotion.mPos.mY;
         pos.mZ = p->mMotion.mPos.mZ;
-        Vec3ScaleAcc(&pos, (Vector_80039F5C *)&p->mMotion.mUnknown40, 40.0f);
+        Vec3ScaleAcc(&pos, (Vec3_t *)&p->mMotion.mUnknown40, 40.0f);
         result = AssignIsPathClear(p, &pos, &target, 0, _Assign_fPitchLaneMargin, _Assign_fPitchLaneWidth, (Filter_801248D4 *)filter, pTarget);
     }
     return result;
 }
 
-extern "C" int PitchExit(Object_80039F5C *p) {
+extern "C" int PitchExit(PlyrInfo_t *p) {
     if (BallFindHeldBy(p) == BallGetCurrent()) {
         BallSetCurrentTarget(0);
     }
     return 1;
 }
 
-extern "C" int fn_801067D8(Object_80039F5C *p) {
+extern "C" int fn_801067D8(PlyrInfo_t *p) {
     return AssignDirGetTotalCost(p, 6) < lbl_803EAEF4;
 }
 
-extern "C" int fn_8010680C(Table_80089904 *pTable, unsigned short key, void *pRecord, AnimChannel_t *pEntries,
-                           Object_80039F5C *p, unsigned int phase) {
+extern "C" int fn_8010680C(AnimFileStateAnimList_t *pTable, unsigned short key, void *pRecord, AnimChannel_t *pEntries,
+                           PlyrInfo_t *p, unsigned int phase) {
     Turn_8010680C *pTurn = (Turn_8010680C *)AnimStGetStateData(p->mpUnknown792, key);
 
     switch (phase) {
@@ -13354,12 +13354,12 @@ extern "C" int fn_8010680C(Table_80089904 *pTable, unsigned short key, void *pRe
     return 0;
 }
 
-extern "C" void PlyrPlayBallReadThrow(Object_80039F5C *p) {
+extern "C" void PlyrPlayBallReadThrow(PlyrInfo_t *p) {
     Block_800F4A74_80104C9C *pBlock = (Block_800F4A74_80104C9C *)&p->mUnknown336;
     Ball_t *pBall = BallGet(pBlock->mUnknown64);
-    Object_80039F5C *pCarrier;
-    Vector_80039F5C pos;
-    Vector_80039F5C landing;
+    PlyrInfo_t *pCarrier;
+    Vec3_t pos;
+    Vec3_t landing;
     FieldPoint_t delta;
     int heading;
     int angle;
@@ -13408,13 +13408,13 @@ extern "C" void PlyrPlayBallReadThrow(Object_80039F5C *p) {
     }
 }
 
-extern "C" void AssignBlockUpdatePassCoverage(Object_80039F5C *p, Block_800F4A74_80104C9C *pBlock) {
+extern "C" void AssignBlockUpdatePassCoverage(PlyrInfo_t *p, Block_800F4A74_80104C9C *pBlock) {
     Ball_t *pBall = BallGet(pBlock->mUnknown64);
-    Object_80039F5C *pOther = BallGetTarget(pBall);
+    PlyrInfo_t *pOther = BallGetTarget(pBall);
     int result = pBlock->mUnknown49;
-    Vector_80039F5C start;
-    Vector_80039F5C target;
-    Vector_80039F5C velocity;
+    Vec3_t start;
+    Vec3_t target;
+    Vec3_t velocity;
     FieldPoint_t delta;
     FieldPoint_t apart;
     FieldPoint_t ahead;
@@ -13600,7 +13600,7 @@ extern "C" void AssignBlockUpdatePassCoverage(Object_80039F5C *p, Block_800F4A74
         unsigned char i;
 
         for (i = 0; i < count; i++) {
-            Object_80039F5C *pMate = PlyrGet(p->mIdBytes[2], i);
+            PlyrInfo_t *pMate = PlyrGet(p->mIdBytes[2], i);
 
             if (pMate != p) {
                 FieldPoint_t gap;
@@ -13620,8 +13620,8 @@ extern "C" void AssignBlockUpdatePassCoverage(Object_80039F5C *p, Block_800F4A74
         unsigned char i;
 
         for (i = 0; i < count; i++) {
-            Object_80039F5C *pMate = PlyrGet(p->mIdBytes[2], i);
-            Object_80039F5C *pMark = fn_800FB9D4(pOther);
+            PlyrInfo_t *pMate = PlyrGet(p->mIdBytes[2], i);
+            PlyrInfo_t *pMark = fn_800FB9D4(pOther);
 
             if (pMate != p) {
                 FieldPoint_t gap;
@@ -13649,13 +13649,13 @@ extern "C" void AssignBlockUpdatePassCoverage(Object_80039F5C *p, Block_800F4A74
     }
 }
 
-extern "C" void fn_801074B4(Object_80039F5C *p, Points_800F3A6C *pInfo) {
-    Object_800B26B0 *pMotion;
+extern "C" void fn_801074B4(PlyrInfo_t *p, Points_800F3A6C *pInfo) {
+    Motion_t *pMotion;
     FieldPoint_t delta;
     int angle;
     float distance;
     float strength;
-    Object_80039F5C *pOther = BallGetTarget(pInfo->mpUnknown0);
+    PlyrInfo_t *pOther = BallGetTarget(pInfo->mpUnknown0);
 
     if (pOther == 0) {
         return;
@@ -13697,12 +13697,12 @@ extern "C" void fn_801074B4(Object_80039F5C *p, Points_800F3A6C *pInfo) {
 extern "C" void PlyrPlayBallGetBallInfo(Points_800F3A6C *pInfo, int index) {
     pInfo->mpUnknown0 = BallGet(index);
     BallGetLandingPoint(pInfo->mpUnknown0, &pInfo->mUnknown4);
-    BallSolveFallToHeight(pInfo->mpUnknown0, 1.5f, &pInfo->mUnknown48, (Vector_80039F5C *)&pInfo->mUnknown40);
+    BallSolveFallToHeight(pInfo->mpUnknown0, 1.5f, &pInfo->mUnknown48, (Vec3_t *)&pInfo->mUnknown40);
     BallGetVelocity(pInfo->mpUnknown0, &pInfo->mUnknown28);
     BallGetPosition(pInfo->mpUnknown0, &pInfo->mUnknown16);
 }
 
-extern "C" void PlyrPlayBallGetGeometry(Object_80039F5C *pA, Object_80039F5C *pB, Result_801076F0 *pOut, Input_801076F0 *pIn) {
+extern "C" void PlyrPlayBallGetGeometry(PlyrInfo_t *pA, PlyrInfo_t *pB, Result_801076F0 *pOut, Input_801076F0 *pIn) {
     FieldPoint_t delta;
 
     Vec2Sub(&pOut->mUnknown0, &pIn->mUnknown16, &pB->mMotion.mPos);
@@ -13718,7 +13718,7 @@ extern "C" void PlyrPlayBallGetGeometry(Object_80039F5C *pA, Object_80039F5C *pB
     pOut->mUnknown40 = Vec2Magnitude(&delta);
 }
 
-extern "C" void PlyrPlayBallCheckInFront(Object_80039F5C *p, Object_80039F5C *pOther, Block_800F4A74_801077D8 *pBlock, Info_800F3A6C *pInfo,
+extern "C" void PlyrPlayBallCheckInFront(PlyrInfo_t *p, PlyrInfo_t *pOther, Block_800F4A74_801077D8 *pBlock, Info_800F3A6C *pInfo,
                             Points_800F3A6C *pPoints) {
     float progress = 0.0f;
     int passing = 0;
@@ -13749,7 +13749,7 @@ extern "C" void PlyrPlayBallCheckInFront(Object_80039F5C *p, Object_80039F5C *pO
     }
 }
 
-extern "C" void PlyrPlayBallGetLandingSpot(Object_80039F5C *p, Object_80039F5C *pOther, FieldPoint_t *pA, FieldPoint_t *pB,
+extern "C" void PlyrPlayBallGetLandingSpot(PlyrInfo_t *p, PlyrInfo_t *pOther, FieldPoint_t *pA, FieldPoint_t *pB,
                             Points_800F3A6C *pInfo) {
     float x;
     float dx;
@@ -13790,7 +13790,7 @@ extern "C" void PlyrPlayBallGetLandingSpot(Object_80039F5C *p, Object_80039F5C *
     }
 }
 
-extern "C" void PlyrPlayBallGetFallSpot(Object_80039F5C *p, Object_80039F5C *pOther, FieldPoint_t *pA, FieldPoint_t *pB,
+extern "C" void PlyrPlayBallGetFallSpot(PlyrInfo_t *p, PlyrInfo_t *pOther, FieldPoint_t *pA, FieldPoint_t *pB,
                             Info_800F3A6C *pResult, Points_800F3A6C *pInfo, float *pScale) {
     Block_800F4A74_801077D8 *pBlock = (Block_800F4A74_801077D8 *)&p->mUnknown336;
     Ball_t *pBall = BallGet(pBlock->mUnknown64);
@@ -13841,7 +13841,7 @@ extern "C" void PlyrPlayBallGetFallSpot(Object_80039F5C *p, Object_80039F5C *pOt
     }
 }
 
-extern "C" void PlyrPlayBallGetCatchSpot(Object_80039F5C *p, Object_80039F5C *pOther, FieldPoint_t *pA, FieldPoint_t *pB,
+extern "C" void PlyrPlayBallGetCatchSpot(PlyrInfo_t *p, PlyrInfo_t *pOther, FieldPoint_t *pA, FieldPoint_t *pB,
                             Info_800F3A6C *pResult, Points_800F3A6C *pInfo, float *pScale) {
     Block_800F4A74_801077D8 *pBlock = (Block_800F4A74_801077D8 *)&p->mUnknown336;
     FieldPoint_t offset;
@@ -13903,7 +13903,7 @@ extern "C" void PlyrPlayBallGetCatchSpot(Object_80039F5C *p, Object_80039F5C *pO
     }
 }
 
-extern "C" void PlyrPlayBallGetReceiverSpot(Object_80039F5C *p, Object_80039F5C *pOther, FieldPoint_t *pA, FieldPoint_t *pB,
+extern "C" void PlyrPlayBallGetReceiverSpot(PlyrInfo_t *p, PlyrInfo_t *pOther, FieldPoint_t *pA, FieldPoint_t *pB,
                             Input_801076F0 *pIn) {
     if (p != 0 && pOther != 0 && pA != 0 && pB != 0 && pIn != 0) {
         if (pOther->mpState->mId == 28) {
@@ -13925,7 +13925,7 @@ extern "C" void PlyrPlayBallGetReceiverSpot(Object_80039F5C *p, Object_80039F5C 
     }
 }
 
-extern "C" void PlyrPlayBallSteerToSpot(Object_80039F5C *p, Object_80039F5C *pOther, FieldPoint_t *pA, FieldPoint_t *pB,
+extern "C" void PlyrPlayBallSteerToSpot(PlyrInfo_t *p, PlyrInfo_t *pOther, FieldPoint_t *pA, FieldPoint_t *pB,
                             Points_800F3A6C *pInfo, Info_800F3A6C *pResult, float scale) {
     Block_800F4A74_8010810C *pBlock = (Block_800F4A74_8010810C *)&p->mUnknown336;
     FieldPoint_t toTarget;
@@ -14092,7 +14092,7 @@ extern "C" void PlyrPlayBallSteerToSpot(Object_80039F5C *p, Object_80039F5C *pOt
     pBlock->mUnknown44 = factor;
 }
 
-extern "C" void PlyrPlayBallUpdateTurn(Object_80039F5C *p, Object_80039F5C *pOther, Result_801076F0 *pInfo) {
+extern "C" void PlyrPlayBallUpdateTurn(PlyrInfo_t *p, PlyrInfo_t *pOther, Result_801076F0 *pInfo) {
     Block_80109150 *pBlock = (Block_80109150 *)&p->mUnknown336;
 
     if (pOther != 0 && pBlock->mUnknown49 == 3) {
@@ -14117,7 +14117,7 @@ extern "C" void PlyrPlayBallUpdateTurn(Object_80039F5C *p, Object_80039F5C *pOth
     }
 }
 
-extern "C" void PlyrPlayBallApplySteer(Object_80039F5C *p, Points_800F3A6C *pInfo) {
+extern "C" void PlyrPlayBallApplySteer(PlyrInfo_t *p, Points_800F3A6C *pInfo) {
     Block_800F4A74_80108A94 *pBlock = (Block_800F4A74_80108A94 *)&p->mUnknown336;
 
     if (pBlock->mUnknown44 != 0.0f) {
@@ -14150,8 +14150,8 @@ extern "C" void PlyrPlayBallApplySteer(Object_80039F5C *p, Points_800F3A6C *pInf
     }
 }
 
-extern "C" int PlyrPlayBallShouldAttempt(Object_80039F5C *p, Block_800F4A74_80108A94 *pBlock, Points_800F3A6C *pInfo,
-                           Object_80039F5C *pOther) {
+extern "C" int PlyrPlayBallShouldAttempt(PlyrInfo_t *p, Block_800F4A74_80108A94 *pBlock, Points_800F3A6C *pInfo,
+                           PlyrInfo_t *pOther) {
     int result = 0;
 
     if (pBlock->mUnknown62 != 0 || p->mUnknown2914 == 17 || p->mUnknown2914 == 18 || p->mUnknown2914 == 16 ||
@@ -14181,7 +14181,7 @@ extern "C" int PlyrPlayBallShouldAttempt(Object_80039F5C *p, Block_800F4A74_8010
     return result;
 }
 
-extern "C" void PlyrPlayBallTryCatch(Object_80039F5C *p, Points_800F3A6C *pInfo, int quick) {
+extern "C" void PlyrPlayBallTryCatch(PlyrInfo_t *p, Points_800F3A6C *pInfo, int quick) {
     Block_800F4A74_80108A94 *pBlock = (Block_800F4A74_80108A94 *)&p->mUnknown336;
     int outA = -1;
     int outB = 0;
@@ -14189,7 +14189,7 @@ extern "C" void PlyrPlayBallTryCatch(Object_80039F5C *p, Points_800F3A6C *pInfo,
     int mode;
     float range;
     float height;
-    Object_80039F5C *pOther; /* teammate in the loop, then the 0x80137B88 player */
+    PlyrInfo_t *pOther; /* teammate in the loop, then the 0x80137B88 player */
 
     if (PlyrPlayBallShouldAttempt(p, pBlock, pInfo, BallGetTarget(pInfo->mpUnknown0)) == 0) {
         return;
@@ -14260,7 +14260,7 @@ extern "C" void PlyrPlayBallTryCatch(Object_80039F5C *p, Points_800F3A6C *pInfo,
     }
 }
 
-extern "C" int PlyrPlayBallEnter(Object_80039F5C *p) {
+extern "C" int PlyrPlayBallEnter(PlyrInfo_t *p) {
     Block_80109150 *pBlock = (Block_80109150 *)&p->mUnknown336;
 
     memset(pBlock, 0, 88);
@@ -14289,14 +14289,14 @@ extern "C" int PlyrPlayBallEnter(Object_80039F5C *p) {
     return 0;
 }
 
-extern "C" int PlyrPlayBallUpdate(Object_80039F5C *p) {
+extern "C" int PlyrPlayBallUpdate(PlyrInfo_t *p) {
     Block_800F4A74_80109248 *pBlock = (Block_800F4A74_80109248 *)&p->mUnknown336;
     Points_800F3A6C info;
     int result = 0;
 
     PlyrPlayBallGetBallInfo(&info, pBlock->mUnknown64);
     if (BallStateGet(info.mpUnknown0, 0) != 4) {
-        Message_800F01CC message;
+        PlyrStateMsg_t message;
 
         pBlock->mUnknown65 = 0;
         memset(&message, 0, 4);
@@ -14319,7 +14319,7 @@ extern "C" int PlyrPlayBallUpdate(Object_80039F5C *p) {
             FieldPoint_t a;
             FieldPoint_t b;
             Result_801076F0 res;
-            Object_80039F5C *pOther;
+            PlyrInfo_t *pOther;
             int rush;
             int delay;
             int rating;
@@ -14395,7 +14395,7 @@ extern "C" int PlyrPlayBallUpdate(Object_80039F5C *p) {
     return result;
 }
 
-extern "C" void fn_801096D4(Object_80039F5C *p) {
+extern "C" void fn_801096D4(PlyrInfo_t *p) {
     int turn = 0;
     float x = p->mMotion.mPos.mX;
     float y = p->mMotion.mPos.mY;
@@ -14463,13 +14463,13 @@ extern "C" void fn_801096D4(Object_80039F5C *p) {
     }
 }
 
-extern "C" int AssignIsNearlyStill(Object_80039F5C *p, FieldPoint_t *pOut) {
+extern "C" int AssignIsNearlyStill(PlyrInfo_t *p, FieldPoint_t *pOut) {
     return p->mMotion.mUnknown28 <= gPlyrMoveFwdSpeed * 0.07f;
 }
 
 extern "C" void fn_80109990(Pair_80109990 *pOut) {
-    Object_80039F5C *pFirst = 0;
-    Object_80039F5C *pSecond = 0;
+    PlyrInfo_t *pFirst = 0;
+    PlyrInfo_t *pSecond = 0;
     int i;
 
     for (i = 0; i <= 3 && pFirst == 0 && pSecond == 0; i++) {
@@ -14485,9 +14485,9 @@ extern "C" void fn_80109990(Pair_80109990 *pOut) {
     pOut->mpUnknown4 = pSecond;
 }
 
-extern "C" int fn_80109A1C(Object_80039F5C *p, FieldPoint_t *pOut) {
+extern "C" int fn_80109A1C(PlyrInfo_t *p, FieldPoint_t *pOut) {
     int result = 0;
-    Object_80039F5C *pTarget = BallGetCurrentHolder();
+    PlyrInfo_t *pTarget = BallGetCurrentHolder();
     float distance;
 
     if (pTarget != 0 && pTarget != p) {
@@ -14496,7 +14496,7 @@ extern "C" int fn_80109A1C(Object_80039F5C *p, FieldPoint_t *pOut) {
     }
     if (!result) {
         Pair_80109990 pair;
-        Object_80039F5C *pOther;
+        PlyrInfo_t *pOther;
 
         fn_80109990(&pair);
         pTarget = pair.mpUnknown0;
@@ -14545,11 +14545,11 @@ extern "C" int fn_80109A1C(Object_80039F5C *p, FieldPoint_t *pOut) {
     return result;
 }
 
-extern "C" int AssignIsRunning(Object_80039F5C *p) {
+extern "C" int AssignIsRunning(PlyrInfo_t *p) {
     return p->mMotion.mUnknown28 > gPlyrMoveFwdSpeed * 0.4f;
 }
 
-extern "C" void fn_80109CA0(Object_80039F5C *p, int animation, unsigned char a, unsigned char b, unsigned char c) {
+extern "C" void fn_80109CA0(PlyrInfo_t *p, int animation, unsigned char a, unsigned char b, unsigned char c) {
     Block_80109CA0 *pBlock = (Block_80109CA0 *)&p->mUnknown336;
 
     if (animation != 203) {
@@ -14568,7 +14568,7 @@ extern "C" void fn_80109CA0(Object_80039F5C *p, int animation, unsigned char a, 
     }
 }
 
-extern "C" int fn_80109D70(Object_80039F5C *p, FieldPoint_t *pOut) {
+extern "C" int fn_80109D70(PlyrInfo_t *p, FieldPoint_t *pOut) {
     int result = 6;
 
     if (BallFindHeldBy(p)) {
@@ -14587,10 +14587,10 @@ extern "C" int fn_80109D70(Object_80039F5C *p, FieldPoint_t *pOut) {
     return result;
 }
 
-extern "C" int fn_80109E48(Object_80039F5C *p, int kind, int *pOut) {
+extern "C" int fn_80109E48(PlyrInfo_t *p, int kind, int *pOut) {
     Block_80109E48 *pBlock = (Block_80109E48 *)&p->mUnknown336;
     int result;
-    Message_800F01CC message;
+    PlyrStateMsg_t message;
 
     *pOut = 0;
     result = 0;
@@ -14616,7 +14616,7 @@ extern "C" int fn_80109E48(Object_80039F5C *p, int kind, int *pOut) {
     return result;
 }
 
-extern "C" int fn_80109F34(Object_80039F5C *p) {
+extern "C" int fn_80109F34(PlyrInfo_t *p) {
     Block_80109F34 *pBlock = (Block_80109F34 *)&p->mUnknown336;
     int result = 0;
     int state = pBlock->mUnknown52State;
@@ -14628,7 +14628,7 @@ extern "C" int fn_80109F34(Object_80039F5C *p) {
         int index;
 
         Vec2Sub(&delta, &pBlock->mUnknown56, &p->mMotion.mPos);
-        fn_800FF598((State_800FDA58 *)pBlock, p, &pBlock->mUnknown56, delta.Heading() & 0xFFFFFF, -1.0f);
+        fn_800FF598((PlyrLineUpState_t *)pBlock, p, &pBlock->mUnknown56, delta.Heading() & 0xFFFFFF, -1.0f);
         pBlock->mUnknown28 = -1.0f;
         rate = p->mMotion.mUnknown28 / gPlyrMoveFwdSpeed;
         if (rate < 0.14f) {
@@ -14649,7 +14649,7 @@ extern "C" int fn_80109F34(Object_80039F5C *p) {
     return result;
 }
 
-extern "C" int fn_8010A07C(Object_80039F5C *p) {
+extern "C" int fn_8010A07C(PlyrInfo_t *p) {
     int result = 0;
 
     switch ((p->mUnknown388 >> 25) & 0xF) {
@@ -14661,10 +14661,10 @@ extern "C" int fn_8010A07C(Object_80039F5C *p) {
     return result;
 }
 
-extern "C" int fn_8010A0A0(Object_80039F5C *p, int index) {
+extern "C" int fn_8010A0A0(PlyrInfo_t *p, int index) {
     if (index != 0xFFFF) {
         float distance;
-        Object_80039F5C *pOther = AssignFindNearestAhead(p, &distance, 0x2AAAAA, 3.0f, 1.0f, p->mMotion.mFacing);
+        PlyrInfo_t *pOther = AssignFindNearestAhead(p, &distance, 0x2AAAAA, 3.0f, 1.0f, p->mMotion.mFacing);
 
         if (pOther != 0) {
             FieldPoint_t delta;
@@ -14705,9 +14705,9 @@ extern "C" void AssignClearAllMsg62(void) {
     lbl_803EAF10 = 0;
 }
 
-extern "C" int fn_8010A254(Object_80039F5C *p, int kind) {
+extern "C" int fn_8010A254(PlyrInfo_t *p, int kind) {
     int result = 0;
-    Message_800F01CC message;
+    PlyrStateMsg_t message;
 
     if (BallFindHeldBy(p) == 0 && (kind == 5 || kind == 9)) {
         result = 1;
@@ -14720,7 +14720,7 @@ extern "C" int fn_8010A254(Object_80039F5C *p, int kind) {
     return result;
 }
 
-extern "C" int PlyrTryQueueMsg62(Object_80039F5C *p, int a, short b) {
+extern "C" int PlyrTryQueueMsg62(PlyrInfo_t *p, int a, short b) {
     int result = 0;
     int mode = GamePlayGetMode();
 
@@ -14732,8 +14732,8 @@ extern "C" int PlyrTryQueueMsg62(Object_80039F5C *p, int a, short b) {
             if (fn_8010BD58(p) != 0) {
                 fn_8010BE54(p);
             } else {
-                Message_800F01CC message;
-                Vector_80039F5C toBall;
+                PlyrStateMsg_t message;
+                Vec3_t toBall;
 
                 memset(&message, 0, 4);
                 message.mUnknown1[0] = a;
@@ -14772,7 +14772,7 @@ extern "C" int PlyrTryQueueMsg62(Object_80039F5C *p, int a, short b) {
     return result;
 }
 
-extern "C" int fn_8010A4E8(Object_80039F5C *p) {
+extern "C" int fn_8010A4E8(PlyrInfo_t *p) {
     Block_8010A4E8 *pBlock = (Block_8010A4E8 *)&p->mUnknown336;
     int mode = GamePlayGetMode();
 
@@ -14802,7 +14802,7 @@ extern "C" int fn_8010A4E8(Object_80039F5C *p) {
     return 0;
 }
 
-extern "C" int fn_8010A640(Object_80039F5C *p) {
+extern "C" int fn_8010A640(PlyrInfo_t *p) {
     Block_8010A640 *pBlock = (Block_8010A640 *)&p->mUnknown336;
     int done = 0;
 
@@ -14929,7 +14929,7 @@ extern "C" int fn_8010A640(Object_80039F5C *p) {
                         length = SyncRandGetRange(0, lbl_803EAF14) + 2.0f;
                         Vec2FromAngle(&pBlock->mUnknown56, p->mMotion.mFacing, length);
                         Vec2Add(&pBlock->mUnknown56, &pBlock->mUnknown56, &p->mMotion.mPos);
-                        fn_800FF598((State_800FDA58 *)pBlock, p, &pBlock->mUnknown56, p->mMotion.mFacing & 0xFFFFFF, 0.0f);
+                        fn_800FF598((PlyrLineUpState_t *)pBlock, p, &pBlock->mUnknown56, p->mMotion.mFacing & 0xFFFFFF, 0.0f);
                         pBlock->mUnknown24 = p->mMotion.mUnknown28 / gPlyrMoveFwdSpeed;
                         pBlock->mUnknown52Mode = 2;
                         if (length > 4.0f && SyncRandGetRange(0, 3) == 0) {
@@ -14946,7 +14946,7 @@ extern "C" int fn_8010A640(Object_80039F5C *p) {
             }
             if (pBlock->mUnknown48 != -9999) {
                 fn_801096D4(p);
-                if (pBlock->mUnknown48 != -9999 && PlayerActionRunCrossesLine(p, (Vector_80039F5C *)&pBlock->mUnknown56)) {
+                if (pBlock->mUnknown48 != -9999 && PlayerActionRunCrossesLine(p, (Vec3_t *)&pBlock->mUnknown56)) {
                     p->mUnknown1008Word = 30;
                     fn_80109CA0(p, 0xCB, 0xFF, 0xFF, 0xFF);
                     if (BallGetCurrentHolder() == p) {
@@ -15009,16 +15009,16 @@ static float _StrippedClampNonNegative(float x)
 }
 }
 
-extern "C" int fn_8010AEA0(Object_80039F5C *p) {
+extern "C" int fn_8010AEA0(PlyrInfo_t *p) {
     PlyrTrackStopLook(p);
     return 1;
 }
 
-extern "C" void fn_8010AEC4(Object_80039F5C *p) {
+extern "C" void fn_8010AEC4(PlyrInfo_t *p) {
     lbl_803EAF10 = p;
 }
 
-extern "C" void PlyrSnapperSetPlayAnim(Object_80039F5C *p, unsigned char a, unsigned char b, unsigned char c) {
+extern "C" void PlyrSnapperSetPlayAnim(PlyrInfo_t *p, unsigned char a, unsigned char b, unsigned char c) {
     PlyrResetAnimKeys(p);
     p->mUnknown1008.mUnknown0 = a;
     p->mUnknown1008.mUnknown1 = b;
@@ -15029,7 +15029,7 @@ extern "C" void PlyrSnapperSetPlayAnim(Object_80039F5C *p, unsigned char a, unsi
     p->mFlags &= ~4;
 }
 
-extern "C" int PlyrSnapperSetEnter(Object_80039F5C *p) {
+extern "C" int PlyrSnapperSetEnter(PlyrInfo_t *p) {
     Block_8010AF48 *pBlock;
 
     p->mUnknown336 = -1;
@@ -15044,7 +15044,7 @@ extern "C" int PlyrSnapperSetEnter(Object_80039F5C *p) {
     return 0;
 }
 
-extern "C" int PlyrSnapperSetUpdate(Object_80039F5C *p) {
+extern "C" int PlyrSnapperSetUpdate(PlyrInfo_t *p) {
     Block_8010AFB8 *pBlock = (Block_8010AFB8 *)&p->mUnknown336;
     int team;
 
@@ -15075,7 +15075,7 @@ extern "C" int PlyrSnapperSetUpdate(Object_80039F5C *p) {
         case 1:
             if (ScrmGetTeamSetupSpot(team).mY - p->mMotion.mPos.mY < 3.0f) {
                 int id = PlayMotionGetSelectedRef();
-                Object_80039F5C *pOther = PlyrRefGetPlayer(&id);
+                PlyrInfo_t *pOther = PlyrRefGetPlayer(&id);
 
                 if (pOther != 0) {
                     PlyrSnapperSetPlayAnim(p, 6, p->mMotion.mPos.mX > pOther->mMotion.mPos.mX ? 3 : 6, 0xFF);
@@ -15093,7 +15093,7 @@ extern "C" int PlyrSnapperSetUpdate(Object_80039F5C *p) {
     return 0;
 }
 
-extern "C" int PlyrSnapperSetExit(Object_80039F5C *p) {
+extern "C" int PlyrSnapperSetExit(PlyrInfo_t *p) {
     int state = GamePlayGetMode();
 
     if (p->mUnknown342 != 0 && state == 2) {
@@ -15102,14 +15102,14 @@ extern "C" int PlyrSnapperSetExit(Object_80039F5C *p) {
     return 1;
 }
 
-extern "C" void PlyrSnapperSetStore(Object_80039F5C *p, int a, short b) {
+extern "C" void PlyrSnapperSetStore(PlyrInfo_t *p, int a, short b) {
     if (p->mpState->mId == 70 && (p->mFlags & 0x40000)) {
         p->mUnknown336 = a;
         p->mUnknown340 = b;
     }
 }
 
-extern "C" int fn_8010B224(Object_80039F5C *p) {
+extern "C" int fn_8010B224(PlyrInfo_t *p) {
     int result = 1;
 
     if (MiniGameGetType() == 0) {
@@ -15153,10 +15153,10 @@ extern "C" int fn_8010B224(Object_80039F5C *p) {
     return result;
 }
 
-extern "C" unsigned char fn_8010B3A0(Object_80039F5C *p, int kind) {
+extern "C" unsigned char fn_8010B3A0(PlyrInfo_t *p, int kind) {
     unsigned char result = 0;
     unsigned char i;
-    Object_80039F5C *pOther;
+    PlyrInfo_t *pOther;
 
     switch (kind) {
     case 5: {
@@ -15226,7 +15226,7 @@ extern "C" unsigned char fn_8010B3A0(Object_80039F5C *p, int kind) {
     return result;
 }
 
-extern "C" unsigned char fn_8010B5B0(Object_80039F5C *p, unsigned char *pOut) {
+extern "C" unsigned char fn_8010B5B0(PlyrInfo_t *p, unsigned char *pOut) {
     int mode = PlayResultGetSummaryKind();
     State_8010BA00 *pState = (State_8010BA00 *)&p->mUnknown336;
     unsigned char count = 0;
@@ -15272,7 +15272,7 @@ extern "C" unsigned char fn_8010B5B0(Object_80039F5C *p, unsigned char *pOut) {
     return count;
 }
 
-extern "C" unsigned char fn_8010B738(Object_80039F5C *p, Table_8010B738 *pTable) {
+extern "C" unsigned char fn_8010B738(PlyrInfo_t *p, Table_8010B738 *pTable) {
     unsigned char choices[100];
     unsigned char kinds[8];
     unsigned char n = 0;
@@ -15305,7 +15305,7 @@ extern "C" unsigned char fn_8010B738(Object_80039F5C *p, Table_8010B738 *pTable)
     return result;
 }
 
-extern "C" unsigned char AssignIsPlayerAhead(Object_80039F5C *p, Object_80039F5C *pOther) {
+extern "C" unsigned char AssignIsPlayerAhead(PlyrInfo_t *p, PlyrInfo_t *pOther) {
     unsigned char result = 0;
 
     if (pOther != 0 && p != 0 && pOther != p) {
@@ -15321,7 +15321,7 @@ extern "C" unsigned char AssignIsPlayerAhead(Object_80039F5C *p, Object_80039F5C
     return result;
 }
 
-extern "C" int fn_8010B924(Object_80039F5C *p) {
+extern "C" int fn_8010B924(PlyrInfo_t *p) {
     int kind;
 
     if (!TutorialIsActive() || MiniGameIsEnabled()) {
@@ -15359,7 +15359,7 @@ extern "C" int fn_8010B924(Object_80039F5C *p) {
     return kind;
 }
 
-extern "C" int fn_8010BA00(Object_80039F5C *p) {
+extern "C" int fn_8010BA00(PlyrInfo_t *p) {
     State_8010BA00 *pState = (State_8010BA00 *)&p->mUnknown336;
 
     pState->mUnknown0 = 0;
@@ -15376,9 +15376,9 @@ extern "C" int fn_8010BA00(Object_80039F5C *p) {
     return 0;
 }
 
-extern "C" int fn_8010BA90(Object_80039F5C *p) {
+extern "C" int fn_8010BA90(PlyrInfo_t *p) {
     Block_8010BC90 *pBlock = (Block_8010BC90 *)&p->mUnknown336;
-    Message_800F01CC message;
+    PlyrStateMsg_t message;
 
     if (pBlock->mUnknown0) {
         p->mFlags &= ~4;
@@ -15429,7 +15429,7 @@ extern "C" int fn_8010BA90(Object_80039F5C *p) {
     return 0;
 }
 
-extern "C" int fn_8010BC48(Object_80039F5C *p) {
+extern "C" int fn_8010BC48(PlyrInfo_t *p) {
     State_8010BA00 *pState = (State_8010BA00 *)&p->mUnknown336;
 
     if (pState->mUnknown3 != 255) {
@@ -15440,8 +15440,8 @@ extern "C" int fn_8010BC48(Object_80039F5C *p) {
 }
 
 extern "C" int fn_8010BC90(Table_8010B738 *pTable, unsigned short key, void *pData, AnimChannel_t *pEntries,
-                           Object_80039F5C *p, unsigned int mode) {
-    Block_801BE60C *pRecord = AnimStGetStateData(p->mpUnknown792, key);
+                           PlyrInfo_t *p, unsigned int mode) {
+    AnimStStateData_t *pRecord = AnimStGetStateData(p->mpUnknown792, key);
     Block_8010BC90 *pBlock = (Block_8010BC90 *)&p->mUnknown336;
 
     switch (mode) {
@@ -15465,11 +15465,11 @@ extern "C" int fn_8010BC90(Table_8010B738 *pTable, unsigned short key, void *pDa
     return 0;
 }
 
-extern "C" int fn_8010BD58(Object_80039F5C *p) {
+extern "C" int fn_8010BD58(PlyrInfo_t *p) {
     int result = 0;
 
     if (fn_8010B224(p)) {
-        Vector_80039F5C toBall;
+        Vec3_t toBall;
         float dist;
         float chance;
         float limit;
@@ -15499,9 +15499,9 @@ extern "C" int fn_8010BD58(Object_80039F5C *p) {
     return result;
 }
 
-extern "C" void fn_8010BE54(Object_80039F5C *p)
+extern "C" void fn_8010BE54(PlyrInfo_t *p)
 {
-    Message_800F01CC message;
+    PlyrStateMsg_t message;
 
     memset(&message, 0, 4);
     message.mId = 93;
@@ -15513,7 +15513,7 @@ extern "C" void AssignResetAnimInUse(void)
     memset(_Assign_abAnimInUse, 0, 100);
 }
 
-extern "C" int fn_8010BED4(Object_80039F5C *p)
+extern "C" int fn_8010BED4(PlyrInfo_t *p)
 {
     State_8010BED4 *pState = (State_8010BED4 *)&p->mUnknown336;
 
@@ -15533,16 +15533,16 @@ extern "C" int fn_8010BED4(Object_80039F5C *p)
    expires, picks a spot beside the ball carrier (offset away from a team-mate
    in state 85, clamped to the field) and the heading and speed towards it.
    Sends message 2 (give up) or 24 and returns 1, else posts the move. */
-extern "C" int fn_8010BF5C(Object_80039F5C *p)
+extern "C" int fn_8010BF5C(PlyrInfo_t *p)
 {
-    Message_800F01CC message;
+    PlyrStateMsg_t message;
     State_8010BF5C *pState = (State_8010BF5C *)&p->mUnknown336;
-    Object_800B26B0 *pMotion = &p->mMotion;
-    Object_80039F5C *pCarrier;
+    Motion_t *pMotion = &p->mMotion;
+    PlyrInfo_t *pCarrier;
     FieldPoint_t ball;
     FieldPoint_t target;
     FieldPoint_t delta;
-    Vector_80039F5C ballPos;
+    Vec3_t ballPos;
     float side = 0.0f;
     float reach = pState->mUnknown16;
     int expired = 0;
@@ -15585,7 +15585,7 @@ extern "C" int fn_8010BF5C(Object_80039F5C *p)
 
             for (i = 0; i < count; i++) {
                 if (i != (p->mId >> 16 & 0xFF)) {
-                    Object_80039F5C *pOther = PlyrGet(p->mId >> 8 & 0xFF, i);
+                    PlyrInfo_t *pOther = PlyrGet(p->mId >> 8 & 0xFF, i);
 
                     if (pOther->mpState->mId == 85) {
                         if (pOther->mMotion.mPos.mX > p->mMotion.mPos.mX) {
@@ -15687,18 +15687,18 @@ extern "C" int fn_8010BF5C(Object_80039F5C *p)
                     break;
                 case 4: {
                     int go = 0;
-                    Object_80039F5C *pTarget = BallGetCurrentTarget();
+                    PlyrInfo_t *pTarget = BallGetCurrentTarget();
 
                     if (pTarget != 0) {
                         if (fabsf(pTarget->mMotion.mPos.mX - p->mMotion.mPos.mX) < 12.0f) {
                             Ball_t *pBall = BallGetCurrent();
-                            Vector_80039F5C landing;
+                            Vec3_t landing;
 
                             if (BallGetLandingPoint(pBall, &landing)) {
                                 if (fabsf(landing.mX - ScrmGetBallSpot().mX) > 8.0f) {
                                     go = SyncRandGetRange(0, 32) < (unsigned int)((p->mRatings[8] >> 5) + 8);
                                 } else {
-                                    Vector_80039F5C velocity;
+                                    Vec3_t velocity;
 
                                     BallGetVelocity(pBall, &velocity);
                                     if ((landing.mY < p->mMotion.mPos.mY + 12.0f
@@ -15745,14 +15745,14 @@ extern "C" int fn_8010BF5C(Object_80039F5C *p)
     return result;
 }
 
-extern "C" int fn_8010C864(Object_80039F5C *p)
+extern "C" int fn_8010C864(PlyrInfo_t *p)
 {
     int found = 0;
     unsigned char i;
     unsigned int count = ScrmGetTeamPlayerCount(ScrmGetOffenseTeam());
 
     for (i = 0; i < count; i++) {
-        Object_80039F5C *pOther = PlyrGet(ScrmGetOffenseTeam(), i);
+        PlyrInfo_t *pOther = PlyrGet(ScrmGetOffenseTeam(), i);
 
         if (pOther != p && PlyrStateQueueFind(0, pOther->mpState, 26, 0xFFFF) != 0xFFFF) {
             found = 1;
@@ -15762,11 +15762,11 @@ extern "C" int fn_8010C864(Object_80039F5C *p)
     return found;
 }
 
-extern "C" int fn_8010C8F8(Object_80039F5C *p) {
+extern "C" int fn_8010C8F8(PlyrInfo_t *p) {
     int result = 0;
     float range = 1.0f;
     Ball_t *pBall;
-    Vector_80039F5C pos;
+    Vec3_t pos;
     FieldPoint_t delta;
 
     BallGetCurrentHolder();
@@ -15783,10 +15783,10 @@ extern "C" int fn_8010C8F8(Object_80039F5C *p) {
     return result;
 }
 
-extern "C" void fn_8010C98C(Object_80039F5C *p) {
+extern "C" void fn_8010C98C(PlyrInfo_t *p) {
     int pick = 1;
     Ball_t *pBall;
-    Vector_80039F5C pos;
+    Vec3_t pos;
     int index;
 
     pBall = BallFindTargeting(p);
@@ -15835,7 +15835,7 @@ extern "C" void fn_8010C98C(Object_80039F5C *p) {
     p->mUnknown512.mUnknown14 = 0;
 }
 
-extern "C" int fn_8010CAE8(Object_80039F5C *p)
+extern "C" int fn_8010CAE8(PlyrInfo_t *p)
 {
     State_8010CAE8 *pState = (State_8010CAE8 *)&p->mUnknown336;
 
@@ -15849,7 +15849,7 @@ extern "C" int fn_8010CAE8(Object_80039F5C *p)
     return fn_8010C864(p) == 0;
 }
 
-extern "C" int fn_8010CB58(Object_80039F5C *p) {
+extern "C" int fn_8010CB58(PlyrInfo_t *p) {
     int result = 0;
     Block_8010CB58 *pBlock = (Block_8010CB58 *)&p->mUnknown336;
     int animation;
@@ -15862,7 +15862,7 @@ extern "C" int fn_8010CB58(Object_80039F5C *p) {
             p->mUnknown512.mUnknown14 = 0;
             pBlock->mUnknown20 = 1;
         } else {
-            Object_80039F5C *pCarrier;
+            PlyrInfo_t *pCarrier;
 
             result = PlyrRunLegSteer(p);
             pCarrier = BallGetCurrentHolder();
@@ -15900,7 +15900,7 @@ extern "C" int fn_8010CB58(Object_80039F5C *p) {
         int has25 = PlyrStateQueueFind(0, p->mpState, 25, 0xFFFF) != 0xFFFF;
 
         if (p == BallGetCurrentHolder() && !has18 && !has26 && !has25) {
-            Message_800F01CC message;
+            PlyrStateMsg_t message;
 
             memset(&message, 0, 4);
             message.mId = 1;
@@ -15931,7 +15931,7 @@ extern "C" int fn_8010CB58(Object_80039F5C *p) {
     return result;
 }
 
-extern "C" int fn_8010CE2C(Object_80039F5C *p)
+extern "C" int fn_8010CE2C(PlyrInfo_t *p)
 {
     int result = 0;
 
@@ -15943,7 +15943,7 @@ extern "C" int fn_8010CE2C(Object_80039F5C *p)
     return result;
 }
 
-extern "C" int fn_8010CE90(Object_80039F5C *p, Ball_t *pBall)
+extern "C" int fn_8010CE90(PlyrInfo_t *p, Ball_t *pBall)
 {
     State_8010CAE8 *pState = (State_8010CAE8 *)&p->mUnknown336;
 
@@ -15953,9 +15953,9 @@ extern "C" int fn_8010CE90(Object_80039F5C *p, Ball_t *pBall)
 /* Posts message 68 to the player's queue with the facing and a 0-255
    effort level taken from the move speed (scaled by rating 4 for a player
    whose id byte 3 is 1); kind 11 also finishes the running-style run. */
-extern "C" void AssignPushRunAhead(Object_80039F5C *p, int kind)
+extern "C" void AssignPushRunAhead(PlyrInfo_t *p, int kind)
 {
-    Message_800F01CC message;
+    PlyrStateMsg_t message;
     float speed = p->mUnknown528.mUnknown0;
     float level;
 
@@ -15975,7 +15975,7 @@ extern "C" void AssignPushRunAhead(Object_80039F5C *p, int kind)
     }
 }
 
-extern "C" void AssignSetRunSideCode(Object_80039F5C *p)
+extern "C" void AssignSetRunSideCode(PlyrInfo_t *p)
 {
     if (((p->mMotion.mUnknown32 - 0x400000) & 0xFFFFFF) > 0x800000) {
         p->mUnknown512.mUnknown15 = 15;
@@ -15984,7 +15984,7 @@ extern "C" void AssignSetRunSideCode(Object_80039F5C *p)
     }
 }
 
-extern "C" int fn_8010D004(Object_80039F5C *p)
+extern "C" int fn_8010D004(PlyrInfo_t *p)
 {
     State_8010CAE8 *pState = (State_8010CAE8 *)&p->mUnknown336;
     int result;
@@ -16006,12 +16006,12 @@ extern "C" int fn_8010D004(Object_80039F5C *p)
     return result;
 }
 
-extern "C" int fn_8010D090(Object_80039F5C *p) {
+extern "C" int fn_8010D090(PlyrInfo_t *p) {
     Block_8010D090 *pBlock = (Block_8010D090 *)&p->mUnknown336;
     int result = 0;
-    Object_80039F5C *pCarrier;
-    Message_800F01CC message;
-    Message_800F01CC message2;
+    PlyrInfo_t *pCarrier;
+    PlyrStateMsg_t message;
+    PlyrStateMsg_t message2;
 
     PlyrCtrlFlagCarrierInput(p);
     pCarrier = BallGetCurrentHolder();
@@ -16085,11 +16085,11 @@ extern "C" int fn_8010D090(Object_80039F5C *p) {
     return result;
 }
 
-extern "C" int PlyrTakeSnapIsBallArriving(Object_80039F5C *p, Ball_t *pBall, State_8010D80C *pState)
+extern "C" int PlyrTakeSnapIsBallArriving(PlyrInfo_t *p, Ball_t *pBall, State_8010D80C *pState)
 {
     int result = 0;
-    Vector_80039F5C pos;
-    Vector_80039F5C velocity;
+    Vec3_t pos;
+    Vec3_t velocity;
     float time;
 
     if (pState->mUnknown26 == 0) {
@@ -16106,7 +16106,7 @@ extern "C" int PlyrTakeSnapIsBallArriving(Object_80039F5C *p, Ball_t *pBall, Sta
     return result;
 }
 
-extern "C" void PlyrTakeSnapStartCatch(Object_80039F5C *p, State_8010D80C_8010D434 *pState) {
+extern "C" void PlyrTakeSnapStartCatch(PlyrInfo_t *p, State_8010D80C_8010D434 *pState) {
     p->mFlags &= ~4;
     if (p->mUnknown1008.mUnknown0 == 2) {
         AnimStStartState(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 176, 1.0f, p);
@@ -16122,30 +16122,30 @@ extern "C" void PlyrTakeSnapStartCatch(Object_80039F5C *p, State_8010D80C_8010D4
     pState->mUnknown26 = 1;
 }
 
-extern "C" void PlyrTakeSnapSetup(Object_80039F5C *p) {
+extern "C" void PlyrTakeSnapSetup(PlyrInfo_t *p) {
     State_80039F5C *pState = p->mpState;
     Block_8010D508 *pBlock = (Block_8010D508 *)&p->mUnknown336;
     int close = 0;
     int flip = 0;
     int index;
-    Object_80039F5C *pCarrier;
+    PlyrInfo_t *pCarrier;
     Info_8010D508 *pInfo;
-    Vector_80039F5C offset;
-    Vector_80039F5C pivot;
+    Vec3_t offset;
+    Vec3_t pivot;
 
     pBlock->mUnknown27 = 0;
     PlyrResetAnimKeys(p);
     pCarrier = BallGetHolder(BallGetCurrent());
     if (Vec2Distance(&p->mMotion.mPos, &pCarrier->mMotion.mPos) < 2.5f) {
-        AnimFileGetStateAnimList(1, 0x25, (Table_80089904 *)&lbl_80319ED8);
+        AnimFileGetStateAnimList(1, 0x25, (AnimFileStateAnimList_t *)&lbl_80319ED8);
         p->mUnknown1008.mUnknown0 = 1;
         close = 1;
     } else {
-        AnimFileGetStateAnimList(1, 0xB0, (Table_80089904 *)&lbl_80319ED8);
+        AnimFileGetStateAnimList(1, 0xB0, (AnimFileStateAnimList_t *)&lbl_80319ED8);
         p->mUnknown1008.mUnknown0 = 2;
     }
     p->mUnknown1008.mUnknown1 = pState->mUnknown1;
-    index = PlayerAnimTablePickRandomBest((Table_80089904 *)&lbl_80319ED8, &p->mUnknown1008);
+    index = PlayerAnimTablePickRandomBest((AnimFileStateAnimList_t *)&lbl_80319ED8, &p->mUnknown1008);
     pBlock->mUnknown24 = lbl_80319ED8.mEntries[index].mUnknown0;
     pBlock->mUnknown20 = lbl_80319ED8.mEntries[index].mUnknown2;
     pInfo = (Info_8010D508 *)lbl_80319ED8.mEntries[index].mpUnknown4;
@@ -16173,7 +16173,7 @@ extern "C" void PlyrTakeSnapSetup(Object_80039F5C *p) {
     }
 }
 
-extern "C" int PlyrTakeSnapEnter(Object_80039F5C *p)
+extern "C" int PlyrTakeSnapEnter(PlyrInfo_t *p)
 {
     int port;
 
@@ -16186,13 +16186,13 @@ extern "C" int PlyrTakeSnapEnter(Object_80039F5C *p)
     return 0;
 }
 
-extern "C" int PlyrTakeSnapUpdate(Object_80039F5C *p)
+extern "C" int PlyrTakeSnapUpdate(PlyrInfo_t *p)
 {
     int result = 0;
     State_8010D80C *pState = (State_8010D80C *)&p->mUnknown336;
     Ball_t *pBall;
-    Record_800B15FC *pRecord;
-    Vector_80039F5C pos;
+    GameEventRecord_t *pRecord;
+    Vec3_t pos;
 
     PlyrCtrlFlagCarrierInput(p);
     pBall = BallGetCurrent();
@@ -16213,7 +16213,7 @@ extern "C" int PlyrTakeSnapUpdate(Object_80039F5C *p)
     return result;
 }
 
-extern "C" void AssignCatchGetPoint(Object_80039F5C *p, Vector_80039F5C *pOut)
+extern "C" void AssignCatchGetPoint(PlyrInfo_t *p, Vec3_t *pOut)
 {
     State_8010D80C *pState = (State_8010D80C *)&p->mUnknown336;
 
@@ -16222,13 +16222,13 @@ extern "C" void AssignCatchGetPoint(Object_80039F5C *p, Vector_80039F5C *pOut)
     pOut->mZ = pState->mUnknown0.mZ;
 }
 
-extern "C" float AssignCatchGetTime(Object_80039F5C *p)
+extern "C" float AssignCatchGetTime(PlyrInfo_t *p)
 {
     return ((State_8010D80C *)&p->mUnknown336)->mUnknown16;
 }
 
-extern "C" int PlyrTakeSnapSelectAnim(Table_80089904 *pTable, unsigned short key, void *pData, AnimChannel_t *pEntries,
-                           Object_80039F5C *p, unsigned int mode) {
+extern "C" int PlyrTakeSnapSelectAnim(AnimFileStateAnimList_t *pTable, unsigned short key, void *pData, AnimChannel_t *pEntries,
+                           PlyrInfo_t *p, unsigned int mode) {
     if (mode == 0) {
         if (p->mpState->mId == 56) {
             Block_8010BC90_8010D834 *pBlock = (Block_8010BC90_8010D834 *)&p->mUnknown336;
@@ -16246,20 +16246,20 @@ extern "C" int PlyrTakeSnapSelectAnim(Table_80089904 *pTable, unsigned short key
     return 0;
 }
 
-extern "C" int PlyrTrackTargetShouldEscort(Object_80039F5C *p) {
+extern "C" int PlyrTrackTargetShouldEscort(PlyrInfo_t *p) {
     int result = 0;
-    Object_80039F5C *pCarrier;
+    PlyrInfo_t *pCarrier;
 
     if (MiniGameGetType() != 2 || ScrmTestPlayFlag(20)) {
         pCarrier = BallGetCurrentHolder();
         if (pCarrier != 0 && pCarrier->mpState->mId == 1 && pCarrier->mMotion.mPos.mY > p->mMotion.mPos.mY &&
             Vec2Distance(&pCarrier->mMotion.mPos, &p->mMotion.mPos) < 7.0f) {
-            Object_80039F5C *pBlocker = AssignFindEscort(pCarrier, p);
+            PlyrInfo_t *pBlocker = AssignFindEscort(pCarrier, p);
 
             if (pBlocker == 0) {
                 result = 1;
             } else if (p->mRatings[4] > pBlocker->mRatings[4] * _Assign_fEscortSpeedEdge) {
-                Message_800F01CC message;
+                PlyrStateMsg_t message;
 
                 result = 1;
                 memset(&message, 0, 4);
@@ -16271,13 +16271,13 @@ extern "C" int PlyrTrackTargetShouldEscort(Object_80039F5C *p) {
     return result;
 }
 
-extern "C" Object_80039F5C *AssignFindEscort(Object_80039F5C *p, Object_80039F5C *pExclude)
+extern "C" PlyrInfo_t *AssignFindEscort(PlyrInfo_t *p, PlyrInfo_t *pExclude)
 {
     unsigned char i;
     unsigned int count = ScrmGetTeamPlayerCount(p->mIdBytes[2]);
 
     for (i = 0; i < count; i++) {
-        Object_80039F5C *pOther = PlyrGet(p->mIdBytes[2], i);
+        PlyrInfo_t *pOther = PlyrGet(p->mIdBytes[2], i);
 
         if (pOther != pExclude && pOther->mpState->mId == 90) {
             return pOther;
@@ -16286,22 +16286,22 @@ extern "C" Object_80039F5C *AssignFindEscort(Object_80039F5C *p, Object_80039F5C
     return 0;
 }
 
-extern "C" void PlyrTrackTargetLeadCarrier(Object_80039F5C *p, Steer_8010DAB4 *pOut) {
-    Object_80039F5C *pCarrier = BallGetCurrentHolder();
-    Object_800B26B0 *pMotion = &p->mMotion;
+extern "C" void PlyrTrackTargetLeadCarrier(PlyrInfo_t *p, Steer_8010DAB4 *pOut) {
+    PlyrInfo_t *pCarrier = BallGetCurrentHolder();
+    Motion_t *pMotion = &p->mMotion;
     Ball_t *pBall = BallGetCurrent();
     int open = ScrmGetDown() == 0;
     int ahead = open;
     int last;
-    Object_80039F5C *pMate;
-    Vector_80039F5C ballPos;
-    Vector_80039F5C vel;
+    PlyrInfo_t *pMate;
+    Vec3_t ballPos;
+    Vec3_t vel;
     FieldPoint_t target;
 
     pOut->mUnknown22 = 0;
     if (!pCarrier && BallStateGet(pBall, 0) == 3) pCarrier = BallGetTarget(pBall);
     if (pCarrier) {
-        Object_800B26B0 *pCarrierMotion = &pCarrier->mMotion;
+        Motion_t *pCarrierMotion = &pCarrier->mMotion;
 
         if (pCarrier->mpState->mId == 1) {
             BallGetPosition(BallGetCurrent(), &ballPos);
@@ -16402,13 +16402,13 @@ extern "C" void PlyrTrackTargetLeadCarrier(Object_80039F5C *p, Steer_8010DAB4 *p
 }
 
 /* Steers the player around the nearest other player ahead of its heading. */
-extern "C" void PlyrTrackTargetAvoidTraffic(Object_80039F5C *p, Steer_8010DAB4 *pOut) {
-    Object_800B26B0 *pMotion = &p->mMotion;
-    Object_80039F5C *pMark = PlyrRefGetPlayer(&p->mUnknown1036);
-    Vector_80039F5C aim;
+extern "C" void PlyrTrackTargetAvoidTraffic(PlyrInfo_t *p, Steer_8010DAB4 *pOut) {
+    Motion_t *pMotion = &p->mMotion;
+    PlyrInfo_t *pMark = PlyrRefGetPlayer(&p->mUnknown1036);
+    Vec3_t aim;
     FieldPoint_t toward;
-    Object_80039F5C *pOther;
-    Object_80039F5C *pPartner;
+    PlyrInfo_t *pOther;
+    PlyrInfo_t *pPartner;
     float distance;
     float limit;
     float scale;
@@ -16488,9 +16488,9 @@ extern "C" void PlyrTrackTargetAvoidTraffic(Object_80039F5C *p, Steer_8010DAB4 *
 
 /* Updates the player's steering toward pTarget, or along the play when
    there is none, once its countdown runs out. */
-extern "C" void PlyrTrackTargetPickSteer(Object_80039F5C *p, Object_80039F5C *pTarget, Steer_8010DAB4 *pOut) {
-    Object_800B26B0 *pMotion = &p->mMotion;
-    Object_80039F5C *pCarrier;
+extern "C" void PlyrTrackTargetPickSteer(PlyrInfo_t *p, PlyrInfo_t *pTarget, Steer_8010DAB4 *pOut) {
+    Motion_t *pMotion = &p->mMotion;
+    PlyrInfo_t *pCarrier;
     FieldPoint_t aim;
     FieldPoint_t toward;
     float distance;
@@ -16531,8 +16531,8 @@ extern "C" void PlyrTrackTargetPickSteer(Object_80039F5C *p, Object_80039F5C *pT
                         if (AnimStGetCurrentState(pTarget->mpUnknown792) == 0xA0 && pTarget->mpState->mId != 2) {
                             pOut->mHeading = heading;
                         } else {
-                            pOut->mHeading = AssignGetPursuitHeading((Vector_80039F5C *)pMotion, (Vector_80039F5C *)&pTarget->mMotion,
-                                                         (Vector_80039F5C *)&pTarget->mMotion.mUnknown40,
+                            pOut->mHeading = AssignGetPursuitHeading((Vec3_t *)pMotion, (Vec3_t *)&pTarget->mMotion,
+                                                         (Vec3_t *)&pTarget->mMotion.mUnknown40,
                                                          pMotion->mUnknown28, pTarget->mMotion.mUnknown28,
                                                          pTarget->mMotion.mUnknown32, distance);
                         }
@@ -16659,12 +16659,12 @@ extern "C" void PlyrTrackTargetPickSteer(Object_80039F5C *p, Object_80039F5C *pT
     if (ScrmIsNotReplay()) pOut->mSpeed = MIN(pOut->mSpeed, 0.4f);
 }
 
-extern "C" void fn_8010EF40(Object_80039F5C *p)
+extern "C" void fn_8010EF40(PlyrInfo_t *p)
 {
     int found = 0;
     Block_80170374 *pBlock = &p->mUnknown560;
-    Object_80039F5C *pCarrier;
-    Object_80039F5C *pOther;
+    PlyrInfo_t *pCarrier;
+    PlyrInfo_t *pOther;
     FieldPoint_t delta;
 
     if (pBlock->mFlags.mBytes[0] == 1) {
@@ -16695,14 +16695,14 @@ extern "C" void fn_8010EF40(Object_80039F5C *p)
     }
 }
 
-extern "C" void PlyrTrackTargetCloseIn(Object_80039F5C *p, Object_80039F5C *pOther)
+extern "C" void PlyrTrackTargetCloseIn(PlyrInfo_t *p, PlyrInfo_t *pOther)
 {
     FieldPoint_t delta;
     int angle;
     float distance;
     float scale;
     int a;
-    Object_800B26B0 *pMotion;
+    Motion_t *pMotion;
 
     if (p->mUnknown1032 == 4 || p->mUnknown1032 == 7 || pOther == 0) {
         return;
@@ -16743,11 +16743,11 @@ extern "C" void PlyrTrackTargetCloseIn(Object_80039F5C *p, Object_80039F5C *pOth
     }
 }
 
-extern "C" void fn_8010F1F4(Object_80039F5C *p, Object_80039F5C *pOther)
+extern "C" void fn_8010F1F4(PlyrInfo_t *p, PlyrInfo_t *pOther)
 {
     FieldPoint_t delta;
-    Object_80039F5C *pTarget;
-    Object_80039F5C *pBlocker;
+    PlyrInfo_t *pTarget;
+    PlyrInfo_t *pBlocker;
     int angle;
 
     if (pOther == 0 || p->mUnknown560.mFlags.mBytes[0] == 0) {
@@ -16805,7 +16805,7 @@ extern "C" void fn_8010F1F4(Object_80039F5C *p, Object_80039F5C *pOther)
     }
 }
 
-extern "C" int PlyrTrackTargetEnter(Object_80039F5C *p)
+extern "C" int PlyrTrackTargetEnter(PlyrInfo_t *p)
 {
     State_8010F43C *pState = (State_8010F43C *)&p->mUnknown336;
     int time = p->mpState->mUnknown1;
@@ -16856,16 +16856,16 @@ extern "C" int PlyrTrackTargetEnter(Object_80039F5C *p)
     return 0;
 }
 
-extern "C" int PlyrTrackTargetUpdate(Object_80039F5C *p)
+extern "C" int PlyrTrackTargetUpdate(PlyrInfo_t *p)
 {
     int result = 0;
     Ball_t *pBall = BallGetCurrent();
     State_8010F43C *pState = (State_8010F43C *)&p->mUnknown336;
     Block_8011E240 *pBlock = &p->mBlock1032;
-    Object_80039F5C *pCarrier = BallGetCurrentHolder();
-    Object_80039F5C *pOther;
-    Message_800F01CC message;
-    Vector_80039F5C ballPos;
+    PlyrInfo_t *pCarrier = BallGetCurrentHolder();
+    PlyrInfo_t *pOther;
+    PlyrStateMsg_t message;
+    Vec3_t ballPos;
     float minutes;
 
     if (p == BallGetCurrentHolder()) {
@@ -16972,17 +16972,17 @@ done:
     return result;
 }
 
-extern "C" int PlyrTrackTargetExit(Object_80039F5C *p)
+extern "C" int PlyrTrackTargetExit(PlyrInfo_t *p)
 {
     AssignEngageSetMode(p, 0);
     AssignEngageEnd(p);
     return 1;
 }
 
-extern "C" int PlyrTrackTargetInput(Object_80039F5C *p)
+extern "C" int PlyrTrackTargetInput(PlyrInfo_t *p)
 {
     int result = 0;
-    Input_800B6D34 input;
+    PlyrCtrlInput_t input;
     FieldPoint_t delta;
     Block_8010FB4C *pBlock;
 
@@ -17010,12 +17010,12 @@ extern "C" int PlyrTrackTargetInput(Object_80039F5C *p)
     return result;
 }
 
-extern "C" int PlyrPlayAnimEnter(Object_80039F5C *p)
+extern "C" int PlyrPlayAnimEnter(PlyrInfo_t *p)
 {
     int mode = GamePlayGetMode();
     int restart = 1;
     unsigned char key;
-    Object_80039F5C *pOther;
+    PlyrInfo_t *pOther;
 
     if ((p->mFlags & 0x4000) && mode != 4) {
         return 1;
@@ -17048,11 +17048,11 @@ extern "C" int PlyrPlayAnimUpdate() {
     return 1;
 }
 
-extern "C" int fn_8010FD94(Object_80039F5C *p)
+extern "C" int fn_8010FD94(PlyrInfo_t *p)
 {
     int mode = GamePlayGetMode();
     Timer_8010FD94 *pTimer = (Timer_8010FD94 *)&p->mUnknown336;
-    Object_80039F5C *pOther;
+    PlyrInfo_t *pOther;
 
     if ((p->mFlags & 0x4000) && mode != 4) {
         return 1;
@@ -17068,7 +17068,7 @@ extern "C" int fn_8010FD94(Object_80039F5C *p)
     return 0;
 }
 
-extern "C" int fn_8010FE40(Object_80039F5C *p)
+extern "C" int fn_8010FE40(PlyrInfo_t *p)
 {
     unsigned short key;
     Timer_8010FD94 *pTimer = (Timer_8010FD94 *)&p->mUnknown336;
@@ -17116,15 +17116,15 @@ extern "C" int fn_8010FE40(Object_80039F5C *p)
     return 0;
 }
 
-extern "C" int fn_80110078(Object_80039F5C *p)
+extern "C" int fn_80110078(PlyrInfo_t *p)
 {
-    Input_800B6D34 input;
+    PlyrCtrlInput_t input;
 
     PlyrCtrlReadInput(p, &input);
     return 0;
 }
 
-extern "C" int PlyrStateSetFlagEnter(Object_80039F5C *p)
+extern "C" int PlyrStateSetFlagEnter(PlyrInfo_t *p)
 {
     State_80039F5C *pState = p->mpState;
 
@@ -17136,7 +17136,7 @@ extern "C" int PlyrStateSetFlagEnter(Object_80039F5C *p)
     return 1;
 }
 
-extern "C" void fn_801100E8(Object_80039F5C *p)
+extern "C" void fn_801100E8(PlyrInfo_t *p)
 {
     unsigned char side;
 
@@ -17172,7 +17172,7 @@ extern "C" void fn_801100E8(Object_80039F5C *p)
     }
 }
 
-extern "C" int fn_801101DC(Object_80039F5C *p)
+extern "C" int fn_801101DC(PlyrInfo_t *p)
 {
     int result = 0;
 
@@ -17216,11 +17216,11 @@ extern "C" int fn_801101DC(Object_80039F5C *p)
     return result;
 }
 
-extern "C" int fn_801102A4(Object_80039F5C *p)
+extern "C" int fn_801102A4(PlyrInfo_t *p)
 {
-    Object_800B26B0 *pMotion = &p->mMotion;
+    Motion_t *pMotion = &p->mMotion;
     float range;
-    Object_80039F5C *pOther = AssignFindNearestInCone(p, ScrmGetDefenseTeam(), 0, ScrmGetTeamPlayerCount(ScrmGetDefenseTeam()), 0x2E38E3, &range, 1);
+    PlyrInfo_t *pOther = AssignFindNearestInCone(p, ScrmGetDefenseTeam(), 0, ScrmGetTeamPlayerCount(ScrmGetDefenseTeam()), 0x2E38E3, &range, 1);
     float margin = ScrmGetSidelineX() - fabsf(p->mMotion.mPos.mX);
     int result;
 
@@ -17277,7 +17277,7 @@ extern "C" int fn_801102A4(Object_80039F5C *p)
     return result;
 }
 
-extern "C" void fn_801104BC(Object_80039F5C *p, Block_8011067C *pBlock)
+extern "C" void fn_801104BC(PlyrInfo_t *p, Block_8011067C *pBlock)
 {
     pBlock->mUnknown8 = -1;
     pBlock->mUnknown12 = 1.0f;
@@ -17286,7 +17286,7 @@ extern "C" void fn_801104BC(Object_80039F5C *p, Block_8011067C *pBlock)
     pBlock->mUnknown28 = 0;
 }
 
-extern "C" void fn_801104E4(Object_80039F5C *p, Block_8011067C *pBlock)
+extern "C" void fn_801104E4(PlyrInfo_t *p, Block_8011067C *pBlock)
 {
     float scale = 0.4f;
     short rating;
@@ -17308,7 +17308,7 @@ extern "C" void fn_801104E4(Object_80039F5C *p, Block_8011067C *pBlock)
     }
 }
 
-extern "C" int fn_801105B0(Object_80039F5C *p)
+extern "C" int fn_801105B0(PlyrInfo_t *p)
 {
     int angle;
 
@@ -17345,7 +17345,7 @@ extern "C" int AssignMoveKeyMatches(Key_80110630 *pA, Key_80110630 *pB)
     return result;
 }
 
-extern "C" unsigned short fn_8011067C(Table_8010B738 *pTable, Object_80039F5C *p, Block_8011067C *pBlock, int angle)
+extern "C" unsigned short fn_8011067C(Table_8010B738 *pTable, PlyrInfo_t *p, Block_8011067C *pBlock, int angle)
 {
     unsigned int index = 0;
     Record_8010B738 *pFound = 0;
@@ -17394,10 +17394,10 @@ extern "C" unsigned short fn_8011067C(Table_8010B738 *pTable, Object_80039F5C *p
     return index;
 }
 
-extern "C" int CarrierSpinStart(Object_80039F5C *p, int a, int b, int c)
+extern "C" int CarrierSpinStart(PlyrInfo_t *p, int a, int b, int c)
 {
     int result = 0;
-    Message_800F01CC message;
+    PlyrStateMsg_t message;
 
     if (fn_801101DC(p)) {
         if (b == 0) {
@@ -17417,11 +17417,11 @@ extern "C" int CarrierSpinStart(Object_80039F5C *p, int a, int b, int c)
     return result;
 }
 
-extern "C" int CarrierSpinEnter(Object_80039F5C *p)
+extern "C" int CarrierSpinEnter(PlyrInfo_t *p)
 {
     State_801108D4 *pState = (State_801108D4 *)&p->mUnknown336;
     unsigned char kind = p->mpState->mUnknown1;
-    Input_800B6D34 input;
+    PlyrCtrlInput_t input;
     short value;
 
     if (kind == 0) {
@@ -17444,7 +17444,7 @@ extern "C" int CarrierSpinEnter(Object_80039F5C *p)
     return 0;
 }
 
-extern "C" int CarrierSpinUpdate(Object_80039F5C *p)
+extern "C" int CarrierSpinUpdate(PlyrInfo_t *p)
 {
     int result = 0;
     State_801108D4 *pState = (State_801108D4 *)&p->mUnknown336;
@@ -17490,11 +17490,11 @@ extern "C" int CarrierSpinUpdate(Object_80039F5C *p)
     return result;
 }
 
-extern "C" int CarrierSpinInput(Object_80039F5C *p)
+extern "C" int CarrierSpinInput(PlyrInfo_t *p)
 {
     int done = 0;
     State_801108D4 *pState = (State_801108D4 *)&p->mUnknown336;
-    Input_800B6D34 input;
+    PlyrCtrlInput_t input;
 
     if (pState->mUnknown12 == 0) {
         pState->mUnknown4 = (short)(pState->mUnknown4 - 1);
@@ -17531,7 +17531,7 @@ extern "C" int CarrierSpinInput(Object_80039F5C *p)
     return 0;
 }
 
-extern "C" int CarrierSpinGetFacing(Object_80039F5C *p)
+extern "C" int CarrierSpinGetFacing(PlyrInfo_t *p)
 {
     unsigned short key = AnimStGetCurrentState(p->mpUnknown792);
 
@@ -17541,13 +17541,13 @@ extern "C" int CarrierSpinGetFacing(Object_80039F5C *p)
     return p->mMotion.mFacing;
 }
 
-extern "C" int fn_80110C68(Object_80039F5C *p)
+extern "C" int fn_80110C68(PlyrInfo_t *p)
 {
     return ((State_80113AAC *)&p->mUnknown336)->mUnknown14;
 }
 
 extern "C" int fn_80110C70(Table_8010B738_8010F43C *pTable, unsigned short key, void *pA, Entry_800EAC9C *pEntries,
-                           Object_80039F5C *p, int mode)
+                           PlyrInfo_t *p, int mode)
 {
     Block_8011067C *pBlock = (Block_8011067C *)AnimStGetStateData(p->mpUnknown792, key);
     int angle;
@@ -17601,17 +17601,17 @@ extern "C" int fn_80110C70(Table_8010B738_8010F43C *pTable, unsigned short key, 
     return 0;
 }
 
-extern "C" int fn_80110EB0(Object_80039F5C *p, Object_80039F5C *a)
+extern "C" int fn_80110EB0(PlyrInfo_t *p, PlyrInfo_t *a)
 {
     return AssignDirGetTotalCostVs(p, a, 6) < lbl_803EAF58;
 }
 
-extern "C" int fn_80110EE4(Object_80039F5C *p)
+extern "C" int fn_80110EE4(PlyrInfo_t *p)
 {
     int result;
     int team;
     int angle;
-    Object_80039F5C *pTarget;
+    PlyrInfo_t *pTarget;
     float distance;
     FieldPoint_t delta;
 
@@ -17645,7 +17645,7 @@ extern "C" int fn_80110EE4(Object_80039F5C *p)
     return result;
 }
 
-extern "C" int CarrierStiffArmCanStart(Object_80039F5C *p)
+extern "C" int CarrierStiffArmCanStart(PlyrInfo_t *p)
 {
     int result = 0;
 
@@ -17676,10 +17676,10 @@ extern "C" int CarrierStiffArmCanStart(Object_80039F5C *p)
     return result;
 }
 
-extern "C" int CarrierStiffArmStart(Object_80039F5C *p, int a)
+extern "C" int CarrierStiffArmStart(PlyrInfo_t *p, int a)
 {
     int result = 0;
-    Message_800F01CC message;
+    PlyrStateMsg_t message;
 
     if (CarrierStiffArmCanStart(p)) {
         result = 1;
@@ -17691,7 +17691,7 @@ extern "C" int CarrierStiffArmStart(Object_80039F5C *p, int a)
     return result;
 }
 
-extern "C" int CarrierStiffArmEnter(Object_80039F5C *p)
+extern "C" int CarrierStiffArmEnter(PlyrInfo_t *p)
 {
     State_80111104 *pState = (State_80111104 *)&p->mUnknown336;
     short value;
@@ -17717,7 +17717,7 @@ extern "C" int CarrierStiffArmEnter(Object_80039F5C *p)
     return 1;
 }
 
-extern "C" int CarrierStiffArmUpdate(Object_80039F5C *p)
+extern "C" int CarrierStiffArmUpdate(PlyrInfo_t *p)
 {
     State_80111104 *pState = (State_80111104 *)&p->mUnknown336;
 
@@ -17744,7 +17744,7 @@ extern "C" int CarrierStiffArmUpdate(Object_80039F5C *p)
     return 0;
 }
 
-extern "C" int CarrierStiffArmExit(Object_80039F5C *p)
+extern "C" int CarrierStiffArmExit(PlyrInfo_t *p)
 {
     p->mRatings[2] = p->mUnknown340;
     p->mUnknown512.mUnknown14 = 1;
@@ -17754,16 +17754,16 @@ extern "C" int CarrierStiffArmExit(Object_80039F5C *p)
     return 1;
 }
 
-extern "C" int CarrierStiffArmInput(Object_80039F5C *p)
+extern "C" int CarrierStiffArmInput(PlyrInfo_t *p)
 {
-    Input_800B6D34 input;
+    PlyrCtrlInput_t input;
 
     PlyrCtrlReadInput(p, &input);
     PlyrCtrlSteer(p, &input);
     return 0;
 }
 
-extern "C" void AssignTrySendKnock(Object_80039F5C *p)
+extern "C" void AssignTrySendKnock(PlyrInfo_t *p)
 {
     switch (p->mpState->mId) {
     case 5:
@@ -17785,7 +17785,7 @@ extern "C" void AssignTrySendKnock(Object_80039F5C *p)
     }
 }
 
-extern "C" int fn_801113DC(Object_80039F5C *p)
+extern "C" int fn_801113DC(PlyrInfo_t *p)
 {
     State_801113DC *pState;
     State_80039F5C *pMessage;
@@ -17817,9 +17817,9 @@ extern "C" int fn_801113DC(Object_80039F5C *p)
     return 0;
 }
 
-extern "C" int fn_80111528(Object_80039F5C *p)
+extern "C" int fn_80111528(PlyrInfo_t *p)
 {
-    Input_800B6D34 input;
+    PlyrCtrlInput_t input;
 
     PlyrCtrlReadInput(p, &input);
     if (input.mUnknown95 & 64) {
@@ -17830,7 +17830,7 @@ extern "C" int fn_80111528(Object_80039F5C *p)
     return 0;
 }
 
-extern "C" int fn_80111580(Object_80039F5C *p)
+extern "C" int fn_80111580(PlyrInfo_t *p)
 {
     switch (AnimStGetCurrentState(p->mpUnknown792)) {
     case 196:
@@ -17840,7 +17840,7 @@ extern "C" int fn_80111580(Object_80039F5C *p)
     return 1;
 }
 
-extern "C" int CarrierTightropeIsOnLine(Object_80039F5C *p)
+extern "C" int CarrierTightropeIsOnLine(PlyrInfo_t *p)
 {
     int result = 0;
     float limit;
@@ -17862,7 +17862,7 @@ extern "C" int CarrierTightropeIsOnLine(Object_80039F5C *p)
     return result;
 }
 
-extern "C" int CarrierTightropePickSide(Object_80039F5C *p)
+extern "C" int CarrierTightropePickSide(PlyrInfo_t *p)
 {
     float x = p->mMotion.mPos.mX;
 
@@ -17875,12 +17875,12 @@ extern "C" int CarrierTightropePickSide(Object_80039F5C *p)
     return 14;
 }
 
-extern "C" int CarrierTightropeStart(Object_80039F5C *p)
+extern "C" int CarrierTightropeStart(PlyrInfo_t *p)
 {
     int result = 0;
-    Object_800B26B0 *pMotion = &p->mMotion;
+    Motion_t *pMotion = &p->mMotion;
     int angle;
-    Message_800F01CC message;
+    PlyrStateMsg_t message;
 
     if (pMotion->mUnknown28 > gPlyrMoveFwdSpeed * 0.4f && pMotion->mUnknown44 > 0.0f && CarrierTightropeIsOnLine(p)) {
         if (p->mMotion.mPos.mX > 0.0f) {
@@ -17901,7 +17901,7 @@ extern "C" int CarrierTightropeStart(Object_80039F5C *p)
     return result;
 }
 
-extern "C" int CarrierTightropeEnter(Object_80039F5C *p)
+extern "C" int CarrierTightropeEnter(PlyrInfo_t *p)
 {
     State_80111794 *pState = (State_80111794 *)&p->mUnknown336;
 
@@ -17912,7 +17912,7 @@ extern "C" int CarrierTightropeEnter(Object_80039F5C *p)
     return 0;
 }
 
-extern "C" int CarrierTightropeUpdate(Object_80039F5C *p)
+extern "C" int CarrierTightropeUpdate(PlyrInfo_t *p)
 {
     State_80111794 *pState = (State_80111794 *)&p->mUnknown336;
     int angle;
@@ -17941,16 +17941,16 @@ extern "C" int CarrierTightropeUpdate(Object_80039F5C *p)
     return 0;
 }
 
-extern "C" int CarrierTightropeExit(Object_80039F5C *p)
+extern "C" int CarrierTightropeExit(PlyrInfo_t *p)
 {
     p->mUnknown512.mUnknown15 = 0;
     return 1;
 }
 
-extern "C" int CarrierTightropeInput(Object_80039F5C *p)
+extern "C" int CarrierTightropeInput(PlyrInfo_t *p)
 {
     State_80111794 *pState = (State_80111794 *)&p->mUnknown336;
-    Input_800B6D34 input;
+    PlyrCtrlInput_t input;
     int b = 0;
 
     PlyrCtrlReadInput(p, &input);
@@ -17973,10 +17973,10 @@ extern "C" int CarrierTightropeInput(Object_80039F5C *p)
 /* Where the player's hands reach after running length along angle: the
    step from his speed along angle (cut by 30 when angle differs from his
    facing, never below 0), plus the midpoint of his two wrists. */
-extern "C" void CatchGetHandReach(Object_80039F5C *p, int angle, float length, Vector_80039F5C *pOut)
+extern "C" void CatchGetHandReach(PlyrInfo_t *p, int angle, float length, Vec3_t *pOut)
 {
-    Vector_80039F5C right;
-    Vector_80039F5C left;
+    Vec3_t right;
+    Vec3_t left;
     int angles[4];
     FieldPoint_t step;
 
@@ -17995,18 +17995,18 @@ extern "C" void CatchGetHandReach(Object_80039F5C *p, int angle, float length, V
     Vec2Add(pOut, pOut, &right);
 }
 
-extern "C" int fn_80111B4C(Object_80039F5C *p)
+extern "C" int fn_80111B4C(PlyrInfo_t *p)
 {
     State_8010CAE8 *pState = (State_8010CAE8 *)&p->mUnknown336;
-    Vector_80039F5C travel;
-    Vector_80039F5C ahead;
-    Vector_80039F5C fromTarget;
-    Vector_80039F5C toBall;
-    Vector_80039F5C closest;
-    Vector_80039F5C velocity;
-    Vector_80039F5C ball;
-    Vector_80039F5C target;
-    Vector_80039F5C offset;
+    Vec3_t travel;
+    Vec3_t ahead;
+    Vec3_t fromTarget;
+    Vec3_t toBall;
+    Vec3_t closest;
+    Vec3_t velocity;
+    Vec3_t ball;
+    Vec3_t target;
+    Vec3_t offset;
     float distance;
     float along;
     float maxDistance;
@@ -18075,9 +18075,9 @@ extern "C" int fn_80111B4C(Object_80039F5C *p)
     return result;
 }
 
-extern "C" void fn_80111E80(Object_80039F5C *p)
+extern "C" void fn_80111E80(PlyrInfo_t *p)
 {
-    Vector_80039F5C ball;
+    Vec3_t ball;
     FieldPoint_t delta;
     Ball_t *pBall = BallGetCurrent();
     int angle;
@@ -18098,7 +18098,7 @@ extern "C" void fn_80111E80(Object_80039F5C *p)
     }
 }
 
-extern "C" int PlyrChaseBallEnter(Object_80039F5C *p)
+extern "C" int PlyrChaseBallEnter(PlyrInfo_t *p)
 {
     State_80111F80 *state = (State_80111F80 *)&p->mUnknown336;
 
@@ -18107,16 +18107,16 @@ extern "C" int PlyrChaseBallEnter(Object_80039F5C *p)
     return 0;
 }
 
-extern "C" int PlyrChaseBallUpdate(Object_80039F5C *p)
+extern "C" int PlyrChaseBallUpdate(PlyrInfo_t *p)
 {
     State_80111F80 *state = (State_80111F80 *)&p->mUnknown336;
-    Vector_80039F5C delta;
-    Vector_80039F5C ball;
-    Vector_80039F5C from;
-    Vector_80039F5C velocity;
-    Vector_80039F5C pos;
-    Vector_80039F5C offset;
-    Message_800F01CC message;
+    Vec3_t delta;
+    Vec3_t ball;
+    Vec3_t from;
+    Vec3_t velocity;
+    Vec3_t pos;
+    Vec3_t offset;
+    PlyrStateMsg_t message;
     FieldPoint_t toBall;
     float height;
     int value;
@@ -18177,7 +18177,7 @@ extern "C" int PlyrChaseBallUpdate(Object_80039F5C *p)
         BallGetLandingPoint(BallGetCurrent(), &pos);
         Vec2Sub(&toBall, &pos, &p->mMotion.mPos);
         if (MathAngleDiff(p->mUnknown512.mUnknown4, MathArcTan2(toBall.mY, toBall.mX)) > 0x200000) {
-            Object_80039F5C *pOther = fn_800FB9D4(p);
+            PlyrInfo_t *pOther = fn_800FB9D4(p);
 
             if (pOther != 0) {
                 memset(&message, 0, 4);
@@ -18328,14 +18328,14 @@ extern "C" int PlyrChaseBallUpdate(Object_80039F5C *p)
     return 0;
 }
 
-extern "C" int fn_80112928(Object_80039F5C *p)
+extern "C" int fn_80112928(PlyrInfo_t *p)
 {
     int attempt = 0;
     Ball_t *pBall = BallGetCurrent();
-    Object_80039F5C *pTarget;
-    Message_800F01CC message;
-    Vector_80039F5C ballPos;
-    Vector_80039F5C pos;
+    PlyrInfo_t *pTarget;
+    PlyrStateMsg_t message;
+    Vec3_t ballPos;
+    Vec3_t pos;
     float time;
     FieldPoint_t landing;
     FieldPoint_t delta;
@@ -18353,7 +18353,7 @@ extern "C" int fn_80112928(Object_80039F5C *p)
         float targetSpeed;
         float speed;
 
-        BallSolveFallToHeight(pBall, 2.0f, 0, (Vector_80039F5C *)&landing);
+        BallSolveFallToHeight(pBall, 2.0f, 0, (Vec3_t *)&landing);
         Vec2Sub(&delta, &pTarget->mMotion.mPos, &landing);
         targetDistance = Vec2Magnitude(&delta) - 2.0f;
         Vec2Sub(&delta, &pTarget->mMotion.mPos, &ballPos);
@@ -18398,10 +18398,10 @@ extern "C" int fn_80112928(Object_80039F5C *p)
     return 0;
 }
 
-extern "C" int fn_80112C04(Object_80039F5C *p, Ball_t *pBall, int *pAngle, float *pValue)
+extern "C" int fn_80112C04(PlyrInfo_t *p, Ball_t *pBall, int *pAngle, float *pValue)
 {
-    Vector_80039F5C velocity;
-    Vector_80039F5C playerVelocity;
+    Vec3_t velocity;
+    Vec3_t playerVelocity;
     float lowTime;
     FieldPoint_t lowLanding;
     float highTime;
@@ -18417,15 +18417,15 @@ extern "C" int fn_80112C04(Object_80039F5C *p, Ball_t *pBall, int *pAngle, float
     playerVelocity.mX = p->mMotion.mUnknown40;
     playerVelocity.mY = p->mMotion.mUnknown44;
     playerVelocity.mZ = p->mMotion.mUnknown48;
-    BallSolveFallToHeight(pBall, 0.8f, &lowTime, (Vector_80039F5C *)&lowLanding);
-    BallSolveFallToHeight(pBall, 2.1f, &highTime, (Vector_80039F5C *)&highLanding);
+    BallSolveFallToHeight(pBall, 0.8f, &lowTime, (Vec3_t *)&lowLanding);
+    BallSolveFallToHeight(pBall, 2.1f, &highTime, (Vec3_t *)&highLanding);
     Vec2Sub(&lowLanding, &lowLanding, &p->mMotion.mPos);
     lowAngle = MathArcTan2(lowLanding.mY, lowLanding.mX);
-    CatchGetHandReach(p, lowAngle, lowTime, (Vector_80039F5C *)&lowReach);
+    CatchGetHandReach(p, lowAngle, lowTime, (Vec3_t *)&lowReach);
     Vec2Sub(&lowReach, &lowReach, &p->mMotion.mPos);
     Vec2Sub(&highLanding, &highLanding, &p->mMotion.mPos);
     highAngle = MathArcTan2(highLanding.mY, highLanding.mX);
-    CatchGetHandReach(p, highAngle, highTime, (Vector_80039F5C *)&highReach);
+    CatchGetHandReach(p, highAngle, highTime, (Vec3_t *)&highReach);
     Vec2Sub(&highReach, &highReach, &p->mMotion.mPos);
     value = *pValue;
     if (Vec2Magnitude(&highLanding) > Vec2Magnitude(&highReach)) {
@@ -18450,7 +18450,7 @@ extern "C" int fn_80112C04(Object_80039F5C *p, Ball_t *pBall, int *pAngle, float
     return 0;
 }
 
-extern "C" int fn_80112E10(Object_80039F5C *p)
+extern "C" int fn_80112E10(PlyrInfo_t *p)
 {
     State_80112E10 *state = (State_80112E10 *)&p->mUnknown336;
 
@@ -18474,7 +18474,7 @@ extern "C" int fn_80112E10(Object_80039F5C *p)
     return 0;
 }
 
-extern "C" int fn_80112E8C(Object_80039F5C *p)
+extern "C" int fn_80112E8C(PlyrInfo_t *p)
 {
     State_80112E10 *state = (State_80112E10 *)&p->mUnknown336;
     int result = 0;
@@ -18510,10 +18510,10 @@ extern "C" int fn_80112E8C(Object_80039F5C *p)
     return result;
 }
 
-extern "C" int fn_80112F8C(Object_80039F5C *p)
+extern "C" int fn_80112F8C(PlyrInfo_t *p)
 {
     State_80112E10 *state = (State_80112E10 *)&p->mUnknown336;
-    Input_800B6D34 input;
+    PlyrCtrlInput_t input;
     int flag;
 
     PlyrCtrlReadInput(p, &input);
@@ -18539,7 +18539,7 @@ extern "C" int fn_80112F8C(Object_80039F5C *p)
     return 0;
 }
 
-extern "C" int fn_80113088(Object_80039F5C *p)
+extern "C" int fn_80113088(PlyrInfo_t *p)
 {
     int result = 0;
     int ballState = BallStateGet(BallGetCurrent(), 0);
@@ -18570,7 +18570,7 @@ extern "C" int fn_80113088(Object_80039F5C *p)
             if (ballState == 3 || ballState == 4) {
                 result = 1;
             } else {
-                Object_80039F5C *pCarrier = BallGetCurrentHolder();
+                PlyrInfo_t *pCarrier = BallGetCurrentHolder();
                 if (pCarrier != 0 && pCarrier->mpState->mId == 15) {
                     result = 1;
                 }
@@ -18581,7 +18581,7 @@ extern "C" int fn_80113088(Object_80039F5C *p)
                 for (i = 1; i < count; i++) {
                     Ball_t *pBall = BallGet(i);
                     int state = BallStateGet(pBall, 0);
-                    Object_80039F5C *pOther;
+                    PlyrInfo_t *pOther;
                     if (state == 3 || state == 4) {
                         result = 1;
                         break;
@@ -18599,7 +18599,7 @@ extern "C" int fn_80113088(Object_80039F5C *p)
     return result;
 }
 
-extern "C" int fn_80113208(Object_80039F5C *p, int a, int mode, int c)
+extern "C" int fn_80113208(PlyrInfo_t *p, int a, int mode, int c)
 {
     int result = 0;
     unsigned char index;
@@ -18652,12 +18652,12 @@ extern "C" int fn_80113208(Object_80039F5C *p, int a, int mode, int c)
     return result;
 }
 
-extern "C" int fn_801133FC(Object_80039F5C *p, int a, int b)
+extern "C" int fn_801133FC(PlyrInfo_t *p, int a, int b)
 {
     int result = 0;
 
     if (fn_80113088(p) != 0) {
-        Message_800F01CC message;
+        PlyrStateMsg_t message;
         result = 1;
         memset(&message, 0, sizeof(message));
         message.mId = 88;
@@ -18668,7 +18668,7 @@ extern "C" int fn_801133FC(Object_80039F5C *p, int a, int b)
     return result;
 }
 
-extern "C" int fn_80113478(Object_80039F5C *p)
+extern "C" int fn_80113478(PlyrInfo_t *p)
 {
     State_80113478 *state = (State_80113478 *)&p->mUnknown336;
 
@@ -18677,7 +18677,7 @@ extern "C" int fn_80113478(Object_80039F5C *p)
     return 0;
 }
 
-extern "C" int fn_80113498(Object_80039F5C *p)
+extern "C" int fn_80113498(PlyrInfo_t *p)
 {
     int result = 0;
     Timer_8010FD94 *pTimer = (Timer_8010FD94 *)&p->mUnknown336;
@@ -18690,10 +18690,10 @@ extern "C" int fn_80113498(Object_80039F5C *p)
     return result;
 }
 
-extern "C" int fn_80113510(Object_80039F5C *p)
+extern "C" int fn_80113510(PlyrInfo_t *p)
 {
     State_80113478 *state = (State_80113478 *)&p->mUnknown336;
-    Input_800B6D34 input;
+    PlyrCtrlInput_t input;
     int result;
     int c = 0;
     int a;
@@ -18726,15 +18726,15 @@ extern "C" int fn_80113510(Object_80039F5C *p)
     return result;
 }
 
-extern "C" int PlyrPointToMateEnter(Object_80039F5C *p)
+extern "C" int PlyrPointToMateEnter(PlyrInfo_t *p)
 {
     return PlyrPointToMateUpdate(p);
 }
 
-extern "C" int PlyrPointToMateUpdate(Object_80039F5C *p)
+extern "C" int PlyrPointToMateUpdate(PlyrInfo_t *p)
 {
     State_80039F5C *pState = p->mpState;
-    Object_80039F5C *pOther = PlyrGet(p->mIdBytes[2], pState->mUnknown1);
+    PlyrInfo_t *pOther = PlyrGet(p->mIdBytes[2], pState->mUnknown1);
     unsigned int bit = 1 << pState->mUnknown2;
 
     if ((pOther->mFlags & bit) == bit) {
@@ -18746,10 +18746,10 @@ extern "C" int PlyrPointToMateUpdate(Object_80039F5C *p)
     return 0;
 }
 
-extern "C" int PlyrHitStrikeEnter(Object_80039F5C *p)
+extern "C" int PlyrHitStrikeEnter(PlyrInfo_t *p)
 {
     State_80113680 *state = (State_80113680 *)&p->mUnknown336;
-    Object_80039F5C *pOther;
+    PlyrInfo_t *pOther;
     State_80039F5C *pState;
 
     if (p->mpState->mUnknown3[0] == 255) {
@@ -18783,12 +18783,12 @@ extern "C" int PlyrHitStrikeEnter(Object_80039F5C *p)
     return 0;
 }
 
-extern "C" int PlyrHitStrikeUpdate(Object_80039F5C *p)
+extern "C" int PlyrHitStrikeUpdate(PlyrInfo_t *p)
 {
     State_80113680 *state = (State_80113680 *)&p->mUnknown336;
     int result = 0;
     Object_800CE674 *pAnim = &p->mUnknown1240;
-    Object_80039F5C *pOther = PlyrRefGetPlayer(&state->mRef);
+    PlyrInfo_t *pOther = PlyrRefGetPlayer(&state->mRef);
 
     if (state->mUnknown14 == 1) {
         if (!(p->mFlags & 0x4000)) {
@@ -18828,7 +18828,7 @@ extern "C" int PlyrHitStrikeUpdate(Object_80039F5C *p)
         PlyrContactClearFoul(&p->mUnknown1240);
     }
     if (p->mUnknown9[0] != 1) {
-        Message_800F01CC message;
+        PlyrStateMsg_t message;
 
         p->mFlags &= ~8;
         PlyrCollideRemoveExempt(p, PlyrRefGetPlayer(&state->mRef));
@@ -18857,7 +18857,7 @@ extern "C" int PlyrHitStrikeUpdate(Object_80039F5C *p)
     return result;
 }
 
-extern "C" int PlyrHitStrikeExit(Object_80039F5C *p)
+extern "C" int PlyrHitStrikeExit(PlyrInfo_t *p)
 {
     State_80113AAC *state = (State_80113AAC *)&p->mUnknown336;
 
@@ -18872,10 +18872,10 @@ extern "C" int PlyrHitStrikeExit(Object_80039F5C *p)
     return 0;
 }
 
-extern "C" int PlyrHitStrikeInput(Object_80039F5C *p)
+extern "C" int PlyrHitStrikeInput(PlyrInfo_t *p)
 {
     State_80113AAC *state = (State_80113AAC *)&p->mUnknown336;
-    Input_800B6D34 input;
+    PlyrCtrlInput_t input;
 
     PlyrRefGetPlayer(&state->mRef);
     PlyrCtrlReadInput(p, &input);
@@ -18890,7 +18890,7 @@ extern "C" int PlyrHitStrikeInput(Object_80039F5C *p)
     return 0;
 }
 
-extern "C" int fn_80113BCC(Object_80039F5C *p)
+extern "C" int fn_80113BCC(PlyrInfo_t *p)
 {
     int result = 0;
 
@@ -18900,15 +18900,15 @@ extern "C" int fn_80113BCC(Object_80039F5C *p)
     return result;
 }
 
-extern "C" int fn_80113C18(Object_80039F5C *p, void *pState) {
+extern "C" int fn_80113C18(PlyrInfo_t *p, void *pState) {
     return 0;
 }
 
-extern "C" int PlyrHitImpactEnter(Object_80039F5C *p)
+extern "C" int PlyrHitImpactEnter(PlyrInfo_t *p)
 {
     State_80113C20 *state = (State_80113C20 *)&p->mUnknown336;
     unsigned short key;
-    Object_80039F5C *pOther;
+    PlyrInfo_t *pOther;
     Ball_t *pBall;
     State_80039F5C *pState;
 
@@ -18957,7 +18957,7 @@ extern "C" int PlyrHitImpactEnter(Object_80039F5C *p)
             pRecord->mUnknownB == 1 && key != 234 &&
             (pRecord->mUnknown1D <= 1 || pRecord->mUnknown1D == 3 || pRecord->mUnknown1D == 6 ||
              pRecord->mUnknown1D == 7)) {
-            Vector_80039F5C pos;
+            Vec3_t pos;
 
             state->mUnknown30 = 1;
             BallGetPosition(pBall, &pos);
@@ -18973,16 +18973,16 @@ extern "C" int PlyrHitImpactEnter(Object_80039F5C *p)
     return 0;
 }
 
-extern "C" int PlyrHitImpactUpdate(Object_80039F5C *p)
+extern "C" int PlyrHitImpactUpdate(PlyrInfo_t *p)
 {
     int result = 0;
     State_80113E74 *state = (State_80113E74 *)&p->mUnknown336;
     Object_800CE674 *pAnim = &p->mUnknown1240;
     Other_80113E74 *pOtherState = 0;
-    Object_80039F5C *pOther = PlyrRefGetPlayer(&state->mRef);
-    Message_800F01CC message;
-    Vector_80039F5C ball;
-    Vector_80039F5C hand;
+    PlyrInfo_t *pOther = PlyrRefGetPlayer(&state->mRef);
+    PlyrStateMsg_t message;
+    Vec3_t ball;
+    Vec3_t hand;
     FieldPoint_t aim;
     Ball_t *pBall;
     unsigned char allowed;
@@ -19062,7 +19062,7 @@ extern "C" int PlyrHitImpactUpdate(Object_80039F5C *p)
                         int angle;
                         float scale;
                         float ratio;
-                        Object_80039F5C *pTarget;
+                        PlyrInfo_t *pTarget;
 
                         aim.mX = 0.2f;
                         aim.mY = state->mUnknown12 - ball.mZ;
@@ -19082,7 +19082,7 @@ extern "C" int PlyrHitImpactUpdate(Object_80039F5C *p)
                         fn_80102D78(p);
                         pTarget = PlyrRefGetPlayer(&state->mRef);
                         if (pTarget != 0) {
-                            Record_800B15FC *pEvent = GameEventNewRecord();
+                            GameEventRecord_t *pEvent = GameEventNewRecord();
 
                             PlyrRefSetPlayer(pTarget, &pEvent->mUnknown0);
                             pEvent->mUnknownC = p->mMotion.mPos.mX;
@@ -19200,7 +19200,7 @@ extern "C" int PlyrHitImpactUpdate(Object_80039F5C *p)
     return result;
 }
 
-extern "C" int PlyrHitImpactExit(Object_80039F5C *p)
+extern "C" int PlyrHitImpactExit(PlyrInfo_t *p)
 {
     State_801147D4 *state = (State_801147D4 *)&p->mUnknown336;
 
@@ -19214,11 +19214,11 @@ extern "C" int PlyrHitImpactExit(Object_80039F5C *p)
     return 0;
 }
 
-extern "C" int PlyrHitImpactInput(Object_80039F5C *p)
+extern "C" int PlyrHitImpactInput(PlyrInfo_t *p)
 {
     State_80113C20 *state = (State_80113C20 *)&p->mUnknown336;
-    Input_800B6D34 input;
-    Vector_80039F5C dir;
+    PlyrCtrlInput_t input;
+    Vec3_t dir;
     int done = 0;
     int port = PlyrCtrlGetTeamPad(p->mIdBytes[2]);
 
@@ -19272,12 +19272,12 @@ extern "C" int PlyrHitImpactInput(Object_80039F5C *p)
     return 0;
 }
 
-extern "C" int fn_80114A30(Object_80039F5C *p, int a)
+extern "C" int fn_80114A30(PlyrInfo_t *p, int a)
 {
     State_80114DF4 *state = (State_80114DF4 *)&p->mUnknown336;
-    Object_80039F5C *pOther = PlyrGet((unsigned char)(1 - p->mIdBytes[2]), p->mpState->mUnknown3[0]);
+    PlyrInfo_t *pOther = PlyrGet((unsigned char)(1 - p->mIdBytes[2]), p->mpState->mUnknown3[0]);
     State_80113AAC *pOtherState = (State_80113AAC *)&pOther->mUnknown336;
-    Input_800B6D34 input;
+    PlyrCtrlInput_t input;
     int flag;
     int result;
 
@@ -19333,7 +19333,7 @@ extern "C" int fn_80114A30(Object_80039F5C *p, int a)
             diff = high;
         }
         if (diff >= high) {
-            Record_800B15FC *pRecord;
+            GameEventRecord_t *pRecord;
 
             p->mUnknown1219 = 1;
             p->mUnknown1160.mUnknown44++;
@@ -19402,7 +19402,7 @@ extern "C" int fn_80114D14(int a, unsigned char b, int c, unsigned char d)
     return result;
 }
 
-extern "C" void fn_80114D50(Object_80039F5C *p, Object_80039F5C *pOther)
+extern "C" void fn_80114D50(PlyrInfo_t *p, PlyrInfo_t *pOther)
 {
     p->mUnknown392 = 4;
     ((State_80113AAC *)&pOther->mUnknown336)->mUnknown14 = 4;
@@ -19416,23 +19416,23 @@ extern "C" void fn_80114D50(Object_80039F5C *p, Object_80039F5C *pOther)
     }
 }
 
-extern "C" unsigned char fn_80114DD8(Object_80039F5C *p)
+extern "C" unsigned char fn_80114DD8(PlyrInfo_t *p)
 {
     return p->mUnknown402;
 }
 
-extern "C" int fn_80114DE0(Object_80039F5C *p)
+extern "C" int fn_80114DE0(PlyrInfo_t *p)
 {
     return p->mUnknown392 == 1;
 }
 
-extern "C" void PlyrHitImpactRelease(Object_80039F5C *p)
+extern "C" void PlyrHitImpactRelease(PlyrInfo_t *p)
 {
     State_80114DF4 *state = (State_80114DF4 *)&p->mUnknown336;
     unsigned char kind = state->mUnknown56;
 
     if (kind == 1) {
-        Object_80039F5C *pOther = PlyrRefGetPlayer(&state->mRef);
+        PlyrInfo_t *pOther = PlyrRefGetPlayer(&state->mRef);
         ((State_80113AAC *)&pOther->mUnknown336)->mUnknown15 = kind;
         pOther->mpState->mUnknown3[0] = 255;
         PlyrContactSendBump(pOther, p);
@@ -19442,9 +19442,9 @@ extern "C" void PlyrHitImpactRelease(Object_80039F5C *p)
     }
 }
 
-extern "C" Object_80039F5C *PlyrHitGetOpponent(Object_80039F5C *p)
+extern "C" PlyrInfo_t *PlyrHitGetOpponent(PlyrInfo_t *p)
 {
-    Object_80039F5C *result = 0;
+    PlyrInfo_t *result = 0;
     unsigned char id = p->mpState->mId;
 
     if (id == 16) {
@@ -19461,7 +19461,7 @@ extern "C" Object_80039F5C *PlyrHitGetOpponent(Object_80039F5C *p)
     return result;
 }
 
-extern "C" float PlyrHitGetPowerRatio(Object_80039F5C *pA, Object_80039F5C *pB)
+extern "C" float PlyrHitGetPowerRatio(PlyrInfo_t *pA, PlyrInfo_t *pB)
 {
     float a = pA->mUnknown2904Float * _Assign_fHitBonusScale + pA->mRatings[2];
     float b = pB->mUnknown2904Float * _Assign_fHitBonusScale + pB->mRatings[5];
@@ -19470,15 +19470,15 @@ extern "C" float PlyrHitGetPowerRatio(Object_80039F5C *pA, Object_80039F5C *pB)
     return ratio * (_Assign_fHitPowerMax - _Assign_fHitPowerMin) + _Assign_fHitPowerMin;
 }
 
-extern "C" void PlyrHitImpactPushBack(Object_80039F5C *p, int angle)
+extern "C" void PlyrHitImpactPushBack(PlyrInfo_t *p, int angle)
 {
     State_80113C20 *state = (State_80113C20 *)&p->mUnknown336;
     float scale = _Assign_fHitPushMax;
     unsigned short key = AnimStGetCurrentState(p->mpUnknown792);
-    Object_80039F5C *pOpponent = PlyrHitGetOpponent(p);
+    PlyrInfo_t *pOpponent = PlyrHitGetOpponent(p);
     float diff = p->mRatings[2] - pOpponent->mRatings[5];
     int delta;
-    Object_80039F5C *pOther;
+    PlyrInfo_t *pOther;
     int index;
     int otherIndex;
 
@@ -19544,12 +19544,12 @@ extern "C" void PlyrHitImpactPushBack(Object_80039F5C *p, int angle)
     }
 }
 
-extern "C" float fn_80115248(Object_80039F5C *p, Object_80039F5C *pTarget, unsigned char kind)
+extern "C" float fn_80115248(PlyrInfo_t *p, PlyrInfo_t *pTarget, unsigned char kind)
 {
     float score = 1.0f;
     float part = 0.0f;
     int found = 0;
-    Object_80039F5C *pDefender = fn_800FB9D4(pTarget);
+    PlyrInfo_t *pDefender = fn_800FB9D4(pTarget);
     FieldPoint_t delta;
     FieldPoint_t offset;
     unsigned char i;
@@ -19578,7 +19578,7 @@ extern "C" float fn_80115248(Object_80039F5C *p, Object_80039F5C *pTarget, unsig
     part = 0.0f;
     count = ScrmGetTeamPlayerCount(p->mIdBytes[2]);
     for (i = 0; i < count; i++) {
-        Object_80039F5C *pOther = PlyrGet(p->mIdBytes[2], i);
+        PlyrInfo_t *pOther = PlyrGet(p->mIdBytes[2], i);
         float distance;
 
         Vec2Sub(&delta, &pOther->mMotion.mPos, &pTarget->mMotion.mPos);
@@ -19654,14 +19654,14 @@ extern "C" float fn_80115248(Object_80039F5C *p, Object_80039F5C *pTarget, unsig
     return score;
 }
 
-extern "C" void AssignZoneComputeSpot(Object_80039F5C *p)
+extern "C" void AssignZoneComputeSpot(PlyrInfo_t *p)
 {
     float bonus;
     FieldPoint_t zone;
     FieldPoint_t target;
     FieldPoint_t ball;
     FieldPoint_t spot;
-    Vector_80039F5C ballPos;
+    Vec3_t ballPos;
     float xs[4];
     float weights[4];
     float total = 0.0f;
@@ -19712,7 +19712,7 @@ extern "C" void AssignZoneComputeSpot(Object_80039F5C *p)
             int index = PlayBookGetReceiver(ScrmGetOffenseTeam(), i, 0);
             if (index != 0xFF) {
                 numPlayers++;
-                Object_80039F5C *pOther = PlyrGet(ScrmGetOffenseTeam(), index);
+                PlyrInfo_t *pOther = PlyrGet(ScrmGetOffenseTeam(), index);
                 if (pOther->mMotion.mPos.mX > high) {
                     numAbove++;
                 } else if (pOther->mMotion.mPos.mX < low) {
@@ -19751,7 +19751,7 @@ extern "C" void AssignZoneComputeSpot(Object_80039F5C *p)
         pState->mUnknown12 = kSlow;
         fn_80116410(p, 0, pState, &target);
         if (ball.mY > ScrmGetGoalLineY() - 5.0f) {
-            Object_80039F5C *pCarrier = BallGetCurrentHolder();
+            PlyrInfo_t *pCarrier = BallGetCurrentHolder();
             if (pCarrier != 0 && (pCarrier->mFlags & 0x8000)
                 && ((pCarrier->mMotion.mPos.mX < ball.mX && p->mMotion.mPos.mX < ball.mX)
                     || (pCarrier->mMotion.mPos.mX > ball.mX && p->mMotion.mPos.mX > ball.mX))) {
@@ -19765,7 +19765,7 @@ extern "C" void AssignZoneComputeSpot(Object_80039F5C *p)
         }
     } else {
         if (count == 1) {
-            Object_80039F5C *pOther = DefCoverGetZoneReceiverByDepth(0, &spot);
+            PlyrInfo_t *pOther = DefCoverGetZoneReceiverByDepth(0, &spot);
             int covered = 0;
             int handled = 0;
 
@@ -19783,7 +19783,7 @@ extern "C" void AssignZoneComputeSpot(Object_80039F5C *p)
                 range = 6.0f;
             }
             AssignZoneGetOutsideX(p, pOther, &spot.mX, &target.mX, range);
-            Object_80039F5C *pMark = fn_800FB9D4(pOther);
+            PlyrInfo_t *pMark = fn_800FB9D4(pOther);
             if (pMark != 0) {
                 FieldPoint_t delta;
                 Vec2Sub(&delta, &pMark->mMotion.mPos, &pOther->mMotion.mPos);
@@ -19852,7 +19852,7 @@ extern "C" void AssignZoneComputeSpot(Object_80039F5C *p)
                 pState->mUnknown12 = kCruise;
             }
         } else {
-            Object_80039F5C *pOther = 0;
+            PlyrInfo_t *pOther = 0;
             unsigned int i;
 
             for (i = 0; i < count; i++) {
@@ -19877,7 +19877,7 @@ extern "C" void AssignZoneComputeSpot(Object_80039F5C *p)
                     break;
                 }
             }
-            Object_80039F5C *pLeader = pOther;
+            PlyrInfo_t *pLeader = pOther;
             if (pOther == 0) {
                 pOther = DefCoverGetZoneReceiverByDepth(0, &spot);
             }
@@ -19963,9 +19963,9 @@ extern "C" void AssignZoneComputeSpot(Object_80039F5C *p)
     }
 }
 
-extern "C" int fn_801163B4(Object_80039F5C *p)
+extern "C" int fn_801163B4(PlyrInfo_t *p)
 {
-    Object_80039F5C *value = 0;
+    PlyrInfo_t *value = 0;
     int result = 0;
 
     switch (p->mUnknown2914) {
@@ -19984,10 +19984,10 @@ extern "C" int fn_801163B4(Object_80039F5C *p)
 
 
 
-extern "C" int fn_80116410(Object_80039F5C *p, Object_80039F5C *pOther, State_8011569C *pState, FieldPoint_t *pTarget) {
+extern "C" int fn_80116410(PlyrInfo_t *p, PlyrInfo_t *pOther, State_8011569C *pState, FieldPoint_t *pTarget) {
     float best = -1000.0f;
     float extra = 0.0f;
-    Object_80039F5C *pBest = 0;
+    PlyrInfo_t *pBest = 0;
     int i = 0;
     int found = 0;
     int result = 0;
@@ -19996,12 +19996,12 @@ extern "C" int fn_80116410(Object_80039F5C *p, Object_80039F5C *pOther, State_80
     unsigned int j;
     unsigned int k;
     int ok;
-    Object_80039F5C *pMate;
-    Object_80039F5C *pGuard;
-    Object_80039F5C *q;
+    PlyrInfo_t *pMate;
+    PlyrInfo_t *pGuard;
+    PlyrInfo_t *q;
     Record_8011F4E0 *pRecord;
-    Object_80039F5C *pCover;
-    Object_80039F5C *pMark;
+    PlyrInfo_t *pCover;
+    PlyrInfo_t *pMark;
     FieldPoint_t spot;
     FieldPoint_t apart;
     int near;
@@ -20111,7 +20111,7 @@ extern "C" int fn_80116410(Object_80039F5C *p, Object_80039F5C *pOther, State_80
     return result;
 }
 
-extern "C" int AssignZoneIsTargetCovered(void *pTarget, Object_80039F5C *p)
+extern "C" int AssignZoneIsTargetCovered(void *pTarget, PlyrInfo_t *p)
 {
     int found = 0;
 
@@ -20119,7 +20119,7 @@ extern "C" int AssignZoneIsTargetCovered(void *pTarget, Object_80039F5C *p)
         unsigned int i = 0;
         unsigned int count = ScrmGetTeamPlayerCount(p->mIdBytes[2]);
         for (; i < count && found == 0; i++) {
-            Object_80039F5C *pOther = PlyrGet(p->mIdBytes[2], i);
+            PlyrInfo_t *pOther = PlyrGet(p->mIdBytes[2], i);
             if (pOther != p) {
                 unsigned char id = pOther->mpState->mId;
                 if (id == 40 || id == 92) {
@@ -20134,7 +20134,7 @@ extern "C" int AssignZoneIsTargetCovered(void *pTarget, Object_80039F5C *p)
     return found;
 }
 
-extern "C" void AssignZoneGetOutsideX(Object_80039F5C *p, Object_80039F5C *pOther, float *pValue, float *pOut, float range)
+extern "C" void AssignZoneGetOutsideX(PlyrInfo_t *p, PlyrInfo_t *pOther, float *pValue, float *pOut, float range)
 {
     int pending = 1;
 
@@ -20160,7 +20160,7 @@ extern "C" void AssignZoneGetOutsideX(Object_80039F5C *p, Object_80039F5C *pOthe
     }
 }
 
-extern "C" int AssignZoneIsOutpaced(Object_80039F5C *p, Object_80039F5C *pOther, float *pOut)
+extern "C" int AssignZoneIsOutpaced(PlyrInfo_t *p, PlyrInfo_t *pOther, float *pOut)
 {
     int result = 0;
 
@@ -20187,7 +20187,7 @@ static float _StrippedScaleTenPlusFive(float x)
 }
 }
 
-extern "C" int fn_80116AB8(Object_80039F5C *p)
+extern "C" int fn_80116AB8(PlyrInfo_t *p)
 {
     int result = 1;
 
@@ -20214,7 +20214,7 @@ extern "C" int fn_80116AB8(Object_80039F5C *p)
             unsigned int i = 0;
             unsigned int count = ScrmGetTeamPlayerCount(p->mIdBytes[2]);
             for (; i < count && result != 0; i++) {
-                Object_80039F5C *pOther = PlyrGet(p->mIdBytes[2], i);
+                PlyrInfo_t *pOther = PlyrGet(p->mIdBytes[2], i);
                 if (pOther != p && pOther->mpState->mId == 40) {
                     result = 0;
                 }
@@ -20227,7 +20227,7 @@ extern "C" int fn_80116AB8(Object_80039F5C *p)
 }
 
 extern "C" {
-int AssignZoneEnter(Object_80039F5C *p)
+int AssignZoneEnter(PlyrInfo_t *p)
 {
     Block_80116B98 *pBlock = (Block_80116B98 *)&p->mUnknown336;
 
@@ -20249,7 +20249,7 @@ int AssignZoneEnter(Object_80039F5C *p)
 }
 
 extern "C" {
-int AssignZoneUpdate(Object_80039F5C *p)
+int AssignZoneUpdate(PlyrInfo_t *p)
 {
     PlyrTryQueueMsg62(p, 0, -1);
     State_80116C34 *state = (State_80116C34 *)&p->mUnknown336;
@@ -20291,14 +20291,14 @@ int AssignZoneUpdate(Object_80039F5C *p)
             int kind = DefCoverGetBallSituation(p);
             if (state->mUnknown20) kind = 5;
             if (kind > 2) {
-                Message_800F01CC message;
-                Vector_80039F5C target;
+                PlyrStateMsg_t message;
+                Vec3_t target;
                 if (kind != 4) {
                     unsigned short odds = p->mRatings[8] >> 1;
                     if (PlyrCtrlGetTeamPad(p->mIdBytes[2]) == 255) {
                         odds += (int)(odds * PlayTrackGetPlayIdRate());
                     }
-                    Vector_80039F5C ball;
+                    Vec3_t ball;
                     BallGetPosition(BallGetCurrent(), &ball);
                     if (SyncRandGetRange(0, 255) < odds || IsBallAway(ball)) {
                         memset(&message, 0, 4);
@@ -20356,7 +20356,7 @@ extern "C" void AssignZoneMirrorMessage(Record_801170A0 *p)
 }
 
 extern "C" {
-int fn_801170E8(Object_80039F5C *p)
+int fn_801170E8(PlyrInfo_t *p)
 {
     unsigned char side = p->mpState->mUnknown1 + 14;
     int found = 0;
@@ -20372,7 +20372,7 @@ int fn_801170E8(Object_80039F5C *p)
     for (unsigned char i = 0; i <= 2; i++) {
         int index = PlayBookGetReceiver(ScrmGetOffenseTeam(), i, 0);
         if (index == 255) continue;
-        Object_80039F5C *other = PlyrGet(ScrmGetOffenseTeam(), (unsigned short)index);
+        PlyrInfo_t *other = PlyrGet(ScrmGetOffenseTeam(), (unsigned short)index);
         if (!other) continue;
         switch (side) {
         case 15: case 17: case 20:
@@ -20389,7 +20389,7 @@ int fn_801170E8(Object_80039F5C *p)
             break;
         }
     }
-    Object_80039F5C *carrier = BallGetCurrentHolder();
+    PlyrInfo_t *carrier = BallGetCurrentHolder();
     if (carrier) {
         switch (side) {
         case 15: case 17: case 20:
@@ -20417,7 +20417,7 @@ int fn_801170E8(Object_80039F5C *p)
     if (ScrmTestPlayFlag(0) || DefCoverGetBallSituation(p) == 5) result = 1;
     else if (found || blocked) result = 0;
     if (result) {
-        Message_800F01CC message;
+        PlyrStateMsg_t message;
         memset(&message, 0, 4);
         message.mId = 2;
         PlyrStateQueueSet(0, p->mpState, &message, p);
@@ -20428,7 +20428,7 @@ int fn_801170E8(Object_80039F5C *p)
 }
 
 extern "C" {
-int fn_80117494(Object_80039F5C *p, FieldPoint_t *out)
+int fn_80117494(PlyrInfo_t *p, FieldPoint_t *out)
 {
     State_80116C34 *state = (State_80116C34 *)&p->mUnknown336;
     int result = 0;
@@ -20437,7 +20437,7 @@ int fn_80117494(Object_80039F5C *p, FieldPoint_t *out)
     float centerY = ScrmGetBallSpot().mY;
     out->mX = p->mMotion.mPos.mX;
     out->mY = p->mMotion.mPos.mY;
-    Object_80039F5C *carrier = BallGetCurrentHolder();
+    PlyrInfo_t *carrier = BallGetCurrentHolder();
     if (carrier && (carrier->mFlags & 0x8000) &&
         ((!(carrier->mMotion.mPos.mX >= centerX) && p->mMotion.mPos.mX < centerX) ||
          (!(carrier->mMotion.mPos.mX <= centerX) && !(p->mMotion.mPos.mX <= centerX)))) {
@@ -20481,17 +20481,17 @@ int fn_80117494(Object_80039F5C *p, FieldPoint_t *out)
 }
 }
 
-extern "C" Object_80039F5C *fn_80117794(int index)
+extern "C" PlyrInfo_t *fn_80117794(int index)
 {
-    Object_80039F5C *pBest = 0;
+    PlyrInfo_t *pBest = 0;
     float bestX = 0.0f;
     unsigned char i = 0;
     Record_80117934 *pRecord = (Record_80117934 *)fn_8011F4EC();
 
     for (; i < pRecord->mUnknown408; i++) {
-        Object_80039F5C *p = PlyrGet(ScrmGetOffenseTeam(), pRecord->mUnknown409[i]);
+        PlyrInfo_t *p = PlyrGet(ScrmGetOffenseTeam(), pRecord->mUnknown409[i]);
         int covered = 0;
-        Object_80039F5C *pOther = fn_800FB9D4(p);
+        PlyrInfo_t *pOther = fn_800FB9D4(p);
 
         if (pOther != 0) {
             covered = Vec2DistanceSqr(&pOther->mMotion.mPos, &p->mMotion.mPos) < lbl_803EAFE4;
@@ -20501,7 +20501,7 @@ extern "C" Object_80039F5C *fn_80117794(int index)
             unsigned int count = ScrmGetTeamPlayerCount(ScrmGetDefenseTeam());
 
             for (; j < count; j++) {
-                Object_80039F5C *pDefender = PlyrGet(ScrmGetDefenseTeam(), j);
+                PlyrInfo_t *pDefender = PlyrGet(ScrmGetDefenseTeam(), j);
                 State_80039F5C *pState = pDefender->mpState;
 
                 if (pState->mId == 40) {
@@ -20527,17 +20527,17 @@ extern "C" Object_80039F5C *fn_80117794(int index)
     return pBest;
 }
 
-extern "C" Object_80039F5C *fn_80117934(void)
+extern "C" PlyrInfo_t *fn_80117934(void)
 {
-    Object_80039F5C *pBest = 0;
+    PlyrInfo_t *pBest = 0;
     float bestY = 0.0f;
     unsigned char i = 0;
     Record_80117934 *pRecord = (Record_80117934 *)fn_8011F4EC();
 
     for (; i < pRecord->mUnknown408; i++) {
-        Object_80039F5C *p = PlyrGet(ScrmGetOffenseTeam(), pRecord->mUnknown409[i]);
+        PlyrInfo_t *p = PlyrGet(ScrmGetOffenseTeam(), pRecord->mUnknown409[i]);
         int covered = 0;
-        Object_80039F5C *pOther = fn_800FB9D4(p);
+        PlyrInfo_t *pOther = fn_800FB9D4(p);
 
         if (pOther != 0) {
             covered = Vec2DistanceSqr(&pOther->mMotion.mPos, &p->mMotion.mPos) < lbl_803EAFE4;
@@ -20547,7 +20547,7 @@ extern "C" Object_80039F5C *fn_80117934(void)
             unsigned int count = ScrmGetTeamPlayerCount(ScrmGetDefenseTeam());
 
             for (; j < count; j++) {
-                Object_80039F5C *pDefender = PlyrGet(ScrmGetDefenseTeam(), j);
+                PlyrInfo_t *pDefender = PlyrGet(ScrmGetDefenseTeam(), j);
                 State_80039F5C *pState = pDefender->mpState;
 
                 if (pState->mId == 40) {
@@ -20569,7 +20569,7 @@ extern "C" Object_80039F5C *fn_80117934(void)
     return pBest;
 }
 
-extern "C" void fn_80117AA4(Object_80039F5C *p, FieldPoint_t *pOut, float *pSpeed)
+extern "C" void fn_80117AA4(PlyrInfo_t *p, FieldPoint_t *pOut, float *pSpeed)
 {
     float high = 0.0f;
     float low = 0.0f;
@@ -20581,8 +20581,8 @@ extern "C" void fn_80117AA4(Object_80039F5C *p, FieldPoint_t *pOut, float *pSpee
     unsigned char numPlayers = 0;
     unsigned char numBelow = 0;
     unsigned char numAbove = 0;
-    Object_80039F5C *pOther = 0;
-    Object_80039F5C *pMark;
+    PlyrInfo_t *pOther = 0;
+    PlyrInfo_t *pMark;
     unsigned char side;
     int count;
 
@@ -20725,7 +20725,7 @@ extern "C" void fn_80117AA4(Object_80039F5C *p, FieldPoint_t *pOut, float *pSpee
     pState->mpUnknown20 = pOther;
 }
 
-extern "C" void fn_801180FC(Object_80039F5C *p)
+extern "C" void fn_801180FC(PlyrInfo_t *p)
 {
     Block_801180FC *pBlock;
     FieldPoint_t origin;
@@ -20755,7 +20755,7 @@ extern "C" void fn_801180FC(Object_80039F5C *p)
     }
 }
 
-extern "C" int AssignZoneUpperEnter(Object_80039F5C *p)
+extern "C" int AssignZoneUpperEnter(PlyrInfo_t *p)
 {
     Block_80118210 *pBlock = (Block_80118210 *)&p->mUnknown336;
 
@@ -20783,12 +20783,12 @@ extern "C" int AssignZoneUpperEnter(Object_80039F5C *p)
     return 0;
 }
 
-extern "C" int AssignZoneUpperUpdate(Object_80039F5C *p)
+extern "C" int AssignZoneUpperUpdate(PlyrInfo_t *p)
 {
-    Message_800F01CC message;
-    Vector_80039F5C ball;
+    PlyrStateMsg_t message;
+    Vec3_t ball;
     int update = 0;
-    Object_80039F5C *pCarrier = BallGetCurrentHolder();
+    PlyrInfo_t *pCarrier = BallGetCurrentHolder();
     State_80116C34 *state = (State_80116C34 *)&p->mUnknown336;
     PlyrTryQueueMsg62(p, 0, -1);
     state->mUnknown0++;
@@ -20902,11 +20902,11 @@ extern "C" void AssignZoneUpperMirrorMessage(Record_801170A0 *p)
     p->mUnknown1 = value - 14;
 }
 
-extern "C" void fn_801187CC(Object_80039F5C *p, Object_80039F5C *pOther)
+extern "C" void fn_801187CC(PlyrInfo_t *p, PlyrInfo_t *pOther)
 {
-    Vector_80039F5C a;
-    Vector_80039F5C b;
-    Vector_80039F5C mid;
+    Vec3_t a;
+    Vec3_t b;
+    Vec3_t mid;
 
     if (GamebreakerGetEngageFlag(p->mIdBytes[2]) == 2) {
         PlyrGetJointWorldPos(p, CharSkelGetJointByName(p->mpUnknown4->mpUnknown100, gUpTorsoJointName), &a, 0);
@@ -20919,7 +20919,7 @@ extern "C" void fn_801187CC(Object_80039F5C *p, Object_80039F5C *pOther)
     }
 }
 
-extern "C" void fn_80118894(Record_80118894 *pA, Record_80118894 *pB, int a, int b, Object_80039F5C *pPlayerA, Object_80039F5C *pPlayerB)
+extern "C" void fn_80118894(Record_80118894 *pA, Record_80118894 *pB, int a, int b, PlyrInfo_t *pPlayerA, PlyrInfo_t *pPlayerB)
 {
     if (a != 0) {
         pA->mUnknown64 *= PlayerGetActionScale(9, pPlayerA);
@@ -20939,8 +20939,8 @@ extern "C" void AssignEngageUpdateContact(void)
     unsigned int count = ScrmGetActivePlayerCount(team);
 
     for (; i < count; i++) {
-        Object_80039F5C *p = PlyrGet(team, i);
-        Object_80039F5C *pOther;
+        PlyrInfo_t *p = PlyrGet(team, i);
+        PlyrInfo_t *pOther;
         unsigned short value;
         int mode;
         int otherMode;
@@ -21025,11 +21025,11 @@ extern "C" void AssignEngageUpdateContact(void)
     }
 }
 
-extern "C" int AssignEngageTryShed(Object_80039F5C *p, Pair_8011BAE0 *pPair)
+extern "C" int AssignEngageTryShed(PlyrInfo_t *p, Pair_8011BAE0 *pPair)
 {
     Block_80118B4C *pBlock = (Block_80118B4C *)&p->mBlock1032;
     Query_800CE770 query;
-    Object_80039F5C *pOther;
+    PlyrInfo_t *pOther;
     Block_80118B4C *pOtherBlock;
     unsigned int count;
     float roll;
@@ -21078,9 +21078,9 @@ extern "C" int AssignEngageTryShed(Object_80039F5C *p, Pair_8011BAE0 *pPair)
                 }
             } else if (roll < pOtherBlock->mUnknown52) {
                 int blocked = 0;
-                Object_80039F5C *pCarrier = BallGetCurrentHolder();
+                PlyrInfo_t *pCarrier = BallGetCurrentHolder();
                 if (pCarrier) {
-                    Vector_80039F5C toCarrier;
+                    Vec3_t toCarrier;
                     Vec3Sub(&toCarrier, &pCarrier->mMotion.mPos, &pOther->mMotion.mPos);
                     int heading = MathArcTan2(toCarrier.mY, toCarrier.mX);
                     if (AssignIsLaneClear(pOther, BallGetCurrentHolder(), 0) && Vec3Magnitude(&toCarrier) < 6.0f) {
@@ -21132,7 +21132,7 @@ done:
 extern "C" void AssignEngageTryWinBlock(void)
 {
     Query_800CE770 query;
-    Vector_80039F5C ball;
+    Vec3_t ball;
 
     if (AssignIsPlayType21() || ScrmGetPlayTurnovers() || ScrmIsNotReplay()) return;
 
@@ -21141,11 +21141,11 @@ extern "C" void AssignEngageTryWinBlock(void)
     int team = ScrmGetOffenseTeam();
     unsigned int count = ScrmGetActivePlayerCount(team);
     for (; i < count; i++) {
-        Object_80039F5C *p = PlyrGet(team, i);
+        PlyrInfo_t *p = PlyrGet(team, i);
         Block_80119020 *pBlock = (Block_80119020 *)&p->mBlock1032;
         if (BallFindHeldBy(p)) continue;
         if (p->mUnknown1032 != 4 && p->mUnknown1032 != 2 && p->mUnknown1032 != 3) continue;
-        Object_80039F5C *pOther = PlyrRefGetPlayer(&p->mUnknown1036);
+        PlyrInfo_t *pOther = PlyrRefGetPlayer(&p->mUnknown1036);
         Block_80119020 *pOtherBlock = (Block_80119020 *)&pOther->mBlock1032;
         if (pBlock->mUnknown105 || !pOtherBlock->mUnknown102) {
             int odds = p->mRatings[2] + p->mRatings[0];
@@ -21209,7 +21209,7 @@ extern "C" void AssignEngageTryWinBlock(void)
             Vec2Sub(&delta, &pOther->mMotion.mPos, &p->mMotion.mPos);
             if (MathAngleDiff(angle, MathArcTan2(delta.mY, delta.mX)) > 0x600000 || Vec2Magnitude(&delta) < 3.0f) {
                 float dist;
-                Object_80039F5C *pNear = AssignFindNearestAhead(p, &dist, 0x355555, 4.0f, 0.5f, p->mMotion.mFacing);
+                PlyrInfo_t *pNear = AssignFindNearestAhead(p, &dist, 0x355555, 4.0f, 0.5f, p->mMotion.mFacing);
                 if (pNear == pOther || !pNear) go = 1;
             }
         }
@@ -21261,7 +21261,7 @@ extern "C" void AssignEngageTryStartContact(void)
     AssignEngageGetFocusPoint(&pair);
     unsigned int count = ScrmGetActivePlayerCount(team);
     for (; i < count; i++) {
-        Object_80039F5C *p = PlyrGet(team, i);
+        PlyrInfo_t *p = PlyrGet(team, i);
         TurboTrySpend(p, 8, 0);
         Block_801194F0 *pBlock = (Block_801194F0 *)&p->mBlock1032;
         if (BallFindHeldBy(p)) continue;
@@ -21269,7 +21269,7 @@ extern "C" void AssignEngageTryStartContact(void)
         if (SyncRandGetFloat(0) >= 1.0f) continue;
 
         int covered = 0;
-        Object_80039F5C *pOther = PlyrRefGetPlayer(&p->mUnknown1036);
+        PlyrInfo_t *pOther = PlyrRefGetPlayer(&p->mUnknown1036);
         if (GamebreakerIsPlayer(ScrmGetDefenseTeam(), pOther) && GamebreakerIsActive(ScrmGetDefenseTeam())) {
             covered = 1;
         }
@@ -21313,9 +21313,9 @@ extern "C" void AssignEngageTryStartContact(void)
             }
             if (tryOther && !fn_80113BCC(pOther)) {
                 int blocked = 0;
-                Object_80039F5C *pCarrier = BallGetCurrentHolder();
+                PlyrInfo_t *pCarrier = BallGetCurrentHolder();
                 if (pCarrier) {
-                    Vector_80039F5C toCarrier;
+                    Vec3_t toCarrier;
                     Vec3Sub(&toCarrier, &pCarrier->mMotion.mPos, &pOther->mMotion.mPos);
                     int heading = MathArcTan2(toCarrier.mY, toCarrier.mX);
                     if (AssignIsLaneClear(pOther, BallGetCurrentHolder(), 0) && Vec3Magnitude(&toCarrier) < 6.0f) {
@@ -21387,14 +21387,14 @@ extern "C" void AssignEngageTryDoubleTeam(void)
     AssignEngageGetFocusPoint(&pair);
     count = ScrmGetActivePlayerCount(team);
     for (; i < count; i++) {
-        Object_80039F5C *p = PlyrGet(team, i);
+        PlyrInfo_t *p = PlyrGet(team, i);
         Ball_t *pBall;
 
         TurboTrySpend(p, 8, 0);
         pBall = BallFindHeldBy(p);
         if (pBall == 0 && p->mUnknown1032 == 7) {
-            Object_80039F5C *pA = PlyrRefGetPlayer(&p->mUnknown1036);
-            Object_80039F5C *pB = PlyrRefGetPlayer(&p->mUnknown1040);
+            PlyrInfo_t *pA = PlyrRefGetPlayer(&p->mUnknown1036);
+            PlyrInfo_t *pB = PlyrRefGetPlayer(&p->mUnknown1040);
 
             TurboTrySpend(pB, 8, 0);
             if (AssignEngageCanBlock(p, pB) && Vec2DistanceSqr(&p->mMotion.mPos, &pB->mMotion.mPos) < 25.0f
@@ -21434,7 +21434,7 @@ extern "C" void AssignEngageTryDoubleTeam(void)
     }
 }
 
-extern "C" void AssignEngageComputeStrengths(Object_80039F5C *p, Object_80039F5C *pOther, int apply)
+extern "C" void AssignEngageComputeStrengths(PlyrInfo_t *p, PlyrInfo_t *pOther, int apply)
 {
     Block_80119DB4 *pBlock = (Block_80119DB4 *)&p->mUnknown1072;
     Block_80119DB4 *pOtherBlock = (Block_80119DB4 *)&pOther->mUnknown1072;
@@ -21443,7 +21443,7 @@ extern "C" void AssignEngageComputeStrengths(Object_80039F5C *p, Object_80039F5C
     short *pRatings = p->mRatings;
     short *pOtherRatings = pOther->mRatings;
     int first = p->mUnknown1052 == 1;
-    Object_80039F5C *pCarrier;
+    PlyrInfo_t *pCarrier;
 
     pBlock->mUnknown24 = pRatings[7] * _Assign_fEngageBlockRating24 + p->mUnknown2904Float * _Assign_fEngageBlockBonus24;
     pBlock->mUnknown28 = pRatings[7];
@@ -21512,13 +21512,13 @@ extern "C" void AssignEngageComputeStrengths(Object_80039F5C *p, Object_80039F5C
     }
 }
 
-extern "C" void AssignEngageRollOutcome(Object_80039F5C *p, Object_80039F5C *pOther, Pair_8011BAE0 spot, int apply)
+extern "C" void AssignEngageRollOutcome(PlyrInfo_t *p, PlyrInfo_t *pOther, Pair_8011BAE0 spot, int apply)
 {
     FieldPoint_t delta;
     Block_80119DB4 *pBlock = (Block_80119DB4 *)&p->mUnknown1072;
     Block_80119DB4 *pOtherBlock;
     Block_8011E240 *pState;
-    Object_800B26B0 *pMotion;
+    Motion_t *pMotion;
     int angle;
     float share;
     float chance;
@@ -21609,7 +21609,7 @@ extern "C" void AssignEngageRollOutcome(Object_80039F5C *p, Object_80039F5C *pOt
     pOtherBlock->mUnknown4 = second;
 }
 
-extern "C" int AssignEngageTrySpecialMove(Object_80039F5C *p, Object_80039F5C *pOther)
+extern "C" int AssignEngageTrySpecialMove(PlyrInfo_t *p, PlyrInfo_t *pOther)
 {
     Block_8011A608 *pBlock = (Block_8011A608 *)&p->mUnknown1072;
     Block_8011A608 *pOtherBlock = (Block_8011A608 *)&pOther->mUnknown1072;
@@ -21659,7 +21659,7 @@ extern "C" int AssignEngageTrySpecialMove(Object_80039F5C *p, Object_80039F5C *p
     return result;
 }
 
-extern "C" Move_8011AB38 *AssignEngagePickMoveTable(Object_80039F5C *p, Object_80039F5C *pOther)
+extern "C" Move_8011AB38 *AssignEngagePickMoveTable(PlyrInfo_t *p, PlyrInfo_t *pOther)
 {
     Block_8011A608 *pBlock = (Block_8011A608 *)&p->mUnknown1072;
     Block_8011A608 *pOtherBlock = (Block_8011A608 *)&pOther->mUnknown1072;
@@ -21702,13 +21702,13 @@ extern "C" Move_8011AB38 *AssignEngagePickMoveTable(Object_80039F5C *p, Object_8
     return _Assign_apBlockMoves[side][dir][0];
 }
 
-extern "C" int AssignEngageCanBlock(Object_80039F5C *p, Object_80039F5C *pOther)
+extern "C" int AssignEngageCanBlock(PlyrInfo_t *p, PlyrInfo_t *pOther)
 {
     Pair_8011BAE0 delta;
 
     Vec2Sub(&delta, &p->mMotion.mPos, &pOther->mMotion.mPos);
     if (MathAngleDiff(MathArcTan2(delta.mUnknown4, delta.mUnknown0), pOther->mMotion.mFacing) > (int)(_Assign_fEngageFacingAngle * 46603.38f)) {
-        Object_80039F5C *pCarrier = BallGetCurrentHolder();
+        PlyrInfo_t *pCarrier = BallGetCurrentHolder();
 
         if (pCarrier != 0 && Vec2Distance(&pOther->mMotion.mPos, &pCarrier->mMotion.mPos) > _Assign_fEngageCarrierRange) {
             return 0;
@@ -21751,12 +21751,12 @@ extern "C" void AssignEngageUpdateMoves(void)
     AssignEngageGetFocusPoint(&spot);
     count = ScrmGetActivePlayerCount(team);
     for (; i < count; i++) {
-        Object_80039F5C *p = PlyrGet(team, i);
+        PlyrInfo_t *p = PlyrGet(team, i);
         Block_8011AB38 *pState = (Block_8011AB38 *)&p->mUnknown1032;
         int done = 0;
 
         if (pState->mUnknown0 == 4 || pState->mUnknown0 == 7) {
-            Object_80039F5C *pOther = PlyrRefGetPlayer(&pState->mUnknown4);
+            PlyrInfo_t *pOther = PlyrRefGetPlayer(&pState->mUnknown4);
             Block_8011AB38 *pOtherState = (Block_8011AB38 *)&pOther->mUnknown1032;
             Query_800CE770 query;
             Record_800CE608 result;
@@ -21884,9 +21884,9 @@ extern "C" void AssignSortEntriesDescending(Entry_8011AFCC *pEntries)
 
 extern "C" int AssignEngageIsDefenderEligible(Entry_8011AFCC_8011B2A4 *pEntry)
 {
-    Object_800B26B0 *pMotion;
+    Motion_t *pMotion;
     FieldPoint_t origin;
-    Vector_80039F5C ball;
+    Vec3_t ball;
 
     if ((pEntry->mpUnknown60->mFlags & 0x800)
         || (pEntry->mpUnknown60->mUnknown1032 >= 4 && pEntry->mpUnknown60->mUnknown1032 <= 6)) {
@@ -21951,8 +21951,8 @@ extern "C" void AssignEngageScoreDefender(Entry_8011AFCC_8011B4F8 *pEntry)
     float score;
 
     if (AssignEngageIsDefenderEligible((Entry_8011AFCC_8011B2A4 *)pEntry) == 1) {
-        Object_800B26B0 *pMotion = &pEntry->mpUnknown60->mMotion;
-        Object_80039F5C *p;
+        Motion_t *pMotion = &pEntry->mpUnknown60->mMotion;
+        PlyrInfo_t *p;
         int near;
 
         if (pEntry->mUnknown72 < 80.0f) {
@@ -22004,7 +22004,7 @@ extern "C" void AssignEngageListDefenders(Entry_8011AFCC_8011B4F8 *pEntries, Pai
     unsigned int n = ScrmGetActivePlayerCount(team);
 
     for (; i < n; i++) {
-        Object_80039F5C *p = PlyrGet(team, i);
+        PlyrInfo_t *p = PlyrGet(team, i);
         int skip = 0;
 
         switch (p->mQueue[0].mId) {
@@ -22048,7 +22048,7 @@ extern "C" void AssignEngageListBlockers(Entry_8011AFCC_8011B4F8 *pEntries, Pair
     unsigned int n = ScrmGetActivePlayerCount(team);
 
     for (; i < n; i++) {
-        Object_80039F5C *p = PlyrGet(team, i);
+        PlyrInfo_t *p = PlyrGet(team, i);
         int mode;
 
         switch (p->mUnknown1052) {
@@ -22117,7 +22117,7 @@ extern "C" void AssignEngageListBlockers(Entry_8011AFCC_8011B4F8 *pEntries, Pair
 
 extern "C" void AssignEngageGetFocusPoint(Pair_8011BAE0 *pOut)
 {
-    Object_80039F5C *pCarrier = BallGetCurrentHolder();
+    PlyrInfo_t *pCarrier = BallGetCurrentHolder();
     int kicking = ScrmTestPlayFlag(0);
     int offense = AssignIsPlayType11To18();
     FieldPoint_t origin;
@@ -22163,7 +22163,7 @@ extern "C" void AssignEngageGetFocusPoint(Pair_8011BAE0 *pOut)
             pOut->mUnknown4 = pCarrier->mMotion.mPos.mY;
         }
     } else {
-        Vector_80039F5C spot;
+        Vec3_t spot;
 
         BallGetPosition(BallGetCurrent(), &spot);
         BallGetLandingPoint(BallGetCurrent(), &spot);
@@ -22176,10 +22176,10 @@ extern "C" {
 float fn_8011BCDC(Entry_8011AFCC_8011BCDC *pEntry, Entry_8011AFCC_8011BCDC *pTarget, Pair_8011BAE0 from, FieldPoint_t ball,
                              int a, int b, float weight)
 {
-    Object_80039F5C *p = pEntry->mpUnknown60;
-    Object_80039F5C *pOther = pTarget->mpUnknown60;
-    Object_800B26B0 *pMotion = &p->mMotion;
-    Object_800B26B0 *pOtherMotion = &pOther->mMotion;
+    PlyrInfo_t *p = pEntry->mpUnknown60;
+    PlyrInfo_t *pOther = pTarget->mpUnknown60;
+    Motion_t *pMotion = &p->mMotion;
+    Motion_t *pOtherMotion = &pOther->mMotion;
     FieldPoint_t delta;
     float across;
     float length;
@@ -22357,7 +22357,7 @@ float fn_8011BCDC(Entry_8011AFCC_8011BCDC *pEntry, Entry_8011AFCC_8011BCDC *pTar
         case 1:
         case 2:
             if (length > 4.0f && AssignPlayHasSlots()) {
-                Object_80039F5C *pBlocker;
+                PlyrInfo_t *pBlocker;
 
                 if (AssignIsLaneClear(pEntry->mpUnknown60, pTarget->mpUnknown60, &pBlocker) == 0) {
                     if (pBlocker->mIdBytes[2] == pEntry->mpUnknown60->mIdBytes[2] && pBlocker->mUnknown1032 == 1
@@ -22390,10 +22390,10 @@ extern "C" {
 float fn_8011C4E0(Entry_8011AFCC_8011BCDC *pEntry, Entry_8011AFCC_8011BCDC *pTarget, Pair_8011BAE0 from, FieldPoint_t ball,
                              float weight, int a)
 {
-    Object_80039F5C *pOther = pTarget->mpUnknown60;
-    Object_80039F5C *p;
-    Object_800B26B0 *pMotion;
-    Object_800B26B0 *pOtherMotion;
+    PlyrInfo_t *pOther = pTarget->mpUnknown60;
+    PlyrInfo_t *p;
+    Motion_t *pMotion;
+    Motion_t *pOtherMotion;
     FieldPoint_t delta;
     float across;
     float length;
@@ -22535,8 +22535,8 @@ extern "C" {
 float AssignEngageScorePair(Entry_8011AFCC_8011BCDC *pEntry, Entry_8011AFCC_8011BCDC *pOther, Pair_8011BAE0 pair, FieldPoint_t ball, int bit,
                   int a, int c, int b)
 {
-    Vector_80039F5C *pPos = &pEntry->mpUnknown60->mMotion.mPos;
-    Vector_80039F5C *pOtherPos = &pOther->mpUnknown60->mMotion.mPos;
+    Vec3_t *pPos = &pEntry->mpUnknown60->mMotion.mPos;
+    Vec3_t *pOtherPos = &pOther->mpUnknown60->mMotion.mPos;
     FieldPoint_t delta;
     float distance;
     float score;
@@ -22583,13 +22583,13 @@ float AssignEngageScorePair(Entry_8011AFCC_8011BCDC *pEntry, Entry_8011AFCC_8011
     }
     if ((pEntry->mpUnknown60->mUnknown1032 == 7 && PlyrRefGetPlayer(&pEntry->mpUnknown60->mUnknown1040) == pOther->mpUnknown60)
         || PlyrRefGetPlayer(&pEntry->mpUnknown60->mUnknown1036) == pOther->mpUnknown60) {
-        if ((a && distance < 4.5f && MathAngleDiff(angle, ((Object_800B26B0 *)pOtherPos)->mFacing) <= 0x3FFFFF)
+        if ((a && distance < 4.5f && MathAngleDiff(angle, ((Motion_t *)pOtherPos)->mFacing) <= 0x3FFFFF)
             || (b && pOtherPos->mY < ball.mY + 2.0f)) {
             score *= _Assign_fEngagePairBonus;
         }
         if (!c && distance < 6.0f && distance > 2.25f) {
             if (AssignIsLaneClear(pEntry->mpUnknown60, pOther->mpUnknown60, 0)) {
-                if (b || MathAngleDiff(angle, ((Object_800B26B0 *)pOtherPos)->mFacing) <= 0x3FFFFF) {
+                if (b || MathAngleDiff(angle, ((Motion_t *)pOtherPos)->mFacing) <= 0x3FFFFF) {
                     score *= 1.1f;
                 }
             } else if (bit || (a && pPos->mY > ball.mY)) {
@@ -22607,7 +22607,7 @@ float AssignEngageScorePair(Entry_8011AFCC_8011BCDC *pEntry, Entry_8011AFCC_8011
             score *= 0.85f;
         }
     }
-    if (pEntry->mpUnknown60->mUnknown8 != 255 && MathAngleDiff(angle, ((Object_800B26B0 *)pPos)->mUnknown32) > 0x6AAAAB) {
+    if (pEntry->mpUnknown60->mUnknown8 != 255 && MathAngleDiff(angle, ((Motion_t *)pPos)->mUnknown32) > 0x6AAAAB) {
         score *= 20.0f;
     }
     return score;
@@ -22676,8 +22676,8 @@ void AssignEngageMatchBlockers(Entry_8011AFCC_8011BCDC *pA, Entry_8011AFCC_8011B
                     }
                 }
                 if (pBest->mpUnknown60 != 0 && pBest->mpUnknown0 != 0) {
-                    Object_80039F5C *pBlocker = 0;
-                    Object_80039F5C *pMarked;
+                    PlyrInfo_t *pBlocker = 0;
+                    PlyrInfo_t *pMarked;
 
                     if (!AssignIsLaneClear(pBest->mpUnknown60, pBest->mpUnknown0->mpUnknown60, &pBlocker)) {
                         FieldPoint_t delta;
@@ -22705,7 +22705,7 @@ void AssignEngageMatchBlockers(Entry_8011AFCC_8011BCDC *pA, Entry_8011AFCC_8011B
                     if (pMarked != pBest->mpUnknown60) {
                         if (pMarked) {
                             if (pMarked->mUnknown1040 == pBest->mpUnknown0->mpUnknown60->mId) {
-                                Object_80039F5C *pPartner = PlyrRefGetPlayer(&pMarked->mUnknown1036);
+                                PlyrInfo_t *pPartner = PlyrRefGetPlayer(&pMarked->mUnknown1036);
 
                                 AssignEngageStart(pMarked, pPartner, 0, 4);
                                 AssignEngageSetOpponent(pPartner, pMarked, 4);
@@ -22714,7 +22714,7 @@ void AssignEngageMatchBlockers(Entry_8011AFCC_8011BCDC *pA, Entry_8011AFCC_8011B
                             }
                         }
                         if (pBest->mpUnknown60->mUnknown1032 == 4 || pBest->mpUnknown60->mUnknown1032 == 7) {
-                            Object_80039F5C *pPartner = PlyrRefGetPlayer(&pBest->mpUnknown60->mUnknown1036);
+                            PlyrInfo_t *pPartner = PlyrRefGetPlayer(&pBest->mpUnknown60->mUnknown1036);
                             short saved = pBest->mpUnknown60->mBlock1032.mUnknown102;
 
                             AssignEngageStart(pBest->mpUnknown60, pPartner, pBest->mpUnknown0->mpUnknown60, 7);
@@ -22744,7 +22744,7 @@ void AssignEngageMatchBlockers(Entry_8011AFCC_8011BCDC *pA, Entry_8011AFCC_8011B
 }
 
 extern "C" {
-int fn_8011D558(Vector_80039F5C *p, Vector_80039F5C *pA, Vector_80039F5C *pB, Vector_80039F5C *pC)
+int fn_8011D558(Vec3_t *p, Vec3_t *pA, Vec3_t *pB, Vec3_t *pC)
 {
     float d0 = p->mX * (pC->mY - pB->mY) + pC->mX * (pB->mY - p->mY) + pB->mX * (p->mY - pC->mY);
     float d1 = pB->mX * (p->mY - pA->mY) + p->mX * (pA->mY - pB->mY) + pA->mX * (pB->mY - p->mY);
@@ -22768,16 +22768,16 @@ void AssignEngageUncrossBlockers(Entry_8011AFCC *pEntries)
     pair.mUnknown4 = ScrmGetBallSpot().mY;
     AssignEngageListBlockers((Entry_8011AFCC_8011B4F8 *)pEntries, pair);
     for (; pEntries->mpUnknown60 != 0 && pEntries[1].mpUnknown60 != 0; pEntries++) {
-        Object_80039F5C *pA = pEntries->mpUnknown60;
-        Object_80039F5C *pB = pEntries[1].mpUnknown60;
+        PlyrInfo_t *pA = pEntries->mpUnknown60;
+        PlyrInfo_t *pB = pEntries[1].mpUnknown60;
 
         if ((pA->mUnknown1052 == 1 && pB->mUnknown1052 == 1) ||
             (pA->mUnknown1052 == 2 && pB->mUnknown1052 == 2 && _Assign_pEngageSys->mUnknown84 < 20)) {
             int modeA = pA->mUnknown1032;
             int crossed = 0;
             int modeB = pB->mUnknown1032;
-            Object_80039F5C *pOtherA;
-            Object_80039F5C *pOtherB;
+            PlyrInfo_t *pOtherA;
+            PlyrInfo_t *pOtherB;
 
             if (modeA == 7) {
                 pOtherA = PlyrRefGetPlayer(&pA->mUnknown1040);
@@ -22807,8 +22807,8 @@ void AssignEngageUncrossBlockers(Entry_8011AFCC *pEntries)
                 break;
             }
             if (crossed) {
-                Object_80039F5C *pTargetA = PlyrRefGetPlayer(&pA->mUnknown1036);
-                Object_80039F5C *pTargetB = PlyrRefGetPlayer(&pB->mUnknown1036);
+                PlyrInfo_t *pTargetA = PlyrRefGetPlayer(&pA->mUnknown1036);
+                PlyrInfo_t *pTargetB = PlyrRefGetPlayer(&pB->mUnknown1036);
 
                 if (modeA == 7) {
                     AssignEngageStart(pA, pTargetA, pOtherB, 7);
@@ -22888,9 +22888,9 @@ void AssignEngageSysTick(void)
         unsigned char i;
 
         for (i = 0; i < count; i++) {
-            Object_80039F5C *p = PlyrGet(side, i);
+            PlyrInfo_t *p = PlyrGet(side, i);
             Block_8011DBC8 *pBlock40 = &p->mUnknown1072;
-            Object_80039F5C *pOther = PlyrRefGetPlayer(&p->mUnknown1036);
+            PlyrInfo_t *pOther = PlyrRefGetPlayer(&p->mUnknown1036);
 
             switch (p->mUnknown1032) {
             case 4:
@@ -22925,19 +22925,19 @@ void AssignEngageSysTick(void)
 }
 
 extern "C" {
-void fn_8011DBC0(Object_80039F5C *p)
+void fn_8011DBC0(PlyrInfo_t *p)
 {
 }
 }
 
 extern "C" {
-void fn_8011DBC4(Object_80039F5C *p)
+void fn_8011DBC4(PlyrInfo_t *p)
 {
 }
 }
 
 extern "C" {
-void AssignEngageResetScales(Object_80039F5C *p, Block_8011DBC8 *pBlock)
+void AssignEngageResetScales(PlyrInfo_t *p, Block_8011DBC8 *pBlock)
 {
     pBlock->mUnknown40 = 1.0f;
     pBlock->mUnknown44 = 1.0f;
@@ -22946,7 +22946,7 @@ void AssignEngageResetScales(Object_80039F5C *p, Block_8011DBC8 *pBlock)
 }
 
 extern "C" {
-int AssignIsSameBlockAnim(Object_80039F5C *p, Object_80039F5C *pOther)
+int AssignIsSameBlockAnim(PlyrInfo_t *p, PlyrInfo_t *pOther)
 {
     unsigned int id = AnimStGetCurrentState(p->mpUnknown792);
     unsigned int otherId = AnimStGetCurrentState(pOther->mpUnknown792);
@@ -23008,9 +23008,9 @@ extern "C" {
 void fn_8011DCDC(void)
 {
     if (AssignPlayHasSlots()) {
-        Object_80039F5C *p = PlyrFindByRole(ScrmGetOffenseTeam(), 1, 0);
+        PlyrInfo_t *p = PlyrFindByRole(ScrmGetOffenseTeam(), 1, 0);
         int index = 0xFFFF;
-        Object_80039F5C *pOther = PlyrFindByRole(ScrmGetOffenseTeam(), 2, 0);
+        PlyrInfo_t *pOther = PlyrFindByRole(ScrmGetOffenseTeam(), 2, 0);
         int otherIndex = 0xFFFF;
         int hasOther;
 
@@ -23095,7 +23095,7 @@ void AssignEngageSysReset(void)
         unsigned char i;
 
         for (i = 0; i < count; i++) {
-            Object_80039F5C *p = PlyrGet(team, i);
+            PlyrInfo_t *p = PlyrGet(team, i);
 
             memset(&p->mBlock1032, 0, sizeof(p->mBlock1032));
             AssignEngageResetScales(p, &p->mUnknown1072);
@@ -23115,7 +23115,7 @@ void AssignEngageSysStartPlay(void)
     unsigned char i;
 
     for (i = 0; i < count; i++) {
-        Object_80039F5C *p = PlyrGet(team, i);
+        PlyrInfo_t *p = PlyrGet(team, i);
 
         if (p->mpState->mId == 51) {
             if (p->mpState[1].mId == 33) {
@@ -23158,7 +23158,7 @@ unsigned int AssignEngageSysGetFrames(void)
 }
 
 extern "C" {
-void AssignEngageSetFlags(Object_80039F5C *p, unsigned char mask)
+void AssignEngageSetFlags(PlyrInfo_t *p, unsigned char mask)
 {
     Block_8011E240 *pBlock = &p->mBlock1032;
 
@@ -23167,7 +23167,7 @@ void AssignEngageSetFlags(Object_80039F5C *p, unsigned char mask)
 }
 
 extern "C" {
-void AssignEngageClearFlags(Object_80039F5C *p, unsigned char mask)
+void AssignEngageClearFlags(PlyrInfo_t *p, unsigned char mask)
 {
     Block_8011E240 *pBlock = &p->mBlock1032;
 
@@ -23176,7 +23176,7 @@ void AssignEngageClearFlags(Object_80039F5C *p, unsigned char mask)
 }
 
 extern "C" {
-void AssignEngageStart(Object_80039F5C *p, Object_80039F5C *pA, Object_80039F5C *pB, int value)
+void AssignEngageStart(PlyrInfo_t *p, PlyrInfo_t *pA, PlyrInfo_t *pB, int value)
 {
     Block_8011E240 *pBlock = &p->mBlock1032;
 
@@ -23195,10 +23195,10 @@ void AssignEngageStart(Object_80039F5C *p, Object_80039F5C *pA, Object_80039F5C 
 }
 
 extern "C" {
-void AssignEngageEnd(Object_80039F5C *p)
+void AssignEngageEnd(PlyrInfo_t *p)
 {
     Block_8011E240 *pBlock = &p->mBlock1032;
-    Object_80039F5C *pOther;
+    PlyrInfo_t *pOther;
     int ref;
 
     pBlock->mUnknown0 = 0;
@@ -23230,7 +23230,7 @@ void AssignEngageEnd(Object_80039F5C *p)
 }
 
 extern "C" {
-void AssignEngageSetOpponent(Object_80039F5C *p, Object_80039F5C *pOther, int value)
+void AssignEngageSetOpponent(PlyrInfo_t *p, PlyrInfo_t *pOther, int value)
 {
     Block_8011E240 *pBlock = &p->mBlock1032;
 
@@ -23245,7 +23245,7 @@ void AssignEngageSetOpponent(Object_80039F5C *p, Object_80039F5C *pOther, int va
 }
 
 extern "C" {
-void AssignEngageClear(Object_80039F5C *p)
+void AssignEngageClear(PlyrInfo_t *p)
 {
     Block_8011E240 *pBlock = &p->mBlock1032;
 
@@ -23259,17 +23259,17 @@ void AssignEngageClear(Object_80039F5C *p)
 }
 
 extern "C" {
-void AssignEngageSetMode(Object_80039F5C *p, int a)
+void AssignEngageSetMode(PlyrInfo_t *p, int a)
 {
     p->mUnknown1052 = a;
 }
 }
 
 extern "C" {
-int AssignEngageIsInContact(Object_80039F5C *p)
+int AssignEngageIsInContact(PlyrInfo_t *p)
 {
     int result = 0;
-    Object_80039F5C *pOther;
+    PlyrInfo_t *pOther;
 
     if (p->mUnknown1032 == 7) {
         pOther = PlyrRefGetPlayer(&p->mUnknown1040);
@@ -23291,10 +23291,10 @@ int AssignEngageIsInContact(Object_80039F5C *p)
 }
 
 extern "C" {
-int AssignEngageCanContact(Object_80039F5C *p, Object_80039F5C *pOther)
+int AssignEngageCanContact(PlyrInfo_t *p, PlyrInfo_t *pOther)
 {
     int result = 0;
-    Object_800B26B0 *pMotion;
+    Motion_t *pMotion;
 
     if (ScrmIsNotReplay()) {
         return 0;
@@ -23348,9 +23348,9 @@ int AssignEngageCanContact(Object_80039F5C *p, Object_80039F5C *pOther)
                             && Vec2Distance(&pMotion->mPos, &pOther->mMotion.mPos) < 2.1f) {
                             int difference = MathAngleDiff(pMotion->mFacing + PlyrTurnGetAngle(p, 0),
                                                          pOther->mMotion.mFacing + PlyrTurnGetAngle(pOther, 0));
-                            Vector_80039F5C joint;
-                            Vector_80039F5C otherJoint;
-                            Vector_80039F5C angles;
+                            Vec3_t joint;
+                            Vec3_t otherJoint;
+                            Vec3_t angles;
                             float reach;
 
                             if (!both) {
@@ -23383,7 +23383,7 @@ int AssignEngageCanContact(Object_80039F5C *p, Object_80039F5C *pOther)
 }
 
 extern "C" {
-void AssignEngageAddScale(Object_80039F5C *p, int which, float amount)
+void AssignEngageAddScale(PlyrInfo_t *p, int which, float amount)
 {
     Block_8011DBC8 *pBlock = &p->mUnknown1072;
 
@@ -23405,21 +23405,21 @@ void AssignEngageAddScale(Object_80039F5C *p, int which, float amount)
 }
 
 extern "C" {
-void fn_8011E884(Object_80039F5C *p, int a)
+void fn_8011E884(PlyrInfo_t *p, int a)
 {
     p->mUnknown1072.mUnknown52 = a;
 }
 }
 
 extern "C" {
-int fn_8011E88C(Object_80039F5C *p)
+int fn_8011E88C(PlyrInfo_t *p)
 {
     return p->mUnknown1072.mUnknown52 != 0;
 }
 }
 
 extern "C" {
-int AssignEngageIsFree(Object_80039F5C *p)
+int AssignEngageIsFree(PlyrInfo_t *p)
 {
     int result = 0;
 
@@ -23442,13 +23442,13 @@ int AssignEngageIsFree(Object_80039F5C *p)
 }
 
 extern "C" {
-void AssignEngageRelease(Object_80039F5C *p)
+void AssignEngageRelease(PlyrInfo_t *p)
 {
     AssignEngageSetMode(p, 0);
     if (p->mIdBytes[2] == ScrmGetOffenseTeam()) {
         AssignEngageEnd(p);
     } else {
-        Object_80039F5C *pOther = PlyrRefGetPlayer(&p->mUnknown1036);
+        PlyrInfo_t *pOther = PlyrRefGetPlayer(&p->mUnknown1036);
 
         if (pOther) {
             AssignEngageEnd(pOther);
@@ -23458,7 +23458,7 @@ void AssignEngageRelease(Object_80039F5C *p)
 }
 
 extern "C" {
-void AssignEngageSysSetFocus(Object_80039F5C *p)
+void AssignEngageSysSetFocus(PlyrInfo_t *p)
 {
     PlyrRefSetPlayer(p, &_Assign_pEngageSys->mUnknown0);
 }
@@ -23477,7 +23477,7 @@ int fn_8011E95C(void)
 }
 
 extern "C" {
-int AssignEngageIsEngaged(Object_80039F5C *p)
+int AssignEngageIsEngaged(PlyrInfo_t *p)
 {
     int result = 0;
 
@@ -23518,7 +23518,7 @@ int AssignIsBlockBeforeRoute(State_80039F5C *pState)
 }
 
 extern "C" {
-int fn_8011EAC0(Object_80039F5C *p, Object_80039F5C *pOther)
+int fn_8011EAC0(PlyrInfo_t *p, PlyrInfo_t *pOther)
 {
     Block_8011E240 *pBlock = &p->mBlock1032;
     Block_8011E240 *pOtherBlock = &pOther->mBlock1032;
@@ -23543,11 +23543,11 @@ int fn_8011EAC0(Object_80039F5C *p, Object_80039F5C *pOther)
             unsigned int count = ScrmGetActivePlayerCount(team);
 
             for (i = 0; i < count; i++) {
-                Object_80039F5C *pPlayer = PlyrGet(team, i);
+                PlyrInfo_t *pPlayer = PlyrGet(team, i);
 
                 if (pPlayer != p && pOther != pPlayer) {
                     Block_8011E240 *pPlayerBlock = &pPlayer->mBlock1032;
-                    Object_80039F5C *pRef;
+                    PlyrInfo_t *pRef;
 
                     if (pPlayer->mUnknown1032 == 2) {
                         pRef = PlyrRefGetPlayer(&pPlayer->mUnknown1036);
@@ -23576,10 +23576,10 @@ int fn_8011EAC0(Object_80039F5C *p, Object_80039F5C *pOther)
 }
 
 extern "C" {
-int fn_8011EC68(Object_80039F5C *p, Object_80039F5C *pOther)
+int fn_8011EC68(PlyrInfo_t *p, PlyrInfo_t *pOther)
 {
     int result = 0;
-    Object_80039F5C *pCarrier;
+    PlyrInfo_t *pCarrier;
 
     if (AssignEngageCanBlock(p, pOther) && (pCarrier = BallGetCurrentHolder()) != 0) {
         FieldPoint_t delta;
@@ -23618,7 +23618,7 @@ int fn_8011EC68(Object_80039F5C *p, Object_80039F5C *pOther)
 }
 
 extern "C" {
-unsigned char fn_8011EE18(Object_80039F5C *p, Object_80039F5C *pCarrier)
+unsigned char fn_8011EE18(PlyrInfo_t *p, PlyrInfo_t *pCarrier)
 {
     int degrees = (int)(((p->mUnknown512.mUnknown4 - p->mMotion.mFacing + 0x1000000) & 0xFFFFFF) * (360.0f / 16777216.0f));
     int rest = degrees % 45;
@@ -23893,7 +23893,7 @@ int AssignIsSnapPlayType2Or17(void)
 }
 
 extern "C" {
-Object_80039F5C *AssignGetKeyPlayer(void)
+PlyrInfo_t *AssignGetKeyPlayer(void)
 {
     return PlaySetGetKeyPlayer(PlayBookGetFormation(ScrmGetOffenseTeam()));
 }
@@ -24120,8 +24120,8 @@ extern "C" {
 void AssignPursueFillDistances(void)
 {
     int team = ScrmGetDefenseTeam();
-    Object_80039F5C *pPlayer = BallGetCurrentHolder();
-    Vector_80039F5C pos;
+    PlyrInfo_t *pPlayer = BallGetCurrentHolder();
+    Vec3_t pos;
     unsigned char count;
     unsigned char i;
 
@@ -24201,7 +24201,7 @@ void AssignPursueAssignKinds(void)
     int high = 255;
     int team;
     unsigned int count;
-    Object_80039F5C *pCarrier;
+    PlyrInfo_t *pCarrier;
     short i;
 
     origin = ScrmGetBallSpot();
@@ -24216,7 +24216,7 @@ void AssignPursueAssignKinds(void)
     if (count <= 1) return;
     for (i = 0; i < (int)count; i++) {
         if (AssignPursueGetPositionGroup(_Assign_pPursue->mpUnknown0[i]) == 2 || MiniGameGetType() == 2) {
-            Object_80039F5C *p = PlyrGet(team, _Assign_pPursue->mpUnknown0[i]);
+            PlyrInfo_t *p = PlyrGet(team, _Assign_pPursue->mpUnknown0[i]);
             if (!(p->mFlags & 0x800) &&
                 (!pCarrier || !(p->mMotion.mPos.mY <= pCarrier->mMotion.mPos.mY)) &&
                 (p->mUnknown1032 == 0 || p->mUnknown1032 == 8)) {
@@ -24227,7 +24227,7 @@ void AssignPursueAssignKinds(void)
     }
     for (i = count - 1; i >= 0; i--) {
         if (AssignPursueGetPositionGroup(_Assign_pPursue->mpUnknown0[i]) == 2 || MiniGameGetType() == 2) {
-            Object_80039F5C *p = PlyrGet(team, _Assign_pPursue->mpUnknown0[i]);
+            PlyrInfo_t *p = PlyrGet(team, _Assign_pPursue->mpUnknown0[i]);
             if (!(p->mFlags & 0x800) &&
                 (!pCarrier || !(p->mMotion.mPos.mY <= pCarrier->mMotion.mPos.mY)) &&
                 (p->mUnknown1032 == 0 || p->mUnknown1032 == 8)) {
@@ -24237,8 +24237,8 @@ void AssignPursueAssignKinds(void)
         }
     }
     if (pCarrier) {
-        Vector_80039F5C *pPos = &pCarrier->mMotion.mPos;
-        Object_80039F5C *pMiddle;
+        Vec3_t *pPos = &pCarrier->mMotion.mPos;
+        PlyrInfo_t *pMiddle;
         int middle;
 
         if (pPos->mX - origin.mX > 0.0f) {
@@ -24328,10 +24328,10 @@ void AssignFlagsByBallHeading(void)
 {
     short i;
     int count;
-    Vector_80039F5C pos;
-    Vector_80039F5C velocity;
+    Vec3_t pos;
+    Vec3_t velocity;
     FieldPoint_t delta;
-    Object_80039F5C *pCarrier;
+    PlyrInfo_t *pCarrier;
     int angle;
 
     AssignPursueSort();
@@ -24447,7 +24447,7 @@ Lookup_8012078C *AssignPursueGet(void)
 }
 
 extern "C" {
-int AssignGetPursuitHeading(Vector_80039F5C *pA, Vector_80039F5C *pB, Vector_80039F5C *pDir, float speed, float dist,
+int AssignGetPursuitHeading(Vec3_t *pA, Vec3_t *pB, Vec3_t *pDir, float speed, float dist,
                 int, float range)
 {
     FieldPoint_t delta;
@@ -24475,7 +24475,7 @@ int AssignGetPursuitHeading(Vector_80039F5C *pA, Vector_80039F5C *pB, Vector_800
 }
 
 extern "C" {
-int PursuitGetInterceptAngle(Vector_80039F5C *pA, Vector_80039F5C *pB, float speed, Vector_80039F5C *pDir)
+int PursuitGetInterceptAngle(Vec3_t *pA, Vec3_t *pB, float speed, Vec3_t *pDir)
 {
     int dirAngle = MathArcTan2(pDir->mY, pDir->mX);
     float dirLength = Vec2Magnitude(pDir);
@@ -24507,7 +24507,7 @@ int PursuitGetInterceptAngle(Vector_80039F5C *pA, Vector_80039F5C *pB, float spe
     ratio *= dirLength;
     ratio /= minSpeed;
     if (ratio > 1.0f) {
-        Vector_80039F5C target;
+        Vec3_t target;
         FieldPoint_t toTarget;
 
         target.mX = pB->mX;
@@ -24579,7 +24579,7 @@ void AssignGapSortPoints(Plan_80121264 *pPlan)
 }
 
 extern "C" {
-void AssignGapClassifyPoint(Object_80039F5C *p, Object_80039F5C *pOther, Entry_80120E98 *pEntry)
+void AssignGapClassifyPoint(PlyrInfo_t *p, PlyrInfo_t *pOther, Entry_80120E98 *pEntry)
 {
     if (pOther->mIdBytes[2] == p->mIdBytes[2]) {
         switch (pOther->mUnknown1032) {
@@ -24622,7 +24622,7 @@ void AssignGapClassifyPoint(Object_80039F5C *p, Object_80039F5C *pOther, Entry_8
 }
 
 extern "C" {
-void AssignGetJointBounds(Object_80039F5C *p, FieldPoint_t *pMin, FieldPoint_t *pMax)
+void AssignGetJointBounds(PlyrInfo_t *p, FieldPoint_t *pMin, FieldPoint_t *pMax)
 {
     float x = p->mMotion.mPos.mX;
     pMin->mX = x;
@@ -24630,7 +24630,7 @@ void AssignGetJointBounds(Object_80039F5C *p, FieldPoint_t *pMin, FieldPoint_t *
     pMax->mX = x;
     pMax->mY = pMin->mY;
     for (unsigned char i = 0; _Assign_aiBoundsJoints[i] != 30; i++) {
-        Vector_80039F5C point;
+        Vec3_t point;
         int angles[3];
         PlyrGetJointWorldPos(p, _Assign_aiBoundsJoints[i], &point, angles);
         float x = point.mX;
@@ -24656,7 +24656,7 @@ void AssignGapRemovePoint(Plan_80121264 *pPlan, int index)
 }
 
 extern "C" {
-void AssignGapOrderPoints(Plan_80121264 *pPlan, Vector_80039F5C *pPos)
+void AssignGapOrderPoints(Plan_80121264 *pPlan, Vec3_t *pPos)
 {
     unsigned int i;
     int removed;
@@ -24708,15 +24708,15 @@ void AssignGapOrderPoints(Plan_80121264 *pPlan, Vector_80039F5C *pPos)
 }
 
 extern "C" {
-void AssignGapCollectPoints(Object_80039F5C *p, Plan_80121264 *pPlan)
+void AssignGapCollectPoints(PlyrInfo_t *p, Plan_80121264 *pPlan)
 {
-    Vector_80039F5C *pPos = &p->mMotion.mPos;
-    Object_80039F5C *players[14];
+    Vec3_t *pPos = &p->mMotion.mPos;
+    PlyrInfo_t *players[14];
     unsigned char count = 0;
     unsigned char team;
     unsigned char i;
     float range;
-    Object_80039F5C *pPlayer;
+    PlyrInfo_t *pPlayer;
     Entry_80120E98 *pLast;
 
     memset(pPlan, 0, sizeof(Plan_80121264));
@@ -24740,7 +24740,7 @@ void AssignGapCollectPoints(Object_80039F5C *p, Plan_80121264 *pPlan)
     }
     pPlan->mUnknown1440 = 1;
     for (i = 0; i < count; i++) {
-        Object_80039F5C *pPartner;
+        PlyrInfo_t *pPartner;
         Entry_80120E98 *pA;
         Entry_80120E98 *pB;
         FieldPoint_t min;
@@ -24898,7 +24898,7 @@ int AssignGapIsInside(FieldPoint_t *pPos, Entry_80120E98 *pA, Entry_80120E98 *pB
 }
 
 extern "C" {
-int fn_80121918(Object_80039F5C *p, Plan_80121264 *pPlan, Entry_801230B8 *pEntry)
+int fn_80121918(PlyrInfo_t *p, Plan_80121264 *pPlan, Entry_801230B8 *pEntry)
 {
     FieldPoint_t *pPos;
     unsigned char i;
@@ -24984,7 +24984,7 @@ int fn_80121BE8(FieldPoint_t *pA, FieldPoint_t *pB, FieldPoint_t *pTarget, int a
 }
 
 extern "C" {
-void AssignGapAdjustHeading(Object_80039F5C *p, Entry_801230B8 *pEntry, int angle)
+void AssignGapAdjustHeading(PlyrInfo_t *p, Entry_801230B8 *pEntry, int angle)
 {
     FieldPoint_t *pPos = (FieldPoint_t *)&p->mMotion.mPos;
     int flagsB = pEntry->mpUnknown4->mUnknown36;
@@ -25164,9 +25164,9 @@ void AssignGapAdjustHeading(Object_80039F5C *p, Entry_801230B8 *pEntry, int angl
 }
 
 extern "C" {
-void AssignGapBuildGaps(Object_80039F5C *p, Plan_80121264 *pPlan, int angle)
+void AssignGapBuildGaps(PlyrInfo_t *p, Plan_80121264 *pPlan, int angle)
 {
-    Vector_80039F5C *pPos = &p->mMotion.mPos;
+    Vec3_t *pPos = &p->mMotion.mPos;
     unsigned char i;
 
     pPlan->mUnknown2372 = 0;
@@ -25193,9 +25193,9 @@ void AssignGapBuildGaps(Object_80039F5C *p, Plan_80121264 *pPlan, int angle)
 }
 
 extern "C" {
-void AssignGapScore(Object_80039F5C *p, Plan_80121264 *pPlan, Entry_801230B8 *pEntry)
+void AssignGapScore(PlyrInfo_t *p, Plan_80121264 *pPlan, Entry_801230B8 *pEntry)
 {
-    Object_800B26B0 *pMotion = &p->mMotion;
+    Motion_t *pMotion = &p->mMotion;
     Entry_80120E98 *pA = pEntry->mpUnknown0;
     Entry_80120E98 *pB = pEntry->mpUnknown4;
     int flagsA;
@@ -25355,7 +25355,7 @@ void AssignGapScore(Object_80039F5C *p, Plan_80121264 *pPlan, Entry_801230B8 *pE
 }
 
 extern "C" {
-void AssignGapScoreAll(Object_80039F5C *p, Plan_80121264 *pPlan, int angle)
+void AssignGapScoreAll(PlyrInfo_t *p, Plan_80121264 *pPlan, int angle)
 {
     unsigned char i;
 
@@ -25382,7 +25382,7 @@ Entry_801230B8 *AssignGapGetBest(Plan_80121264 *pPlan)
 }
 
 extern "C" {
-void AssignGapPlan(Object_80039F5C *p, Plan_80121264 *pPlan, int angle)
+void AssignGapPlan(PlyrInfo_t *p, Plan_80121264 *pPlan, int angle)
 {
     AssignGapCollectPoints(p, pPlan);
     AssignGapBuildGaps(p, pPlan, angle & 0xFFFFFF);
@@ -25410,7 +25410,7 @@ Entry_801230B8 *AssignGapGetBestOrNull(Plan_80121264 *pPlan)
 }
 
 extern "C" {
-int AssignGapGetHeading(Object_80039F5C *p, int angle)
+int AssignGapGetHeading(PlyrInfo_t *p, int angle)
 {
     Plan_80121264 plan;
 
@@ -25433,7 +25433,7 @@ int AssignDirCompareCost(void *pA, void *pB)
 }
 
 extern "C" {
-void AssignDirCostFieldShape(Directions_8012430C *pValues, Object_80039F5C *p)
+void AssignDirCostFieldShape(Directions_8012430C *pValues, PlyrInfo_t *p)
 {
     FieldPoint_t point;
     point.mY = ScrmGetBallSpot().mY;
@@ -25477,7 +25477,7 @@ void AssignDirCostFieldShape(Directions_8012430C *pValues, Object_80039F5C *p)
 }
 
 extern "C" {
-void AssignDirCostCrowd(Directions_8012430C *pValues, Object_80039F5C *p, Object_80039F5C *)
+void AssignDirCostCrowd(Directions_8012430C *pValues, PlyrInfo_t *p, PlyrInfo_t *)
 {
     FieldPoint_t pos;
     pos.mX = p->mMotion.mPos.mX;
@@ -25485,7 +25485,7 @@ void AssignDirCostCrowd(Directions_8012430C *pValues, Object_80039F5C *p, Object
     for (unsigned char team = 0; team < 2; team++) {
         unsigned int count = ScrmGetActivePlayerCount(team);
         for (unsigned char i = 0; i < count; i++) {
-            Object_80039F5C *pOther = PlyrGet(team, i);
+            PlyrInfo_t *pOther = PlyrGet(team, i);
             FieldPoint_t *pOtherPos = (FieldPoint_t *)&pOther->mMotion.mPos;
             float distance = Vec2Distance(&pos, pOtherPos);
             if (!(distance >= 15.0f)) {
@@ -25500,7 +25500,7 @@ void AssignDirCostCrowd(Directions_8012430C *pValues, Object_80039F5C *p, Object
 }
 
 extern "C" {
-void AssignDirCostLooseOpponents(Directions_8012430C *pValues, Object_80039F5C *p, Object_80039F5C *)
+void AssignDirCostLooseOpponents(Directions_8012430C *pValues, PlyrInfo_t *p, PlyrInfo_t *)
 {
     FieldPoint_t pos;
     pos.mX = p->mMotion.mPos.mX;
@@ -25509,7 +25509,7 @@ void AssignDirCostLooseOpponents(Directions_8012430C *pValues, Object_80039F5C *
     unsigned int count = ScrmGetActivePlayerCount(team);
     for (unsigned char i = 0; i < count; i++) {
         int valid = 1;
-        Object_80039F5C *pOther = PlyrGet(team, i);
+        PlyrInfo_t *pOther = PlyrGet(team, i);
         switch (pOther->mpState->mId) {
         case 10:
         case 11:
@@ -25534,7 +25534,7 @@ void AssignDirCostLooseOpponents(Directions_8012430C *pValues, Object_80039F5C *
 }
 
 extern "C" {
-void AssignDirCostCone(Directions_8012430C *pValues, Object_80039F5C *p, Object_80039F5C *)
+void AssignDirCostCone(Directions_8012430C *pValues, PlyrInfo_t *p, PlyrInfo_t *)
 {
     FieldPoint_t pos;
     pos.mX = p->mMotion.mPos.mX;
@@ -25550,7 +25550,7 @@ void AssignDirCostCone(Directions_8012430C *pValues, Object_80039F5C *p, Object_
     for (unsigned char team = 0; team < 2; team++) {
         unsigned int count = ScrmGetActivePlayerCount(team);
         for (unsigned char i = 0; i < count; i++) {
-            Object_80039F5C *pOther = PlyrGet(team, i);
+            PlyrInfo_t *pOther = PlyrGet(team, i);
             if (pOther == p) continue;
             FieldPoint_t *pOtherPos = (FieldPoint_t *)&pOther->mMotion.mPos;
             float distance = Vec2Distance(&pos, pOtherPos);
@@ -25598,7 +25598,7 @@ void AssignDirCostCone(Directions_8012430C *pValues, Object_80039F5C *p, Object_
 }
 
 extern "C" {
-void AssignDirCostDefenseCone(Directions_8012430C *pValues, Object_80039F5C *p, Object_80039F5C *pExclude)
+void AssignDirCostDefenseCone(Directions_8012430C *pValues, PlyrInfo_t *p, PlyrInfo_t *pExclude)
 {
     FieldPoint_t pos;
     pos.mX = p->mMotion.mPos.mX;
@@ -25610,7 +25610,7 @@ void AssignDirCostDefenseCone(Directions_8012430C *pValues, Object_80039F5C *p, 
     unsigned int count = ScrmGetActivePlayerCount(team);
     for (unsigned char i = 0; i < count; i++) {
         float value = 0.0f;
-        Object_80039F5C *pOther = PlyrGet(team, i);
+        PlyrInfo_t *pOther = PlyrGet(team, i);
         if (pOther == pExclude) continue;
         FieldPoint_t *pOtherPos = (FieldPoint_t *)&pOther->mMotion.mPos;
         float distance = Vec2Distance(&pos, pOtherPos);
@@ -25635,20 +25635,20 @@ void AssignDirCostDefenseCone(Directions_8012430C *pValues, Object_80039F5C *p, 
 }
 
 extern "C" {
-void AssignDirCostNone(Directions_8012430C *, Object_80039F5C *, Object_80039F5C *)
+void AssignDirCostNone(Directions_8012430C *, PlyrInfo_t *, PlyrInfo_t *)
 {
 }
 }
 
 extern "C" {
-void AssignDirCostOpponents(Directions_8012430C *pValues, Object_80039F5C *p, Object_80039F5C *)
+void AssignDirCostOpponents(Directions_8012430C *pValues, PlyrInfo_t *p, PlyrInfo_t *)
 {
     FieldPoint_t pos;
     pos.mX = p->mMotion.mPos.mX;
     pos.mY = p->mMotion.mPos.mY;
     int team = p->mIdBytes[2] ^ 1;
     for (unsigned char i = 0; i < 7; i++) {
-        Object_80039F5C *pOther = PlyrGet(team, i);
+        PlyrInfo_t *pOther = PlyrGet(team, i);
         FieldPoint_t *pOtherPos = (FieldPoint_t *)&pOther->mMotion.mPos;
         float distance = Vec2Distance(&pos, pOtherPos);
         if (!(distance >= 8.0f)) {
@@ -25665,7 +25665,7 @@ void AssignDirCostOpponents(Directions_8012430C *pValues, Object_80039F5C *p, Ob
 }
 
 extern "C" {
-void AssignDirCostDefense(Directions_8012430C *pValues, Object_80039F5C *p, Object_80039F5C *)
+void AssignDirCostDefense(Directions_8012430C *pValues, PlyrInfo_t *p, PlyrInfo_t *)
 {
     FieldPoint_t pos;
     pos.mX = p->mMotion.mPos.mX;
@@ -25674,7 +25674,7 @@ void AssignDirCostDefense(Directions_8012430C *pValues, Object_80039F5C *p, Obje
     unsigned int count = ScrmGetActivePlayerCount(team);
     for (unsigned char i = 0; i < count; i++) {
         float value = 0.0f;
-        Object_80039F5C *pOther = PlyrGet(team, i);
+        PlyrInfo_t *pOther = PlyrGet(team, i);
         if (pOther == p) continue;
         FieldPoint_t *pOtherPos = (FieldPoint_t *)&pOther->mMotion.mPos;
         float distance = Vec2Distance(&pos, pOtherPos);
@@ -25684,7 +25684,7 @@ void AssignDirCostDefense(Directions_8012430C *pValues, Object_80039F5C *p, Obje
             int angle = MathArcTan2(delta.mY, delta.mX);
             unsigned int direction = (angle + 0x100000) >> 21 & 7;
             if (pOther->mIdBytes[2] == team) {
-                Object_80039F5C *pBlocker = 0;
+                PlyrInfo_t *pBlocker = 0;
                 value = 8.5f - distance;
                 if (!(value <= 7.0f)) value = 7.0f;
                 if (pOther->mFlags & 0x800) value -= 3.0f;
@@ -25732,7 +25732,7 @@ float AssignDirGetSpreadCost(Directions_8012430C *pValues, unsigned int index)
 }
 
 extern "C" {
-void AssignDirEvaluate(Directions_8012430C *pOut, int kind, Object_80039F5C *p)
+void AssignDirEvaluate(Directions_8012430C *pOut, int kind, PlyrInfo_t *p)
 {
     memset(pOut, 0, 32);
     if (_Assign_aDirScorers[kind]) _Assign_aDirScorers[kind](pOut, p, 0);
@@ -25740,7 +25740,7 @@ void AssignDirEvaluate(Directions_8012430C *pOut, int kind, Object_80039F5C *p)
 }
 
 extern "C" {
-void AssignDirEvaluateVs(Directions_8012430C *pOut, int kind, Object_80039F5C *p, Object_80039F5C *a)
+void AssignDirEvaluateVs(Directions_8012430C *pOut, int kind, PlyrInfo_t *p, PlyrInfo_t *a)
 {
     memset(pOut, 0, 32);
     if (_Assign_aDirScorers[kind]) _Assign_aDirScorers[kind](pOut, p, a);
@@ -25775,13 +25775,13 @@ unsigned char AssignDirGetBestOctant(Directions_8012430C *pValues, int angle)
 }
 
 extern "C" {
-Object_80039F5C *AssignFindNearestPlayer(Object_80039F5C *p, int team, unsigned char a, unsigned char count, float *pOut, int b)
+PlyrInfo_t *AssignFindNearestPlayer(PlyrInfo_t *p, int team, unsigned char a, unsigned char count, float *pOut, int b)
 {
     FieldPoint_t *pPos = (FieldPoint_t *)&p->mMotion.mPos;
     float minimum = 3.4028234663852886e38f;
-    Object_80039F5C *pBest = 0;
+    PlyrInfo_t *pBest = 0;
     for (unsigned char i = a; i < count; i++) {
-        Object_80039F5C *pOther = PlyrGet(team, i);
+        PlyrInfo_t *pOther = PlyrGet(team, i);
         if (pOther != p && (!b || !AssignEngageIsEngaged(pOther))) {
             FieldPoint_t delta;
             Vec2Sub(&delta, (FieldPoint_t *)&pOther->mMotion.mPos, pPos);
@@ -25795,14 +25795,14 @@ Object_80039F5C *AssignFindNearestPlayer(Object_80039F5C *p, int team, unsigned 
 }
 
 extern "C" {
-Object_80039F5C *AssignFindNearestInCone(Object_80039F5C *p, int team, unsigned char a, unsigned char count, int angle, float *pOut, int b)
+PlyrInfo_t *AssignFindNearestInCone(PlyrInfo_t *p, int team, unsigned char a, unsigned char count, int angle, float *pOut, int b)
 {
     FieldPoint_t *pPos = (FieldPoint_t *)&p->mMotion.mPos;
     int facing = p->mMotion.mUnknown28 != 0.0f ? p->mMotion.mUnknown32 : p->mMotion.mFacing;
     float minimum = 32767.0f;
-    Object_80039F5C *pBest = 0;
+    PlyrInfo_t *pBest = 0;
     for (unsigned char i = a; i < count; i++) {
-        Object_80039F5C *pOther = PlyrGet(team, i);
+        PlyrInfo_t *pOther = PlyrGet(team, i);
         if (pOther == p || (b && (pOther->mUnknown1032 >= 4 && pOther->mUnknown1032 <= 6))) continue;
         FieldPoint_t delta;
         Vec2Sub(&delta, (FieldPoint_t *)&pOther->mMotion.mPos, pPos);
@@ -25817,10 +25817,10 @@ Object_80039F5C *AssignFindNearestInCone(Object_80039F5C *p, int team, unsigned 
 }
 
 extern "C" {
-int AssignIsLaneClear(Object_80039F5C *p, Object_80039F5C *pOther, Object_80039F5C **pOut)
+int AssignIsLaneClear(PlyrInfo_t *p, PlyrInfo_t *pOther, PlyrInfo_t **pOut)
 {
     FieldPoint_t delta;
-    Object_800B26B0 *pMotion = &p->mMotion;
+    Motion_t *pMotion = &p->mMotion;
     Vec2Sub(&delta, (FieldPoint_t *)&pOther->mMotion.mPos, (FieldPoint_t *)&pMotion->mPos);
     int angle = MathArcTan2(delta.mY, delta.mX);
     float length = Vec2Magnitude(&delta);
@@ -25830,14 +25830,14 @@ int AssignIsLaneClear(Object_80039F5C *p, Object_80039F5C *pOther, Object_80039F
     for (unsigned char team = 0; team < 2; team++) {
         unsigned int count = ScrmGetActivePlayerCount(team);
         for (unsigned char i = 0; i < count; i++) {
-            Object_80039F5C *pCandidate = PlyrGet(team, i);
+            PlyrInfo_t *pCandidate = PlyrGet(team, i);
             if (pCandidate == p || pCandidate == pOther) continue;
             FieldPoint_t *pCandidatePos = (FieldPoint_t *)&pCandidate->mMotion.mPos;
             Vec2Sub(&delta, pCandidatePos, (FieldPoint_t *)&pMotion->mPos);
             if (MathAngleDiff(angle, MathArcTan2(delta.mY, delta.mX)) <= 0x355554) {
                 float distance = Vec2Magnitude(&delta);
                 if (!(distance >= length) && !(distance >= minimum)) {
-                    Vector_80039F5C nearest;
+                    Vec3_t nearest;
                     float offset, unused;
                     Vec3ClosestPointOnSegment(&pMotion->mPos, &pOther->mMotion.mPos, &pCandidate->mMotion.mPos, &nearest, &offset, &unused);
                     if (!(offset >= 0.5f)) {
@@ -25854,13 +25854,13 @@ int AssignIsLaneClear(Object_80039F5C *p, Object_80039F5C *pOther, Object_80039F
 }
 
 extern "C" {
-int AssignIsPathClear(Object_80039F5C *p, Vector_80039F5C *pPos, Vector_80039F5C *pTarget, Object_80039F5C **pOut, float margin, float width, Filter_801248D4 *pFilter, Object_80039F5C *pExclude)
+int AssignIsPathClear(PlyrInfo_t *p, Vec3_t *pPos, Vec3_t *pTarget, PlyrInfo_t **pOut, float margin, float width, Filter_801248D4 *pFilter, PlyrInfo_t *pExclude)
 {
     int result = 1;
     if (!pPos) pPos = &p->mMotion.mPos;
     pTarget->mZ = 0.0f;
-    Vector_80039F5C nearest;
-    Vector_80039F5C delta;
+    Vec3_t nearest;
+    Vec3_t delta;
     Vec3Sub(&delta, pTarget, pPos);
     int angle = MathArcTan2(delta.mY, delta.mX);
     float length = Vec2Magnitude((FieldPoint_t *)&delta);
@@ -25870,7 +25870,7 @@ int AssignIsPathClear(Object_80039F5C *p, Vector_80039F5C *pPos, Vector_80039F5C
         unsigned int count = ScrmGetActivePlayerCount(team);
         for (unsigned char i = 0; i < count; i++) {
             int valid = 1;
-            Object_80039F5C *pOther = PlyrGet(team, i);
+            PlyrInfo_t *pOther = PlyrGet(team, i);
             if (pFilter) {
                 for (unsigned char j = 0; j < pFilter->mCount; j++) {
                     if (pOther->mpState->mId == *(pFilter->mValues + j)) {valid = 0; break;}
@@ -25896,9 +25896,9 @@ int AssignIsPathClear(Object_80039F5C *p, Vector_80039F5C *pPos, Vector_80039F5C
 }
 
 extern "C" {
-int AssignIsInLane(Object_80039F5C *p, Object_80039F5C *pOther, int angle, float length, float width)
+int AssignIsInLane(PlyrInfo_t *p, PlyrInfo_t *pOther, int angle, float length, float width)
 {
-    Object_800B26B0 *pMotion = &p->mMotion;
+    Motion_t *pMotion = &p->mMotion;
     FieldPoint_t *pOtherPos = (FieldPoint_t *)&pOther->mMotion.mPos;
     int facing = pMotion->mFacing;
     if (pOther != p) {
@@ -25907,12 +25907,12 @@ int AssignIsInLane(Object_80039F5C *p, Object_80039F5C *pOther, int angle, float
         if (MathAngleDiff(MathArcTan2(delta.mY, delta.mX), facing) < angle) {
             float distance = Vec2Magnitude(&delta);
             if (!(distance >= length)) {
-                Vector_80039F5C target;
+                Vec3_t target;
                 Vec2FromAngle((FieldPoint_t *)&target, facing, length);
                 target.mX += pMotion->mPos.mX;
                 target.mY += pMotion->mPos.mY;
                 target.mZ = pMotion->mPos.mZ;
-                Vector_80039F5C nearest;
+                Vec3_t nearest;
                 float unused;
                 Vec3ClosestPointOnSegment(&pMotion->mPos, &target, &pOther->mMotion.mPos, &nearest, &distance, &unused);
                 if (width + width > distance) return 1;
@@ -25924,13 +25924,13 @@ int AssignIsInLane(Object_80039F5C *p, Object_80039F5C *pOther, int angle, float
 }
 
 extern "C" {
-Object_80039F5C *AssignFindNearestAhead(Object_80039F5C *p, float *pOut, int angle, float length, float width, int facing)
+PlyrInfo_t *AssignFindNearestAhead(PlyrInfo_t *p, float *pOut, int angle, float length, float width, int facing)
 {
     *pOut = 32767.0f;
-    Object_80039F5C *pBest = 0;
+    PlyrInfo_t *pBest = 0;
     for (unsigned char team = 0; team < 2; team++) {
         float distance;
-        Object_80039F5C *pOther = AssignFindNearestInLane(p, team, &distance, angle, length, facing, width);
+        PlyrInfo_t *pOther = AssignFindNearestInLane(p, team, &distance, angle, length, facing, width);
         if (pOther && !(distance >= *pOut)) { *pOut = distance; pBest = pOther; }
     }
     return pBest;
@@ -25938,15 +25938,15 @@ Object_80039F5C *AssignFindNearestAhead(Object_80039F5C *p, float *pOut, int ang
 }
 
 extern "C" {
-Object_80039F5C *AssignFindNearestInLane(Object_80039F5C *p, int team, float *pOut, int angle, float length, int facing, float width)
+PlyrInfo_t *AssignFindNearestInLane(PlyrInfo_t *p, int team, float *pOut, int angle, float length, int facing, float width)
 {
     *pOut = 32767.0f;
     float limit = width + width;
-    Object_80039F5C *pBest = 0;
+    PlyrInfo_t *pBest = 0;
     unsigned int count = ScrmGetActivePlayerCount(team);
-    Vector_80039F5C *pPos = &p->mMotion.mPos;
+    Vec3_t *pPos = &p->mMotion.mPos;
     for (unsigned char i = 0; i < count; i++) {
-        Object_80039F5C *pOther = PlyrGet(team, i);
+        PlyrInfo_t *pOther = PlyrGet(team, i);
         if (pOther == p) continue;
         FieldPoint_t *pOtherPos = (FieldPoint_t *)&pOther->mMotion.mPos;
         FieldPoint_t delta;
@@ -25954,12 +25954,12 @@ Object_80039F5C *AssignFindNearestInLane(Object_80039F5C *p, int team, float *pO
         if (MathAngleDiff(MathArcTan2(delta.mY, delta.mX), facing) < angle) {
             float distance = Vec2Magnitude(&delta);
             if (!(distance >= length)) {
-                Vector_80039F5C target;
+                Vec3_t target;
                 Vec2FromAngle((FieldPoint_t *)&target, facing, length);
                 target.mX += pPos->mX;
                 target.mY += pPos->mY;
                 target.mZ = pPos->mZ;
-                Vector_80039F5C nearest;
+                Vec3_t nearest;
                 float offset, unused;
                 Vec3ClosestPointOnSegment(pPos, &target, &pOther->mMotion.mPos, &nearest, &offset, &unused);
                 if (!(limit <= offset) && !(distance >= *pOut)) { *pOut = distance; pBest = pOther; }
@@ -25971,15 +25971,15 @@ Object_80039F5C *AssignFindNearestInLane(Object_80039F5C *p, int team, float *pO
 }
 
 extern "C" {
-Object_80039F5C *AssignFindNearestFreeInLane(Object_80039F5C *p, int team, float *pOut, int angle, float length, int facing, float width)
+PlyrInfo_t *AssignFindNearestFreeInLane(PlyrInfo_t *p, int team, float *pOut, int angle, float length, int facing, float width)
 {
     *pOut = 32767.0f;
     float limit = width + width;
-    Object_80039F5C *pBest = 0;
+    PlyrInfo_t *pBest = 0;
     unsigned int count = ScrmGetActivePlayerCount(team);
-    Vector_80039F5C *pPos = &p->mMotion.mPos;
+    Vec3_t *pPos = &p->mMotion.mPos;
     for (unsigned char i = 0; i < count; i++) {
-        Object_80039F5C *pOther = PlyrGet(team, i);
+        PlyrInfo_t *pOther = PlyrGet(team, i);
         if (pOther == p || pOther->mUnknown1032 == 4) continue;
         FieldPoint_t *pOtherPos = (FieldPoint_t *)&pOther->mMotion.mPos;
         FieldPoint_t delta;
@@ -25987,12 +25987,12 @@ Object_80039F5C *AssignFindNearestFreeInLane(Object_80039F5C *p, int team, float
         if (MathAngleDiff(MathArcTan2(delta.mY, delta.mX), facing) < angle) {
             float distance = Vec2Magnitude(&delta);
             if (!(distance >= length)) {
-                Vector_80039F5C target;
+                Vec3_t target;
                 Vec2FromAngle((FieldPoint_t *)&target, facing, length);
                 target.mX += pPos->mX;
                 target.mY += pPos->mY;
                 target.mZ = pPos->mZ;
-                Vector_80039F5C nearest;
+                Vec3_t nearest;
                 float offset, unused;
                 Vec3ClosestPointOnSegment(pPos, &target, &pOther->mMotion.mPos, &nearest, &offset, &unused);
                 if (!(limit <= offset) && !(distance >= *pOut)) { *pOut = distance; pBest = pOther; }
@@ -26004,14 +26004,14 @@ Object_80039F5C *AssignFindNearestFreeInLane(Object_80039F5C *p, int team, float
 }
 
 extern "C" {
-float fn_80124FE0(Object_80039F5C *p, int kind)
+float fn_80124FE0(PlyrInfo_t *p, int kind)
 {
     return AssignDirGetRankedCost(p, kind, 0);
 }
 }
 
 extern "C" {
-float AssignDirGetRankedCost(Object_80039F5C *p, int kind, int index)
+float AssignDirGetRankedCost(PlyrInfo_t *p, int kind, int index)
 {
     Directions_8012430C values;
 
@@ -26022,7 +26022,7 @@ float AssignDirGetRankedCost(Object_80039F5C *p, int kind, int index)
 }
 
 extern "C" {
-float AssignDirGetTotalCost(Object_80039F5C *p, int kind)
+float AssignDirGetTotalCost(PlyrInfo_t *p, int kind)
 {
     Directions_8012430C values;
     AssignDirEvaluate(&values, kind, p);
@@ -26033,7 +26033,7 @@ float AssignDirGetTotalCost(Object_80039F5C *p, int kind)
 }
 
 extern "C" {
-float AssignDirGetTotalCostVs(Object_80039F5C *p, Object_80039F5C *a, int kind)
+float AssignDirGetTotalCostVs(PlyrInfo_t *p, PlyrInfo_t *a, int kind)
 {
     Directions_8012430C values;
     AssignDirEvaluateVs(&values, kind, p, a);
@@ -26065,17 +26065,17 @@ int AssignDirGetBestHeading(Directions_8012430C *pValues)
 }
 
 extern "C" {
-int fn_801251FC(Object_80039F5C *p)
+int fn_801251FC(PlyrInfo_t *p)
 {
     return p->mUnknown1032 != 4;
 }
 }
 
 extern "C" {
-int fn_80125214(Object_80039F5C *p, Object_80039F5C *pTarget)
+int fn_80125214(PlyrInfo_t *p, PlyrInfo_t *pTarget)
 {
     int result = 0;
-    Object_80039F5C *pOther;
+    PlyrInfo_t *pOther;
     float distance;
     if (!pTarget) {
         int team;
@@ -26097,7 +26097,7 @@ int fn_80125214(Object_80039F5C *p, Object_80039F5C *pTarget)
 }
 
 extern "C" {
-int fn_80125304(Object_80039F5C *p)
+int fn_80125304(PlyrInfo_t *p)
 {
     State_80125304 *pState = (State_80125304 *)&p->mUnknown336;
     if (p->mpState->mUnknown1 != 255) {
@@ -26115,7 +26115,7 @@ int fn_80125304(Object_80039F5C *p)
 }
 
 extern "C" {
-int fn_801253A8(Object_80039F5C *p)
+int fn_801253A8(PlyrInfo_t *p)
 {
     State_80125304 *pState = (State_80125304 *)&p->mUnknown336;
     pState->mUnknown4--;
@@ -26143,7 +26143,7 @@ int fn_801253A8(Object_80039F5C *p)
 }
 
 extern "C" {
-int fn_80125494(Object_80039F5C *p)
+int fn_80125494(PlyrInfo_t *p)
 {
     p->mUnknown512.mUnknown14 = 1;
     p->mUnknown512.mUnknown8 = p->mMotion.mFacing;
@@ -26155,9 +26155,9 @@ int fn_80125494(Object_80039F5C *p)
 }
 
 extern "C" {
-int fn_801254C8(Object_80039F5C *p)
+int fn_801254C8(PlyrInfo_t *p)
 {
-    Input_800B6D34 input;
+    PlyrCtrlInput_t input;
     PlyrCtrlReadInput(p, &input);
     PlyrCtrlSteer(p, &input);
     return 0;
@@ -26169,7 +26169,7 @@ extern "C" int fn_80125508() {
 }
 
 extern "C" {
-int fn_80125510(Object_80039F5C *p, Message_800F01CC *pIn)
+int fn_80125510(PlyrInfo_t *p, PlyrStateMsg_t *pIn)
 {
     int result = 0;
     unsigned char value;
@@ -26180,7 +26180,7 @@ int fn_80125510(Object_80039F5C *p, Message_800F01CC *pIn)
         value = 255;
     }
     if (fn_801251FC(p)) {
-        Message_800F01CC message;
+        PlyrStateMsg_t message;
 
         result = 1;
         memset(&message, 0, sizeof(message));
@@ -26193,18 +26193,18 @@ int fn_80125510(Object_80039F5C *p, Message_800F01CC *pIn)
 }
 
 extern "C" {
-void PlyrChaseCarrierIntercept(Object_80039F5C *p, State_80125594 *pState)
+void PlyrChaseCarrierIntercept(PlyrInfo_t *p, State_80125594 *pState)
 {
-    Vector_80039F5C target, velocity;
+    Vec3_t target, velocity;
     BallGetPosition(BallGetCurrent(), &target);
-    Object_80039F5C *pOther = BallGetCurrentHolder();
+    PlyrInfo_t *pOther = BallGetCurrentHolder();
     if (!pOther) BallGetVelocity(BallGetCurrent(), &velocity);
     else { velocity.mX = pOther->mMotion.mUnknown40; velocity.mY = pOther->mMotion.mUnknown44; velocity.mZ = pOther->mMotion.mUnknown48; }
     float speed;
     if (!(p->mMotion.mUnknown28 < PlyrMoveGetRatedSpeed(p, 0.14f, 1.0f))) speed = p->mMotion.mUnknown28;
     else speed = PlyrMoveGetRatedSpeed(p, 0.14f, 1.0f);
     FieldPoint_t *pPos = (FieldPoint_t *)&p->mMotion.mPos;
-    int predicted = PursuitGetInterceptAngle((Vector_80039F5C *)pPos, &target, speed, &velocity);
+    int predicted = PursuitGetInterceptAngle((Vec3_t *)pPos, &target, speed, &velocity);
     FieldPoint_t delta;
     Vec2Sub(&delta, (FieldPoint_t *)&target, pPos);
     int toward = MathArcTan2(delta.mY, delta.mX);
@@ -26219,14 +26219,14 @@ void PlyrChaseCarrierIntercept(Object_80039F5C *p, State_80125594 *pState)
 }
 
 extern "C" {
-void PlyrChaseCarrierCutOff(Object_80039F5C *p, State_80125594 *pState)
+void PlyrChaseCarrierCutOff(PlyrInfo_t *p, State_80125594 *pState)
 {
-    Vector_80039F5C target;
+    Vec3_t target;
     BallGetPosition(BallGetCurrent(), &target);
-    Object_80039F5C *pOther = BallGetCurrentHolder();
+    PlyrInfo_t *pOther = BallGetCurrentHolder();
     int velocityAngle;
     if (!pOther) {
-        Vector_80039F5C velocity;
+        Vec3_t velocity;
         BallGetVelocity(BallGetCurrent(), &velocity);
         velocityAngle = MathArcTan2(velocity.mY, velocity.mX);
     } else velocityAngle = pOther->mMotion.mUnknown32;
@@ -26274,7 +26274,7 @@ void PlyrChaseCarrierCutOff(Object_80039F5C *p, State_80125594 *pState)
 }
 
 extern "C" {
-void PlyrChaseCarrierSteer(Object_80039F5C *p, State_80125594 *pState)
+void PlyrChaseCarrierSteer(PlyrInfo_t *p, State_80125594 *pState)
 {
     Lookup_8012078C *pLookup = AssignPursueGet();
     if (!(p->mFlags & 0x400)) {
@@ -26293,10 +26293,10 @@ void PlyrChaseCarrierSteer(Object_80039F5C *p, State_80125594 *pState)
 }
 
 extern "C" {
-int PlyrChaseCarrierRollTackle(Object_80039F5C *p, State_80125594 *)
+int PlyrChaseCarrierRollTackle(PlyrInfo_t *p, State_80125594 *)
 {
-    Object_800B26B0 *pMotion = &p->mMotion;
-    Vector_80039F5C target;
+    Motion_t *pMotion = &p->mMotion;
+    Vec3_t target;
     BallGetPosition(BallGetCurrent(), &target);
     FieldPoint_t delta;
     Vec2Sub(&delta, (FieldPoint_t *)&target, (FieldPoint_t *)&pMotion->mPos);
@@ -26304,7 +26304,7 @@ int PlyrChaseCarrierRollTackle(Object_80039F5C *p, State_80125594 *)
     int result = 0;
     unsigned int value = 0;
     if (MathAngleDiff(angle, pMotion->mFacing) <= 0x18E38D) {
-        Object_80039F5C *pOther = BallGetCurrentHolder();
+        PlyrInfo_t *pOther = BallGetCurrentHolder();
         float distance = Vec2Magnitude(&delta);
         result = PursueGetTackleChance(p, pOther, target, &value, distance);
     }
@@ -26317,7 +26317,7 @@ int PlyrChaseCarrierRollTackle(Object_80039F5C *p, State_80125594 *)
 }
 
 extern "C" {
-int PlyrChaseCarrierTryTackle(Object_80039F5C *p, State_80125594 *pState)
+int PlyrChaseCarrierTryTackle(PlyrInfo_t *p, State_80125594 *pState)
 {
     if (PlayerActionAiConsiderDive(p)) return 1;
     if (PlyrChaseCarrierRollTackle(p, pState)) return 1;
@@ -26326,7 +26326,7 @@ int PlyrChaseCarrierTryTackle(Object_80039F5C *p, State_80125594 *pState)
 }
 
 extern "C" {
-int PlyrChaseCarrierEnter(Object_80039F5C *p)
+int PlyrChaseCarrierEnter(PlyrInfo_t *p)
 {
     memset(&p->mUnknown336, 0, 12);
     return 0;
@@ -26334,11 +26334,11 @@ int PlyrChaseCarrierEnter(Object_80039F5C *p)
 }
 
 extern "C" {
-int PlyrChaseCarrierUpdate(Object_80039F5C *p)
+int PlyrChaseCarrierUpdate(PlyrInfo_t *p)
 {
     State_80125594 *pState = (State_80125594 *)&p->mUnknown336;
     if (!BallGetCurrentHolder()) {
-        Message_800F01CC message;
+        PlyrStateMsg_t message;
         memset(&message, 0, sizeof(message));
         message.mId = 57;
         message.mUnknown1[0] = BallGetCurrentIndex();

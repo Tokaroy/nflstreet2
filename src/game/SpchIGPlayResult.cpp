@@ -5,7 +5,7 @@
    turnover player, scorer) so the right player speaks. */
 
 #include "game/ScrmGetTeamPlayerCount.h"
-#include "game/Object_80039F5C.h"
+#include "game/PlyrInfo.h"
 #include "game/ScrmPlayResult.h"
 #include "engine/spchevnt.h"
 
@@ -592,7 +592,7 @@ extern "C" void SpchIGSayPlayResult(void)
                     unsigned int count = ScrmGetTeamPlayerCount(0);
 
                     for (i = 0; i < count; i++) {
-                        Object_80039F5C *player = PlyrGet(0, i);
+                        PlyrInfo_t *player = PlyrGet(0, i);
 
                         if (player->mFlags & 0x10000000) {
                             SpchIGSetPassTarget(player->mId);
@@ -626,7 +626,7 @@ extern "C" void SpchIGSayPlayResult(void)
                     unsigned int count = ScrmGetTeamPlayerCount(1);
 
                     for (i = 0; i < count; i++) {
-                        Object_80039F5C *player = PlyrGet(1, i);
+                        PlyrInfo_t *player = PlyrGet(1, i);
 
                         if (player->mFlags & 0x10000000) {
                             SpchIGSetPassTarget(player->mId);

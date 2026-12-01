@@ -1,16 +1,16 @@
 #ifndef GAME_QUERY_800CE770_H
 #define GAME_QUERY_800CE770_H
 
-struct Object_80039F5C;
+struct PlyrInfo_t;
 
 /* 64-byte stack block that PlyrContactQueryInit prepares before it is passed to
    PlyrContactRunQuery or PlyrContactRunTripleQuery. Only the members the reconstructed callers
    access are declared; the rest stays opaque. */
 struct Query_800CE770 {
-    Object_80039F5C *mpUnknown0;
+    PlyrInfo_t *mpUnknown0;
     union {
-        Object_80039F5C *mpUnknown4;
-        Object_80039F5C *mpUnknown4Entries[7];
+        PlyrInfo_t *mpUnknown4;
+        PlyrInfo_t *mpUnknown4Entries[7];
     };
     int mUnknown32;
     int mUnknown36;

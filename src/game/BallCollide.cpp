@@ -2,7 +2,7 @@
    pop up loose. */
 
 #include "game/Object_800EA284.h"
-#include "game/Record_800B15FC.h"
+#include "game/GameEventRecord.h"
 #include "game/CollideContacts.h"
 #include "game/Ball.h"
 #include "game/CollideBounce.h"
@@ -11,19 +11,19 @@
 #define CLAMP(v, lo, hi) ((v) < (lo) ? (lo) : ((v) > (hi) ? (hi) : (v)))
 
 extern "C" {
-void PlyrRefSetPlayer(Object_80039F5C *p, int *pRef);
-void PlyrContactSendKnock(Object_80039F5C *p);
+void PlyrRefSetPlayer(PlyrInfo_t *p, int *pRef);
+void PlyrContactSendKnock(PlyrInfo_t *p);
 void BallRecordBounce(Ball_t *pBall);
 int BallStateGet(Ball_t *pBall, int *pOut);
 int BallStateCheckPlayerHit(Ball_t *pBall, void *pData, int value);
 int ScrmGetSnapOffense(void);
 int CharSkelGetJointByName(void *p, const char *pName);
-void Vec3Scale(Vector_80039F5C *pOut, Vector_80039F5C *pV, float scale);
-void Vec3Normalize(Vector_80039F5C *pOut, Vector_80039F5C *pIn);
-void Vec3Add(Vector_80039F5C *pOut, Vector_80039F5C *pA, Vector_80039F5C *pB);
-float Vec3DistanceSqr(Vector_80039F5C *pA, Vector_80039F5C *pB);
-void Vec3Lerp(Vector_80039F5C *pOut, Vector_80039F5C *pA, Vector_80039F5C *pB, float t);
-void Vec3ClosestPointOnSegment(Vector_80039F5C *pA, Vector_80039F5C *pB, Vector_80039F5C *pPoint, Vector_80039F5C *pOut, float *pDist,
+void Vec3Scale(Vec3_t *pOut, Vec3_t *pV, float scale);
+void Vec3Normalize(Vec3_t *pOut, Vec3_t *pIn);
+void Vec3Add(Vec3_t *pOut, Vec3_t *pA, Vec3_t *pB);
+float Vec3DistanceSqr(Vec3_t *pA, Vec3_t *pB);
+void Vec3Lerp(Vec3_t *pOut, Vec3_t *pA, Vec3_t *pB, float t);
+void Vec3ClosestPointOnSegment(Vec3_t *pA, Vec3_t *pB, Vec3_t *pPoint, Vec3_t *pOut, float *pDist,
                  float *pT);
 }
 
@@ -39,12 +39,12 @@ extern "C" int BallIsClearOfHands(Ball_t *pBall)
     int result = 0;
 
     if (pBall) {
-        Object_80039F5C *p = BallGetHolder(pBall);
+        PlyrInfo_t *p = BallGetHolder(pBall);
 
         if (p) {
-            Vector_80039F5C pos;
-            Vector_80039F5C left;
-            Vector_80039F5C right;
+            Vec3_t pos;
+            Vec3_t left;
+            Vec3_t right;
 
             BallGetPosition(pBall, &pos);
             PlyrGetJointWorldPos(p, CharSkelGetJointByName(p->mpUnknown4->mpUnknown100, "lwrist"), &left, 0);
@@ -57,7 +57,7 @@ extern "C" int BallIsClearOfHands(Ball_t *pBall)
     return result;
 }
 
-extern "C" void BallDeflect(Ball_t *pBall, Vector_80039F5C *pCenter, Vector_80039F5C *pDir,
+extern "C" void BallDeflect(Ball_t *pBall, Vec3_t *pCenter, Vec3_t *pDir,
                             CollideContact_t *pContact, int push, float value)
 {
     float x = pBall->mState.mUnknown54.mX;
@@ -73,7 +73,7 @@ extern "C" void BallDeflect(Ball_t *pBall, Vector_80039F5C *pCenter, Vector_8003
     motion.mUnknown36 = 0.875f;
     BounceBody3D(&motion, pDir, value);
     if (push && Vec3Magnitude(&motion.mUnknown12) < 0.040000003f) {
-        Vector_80039F5C step;
+        Vec3_t step;
 
         BounceScatterVector(&step, pDir, 0.040000003f);
         if (step.mZ >= 0.0f) {
@@ -98,11 +98,11 @@ extern "C" void BallDeflect(Ball_t *pBall, Vector_80039F5C *pCenter, Vector_8003
     pBall->mState.mUnknown54.mZ = motion.mUnknown12.mZ;
 }
 
-extern "C" void BallGetDeflectNormal(Vector_80039F5C *pOut, Object_80039F5C *p, Vector_80039F5C *pPos, unsigned char sub)
+extern "C" void BallGetDeflectNormal(Vec3_t *pOut, PlyrInfo_t *p, Vec3_t *pPos, unsigned char sub)
 {
     BallSegment_t *pSegment = &p->mpUnknown3092->mpUnknown36[sub].mSegment16;
-    Vector_80039F5C down;
-    Vector_80039F5C nearest;
+    Vec3_t down;
+    Vec3_t nearest;
     float dist;
     float value;
 
@@ -142,13 +142,13 @@ extern "C" void BallGetDeflectNormal(Vector_80039F5C *pOut, Object_80039F5C *p, 
     Vec3Normalize(pOut, pOut);
 }
 
-extern "C" void BallHitPlayerPart(Ball_t *pBall, Object_80039F5C *p, CollideContact_t *pContact, unsigned char sub,
-                            Vector_80039F5C *pPos)
+extern "C" void BallHitPlayerPart(Ball_t *pBall, PlyrInfo_t *p, CollideContact_t *pContact, unsigned char sub,
+                            Vec3_t *pPos)
 {
     BounceSegment_t ball;
     BounceSegment_t target;
-    Vector_80039F5C dir;
-    Vector_80039F5C span;
+    Vec3_t dir;
+    Vec3_t span;
     unsigned char hitA;
     unsigned char hitB;
     int flag = 0;
@@ -203,7 +203,7 @@ extern "C" void BallHitPlayerPart(Ball_t *pBall, Object_80039F5C *p, CollideCont
         if (BallStateGet(pBall, 0) == 4 && flag && p->mpState->mId == 28) {
             BallKickUp(pBall, 1);
             if (ScrmGetSnapOffense() == p->mIdBytes[2]) {
-                Record_800B15FC *pRecord = GameEventNewRecord();
+                GameEventRecord_t *pRecord = GameEventNewRecord();
 
                 PlyrRefSetPlayer(p, &pRecord->mUnknown0);
                 pRecord->mUnknownC = p->mMotion.mPos.mX;

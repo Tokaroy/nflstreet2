@@ -3,12 +3,12 @@
 
 
 
-extern "C" void PlayerMoveAnimUpdateState(Object_80039F5C *p)
+extern "C" void PlayerMoveAnimUpdateState(PlyrInfo_t *p)
 {
     _PlayerMoveAnim_apStateFuncs[p->mUnknown512.mUnknown14](p);
 }
 
-extern "C" void PlayerMoveAnimUpdateTurn(Object_80039F5C *p)
+extern "C" void PlayerMoveAnimUpdateTurn(PlyrInfo_t *p)
 {
     unsigned short key=AnimStGetCurrentState(p->mpUnknown792);
     PlyrMoveCmd_t *next=&p->mUnknown528;

@@ -22,7 +22,7 @@ struct BallMarkerObj_t {
 };
 
 struct BallMarkerEntry_t {
-    Vector_80039F5C mPosition;
+    Vec3_t mPosition;
     float mScale;
     unsigned char mEnabled;
 };
@@ -95,7 +95,7 @@ void BallMarkerUpdateEntry(int index)
         pEntry->mPosition.mY = -pEntry->mPosition.mY;
     }
     if (pEntry->mEnabled != 0) {
-        Vector_80039F5C ball;
+        Vec3_t ball;
         float height;
 
         BallGetPosition(pBall, &ball);

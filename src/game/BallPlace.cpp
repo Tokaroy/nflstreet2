@@ -9,12 +9,12 @@ extern "C" {
 void BallRestAtAngles(Ball_t *pBall, int *pAngles);
 void BallSetSpinMode(Ball_t *pBall, int a);
 FieldPoint_t ScrmGetBallSpot(void);
-void Vec3Add(Vector_80039F5C *pOut, Vector_80039F5C *pA, Vector_80039F5C *pB);
-void Vec3CrossProduct(Vector_80039F5C *pOut, Vector_80039F5C *pA, Vector_80039F5C *pB);
+void Vec3Add(Vec3_t *pOut, Vec3_t *pA, Vec3_t *pB);
+void Vec3CrossProduct(Vec3_t *pOut, Vec3_t *pA, Vec3_t *pB);
 
-void BallPlaceAt(Ball_t *pBall, Vector_80039F5C *pPos)
+void BallPlaceAt(Ball_t *pBall, Vec3_t *pPos)
 {
-    Vector_80039F5C v;
+    Vec3_t v;
     int angles[3];
 
     v.mZ = 0.0f;
@@ -33,7 +33,7 @@ void BallPlaceAt(Ball_t *pBall, Vector_80039F5C *pPos)
 
 void BallsPark(void)
 {
-    Vector_80039F5C pos;
+    Vec3_t pos;
     int count;
     int i;
 
@@ -51,7 +51,7 @@ void BallsPark(void)
 
 void BallPlaceAtSpot(void)
 {
-    Vector_80039F5C pos;
+    Vec3_t pos;
     FieldPoint_t point;
     Ball_t *pBall = BallGetCurrent();
 
@@ -67,10 +67,10 @@ void BallResetToSpot(void)
     BallPlaceAtSpot();
 }
 
-void BallApplyImpulse(Ball_t *pBall, Vector_80039F5C *pA, Vector_80039F5C *pB)
+void BallApplyImpulse(Ball_t *pBall, Vec3_t *pA, Vec3_t *pB)
 {
-    Vector_80039F5C offset;
-    Vector_80039F5C cross;
+    Vec3_t offset;
+    Vec3_t cross;
 
     Vec3Sub(&offset, pB, &pBall->mState.mPos);
     Vec3CrossProduct(&cross, &offset, pA);

@@ -8,7 +8,7 @@
 #include "game/StyleTracker.h"
 #include "game/UISProcessHint.h"
 #include "game/TDbCompilePerformOp.h"
-#include "game/Object_80039F5C.h"
+#include "game/PlyrInfo.h"
 #include "game/DepthChart.h"
 #include "game/DepthChartSide.h"
 #include "game/GameOptions.h"
@@ -338,7 +338,7 @@ void PreSnapSetPhase(PreSnapPhase *pObject);
 void GameRestart(void);
 void GameRestartClearFlag(void);
 void GameInfoSetTeamScore(int a, int b);
-void PlyrStateQueueExitAndClear(int a, State_80039F5C *pQueue, Object_80039F5C *pObject);
+void PlyrStateQueueExitAndClear(int a, State_80039F5C *pQueue, PlyrInfo_t *pObject);
 void AssignEngageSysReset(void);
 void BallPrimeKickUp(Ball_t *pBall);
 void BallRestAtAngles(Ball_t *pBall, int *pAngles);
@@ -355,7 +355,7 @@ int MiniGameStart(void);
 void MiniGameStop(void);
 int MiniGameGetType(void);
 MiniGameC * MiniGameGetCurrent(void);
-void MiniGameReloadPlayer(Object_80039F5C *pObject);
+void MiniGameReloadPlayer(PlyrInfo_t *pObject);
 void MiniGameCrushCarrierSetTime(int a);
 void RouteArrowSetEnabled(int a);
 void PlayBookLoadCurrentPlay(int team);
@@ -575,7 +575,7 @@ void TutorialSetupRosters(void)
     DbThcdSetLineups(home, records[0].mUnknown, away, records[1].mUnknown, 0x41474344);
     for (team = 0; team <= 1; team++) {
         for (i = 0; i <= 6; i++) {
-            Object_80039F5C *pObject = PlyrGet((unsigned char)team, i);
+            PlyrInfo_t *pObject = PlyrGet((unsigned char)team, i);
             pObject->mUnknown2908 = records[team].mUnknown[i];
             MiniGameReloadPlayer(pObject);
         }
@@ -786,7 +786,7 @@ void TutorialSetupPlays(void)
 
     for (team = 0; team <= 1; team++) {
         for (i = 0; i <= 6; i++) {
-            Object_80039F5C *pObject = PlyrGet((unsigned char)team, i);
+            PlyrInfo_t *pObject = PlyrGet((unsigned char)team, i);
             PlyrStateQueueExitAndClear(0, pObject->mQueue, pObject);
         }
     }
@@ -1053,7 +1053,7 @@ int TutorialFinishCategory(void)
     if (done) {
         for (unsigned int team = 0; team <= 1; team++) {
             for (unsigned int i = 0; i <= 6; i++) {
-                Object_80039F5C *pPlayer = PlyrGet((unsigned char)team, i);
+                PlyrInfo_t *pPlayer = PlyrGet((unsigned char)team, i);
                 pPlayer->mUnknown9[2] = i < (unsigned int)ScrmGetActivePlayerCount((unsigned char)team);
             }
         }
@@ -1287,7 +1287,7 @@ void TutorialLivePlayNewStuff::OnUpdate(float dt)
                 TutorialBlinkSetShown();
             }
         } else {
-            Object_80039F5C *pPlayer = BallGetTarget(BallGetCurrent());
+            PlyrInfo_t *pPlayer = BallGetTarget(BallGetCurrent());
             int on = 0;
             if (pPlayer) {
                 if (pPlayer->mUnknown8 == 0xFF) {
@@ -1474,7 +1474,7 @@ void TutorialLivePlayStyling::OnUpdate(float dt)
                     TutorialBlinkSetShown();
                 }
             } else {
-                Object_80039F5C *pPlayer = BallGetTarget(BallGetCurrent());
+                PlyrInfo_t *pPlayer = BallGetTarget(BallGetCurrent());
                 int on = 0;
                 if (pPlayer) {
                     if (pPlayer->mUnknown8 == 0xFF) {
@@ -1862,7 +1862,7 @@ void TutorialPreSnap::OnEnter(float dt)
 {
     FieldSpot_t start;
     FieldSpot_t point;
-    Vector_80039F5C pos;
+    Vec3_t pos;
     int angles[3];
     int args[2];
     Ball_t *pBall;
@@ -2122,7 +2122,7 @@ void TutorialPostPlay::OnExit()
 {
     Ball_t *pBall;
     FieldSpot_t point;
-    Vector_80039F5C pos;
+    Vec3_t pos;
     int angles[3];
 
     PostPlayPhase::OnExit();
