@@ -11,7 +11,7 @@
 #include <string.h>
 #include "game/UISProcessHint.h"
 #include "game/SyncRandGetRange.h"
-#include "game/fn_800AD9B4.h"
+#include "game/GamePlayGetMode.h"
 
 #include <string.h>
 
@@ -442,7 +442,7 @@ void SndgMusicFlushSongText(void)
 {
     if (_SndgMusic_bTextPending) {
         int ready = 0;
-        if (FELoopIsMainFEActive() || !MiniGameGetType() || MiniGameGetType() == 1 || fn_800AD9B4() != 3) {
+        if (FELoopIsMainFEActive() || !MiniGameGetType() || MiniGameGetType() == 1 || GamePlayGetMode() != 3) {
             ready = 1;
         }
         if (ready) {

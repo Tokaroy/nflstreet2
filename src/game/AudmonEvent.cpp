@@ -6,7 +6,7 @@
 #include "game/StyleTracker.h"
 #include "engine/EvMonAddListener.h"
 #include "game/AudmonEvent.h"
-#include "game/fn_8009D990.h"
+#include "game/GameClockGetTimerValue.h"
 
 /* Descriptor passed to EvMonAlloc, which allocates mUnknown0 records of
    mUnknown4 bytes after mUnknown8 callback slots. */
@@ -40,7 +40,7 @@ extern "C" void AudmonEventShutdown(void)
 
 extern "C" void AudmonEventStartInGame(void)
 {
-    _AudmonEvent_pfnClock = fn_8009D990;
+    _AudmonEvent_pfnClock = GameClockGetTimerValue;
     EvMonAddListener(_AudmonEvent_iQueue, SndgHandleEvent);
 }
 

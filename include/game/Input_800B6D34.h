@@ -3,7 +3,7 @@
 
 #include "game/Object_80039F5C.h"
 
-/* 104-byte record that fn_800B6D34 fills for a player through AssignInputGet,
+/* 104-byte record that PlyrCtrlReadInput fills for a player through AssignInputGet,
    which copies one of the blocks AssignInputRead builds into it. Only accessed
    members are named. */
 struct Input_800B6D34 {
@@ -32,7 +32,7 @@ struct Input_800B6D34 {
 };
 
 extern "C" {
-void fn_800B6D34(Object_80039F5C *p, Input_800B6D34 *pInput);
+void PlyrCtrlReadInput(Object_80039F5C *p, Input_800B6D34 *pInput);
 }
 
 #endif

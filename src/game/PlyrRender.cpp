@@ -177,9 +177,9 @@ unsigned char PlayerLookHidesHead(int index);
 unsigned char PlayerObjIsDrawReady(void);
 unsigned char CheatFlagsIsSet(int index);
 int StadiumIsCamPastEndLine(void);
-void fn_800A3B58(Object_80039F5C *p, int a, int b);
+void PlyrOverlayAnimNotify(Object_80039F5C *p, int a, int b);
 int PlyrHandGetPartIndex(PlyrPosePart_t *pElements, int index);
-unsigned int fn_800B823C(int team);
+unsigned int PlyrCtrlCountTeamPads(int team);
 void PlyrSwing9Update(Object_8003DEC4 *pPlayer, Block_800C2788 *pBlock, int a);
 void PlyrSwing5Update(Object_8003DEC4 *pPlayer, Block_800C2EC0 *pBlock, int a);
 void ParticleTrailUpdateAfterimage(Object_8003DEC4 *pPlayer, float f);
@@ -1245,7 +1245,7 @@ void PlyrRenderDrawPlayer(Object_8003DEC4 *pPlayer)
             return;
         }
         if (_PlyrRender_bPendingPlayerCall == 1) {
-            fn_800A3B58(PlyrObjsFindPlayer((Block_80170E64 *)pPlayer), 1, _PlyrRender_ucPendingPlayerArg);
+            PlyrOverlayAnimNotify(PlyrObjsFindPlayer((Block_80170E64 *)pPlayer), 1, _PlyrRender_ucPendingPlayerArg);
             _PlyrRender_bPendingPlayerCall = 0;
         }
         PlyrRenderBindParts(pPlayer, pSlot);
@@ -1264,7 +1264,7 @@ void PlyrRenderDrawPlayer(Object_8003DEC4 *pPlayer)
         if (pPlayer->mUnknown20 & 0x20000) {
             int count = 2;
 
-            if (fn_800B823C(0) > 1 || fn_800B823C(1) > 1) {
+            if (PlyrCtrlCountTeamPads(0) > 1 || PlyrCtrlCountTeamPads(1) > 1) {
                 count = 0;
             }
             pSlot->mUnknown8 = 1;

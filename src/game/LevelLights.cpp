@@ -12,7 +12,7 @@ void LightDirSetOppositeLevelFlat(LightDirRecord *pObject);
 
 void ModelObjSetLightParamsNop(void *p);
 void ModelObjSetLightColorsNop(void *p);
-int fn_800A3444(void);
+int StadiumGetVenue(void);
 
 void LevelLightsInit(void);
 void LevelLightsSelect(int id);
@@ -927,7 +927,7 @@ extern "C" {
 
 void LevelLightsInit(void)
 {
-    LevelLightsSelect(fn_800A3444());
+    LevelLightsSelect(StadiumGetVenue());
 }
 
 void LevelLightsSelect(int id)

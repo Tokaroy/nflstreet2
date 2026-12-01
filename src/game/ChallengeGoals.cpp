@@ -7,8 +7,8 @@
 #include "game/GameOptions.h"
 #include <string.h>
 #include "game/UISProcessHint.h"
-#include "game/fn_800B65A0.h"
-#include "game/fn_8009D990.h"
+#include "game/PlyrCtrlGetTeamPad.h"
+#include "game/GameClockGetTimerValue.h"
 
 /* Result list sent with message 0x80000083: a two-word header followed by
    the four results copied by ChallengeSendGoalList. */
@@ -31,7 +31,7 @@ int ChalCheckGoal(int side, Challenge_t *pRecord, int index, int *pResult);
 int ChalCheckMedalGoal(int side, ChalMedalGoal_t *pInfo);
 int ChalFindGoalValue(Challenge_t *pRecord, int type, int *pValue);
 int ChalHasMedalGoal(Challenge_t *pRecord);
-int fn_800A7E40(unsigned char side);
+int GamebreakerGetLevelOneCount(unsigned char side);
 unsigned char DriveLogGetTeam(void);
 int ScrmGetDown(void);
 int ScrmGetOffenseTeam(void);
@@ -138,7 +138,7 @@ int ChallengeGoalCheckNsstTotal(int side, int other, unsigned int value)
 
 int ChallengeGoalCheckOpponentTally(int side)
 {
-    if (fn_800A7E40((side + 1) & 1)) {
+    if (GamebreakerGetLevelOneCount((side + 1) & 1)) {
         return 1;
     }
     return 0;
@@ -146,7 +146,7 @@ int ChallengeGoalCheckOpponentTally(int side)
 
 int ChallengeGoalCheckTallyMin(int side, unsigned int value)
 {
-    return fn_800A7E40(side) < value ? 2 : 0;
+    return GamebreakerGetLevelOneCount(side) < value ? 2 : 0;
 }
 
 int ChallengeGoalCheckScoreStats(int side, unsigned int value)
@@ -158,7 +158,7 @@ int ChallengeGoalCheckScoreStats(int side, unsigned int value)
     DbMttsGetTeamColumn(side, 0x74727374, &a);
     DbMttsGetTeamColumn(side, 0x74507374, &b);
     DbMttsGetTeamColumn(side, 0x64647374, &c);
-    if (fn_800B65A0(side) == 0xFF) {
+    if (PlyrCtrlGetTeamPad(side) == 0xFF) {
         return a + b + c > value;
     }
     return a + b + c < value ? 2 : 0;
@@ -188,7 +188,7 @@ int ChallengeGoalCheckScoreAbove(int side, unsigned int value)
         return 1;
     }
     if (ChalGetCurrent()->mUnknown1A4 != 0 && ChallengeCountGoals(ChalGetCurrent()) == 1) {
-        if (fn_8009D990(4) == 0) {
+        if (GameClockGetTimerValue(4) == 0) {
             return 0;
         }
         return 2;
@@ -245,7 +245,7 @@ int ChallengeGoalCheckLeading(int side, int value)
     }
     if (own > other) {
         if (ChalGetCurrent()->mUnknown1A4 != 0) {
-            if (fn_8009D990(4) == 0) {
+            if (GameClockGetTimerValue(4) == 0) {
                 return 0;
             }
             return 2;
@@ -311,7 +311,7 @@ int ChallengeGoalCheckScoreStatsZero(int side)
     DbMttsGetTeamColumn(side, 0x74507374, &b);
     DbMttsGetTeamColumn(side, 0x64647374, &c);
     DbMttsGetTeamColumn(side, 0x64317374, &d);
-    if (fn_800B65A0(side) != 0xFF) {
+    if (PlyrCtrlGetTeamPad(side) != 0xFF) {
         if (a == 0 && b == 0 && c == 0 && d == 0) {
             return 2;
         }
@@ -357,7 +357,7 @@ int ChallengeEvaluateGoals(void)
         Challenge_t *pRecord = ChalGetCurrent();
         int result = 7;
         int active = ChalHasMedalGoal(pRecord);
-        int side = fn_800B65A0(0) == 0xFF;
+        int side = PlyrCtrlGetTeamPad(0) == 0xFF;
         int i;
 
         memset(counts, 0, sizeof(counts));
@@ -414,7 +414,7 @@ int ChallengeEvaluateBonus(void)
         Challenge_t *pRecord = ChalGetCurrent();
 
         if (ChalHasMedalGoal(pRecord)) {
-            result = ChalCheckMedalGoal(fn_800B65A0(0) == 0xFF, &pRecord->mUnknown20C);
+            result = ChalCheckMedalGoal(PlyrCtrlGetTeamPad(0) == 0xFF, &pRecord->mUnknown20C);
         }
     }
     return result;
@@ -446,7 +446,7 @@ void ChallengePostOutcome(void)
 
     if (ChallengeIsDecided(&result)) {
         if (result == 0) {
-            AudmonEventPostArgs(0x5E, 0, fn_800B65A0(0) == 0xFF, 0, 0);
+            AudmonEventPostArgs(0x5E, 0, PlyrCtrlGetTeamPad(0) == 0xFF, 0, 0);
         } else if (result == 1) {
             AudmonEventPostArgs(0x5D, 0, ScrmGetSnapOffense(), 0, 0);
         }

@@ -4,7 +4,7 @@
 #include "game/PlayBookGetPlay.h"
 #include "game/PlyrStateQueueFind.h"
 #include "game/Object_80039F5C.h"
-#include "game/fn_800AD9B4.h"
+#include "game/GamePlayGetMode.h"
 
 extern "C" {
 void *PassIconStateGetFlags(int value);
@@ -13,7 +13,7 @@ int AssignIsPlayType14(void);
 int PlayBookGetReceiver(int team, int index, unsigned char *pOut);
 int ScrmGetOffenseTeam(void);
 int ScrmIsFieldFlipped(void);
-int fn_800C47C4(void);
+int FieldGetStaticsArchive(void);
 }
 
 static float _PassIcon_fHeight = 2.5f;
@@ -64,7 +64,7 @@ void PassIconsCreate(void *pOwner)
 
     PassIconObjRegister(pOwner);
     for (i = 0; i < 3; i++) {
-        _PassIcon_pIcons[i] = PassIconObjNew(pOwner, i, fn_800C47C4(), i + 1);
+        _PassIcon_pIcons[i] = PassIconObjNew(pOwner, i, FieldGetStaticsArchive(), i + 1);
     }
 }
 
@@ -90,7 +90,7 @@ void PassIconsShow(int mode)
 
 void PassIconsHide(void)
 {
-    int mode = fn_800AD9B4();
+    int mode = GamePlayGetMode();
     unsigned char *pFlags = (unsigned char *)PassIconStateGetFlags(0);
 
     if (mode == 3 && (*pFlags & 1)) {
@@ -122,7 +122,7 @@ int PassIconGetSlot(int index, int force)
         pPlayer = PlyrGet(team, slot);
     }
     if (slot == 0xFF || found == 0) {
-        int mode = fn_800AD9B4();
+        int mode = GamePlayGetMode();
         if (mode == 2 || (mode == 3 && AssignIsPlayType14() != 0)) {
             if (slot == 0xFF) {
                 slot = _PassIcon_DefaultSlots[index];

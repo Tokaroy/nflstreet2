@@ -8,7 +8,7 @@
 
 #include "engine/pathfinder.h"
 #include <string.h>
-#include "game/fn_8009D990.h"
+#include "game/GameClockGetTimerValue.h"
 
 #include "game/SndgPathfinder.h"
 #include "game/Replay.h"
@@ -521,11 +521,11 @@ void SpchIGSayPreSnap(int a);
 void SpchIGSayDefenseShift(void);
 void SpchIGSayOffenseMotion(void);
 int GameOptionsGet(int a);
-int fn_8009D86C(void);
-int fn_800A3444(void);
-int fn_800A8444(int a);
-int fn_800AD9B4(void);
-int fn_800BA6F8(void);
+int GameClockGetPeriod(void);
+int StadiumGetVenue(void);
+int GamebreakerIsActive(int a);
+int GamePlayGetMode(void);
+int PracticeIsActive(void);
 int CamGameGetCurrentSlot(void);
 GameCamera_t *CamGameGetCamera(int index);
 int CamGameGetHeading(int index);
@@ -1059,7 +1059,7 @@ static const SndgAmbLevelObj_t _SndgAmb_aLevelObjects[12][9] = {
 
 extern "C" void SndgAmbAllocObjects(void)
 {
-    int level = fn_800A3444();
+    int level = StadiumGetVenue();
     int i;
     int j;
 
@@ -1109,7 +1109,7 @@ extern "C" void SndgAmbFreeObjects(void)
 
 extern "C" void SndgAmbStartStadiumTrack(void)
 {
-    int level = fn_800A3444();
+    int level = StadiumGetVenue();
 
     switch (level) {
     case 0:
@@ -1159,7 +1159,7 @@ extern "C" void SndgAmbStartStadiumTrack(void)
 
 extern "C" void SndgAmbOpenBanks(void)
 {
-    int level = fn_800A3444();
+    int level = StadiumGetVenue();
 
     _SndgAmb_pState->mHandles[0] = 0;
     _SndgAmb_pState->mHandles[1] = 0;
@@ -1292,7 +1292,7 @@ extern "C" int SndgAmbType4CalcParams(Sound0 *pEntry, void *pObject, int index, 
     distance = Vec3Distance(&position, &other);
     if (init) {
         _SndgAmb_afType4Range[index] = distance;
-        if (fn_800A8444(ScrmGetOffenseTeam()) == 0) {
+        if (GamebreakerIsActive(ScrmGetOffenseTeam()) == 0) {
             pEntry->mUnknown4 = ClampVolume(MIN((int)(MIN(distance, 50.0f) * (127.0f / 50.0f)), 124));
         } else {
             pEntry->mUnknown4 = 127;
@@ -1530,7 +1530,7 @@ UPDATE_VP(SndgAmbType12Update, mSound8, 12)
 
 extern "C" void SndgAmbSilenceAll(void)
 {
-    int level = fn_800A3444();
+    int level = StadiumGetVenue();
     SILENCE(mSound0, 0)
     SILENCE(mSound1, 1)
     SILENCE(mSound2, 2)
@@ -1686,7 +1686,7 @@ extern "C" unsigned int SndgAmbObjFindSlot(int type, int value)
 extern "C" int SndgAmbTypeUsesPathNodes(int type)
 {
     int result = 0;
-    int level = fn_800A3444();
+    int level = StadiumGetVenue();
     if (type != 12) {
         switch (level) {
         case 2:
@@ -1880,7 +1880,7 @@ extern "C" void SndgLoadQueueService(int a)
     pNode = (SndgLoadRequest_t *)DSGetListNode(_Sndg_sState.m1C, 0);
     if (pNode != 0) {
         int start = 1;
-        if (a && fn_800AD9B4() == 3) {
+        if (a && GamePlayGetMode() == 3) {
             start = 0;
         }
         if (start) {
@@ -2217,7 +2217,7 @@ extern "C" void SndgHandleBallEvent(AudmonEvent_t *p)
                 if (pBall != 0 && pBall->mpUnknown00 != 0 && pBall->mpUnknown00->mUnknown660 != 0) {
                     id = pBall->mpUnknown00->mUnknown660->mSurface;
                 }
-                SndgSfxPlay(SndgEventGetSurfaceHitSfx(fn_800A3444(), id), &p->mPos);
+                SndgSfxPlay(SndgEventGetSurfaceHitSfx(StadiumGetVenue(), id), &p->mPos);
             } else {
                 SndgSfxPlay(0x69, &p->mPos);
             }
@@ -2247,7 +2247,7 @@ extern "C" void SndgHandleBallEvent(AudmonEvent_t *p)
         SndgSfxPlay(3, &p->mPos);
         break;
     case 0x1E:
-        fn_8009BCE8(&p->mUnknown0);
+        PlyrRefGetPlayer(&p->mUnknown0);
         if (p->mUnknown10.mValue != 0) {
             SndgSfxPlay(2, &p->mPos);
         } else {
@@ -2785,9 +2785,9 @@ extern "C" void SndgSituationUpdate(int unknown)
 {
     unsigned char value;
 
-    _SndgSituation_pState->mUnknownA = fn_8009D990(1);
-    _SndgSituation_pState->mUnknownD = fn_8009D86C();
-    value = fn_8009D990(0);
+    _SndgSituation_pState->mUnknownA = GameClockGetTimerValue(1);
+    _SndgSituation_pState->mUnknownD = GameClockGetPeriod();
+    value = GameClockGetTimerValue(0);
     if (value != _SndgSituation_pState->mUnknownC) {
         _SndgSituation_pState->mUnknownC = value;
     }
@@ -3109,7 +3109,7 @@ extern "C" void SndgApplyVolumeOptions(void)
 
 extern "C" void SndgSpchHandleEvent(AudmonEvent_t *pEvent)
 {
-    if (!fn_800BA6F8() && SpchIGIsEnabled()) {
+    if (!PracticeIsActive() && SpchIGIsEnabled()) {
         if (GameModeTypeGet() == 11 && TutorialGetLesson() <= 4) {
             switch (pEvent->mType) {
             case 0x85:
@@ -3158,7 +3158,7 @@ extern "C" void SndgSpchHandleEvent(AudmonEvent_t *pEvent)
                     }
                     break;
                 case 0x2A: {
-                    unsigned char kind = fn_8009BCE8(&pEvent->mUnknown0)->mpState->mId;
+                    unsigned char kind = PlyrRefGetPlayer(&pEvent->mUnknown0)->mpState->mId;
                     if (kind != 0x3A && kind != 0x10 && !(SndgSpchGetPlayFlags() & 8)) {
                         SpchIGSetDownedCarrier(pEvent->mUnknown0);
                         SndgSpchSetPlayFlags(0x40);

@@ -7,7 +7,7 @@
 
 #include "game/ScrmPlayResult.h"
 #include "game/Ball.h"
-#include "game/fn_800AD9B4.h"
+#include "game/GamePlayGetMode.h"
 
 struct BallCameraState_t {
     char mPad00[0x18];
@@ -142,7 +142,7 @@ void CamBallProcess(BallCamera_t *pCamera)
 {
     BallCameraState_t *pState = &pCamera->mUnknownF8;
     int a = 0;
-    int replay = fn_800AD9B4() == 3;
+    int replay = GamePlayGetMode() == 3;
     int changed;
     Ball_t *pBall;
     Object_80039F5C *pPlayer;
@@ -184,7 +184,7 @@ void CamBallProcess(BallCamera_t *pCamera)
         break;
     case 2:
         a = 0;
-        if (_CamBall_bBannerCleared == 0 && fn_800AD9B4() != 1) {
+        if (_CamBall_bBannerCleared == 0 && GamePlayGetMode() != 1) {
             _CamBall_bBannerCleared = 1;
             BannerClear(7);
         }
@@ -271,7 +271,7 @@ void CamBallUpdateFov(BallCamera_t *pCamera, int smooth)
     float a;
     float b;
 
-    if (fn_800AD9B4() == 3) {
+    if (GamePlayGetMode() == 3) {
         a = 0.04f;
         b = 0.03f;
     } else {
@@ -294,15 +294,15 @@ void CamBallGetHolderTarget(Object_80039F5C *pPlayer, Vector_80039F5C *pOut, flo
         BallCameraJoint_t *pEnd = &_CamBall_aHolderJoints[1];
         float f;
 
-        fn_8009BF5C(pPlayer, _CamBall_aHolderJoints[0].mUnknown4, &a, 0);
-        fn_8009BF5C(pPlayer, pEnd->mUnknown4, &b, 0);
+        PlyrGetJointWorldPos(pPlayer, _CamBall_aHolderJoints[0].mUnknown4, &a, 0);
+        PlyrGetJointWorldPos(pPlayer, pEnd->mUnknown4, &b, 0);
         f = (t - _CamBall_aHolderJoints[0].mUnknown0) / (_CamBall_aHolderJoints[1].mUnknown0 - _CamBall_aHolderJoints[0].mUnknown0);
         if (_CamBall_aHolderJoints[1].mUnknown0 - _CamBall_aHolderJoints[0].mUnknown0 == 0.0f) {
             f = 0.0f;
         }
         Vec3Lerp(pOut, &b, &a, f);
     } else {
-        fn_8009BF5C(pPlayer, _CamBall_aHolderJoints[0].mUnknown4, pOut, 0);
+        PlyrGetJointWorldPos(pPlayer, _CamBall_aHolderJoints[0].mUnknown4, pOut, 0);
     }
 }
 

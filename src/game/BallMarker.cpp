@@ -5,7 +5,7 @@
 #include "engine/viewport.h"
 #include "game/Ball.h"
 #include "game/ResLoad.h"
-#include "game/fn_800B65A0.h"
+#include "game/PlyrCtrlGetTeamPad.h"
 #include "game/BallPhysics.h"
 
 struct BallMarkerObj_t {
@@ -36,9 +36,9 @@ struct BallMarkerTable_t {
 static BallMarkerTable_t _BallMarker_Table = {0};
 
 extern "C" {
-int fn_800BA6F8(void);
+int PracticeIsActive(void);
 int PracticeGetMenuRequest(void);
-int fn_800C47C4(void);
+int FieldGetStaticsArchive(void);
 int BallStateGet(Ball_t *pBall, int *pOut);
 int MiniGameGetType(void);
 int ScrmIsFieldFlipped(void);
@@ -82,10 +82,10 @@ void BallMarkerUpdateEntry(int index)
     pEntry->mEnabled = 0;
     pBall = BallGet(index);
     BallStateGet(pBall, 0);
-    if (fn_800BA6F8() != 0 && PracticeGetMenuRequest() != 0) {
+    if (PracticeIsActive() != 0 && PracticeGetMenuRequest() != 0) {
         BallGetPosition(pBall, &pEntry->mPosition);
         pEntry->mEnabled = 1;
-    } else if ((MiniGameGetType() == 1 || fn_800B65A0(0) != 0xFF || fn_800B65A0(1) != 0xFF)
+    } else if ((MiniGameGetType() == 1 || PlyrCtrlGetTeamPad(0) != 0xFF || PlyrCtrlGetTeamPad(1) != 0xFF)
                && BallGetSpinMode(pBall) != 0 && BallGetLandingPoint(pBall, &pEntry->mPosition) != 0) {
         pEntry->mEnabled = 1;
     }
@@ -126,7 +126,7 @@ void BallMarkerUnregister(void)
 
 void BallMarkerCreate(int handle)
 {
-    int data = fn_800C47C4();
+    int data = FieldGetStaticsArchive();
     int desc;
 
     BallMarkerRegister(handle);

@@ -1,5 +1,5 @@
-#ifndef GAME_BLOCK_8030E6E8_H
-#define GAME_BLOCK_8030E6E8_H
+#ifndef GAME_STADIUMSTATE_H
+#define GAME_STADIUMSTATE_H
 
 #include "game/Object_80039F5C.h"
 #include "game/EnvFogSettings.h"
@@ -7,7 +7,7 @@
 struct PsysEmitter_t;
 
 /* Three code pointers at 0x8030E6DC. */
-struct Callbacks_8030E6DC {
+struct StadiumCallbacks_t {
     void (*mpCallback0)(void);
     void (*mpCallback4)(void);
     void (*mpCallback8)(float value);
@@ -15,7 +15,7 @@ struct Callbacks_8030E6DC {
 
 /* Object at 0x8030E6E8. Only the accessed members are typed; the size is
    not established. */
-struct Block_8030E6E8 {
+struct StadiumState_t {
     int mUnknown0;
     unsigned short mUnknown4;
     unsigned short mUnknown6;

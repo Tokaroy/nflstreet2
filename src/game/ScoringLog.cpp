@@ -1,5 +1,5 @@
 /* Keeps the game's scoring summary: up to 40 scoring plays (type, yards, scorer ids, clock and both scores), each later completed with its conversion result, published under the tag 'MSSG'. */
-#include "game/fn_8009D990.h"
+#include "game/GameClockGetTimerValue.h"
 struct ScoringPlay_t {
     short mUnknown00;
     short mUnknown02;
@@ -21,7 +21,7 @@ struct ScoringLog_t {
 };
 
 extern "C" {
-int fn_8009D86C(void);
+int GameClockGetPeriod(void);
 int DriveLogHasLongPlay(void);
 void DriveLogSetHold(int value);
 int DriveLogGetPlayerNum(int id);
@@ -51,8 +51,8 @@ extern "C" void ScoringLogAddScore(int a, short b, int c, int d)
     }
     if (gScoringLog.mCount < 40) {
         int hi = (c >> 8) & 0xFF;
-        gScoringLog.mRecords[gScoringLog.mCount].mUnknown10 = fn_8009D86C();
-        gScoringLog.mRecords[gScoringLog.mCount].mUnknown00 = fn_8009D990(1);
+        gScoringLog.mRecords[gScoringLog.mCount].mUnknown10 = GameClockGetPeriod();
+        gScoringLog.mRecords[gScoringLog.mCount].mUnknown00 = GameClockGetTimerValue(1);
         gScoringLog.mRecords[gScoringLog.mCount].mUnknown0E = a;
         gScoringLog.mRecords[gScoringLog.mCount].mUnknown02 = b;
         gScoringLog.mRecords[gScoringLog.mCount].mUnknown06 = DriveLogGetPlayerNum(c);

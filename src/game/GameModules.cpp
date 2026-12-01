@@ -20,9 +20,9 @@ extern char File_StatmodStr[];
 extern char File_FEQuickloadStr[];
 extern char File_GameQuickloadStr[];
 
-void fn_800A1A58(void);
-void fn_800A1A80(void);
-int fn_800A3444(void);
+void PlayResultSysInit(void);
+void PlayResultSysShutdown(void);
+int StadiumGetVenue(void);
 void ScrmInit(void);
 void ScrmShutdown(void);
 void ScrmSetTeamScore(int which, short value);
@@ -160,14 +160,14 @@ int Qkl::Init()
     if (MainFEGroupIsStarted(&gMainFEGroup)) {
         ResTrackLabel("FELoopEnterStart");
     } else {
-        sprintf(text, "GameLoopEnterStart%d", fn_800A3444());
+        sprintf(text, "GameLoopEnterStart%d", StadiumGetVenue());
         ResTrackLabel(text);
     }
 
     if (MainFEGroupIsStarted(&gMainFEGroup)) {
         strncpy(mFileName.mText, File_FEQuickloadStr, sizeof(mFileName.mText));
     } else {
-        snprintf(mFileName.mText, sizeof(mFileName.mText), "%s%d.qkl", File_GameQuickloadStr, fn_800A3444());
+        snprintf(mFileName.mText, sizeof(mFileName.mText), "%s%d.qkl", File_GameQuickloadStr, StadiumGetVenue());
     }
     ResQuickloadOpenDevice(mFileName.mText, 44);
     return 1;
@@ -183,7 +183,7 @@ int Qkl::Shutdown()
     if (MainFEGroupIsStarted(&gMainFEGroup)) {
         ResTrackLabel("FELoopEnterFinish");
     } else {
-        sprintf(text, "GameLoopEnterFinish%d", fn_800A3444());
+        sprintf(text, "GameLoopEnterFinish%d", StadiumGetVenue());
         ResTrackLabel(text);
     }
     return 1;
@@ -198,7 +198,7 @@ const char *ScrmRule::GetName() { return "ScrmRule"; }
 
 int ScrmRule::Init()
 {
-    fn_800A1A58();
+    PlayResultSysInit();
     ScrmInit();
     if (!FELoopIsMainFEActive()) {
         int csag;
@@ -215,7 +215,7 @@ int ScrmRule::Init()
 int ScrmRule::Shutdown()
 {
     ScrmShutdown();
-    fn_800A1A80();
+    PlayResultSysShutdown();
     return 1;
 }
 

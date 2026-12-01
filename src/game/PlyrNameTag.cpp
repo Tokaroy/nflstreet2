@@ -3,7 +3,7 @@
 #include "engine/viewport.h"
 #include "game/PauseMenu.h"
 #include "game/GameOptions.h"
-#include "game/fn_800AD9B4.h"
+#include "game/GamePlayGetMode.h"
 #include "game/TDbCompilePerformOp.h"
 #include "game/PlyrNameTag.h"
 
@@ -17,7 +17,7 @@ extern "C" {
 extern void *gpReplay;
 
 int ReplayIsShowing(void *p);
-int fn_800A9680(void);
+int GamebreakerSceneIsRunning(void);
 int UISGetFont(int a, int b);
 void FontResetRenderState(void);
 int FontSetRenderColor(int index, NameTagColor_t value);
@@ -77,9 +77,9 @@ void PlyrNameTagDestroy(PlyrNameTag_t *pInstance)
 int PlyrNameTagDraw(PlyrNameTag_t *pInstance)
 {
     if (_PlyrNameTag_bEnabled && GameOptionsGet(17)) {
-        int mode = fn_800AD9B4();
+        int mode = GamePlayGetMode();
         if (pInstance->mUnknown28 && pInstance->mUnknown20 && !ReplayIsShowing(gpReplay) && mode != 4 &&
-            mode != 7 && !PauseIsOpen() && !fn_800A9680()) {
+            mode != 7 && !PauseIsOpen() && !GamebreakerSceneIsRunning()) {
             float matrix[4][4];
             float saved[4][4];
             NameTagColor_t value;

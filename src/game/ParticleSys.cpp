@@ -73,7 +73,7 @@ int BigObjEffectSlotCount(int index);
 void StadiumSpawnEmitters(void);
 void StadiumReleaseEmitters(void);
 int StadiumGetEffectCount(int index);
-void *fn_800C47C4(void);
+void *FieldGetStaticsArchive(void);
 void FxParticleDrawBegin(void);
 void FxParticleDrawEnd(void);
 void FxAnimTexLoadAll(AnimTexFile_t *pEntries, AnimTex_t **pValues, void *pData);
@@ -188,7 +188,7 @@ void ParticleSysFreeDrawList(void)
 void ParticleSysLoadEffect(int index, int id)
 {
     char desc[1632];
-    void *pArchive = fn_800C47C4();
+    void *pArchive = FieldGetStaticsArchive();
     void *pBuffer = fn_801D2BB0(1, ResGetSize(pArchive, _ParticleSys_aEffectFiles[index].mFile), 4, 0);
     void *pData = ResLoadToBuffer(pArchive, _ParticleSys_aEffectFiles[index].mFile, pBuffer);
 
@@ -328,7 +328,7 @@ void ParticleSysInit(int handle)
     }
     _ParticleSys_AnimTexConfig.unk_0x4 = gParticleAnimTexFlag;
     AnimTexLibInit(&_ParticleSys_AnimTexConfig);
-    FxAnimTexLoadAll(_ParticleSys_aAnimTexFiles, _ParticleSys_apAnimTex, fn_800C47C4());
+    FxAnimTexLoadAll(_ParticleSys_aAnimTexFiles, _ParticleSys_apAnimTex, FieldGetStaticsArchive());
     ParticleLibInit(&_ParticleSys_EmitterDesc);
     ParticleSysLoadEffects();
     ParticleSysAllocDrawList();

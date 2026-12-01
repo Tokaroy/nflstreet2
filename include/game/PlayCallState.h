@@ -1,8 +1,8 @@
-#ifndef GAME_BLOCK_800B3660_H
-#define GAME_BLOCK_800B3660_H
+#ifndef GAME_PLAYCALLSTATE_H
+#define GAME_PLAYCALLSTATE_H
 
 /* 72-byte block allocated through SyncStateRegister under the id 'pcal'. */
-struct Block_800B3660 {
+struct PlayCallState_t {
     unsigned char mUnknown0[4];
     int mUnknown4;
     unsigned int mUnknown8;
@@ -28,6 +28,6 @@ struct Block_800B3660 {
     unsigned char mUnknown45[3];
 };
 
-extern "C" Block_800B3660 *lbl_803EAB34;
+extern "C" PlayCallState_t *_PlayCall_pState;
 
 #endif

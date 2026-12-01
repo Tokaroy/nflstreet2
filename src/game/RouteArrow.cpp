@@ -81,7 +81,7 @@ int AssignIsBlockBeforeRoute(void *);
 void PlyrStateMirrorMessage(int, void *);
 int AssignGetCoverSlot(Object_80039F5C *, void *);
 Object_80039F5C *AssignGetCoverReceiver(Object_80039F5C *, void *);
-void fn_8009E9EC(int, int, FieldPoint_t *);
+void DefCoverGetZoneCenter(int, int, FieldPoint_t *);
 float ScrmGetSidelineX(void);
 float ScrmGetEndLineY(void);
 void ArrowAddPoint(void *, void *);
@@ -176,7 +176,7 @@ void RouteArrowAddToSpot(RouteArrow_t *p, unsigned char *pCommand, Vector_80039F
     FieldPoint_t origin;
     FieldPoint_t target;
     origin = ScrmGetBallSpot();
-    fn_8009E9EC(0, index, &target);
+    DefCoverGetZoneCenter(0, index, &target);
     if (pCommand[0] == 40 && target.mY - origin.mY > 25.0f)
         target.mY = origin.mY + 25.0f;
     if (ScrmIsFieldFlipped()) { target.mY = -target.mY; target.mX = -target.mX; }

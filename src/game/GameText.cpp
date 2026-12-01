@@ -101,7 +101,7 @@ float ScrmGetLineToGain(void);
 FieldPoint_t ScrmGetBallSpot(void);
 float ScrmGetGoalLineY(void);
 int RoundToNearestInt(float value);
-unsigned int fn_8009D990(int index);
+unsigned int GameClockGetTimerValue(int index);
 int DbUtilRandomRange(unsigned int low, unsigned int high);
 unsigned short GameTextPickRandomTeam(int type);
 unsigned char CurrentIdIsSet(void);
@@ -386,7 +386,7 @@ int GameTextFormatDownAndDistance(char *pText)
 void GameTextFormatGameClock(char *pText, int length)
 {
     char text[8];
-    unsigned int seconds = fn_8009D990(1);
+    unsigned int seconds = GameClockGetTimerValue(1);
     sprintf(text, "%d:%02d", (unsigned char)(seconds / 60), (unsigned char)(seconds % 60));
     strncpy(pText, text, length);
 }
@@ -398,7 +398,7 @@ void GameTextFormatPlayClock(char *pText, int length)
         sprintf(pText, " ");
         return;
     }
-    sprintf(text, ":%02d", fn_8009D990(0));
+    sprintf(text, ":%02d", GameClockGetTimerValue(0));
     strncpy(pText, text, length);
 }
 

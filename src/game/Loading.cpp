@@ -52,7 +52,7 @@ extern "C" const char File_LoaddataStr[];
 extern "C" const signed char _Loading_aImageGroup[40];
 
 extern "C" {
-int fn_800A3444(void);
+int StadiumGetVenue(void);
 void TMTexLibLoad(LoadingTexLib_t *, int);
 void TMTexLibUnload(LoadingTexLib_t *);
 LoadingTexture_t *TMTexLibGetTexture(LoadingTexLib_t *, int);
@@ -95,7 +95,7 @@ void LoadingDrawScreen(void);
 int LoadingPickImage(void)
 {
     unsigned int index = _Loading_iNextImage;
-    int value = fn_800A3444();
+    int value = StadiumGetVenue();
     while (_Loading_aImageGroup[index - 4] != value && _Loading_aImageGroup[index - 4] != -1) {
         if (++index > 43) index = 4;
     }

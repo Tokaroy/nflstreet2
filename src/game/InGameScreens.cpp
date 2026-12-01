@@ -9,7 +9,7 @@
 #include "game/DbUserSetCurrent.h"
 #include "game/Cheat.h"
 #include "game/GameOptions.h"
-#include "game/fn_8009D990.h"
+#include "game/GameClockGetTimerValue.h"
 #include "game/MiniGameC.h"
 #include "game/StyleTracker.h"
 #include "game/Object_8008044C.h"
@@ -206,14 +206,14 @@ int RecordsGetValue(int column);
 int RecordsGetText(int type, int row, int column, char *text, int size);
 int DbMttsGetTeamColumn(int handle, int tag, void *pValue);
 int ScrmGetScoreGoal(int *pValue);
-int fn_800A7E40(unsigned char side);
-int fn_800A7E54(unsigned char side);
+int GamebreakerGetLevelOneCount(unsigned char side);
+int GamebreakerGetLevelTwoCount(unsigned char side);
 int FeatAwardGameCredits(int side);
 int DbUserFindIndex(int a);
 void GauntletStatsOpen(DbCursor *pObject, int a);
 void GauntletStatsClose(DbCursor *pObject);
 void GauntletStatsAdd(DbCursor *pObject, int index, int delta);
-int fn_800A3444(void);
+int StadiumGetVenue(void);
 int GameTextGetAwayTeam(void);
 int GameTextGetHomeTeam(void);
 int ScrmGetTeamScore(int team);
@@ -229,7 +229,7 @@ void GameTextFormatInitialAndName(Object_80056584 *pObject, char *pOut, int b);
 int MsgGameGetPlayerPortrait(int id);
 int HudLookupColor(int key, unsigned char *pRed, unsigned char *pGreen, unsigned char *pBlue);
 void GameTextQueuePlayerPortraits(void);
-void fn_800C1CA0(void);
+void GameRestart(void);
 void PauseRequestClose(void);
 int MiniGameGetType(void);
 int ScrmGetOffenseTeam(void);
@@ -253,12 +253,12 @@ void UISProcessHint(void *p, int id, int count, void *pArgs);
 int ScrmGetDefenseTeam(void);
 int ScrmGetPlayDown(void);
 int ScrmGetDown(void);
-unsigned char fn_800B65A0(int side);
+unsigned char PlyrCtrlGetTeamPad(int side);
 void ScrmRestoreFieldFlip(void);
-void fn_8009D964(int index, int value);
+void GameClockSetTimer(int index, int value);
 int GameInfoGet(int index);
-void fn_800B4434(void);
-void fn_800B3C54(void);
+void PlayCallClearTeamPicked(void);
+void PlayCallRequestClockStart(void);
 int GameTextGetPadPlayer(int value);
 void PlayBookToggleFlip(unsigned char team);
 int ChallengeIsActive(void);
@@ -269,10 +269,10 @@ unsigned char ReplayIsShowing(void *p);
 void ScrmSetConversionKind(int a);
 void ScrmPlaceConversionBall(void);
 unsigned int SyncRandGetRange(int stream, int count);
-void fn_800B41BC(int a, int b, int c);
+void PlayCallSetTeamPicked(int a, int b, int c);
 int FormationLineupApplyUser(int formation, int team);
-void fn_800B4184(int a);
-unsigned char fn_800B65D0(int team);
+void PlayCallRequestClose(int a);
+unsigned char PlyrCtrlFindOtherTeamPad(int team);
 unsigned char RumbleIsEnabled(void);
 void RumbleEnable(unsigned char enabled);
 void RumbleStart(int a, int b, int c);
@@ -283,11 +283,11 @@ void *fn_801D2BB0(int a, int size, int c, int d);
 int UserProfileGetSelected(int index);
 int DbUserGetId(int index);
 int DbUserSelect(int a);
-int fn_800BA6F8(void);
+int PracticeIsActive(void);
 void InGamePlayCallSetMode(int a, int b);
 int PauseGetValue(void);
 int ConGetChannelInfo(int a, int b);
-int fn_800B6644(int index);
+int PlyrCtrlGetPadTeam(int index);
 unsigned int GameModeTypeGet(void);
 void ChallengeRecordResult(int a, int b);
 void PlyrNameTagEnable(unsigned char enable);
@@ -296,14 +296,14 @@ void InGameStop(void);
 unsigned char PauseGetQuitFlag(void);
 void AudmonEventPostArgs(int type, void *pPos, int a, int b, int c);
 int PauseGetSavedMode(void);
-int fn_800AD9B4(void);
+int GamePlayGetMode(void);
 void ChallengeSendGoalList(int flag);
 void PassIconsHide(void);
 void PassIconsClearReplayFlag(void);
 void AudmonEventPost(int type, void *pPos);
 void SndgMusicFadeOut(unsigned int delay, int wait);
-void fn_8009D8CC(int index);
-void fn_800AE988(void);
+void GameClockStopTimer(int index);
+void GameTipClose(void);
 void PauseSetSavedRumble(unsigned char value);
 void PauseBlock(void);
 int ChallengeGetGoalTexts(int *pResults, char (*pText)[64]);
@@ -339,7 +339,7 @@ int InGameDefenseTotalsMsg(unsigned int id, MenuArg_t *pArgs, int unused, int *p
 int InGameScoringSummaryMsg(unsigned int id, MenuArg_t *pArgs, int unused, int *pResult);
 int InGameLegendUnlockMsg(unsigned int id, MenuArg_t *pArgs, int unused, int *pResult);
 int InGameOverlayMsg(int group, unsigned int id, MenuArg_t *pArgs, int unused, int *pResult);
-int fn_800C8744(int team);
+int GameInfoGetTeamId(int team);
 void GameTextGetTeamDisplayName(int id, char *pText, int size);
 int GameOptionsGet(int a);
 int ScrmGetRuleScore(int team);
@@ -461,7 +461,7 @@ void GameStatsCheckRecords(unsigned char *anyExceeded)
             for (i = 0; i <= 20; ++i) {
                 row = 0;
                 if (_InGameScreens_aRecords[i].type == 6)
-                    row = fn_800A3444();
+                    row = StadiumGetVenue();
                 RecordsSeekRow(_InGameScreens_aRecords[i].type, row);
                 current = RecordsGetValue(_InGameScreens_aRecords[i].column);
                 RecordsGetText(_InGameScreens_aRecords[i].type, row, 1, holder, 32);
@@ -502,7 +502,7 @@ void GameStatsGetRecords(int *values, int *exceeded)
     for (int i = 0; i < 16; i++) {
         int row;
         if (_InGameScreens_aRecords[i].type == 6)
-            row = fn_800A3444();
+            row = StadiumGetVenue();
         else
             row = 0;
         RecordsSeekRow(_InGameScreens_aRecords[i].type, row);
@@ -576,8 +576,8 @@ void GameStatsFill(int *pHandles, int *pStats1, int *pStats0, int *pMode, char *
         pStats[side][9] = GameStatsReadTag(pHandles[index], 0x66667374);
         pStats[side][8] = GameStatsReadTag(pHandles[index], 0x69447374);
         pStats[side][1] = StyleTrackerGetTotal(side);
-        pStats[side][11] = fn_800A7E40(side);
-        pStats[side][12] = fn_800A7E54(side);
+        pStats[side][11] = GamebreakerGetLevelOneCount(side);
+        pStats[side][12] = GamebreakerGetLevelTwoCount(side);
         pStats[side][6] = GameStatsReadTag(pHandles[index], 0x6B737374);
         pStats[side][13] = GameStatsReadTag(pHandles[index], 0x73687374);
         if (GameModeTypeIsSpecial()) {
@@ -622,7 +622,7 @@ void GameStatsFill(int *pHandles, int *pStats1, int *pStats0, int *pMode, char *
     if (*pMode == 2) {
         *pMode = 0;
     }
-    snprintf(pBuffer, size, "%d:%02d", MINUTES_OF(fn_8009D990(2)), SECONDS_OF(fn_8009D990(2)));
+    snprintf(pBuffer, size, "%d:%02d", MINUTES_OF(GameClockGetTimerValue(2)), SECONDS_OF(GameClockGetTimerValue(2)));
 }
 
 /* Message handler of the game stats screen; pArgs is the screen's argument
@@ -702,7 +702,7 @@ int InGameJumpBallMsg(unsigned int id, MenuArg_t *pArgs, int unused, int *pResul
     case 0x80000003:
         GameTextQueuePlayerPortraits();
         if (pArgs[0].i == 1) {
-            fn_800C1CA0();
+            GameRestart();
         }
         PauseRequestClose();
         break;
@@ -912,11 +912,11 @@ int InGamePlayCallGetUserTeam(void)
 
 void InGamePlayCallOpen(int *pSide, int *pTable, int *pMode, int *pFlag, int *pType, int *pState, int *pIsMode6)
 {
-    if (ScrmGetPlayDown() == 6 && (fn_800B65A0(0) != 0xFF || fn_800B65A0(1) != 0xFF)) {
+    if (ScrmGetPlayDown() == 6 && (PlyrCtrlGetTeamPad(0) != 0xFF || PlyrCtrlGetTeamPad(1) != 0xFF)) {
         ScrmRestoreFieldFlip();
     }
     if (!_InGameScreens_bPlayClockStarted) {
-        fn_8009D964(2, 0);
+        GameClockSetTimer(2, 0);
         _InGameScreens_bPlayClockStarted = 1;
     }
     if (_InGameScreens_pPlayCall->mUnknown50 == 0) {
@@ -927,14 +927,14 @@ void InGamePlayCallOpen(int *pSide, int *pTable, int *pMode, int *pFlag, int *pT
         _InGameScreens_pPlayCall->mUnknown40[0] = 0;
         _InGameScreens_pPlayCall->mUnknown42[1] = 0;
         _InGameScreens_pPlayCall->mUnknown42[0] = 0;
-        fn_800B4434();
-        int id = fn_800B65A0(1);
+        PlayCallClearTeamPicked();
+        int id = PlyrCtrlGetTeamPad(1);
         if (id == 0xFF) {
             _InGameScreens_pPlayCall->mUnknown4 = -1;
         } else {
             _InGameScreens_pPlayCall->mUnknown4 = GameTextGetPadPlayer(id);
         }
-        id = fn_800B65A0(0);
+        id = PlyrCtrlGetTeamPad(0);
         if (id == 0xFF) {
             _InGameScreens_pPlayCall->mUnknown0 = -1;
         } else {
@@ -974,10 +974,10 @@ void InGamePlayCallOpen(int *pSide, int *pTable, int *pMode, int *pFlag, int *pT
     if (_InGameScreens_pPlayCall->mUnknown4 != -1) {
         pTable[_InGameScreens_pPlayCall->mUnknown4] = 1;
     }
-    fn_800B3C54();
-    *pMode = fn_8009D990(3);
+    PlayCallRequestClockStart();
+    *pMode = GameClockGetTimerValue(3);
     *pType = -1;
-    if (ChallengeIsActive() && fn_800B65A0(ScrmGetOffenseTeam()) != 0xFF) {
+    if (ChallengeIsActive() && PlyrCtrlGetTeamPad(ScrmGetOffenseTeam()) != 0xFF) {
         if (ChalGetCurrent()->mUnknown1B0 != 0) {
             switch (ChalGetCurrent()->mUnknown1B0) {
             case 1:
@@ -991,7 +991,7 @@ void InGamePlayCallOpen(int *pSide, int *pTable, int *pMode, int *pFlag, int *pT
                 break;
             }
         }
-    } else if (MiniGameIsEnabled() && fn_800B65A0(ScrmGetOffenseTeam()) != 0xFF) {
+    } else if (MiniGameIsEnabled() && PlyrCtrlGetTeamPad(ScrmGetOffenseTeam()) != 0xFF) {
         switch (MiniGameGetCurrent()->GetPlayType(0)) {
         case 0:
             break;
@@ -1037,7 +1037,7 @@ void InGamePlayCallClose(int value1, int *pPair1, int word1, int test1, int valu
                                 _InGameScreens_pPlayLists->mpUnknown20[0][_InGameScreens_pPlayCall->mUnknown48[0]][_InGameScreens_pPlayCall->mUnknown40[0]]);
                 }
                 PlayBookLoadCurrentPlay(0);
-                fn_800B41BC(0, 0, 0);
+                PlayCallSetTeamPicked(0, 0, 0);
             } else {
                 if (ScrmGetOffenseTeam() == 0) {
                     PlayBookSetIndices(0, 0, 0,
@@ -1047,7 +1047,7 @@ void InGamePlayCallClose(int value1, int *pPair1, int word1, int test1, int valu
                                 _InGameScreens_pPlayLists->mpUnknown20[0][0][(unsigned char)SyncRandGetRange(0, _InGameScreens_pPlayLists->mUnknown48[0][0])]);
                 }
                 PlayBookLoadCurrentPlay(0);
-                fn_800B41BC(0, 0, 0);
+                PlayCallSetTeamPicked(0, 0, 0);
             }
             FormationLineupApplyUser(PlayBookGetTeam(0)->mUnknown40, 0);
             if (_InGameScreens_pPlayCall->mUnknown42[1]) {
@@ -1059,7 +1059,7 @@ void InGamePlayCallClose(int value1, int *pPair1, int word1, int test1, int valu
                                 _InGameScreens_pPlayLists->mpUnknown20[1][_InGameScreens_pPlayCall->mUnknown48[1]][_InGameScreens_pPlayCall->mUnknown40[1]]);
                 }
                 PlayBookLoadCurrentPlay(1);
-                fn_800B41BC(1, 0, 0);
+                PlayCallSetTeamPicked(1, 0, 0);
             } else {
                 if (ScrmGetOffenseTeam() == 1) {
                     PlayBookSetIndices(1, 0, 0,
@@ -1069,7 +1069,7 @@ void InGamePlayCallClose(int value1, int *pPair1, int word1, int test1, int valu
                                 _InGameScreens_pPlayLists->mpUnknown20[1][0][(unsigned char)SyncRandGetRange(0, _InGameScreens_pPlayLists->mUnknown48[1][0])]);
                 }
                 PlayBookLoadCurrentPlay(1);
-                fn_800B41BC(1, 0, 0);
+                PlayCallSetTeamPicked(1, 0, 0);
             }
             FormationLineupApplyUser(PlayBookGetTeam(1)->mUnknown40, 1);
         } else {
@@ -1087,7 +1087,7 @@ void InGamePlayCallClose(int value1, int *pPair1, int word1, int test1, int valu
         }
         _InGameScreens_pPlayArt->mUnknown1C[0] = 0;
         _InGameScreens_pPlayArt->mUnknown1C[1] = 0;
-        fn_800B4184(0);
+        PlayCallRequestClose(0);
     }
 }
 
@@ -1100,10 +1100,10 @@ int InGamePlayCallChoose(int side, int a, int *pPos)
         int pad;
         if (side == 0) {
             _InGameScreens_pPlayCall->mUnknown42[0] = 1;
-            pad = fn_800B65D0(0);
+            pad = PlyrCtrlFindOtherTeamPad(0);
         } else {
             _InGameScreens_pPlayCall->mUnknown42[1] = 1;
-            pad = fn_800B65D0(1);
+            pad = PlyrCtrlFindOtherTeamPad(1);
         }
         if (pad != 0xFF) {
             unsigned char enabled = RumbleIsEnabled();
@@ -1256,7 +1256,7 @@ void InGamePlayCallLoadList(unsigned char team, int index, int flag)
         pFirst = &_InGameScreens_pPlayLists->mUnknown48[team][index];
         pCount = &_InGameScreens_pPlayLists->mUnknown58[team][index];
     }
-    if (fn_800B65A0(team) != 0xFF && InGamePlayCallUsesProfileOrder()) {
+    if (PlyrCtrlGetTeamPad(team) != 0xFF && InGamePlayCallUsesProfileOrder()) {
         int database;
         int id = UserProfileGetSelected(team);
         if (id != -1) {
@@ -1317,8 +1317,8 @@ void InGamePlayCallCreate(void)
     }
     _InGameScreens_pPlayCall = (State_803EA58C *)fn_801D2BB0(0x40, sizeof(State_803EA58C), 0, 0);
     memset(_InGameScreens_pPlayCall, 0, sizeof(State_803EA58C));
-    if (fn_800BA6F8() == 0 &&
-        (GameModeTypeIsSpecial() != 0 || fn_800B65A0(0) == 0xFF || fn_800B65A0(1) == 0xFF || MiniGameGetType() == 3)) {
+    if (PracticeIsActive() == 0 &&
+        (GameModeTypeIsSpecial() != 0 || PlyrCtrlGetTeamPad(0) == 0xFF || PlyrCtrlGetTeamPad(1) == 0xFF || MiniGameGetType() == 3)) {
         _InGameScreens_pPlayCall->mUnknown4E = 4;
         if (GameModeTypeIsSpecial()) {
             if (InGamePlayCallGetDefault()) {
@@ -1326,7 +1326,7 @@ void InGamePlayCallCreate(void)
             } else {
                 _InGameScreens_pPlayCall->mUnknown4F = 0;
             }
-        } else if (fn_800B65A0(0) != 0xFF) {
+        } else if (PlyrCtrlGetTeamPad(0) != 0xFF) {
             _InGameScreens_pPlayCall->mUnknown4F = 1;
         } else {
             _InGameScreens_pPlayCall->mUnknown4F = 0;
@@ -1438,7 +1438,7 @@ int InGamePlayCallMsg(unsigned int id, MenuArg_t *pArgs, int unused, int *pResul
                     pArgs[4].pi, pArgs[5].pi, pArgs[6].pi);
         break;
     case 0x80000008:
-        *pResult = fn_800BA6F8();
+        *pResult = PracticeIsActive();
         break;
     case 0x80000006:
         InGamePlayCallSetMenu(pArgs[0].i, pArgs[1].i, pArgs[2].pi);
@@ -1625,7 +1625,7 @@ void InGamePauseOpen(char *pText, int size, int *pActive, int *pSide)
     if (pad != -1) {
         sprintf(pText, "Pause - Controller Socket %d", ConGetChannelInfo(pad, 0) + 1);
         int active = 1;
-        if (fn_800B6644(pad) == 0) {
+        if (PlyrCtrlGetPadTeam(pad) == 0) {
             active = 0;
         }
         *pActive = active;
@@ -1663,7 +1663,7 @@ void InGamePauseClose(void)
             int value = 1;
             UISProcessHint(gUISMainInfo, 0x8000000E, 1, &value);
         }
-        if (GameModeTypeGet() == 6 && fn_800AD9B4() == 2) {
+        if (GameModeTypeGet() == 6 && GamePlayGetMode() == 2) {
             ChallengeSendGoalList(1);
         }
     }
@@ -1685,9 +1685,9 @@ void InGamePauseQuit(void)
 void InGamePauseRestart(void)
 {
     _InGameScreens_bRestartChosen = 1;
-    fn_8009D8CC(4);
-    fn_8009D964(4, 0);
-    fn_800AE988();
+    GameClockStopTimer(4);
+    GameClockSetTimer(4, 0);
+    GameTipClose();
     PauseSetSavedRumble(0);
     PauseBlock();
 }
@@ -1822,14 +1822,14 @@ int InGamePauseMsg(unsigned int id, MenuArg_t *pArgs, int unused, int *pResult)
         PauseSetAltAction(1);
         break;
     case 0x8000001A: {
-        int mode = fn_800AD9B4();
+        int mode = GamePlayGetMode();
         if (mode == 2 || mode == 4 || mode == 5) {
             PauseSetQuitFlag(1);
         }
         break;
     }
     case 0x8000001B:
-        if (fn_800AD9B4() == 4) {
+        if (GamePlayGetMode() == 4) {
             ReplayHandleCommand(gpReplay, 3, 0);
         } else {
             *pResult = ReplayIsHalted(gpReplay);
@@ -1941,8 +1941,8 @@ int InGameGetScoreInfo(int *pId1, int *pId0, char *pName1, int size1, char *pNam
     int ok = 1;
     char name1[17];
     char name0[17];
-    int id0 = fn_800C8744(0);
-    int id1 = fn_800C8744(1);
+    int id0 = GameInfoGetTeamId(0);
+    int id1 = GameInfoGetTeamId(1);
 
     GameTextGetTeamDisplayName(id1, name1, 16);
     GameTextGetTeamDisplayName(id0, name0, 16);
@@ -1984,7 +1984,7 @@ void InGameGetPadOrder(int *pList)
     for (i = 0; i <= 3; i++) {
         int id = GameTextFindPlayerPad(i);
         if (id != -1) {
-            unsigned int side = fn_800B6644(id);
+            unsigned int side = PlyrCtrlGetPadTeam(id);
             if ((unsigned int)MiniGameGetType() > 1) {
                 if (side == 1) {
                     pList[low++] = i;
@@ -2032,30 +2032,30 @@ static const Category_8005AB04 _InGameScreens_aLeaderCategories[11] = {
 extern int _InGameScreens_aHudOffsets[4];
 extern const char *_InGameScreens_apRewardFormats[9];
 extern const float lbl_803ED6A4,lbl_803ED6A8;
-void fn_800A7B5C(void);
-void fn_800B823C(int side);
+void GamebreakerCheckEarned(void);
+void PlyrCtrlCountTeamPads(int side);
 int GameTextGetHomeTeam(void);
 int GameTextGetAwayTeam(void);
 int ScrmGetTeamScore(int team);
-int fn_800A8444(int team);
-int fn_800A8740(void);
+int GamebreakerIsActive(int team);
+int GamebreakerIsDisabled(void);
 void HudSetGameBreakerHalf(int team,int mode);
-int fn_800CAAC4(int team,unsigned char index);
-float fn_800C9CF0(int team, int index);
+int TurboGetSlotPad(int team,unsigned char index);
+float TurboGetMeterFraction(int team, int index);
 int ScrmIsTimed(void);
-unsigned int fn_8009D9F8(int key);
-int fn_8009D9C0(int key);
+unsigned int GameClockGetTimerTicks(int key);
+int GameClockGetTimerRate(int key);
 PlayBookPlay_t *PlayBookGetAudiblePlay(int team,int index);
-int fn_800AEBA0(void);
+int HotRtFindReceiver(void);
 int ScrmAllowsPrediction(void);
-int fn_800AF078(int team);
+int HotRtIsCalled(int team);
 int InGameIsDemo(void);
 Object_80039F5C *PlyrFindById(int id);
 int PlayerDbFindNextPicked(Object_8008044C *pObject,int a,int b,int *pResult,int *pPosition);
 void PlayerDbGetFirstName(Object_8008044C *pObject,char *pText,int size);
 void ScrmSetOffenseTeam(int enabled);
 void ScrmSetSnapOffense(int enabled);
-void fn_800C1E50(void);
+void GameRestartClearFlag(void);
 int ChallengeIsPairingGame(void);
 int ChallengeEvaluateGoals(void);
 int ScrmGetWinner(void);
@@ -2066,7 +2066,7 @@ void GauntletMarkTeamBeaten(void *p,int id);
 void GauntletAdvance(void *p);
 int GauntletIsTeamBeaten(void *p,int id);
 int GauntletGetTeamsLeft(void *p);
-int fn_800A3444(void);
+int StadiumGetVenue(void);
 void EnvSelect(int id);
 void EnvGetUIName(char *pText,int size);
 void EnvGetEVLO(char *pText,int size);
@@ -2080,7 +2080,7 @@ int ChalGetDevPoints(void);
 int ChalGetGearReward(int id);
 void GearUnlock(int key);
 void PlaybookUnlockPlay(int a,int value);
-int fn_800C8818(int team);
+int GameInfoGetTeamToid(int team);
 void TeamFilterSet(void);
 void LogoUnlock(int value);
 void GearDbUpgradeItem(int value);
@@ -2122,10 +2122,10 @@ void InGameRewardGetTexts(int *pResult,MenuText_t **pNames);
 void InGameHudOpen(int *pList, int *pValues, MenuArg_t *pNames, int *pScores, int *pZero, int *pModes, int *pState, int *pFlags, int *pEnabled, int *pLast)
 {
     if (ChallengeIsActive()) {
-        if (ChalGetCurrent()->mUnknown1C3) { StyleTrackerSetMeterFraction(0, lbl_803ED6A4, 0); fn_800A7B5C(); }
-        if (ChalGetCurrent()->mUnknown1C2) { StyleTrackerSetMeterFraction(1, lbl_803ED6A4, 0); fn_800A7B5C(); }
+        if (ChalGetCurrent()->mUnknown1C3) { StyleTrackerSetMeterFraction(0, lbl_803ED6A4, 0); GamebreakerCheckEarned(); }
+        if (ChalGetCurrent()->mUnknown1C2) { StyleTrackerSetMeterFraction(1, lbl_803ED6A4, 0); GamebreakerCheckEarned(); }
     }
-    fn_800B823C(0); fn_800B823C(1);
+    PlyrCtrlCountTeamPads(0); PlyrCtrlCountTeamPads(1);
     InGameGetPadOrder(pList);
     pValues[0] = GameTextGetHomeTeam(); pValues[1] = GameTextGetAwayTeam();
     if (GameOptionsGet(14) != 1) {
@@ -2140,8 +2140,8 @@ void InGameHudOpen(int *pList, int *pValues, MenuArg_t *pNames, int *pScores, in
     pScores[0] = StyleTrackerGetTotal(0); pScores[1] = StyleTrackerGetTotal(1);
     pZero[0] = 0; pZero[1] = 0; pModes[0] = 0; pModes[1] = 0;
     *pState = ScrmGetDown();
-    pFlags[0] = fn_800A8444(0); pFlags[1] = fn_800A8444(1);
-    *pEnabled = fn_800A8740() == 0;
+    pFlags[0] = GamebreakerIsActive(0); pFlags[1] = GamebreakerIsActive(1);
+    *pEnabled = GamebreakerIsDisabled() == 0;
     if (*pEnabled == 1) {
         for (int i = 0; i < 2; i++) {
             if (StyleTrackerGetMeterFraction(i) >= lbl_803ED6A8) pModes[i] = 2;
@@ -2163,14 +2163,14 @@ void InGameGetPadRatings(float *pValues)
     for (i = 0; i < 4; i++) {
         int id = GameTextFindPlayerPad(i);
         if (id != -1) {
-            int team = fn_800B6644(id);
+            int team = PlyrCtrlGetPadTeam(id);
             if (team != 255) {
                 if ((unsigned int)MiniGameGetType() > 1) {
-                    if (team == 1) {pValues[lo] = fn_800C9CF0(1, lo); lo++;}
-                    else if (team == 0) {pValues[hi] = fn_800C9CF0(0, 3 - hi); hi--;}
+                    if (team == 1) {pValues[lo] = TurboGetMeterFraction(1, lo); lo++;}
+                    else if (team == 0) {pValues[hi] = TurboGetMeterFraction(0, 3 - hi); hi--;}
                 } else {
                     for (unsigned char j = 0; j < 4; j++) {
-                        if (fn_800CAAC4(team, j) == id) {pValues[i] = fn_800C9CF0(team, j); break;}
+                        if (TurboGetSlotPad(team, j) == id) {pValues[i] = TurboGetMeterFraction(team, j); break;}
                     }
                 }
             }
@@ -2189,9 +2189,9 @@ void InGameFormatClock(char *pText, int *pRed, int *pGreen, int *pBlue)
     int mode = MiniGameGetType();
     if (mode == 2 || mode == 4) key = 5;
     else { key = 4; if (ScrmIsTimed()) key = 1; }
-    unsigned int time = fn_8009D990(key);
-    unsigned int elapsed = fn_8009D9F8(key);
-    int duration = fn_8009D9C0(key);
+    unsigned int time = GameClockGetTimerValue(key);
+    unsigned int elapsed = GameClockGetTimerTicks(key);
+    int duration = GameClockGetTimerRate(key);
     float fraction = (float)elapsed / (float)duration;
     if (!(1.0f - fraction > 0.0000001f)) fraction = 1.0f;
     unsigned short remainder = (unsigned int)(fraction * 1000.0f) % 1000;
@@ -2222,7 +2222,7 @@ void InGameGetAudibles(unsigned int team, int *pEnabled, MenuText_t **pNames, in
         }
     }
     if ((unsigned int)ScrmGetOffenseTeam() == team) {
-        *pMode = fn_800AEBA0() != 0;
+        *pMode = HotRtFindReceiver() != 0;
         if (*pMode == 1) strncpy(pText->mpText, "Max Protect", pText->mLength);
     } else {
         *pMode = ScrmAllowsPrediction();
@@ -2241,8 +2241,8 @@ int InGameHudMsg(unsigned int id, MenuArg_t *pArgs, int unused, int *pResult)
                    (int *)(pArgs[9].i + (*pArgs[9].pi + 1) * 4));
         break;
     case 0x80000008:
-        ((int *)(pArgs[0].i + (*pArgs[0].pi + 1) * 4))[0] = fn_800AF078(0);
-        ((int *)(pArgs[0].i + (*pArgs[0].pi + 1) * 4))[1] = fn_800AF078(1);
+        ((int *)(pArgs[0].i + (*pArgs[0].pi + 1) * 4))[0] = HotRtIsCalled(0);
+        ((int *)(pArgs[0].i + (*pArgs[0].pi + 1) * 4))[1] = HotRtIsCalled(1);
         if (InGameIsDemo()) *pArgs[1].pi = 1; else *pArgs[1].pi = 0;
         ((int *)(pArgs[2].i + (*pArgs[2].pi + 1) * 4))[0] = 0;
         ((int *)(pArgs[2].i + (*pArgs[2].pi + 1) * 4))[1] = 0;
@@ -2375,7 +2375,7 @@ void InGameLeaderGetName(int team,int *pId,char *pFirst,int firstSize,char *pLas
 {
     int key;
     PlayerDbSeekId(&_InGameScreens_LeaderCursor,_InGameScreens_aLeaderStats[team].mUnknown4,&key);
-    *pId=fn_800C8744(team);
+    *pId=GameInfoGetTeamId(team);
     char first[16],last[16];
     PlayerDbGetFirstName(&_InGameScreens_LeaderCursor,first,12); strncpy(pFirst,first,firstSize);
     PlayerDbGetLastName(&_InGameScreens_LeaderCursor,last,15); strncpy(pLast,last,lastSize);
@@ -2402,8 +2402,8 @@ void InGameEndGameApplyChoice(int index)
     switch(_InGameScreens_aEndChoices[index]) {
     case 1: break;
     case 2:
-        if(GameModeTypeGet()==8) {fn_800C1CA0();ScrmSetOffenseTeam(1);ScrmSetSnapOffense(1);}
-        else fn_800C1CA0();
+        if(GameModeTypeGet()==8) {GameRestart();ScrmSetOffenseTeam(1);ScrmSetSnapOffense(1);}
+        else GameRestart();
         break;
     }
     _InGameScreens_aEndChoices[0]=_InGameScreens_aEndChoices[1]=0;
@@ -2411,14 +2411,14 @@ void InGameEndGameApplyChoice(int index)
 
 void InGameEndGameGetChoices(int *pEnabled,int *pCount,MenuText_t *pFirst,MenuText_t *pSecond,int *pAllowed)
 {
-    fn_800C1E50();InGamePauseClearForfeit();
+    GameRestartClearFlag();InGamePauseClearForfeit();
     if(GameModeTypeIsSpecial() || (ChallengeIsPairingGame() && !ChallengeEvaluateGoals())) *pEnabled=0;
-    else if((GameModeTypeGet()==7 || GameModeTypeGet()==10) && fn_800B65A0(ScrmGetWinner())!=255) *pEnabled=0;
+    else if((GameModeTypeGet()==7 || GameModeTypeGet()==10) && PlyrCtrlGetTeamPad(ScrmGetWinner())!=255) *pEnabled=0;
     else *pEnabled=1;
     unsigned int score1,score0;
     if(GameOptionsGet(14)==1) {score1=StyleTrackerGetTotal(1);score0=StyleTrackerGetTotal(0);}
     else {score1=ScrmGetTeamScore(1);score0=ScrmGetTeamScore(0);}
-    if((score1<score0 && fn_800B65A0(1)!=255)||(score0<score1 && fn_800B65A0(0)!=255)) *pAllowed=0; else *pAllowed=1;
+    if((score1<score0 && PlyrCtrlGetTeamPad(1)!=255)||(score0<score1 && PlyrCtrlGetTeamPad(0)!=255)) *pAllowed=0; else *pAllowed=1;
     if(GameModeTypeGet()==8) {
         if(score1>score0) {*pCount=1;strncpy(pFirst->mpText,"Continue",pFirst->mLength);_InGameScreens_aEndChoices[0]=3;}
         else {*pCount=2;strncpy(pFirst->mpText,"Rematch",pFirst->mLength);_InGameScreens_aEndChoices[0]=2;
@@ -2478,8 +2478,8 @@ int InGameEndGameMsg(unsigned int id,MenuArg_t *pArgs,int unused,int *pResult)
 unsigned char InGameEndGameIsOpen(void) {return _InGameScreens_bEndGameOpen;}
 void InGameGetVenueInfo(char *pFirst,int firstSize,char *pLast,int lastSize,int *pValue,char *pLabel,int labelSize,int *pResult)
 {
-    EnvSelect(fn_800A3444());EnvGetUIName(pFirst,firstSize);EnvGetEVLO(pLast,lastSize);EnvRelease();
-    TDbCompilePerformOp(0,"use 'EVAS' select 'KTFH' into \x82 from 'DFSH' where 'DIVE' = \x80\n",pValue,fn_800A3444());
+    EnvSelect(StadiumGetVenue());EnvGetUIName(pFirst,firstSize);EnvGetEVLO(pLast,lastSize);EnvRelease();
+    TDbCompilePerformOp(0,"use 'EVAS' select 'KTFH' into \x82 from 'DFSH' where 'DIVE' = \x80\n",pValue,StadiumGetVenue());
     switch(GameOptionsGet(14)) {
     case 0:sprintf(pLabel,"Touchdowns");*pResult=GameOptionsGet(1);break;
     case 1:sprintf(pLabel,"Style Points");*pResult=GameOptionsGet(2);break;
@@ -2495,7 +2495,7 @@ int InGameVenueMsg(unsigned int id,MenuArg_t *pArgs,int unused,int *pResult)
     switch(id) {
     case 0x80000001:InGameGetVenueInfo(pArgs[0].pParams->mpText,pArgs[0].pParams->mLength,pArgs[1].pParams->mpText,
         pArgs[1].pParams->mLength,pArgs[2].pi,pArgs[3].pParams->mpText,pArgs[3].pParams->mLength,pArgs[4].pi);break;
-    case 0x80000002:EnvSelect(fn_800A3444());EnvGetUIName(pArgs[0].pParams->mpText,pArgs[0].pParams->mLength);EnvRelease();break;
+    case 0x80000002:EnvSelect(StadiumGetVenue());EnvGetUIName(pArgs[0].pParams->mpText,pArgs[0].pParams->mLength);EnvRelease();break;
     default:return 0;
     }
     return 1;
@@ -2503,9 +2503,9 @@ int InGameVenueMsg(unsigned int id,MenuArg_t *pArgs,int unused,int *pResult)
 void InGameRewardGetTeamCount(int *pResult)
 {
     DbCursor query;
-    TeamDbOpenQuery(&query,0);TeamDbSeekTmur(&query,1,0);*pResult=TeamDbGetId(&query);TeamDbClose(&query);fn_800C1E50();
+    TeamDbOpenQuery(&query,0);TeamDbSeekTmur(&query,1,0);*pResult=TeamDbGetId(&query);TeamDbClose(&query);GameRestartClearFlag();
 }
-void InGameRewardClose(int clear) {PauseRequestClose();if(clear) fn_800C1CA0();}
+void InGameRewardClose(int clear) {PauseRequestClose();if(clear) GameRestart();}
 void InGameRewardFormatLogo(char *pText,int size,int id)
 {
     char name[24];DbCursor query;
@@ -2542,7 +2542,7 @@ void InGameRewardGrant(int kind,int value)
     case 7:PlaybookUnlockPlay(1,value);break;
     case 3:PlaybookUnlockPlay(0,value);break;
     case 5:LogoUnlock(value);break;
-    case 4:fn_800C8818(0);TeamFilterSet();break;
+    case 4:GameInfoGetTeamToid(0);TeamFilterSet();break;
     case 6:break;
     }
 }
@@ -2619,8 +2619,8 @@ void StoryEventsClearResult(int unused);
 void StoryEventsGetHomeTeam(int *pHome);
 int ChallengeEvaluateBonus(void);
 int GameOutcomeGet(void);
-int fn_800A8F94(void);
-int fn_800A8EA4(int team);
+int GamebreakerGetActivatingTeam(void);
+int GamebreakerGetLevel(int team);
 struct TeamPairArgs_t;
 int TeamPairHandleMessage(int,TeamPairArgs_t *,int,int *);
 void PauseOpenScreenArgs(unsigned short,unsigned short,int,unsigned int,int *,int);
@@ -2699,7 +2699,7 @@ int InGameOverlayMsg(int group,unsigned int id,MenuArg_t *p,int unused,int *resu
     } else {
         switch(group) {
         case 9:ret=TeamPairHandleMessage(id,(TeamPairArgs_t *)p,unused,result);break;
-        case 12:if(id==0x80000003) {if(fn_800A8EA4(fn_800A8F94())==2)*result=1;else *result=0;}break;
+        case 12:if(id==0x80000003) {if(GamebreakerGetLevel(GamebreakerGetActivatingTeam())==2)*result=1;else *result=0;}break;
         case 23:break;
         default:ret=0;break;
         }
@@ -2708,7 +2708,7 @@ int InGameOverlayMsg(int group,unsigned int id,MenuArg_t *p,int unused,int *resu
 }
 int InGameResetMsg(unsigned int id,MenuArg_t *,int,int *) {
     switch(id){case 0x80000001: break; case 0x80000002: if(_InGameScreens_bResetPending) {
-        fn_800C1CA0();if(GameModeTypeGet()==8) {ScrmSetOffenseTeam(1);ScrmSetSnapOffense(1);}_InGameScreens_bResetPending=0;
+        GameRestart();if(GameModeTypeGet()==8) {ScrmSetOffenseTeam(1);ScrmSetSnapOffense(1);}_InGameScreens_bResetPending=0;
     }
     PauseRequestClose(); break; default: return 0;}
     return 1;
@@ -2732,7 +2732,7 @@ int InGameGetPlayerStats(int team,unsigned char index,char *name,int nameSize,ch
 int InGamePlayerStatsMsg(unsigned int id,MenuArg_t *p,int unused,int *result) {
     switch(id) {
     case 0x80000006:break;
-    case 0x80000001:GameTextQueuePlayerPortraits();if(p[0].i==1)fn_800C1CA0();PauseRequestClose();break;
+    case 0x80000001:GameTextQueuePlayerPortraits();if(p[0].i==1)GameRestart();PauseRequestClose();break;
     case 0x80000002:InGameFormatCompletions((unsigned char)p[0].i,p[1].pParams->mpText,p[1].pParams->mLength);break;
     case 0x80000003:InGameGetPlayerColor((unsigned char)p[0].i,(unsigned char)p[1].i,(int *)(p[2].i+(*p[2].pi+1)*4));break;
     case 0x80000004:*result=InGameGetPlayerStats((unsigned char)p[0].i,(unsigned char)p[1].i,p[2].pParams->mpText,p[2].pParams->mLength,p[3].pParams->mpText,p[3].pParams->mLength,p[4].pParams->mpText,p[5].pParams->mpText,p[6].pParams->mpText,p[7].pParams->mpText,p[4].pParams->mLength,p[5].pParams->mLength);break;
@@ -2764,7 +2764,7 @@ int InGameTimedStatsMsg(unsigned int id,MenuArg_t *p,int unused,int *result) {
     case 0x80000004:break;
     case 0x80000001:InGameGetTimedStats((unsigned char)p[0].i,p[2].pParams->mpText,p[2].pParams->mLength,p[3].pParams->mpText,p[3].pParams->mLength,p[5].pParams->mpText,p[5].pParams->mLength,p[7].pParams->mpText,p[7].pParams->mLength,(int *)(p[1].i+(*p[1].pi+1)*4),p[1].pi[1],p[8].pParams->mpText,p[8].pParams->mLength,result);strncpy(p[4].pParams->mpText,"Time of Possession",p[4].pParams->mLength);strncpy(p[6].pParams->mpText,"Tackles",p[6].pParams->mLength);break;
     case 0x80000002:*result=6;break;
-    case 0x80000003:GameTextQueuePlayerPortraits();if(p[0].i==1)fn_800C1CA0();PauseRequestClose();break;
+    case 0x80000003:GameTextQueuePlayerPortraits();if(p[0].i==1)GameRestart();PauseRequestClose();break;
     default:return 0;
     }return 1;
 }
@@ -2783,7 +2783,7 @@ int InGameOffenseTotalsMsg(unsigned int id,MenuArg_t *p,int unused,int *result) 
         strncpy(labels[0]->mpText,"TDs",labels[0]->mLength);strncpy(labels[1]->mpText,"Fumble Recs",labels[1]->mLength);strncpy(labels[2]->mpText,"INTs",labels[2]->mLength);
         break;
     }
-    case 0x80000004:GameTextQueuePlayerPortraits();if(p[0].i==1)fn_800C1CA0();PauseRequestClose();break;
+    case 0x80000004:GameTextQueuePlayerPortraits();if(p[0].i==1)GameRestart();PauseRequestClose();break;
     case 0x80000001:break;
     default:return 0;
     }
@@ -2805,7 +2805,7 @@ int InGameDefenseTotalsMsg(unsigned int id,MenuArg_t *p,int unused,int *result) 
         strncpy(labels[0]->mpText,"TDs",labels[0]->mLength);strncpy(labels[1]->mpText,"Tackles",labels[1]->mLength);strncpy(labels[2]->mpText,"INTs",labels[2]->mLength);
         break;
     }
-    case 0x80000004:GameTextQueuePlayerPortraits();if(p[0].i==1)fn_800C1CA0();PauseRequestClose();break;
+    case 0x80000004:GameTextQueuePlayerPortraits();if(p[0].i==1)GameRestart();PauseRequestClose();break;
     case 0x80000001:break;
     default:return 0;
     }
@@ -2839,7 +2839,7 @@ int InGameScoringSummaryMsg(unsigned int id,MenuArg_t *p,int unused,int *result)
     switch(id) {
     case 0x80000002:InGameFormatPossessionCount((unsigned char)p[0].i,p[1].pi,p[2].pParams->mpText,p[2].pParams->mLength);*result=MiniGameQuickStrikeGetScoreCount(MiniGameGetCurrent(),(unsigned char)p[0].i);break;
     case 0x80000003:InGameFormatPossession((unsigned char)p[0].i,(unsigned char)p[1].i,p[2].pParams->mpText,p[2].pParams->mLength,p[3].pParams->mpText,p[3].pParams->mLength);break;
-    case 0x80000001:if(p[0].i==1)fn_800C1CA0();PauseRequestClose();break;
+    case 0x80000001:if(p[0].i==1)GameRestart();PauseRequestClose();break;
     default:return 0;
     }return 1;
 }
@@ -2848,8 +2848,8 @@ int InGameLegendUnlockMsg(unsigned int id,MenuArg_t *p,int unused,int *result) {
     switch(id) {
     case 0x80000001: {
         char name[20]="";const char *extra="";char *text=p[1].pParams->mpText;int size=p[1].pParams->mLength;
-        *p[0].pi=fn_800A3444();
-        switch(fn_800A3444()) {case 0:sprintf(name,"Randall Cunningham");break;case 1:sprintf(name,"Mike Singletary");break;case 2:sprintf(name,"Cris Carter");break;case 3:sprintf(name,"Jack Lambert");break;case 4:sprintf(name,"Anthony Munoz");break;case 5:sprintf(name,"Darrell Green");break;case 6:sprintf(name,"Mean Joe Greene");break;case 7:sprintf(name,"Bo Jackson");break;case 8:sprintf(name,"Joey Browner");break;case 9:sprintf(name,"Sterling Sharpe");break;default:sprintf(name,"Super Secret");break;}
+        *p[0].pi=StadiumGetVenue();
+        switch(StadiumGetVenue()) {case 0:sprintf(name,"Randall Cunningham");break;case 1:sprintf(name,"Mike Singletary");break;case 2:sprintf(name,"Cris Carter");break;case 3:sprintf(name,"Jack Lambert");break;case 4:sprintf(name,"Anthony Munoz");break;case 5:sprintf(name,"Darrell Green");break;case 6:sprintf(name,"Mean Joe Greene");break;case 7:sprintf(name,"Bo Jackson");break;case 8:sprintf(name,"Joey Browner");break;case 9:sprintf(name,"Sterling Sharpe");break;default:sprintf(name,"Super Secret");break;}
         if(_InGameScreens_bLegendsUnlocked) {_InGameScreens_bLegendsUnlocked=0;extra="\n\nYou have unlocked the NFL Legends Team!";}
         snprintf(text,size,"You have unlocked\n%s for\nthe Pickup Pool!%s",name,extra);break;
     }

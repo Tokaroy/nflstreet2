@@ -7,7 +7,7 @@
 #include "game/StyleTracker.h"
 
 extern "C" {
-int fn_800A8444(int team);
+int GamebreakerIsActive(int team);
 int GamebreakerIsLevelTwoActive(int team);
 int ScrmGetDown(void);
 int ScrmGetTeamScore(int team);
@@ -142,7 +142,7 @@ void SpchIGGetScoreMargin(int *pResult)
 
 void SpchIGGetPlayerCategory(int *pResult, int ref)
 {
-    Object_80039F5C *pPlayer = fn_8009BCE8(&ref);
+    Object_80039F5C *pPlayer = PlyrRefGetPlayer(&ref);
 
     *pResult = 0;
     if (pPlayer) {
@@ -158,7 +158,7 @@ void SpchIGGetPlayerCategory(int *pResult, int ref)
 
 void SpchIGGetTargetCategory(int *pResult, int ref)
 {
-    Object_80039F5C *pPlayer = fn_8009BCE8(&ref);
+    Object_80039F5C *pPlayer = PlyrRefGetPlayer(&ref);
 
     *pResult = 0;
     if (pPlayer) {
@@ -177,10 +177,10 @@ void SpchIGGetTargetCategory(int *pResult, int ref)
 void SpchIGGetGamebreakerState(int *pResult)
 {
     *pResult = 0;
-    if (fn_800A8444(ScrmGetOffenseTeam())) {
+    if (GamebreakerIsActive(ScrmGetOffenseTeam())) {
         *pResult |= 1;
     }
-    if (fn_800A8444(ScrmGetDefenseTeam())) {
+    if (GamebreakerIsActive(ScrmGetDefenseTeam())) {
         *pResult |= 2;
     }
     if (GamebreakerIsLevelTwoActive(ScrmGetDefenseTeam()) || GamebreakerIsLevelTwoActive(ScrmGetOffenseTeam())) {

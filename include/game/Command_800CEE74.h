@@ -13,7 +13,7 @@ struct Anchor_800CE804 {
     char mUnknown13[3];
 };
 
-/* Command filled by fn_800CEE74 and passed to fn_800C3BEC. */
+/* Command filled by PlyrContactCommandInit and passed to PlyrAnimPickWallAnim. */
 struct Command_800CEE74 {
     union {
         struct {
@@ -47,10 +47,10 @@ struct Command_800CEE74 {
 
 /* Parameter lists follow register use at the call sites only. */
 extern "C" {
-void fn_800C39E0(Object_80039F5C *p, int a, int index, int value, int flag);
-int fn_800C3BEC(Object_80039F5C *p, Command_800CEE74 *pCommand, int *pValue, int *pB);
+void PlyrAnimStartStateWithArgs(Object_80039F5C *p, int a, int index, int value, int flag);
+int PlyrAnimPickWallAnim(Object_80039F5C *p, Command_800CEE74 *pCommand, int *pValue, int *pB);
 void PlyrContactCommandSetAnchor(Command_800CEE74 *pCommand, Table_80089904 *pTable, int index);
-void fn_800CEE74(Command_800CEE74 *pCommand, Object_80039F5C *p, Object_80039F5C *pOther, void *pData, int a, int b, int flag);
+void PlyrContactCommandInit(Command_800CEE74 *pCommand, Object_80039F5C *p, Object_80039F5C *pOther, void *pData, int a, int b, int flag);
 }
 
 #endif

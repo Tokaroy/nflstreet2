@@ -1,7 +1,7 @@
-#ifndef GAME_BLOCK_800BFAD0_H
-#define GAME_BLOCK_800BFAD0_H
+#ifndef GAME_PRESNAPSTATE_H
+#define GAME_PRESNAPSTATE_H
 
-/* Read by PreSnapHandleStick through a pointer to +12 of Slot_800BFAD0. */
+/* Read by PreSnapHandleStick through a pointer to +12 of PreSnapSlot_t. */
 struct Stick_800BD608 {
     float mX;
     float mY;
@@ -11,8 +11,8 @@ struct Stick_800BD608 {
     unsigned char mUnknownB;
 };
 
-/* One of the two 32-byte records at the start of Block_800BFAD0. */
-struct Slot_800BFAD0 {
+/* One of the two 32-byte records at the start of PreSnapState_t. */
+struct PreSnapSlot_t {
     int mUnknown0;
     int mUnknown4;
     int mUnknown8;
@@ -33,8 +33,8 @@ struct Slot_800BFAD0 {
 };
 
 /* Allocated through SyncStateRegister under the id 'prep' (0x800BFAD0). */
-struct Block_800BFAD0 {
-    Slot_800BFAD0 mSlots[2];
+struct PreSnapState_t {
+    PreSnapSlot_t mSlots[2];
     int mUnknown40;
     int mUnknown44;
     void *mUnknown48[20];
@@ -60,7 +60,7 @@ struct Block_800BFAD0 {
 };
 
 /* .sdata word that holds the allocated block. */
-extern "C" Block_800BFAD0 *lbl_803EABA8;
+extern "C" PreSnapState_t *_PreSnap_pState;
 extern "C" void PreSnapExitLookMode(int a, int index);
 
 #endif

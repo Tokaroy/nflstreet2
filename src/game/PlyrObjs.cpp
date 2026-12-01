@@ -39,7 +39,7 @@ static int _PlyrObjs_aiBone15Offset[3] = {0, 0, 0};
 static int _PlyrObjs_aiDefaultPlayerIds[14] = {4, 1, 7, 6, 3, 0, 5, 10, 15, 17, 11, 13, 12, 16};
 
 extern "C" {
-extern void *lbl_803EAB3C, *lbl_803EA9FC, *lbl_803EAAE0;
+extern void *gPlyrAnimHandlers, *gPlyrOverlayAnimHandlers, *gPlyrHandAnimHandlers;
 unsigned char PlayerObjIsDrawReady();
 void PlyrPoseGetBoneTransform(Object_8003DEC4 *, int, float *, int *);
 void Vec3Add(void *, void *, void *);
@@ -643,12 +643,12 @@ void PlyrObjsInitStateTables(int mode) {
     PlyrAnimInstallFrontEndHandlers();
   else
     PlyrAnimInstallGameHandlers();
-  AnimStSetUpObjectType(1, &lbl_803EAB3C);
+  AnimStSetUpObjectType(1, &gPlyrAnimHandlers);
   PlyrOverlayAnimRegisterCallbacks();
-  AnimStSetUpObjectType(3, &lbl_803EA9FC);
+  AnimStSetUpObjectType(3, &gPlyrOverlayAnimHandlers);
   PlyrOverlayAnimLoad();
   PlyrHandInitCallbacks();
-  AnimStSetUpObjectType(4, &lbl_803EAAE0);
+  AnimStSetUpObjectType(4, &gPlyrHandAnimHandlers);
   PlyrHandLoadFrames();
 }
 static inline void ZeroRoot(AnimSkeleton_t *skeleton) {
@@ -1011,7 +1011,7 @@ Object_80039F5C *PlyrObjsFindPlayer(Block_80170E64 *object) {
   Object_80039F5C *result = 0;
   PlyrObjsGetPlayerRef(object, key);
   if (reference.mKind == 1)
-    result = fn_8009BCE8(key);
+    result = PlyrRefGetPlayer(key);
   return result;
 }
 void PlyrObjsRegisterState() {

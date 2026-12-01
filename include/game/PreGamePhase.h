@@ -22,6 +22,6 @@ public:
 
 /* .sdata word whose initial value is the object at 0x803EC910, the .sbss word
    in which 0x800CF100 stores this vtable. */
-extern PreGamePhase *lbl_803EAB90;
+extern PreGamePhase *gPreGamePhase;
 
 #endif

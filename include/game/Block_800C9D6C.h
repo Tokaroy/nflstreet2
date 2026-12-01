@@ -13,7 +13,7 @@ struct Entry_800C9D6C {
     unsigned int mUnknown14;
 };
 
-/* Allocated through SyncStateRegister under the id 'turb' (fn_800C9D6C). */
+/* Allocated through SyncStateRegister under the id 'turb' (TurboInit). */
 struct Block_800C9D6C {
     int mRefs[3];
     unsigned int mCounts[2];
@@ -23,6 +23,6 @@ struct Block_800C9D6C {
 };
 
 
-extern "C" Block_800C9D6C *fn_800CA8EC(void);
+extern "C" Block_800C9D6C *TurboGetBlock(void);
 
 #endif

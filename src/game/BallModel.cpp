@@ -99,7 +99,7 @@ void ReplayReadPacked4(void *pStream, float *pValues, int bits, float scale);
 void ReplayWritePacked3(void *pStream, float *pValues, int bits, float scale);
 void ReplayWritePacked4(void *pStream, float *pValues, int bits, float scale);
 void PlyrPoseGetAttachTransform(Object_8003DEC4 *p, float *pPos, Quat_801EB488 *pRot);
-void fn_8009BD2C(Object_80039F5C *p, int *pRef);
+void PlyrRefSetPlayer(Object_80039F5C *p, int *pRef);
 int ReplayGetBallIndex(void);
 void MatSetStack(int a);
 void MatPush(void);
@@ -239,7 +239,7 @@ extern "C" unsigned char BallModelReplayReadFrame(BitStream_t *pStream, Vector_8
 {
     unsigned char changed = (unsigned char)ReadBitStream(pStream, 1);
     int reference = (int)ReadBitStream(pStream, 32);
-    Object_80039F5C *pObject = fn_8009BCE8(&reference);
+    Object_80039F5C *pObject = PlyrRefGetPlayer(&reference);
     int index = (int)((unsigned int)ReadBitStream(pStream, 7) << 25) >> 25;
     if (pObject != 0) {
         Object_8003DEC4 *pPose = (Object_8003DEC4 *)pObject->mpUnknown4;
@@ -327,7 +327,7 @@ extern "C" void BallModelReplayRecord(Block_80170E64 *pBlock, BitStream_t *pStre
     if (changed == 1 && pObject != 0) {
         Object_8003DEC4 *pPose = (Object_8003DEC4 *)pObject->mpUnknown4;
         int reference;
-        fn_8009BD2C(pObject, &reference);
+        PlyrRefSetPlayer(pObject, &reference);
         WriteBitStream(pStream, (unsigned int)reference, 32);
         WriteBitStream(pStream, (unsigned int)pPose->mUnknown44.mUnknown6, 7);
         ReplayWritePacked3(pStream, pPose->mUnknown44.mUnknown20, 13, 1024.0f);

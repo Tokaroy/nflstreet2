@@ -342,7 +342,7 @@ int PlyrObjsGetCount(void);
 void TeamDbOpenQuery(DbCursor *pObject, int a);
 void TeamDbGetColors(DbCursor *pObject, void *pBuffer);
 int GamebreakerGetSpeedFlag(unsigned char a);
-int fn_800C8744(int team);
+int GameInfoGetTeamId(int team);
 int GameTextGetPadPlayer(int a);
 void MatCopyMatrix(void *p, float (*m)[4]);
 void MatPush(void);
@@ -574,7 +574,7 @@ void ParticleTrailSetTeamColor(Object_80039F5C *pPlayer)
     TeamColorRow_t row;
     PaletteColor color;
     Object_8003DEC4 *pObject = (Object_8003DEC4 *)pPlayer->mpUnknown4;
-    int id = fn_800C8744(pPlayer->mIdBytes[2]);
+    int id = GameInfoGetTeamId(pPlayer->mIdBytes[2]);
 
     TeamDbOpenQuery(&cursor, 0);
     TeamDbSeekId(&cursor, id, 0);

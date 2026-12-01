@@ -4,8 +4,8 @@
 
 #include "game/MiniGameC.h"
 #include "game/PauseMenu.h"
-#include "game/fn_800AD9B4.h"
-#include "game/fn_800B65A0.h"
+#include "game/GamePlayGetMode.h"
+#include "game/PlyrCtrlGetTeamPad.h"
 
 /* Request latched by PauseRequestHandleInput and handed out once through the slot-0 callback PauseRequestPoll. */
 struct PauseRequest_t {
@@ -20,10 +20,10 @@ extern void *gpReplay;
 extern "C" {
 int ReplayIsShowing(void *p);
 int CelebrationBlockIsActive(int a);
-int fn_8009D86C(void);
+int GameClockGetPeriod(void);
 int GamebreakerIsCutscenePlaying(void);
-int fn_800B6644(int a);
-int fn_800BA6F8(void);
+int PlyrCtrlGetPadTeam(int a);
+int PracticeIsActive(void);
 int ScrmGetOffenseTeam(void);
 int ScrmGetDefenseTeam(void);
 int ScrmGetScoreGoal(int *pValue);
@@ -57,7 +57,7 @@ int PauseRequestIsAllowed(int a)
 {
     int result = 0;
 
-    if ((fn_800B65A0(ScrmGetOffenseTeam()) == 0xFF && fn_800B65A0(ScrmGetDefenseTeam()) == 0xFF) || fn_800B6644(a) != 0xFF || a == 8) {
+    if ((PlyrCtrlGetTeamPad(ScrmGetOffenseTeam()) == 0xFF && PlyrCtrlGetTeamPad(ScrmGetDefenseTeam()) == 0xFF) || PlyrCtrlGetPadTeam(a) != 0xFF || a == 8) {
         if (MiniGameGetCurrent()) {
             result = MiniGameGetCurrent()->AllowsPause(a);
         } else {
@@ -85,7 +85,7 @@ int PauseRequestIsPending(void)
 
 void PauseRequestHandleInput(int a, int b, float c)
 {
-    int mode = fn_800AD9B4();
+    int mode = GamePlayGetMode();
     int value;
 
     if (_PauseRequest_Request.mPending != 0) {
@@ -108,12 +108,12 @@ void PauseRequestHandleInput(int a, int b, float c)
     case 7:
         return;
     case 6:
-        if (fn_8009D86C() == 6) {
+        if (GameClockGetPeriod() == 6) {
             return;
         }
         break;
     }
-    if (ScrmGetWinner() == 2 || fn_800BA6F8() || (ScrmGetScoreGoal(&value) == 1 && mode == 3)) {
+    if (ScrmGetWinner() == 2 || PracticeIsActive() || (ScrmGetScoreGoal(&value) == 1 && mode == 3)) {
         _PauseRequest_Request.mUnknown0 = 3;
         _PauseRequest_Request.mUnknown2 = 1;
         _PauseRequest_Request.mUnknown4 = a;

@@ -9,7 +9,7 @@ extern "C" {
 void GameOutcomeSet(int value);
 int ChallengeIsActive(void);
 void GameInfoSet(int index, int value);
-void fn_800A7A0C(int a);
+void GamebreakerDeactivate(int a);
 void ScrmSetDown(int a);
 void ScrmSetOffenseTeam(int value);
 void ScrmSetSnapOffense(int value);
@@ -48,8 +48,8 @@ void GameSetupInit(void)
             ScrmSetSnapOffense(0);
             GameInfoSet(2, 0);
         }
-        fn_800A7A0C(0);
-        fn_800A7A0C(1);
+        GamebreakerDeactivate(0);
+        GamebreakerDeactivate(1);
         GameOutcomeSet(2);
     } else {
         ScrmSetTeamScore(0, 0);

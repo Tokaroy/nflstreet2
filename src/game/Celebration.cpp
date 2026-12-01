@@ -4,7 +4,7 @@
 
 extern "C" {
 void CelebrationBlocksInit(void *);
-void fn_8009B7E0(void);
+void CelebrationBlocksShutdown(void);
 }
 
 static ModuleDependency sDependencies[] = { &gGameState, &gAnimData, &gAnimScriptMan, 0 };
@@ -23,6 +23,6 @@ int Celebration::Init()
 
 int Celebration::Shutdown()
 {
-    fn_8009B7E0();
+    CelebrationBlocksShutdown();
     return 1;
 }

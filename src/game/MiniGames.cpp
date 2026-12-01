@@ -11,8 +11,8 @@
 #include "game/ScrmGetTeamPlayerCount.h"
 #include "game/AutoDepth.h"
 #include "game/AudmonEvent.h"
-#include "game/fn_8009D990.h"
-#include "game/fn_800B65A0.h"
+#include "game/GameClockGetTimerValue.h"
+#include "game/PlyrCtrlGetTeamPad.h"
 #include "game/SyncRandGetRange.h"
 #include "game/StyleTracker.h"
 #include "game/TDbCompilePerformOp.h"
@@ -21,8 +21,8 @@
 #include "game/UISProcessHint.h"
 #include "game/PauseMenu.h"
 #include "game/LivePlayPhase.h"
-#include "game/Class_80297B50.h"
-#include "game/Class_80297B90.h"
+#include "game/PlayCallPhase.h"
+#include "game/GameEndPhase.h"
 #include "game/PreGamePhase.h"
 #include "game/PostPlayPhase.h"
 #include "game/PreSnapPhase.h"
@@ -193,11 +193,11 @@ public:
     virtual ~MiniGame2MinuteC();
     virtual void Start();
     virtual void Stop();
-    virtual int vfn_05(int team);
+    virtual int GetActivePlayerCount(int team);
     virtual int GetPlayType(int a);
     virtual void FillDepthChart(int value, int *pList, int *pIds);
     virtual void AutoFillDepthChart(int value, int *pList, int *pIds, unsigned int count, int slot);
-    virtual int vfn_21();
+    virtual int AllowsHotspotEffects();
     virtual int CheckTeamAward(int team, int kind);
     virtual int GetTeamStat(int kind, int team);
 
@@ -211,14 +211,14 @@ public:
     virtual void Start();
     virtual void Stop();
     virtual int GetTotalPlayerCount();
-    virtual unsigned int vfn_04(int team);
-    virtual int vfn_05(int team);
-    virtual unsigned int vfn_06();
+    virtual unsigned int GetTeamPlayerCount(int team);
+    virtual int GetActivePlayerCount(int team);
+    virtual unsigned int GetRosterPlayerCount();
     virtual void SetOption(int a, int b);
     virtual int GetPlayType(int a);
     virtual void FillDepthChart(int value, int *pList, int *pIds);
     virtual void AutoFillDepthChart(int value, int * list, int * ids, unsigned int count, int b);
-    virtual void vfn_14();
+    virtual void ResetPlayTimer();
     virtual int CheckTeamAward(int team, int kind);
     virtual int GetTeamStat(int kind, int team);
 
@@ -233,12 +233,12 @@ public:
     virtual ~MiniGameCrushCarrierC() { }
     virtual void Start();
     virtual void Stop();
-    virtual int vfn_05(int team);
+    virtual int GetActivePlayerCount(int team);
     virtual void FillDepthChart(int value, int *pList, int *pIds);
     virtual void AutoFillDepthChart(int value, int *pList, int *pIds, unsigned int a, int b);
     virtual void UpdateRecords();
     virtual int IsWinnerUserTeam();
-    virtual int vfn_21();
+    virtual int AllowsHotspotEffects();
     virtual int CheckAward(int team, int index, Object_80039F5C *pPlayer, int kind);
     virtual int GetPlayerStat(int kind, int team, int index, Object_80039F5C *pPlayer);
     virtual int IsBestPlayerStat(int kind, int team, int index, Object_80039F5C *pPlayer, int threshold, int mode);
@@ -263,12 +263,12 @@ public:
     virtual ~MiniGameJumpBallC() { }
     virtual void Start();
     virtual void Stop();
-    virtual int vfn_05(int team);
+    virtual int GetActivePlayerCount(int team);
     virtual void FillDepthChart(int value, int *list, int *ids);
     virtual void AutoFillDepthChart(int value, int *list, int *ids, unsigned int a, int b);
     virtual void UpdateRecords();
     virtual int IsWinnerUserTeam();
-    virtual int vfn_21();
+    virtual int AllowsHotspotEffects();
     virtual int AllowsPause(int value);
     virtual int SelectDepthRecord(AutoDepthPlayer_t *pRecords, unsigned int count);
     virtual int CheckAward(int team, int index, Object_80039F5C * pPlayer, int kind);
@@ -286,14 +286,14 @@ public:
     MiniGameOpenFieldC();
     virtual void Start();
     virtual void Stop();
-    virtual int vfn_05(int team);
+    virtual int GetActivePlayerCount(int team);
     virtual void SetOption(int kind, int value);
     virtual const float * GetAssignDirections(int index);
     virtual void FillDepthChart(int value, int *pList, int *pIds);
     virtual void AutoFillDepthChart(int value, int *pList, int *pIds, unsigned int count, int b);
-    virtual void vfn_14();
+    virtual void ResetPlayTimer();
     virtual void GetPlayerStatText(int team, unsigned char index, int kind, char *pFirst, unsigned char firstLength, char *pSecond, unsigned char secondLength);
-    virtual int vfn_21();
+    virtual int AllowsHotspotEffects();
     virtual int CheckAward(int team, int index, Object_80039F5C *pPlayer, int kind);
     virtual int GetPlayerStat(int kind, int team, int index, Object_80039F5C *pPlayer);
     virtual void UpdateScoreRows(int team, int showColors);
@@ -311,12 +311,12 @@ public:
     virtual void ShowIntroScreen();
 };
 
-class MiniGame2MinutePlayCallC : public Class_80297B50 {
+class MiniGame2MinutePlayCallC : public PlayCallPhase {
 public:
-    virtual void vfn_03(float dt);
-    virtual void vfn_04(float dt);
-    virtual void vfn_05(float dt);
-    virtual int vfn_06();
+    virtual void OnEnter(float dt);
+    virtual void OnUpdate(float dt);
+    virtual void OnExit(float dt);
+    virtual int GetPlayCallTime();
 };
 
 class MiniGame2MinutePrePlayC : public PreSnapPhase {
@@ -352,15 +352,15 @@ public:
     virtual int IsWinAwarded();
 };
 
-class MiniGame2MinuteGameEndC : public Class_80297B90 {
+class MiniGame2MinuteGameEndC : public GameEndPhase {
 public:
-    virtual void vfn_03(float dt);
-    virtual void vfn_06() { }
-    virtual void vfn_07() { }
-    virtual void vfn_08();
-    virtual void vfn_09();
-    virtual int vfn_10() { return 1; }
-    virtual int vfn_11() { return 1; }
+    virtual void OnEnter(float dt);
+    virtual void ShowEndScreen() { }
+    virtual void HideEndScreen() { }
+    virtual void OpenSummaryScreen();
+    virtual void CloseSummaryScreen();
+    virtual int SkipsLeaderScene() { return 1; }
+    virtual int SkipsCelebration() { return 1; }
 };
 
 struct MiniGame2MinuteData {
@@ -384,9 +384,9 @@ public:
     virtual void HideIntroScreen();
 };
 
-class MiniGame4On4PlayCallC : public Class_80297B50 {
+class MiniGame4On4PlayCallC : public PlayCallPhase {
 public:
-    virtual void vfn_03(float dt);
+    virtual void OnEnter(float dt);
 };
 
 class MiniGame4On4PrePlayC : public PreSnapPhase {
@@ -416,15 +416,15 @@ public:
     virtual int AllowsPrediction();
 };
 
-class MiniGame4On4GameEndC : public Class_80297B90 {
+class MiniGame4On4GameEndC : public GameEndPhase {
 public:
-    virtual void vfn_03(float dt);
-    virtual void vfn_06() { }
-    virtual void vfn_07() { }
-    virtual void vfn_08();
-    virtual void vfn_09();
-    virtual int vfn_10() { return 1; }
-    virtual int vfn_11() { return 1; }
+    virtual void OnEnter(float dt);
+    virtual void ShowEndScreen() { }
+    virtual void HideEndScreen() { }
+    virtual void OpenSummaryScreen();
+    virtual void CloseSummaryScreen();
+    virtual int SkipsLeaderScene() { return 1; }
+    virtual int SkipsCelebration() { return 1; }
 };
 
 class MiniGame4On4Data {
@@ -517,15 +517,15 @@ public:
     unsigned int mUnknown12[10];
 };
 
-class MiniGameCrushCarrierGameEndC : public Class_80297B90 {
+class MiniGameCrushCarrierGameEndC : public GameEndPhase {
 public:
-    virtual void vfn_03(float dt);
-    virtual void vfn_06() { }
-    virtual void vfn_07() { }
-    virtual void vfn_08();
-    virtual void vfn_09();
-    virtual int vfn_10() { return 1; }
-    virtual int vfn_11() { return 0; }
+    virtual void OnEnter(float dt);
+    virtual void ShowEndScreen() { }
+    virtual void HideEndScreen() { }
+    virtual void OpenSummaryScreen();
+    virtual void CloseSummaryScreen();
+    virtual int SkipsLeaderScene() { return 1; }
+    virtual int SkipsCelebration() { return 0; }
 };
 
 class MiniGameCrushCarrierData {
@@ -612,15 +612,15 @@ public:
     virtual void Finish(float dt);
 };
 
-class MiniGameJumpBallGameEndC : public Class_80297B90 {
+class MiniGameJumpBallGameEndC : public GameEndPhase {
 public:
-    virtual void vfn_03(float dt);
-    virtual void vfn_06() { }
-    virtual void vfn_07() { }
-    virtual void vfn_08();
-    virtual void vfn_09();
-    virtual int vfn_10() { return 1; }
-    virtual int vfn_11() { return 0; }
+    virtual void OnEnter(float dt);
+    virtual void ShowEndScreen() { }
+    virtual void HideEndScreen() { }
+    virtual void OpenSummaryScreen();
+    virtual void CloseSummaryScreen();
+    virtual int SkipsLeaderScene() { return 1; }
+    virtual int SkipsCelebration() { return 0; }
 };
 
 struct MiniGameJumpBallData {
@@ -652,11 +652,11 @@ public:
     signed char mUnknown20[2][2];
 };
 
-class MiniGameOpenFieldPlayCallC : public Class_80297B50 {
+class MiniGameOpenFieldPlayCallC : public PlayCallPhase {
 public:
-    virtual void vfn_03(float dt);
-    virtual void vfn_04(float dt);
-    virtual void vfn_05(float dt);
+    virtual void OnEnter(float dt);
+    virtual void OnUpdate(float dt);
+    virtual void OnExit(float dt);
 };
 
 class MiniGameOpenFieldDuringPlayC : public LivePlayPhase {
@@ -673,15 +673,15 @@ public:
     virtual int GetResultText(char *pText);
 };
 
-class MiniGameOpenFieldGameEndC : public Class_80297B90 {
+class MiniGameOpenFieldGameEndC : public GameEndPhase {
 public:
-    virtual void vfn_03(float dt);
-    virtual void vfn_06() { }
-    virtual void vfn_07() { }
-    virtual void vfn_08();
-    virtual void vfn_09();
-    virtual int vfn_10() { return 1; }
-    virtual int vfn_11() { return 0; }
+    virtual void OnEnter(float dt);
+    virtual void ShowEndScreen() { }
+    virtual void HideEndScreen() { }
+    virtual void OpenSummaryScreen();
+    virtual void CloseSummaryScreen();
+    virtual int SkipsLeaderScene() { return 1; }
+    virtual int SkipsCelebration() { return 0; }
 };
 
 class MiniGameOpenFieldRulesC : public ScrmRuleSet {
@@ -721,15 +721,15 @@ public:
     virtual void HideIntroScreen();
 };
 
-class MiniGameQuickStrikeGameEndC : public Class_80297B90 {
+class MiniGameQuickStrikeGameEndC : public GameEndPhase {
 public:
-    virtual void vfn_03(float dt);
-    virtual void vfn_06() { }
-    virtual void vfn_07() { }
-    virtual void vfn_08();
-    virtual void vfn_09();
-    virtual int vfn_10() { return 1; }
-    virtual int vfn_11() { return 1; }
+    virtual void OnEnter(float dt);
+    virtual void ShowEndScreen() { }
+    virtual void HideEndScreen() { }
+    virtual void OpenSummaryScreen();
+    virtual void CloseSummaryScreen();
+    virtual int SkipsLeaderScene() { return 1; }
+    virtual int SkipsCelebration() { return 1; }
 };
 
 class MiniGameQuickStrikeRulesC : public ScrmRuleSet {
@@ -775,9 +775,9 @@ extern MiniGameC *_MiniGame_apModes[];
 void PlyrStateQueueClear(int a, State_80039F5C *pQueue);
 void PlyrSwapStateData(Object_80039F5C *pA, Object_80039F5C *pB);
 void MiniGameReloadPlayer(Object_80039F5C *p);
-void fn_800B6474(int index, unsigned char team);
-void fn_800B6658(Object_80039F5C *p);
-void fn_800B6714(Object_80039F5C *p, int index);
+void PlyrCtrlSetPadTeam(int index, unsigned char team);
+void PlyrCtrlReleasePlayer(Object_80039F5C *p);
+void PlyrCtrlAssignPad(Object_80039F5C *p, int index);
 void MiniGameBenchPlayer(Object_80039F5C *p);
 int ScrmGetWinner(void);
 int DbMttsGetPlayerColumn(int handle, unsigned int tag, int *pValue);
@@ -794,16 +794,16 @@ extern int _MiniGame_aTeamIds[2];
 extern unsigned char _MiniGame_b2MinuteSecondDrive;
 extern MiniGameAwardTitles_t _MiniGame_aAwardTitles[];
 void PlyrLoadDbRecord(QueryCursor cursor, int index, void *pOut);
-void fn_800B4900(QueryCursor cursor, int index, short *pRatings, void *pOut);
-void fn_800B4798(short *pRatings, int team, unsigned char index, void *pContext);
-void fn_800B5150(Object_80039F5C *p);
+void PlyrFetchDbRatings(QueryCursor cursor, int index, short *pRatings, void *pOut);
+void PlyrAdjustRatings(short *pRatings, int team, unsigned char index, void *pContext);
+void PlyrSetNameTagAndScale(Object_80039F5C *p);
 void PlyrAttachModel(Object_80039F5C *p);
-int fn_800C8704(int *pFirst, int *pSecond);
-int fn_800C8744(int team);
+int GameInfoGetTeamIds(int *pFirst, int *pSecond);
+int GameInfoGetTeamId(int team);
 int DbMttsGetTeamColumn(int handle, unsigned int tag, int *pValue);
 int snprintf(char *pText, int capacity, const char *pFormat, ...);
 void ScrmSetDown(int value);
-int fn_800A2178(void);
+int PlayResultGetSummaryKind(void);
 void ScrmPlaceBallForDrive(int value);
 int ScrmGetOffenseTeam(void);
 int ScrmGetSnapOffense(void);
@@ -814,13 +814,13 @@ extern void *gUISMainInfo;
 extern int _MiniGame_a2MinuteAwards[];
 int ScrmGetTeamScore(int team);
 void ScrmSetTeamScore(int team, short value);
-void fn_800C87CC(int team, int value);
+void GameInfoSetTeamScore(int team, int value);
 void ClockRuleClearFlags(unsigned int mask);
 void ClockRuleSetFlags(unsigned int mask);
-void fn_8009D8CC(int index);
-void fn_8009D964(int index, int value);
-void fn_8009D888(int index, int value);
-void fn_8009D944(int index);
+void GameClockStopTimer(int index);
+void GameClockSetTimer(int index, int value);
+void GameClockStartTimer(int index, int value);
+void GameClockResumeTimer(int index);
 float ScrmGetGoalLineY(void);
 void ScrmSetFirstDownInterval(float value);
 void ScrmSetDriveStartDistance(float v);
@@ -832,7 +832,7 @@ void ScrmSetSetupDepth(int team, float a, float b);
 void HudClearEvent71(void);
 void TutorialReleasePause(void);
 int MsgBoxIsClosed(void);
-int fn_800C1E40(void);
+int GameRestartGetFlag(void);
 void MsgBoxShow(const char *pTitle, const char *pText, const char *pButtons);
 void UISUnloadScreen(void *p, int a, int b, int c);
 void MiniGameLineUpPlayers(void);
@@ -844,8 +844,8 @@ void PlayBookLoadCurrentPlay(int team);
 void PlayBookSetIndices(int team, unsigned int a, unsigned int b, unsigned int c);
 PlaybookTeamView *PlayBookGetTeam(int team);
 int FormationLineupApplyUser(int formation, int team);
-void fn_800B3EFC(int team);
-void fn_800AD910(int a, float b);
+void PlayCallSetupTeam(int team);
+void GamePlaySetMode(int a, float b);
 void CamGameResumeAll(void);
 void ScrmTeamPlaceInHuddle(int team);
 Object_80039F5C *PlyrFindNearest(Vector_80039F5C *pPos, float *pOut, int team);
@@ -855,12 +855,12 @@ void PlyrMgrClearStates(void);
 int InGameOverlayGetState(void);
 void InGameOverlayReset(void);
 void ClockRuleEndPeriod(void);
-void fn_800BC51C(PreGamePhase *pObject);
-void fn_800B3644(Class_80297B50 *pObject);
-void fn_800BFAB4(PreSnapPhase *pObject);
-void fn_800A039C(LivePlayPhase *pObject);
-void fn_800B9598(PostPlayPhase *pObject);
-void fn_800AACB8(Class_80297B90 *pObject);
+void PreGameSetPhase(PreGamePhase *pObject);
+void PlayCallSetPhase(PlayCallPhase *pObject);
+void PreSnapSetPhase(PreSnapPhase *pObject);
+void LivePlayPhaseSetActive(LivePlayPhase *pObject);
+void PostPlaySetPhase(PostPlayPhase *pObject);
+void GameEndSetPhase(GameEndPhase *pObject);
 void ScrmSetRuleSet(ScrmRuleSet *pObject);
 unsigned char DepthChartGetEntry(int group, int index, int *pValue);
 int PlayerDbSeekOriginalId(Object_8008044C *pObject, int a, int *pResult);
@@ -875,12 +875,12 @@ extern char *_MiniGame_pPassClockExpired;
 extern char *_MiniGame_pInsideTheFive;
 extern char *_MiniGame_p3PtTurnover;
 extern char *_MiniGame_pTurnoverTD;
-int fn_800A937C(void);
-int fn_800A8444(int team);
-int fn_800A8EA4(int team);
+int GamebreakerSceneIsQueued(void);
+int GamebreakerIsActive(int team);
+int GamebreakerGetLevel(int team);
 int MiniGame4On4IsPassOnly(void);
-int fn_800B9A90(PostPlayPhase *p);
-void fn_800B925C(void *p, char *pText);
+int PostPlayIsReplayAllowed(PostPlayPhase *p);
+void PostPlayAnnounceResult(void *p, char *pText);
 extern char *_MiniGame_p4On4Intro;
 extern int _MiniGame_a4On4Awards[];
 void MiniGame4On4DepthEnsureOffense(const int *pValues, int *pOrder, unsigned int count);
@@ -911,11 +911,11 @@ float ScrmGetEndLineY(void);
 void ScrmSetBallSpot(FieldPoint_t pos);
 void CamGameSetFocusAll(int a, int b);
 void PlayerMoveResetAll(void);
-void fn_800B14E4(void);
+void GameEventClear(void);
 void DivotRestartRecords(void);
 void AudmonEventClear(void);
 void ClockRuleSnap(void);
-void fn_800C9FC0(void);
+void TurboResetForPlay(void);
 void PauseUnblock(void);
 extern int _MiniGame_iCrushCarrierTime;
 void HudShowCallout(const char *pText);
@@ -924,7 +924,7 @@ void PlyrStateQueueRemove(int a, State_80039F5C *pQueue, int id);
 void PlyrStateQueueInsertAt(int a, State_80039F5C *pQueue, Message_800F01CC *pMessage, Object_80039F5C *p,
                  unsigned char position);
 void AssignPursueReset(void);
-void fn_8009BD2C(Object_80039F5C *p, int *pRef);
+void PlyrRefSetPlayer(Object_80039F5C *p, int *pRef);
 int ScrmIsNotReplay(void);
 int ScrmClassifyPosition(void *pPos, float *pOut, int a);
 void ScrmSetPlayFlag(int bit, int on);
@@ -937,7 +937,7 @@ float Vec3Distance(Vector_80039F5C *pPos, Vector_80039F5C *pOther);
 void PauseBlock(void);
 int InGameOverlayOpen(int value);
 void InGameOverlayShow(void);
-void fn_800A8738(int value);
+void GamebreakerSetDisabled(int value);
 int StoryEventsGetCurrentEvent(void);
 void StoryEventsSetRewardPenalty(int value);
 int MiniGameCrushCarrierGetUserRank(MiniGameCrushCarrierC *p);
@@ -946,14 +946,14 @@ int UserProfileGetPadName(unsigned char index, char *pText, int count);
 int UserProfileGetFreeKey(int kind, int key, int first, int last);
 unsigned int MiniGameCrushCarrierFindScore(MiniGameC *p, Object_80039F5C *pPlayer);
 int RecordsGetValue(int a);
-float fn_800A32B4(void);
+float StadiumGetSidelineX(void);
 float SyncRandGetFloatRange(int selector, float first, float last);
 extern MiniGameJumpBallC gMiniGameJumpBall;
 void MiniGameJumpBallEliminate(MiniGameJumpBallC *p, unsigned int index, unsigned char value);
 void MiniGameJumpBallResetScores(MiniGameJumpBallC *p);
 void MiniGameJumpBallEndRound(void *p);
 int MiniGameJumpBallIsTied(MiniGameJumpBallC *p);
-int fn_8009D9A8(int index);
+int GameClockGetTimerStart(int index);
 void PlyrMgrResetAll(void);
 void MiniGameJumpBallBenchUnused(MiniGameJumpBallC *p, int value);
 void MiniGameJumpBallStartRound(MiniGameJumpBallDuringPlayC *p);
@@ -976,7 +976,7 @@ int ScrmGetPlayTurnovers(void);
 void ScrmChangePossession(int a);
 void AssignEngageSysReset(void);
 void PlayBookRestoreSelection(int team);
-void fn_8009B924(void);
+void CelebrationBlocksStopAll(void);
 int MiniGameJumpBallGetUserRank(MiniGameJumpBallC *p);
 void *SyncStateGetData(void *pHandle);
 void PlyrStarSetBallRingEnabled(unsigned char value);
@@ -987,7 +987,7 @@ int MathAngleDiff(int a, int b);
 int MiniGameJumpBallPickBallAhead(Object_80039F5C *p, unsigned char *pIndex);
 void MiniGameJumpBallGetEntryInfo(MiniGameJumpBallC *p, int index, MiniGameSlotInfo_t *pInfo);
 MiniGameOpenFieldData *MiniGameOpenFieldGetData(MiniGameC *p);
-int fn_800948E4(ScrmPlayResult_t *p);
+int AnmsGetPlayOutcome(ScrmPlayResult_t *p);
 void ScrmMirrorField(int a, int b);
 int FormationLineupSwapAllUser(int a, int b, int c, int d);
 void HudPost3AOff(void);
@@ -999,8 +999,8 @@ Object_80039F5C *PlyrFindByRole(int team, int a, unsigned char n);
 void FieldLinesEnable(unsigned char enabled);
 extern char *_MiniGame_pOpenFieldIntro;
 unsigned char PortDbCountSidePlayers(int team);
-unsigned char fn_800B65D0(int team);
-void fn_800B65C0(int team, unsigned char index);
+unsigned char PlyrCtrlFindOtherTeamPad(int team);
+void PlyrCtrlSetTeamPad(int team, unsigned char index);
 extern int _MiniGame_iOpenFieldLastSecond;
 void PlayBookLoadAudibles(int team);
 extern int _MiniGame_aOpenFieldAwards[];
@@ -1180,16 +1180,16 @@ void MiniGameSwapPlayers(Object_80039F5C *pA, Object_80039F5C *pB)
     unsigned char indexA = pA->mUnknown8;
     unsigned char indexB = pB->mUnknown8;
     if (indexA != 0xFF) {
-        fn_800B6474(indexA, pB->mIdBytes[2]);
-        fn_800B6714(pB, indexA);
+        PlyrCtrlSetPadTeam(indexA, pB->mIdBytes[2]);
+        PlyrCtrlAssignPad(pB, indexA);
     } else {
-        fn_800B6658(pB);
+        PlyrCtrlReleasePlayer(pB);
     }
     if (indexB != 0xFF) {
-        fn_800B6474(indexB, pA->mIdBytes[2]);
-        fn_800B6714(pA, indexB);
+        PlyrCtrlSetPadTeam(indexB, pA->mIdBytes[2]);
+        PlyrCtrlAssignPad(pA, indexB);
     } else {
-        fn_800B6658(pA);
+        PlyrCtrlReleasePlayer(pA);
     }
 }
 
@@ -1219,17 +1219,17 @@ int MiniGameC::GetTotalPlayerCount()
     return 14;
 }
 
-unsigned int MiniGameC::vfn_04(int team)
+unsigned int MiniGameC::GetTeamPlayerCount(int team)
 {
     return 7;
 }
 
-int MiniGameC::vfn_05(int team)
+int MiniGameC::GetActivePlayerCount(int team)
 {
     return 7;
 }
 
-unsigned int MiniGameC::vfn_06()
+unsigned int MiniGameC::GetRosterPlayerCount()
 {
     return 7;
 }
@@ -1266,14 +1266,14 @@ int MiniGameC::IsWinnerUserTeam()
     unsigned char result = 0;
     unsigned char team = (unsigned char)ScrmGetWinner();
     if (team != 2) {
-        result = fn_800B65A0(team) != 255;
+        result = PlyrCtrlGetTeamPad(team) != 255;
     }
     return result;
 }
 
 void MiniGameC::UpdateCountdown()
 {
-    int value = (int)fn_8009D990(1);
+    int value = (int)GameClockGetTimerValue(1);
     if (value != mState.mCachedValue && value >= 0) {
         mState.mCachedValue = value;
         if (value <= 10) {
@@ -1402,11 +1402,11 @@ void MiniGameReloadPlayer(Object_80039F5C *p)
     TDbCompilePerformOp(0,"declare \x8A cursor for select * from 'AGLP' where ('DIGP' = \x84)\n",&cursor,p->mUnknown2908);
     PlyrLoadDbRecord(cursor,0,&p->mUnknown2900);
     p->mUnknown508 = p->mUnknown2904Float;
-    fn_800B4900(cursor,0,p->mRatings,p->mUnknown3020);
-    fn_800B4798(p->mRatings,(p->mId >> 8) & 0xFF,(p->mId >> 16) & 0xFF,&p->mUnknown2900);
+    PlyrFetchDbRatings(cursor,0,p->mRatings,p->mUnknown3020);
+    PlyrAdjustRatings(p->mRatings,(p->mId >> 8) & 0xFF,(p->mId >> 16) & 0xFF,&p->mUnknown2900);
     if(cursor.mUnknown0)TDbSQLDestroyCursor(&cursor);
     PlyrAttachModel(p);
-    fn_800B5150(p);
+    PlyrSetNameTagAndScale(p);
 }
 
 MiniGameAwardTitles_t _MiniGame_aAwardTitles[54] = {
@@ -1478,7 +1478,7 @@ void MiniGameC::AssignPlayerAwards(const int *pKinds)
 {
     memset(_MiniGame_aPlayerAwards,0,168);
     memset(_MiniGame_aAwardCounts,0,54);
-    fn_800C8704(&_MiniGame_aTeamIds[0],&_MiniGame_aTeamIds[1]);
+    GameInfoGetTeamIds(&_MiniGame_aTeamIds[0],&_MiniGame_aTeamIds[1]);
     for(unsigned char k=0;pKinds[k]!=0;k++) {
         for(unsigned char i=0;i<14;i++) {
             unsigned char team=i/7;
@@ -1498,7 +1498,7 @@ void MiniGameC::AssignTeamAwards(const int *pKinds)
 {
     memset(_MiniGame_aPlayerAwards,0,168);
     memset(_MiniGame_aAwardCounts,0,54);
-    fn_800C8704(&_MiniGame_aTeamIds[0],&_MiniGame_aTeamIds[1]);
+    GameInfoGetTeamIds(&_MiniGame_aTeamIds[0],&_MiniGame_aTeamIds[1]);
     for(unsigned char k=0;pKinds[k]!=0;k++) {
         for(unsigned char team=0;team<2;team++) {
             unsigned int count=GetAwardCount(0,team);
@@ -1711,7 +1711,7 @@ int MiniGameC::CheckTeamAward(int team, int kind)
 int MiniGameC::GetTeamStat(int kind, int team)
 {
     int result=0;
-    int handle=fn_800C8744(team);
+    int handle=GameInfoGetTeamId(team);
     switch(kind) {
     case 15: {
         int a=StyleTrackerGetEventCount(team,74),b=StyleTrackerGetEventCount(team,75);
@@ -1856,7 +1856,7 @@ void MiniGame2MinuteScrmRulesC::ResetPlaySpot()
 {
     ScrmRuleSet::ResetPlaySpot();
     ScrmSetDown(1);
-    if(fn_800A2178()==0 || fn_800A2178()==11)ScrmPlaceBallForDrive(1);
+    if(PlayResultGetSummaryKind()==0 || PlayResultGetSummaryKind()==11)ScrmPlaceBallForDrive(1);
     int team=ScrmGetOffenseTeam();
     if(team!=ScrmGetSnapOffense()) {
         ScrmSetOffenseTeam(ScrmGetSnapOffense());
@@ -1872,7 +1872,7 @@ int MiniGame2MinuteScrmRulesC::GetWinner()
     int result = 2;
     int first = ScrmGetTeamScore(0);
     int second = ScrmGetTeamScore(1);
-    if (_MiniGame_b2MinuteSecondDrive && fn_8009D990(1) == 0) {
+    if (_MiniGame_b2MinuteSecondDrive && GameClockGetTimerValue(1) == 0) {
         if (first > second) {
             result = 0;
         } else if (first < second) {
@@ -1901,10 +1901,10 @@ void MiniGame2MinuteScrmRulesC::AwardWin(int team)
     }
     int score = points + 1;
     ScrmSetTeamScore(team, score);
-    fn_800C87CC(team, score);
+    GameInfoSetTeamScore(team, score);
     ClockRuleClearFlags(2048);
-    fn_8009D8CC(1);
-    fn_8009D964(1, 0);
+    GameClockStopTimer(1);
+    GameClockSetTimer(1, 0);
 }
 
 void MiniGame2MinutePreGameC::OnEnter(float dt)
@@ -1931,7 +1931,7 @@ void MiniGame2MinutePreGameC::OnUpdate(float dt)
 
 void MiniGame2MinutePreGameC::ShowIntroScreen()
 {
-    if (fn_800C1E40() == 0) {
+    if (GameRestartGetFlag() == 0) {
         MsgBoxShow("2 Minute Challenge", _MiniGame_p2MinuteIntro, "|^Done");
     }
 }
@@ -1955,41 +1955,41 @@ MiniGameDepthRecord_t _MiniGame_a2MinuteDepth[14] = {
 
 int _MiniGame_a2MinuteAwards[19] = {21, 20, 16, 15, 14, 13, 2, 1, 9, 11, 3, 7, 4, 5, 6, 8, 12, 10, 0};
 
-void MiniGame2MinuteGameEndC::vfn_03(float dt)
+void MiniGame2MinuteGameEndC::OnEnter(float dt)
 {
     ClockRuleClearFlags(2048);
-    fn_8009D8CC(1);
+    GameClockStopTimer(1);
     MiniGameGetCurrent()->UpdateRecords();
     MiniGameGetCurrent()->AssignTeamAwards(_MiniGame_a2MinuteAwards);
     UISProcessHint(gUISMainInfo, 0x8000003A, 0, 0);
-    Class_80297B90::vfn_03(dt);
+    GameEndPhase::OnEnter(dt);
 }
 
-void MiniGame2MinuteGameEndC::vfn_08()
+void MiniGame2MinuteGameEndC::OpenSummaryScreen()
 {
     PauseOpenScreen(3, 17, -1);
 }
 
-void MiniGame2MinuteGameEndC::vfn_09()
+void MiniGame2MinuteGameEndC::CloseSummaryScreen()
 {
     UISUnloadScreen(gUISMainInfo, 3, 17, 1);
 }
 
-void MiniGame2MinutePlayCallC::vfn_03(float dt)
+void MiniGame2MinutePlayCallC::OnEnter(float dt)
 {
     MiniGameBenchPlayersFrom(ScrmGetOffenseTeam(), 3);
     MiniGameBenchPlayersFrom(ScrmGetDefenseTeam(), 2);
-    if (fn_800B65A0(ScrmGetOffenseTeam()) != 255) {
-        Class_80297B50::vfn_03(dt);
+    if (PlyrCtrlGetTeamPad(ScrmGetOffenseTeam()) != 255) {
+        PlayCallPhase::OnEnter(dt);
     } else {
         BallResetToSpot();
     }
 }
 
-void MiniGame2MinutePlayCallC::vfn_04(float dt)
+void MiniGame2MinutePlayCallC::OnUpdate(float dt)
 {
-    if (fn_800B65A0(ScrmGetOffenseTeam()) != 255) {
-        Class_80297B50::vfn_04(dt);
+    if (PlyrCtrlGetTeamPad(ScrmGetOffenseTeam()) != 255) {
+        PlayCallPhase::OnUpdate(dt);
     } else {
         int team = ScrmGetOffenseTeam();
         int other = team == 0;
@@ -2001,30 +2001,30 @@ void MiniGame2MinutePlayCallC::vfn_04(float dt)
         PlayBookLoadCurrentPlay(other);
         FormationLineupApplyUser(PlayBookGetTeam(0)->mUnknown40, 0);
         FormationLineupApplyUser(PlayBookGetTeam(1)->mUnknown40, 1);
-        fn_800B3EFC(team);
-        fn_800B3EFC(other);
-        fn_800AD910(2, dt);
+        PlayCallSetupTeam(team);
+        PlayCallSetupTeam(other);
+        GamePlaySetMode(2, dt);
     }
     MiniGameGetCurrent()->UpdateCountdown();
 }
 
-void MiniGame2MinutePlayCallC::vfn_05(float dt)
+void MiniGame2MinutePlayCallC::OnExit(float dt)
 {
-    if (fn_800B65A0(ScrmGetOffenseTeam()) != 255) {
-        Class_80297B50::vfn_05(dt);
+    if (PlyrCtrlGetTeamPad(ScrmGetOffenseTeam()) != 255) {
+        PlayCallPhase::OnExit(dt);
     } else {
-        fn_8009D888(0, 10);
+        GameClockStartTimer(0, 10);
         CamGameResumeAll();
         ScrmTeamPlaceInHuddle(ScrmGetOffenseTeam());
         ScrmTeamPlaceInHuddle(ScrmGetDefenseTeam());
-        fn_8009D944(1);
-        fn_8009D944(0);
+        GameClockResumeTimer(1);
+        GameClockResumeTimer(0);
         short value = 9 - SyncRandGetRange(0, 5);
-        lbl_803EABA4->fn_800C02EC(value);
+        gPreSnapPhase->SetSnapTime(value);
     }
 }
 
-int MiniGame2MinutePlayCallC::vfn_06()
+int MiniGame2MinutePlayCallC::GetPlayCallTime()
 {
     return 10;
 }
@@ -2036,7 +2036,7 @@ void MiniGame2MinutePrePlayC::OnEnter(float dt)
     MiniGameBenchPlayersFrom(ScrmGetOffenseTeam(), 3);
     MiniGameBenchPlayersFrom(ScrmGetDefenseTeam(), 2);
     short value = 9 - SyncRandGetRange(0, 5);
-    lbl_803EABA4->fn_800C02EC(value);
+    gPreSnapPhase->SetSnapTime(value);
     Ball_t *pBall = BallGetCurrent();
     Vector_80039F5C pos;
     BallGetPosition(pBall, &pos);
@@ -2047,7 +2047,7 @@ void MiniGame2MinutePrePlayC::OnUpdate(float dt)
 {
     PreSnapPhase::OnUpdate(dt);
     MiniGameGetCurrent()->UpdateCountdown();
-    if (fn_8009D990(1) == 0) {
+    if (GameClockGetTimerValue(1) == 0) {
         ScrmEndPlay();
     }
 }
@@ -2073,7 +2073,7 @@ void MiniGame2MinuteDuringPlayC::OnUpdate(float dt)
 
 int MiniGame2MinutePostPlayC::GetResultText(char *pText)
 {
-    if (fn_8009D990(1) != 0 || _MiniGame_b2MinuteSecondDrive != 0) {
+    if (GameClockGetTimerValue(1) != 0 || _MiniGame_b2MinuteSecondDrive != 0) {
         return PostPlayPhase::GetResultText(pText);
     }
     strcpy(pText, "Switch Sides!");
@@ -2092,26 +2092,26 @@ void MiniGame2MinutePostPlayC::Finish(float dt)
     if (InGameOverlayGetState() != 4) {
         InGameOverlayReset();
     }
-    if (fn_8009D990(1)) {
-        fn_800AD910(5, dt);
+    if (GameClockGetTimerValue(1)) {
+        GamePlaySetMode(5, dt);
     } else {
         int pending = 0;
         ClockRuleClearFlags(2048);
-        fn_8009D8CC(1);
+        GameClockStopTimer(1);
         ClockRuleClearFlags(16);
         if (ScrmGetWinner() == 2) {
             if (_MiniGame_b2MinuteSecondDrive) {
                 _MiniGame_b2MinuteOvertime = 1;
             }
             if (_MiniGame_b2MinuteOvertime) {
-                fn_8009D964(1, 30);
+                GameClockSetTimer(1, 30);
             } else {
-                fn_8009D964(1, 120);
+                GameClockSetTimer(1, 120);
             }
             ScrmSetOffenseTeam(ScrmGetSnapDefense());
             ScrmPlaceBallForDrive(1);
             _MiniGame_b2MinuteSecondDrive = !_MiniGame_b2MinuteSecondDrive;
-            fn_800AD910(5, 0.0f);
+            GamePlaySetMode(5, 0.0f);
         } else {
             pending = 1;
         }
@@ -2155,12 +2155,12 @@ void MiniGame2MinuteC::Start()
     if (mpUnknown1C->mUnknown1C != 0) {
         GameOptionsSet(14, 0);
     }
-    fn_800BC51C(&mpUnknown1C->mUnknown0);
-    fn_800B3644(&mpUnknown1C->mUnknown4);
-    fn_800BFAB4(&mpUnknown1C->mUnknown8);
-    fn_800A039C(&mpUnknown1C->mUnknownC);
-    fn_800B9598(&mpUnknown1C->mUnknown10);
-    fn_800AACB8(&mpUnknown1C->mUnknown14);
+    PreGameSetPhase(&mpUnknown1C->mUnknown0);
+    PlayCallSetPhase(&mpUnknown1C->mUnknown4);
+    PreSnapSetPhase(&mpUnknown1C->mUnknown8);
+    LivePlayPhaseSetActive(&mpUnknown1C->mUnknownC);
+    PostPlaySetPhase(&mpUnknown1C->mUnknown10);
+    GameEndSetPhase(&mpUnknown1C->mUnknown14);
     mpUnknown1C->mUnknown18.ResetGame(2);
     ScrmSetRuleSet(&mpUnknown1C->mUnknown18);
     mpUnknown1C->mUnknown38 = GameOptionsGet(19);
@@ -2200,12 +2200,12 @@ void MiniGame2MinuteC::Stop()
     if (mpUnknown1C->mUnknown38 != 0) {
         GameOptionsSet(19, 1);
     }
-    fn_800BC51C(0);
-    fn_800B3644(0);
-    fn_800BFAB4(0);
-    fn_800A039C(0);
-    fn_800B9598(0);
-    fn_800AACB8(0);
+    PreGameSetPhase(0);
+    PlayCallSetPhase(0);
+    PreSnapSetPhase(0);
+    LivePlayPhaseSetActive(0);
+    PostPlaySetPhase(0);
+    GameEndSetPhase(0);
     if (mpUnknown1C->mUnknown1C != 0) {
         GameOptionsSet(14, mpUnknown1C->mUnknown1C);
     }
@@ -2219,7 +2219,7 @@ int MiniGame2MinuteC::GetPlayType(int a)
     return 2;
 }
 
-int MiniGame2MinuteC::vfn_05(int team)
+int MiniGame2MinuteC::GetActivePlayerCount(int team)
 {
     if (team == ScrmGetOffenseTeam()) {
         return 3;
@@ -2267,7 +2267,7 @@ extern "C" {
 void MiniGame2MinuteGetTeamStats(MiniGame2MinuteC *p, int team, Stats_8005C844 *pStats)
 {
     int value = 0;
-    int handle = fn_800C8744(team);
+    int handle = GameInfoGetTeamId(team);
     for (unsigned char i = 0; i < 3; i++) {
         pStats->mpPlayers[i] = PlyrFindById(p->mpUnknown1C->mUnknown20[team][i]);
     }
@@ -2324,7 +2324,7 @@ int MiniGame2MinuteC::GetTeamStat(int kind, int team)
     }
 }
 
-int MiniGame2MinuteC::vfn_21()
+int MiniGame2MinuteC::AllowsHotspotEffects()
 {
     return 0;
 }
@@ -2522,9 +2522,9 @@ void MiniGame4On4DepthEnsureDefense(const int *pValues, int *pOrder, unsigned in
 
 } /* extern "C" */
 
-void MiniGame4On4PlayCallC::vfn_03(float dt)
+void MiniGame4On4PlayCallC::OnEnter(float dt)
 {
-    Class_80297B50::vfn_03(dt);
+    PlayCallPhase::OnEnter(dt);
     MiniGameBenchPlayersFrom(0, 4);
     MiniGameBenchPlayersFrom(1, 4);
 }
@@ -2542,14 +2542,14 @@ int MiniGame4On4ScrmRulesC::AllowsPrediction()
 void MiniGame4On4PostPlayC::OnEnter(float dt)
 {
     PostPlayPhase::OnEnter(dt);
-    fn_8009D8CC(5);
+    GameClockStopTimer(5);
 }
 
 void MiniGame4On4PostPlayC::ShowResultText()
 {
     char text[32];
     int changed = PostPlayPhase::GetResultText(text);
-    if (fn_800A2178() == 14) {
+    if (PlayResultGetSummaryKind() == 14) {
         changed = 1;
         strcpy(text, _MiniGame_pTurnoverTD);
     } else if (ScrmGetOffenseTeam() != ScrmGetSnapOffense()) {
@@ -2557,14 +2557,14 @@ void MiniGame4On4PostPlayC::ShowResultText()
         strcpy(text, _MiniGame_p3PtTurnover);
     }
     if (changed) {
-        fn_800B925C(this, text);
+        PostPlayAnnounceResult(this, text);
     }
 }
 
 void MiniGame4On4PostPlayC::OnUpdate(float dt)
 {
     PostPlayPhase::OnUpdate(dt);
-    if ((unsigned char)fn_800B9A90(lbl_803EAB84)) {
+    if ((unsigned char)PostPlayIsReplayAllowed(gPostPlayPhase)) {
         if (MiniGame4On4IsPassOnly()) {
             if (!_MiniGame_b4On4InsideFive) {
                 HudShowAlert(_MiniGame_pInsideTheFive);
@@ -2579,11 +2579,11 @@ void MiniGame4On4PostPlayC::OnUpdate(float dt)
 void MiniGame4On4DuringPlayC::OnEnter(float dt)
 {
     LivePlayPhase::OnEnter(dt);
-    if (fn_800A937C() == 0) {
-        fn_8009D888(5, 0);
+    if (GamebreakerSceneIsQueued() == 0) {
+        GameClockStartTimer(5, 0);
     }
     unsigned char blocked = 0;
-    if ((fn_800A8444(0) && fn_800A8EA4(0) == 2) || (fn_800A8444(1) && fn_800A8EA4(1) == 2)) {
+    if ((GamebreakerIsActive(0) && GamebreakerGetLevel(0) == 2) || (GamebreakerIsActive(1) && GamebreakerGetLevel(1) == 2)) {
         blocked = 1;
     }
     mUnknown4 = blocked;
@@ -2593,7 +2593,7 @@ void MiniGame4On4DuringPlayC::OnUpdate(float dt)
 {
     int clear = 1;
     LivePlayPhase::OnUpdate(dt);
-    if (fn_800A937C() == 0) {
+    if (GamebreakerSceneIsQueued() == 0) {
         unsigned char i;
         for (i = 0; i <= 6; i++) {
             Object_80039F5C *pPlayer = PlyrGet(ScrmGetOffenseTeam(), i);
@@ -2605,7 +2605,7 @@ void MiniGame4On4DuringPlayC::OnUpdate(float dt)
             }
         }
         if (clear || ScrmTestPlayFlag(13) || ScrmTestPlayFlag(1)) {
-            fn_8009D8CC(5);
+            GameClockStopTimer(5);
         }
         Object_80039F5C *pCarrier = BallGetCurrentHolder();
         int special = 0;
@@ -2618,7 +2618,7 @@ void MiniGame4On4DuringPlayC::OnUpdate(float dt)
             HudShowAlert(_MiniGame_pPasserCannotRun);
         } else if (ScrmGetOffenseTeam() != ScrmGetSnapOffense()) {
             ScrmEndPlay();
-        } else if (fn_8009D990(5) == 0 && !mUnknown4) {
+        } else if (GameClockGetTimerValue(5) == 0 && !mUnknown4) {
             ScrmEndPlay();
             HudShowAlert(_MiniGame_pPassClockExpired);
         }
@@ -2631,7 +2631,7 @@ void MiniGame4On4PrePlayC::OnEnter(float dt)
     PreSnapPhase::OnEnter(dt);
     MiniGameBenchPlayersFrom(0, 4);
     MiniGameBenchPlayersFrom(1, 4);
-    fn_8009D964(5, 5);
+    GameClockSetTimer(5, 5);
 }
 
 void MiniGame4On4PreGameC::OnEnter(float dt)
@@ -2641,7 +2641,7 @@ void MiniGame4On4PreGameC::OnEnter(float dt)
     ScrmSetSetupDepth(ScrmGetOffenseTeam(), 0.0f, 0.0f);
     ScrmSetSetupDepth(ScrmGetDefenseTeam(), 3.0f, 0.0f);
     ScrmSetFirstDownInterval(ScrmGetGoalLineY());
-    fn_8009D964(5, 5);
+    GameClockSetTimer(5, 5);
     _MiniGame_b4On4InsideFive = 1;
     _MiniGame_b4On4ScreenOpen = 0;
     TutorialReleasePause();
@@ -2650,7 +2650,7 @@ void MiniGame4On4PreGameC::OnEnter(float dt)
 void MiniGame4On4PreGameC::OnUpdate(float dt)
 {
     if (MsgBoxIsClosed()) {
-        if (!_MiniGame_b4On4ScreenOpen && fn_800C1E40() == 0) {
+        if (!_MiniGame_b4On4ScreenOpen && GameRestartGetFlag() == 0) {
             UISLoadScreen(gUISMainInfo, 3, 8, 0, 0);
             _MiniGame_b4On4ScreenOpen = 1;
         }
@@ -2715,12 +2715,12 @@ void MiniGame4On4C::Start()
     } else {
         mpUnknown1C->mUnknown24 = -1;
     }
-    fn_800BC51C(&mpUnknown1C->mUnknown0);
-    fn_800B3644(&mpUnknown1C->mUnknown4);
-    fn_800BFAB4(&mpUnknown1C->mUnknown8);
-    fn_800A039C(&mpUnknown1C->mUnknownC);
-    fn_800B9598(&mpUnknown1C->mUnknown14);
-    fn_800AACB8(&mpUnknown1C->mUnknown1C);
+    PreGameSetPhase(&mpUnknown1C->mUnknown0);
+    PlayCallSetPhase(&mpUnknown1C->mUnknown4);
+    PreSnapSetPhase(&mpUnknown1C->mUnknown8);
+    LivePlayPhaseSetActive(&mpUnknown1C->mUnknownC);
+    PostPlaySetPhase(&mpUnknown1C->mUnknown14);
+    GameEndSetPhase(&mpUnknown1C->mUnknown1C);
     mpUnknown1C->mUnknown18.ResetGame(2);
     ScrmSetRuleSet(&mpUnknown1C->mUnknown18);
 }
@@ -2729,7 +2729,7 @@ void MiniGame4On4PreGameC::ShowIntroScreen()
 {
     char text[300];
 
-    if (fn_800C1E40() == 0) {
+    if (GameRestartGetFlag() == 0) {
         int value = GameOptionsGet(1);
         snprintf(text, sizeof(text), _MiniGame_p4On4Intro, value);
         MsgBoxShow("4 on 4", text, "|^Done");
@@ -2751,34 +2751,34 @@ void MiniGame4On4PreGameC::HideIntroScreen()
 
 int _MiniGame_a4On4Awards[16] = {41, 15, 14, 13, 12, 11, 9, 7, 6, 5, 4, 3, 2, 1, 10, 0};
 
-void MiniGame4On4GameEndC::vfn_03(float dt)
+void MiniGame4On4GameEndC::OnEnter(float dt)
 {
     ClockRuleClearFlags(2048);
-    fn_8009D8CC(1);
+    GameClockStopTimer(1);
     MiniGameGetCurrent()->UpdateRecords();
     MiniGameGetCurrent()->AssignTeamAwards(_MiniGame_a4On4Awards);
     UISProcessHint(gUISMainInfo, 0x8000003A, 0, 0);
-    Class_80297B90::vfn_03(dt);
+    GameEndPhase::OnEnter(dt);
 }
 
-void MiniGame4On4GameEndC::vfn_08()
+void MiniGame4On4GameEndC::OpenSummaryScreen()
 {
     PauseOpenScreen(3, 24, -1);
 }
 
-void MiniGame4On4GameEndC::vfn_09()
+void MiniGame4On4GameEndC::CloseSummaryScreen()
 {
     UISUnloadScreen(gUISMainInfo, 3, 24, 1);
 }
 
 void MiniGame4On4C::Stop()
 {
-    fn_800BC51C(0);
-    fn_800B3644(0);
-    fn_800BFAB4(0);
-    fn_800A039C(0);
-    fn_800B9598(0);
-    fn_800AACB8(0);
+    PreGameSetPhase(0);
+    PlayCallSetPhase(0);
+    PreSnapSetPhase(0);
+    LivePlayPhaseSetActive(0);
+    PostPlaySetPhase(0);
+    GameEndSetPhase(0);
     if (mpUnknown1C->mUnknown20 != 0) {
         GameOptionsSet(14, mpUnknown1C->mUnknown20);
     }
@@ -2791,17 +2791,17 @@ void MiniGame4On4C::Stop()
     mpUnknown1C = 0;
 }
 
-unsigned int MiniGame4On4C::vfn_06()
+unsigned int MiniGame4On4C::GetRosterPlayerCount()
 {
     return 7;
 }
 
-unsigned int MiniGame4On4C::vfn_04(int team)
+unsigned int MiniGame4On4C::GetTeamPlayerCount(int team)
 {
     return 7;
 }
 
-int MiniGame4On4C::vfn_05(int team)
+int MiniGame4On4C::GetActivePlayerCount(int team)
 {
     return 4;
 }
@@ -2908,7 +2908,7 @@ void MiniGame4On4GetTeamStats(MiniGameC *p, int team, Stats_8005CAE4 *pStats)
     int ids[4];
     Object_8008044C cursor;
     int id = 0;
-    int handle = fn_800C8744(team);
+    int handle = GameInfoGetTeamId(team);
     int value = 0;
     PlayerCursorOpenDefault(&cursor, 0);
     if (DepthChartGetEntry(team, 0, &id)) {
@@ -2949,11 +2949,11 @@ void MiniGame4On4GetTeamStats(MiniGameC *p, int team, Stats_8005CAE4 *pStats)
 
 } /* extern "C" */
 
-void MiniGame4On4C::vfn_14()
+void MiniGame4On4C::ResetPlayTimer()
 {
     if (MiniGameGetType() == 4) {
-        fn_8009D8CC(5);
-        fn_8009D964(5, 5);
+        GameClockStopTimer(5);
+        GameClockSetTimer(5, 5);
     }
 }
 
@@ -3123,7 +3123,7 @@ void MiniGameCrushCarrierStyleAward(int kind, int unused, const char *pText, int
                     }
                 }
             } else if (pBallPlayer->mUnknown560.mUnknown48) {
-                pFirst = fn_8009BCE8(&pBallPlayer->mUnknown560.mUnknown48);
+                pFirst = PlyrRefGetPlayer(&pBallPlayer->mUnknown560.mUnknown48);
                 MiniGameCrushCarrierAddStat(MiniGameGetCurrent(), pFirst, 0, 1);
             }
         }
@@ -3249,29 +3249,29 @@ MiniGameDepthRecord_t _MiniGame_aCrushCarrierDepth[1] = {
 
 int _MiniGame_aCrushCarrierAwards[19] = {26, 19, 16, 17, 18, 22, 23, 24, 25, 1, 3, 4, 5, 6, 7, 8, 9, 10, 0};
 
-void MiniGameCrushCarrierGameEndC::vfn_03(float dt)
+void MiniGameCrushCarrierGameEndC::OnEnter(float dt)
 {
     ClockRuleClearFlags(2048);
-    fn_8009D8CC(1);
+    GameClockStopTimer(1);
     UISProcessHint(gUISMainInfo, 0x8000003A, 0, 0);
     MiniGameGetCurrent()->UpdateRecords();
     MiniGameGetCurrent()->AssignPlayerAwards(_MiniGame_aCrushCarrierAwards);
-    Class_80297B90::vfn_03(dt);
+    GameEndPhase::OnEnter(dt);
 }
 
-void MiniGameCrushCarrierGameEndC::vfn_08()
+void MiniGameCrushCarrierGameEndC::OpenSummaryScreen()
 {
     PauseOpenScreen(3, 18, -1);
 }
 
-void MiniGameCrushCarrierGameEndC::vfn_09()
+void MiniGameCrushCarrierGameEndC::CloseSummaryScreen()
 {
     UISUnloadScreen(gUISMainInfo, 3, 18, 1);
 }
 
 int MiniGameCrushCarrierRulesC::GetWinner()
 {
-    if (fn_8009D990(1) == 0) {
+    if (GameClockGetTimerValue(1) == 0) {
         return 1;
     }
     return 2;
@@ -3311,7 +3311,7 @@ void MiniGameCrushCarrierRulesC::AwardWin(int team)
         }
     }
     MiniGameCrushCarrierSortScoreUp(i);
-    fn_8009D964(1, 0);
+    GameClockSetTimer(1, 0);
 }
 
 void MiniGameCrushCarrierPreGameC::OnEnter(float dt)
@@ -3358,7 +3358,7 @@ void MiniGameCrushCarrierPreGameC::OnEnter(float dt)
             Object_80039F5C *pCarrier = PlyrFindByRole(1, 0, 0);
             table.FindColumnInt('DIGP', pCarrier->mUnknown2908, 0, 0);
             int other = table.GetColumnInt('DIOP');
-            PortDbSetControlledPlayer(fn_800B65A0(1), other);
+            PortDbSetControlledPlayer(PlyrCtrlGetTeamPad(1), other);
             Object_80039F5C *pFirst = PlyrGet(1, 0);
             if (pCarrier != pFirst) {
                 MiniGameSwapPlayers(pCarrier, pFirst);
@@ -3402,12 +3402,12 @@ void MiniGameCrushCarrierPreGameC::OnEnter(float dt)
     HudSetScoreTableHeaders("Player", "Points");
     HudPost3AOff();
     FieldLinesEnable(0);
-    fn_800A8738(1);
+    GamebreakerSetDisabled(1);
 }
 
 void MiniGameCrushCarrierPreGameC::EnterFirstPhase(float dt)
 {
-    fn_800AD910(2, dt);
+    GamePlaySetMode(2, dt);
 }
 
 void MiniGameCrushCarrierPreGameC::OnExit()
@@ -3429,7 +3429,7 @@ void MiniGameCrushCarrierPreGameC::OnUpdate(float dt)
 
 void MiniGameCrushCarrierPreGameC::ShowIntroScreen()
 {
-    if (fn_800C1E40() == 0) {
+    if (GameRestartGetFlag() == 0) {
         MsgBoxShow("Crush the Carrier", _MiniGame_pCrushCarrierIntro, "|^Done");
     }
 }
@@ -3441,10 +3441,10 @@ void MiniGameCrushCarrierPrePlayC::AssignControlledPlayers()
         if (pPlayer) {
             unsigned char port = MiniGameCrushCarrierGetData(MiniGameGetCurrent())->mpUnknown34[i].mUnknown8;
             if (port != 255) {
-                fn_800B6474(port, pPlayer->mIdBytes[2]);
-                fn_800B6714(pPlayer, port);
+                PlyrCtrlSetPadTeam(port, pPlayer->mIdBytes[2]);
+                PlyrCtrlAssignPad(pPlayer, port);
             } else {
-                fn_800B6658(pPlayer);
+                PlyrCtrlReleasePlayer(pPlayer);
             }
         }
     }
@@ -3474,11 +3474,11 @@ void MiniGameCrushCarrierPrePlayC::OnUpdate(float dt)
     if (mUnknown4) {
         mUnknown4 = 0;
         PlayerMoveResetAll();
-        fn_800B14E4();
+        GameEventClear();
         DivotRestartRecords();
         AudmonEventClear();
         ClockRuleSnap();
-        fn_800C9FC0();
+        TurboResetForPlay();
         MiniGameGetCurrent()->UpdateCountdown();
     }
     if (InGameOverlayGetState() == 3 || InGameOverlayGetState() == 4) {
@@ -3486,7 +3486,7 @@ void MiniGameCrushCarrierPrePlayC::OnUpdate(float dt)
             InGameOverlayReset();
             PauseUnblock();
         }
-        fn_800AD910(3, dt);
+        GamePlaySetMode(3, dt);
     }
 }
 
@@ -3554,25 +3554,25 @@ void MiniGameCrushCarrierDuringPlayC::OnUpdate(float dt)
         if (!mUnknown4) {
             mUnknown4 = 1;
             BallGetPosition(BallGetCurrent(), &pos);
-            Record_800B15FC *pRecord = fn_800B15FC();
+            Record_800B15FC *pRecord = GameEventNewRecord();
             pRecord->mUnknown14 = 3;
             pRecord->mUnknownC = pos.mX;
             pRecord->mUnknown10 = pos.mY;
             pRecord->mUnknown4 = 1;
-            fn_800B1508();
-            pRecord = fn_800B15FC();
+            GameEventCommit();
+            pRecord = GameEventNewRecord();
             pRecord->mUnknownC = pos.mX;
             pRecord->mUnknown10 = pos.mY;
-            fn_8009BD2C(pCarrier, &pRecord->mUnknown0);
+            PlyrRefSetPlayer(pCarrier, &pRecord->mUnknown0);
             pRecord->mUnknown14 = 4;
-            fn_800B1508();
+            GameEventCommit();
         }
     } else if (mUnknown4) {
         mUnknown4 = 0;
         StyleTrackerEndPlay();
     }
     LivePlayPhase::OnUpdate(dt);
-    fn_800B14E4();
+    GameEventClear();
     if (ScrmIsNotReplay() == 0) {
         BallGetPosition(BallGetCurrent(), &pos);
         if (pCarrier) {
@@ -3591,7 +3591,7 @@ void MiniGameCrushCarrierDuringPlayC::OnUpdate(float dt)
             ScrmSetPlayFlag(3, 1);
             ScrmEndPlay();
         }
-        if (!fn_8009D990(1)) {
+        if (!GameClockGetTimerValue(1)) {
             ScrmSetPlayTurnovers(1);
             ScrmEndPlay();
             StyleTrackerEndPlay();
@@ -3600,11 +3600,11 @@ void MiniGameCrushCarrierDuringPlayC::OnUpdate(float dt)
     MiniGameGetCurrent()->UpdateCountdown();
     RefreshSixPlayerScoreRows(this);
     if (BallStateGet(BallGetCurrent(), 0) == 1 && !_MiniGame_pCrushCarrierHolder) {
-        int time = fn_8009D990(1);
+        int time = GameClockGetTimerValue(1);
         _MiniGame_pCrushCarrierHolder = BallGetCurrentHolder();
         _MiniGame_iCrushCarrierHoldStart = time;
     } else if (BallStateGet(BallGetCurrent(), 0) != 1 && _MiniGame_pCrushCarrierHolder) {
-        unsigned int time = _MiniGame_iCrushCarrierHoldStart - fn_8009D990(1);
+        unsigned int time = _MiniGame_iCrushCarrierHoldStart - GameClockGetTimerValue(1);
         Object_80039F5C *pPlayer = _MiniGame_pCrushCarrierHolder;
         MiniGameCrushCarrierAddStat(MiniGameGetCurrent(), pPlayer, 8, time);
         MiniGameCrushCarrierAddStat(MiniGameGetCurrent(), pPlayer, 7, 1);
@@ -3622,8 +3622,8 @@ void MiniGameCrushCarrierPostPlayC::OnEnter(float dt)
     Object_80039F5C *pPlayer = PlyrGet(1, 0);
     mpUnknown4 = BallGetCurrentHolder();
     mUnknown12 = 0;
-    fn_8009D8CC(1);
-    if (fn_8009D990(1)) {
+    GameClockStopTimer(1);
+    if (GameClockGetTimerValue(1)) {
         if (ScrmTestPlayFlag(3)) {
             unsigned int best = 0xFFFFFFFF;
             mUnknown12 = 1;
@@ -3654,7 +3654,7 @@ void MiniGameCrushCarrierPostPlayC::OnEnter(float dt)
         } else if (ScrmTestPlayFlag(3)) {
             mUnknown12 = 1;
         }
-        if (!fn_8009D990(1)) {
+        if (!GameClockGetTimerValue(1)) {
             mUnknown12 = 0;
         }
         if (mUnknown12) {
@@ -3668,7 +3668,7 @@ void MiniGameCrushCarrierPostPlayC::OnEnter(float dt)
 void MiniGameCrushCarrierPostPlayC::OnExit()
 {
     PostPlayPhase::OnExit();
-    if (fn_8009D990(1)) {
+    if (GameClockGetTimerValue(1)) {
         MiniGameSwapPlayers(PlyrGet(1, 0), mpUnknown4);
         if (mUnknown12) {
             PlyrMgrClearStates();
@@ -3697,8 +3697,8 @@ int MiniGameCrushCarrierPostPlayC::IsFinished(int busy)
 
 void MiniGameCrushCarrierPostPlayC::Finish(float dt)
 {
-    if (fn_8009D990(1)) {
-        fn_800AD910(2, dt);
+    if (GameClockGetTimerValue(1)) {
+        GamePlaySetMode(2, dt);
     } else {
         ClockRuleEndPeriod();
     }
@@ -3727,11 +3727,11 @@ void MiniGameCrushCarrierC::Start()
     _MiniGame_pCrushCarrierHolder = 0;
     pBlock->mpUnknown34 = new (0) MiniGameCrushCarrierScore[6];
     ScrmSetRuleSet(&mpUnknown1C->mUnknown0);
-    fn_800BC51C(&mpUnknown1C->mUnknown4);
-    fn_800BFAB4(&mpUnknown1C->mUnknown8);
-    fn_800A039C(&mpUnknown1C->mUnknown10);
-    fn_800B9598(&mpUnknown1C->mUnknown18);
-    fn_800AACB8(&mpUnknown1C->mUnknown28);
+    PreGameSetPhase(&mpUnknown1C->mUnknown4);
+    PreSnapSetPhase(&mpUnknown1C->mUnknown8);
+    LivePlayPhaseSetActive(&mpUnknown1C->mUnknown10);
+    PostPlaySetPhase(&mpUnknown1C->mUnknown18);
+    GameEndSetPhase(&mpUnknown1C->mUnknown28);
     mpUnknown1C->mUnknown2C = GameOptionsGet(14);
     if (mpUnknown1C->mUnknown2C != 1) {
         GameOptionsSet(14, 1);
@@ -3740,7 +3740,7 @@ void MiniGameCrushCarrierC::Start()
 
 void MiniGameCrushCarrierC::Stop()
 {
-    fn_800A8738(0);
+    GamebreakerSetDisabled(0);
     if (mpUnknown1C->mUnknown2C != 1) {
         GameOptionsSet(14, mpUnknown1C->mUnknown2C);
     }
@@ -3752,11 +3752,11 @@ void MiniGameCrushCarrierC::Stop()
     }
     StyleTrackerSetAwardCallback(0);
     ScrmSetRuleSet(0);
-    fn_800BC51C(0);
-    fn_800BFAB4(0);
-    fn_800A039C(0);
-    fn_800B9598(0);
-    fn_800AACB8(0);
+    PreGameSetPhase(0);
+    PreSnapSetPhase(0);
+    LivePlayPhaseSetActive(0);
+    PostPlaySetPhase(0);
+    GameEndSetPhase(0);
     delete[] mpUnknown1C->mpUnknown34;
     delete mpUnknown1C;
     mpUnknown1C = 0;
@@ -3771,7 +3771,7 @@ MiniGameCrushCarrierData *MiniGameCrushCarrierGetData(MiniGameC *p)
 
 } /* extern "C" */
 
-int MiniGameCrushCarrierC::vfn_05(int team)
+int MiniGameCrushCarrierC::GetActivePlayerCount(int team)
 {
     if (team == 0) {
         return 5;
@@ -4087,7 +4087,7 @@ int MiniGameCrushCarrierC::IsBestPlayerStat(int kind, int team, int index, Objec
     return answer;
 }
 
-int MiniGameCrushCarrierC::vfn_21()
+int MiniGameCrushCarrierC::AllowsHotspotEffects()
 {
     return 0;
 }
@@ -4108,7 +4108,7 @@ int MiniGameCrushCarrierGetUserRank(MiniGameCrushCarrierC *p)
 
 void MiniGameJumpBallPickLandingSpot(FieldPoint_t *p)
 {
-    float width = fn_800A32B4();
+    float width = StadiumGetSidelineX();
     float originY = ScrmGetBallSpot().mY;
     if (!(width <= 6.0f)) {
         width = 6.0f;
@@ -4164,7 +4164,7 @@ void MiniGameJumpBallRulesC::AwardWin(int value)
         MiniGameJumpBallGetTable()->mEntries[0].mUnknown8 += count;
     } else {
         MiniGameJumpBallGetTable()->mEntries[0].mUnknown8++;
-        fn_8009D964(1, 0);
+        GameClockSetTimer(1, 0);
     }
     if (gMiniGameJumpBall.mUnknown40 == 1) {
         unsigned int n = MiniGameJumpBallGetTable()->mCount;
@@ -4207,7 +4207,7 @@ void MiniGameJumpBallRulesC::EndPlay()
 
 void MiniGameJumpBallPreGameC::OnEnter(float dt)
 {
-    fn_800A8738(1);
+    GamebreakerSetDisabled(1);
     ScrmSetOffenseTeam(0);
     PreGamePhase::OnEnter(dt);
     HudSetScoreTableRows(4);
@@ -4307,7 +4307,7 @@ void MiniGameJumpBallPreGameC::OnExit()
 
 void MiniGameJumpBallPreGameC::ShowIntroScreen()
 {
-    if (fn_800C1E40() == 0) {
+    if (GameRestartGetFlag() == 0) {
         MsgBoxShow("Jump Ball Battle", _MiniGame_pJumpBallIntro, "|^Done");
     }
 }
@@ -4318,7 +4318,7 @@ void MiniGameJumpBallPreGameC::HideIntroScreen()
 
 void MiniGameJumpBallPreGameC::EnterFirstPhase(float value)
 {
-    fn_800AD910(2, value);
+    GamePlaySetMode(2, value);
 }
 
 void MiniGameJumpBallPrePlayC::OnEnter(float dt)
@@ -4343,7 +4343,7 @@ void MiniGameJumpBallPrePlayC::OnEnter(float dt)
 
 void MiniGameJumpBallPrePlayC::OnUpdate(float dt)
 {
-    fn_800AD910(3, dt);
+    GamePlaySetMode(3, dt);
     if (gMiniGameJumpBall.mUnknown36 != 0) {
         MiniGameGetCurrent()->UpdateCountdown();
     }
@@ -4358,10 +4358,10 @@ void MiniGameJumpBallPrePlayC::AssignControlledPlayers()
         if (pPlayer) {
             unsigned char value = MiniGameJumpBallGetTable()->mEntries[i].mUnknown12;
             if (value != 255 && MiniGameJumpBallGetTable()->mEntries[i].mUnknown13 == 0) {
-                fn_800B6474(value, pPlayer->mIdBytes[2]);
-                fn_800B6714(pPlayer, value);
+                PlyrCtrlSetPadTeam(value, pPlayer->mIdBytes[2]);
+                PlyrCtrlAssignPad(pPlayer, value);
             } else {
-                fn_800B6658(pPlayer);
+                PlyrCtrlReleasePlayer(pPlayer);
             }
         }
     }
@@ -4395,7 +4395,7 @@ void MiniGameJumpBallDuringPlayC::OnUpdate(float dt)
         }
     }
     if (gMiniGameJumpBall.mUnknown36) {
-        int time = fn_8009D990(1);
+        int time = GameClockGetTimerValue(1);
         if (time != _MiniGame_iJumpBallLastSecond && (unsigned int)time <= 5) {
             _MiniGame_iJumpBallLastSecond = time;
             AudmonEventPost(20, 0);
@@ -4407,7 +4407,7 @@ void MiniGameJumpBallDuringPlayC::OnUpdate(float dt)
     }
     unsigned int count = BallsGetCount();
     int noneFree = 1;
-    fn_800B14E4();
+    GameEventClear();
     for (unsigned int k = 0; k <= 3; k++) {
         Object_80039F5C *pPlayer = PlyrGet(1, k);
         Ball_t *pHeld = BallFindHeldBy(pPlayer);
@@ -4662,7 +4662,7 @@ void MiniGameJumpBallPostPlayC::Finish(float dt)
         InGameOverlayReset();
     }
     if (ScrmGetWinner() == 2) {
-        fn_800AD910(2, dt);
+        GamePlaySetMode(2, dt);
     } else {
         ClockRuleEndPeriod();
     }
@@ -4674,7 +4674,7 @@ void MiniGameJumpBallPostPlayC::SetupCamera()
 
 int MiniGameJumpBallPostPlayC::GetBusy(float dt)
 {
-    fn_8009B924();
+    CelebrationBlocksStopAll();
     return 0;
 }
 
@@ -4685,12 +4685,12 @@ MiniGameDepthRecord_t _MiniGame_aJumpBallDepth[2] = {
 
 int _MiniGame_aJumpBallAwards[12] = {17, 33, 19, 18, 30, 27, 28, 29, 31, 32, 10, 0};
 
-void MiniGameJumpBallGameEndC::vfn_03(float dt)
+void MiniGameJumpBallGameEndC::OnEnter(float dt)
 {
     unsigned int i;
 
     ClockRuleClearFlags(2048);
-    fn_8009D8CC(1);
+    GameClockStopTimer(1);
     for (i = 0; i < 4; i++) {
         PlyrFindById(MiniGameJumpBallGetTable()->mEntries[i].mUnknown0)->mUnknown9[2] = 1;
     }
@@ -4700,15 +4700,15 @@ void MiniGameJumpBallGameEndC::vfn_03(float dt)
     if (StoryEventsGetCurrentEvent()) {
         StoryEventsSetRewardPenalty(MiniGameJumpBallGetUserRank(&gMiniGameJumpBall));
     }
-    Class_80297B90::vfn_03(dt);
+    GameEndPhase::OnEnter(dt);
 }
 
-void MiniGameJumpBallGameEndC::vfn_08()
+void MiniGameJumpBallGameEndC::OpenSummaryScreen()
 {
     PauseOpenScreen(3, 19, -1);
 }
 
-void MiniGameJumpBallGameEndC::vfn_09()
+void MiniGameJumpBallGameEndC::CloseSummaryScreen()
 {
     UISUnloadScreen(gUISMainInfo, 3, 19, 1);
 }
@@ -4751,11 +4751,11 @@ void MiniGameJumpBallC::Start()
         SyncStateCommit(pHandle);
     }
     ScrmSetRuleSet(&mpUnknown1C->mUnknown32);
-    fn_800BC51C(&mpUnknown1C->mUnknown0);
-    fn_800BFAB4(&mpUnknown1C->mUnknown8);
-    fn_800A039C(&mpUnknown1C->mUnknown12);
-    fn_800B9598(&mpUnknown1C->mUnknown24);
-    fn_800AACB8(&mpUnknown1C->mUnknown28);
+    PreGameSetPhase(&mpUnknown1C->mUnknown0);
+    PreSnapSetPhase(&mpUnknown1C->mUnknown8);
+    LivePlayPhaseSetActive(&mpUnknown1C->mUnknown12);
+    PostPlaySetPhase(&mpUnknown1C->mUnknown24);
+    GameEndSetPhase(&mpUnknown1C->mUnknown28);
     mpUnknown1C->mpUnknown36->mUnknown116 = GameOptionsGet(19);
     if (mpUnknown1C->mpUnknown36->mUnknown116 != 0) {
         GameOptionsSet(19, 0);
@@ -4769,11 +4769,11 @@ void MiniGameJumpBallC::Stop()
     if (mpUnknown1C->mpUnknown36->mUnknown116 != 0) {
         GameOptionsSet(19, 1);
     }
-    fn_800BC51C(0);
-    fn_800BFAB4(0);
-    fn_800A039C(0);
-    fn_800B9598(0);
-    fn_800AACB8(0);
+    PreGameSetPhase(0);
+    PreSnapSetPhase(0);
+    LivePlayPhaseSetActive(0);
+    PostPlaySetPhase(0);
+    GameEndSetPhase(0);
     if (mpUnknown1C->mpUnknown36->mUnknown120 != 0) {
         GameOptionsSet(14, mpUnknown1C->mpUnknown36->mUnknown120);
     }
@@ -4843,7 +4843,7 @@ void MiniGameJumpBallEliminate(MiniGameJumpBallC *p, unsigned int index, unsigne
     p->mpUnknown1C->mpUnknown36->mCount--;
     p->mpUnknown1C->mpUnknown36->mUnknown119--;
     pPlayer = PlyrFindById(p->mpUnknown1C->mpUnknown36->mEntries[index].mUnknown0);
-    fn_800B6658(pPlayer);
+    PlyrCtrlReleasePlayer(pPlayer);
     if (value) {
         pOther = PlyrGet(1, p->mpUnknown1C->mpUnknown36->mCount);
         if (pOther != pPlayer) {
@@ -4868,7 +4868,7 @@ void MiniGameJumpBallCheckRoundEnd(MiniGameJumpBallC *p)
     JumpBallScoreEntry_t *pEntries;
     JumpBallScoreEntry_t *pRows;
 
-    if ((p->mUnknown36 != 0 && fn_8009D990(1) == 0) ||
+    if ((p->mUnknown36 != 0 && GameClockGetTimerValue(1) == 0) ||
         (p->mUnknown32 != 0 &&
          p->mpUnknown1C->mpUnknown36->mEntries[0].mUnknown10 +
                  p->mpUnknown1C->mpUnknown36->mEntries[0].mUnknown8 * 2 >= p->mUnknown32)) {
@@ -4932,8 +4932,8 @@ void MiniGameJumpBallCheckRoundEnd(MiniGameJumpBallC *p)
         pRows[i].mUnknown10 = 0;
     }
     ClockRuleClearFlags(0x800);
-    fn_8009D8CC(1);
-    fn_8009D964(1, fn_8009D9A8(1));
+    GameClockStopTimer(1);
+    GameClockSetTimer(1, GameClockGetTimerStart(1));
     pState = &p->mpUnknown1C->mUnknown12;
     pState->mUnknown9 = 1;
     pState->mUnknown8 = 0;
@@ -5328,7 +5328,7 @@ int MiniGameJumpBallC::CheckAward(int team, int index, Object_80039F5C *pPlayer,
     return result;
 }
 
-int MiniGameJumpBallC::vfn_05(int team)
+int MiniGameJumpBallC::GetActivePlayerCount(int team)
 {
     if (team == 0) {
         return mpUnknown1C ? mpUnknown1C->mpUnknown36->mUnknown119 : 3;
@@ -5336,7 +5336,7 @@ int MiniGameJumpBallC::vfn_05(int team)
     return mpUnknown1C ? mpUnknown1C->mpUnknown36->mCount : 4;
 }
 
-int MiniGameJumpBallC::vfn_21()
+int MiniGameJumpBallC::AllowsHotspotEffects()
 {
     return 0;
 }
@@ -5475,7 +5475,7 @@ int MiniGameOpenFieldRulesC::AllowsAudibles()
 {
     unsigned int count0 = 0;
     unsigned int count1 = 0;
-    int mode = MiniGameGetCurrent()->vfn_05(0);
+    int mode = MiniGameGetCurrent()->GetActivePlayerCount(0);
     int i;
 
     for (i = 0; i <= 6; i++) {
@@ -5499,7 +5499,7 @@ void MiniGameOpenFieldRulesC::ResetPlaySpot()
     if (ScrmGetSnapOffense() == ScrmGetOffenseTeam()) {
         a = 0;
     }
-    int kind = fn_800948E4(o);
+    int kind = AnmsGetPlayOutcome(o);
     ScrmRuleSet::ResetPlaySpot();
     if (pRules->mpUnknown52->mUnknown32 == 2) {
         pRules->mpUnknown52->mUnknown20[ScrmGetSnapOffense()]++;
@@ -5556,12 +5556,12 @@ void MiniGameOpenFieldRulesC::ResetGame(int team)
 void MiniGameOpenFieldPreGameC::OnEnter(float dt)
 {
     PreGamePhase::OnEnter(dt);
-    MiniGameGetCurrent()->vfn_14();
+    MiniGameGetCurrent()->ResetPlayTimer();
     HudSetScoreTableRows(ScrmGetActivePlayerCount(0) * 2);
     ((MiniGameOpenFieldC *)MiniGameGetCurrent())->UpdateScoreRows(0, 0);
     ((MiniGameOpenFieldC *)MiniGameGetCurrent())->UpdateScoreRows(1, 0);
     HudPost3AOff();
-    fn_800A8738(1);
+    GamebreakerSetDisabled(1);
     TutorialReleasePause();
 }
 
@@ -5595,7 +5595,7 @@ void MiniGameOpenFieldPreGameC::OnUpdate(float dt)
 
 void MiniGameOpenFieldPreGameC::ShowIntroScreen()
 {
-    if (fn_800C1E40() == 0) {
+    if (GameRestartGetFlag() == 0) {
         MsgBoxShow("Open Field Showdown", _MiniGame_pOpenFieldIntro, "|^Done");
     }
 }
@@ -5611,8 +5611,8 @@ void MiniGameOpenFieldPrePlayC::OnEnter(float dt)
 
     MiniGameLineUpPlayers();
     PreSnapPhase::OnEnter(dt);
-    MiniGameBenchPlayersFrom(0, MiniGameGetCurrent()->vfn_05(0));
-    MiniGameBenchPlayersFrom(1, MiniGameGetCurrent()->vfn_05(1));
+    MiniGameBenchPlayersFrom(0, MiniGameGetCurrent()->GetActivePlayerCount(0));
+    MiniGameBenchPlayersFrom(1, MiniGameGetCurrent()->GetActivePlayerCount(1));
     do {
         pRules->mpUnknown52->mUnknown8 = SyncRandGetRange(0, 3);
     } while (pRules->mpUnknown52->mUnknown8 == pRules->mpUnknown52->mUnknown0[team] && SyncRandGetRange(0, 100) > 20);
@@ -5625,12 +5625,12 @@ void MiniGameOpenFieldPrePlayC::OnEnter(float dt)
         HudShowAlert("Playoff Round!");
     }
     if ((unsigned int)ScrmGetActivePlayerCount(0) > 1) {
-        unsigned int value = fn_8009D990(0);
-        lbl_803EABA4->fn_800C02D4(value - 2);
-        value = fn_8009D990(0);
-        lbl_803EABA4->fn_800C02EC(value - 4);
+        unsigned int value = GameClockGetTimerValue(0);
+        gPreSnapPhase->SetPickTime(value - 2);
+        value = GameClockGetTimerValue(0);
+        gPreSnapPhase->SetSnapTime(value - 4);
     } else {
-        lbl_803EABA4->fn_800C02EC(39);
+        gPreSnapPhase->SetSnapTime(39);
     }
     BallResetToSpot();
     Ball_t *pBall = BallGetCurrent();
@@ -5644,8 +5644,8 @@ void MiniGameOpenFieldPrePlayC::AssignControlledPlayers()
     PreSnapPhase::AssignControlledPlayers();
     int team = ScrmGetOffenseTeam();
     unsigned char kind = PortDbCountSidePlayers(team);
-    unsigned char first = fn_800B65A0(team);
-    unsigned char second = fn_800B65D0(team);
+    unsigned char first = PlyrCtrlGetTeamPad(team);
+    unsigned char second = PlyrCtrlFindOtherTeamPad(team);
     Object_80039F5C *p0 = PlyrGet(team, 0);
     Object_80039F5C *p1 = PlyrGet(team, 1);
 
@@ -5659,19 +5659,19 @@ void MiniGameOpenFieldPrePlayC::AssignControlledPlayers()
             mUnknown20[team][1] = second;
         }
         if (mpUnknown4[team][0] == p0->mpUnknown4 || mUnknown20[team][0] != first) {
-            fn_800B6714(p0, first);
-            fn_800B6714(p1, second);
-            fn_800B65C0(team, first);
+            PlyrCtrlAssignPad(p0, first);
+            PlyrCtrlAssignPad(p1, second);
+            PlyrCtrlSetTeamPad(team, first);
         } else {
-            fn_800B6714(p1, first);
-            fn_800B6714(p0, second);
-            fn_800B65C0(team, second);
+            PlyrCtrlAssignPad(p1, first);
+            PlyrCtrlAssignPad(p0, second);
+            PlyrCtrlSetTeamPad(team, second);
         }
     }
     team = ScrmGetDefenseTeam();
     kind = PortDbCountSidePlayers(team);
-    first = fn_800B65A0(team);
-    second = fn_800B65D0(team);
+    first = PlyrCtrlGetTeamPad(team);
+    second = PlyrCtrlFindOtherTeamPad(team);
     p0 = PlyrGet(team, 0);
     p1 = PlyrGet(team, 1);
     if (kind == 2) {
@@ -5683,9 +5683,9 @@ void MiniGameOpenFieldPrePlayC::AssignControlledPlayers()
             mpUnknown4[team][1] = p1->mpUnknown4;
             mUnknown20[team][1] = second;
         }
-        fn_800B6714(p0, first);
-        fn_800B6714(p1, second);
-        fn_800B65C0(team, first);
+        PlyrCtrlAssignPad(p0, first);
+        PlyrCtrlAssignPad(p1, second);
+        PlyrCtrlSetTeamPad(team, first);
     }
     // FAKEMATCH: dead debug output; the target keeps these two format strings in .rodata with no code using them
     if (0) {
@@ -5694,11 +5694,11 @@ void MiniGameOpenFieldPrePlayC::AssignControlledPlayers()
     }
 }
 
-void MiniGameOpenFieldPlayCallC::vfn_03(float dt)
+void MiniGameOpenFieldPlayCallC::OnEnter(float dt)
 {
 }
 
-void MiniGameOpenFieldPlayCallC::vfn_04(float dt)
+void MiniGameOpenFieldPlayCallC::OnUpdate(float dt)
 {
     int team = ScrmGetOffenseTeam();
     int other = !team;
@@ -5706,20 +5706,20 @@ void MiniGameOpenFieldPlayCallC::vfn_04(float dt)
 
     PlayBookSetFormationType(team, 1);
     PlayBookSetFormationType(other, 11);
-    PlayBookSetIndices(team, 0, 0, fn_800B65A0(team) == 255 ? flag : 0);
+    PlayBookSetIndices(team, 0, 0, PlyrCtrlGetTeamPad(team) == 255 ? flag : 0);
     PlayBookLoadCurrentPlay(team);
     FormationLineupApplyUser(PlayBookGetTeam(team)->mUnknown40, team);
     PlayBookSetIndices(other, 0, 0, 0);
     PlayBookLoadCurrentPlay(other);
-    fn_800B3EFC(team);
-    fn_800B3EFC(other);
+    PlayCallSetupTeam(team);
+    PlayCallSetupTeam(other);
     PlayBookLoadAudibles(ScrmGetOffenseTeam());
-    fn_800AD910(2, dt);
+    GamePlaySetMode(2, dt);
 }
 
-void MiniGameOpenFieldPlayCallC::vfn_05(float dt)
+void MiniGameOpenFieldPlayCallC::OnExit(float dt)
 {
-    fn_8009D888(0, 10);
+    GameClockStartTimer(0, 10);
     CamGameResumeAll();
     ScrmTeamPlaceInHuddle(ScrmGetOffenseTeam());
     ScrmTeamPlaceInHuddle(ScrmGetDefenseTeam());
@@ -5731,14 +5731,14 @@ void MiniGameOpenFieldDuringPlayC::OnEnter(float dt)
 {
     LivePlayPhase::OnEnter(dt);
     mUnknown4 = 0;
-    fn_8009D888(5, 0);
+    GameClockStartTimer(5, 0);
 }
 
 void MiniGameOpenFieldDuringPlayC::OnUpdate(float dt)
 {
     LivePlayPhase::OnUpdate(dt);
     if (ScrmIsNotReplay() == 0) {
-        if (fn_8009D990(5) == 0) {
+        if (GameClockGetTimerValue(5) == 0) {
             HudShowAlert("Time Expired");
             ScrmEndPlay();
         } else {
@@ -5746,11 +5746,11 @@ void MiniGameOpenFieldDuringPlayC::OnUpdate(float dt)
 
             if (ScrmGetPlayTurnovers() % 2 != (mUnknown4 & 1)) {
                 mUnknown4++;
-                fn_8009D8CC(5);
-                fn_8009D964(5, 20);
-                fn_8009D888(5, 0);
+                GameClockStopTimer(5);
+                GameClockSetTimer(5, 20);
+                GameClockStartTimer(5, 0);
             }
-            value = fn_8009D990(5);
+            value = GameClockGetTimerValue(5);
             if (value != _MiniGame_iOpenFieldLastSecond) {
                 _MiniGame_iOpenFieldLastSecond = value;
                 if (value <= 5) {
@@ -5764,7 +5764,7 @@ void MiniGameOpenFieldDuringPlayC::OnUpdate(float dt)
 void MiniGameOpenFieldDuringPlayC::OnExit()
 {
     LivePlayPhase::OnExit();
-    fn_8009D8CC(5);
+    GameClockStopTimer(5);
 }
 
 int MiniGameOpenFieldPostPlayC::GetResultText(char *pText)
@@ -5772,7 +5772,7 @@ int MiniGameOpenFieldPostPlayC::GetResultText(char *pText)
     char touchdown[10] = "Touchdown";
     char defensive[13] = "Defensive TD";
     int result = 0;
-    int kind = fn_800A2178();
+    int kind = PlayResultGetSummaryKind();
 
     if (kind == 0) {
         StyleTrackerOnTouchdown();
@@ -5797,22 +5797,22 @@ int _MiniGame_aOpenFieldSlotOrder[14] = {1, 11, 12, 13, 9, 10, 2, 3, 0, 7, 8, 4,
 
 int _MiniGame_aOpenFieldAwards[22] = {37, 39, 35, 16, 34, 36, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 14, 15, 0, 0};
 
-void MiniGameOpenFieldGameEndC::vfn_03(float dt)
+void MiniGameOpenFieldGameEndC::OnEnter(float dt)
 {
     ClockRuleClearFlags(2048);
-    fn_8009D8CC(1);
+    GameClockStopTimer(1);
     MiniGameGetCurrent()->UpdateRecords();
     MiniGameGetCurrent()->AssignPlayerAwards(_MiniGame_aOpenFieldAwards);
     UISProcessHint(gUISMainInfo, 0x8000003A, 0, 0);
-    Class_80297B90::vfn_03(dt);
+    GameEndPhase::OnEnter(dt);
 }
 
-void MiniGameOpenFieldGameEndC::vfn_08()
+void MiniGameOpenFieldGameEndC::OpenSummaryScreen()
 {
     PauseOpenScreen(3, 20, -1);
 }
 
-void MiniGameOpenFieldGameEndC::vfn_09()
+void MiniGameOpenFieldGameEndC::CloseSummaryScreen()
 {
     UISUnloadScreen(gUISMainInfo, 3, 20, 1);
 }
@@ -5855,12 +5855,12 @@ void MiniGameOpenFieldC::Start()
     if (allocate) {
         SyncStateCommit(pHandle);
     }
-    fn_800BC51C(&mpUnknown1C->mUnknown0);
-    fn_800BFAB4(&mpUnknown1C->mUnknown4);
-    fn_800B3644(&mpUnknown1C->mUnknown28);
-    fn_800A039C(&mpUnknown1C->mUnknown32);
-    fn_800B9598(&mpUnknown1C->mUnknown40);
-    fn_800AACB8(&mpUnknown1C->mUnknown48);
+    PreGameSetPhase(&mpUnknown1C->mUnknown0);
+    PreSnapSetPhase(&mpUnknown1C->mUnknown4);
+    PlayCallSetPhase(&mpUnknown1C->mUnknown28);
+    LivePlayPhaseSetActive(&mpUnknown1C->mUnknown32);
+    PostPlaySetPhase(&mpUnknown1C->mUnknown40);
+    GameEndSetPhase(&mpUnknown1C->mUnknown48);
     ScrmSetRuleSet(&mpUnknown1C->mUnknown44);
     ScrmSetDriveStartDistance(ScrmGetGoalLineY() * 2.0f - 18.0f);
     mUnknown20 = GameOptionsGet(14);
@@ -5869,12 +5869,12 @@ void MiniGameOpenFieldC::Start()
 
 void MiniGameOpenFieldC::Stop()
 {
-    fn_800BC51C(0);
-    fn_800BFAB4(0);
-    fn_800B3644(0);
-    fn_800A039C(0);
-    fn_800B9598(0);
-    fn_800AACB8(0);
+    PreGameSetPhase(0);
+    PreSnapSetPhase(0);
+    PlayCallSetPhase(0);
+    LivePlayPhaseSetActive(0);
+    PostPlaySetPhase(0);
+    GameEndSetPhase(0);
     GameOptionsSet(14, mUnknown20);
     ScrmSetRuleSet(0);
     if (IsTutorial()) {
@@ -5882,10 +5882,10 @@ void MiniGameOpenFieldC::Stop()
     }
     delete mpUnknown1C;
     mpUnknown1C = 0;
-    fn_800A8738(0);
+    GamebreakerSetDisabled(0);
 }
 
-int MiniGameOpenFieldC::vfn_05(int team)
+int MiniGameOpenFieldC::GetActivePlayerCount(int team)
 {
     return mUnknown24;
 }
@@ -6049,10 +6049,10 @@ void MiniGameOpenFieldC::UpdateScoreRows(int team, int showColors)
     }
 }
 
-void MiniGameOpenFieldC::vfn_14()
+void MiniGameOpenFieldC::ResetPlayTimer()
 {
-    fn_8009D8CC(5);
-    fn_8009D964(5, 20);
+    GameClockStopTimer(5);
+    GameClockSetTimer(5, 20);
 }
 
 int MiniGameOpenFieldC::CheckAward(int team, int index, Object_80039F5C *pPlayer, int kind)
@@ -6211,7 +6211,7 @@ int MiniGameOpenFieldGetPlayerColor(MiniGameC *p, int team, unsigned char index)
 {
     int color = 255;
 
-    if (fn_800B65A0(team) != 255) {
+    if (PlyrCtrlGetTeamPad(team) != 255) {
         if (PortDbCountSidePlayers(team) == 2) {
             Object_80039F5C *pPlayer = PlyrGet(team, index);
             MiniGameOpenFieldData *pRules = static_cast<MiniGameOpenFieldC *>(p)->mpUnknown1C;
@@ -6222,7 +6222,7 @@ int MiniGameOpenFieldGetPlayerColor(MiniGameC *p, int team, unsigned char index)
                 color = (unsigned char)pRules->mUnknown4.mUnknown20[team][index];
             }
         } else {
-            color = fn_800B65A0(team);
+            color = PlyrCtrlGetTeamPad(team);
         }
     }
     return color;
@@ -6230,7 +6230,7 @@ int MiniGameOpenFieldGetPlayerColor(MiniGameC *p, int team, unsigned char index)
 
 } /* extern "C" */
 
-int MiniGameOpenFieldC::vfn_21()
+int MiniGameOpenFieldC::AllowsHotspotEffects()
 {
     return 0;
 }
@@ -6246,7 +6246,7 @@ int MiniGameQuickStrikeRulesC::GetScoreLimit()
     int result;
 
     if (mode == 6) {
-        if (fn_800A8444(team)) {
+        if (GamebreakerIsActive(team)) {
             result = score + 2;
         } else if (score == otherScore + 6) {
             result = SyncRandGetFloat(0) < 0.5f ? otherScore + 7 : otherScore + 8;
@@ -6372,7 +6372,7 @@ void MiniGameQuickStrikePreGameC::OnUpdate(float dt)
 
 void MiniGameQuickStrikePreGameC::ShowIntroScreen()
 {
-    if (fn_800C1E40() == 0) {
+    if (GameRestartGetFlag() == 0) {
         MsgBoxShow("Quick Strike", _MiniGame_pQuickStrikeIntro, "|^Done");
     }
 }
@@ -6396,19 +6396,19 @@ void MiniGameQuickStrikeLogScore(unsigned int kind, int value, int flag)
 
 } /* extern "C" */
 
-void MiniGameQuickStrikeGameEndC::vfn_03(float dt)
+void MiniGameQuickStrikeGameEndC::OnEnter(float dt)
 {
     UISProcessHint(gUISMainInfo, 0x8000003A, 0, 0);
     MiniGameGetCurrent()->UpdateRecords();
-    Class_80297B90::vfn_03(dt);
+    GameEndPhase::OnEnter(dt);
 }
 
-void MiniGameQuickStrikeGameEndC::vfn_08()
+void MiniGameQuickStrikeGameEndC::OpenSummaryScreen()
 {
     PauseOpenScreen(3, 25, -1);
 }
 
-void MiniGameQuickStrikeGameEndC::vfn_09()
+void MiniGameQuickStrikeGameEndC::CloseSummaryScreen()
 {
     UISUnloadScreen(gUISMainInfo, 3, 25, 1);
 }
@@ -6423,8 +6423,8 @@ void MiniGameQuickStrikeC::Start()
     if (mpUnknown1C->mUnknown16 != 0) {
         GameOptionsSet(14, 0);
     }
-    fn_800BC51C(&mpUnknown1C->mObject0);
-    fn_800AACB8(&mpUnknown1C->mObject12);
+    PreGameSetPhase(&mpUnknown1C->mObject0);
+    GameEndSetPhase(&mpUnknown1C->mObject12);
     ScrmStatSetEventCallback(MiniGameQuickStrikeLogScore);
     mpUnknown1C->mObject4.ResetGame(2);
     ScrmSetRuleSet(&mpUnknown1C->mObject4);
@@ -6432,8 +6432,8 @@ void MiniGameQuickStrikeC::Start()
 
 void MiniGameQuickStrikeC::Stop()
 {
-    fn_800BC51C(0);
-    fn_800AACB8(0);
+    PreGameSetPhase(0);
+    GameEndSetPhase(0);
     if (mpUnknown1C->mUnknown16 != 0) {
         GameOptionsSet(14, mpUnknown1C->mUnknown16);
     }
@@ -6525,7 +6525,7 @@ void MiniGameQuickStrikeGetScoreRecord(MiniGameC *p, int team, int index, QuickS
 
 void MiniGameQuickStrikeGetTeamScore(MiniGameC *p, int team, int *pFirst, int *pSecond)
 {
-    *pFirst = fn_800C8744(team);
+    *pFirst = GameInfoGetTeamId(team);
     *pSecond = ScrmGetTeamScore(team);
 }
 

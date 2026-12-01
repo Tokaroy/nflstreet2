@@ -15,7 +15,7 @@
 #include "game/PlayBookDb.h"
 #include "game/TDbCompilePerformOp.h"
 #include "game/SyncStateRegister.h"
-#include "game/fn_800B65A0.h"
+#include "game/PlyrCtrlGetTeamPad.h"
 #include "game/ScrmGetBallSpot.h"
 #include "game/PlayBookTeam.h"
 #include "game/Object_80039F5C.h"
@@ -53,7 +53,7 @@ int AudibleDbSeekFormation(DbCursor *pCursor, int key);
 unsigned char AudibleDbGetPlayIndex(DbCursor *pCursor, int column);
 unsigned char PlaybookSideGetLoaded(int index);
 void PlyrAttachTeamModels(unsigned char index);
-int fn_800BA6F8(void);
+int PracticeIsActive(void);
 QueryCursor PlyrDbOpenDepthQuery(int index, unsigned short *pValues);
 void PlyrDbCloseQuery(QueryCursor cursor);
 void PlyrDbLoadTeamRecords(QueryCursor cursor, int index, unsigned short *pValues);
@@ -297,7 +297,7 @@ void PlayBookLoadCurrentPlay(int team)
     }
     PlayBookClearLoadFlags(3);
     PlayBookSetLoadFlags(flags);
-    if (ScrmGetOffenseTeam() == team && fn_800B65A0(team) == 0xFF && !fn_800BA6F8() &&
+    if (ScrmGetOffenseTeam() == team && PlyrCtrlGetTeamPad(team) == 0xFF && !PracticeIsActive() &&
         (!MiniGameIsEnabled() || MiniGameGetType() != 2)) {
         PlayAutoFlip(team);
     }
@@ -633,7 +633,7 @@ void PlayBookPickPlay(int team, int kind)
     int tag = _PlayBook_pData->mUnknown4[team].mUnknown8;
     int result[4];
 
-    if (fn_800B65A0(team) == 0xFF) {
+    if (PlyrCtrlGetTeamPad(team) == 0xFF) {
         if (kind == 14) {
             ScrmSetConversionKind(2);
             ScrmPlaceConversionBall();
@@ -765,14 +765,14 @@ int ScrmGetDefenseTeam(void);
 void PlayMotionReset(void);
 PlayBookFormation_t *PlayBookGetFormation(int team);
 void PlyrRestoreRatings(short *ratings, void *p);
-void fn_800B4798(short *ratings, int team, unsigned char index, void *p);
+void PlyrAdjustRatings(short *ratings, int team, unsigned char index, void *p);
 void GamebreakerBoostRatings(int team);
 int ScrmGetScoreGoal(int *p);
 int ScrmGetTeamScore(int team);
 int ScrmGetDown(void);
 float ScrmGetGoalLineY(void);
 float ScrmGetLineToGain(void);
-int fn_800A8444(int team);
+int GamebreakerIsActive(int team);
 void PlayBookPickPlay(int team, int kind);
 void PlayBookSelectPlayById(int team, int kind);
 int PlayBookIsAiPlay(int team, int kind, int value);
@@ -786,7 +786,7 @@ int PlayCallGetPlaybookId(void)
     switch (MiniGameGetType()) {
     case 4: return 1;
     case 3: return 4;
-    case 2: return MiniGameGetCurrent()->vfn_05(0) == 1 ? 2 : 3;
+    case 2: return MiniGameGetCurrent()->GetActivePlayerCount(0) == 1 ? 2 : 3;
     }
     return 0;
 }
@@ -809,7 +809,7 @@ void PlayCallApplyPlay(int team, int value)
                 PlaySetGetEntryRoles(pBook, i, &a, &b);
                 p->mUnknown2914 = a;
                 PlyrRestoreRatings(p->mRatings, p->mUnknown3020);
-                fn_800B4798(p->mRatings, (unsigned char)t, i, &p->mUnknown2900);
+                PlyrAdjustRatings(p->mRatings, (unsigned char)t, i, &p->mUnknown2900);
             }
             GamebreakerBoostRatings((unsigned char)t);
         }
@@ -825,8 +825,8 @@ void PlayCallFillSituation(short *p)
     pos = ScrmGetBallSpot();
     int offense = ScrmGetOffenseTeam();
     int defense = ScrmGetDefenseTeam();
-    p[15] = fn_800B65A0(offense);
-    p[16] = fn_800B65A0(defense);
+    p[15] = PlyrCtrlGetTeamPad(offense);
+    p[16] = PlyrCtrlGetTeamPad(defense);
     int value;
     if (ScrmGetScoreGoal(&value) == 0)
         p[0] = (unsigned short)value - ScrmGetTeamScore(offense);
@@ -859,7 +859,7 @@ void PlayCallFillSituation(short *p)
     p[13] = p[12] = 50;
     p[10] = *(unsigned short *)((char *)PlayBookGetPlay(offense) + 6);
     p[11] = *(unsigned short *)((char *)PlayBookGetPlay(defense) + 6);
-    if (fn_800A8444(ScrmGetDefenseTeam()))
+    if (GamebreakerIsActive(ScrmGetDefenseTeam()))
         p[14] = 1;
     else
         p[14] = 0;
@@ -901,7 +901,7 @@ int PlayCallOffenseCommand(int id, short *p, int value)
         PlayBookSelectPlayById(team, value & ~0x8000);
         PlayCallApplyPlay(team, value);
         break;
-    case 4: lbl_803EABA4->fn_800C02EC(39); break;
+    case 4: gPreSnapPhase->SetSnapTime(39); break;
     case 6: p[19] = 255; break;
     case 7: p[19] = 254; break;
     case 11:
@@ -911,22 +911,22 @@ int PlayCallOffenseCommand(int id, short *p, int value)
         break;
     case 2:
         PlayCallSetTimer(0);
-        if (fn_800B65A0(ScrmGetOffenseTeam()) == 255)
-            lbl_803EABA4->fn_800C02F8(2);
+        if (PlyrCtrlGetTeamPad(ScrmGetOffenseTeam()) == 255)
+            gPreSnapPhase->SetTempo(2);
         break;
     case 3:
         PlayCallSetTimer(1);
-        lbl_803EABA4->fn_800C02F8(1);
+        gPreSnapPhase->SetTempo(1);
         break;
     case 5:
         PlayCallSetSelectMode(1);
-        if (fn_800B65A0(ScrmGetOffenseTeam()) == 255)
-            lbl_803EABA4->fn_800C02F8(2);
+        if (PlyrCtrlGetTeamPad(ScrmGetOffenseTeam()) == 255)
+            gPreSnapPhase->SetTempo(2);
         break;
     case 12:
         PlayCallSetSelectMode(2);
-        if (fn_800B65A0(ScrmGetOffenseTeam()) == 255)
-            lbl_803EABA4->fn_800C02F8(2);
+        if (PlyrCtrlGetTeamPad(ScrmGetOffenseTeam()) == 255)
+            gPreSnapPhase->SetTempo(2);
         break;
     }
     return result;
@@ -1293,7 +1293,7 @@ extern "C" {
 int ChallengeIsActive(void);
 int GamebreakerUpdateAiTrigger(int team);
 int GamebreakerGetPlayMode(int team);
-int fn_800C8744(int team);
+int GameInfoGetTeamId(int team);
 int MiniGameIsEnabled(void);
 int PlayBookGetDatabase(int team);
 int ScrmGetDown(void);
@@ -1767,7 +1767,7 @@ void PlayTrackGetRatingBias(int team, float *pA, float *pB)
     // FAKEMATCH: the local stops -ffast-math folding * 0.02f * 0.5f into one constant
     float value;
 
-    int id = fn_800C8744(team);
+    int id = GameInfoGetTeamId(team);
     if (TDbCompilePerformOp(0, "select 'PRMT' into \x82 from 'MAET' where 'DIGT' = \x82\n", &rating, id) != 0)
         rating = 50;
 
@@ -1888,7 +1888,7 @@ void PlayTrackWeightCandidates(int team, PlayCandidate_t *pList, unsigned int co
     if (GamebreakerUpdateAiTrigger(team) && ScrmGetDown() != 6)
         PlayTrackFilterByMode(team, pList, count);
 
-    if (ChallengeIsActive() && team == ScrmGetOffenseTeam() && fn_800B65A0(team) == 0xFF) {
+    if (ChallengeIsActive() && team == ScrmGetOffenseTeam() && PlyrCtrlGetTeamPad(team) == 0xFF) {
         int mode = ChalGetCurrent()->mUnknown1B4;
         if (mode != 0)
             PlayTrackFilterByChallenge(team, pList, count, mode);
@@ -2051,35 +2051,35 @@ float PlayTrackRatePlayId(int team, int value)
 
 float PlayTrackGetPlayIdRate(void)
 {
-    if (fn_800BA6F8())
+    if (PracticeIsActive())
         return 0.0f;
     return _PlayTrack_pData->mUnknown0;
 }
 
 float PlayTrackGetResult5Rate(void)
 {
-    if (fn_800BA6F8())
+    if (PracticeIsActive())
         return 0.0f;
     return _PlayTrack_pData->mUnknown4;
 }
 
 float GetTrackerFloat8(void)
 {
-    if (fn_800BA6F8())
+    if (PracticeIsActive())
         return 0.0f;
     return _PlayTrack_pData->mUnknown8;
 }
 
 float PlayTrackGetFlag10Rate(void)
 {
-    if (fn_800BA6F8())
+    if (PracticeIsActive())
         return 0.0f;
     return _PlayTrack_pData->mUnknownC;
 }
 
 float PlayTrackGetFlag11Rate(void)
 {
-    if (fn_800BA6F8())
+    if (PracticeIsActive())
         return 0.0f;
     return _PlayTrack_pData->mUnknown10;
 }
@@ -2126,7 +2126,7 @@ void PlayTrackGetOffenseTendency(unsigned char *pOut)
 {
     unsigned int flags;
 
-    if (fn_800BA6F8()) {
+    if (PracticeIsActive()) {
         *pOut = 0;
         flags = 0;
     } else {

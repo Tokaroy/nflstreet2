@@ -11,7 +11,7 @@ void FEPlyrShutdown(void);
 void FESndInit(void);
 void FESndShutdown(void);
 void PlaDynClutLoad(void);
-void fn_8008FBA0(void);
+void PlayerAnimPreloadFiles(void);
 void PlaModelSetLodMode(int);
 void PlaModelInitPlayerModels(void);
 void PlaModelResetPlayerModels(void);
@@ -128,7 +128,7 @@ int FMMainFEInit::Init()
         ResTrackLabel("DynClutInitStart");
         PlaDynClutLoad();
         ResTrackLabel("DynClutInitFinish");
-        fn_8008FBA0();
+        PlayerAnimPreloadFiles();
     }
     LevelLightsSelectFrontEnd();
     return 1;

@@ -5,7 +5,7 @@ struct TeamPairArgs_t {
 };
 
 extern "C" {
-int fn_800C8744(int team);
+int GameInfoGetTeamId(int team);
 
 void TeamPairGetIds(int *pFirst, int *pSecond);
 int TeamPairHandleMessage(int id, TeamPairArgs_t *pArgs);
@@ -15,8 +15,8 @@ extern "C" {
 
 void TeamPairGetIds(int *pFirst, int *pSecond)
 {
-    *pFirst = fn_800C8744(1);
-    *pSecond = fn_800C8744(0);
+    *pFirst = GameInfoGetTeamId(1);
+    *pSecond = GameInfoGetTeamId(0);
 }
 
 int TeamPairHandleMessage(int id, TeamPairArgs_t *pArgs)

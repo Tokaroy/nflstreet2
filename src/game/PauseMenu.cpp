@@ -7,7 +7,7 @@
 #include "game/PauseMenu.h"
 #include "game/AudmonEvent.h"
 #include "game/GameEventFlags.h"
-#include "game/fn_800AD9B4.h"
+#include "game/GamePlayGetMode.h"
 #include <string.h>
 #include "game/fn_801D2B7C.h"
 #include "game/AnimPlayback.h"
@@ -21,7 +21,7 @@ typedef void (*PauseNotifyFn_t)(int value);
 /* Camera returned by CamGameGetCamera (defined in src/game/camgame.cpp). */
 struct GameCamera_t;
 
-/* Object at lbl_803EABA4 (declared in include/game/PreSnapPhase.h). */
+/* Object at gPreSnapPhase (declared in include/game/PreSnapPhase.h). */
 class PreSnapPhase;
 
 /* mId is also read as one word, compared with 0x10002, 0x30001 and 0x30016;
@@ -69,25 +69,25 @@ void SpchIGPauseChannel(int index);
 void SpchIGResumeChannel(int index);
 void SpchIGSetEnabled(unsigned char value);
 void AnmsQueueFlush(void);
-void fn_8009B924(void);
+void CelebrationBlocksStopAll(void);
 void CelebrationSetReplayPrompt(int a);
 unsigned char CelebrationGetReplayPrompt(void);
-int fn_800A3444(void);
-int fn_800A8444(int a);
-int fn_800A8488(int a);
+int StadiumGetVenue(void);
+int GamebreakerIsActive(int a);
+int GamebreakerIsEarned(int a);
 void GameSkillRefresh(void);
-void fn_800AD910(int a, float b);
+void GamePlaySetMode(int a, float b);
 void PenaltyCallInitOdds(void);
 void PlayCallStopHuddleScene(void);
 void PlayCallRestartHuddleScene(void);
-int fn_800B81A4(void);
+int PlyrCtrlFindUnpluggedPad(void);
 void PracticeApplyOptions(void);
-void fn_800BF658(int a);
-void fn_800BF6CC(int a);
+void PreSnapResumeLookMode(int a);
+void PreSnapCancelLookMode(int a);
 int PreSnapIsSlotLooking(int a);
 void PreSnapCloseMenus(void *p);
-void fn_800C1CA0(void);
-int fn_800C1E40(void);
+void GameRestart(void);
+int GameRestartGetFlag(void);
 int CamMainGetMode(GameCamera_t *pCamera);
 void CamMainWarpToDest(GameCamera_t *pCamera);
 void CamGameSelectCamera(int a);
@@ -167,7 +167,7 @@ void PauseResetState(void)
     _Pause_State.mPair.mHigh = 0xFFFF;
     _Pause_State.mPair.mLow = 0xFFFF;
     _Pause_State.mState = 0;
-    _Pause_State.mUnknown0 = fn_800AD9B4();
+    _Pause_State.mUnknown0 = GamePlayGetMode();
     if (_Pause_State.mUnknown132) {
         PadInputRestoreHandlers(_Pause_State.mHandlers);
         PadInputResetSlot(-1);
@@ -190,7 +190,7 @@ void PauseCameraStart(void)
     Params_80096A58 params;
 
     _Pause_State.mUnknown136 = -1;
-    if (fn_800AD9B4() == 1) {
+    if (GamePlayGetMode() == 1) {
         return;
     }
     CamGameResumeAll();
@@ -201,7 +201,7 @@ void PauseCameraStart(void)
     memset(&params, 0, sizeof(params));
     params.mUnknown40 = 0xFFFF;
     params.mUnknown42 = 0xFFFF;
-    switch (fn_800A3444()) {
+    switch (StadiumGetVenue()) {
     case 0:
         params.mUnknown0 = 13;
         break;
@@ -244,7 +244,7 @@ void PauseCameraStart(void)
     params.mUnknown20 = 2;
     params.mUnknown24 = 0;
     if (_Pause_State.mPair.mHigh != 7 && ScreenTransGetMode() != 5 && !ReplayIsRecording(gpReplay)
-        && fn_800AD9B4() != 7) {
+        && GamePlayGetMode() != 7) {
         params.mUnknown12 |= 2;
     }
     params.mUnknown12 |= 0x10;
@@ -256,7 +256,7 @@ int PauseCameraUpdate(void)
 {
     int result;
 
-    if (_Pause_State.mUnknown136 != -1 && fn_800AD9B4() != 1) {
+    if (_Pause_State.mUnknown136 != -1 && GamePlayGetMode() != 1) {
         result = AnimPlaybackUpdate(_Pause_State.mUnknown136);
         if (result) {
             CamGameProcess();
@@ -269,8 +269,8 @@ int PauseCameraUpdate(void)
 
 int PauseCameraRestore(void)
 {
-    if (!InGameIsStopped() && fn_800AD9B4() != 1) {
-        if ((fn_800C1E40() && fn_800AD9B4() == 7) || fn_800AD9B4() != 7) {
+    if (!InGameIsStopped() && GamePlayGetMode() != 1) {
+        if ((GameRestartGetFlag() && GamePlayGetMode() == 7) || GamePlayGetMode() != 7) {
             if (_Pause_State.mUnknown136 != -1) {
                 AnimPlaybackStop(_Pause_State.mUnknown136);
                 _Pause_State.mUnknown136 = -1;
@@ -280,7 +280,7 @@ int PauseCameraRestore(void)
             CamGameSetModeAll(_Pause_State.mUnknown144);
             CamMainWarpToDest(CamGameGetCamera(_Pause_State.mUnknown140));
         }
-        if (fn_800AD9B4() == 5 && !InGamePauseIsRestart() && !InGamePauseIsForfeit()) {
+        if (GamePlayGetMode() == 5 && !InGamePauseIsRestart() && !InGamePauseIsForfeit()) {
             PlayCallRestartHuddleScene();
         }
     }
@@ -308,7 +308,7 @@ void PausePollRequests(void)
                 }
             }
         }
-        int value = fn_800B81A4();
+        int value = PlyrCtrlFindUnpluggedPad();
         if (value != 0xFF && _Pause_State.mUnknown44 == 0 && enabled) {
             int args[2];
 
@@ -396,10 +396,10 @@ void PauseOpenScreenArgs(unsigned short a, unsigned short b, int c, unsigned int
     _Pause_bAltAction = 0;
     UISGameSetLastPad(c);
     UISGameLockPad(c);
-    PreSnapCloseMenus(lbl_803EABA4);
+    PreSnapCloseMenus(gPreSnapPhase);
     _Pause_bSavedSwap1 = GameEventFlagsSetFlag1(0);
     _Pause_bSavedSwap0 = GameEventFlagsSetFlag0(2);
-    _Pause_State.mUnknown0 = fn_800AD9B4();
+    _Pause_State.mUnknown0 = GamePlayGetMode();
     PadInputSaveHandlers(_Pause_State.mHandlers);
     _Pause_State.mUnknown132 = 1;
     PadInputSetDefaultHandler();
@@ -420,10 +420,10 @@ void PauseOpenScreenArgs(unsigned short a, unsigned short b, int c, unsigned int
         RumbleInitAllPorts();
     }
     if (_Pause_State.mUnknown0 == 2) {
-        if (fn_800A8488(0) && !fn_800A8444(0)) {
+        if (GamebreakerIsEarned(0) && !GamebreakerIsActive(0)) {
             HudHidePressPrompt(0);
         }
-        if (fn_800A8488(1) && !fn_800A8444(1)) {
+        if (GamebreakerIsEarned(1) && !GamebreakerIsActive(1)) {
             HudHidePressPrompt(1);
         }
     }
@@ -506,15 +506,15 @@ void PauseClose(void)
         AudmonEventPostArgs(0x72, 0, _Pause_bQuit, 0, 0);
     }
     if (_Pause_State.mUnknown0 == 2) {
-        if (fn_800A8488(0) && !fn_800A8444(0)) {
+        if (GamebreakerIsEarned(0) && !GamebreakerIsActive(0)) {
             HudShowPressPrompt(0);
         }
-        if (fn_800A8488(1) && !fn_800A8444(1)) {
+        if (GamebreakerIsEarned(1) && !GamebreakerIsActive(1)) {
             HudShowPressPrompt(1);
         }
     }
-    if (_Pause_State.mUnknown0 != fn_800AD9B4()) {
-        fn_800AD910(_Pause_State.mUnknown0, 0.0f);
+    if (_Pause_State.mUnknown0 != GamePlayGetMode()) {
+        GamePlaySetMode(_Pause_State.mUnknown0, 0.0f);
     }
     PauseResetState();
     PracticeApplyOptions();
@@ -526,9 +526,9 @@ void PauseClose(void)
         int busy = InGameIsStopped() || _Pause_bQuit || _Pause_bAltAction || _Pause_bCallOnClose;
 
         if (busy) {
-            fn_800BF6CC(1);
+            PreSnapCancelLookMode(1);
         } else {
-            fn_800BF658(1);
+            PreSnapResumeLookMode(1);
         }
     }
     for (i = 0; i < 1; i++) {
@@ -546,14 +546,14 @@ void PauseClose(void)
     if (_Pause_bQuit) {
         ReplayHandleCommand(gpReplay, 3, 0);
         if (ReplayIsHalted(gpReplay) && !ReplayIsShowing(gpReplay)) {
-            fn_8009B924();
+            CelebrationBlocksStopAll();
             AnmsQueueFlush();
             ReplayHandleControl(gpReplay, 10, PauseGetValue());
             ReplayHandleControl(gpReplay, 11, 0);
             ReplayHandleControl(gpReplay, 7, 0);
         }
     } else if (_Pause_bAltAction) {
-        fn_800C1CA0();
+        GameRestart();
     }
 }
 

@@ -25,7 +25,7 @@ float Vec3DotProduct(void *pA, void *pB);
 void Vec3CrossProduct(void *pOut, void *pA, void *pB);
 void Vec3Mat33Mul(void *pOut, void *pIn);
 float SyncRandGetFloat(int stream);
-void fn_8009BD2C(Object_80039F5C *p, int *pRef);
+void PlyrRefSetPlayer(Object_80039F5C *p, int *pRef);
 int MotionTestApproach(Object_800B26B0 *pA, Object_800B26B0 *pB, int angle, unsigned char *pHitA, unsigned char *pHitB);
 }
 

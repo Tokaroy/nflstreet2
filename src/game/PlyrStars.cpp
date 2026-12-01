@@ -10,7 +10,7 @@
 #include "game/ResLoad.h"
 #include "game/Vec3Magnitude.h"
 #include <math.h>
-#include "game/fn_800B65A0.h"
+#include "game/PlyrCtrlGetTeamPad.h"
 
 struct PlyrStar_t {
     unsigned char mUnknown0[4];
@@ -58,7 +58,7 @@ static unsigned char _PlyrStar_bBallRingEnabled = 1;
 static Object_80039F5C *_PlyrStar_pBallPlayer = 0;
 static int _PlyrStar_iReplayBits;
 Object_80039F5C *BallGetCurrentHolder(void);
-Object_80039F5C *fn_800B6544(int);
+Object_80039F5C *PlyrCtrlGetPadPlayer(int);
 int GameTextGetPadPlayer(int);
 int ConGetCurrentContext(void);
 void MatSetStack(int);
@@ -94,7 +94,7 @@ int ObjSetListObjFunc(void *, int, int, int (*)(PlyrStar_t *));
 int ObjNewInList(void *, int, int, void *);
 void ObjSetPriority(void *, int, int);
 void ObjRemoveFromList(void *, int);
-void *fn_800C47C4(void);
+void *FieldGetStaticsArchive(void);
 void ReplayRegisterChannel(void (*)(BitStream_t *),
                  void (*)(BitStream_t *, BitStream_t *, BitStream_t *, BitStream_t *, float), int,
                  const char *);
@@ -105,17 +105,17 @@ void PlyrStarClearLinks(void);
 Object_80039F5C *PlyrStarFindPlayer(int index, unsigned char *enabled) {
     PlyrStar_t *item = _PlyrStar_apRing[index];
     Object_80039F5C *current = BallGetCurrentHolder(), *player = 0;
-    if (item && (fn_800B65A0(0) != 255 || fn_800B65A0(1) != 255)) {
+    if (item && (PlyrCtrlGetTeamPad(0) != 255 || PlyrCtrlGetTeamPad(1) != 255)) {
         if (index != 8) {
             if (item->mUnknown2C != -1) {
                 if (!(item->mUnknown20 & 4)) {
-                    player = fn_800B6544(item->mUnknown2C);
+                    player = PlyrCtrlGetPadPlayer(item->mUnknown2C);
                     if (player && (player->mpUnknown4->mUnknown20 & 1) && !(player->mFlags & 0x400))
                         player = 0;
                 } else {
-                    Object_80039F5C *linked = fn_8009BCE8(&item->mUnknown104);
+                    Object_80039F5C *linked = PlyrRefGetPlayer(&item->mUnknown104);
                     if (linked->mFlags & 0x400) {
-                        player = fn_800B6544(item->mUnknown2C);
+                        player = PlyrCtrlGetPadPlayer(item->mUnknown2C);
                         if (player && (player->mpUnknown4->mUnknown20 & 1) && !(player->mFlags & 0x400))
                             player = 0;
                     } else if (linked->mpUnknown4->mUnknown20 & 1)
@@ -126,10 +126,10 @@ Object_80039F5C *PlyrStarFindPlayer(int index, unsigned char *enabled) {
             if (_PlyrStar_bBallRingEnabled) {
                 if (!(item->mUnknown20 & 4)) {
                     if (current && (current->mpUnknown4->mUnknown20 & 1) && (current->mId & 255) == 1 &&
-                        !(current->mFlags & 0x400) && fn_800B65A0((current->mId >> 8) & 255) == 255)
+                        !(current->mFlags & 0x400) && PlyrCtrlGetTeamPad((current->mId >> 8) & 255) == 255)
                         player = current;
                 } else {
-                    Object_80039F5C *linked = fn_8009BCE8(&item->mUnknown104);
+                    Object_80039F5C *linked = PlyrRefGetPlayer(&item->mUnknown104);
                     if (linked->mpUnknown4->mUnknown20 & 1)
                         player = linked;
                 }
@@ -430,7 +430,7 @@ void PlyrStarDelete(void *arg, PlyrStar_t *item) {
     }
 }
 void PlyrStarInit(void *arg) {
-    void *data = fn_800C47C4();
+    void *data = FieldGetStaticsArchive();
     PlyrStarRegisterType(arg);
     PlyrStar_t *shared = 0;
     for (unsigned int i = 0; i < 9; ++i) {
@@ -499,7 +499,7 @@ void PlyrStarUpdate(void) {
         PlyrStar_t *item = _PlyrStar_apRing[i], *other = _PlyrStar_apArrow[i];
         unsigned char active = 0;
         if (item) {
-            if (fn_800B65A0(0) != 255 || fn_800B65A0(1) != 255)
+            if (PlyrCtrlGetTeamPad(0) != 255 || PlyrCtrlGetTeamPad(1) != 255)
                 item->mUnknown100 = PlyrStarFindPlayer(i, &active);
             if (active == 1) {
                 Object_80039F5C *player = item->mUnknown100;

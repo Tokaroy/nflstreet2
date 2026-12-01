@@ -12,8 +12,8 @@ int ScrmGetWinner(void);
 int MiniGameGetType(void);
 int ScrmGetGoalTotal(int a);
 int ScrmGetGoalCount(int a);
-int fn_800A7E40(unsigned char a);
-int fn_800A7E54(unsigned char a);
+int GamebreakerGetLevelOneCount(unsigned char a);
+int GamebreakerGetLevelTwoCount(unsigned char a);
 int DbUserGetCount(void);
 int DbUserGetId(int index);
 int DbUserGetDb(int handle);
@@ -78,7 +78,7 @@ int UserRecGetGameStat(int kind, int a, int b, int c, int d)
             result = StyleTrackerGetTotal(c);
             break;
         case 5:
-            result = fn_800A7E40(c);
+            result = GamebreakerGetLevelOneCount(c);
             break;
         case 6:
         case 7:
@@ -88,7 +88,7 @@ int UserRecGetGameStat(int kind, int a, int b, int c, int d)
         case 11:
             break;
         case 12:
-            result = fn_800A7E54(c);
+            result = GamebreakerGetLevelTwoCount(c);
             break;
         case 0:
             if (TDbCompilePerformOp(0, "select \x8c into \x82 from \x8c where 'DIGT' = \x82\n", b, &result, a, c) != 0) {

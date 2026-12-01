@@ -104,7 +104,7 @@ static CamShotState_t *_CamShot_pState = 0;
 static unsigned char _CamShot_bActive = 0;
 int InGameIsStopped(void);
 void PlyrOverlayAnimStopAll(void);
-int fn_800AD9B4(void);
+int GamePlayGetMode(void);
 void CamGameSelectCamera(int);
 GameCamera_t *CamGameGetCamera(int);
 void CamGameChangeType(int, int);
@@ -167,7 +167,7 @@ extern "C" void CamShotUpdateFollow(CamShotCamera_t *p)
     CamInterp_t *fov = &b->mFov;
     int done = (float)s->mFrame >= b->mLimit;
     if (b->mRef) {
-        Object_80039F5C *o = fn_8009BCE8(&b->mRef);
+        Object_80039F5C *o = PlyrRefGetPlayer(&b->mRef);
         target->mBase.mX = o->mpUnknown4->mUnknown4.mX;
         target->mBase.mY = o->mpUnknown4->mUnknown4.mY;
         if (!(b->mFlags & 0x10)) {
@@ -197,7 +197,7 @@ extern "C" void CamShotEndFollow(CamShotCamera_t *p)
 {
     CamShotFollow_t *b = &p->mState.mpCurrent->mData.m1;
     if (b->mRef) {
-        Object_80039F5C *o = fn_8009BCE8(&b->mRef);
+        Object_80039F5C *o = PlyrRefGetPlayer(&b->mRef);
         o->mpUnknown4->mUnknown20 &= ~0x400;
         PlyrOverlayAnimStopAll();
         if (b->mFlags & 0x20) {
@@ -247,7 +247,7 @@ extern "C" void CamShotSetTeamBlockFlag(int team, int flag)
 }
 extern "C" void CamShotSetTeamPlayerFlag(int team, int flag)
 {
-    if (fn_800AD9B4() == 1) {
+    if (GamePlayGetMode() == 1) {
         int count = ScrmGetTeamPlayerCount((unsigned char)team);
         for (int i = 0; i < count; ++i) {
             Object_80039F5C *p = PlyrGet((unsigned char)team, (unsigned short)i);
@@ -267,7 +267,7 @@ extern "C" void CamShotNextRecord(CamShotState_t *s)
             CamShotFollow_t *b = &r->mData.m1;
             if (b->mCallback) { entry.mType = 1; entry.mpData = b; b->mCallback(&entry); }
             if (b->mRef) {
-                Object_80039F5C *p = fn_8009BCE8(&b->mRef);
+                Object_80039F5C *p = PlyrRefGetPlayer(&b->mRef);
                 if (p && p->mIdBytes[3] == 1) {
                     GameTextSetLastPlayer(p->mUnknown2908);
                     if (b->mFlags & 0x20) { CamShotSetTeamBlockFlag(p->mIdBytes[2], 0); CamShotSetTeamPlayerFlag(p->mIdBytes[2], 0); }
@@ -276,7 +276,7 @@ extern "C" void CamShotNextRecord(CamShotState_t *s)
             }
             if (b->mUnknown118) { BannerClear(7); BannerShow(b->mUnknown114, b->mUnknown116, b->mUnknown118, 0); }
             if ((b->mFlags & 8) && b->mRef) {
-                Object_80039F5C *p = fn_8009BCE8(&b->mRef);
+                Object_80039F5C *p = PlyrRefGetPlayer(&b->mRef);
                 // FAKEMATCH: the angle is converted, then flipped, in two assignments.
                 float angle = (float)p->mMotion.mFacing * (360.0f / 16777216.0f);
                 angle = 360.0f - angle;
@@ -360,7 +360,7 @@ extern "C" void CamShotAddFollow(CamShotState_t *s, CamShotFollowDesc_t *d)
     target.mX = d->mTarget.mX; target.mY = d->mTarget.mY; target.mZ = d->mTarget.mZ;
     if (d->mFlags & 1) { FieldPoint_t point; point = ScrmGetBallSpot(); Vec2Add(&pos, &pos, &point); Vec2Add(&target, &target, &point); }
     if (d->mRef) {
-        Object_80039F5C *p = fn_8009BCE8(&d->mRef);
+        Object_80039F5C *p = PlyrRefGetPlayer(&d->mRef);
         if (p->mIdBytes[3] == 1) target.mZ += p->mUnknown2900 * 0.027777778f - 2.03f;
         p->mpUnknown4->mUnknown20 |= 0x410;
     }
@@ -402,7 +402,7 @@ extern "C" Object_80039F5C *CamShotGetPlayer(void)
     if (_CamShot_bActive) {
         switch (s->mpCurrent->mType) {
         case 0: break;
-        case 1: p = fn_8009BCE8(&s->mpCurrent->mData.m1.mRef); break;
+        case 1: p = PlyrRefGetPlayer(&s->mpCurrent->mData.m1.mRef); break;
         }
     }
     return p;

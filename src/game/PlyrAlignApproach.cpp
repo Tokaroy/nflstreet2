@@ -28,13 +28,13 @@ FieldPoint_t ScrmGetTeamSetupSpot(int);
 void Vec2Sub(void *, void *, void *);
 int MathArcTan2(float, float);
 int MathAngleDiff(int, int);
-int fn_800CB708(Object_80039F5C *, int *, FieldPoint_t, int, int);
-int fn_800CB580(Object_80039F5C *, int *, FieldPoint_t, int, int);
-int fn_800CBB00(Object_80039F5C *, int, FieldPoint_t, int, int);
+int PlyrTurnAnimFindArrive(Object_80039F5C *, int *, FieldPoint_t, int, int);
+int PlyrTurnAnimFindStart(Object_80039F5C *, int *, FieldPoint_t, int, int);
+int PlyrTurnAnimBegin(Object_80039F5C *, int, FieldPoint_t, int, int);
 void PlayerReleaseJointCtrls(Object_80039F5C *);
 int PlayerActionIsFacingPoint(Object_80039F5C *, FieldPoint_t *, float);
 void PlyrAlignStartShuffle(Object_80039F5C *, PlyrAlignApproachState_t *, int, float);
-void fn_800C89F0(Object_80039F5C *, int, int, int, float);
+void PlyrTurnSetTarget(Object_80039F5C *, int, int, int, float);
 int ScrmGetDefenseTeam(void);
 int ScrmGetOffenseTeam(void);
 int AssignFindNearestInLane(Object_80039F5C *, int, void *, int, float, int, float);
@@ -54,8 +54,8 @@ void PlyrAlignMoveToTarget(Object_80039F5C *player, FieldPoint_t *target, int an
   if (!(player->mMotion.mUnknown28 <= 0.006f)) {
     int beyond = target->mY > goal.mY + 2.0f;
     if (!state->unk_0x24) {
-      if (fn_800CB708(player, &value, *target, angle, beyond)) {
-        fn_800CBB00(player, value, *target, angle, beyond);
+      if (PlyrTurnAnimFindArrive(player, &value, *target, angle, beyond)) {
+        PlyrTurnAnimBegin(player, value, *target, angle, beyond);
         state->unk_0x4C = 1;
         return;
       }
@@ -76,7 +76,7 @@ void PlyrAlignMoveToTarget(Object_80039F5C *player, FieldPoint_t *target, int an
       float strength = 0.72f;
       if (!(distance > lbl_803EAD3C))
         strength = (distance / lbl_803EAD3C) * strength;
-      fn_800C89F0(player, 0xC00000, 2, 0, lbl_803EAD40);
+      PlyrTurnSetTarget(player, 0xC00000, 2, 0, lbl_803EAD40);
       player->mUnknown512.mUnknown0 = strength;
       player->mUnknown512.mUnknown14 = 1;
       player->mUnknown512.mUnknown8 = facing;
@@ -86,10 +86,10 @@ void PlyrAlignMoveToTarget(Object_80039F5C *player, FieldPoint_t *target, int an
           int option = 0;
           if (player->mFlags & 0x40000)
             option = 1;
-          if (fn_800CB580(player, &value, *target, direction, option))
+          if (PlyrTurnAnimFindStart(player, &value, *target, direction, option))
             goto selected;
           if (option) {
-            if (fn_800CB580(player, &value, *target, direction, 0))
+            if (PlyrTurnAnimFindStart(player, &value, *target, direction, 0))
               goto selected;
           }
         }
@@ -104,10 +104,10 @@ void PlyrAlignMoveToTarget(Object_80039F5C *player, FieldPoint_t *target, int an
           if (player->mFlags & 0x40000)
             option = 1;
           if (!state->unk_0x24) {
-            if (fn_800CB580(player, &value, *target, direction, option))
+            if (PlyrTurnAnimFindStart(player, &value, *target, direction, option))
               goto selected;
             if (option) {
-              if (fn_800CB580(player, &value, *target, direction, 0))
+              if (PlyrTurnAnimFindStart(player, &value, *target, direction, 0))
                 goto selected;
             }
           }
@@ -115,7 +115,7 @@ void PlyrAlignMoveToTarget(Object_80039F5C *player, FieldPoint_t *target, int an
         goto rest;
       }
     selected: {
-        fn_800CBB00(player, value, *target, direction, 0);
+        PlyrTurnAnimBegin(player, value, *target, direction, 0);
         state->unk_0x4D = 1;
         return;
       }

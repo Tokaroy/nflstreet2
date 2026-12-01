@@ -20,7 +20,7 @@ int PopupScreenMsg(int kind, int id, void *pArgs, int c, int *pResult);
 int UISGroup2HandleMsg(int group, unsigned int id, MenuArg_t *pArgs, int count, int *pResult);
 int UISGameMsgDispatch(unsigned int id, MenuArg_t *pArgs, int count, int *pResult);
 void GameTipRumblePads(void);
-void fn_800AE988(void);
+void GameTipClose(void);
 int TutorialScreen13Msg(int id, void *pArgs, int count, int *pResult);
 int TutorialScreen12Msg(int id, void *pArgs, int count, int *pResult);
 int TutorialScreen2Msg(int id, void *pArgs, int count, int *pResult);
@@ -122,7 +122,7 @@ extern "C" int TutorialScreenMsg(int kind, int id, void *pArgs, int count, int *
 extern "C" void TutorialScreen13Exit(void)
 {
     PauseRequestClose();
-    fn_800AE988();
+    GameTipClose();
 }
 
 extern "C" void TutorialScreen13Enter(void)
@@ -148,7 +148,7 @@ extern "C" int TutorialScreen13Msg(int id, void *pArgs, int count, int *pResult)
 extern "C" void TutorialScreen12Exit(void)
 {
     PauseRequestClose();
-    fn_800AE988();
+    GameTipClose();
 }
 
 extern "C" int TutorialScreen12Msg(int id, void *pArgs, int count, int *pResult)
@@ -169,7 +169,7 @@ extern "C" int TutorialScreen12Msg(int id, void *pArgs, int count, int *pResult)
 extern "C" void TutorialScreen2Exit(void)
 {
     PauseRequestClose();
-    fn_800AE988();
+    GameTipClose();
 }
 
 extern "C" int TutorialScreen2Msg(int id, void *pArgs, int count, int *pResult)
@@ -190,7 +190,7 @@ extern "C" int TutorialScreen2Msg(int id, void *pArgs, int count, int *pResult)
 extern "C" void TutorialScreen1Exit(void)
 {
     PauseRequestClose();
-    fn_800AE988();
+    GameTipClose();
 }
 
 extern "C" int TutorialScreen1Msg(int id, void *pArgs, int count, int *pResult)
@@ -211,7 +211,7 @@ extern "C" int TutorialScreen1Msg(int id, void *pArgs, int count, int *pResult)
 extern "C" void TutorialScreen8Exit(void)
 {
     PauseRequestClose();
-    fn_800AE988();
+    GameTipClose();
 }
 
 extern "C" int TutorialScreen8Msg(int id, void *pArgs, int count, int *pResult)
@@ -232,7 +232,7 @@ extern "C" int TutorialScreen8Msg(int id, void *pArgs, int count, int *pResult)
 extern "C" void TutorialScreen5Exit(void)
 {
     PauseRequestClose();
-    fn_800AE988();
+    GameTipClose();
 }
 
 extern "C" int TutorialScreen5Msg(int id, void *pArgs, int count, int *pResult)
@@ -253,7 +253,7 @@ extern "C" int TutorialScreen5Msg(int id, void *pArgs, int count, int *pResult)
 extern "C" void TutorialScreen15Exit(void)
 {
     PauseRequestClose();
-    fn_800AE988();
+    GameTipClose();
 }
 
 extern "C" int TutorialScreen15Msg(int id, void *pArgs, int count, int *pResult)
@@ -273,7 +273,7 @@ extern "C" int TutorialScreen15Msg(int id, void *pArgs, int count, int *pResult)
 extern "C" void TutorialScreen10Exit(void)
 {
     PauseRequestClose();
-    fn_800AE988();
+    GameTipClose();
 }
 
 extern "C" void TutorialScreen10Enter(void)
@@ -299,7 +299,7 @@ extern "C" int TutorialScreen10Msg(int id, void *pArgs, int count, int *pResult)
 extern "C" void TutorialScreen11Exit(void)
 {
     PauseRequestClose();
-    fn_800AE988();
+    GameTipClose();
 }
 
 extern "C" void TutorialScreen11Enter(void)
@@ -325,7 +325,7 @@ extern "C" int TutorialScreen11Msg(int id, void *pArgs, int count, int *pResult)
 extern "C" void TutorialScreen7Exit(void)
 {
     PauseRequestClose();
-    fn_800AE988();
+    GameTipClose();
 }
 
 extern "C" int TutorialScreen7Msg(int id, void *pArgs, int count, int *pResult)
@@ -346,7 +346,7 @@ extern "C" int TutorialScreen7Msg(int id, void *pArgs, int count, int *pResult)
 extern "C" void TutorialScreen9Exit(void)
 {
     PauseRequestClose();
-    fn_800AE988();
+    GameTipClose();
 }
 
 extern "C" int TutorialScreen9Msg(int id, void *pArgs, int count, int *pResult)
@@ -367,7 +367,7 @@ extern "C" int TutorialScreen9Msg(int id, void *pArgs, int count, int *pResult)
 extern "C" void TutorialScreen14Exit(void)
 {
     PauseRequestClose();
-    fn_800AE988();
+    GameTipClose();
 }
 
 extern "C" int TutorialScreen14Msg(int id, void *pArgs, int count, int *pResult)
@@ -388,7 +388,7 @@ extern "C" int TutorialScreen14Msg(int id, void *pArgs, int count, int *pResult)
 extern "C" void TutorialScreen6Exit(void)
 {
     PauseRequestClose();
-    fn_800AE988();
+    GameTipClose();
 }
 
 extern "C" int TutorialScreen6Msg(int id, void *pArgs, int count, int *pResult)
@@ -409,7 +409,7 @@ extern "C" int TutorialScreen6Msg(int id, void *pArgs, int count, int *pResult)
 extern "C" void TutorialScreen4Exit(void)
 {
     PauseRequestClose();
-    fn_800AE988();
+    GameTipClose();
 }
 
 extern "C" int TutorialScreen4Msg(int id, void *pArgs, int count, int *pResult)
@@ -430,7 +430,7 @@ extern "C" int TutorialScreen4Msg(int id, void *pArgs, int count, int *pResult)
 extern "C" void TutorialScreen0Exit(void)
 {
     PauseRequestClose();
-    fn_800AE988();
+    GameTipClose();
 }
 
 extern "C" int TutorialScreen0Msg(int id, void *pArgs, int count, int *pResult)

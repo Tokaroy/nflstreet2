@@ -6,7 +6,7 @@
 
 #include "game/Ball.h"
 #include "game/CollideContacts.h"
-#include "game/fn_800AD9B4.h"
+#include "game/GamePlayGetMode.h"
 #include "game/Vec3Magnitude.h"
 #include "game/SyncRandGetRange.h"
 #include "game/LevelSurface.h"
@@ -23,8 +23,8 @@ void BallModelReplayRecord(Block_80170E64 *pBlock, int a);
 void BallModelReplayPlayback(Block_80170E64 *pBlock, int a, int b, int c, int d, float e);
 void ReplayRegisterChannel(void (*pCallback0)(int a), void (*pCallback4)(int a, int b, int c, int d, float e), int size, const char *pName);
 void SpchIGSetBallCarrier(int id);
-void fn_8009BD2C(Object_80039F5C *p, int *pRef);
-int fn_800C47C4(void);
+void PlyrRefSetPlayer(Object_80039F5C *p, int *pRef);
+int FieldGetStaticsArchive(void);
 void BallSyncModel(Ball_t *pBall);
 void BallStepGroundContact(Ball_t *pBall, float step);
 void BallFollowHolder(Ball_t *pBall, float value);
@@ -74,8 +74,8 @@ int BallBlockInit(void *p, int value)
         pBall->mState.mStateArg = 0;
         pBall->mState.mPrevState = 0;
         pBall->mState.mPrevStateArg = 0;
-        fn_8009BD2C(0, &pBall->mState.mUnknownB4);
-        fn_8009BD2C(0, &pBall->mState.mUnknownC8);
+        PlyrRefSetPlayer(0, &pBall->mState.mUnknownB4);
+        PlyrRefSetPlayer(0, &pBall->mState.mUnknownC8);
         pBall->mState.mPos.mX = i * 5.0f + 15.0f;
         pBall->mState.mPos.mY = 20.0f;
         pBall->mState.mPos.mZ = 0.0f;
@@ -234,7 +234,7 @@ void BallCollidePlayer(CollideObject_t *pA, CollideObject_t *pB, CollideContactL
         swapped = 0;
     }
     pBall = BallGet(pA->mUnknown28);
-    p = fn_8009BCE8(&pB->mUnknown28);
+    p = PlyrRefGetPlayer(&pB->mUnknown28);
     if (p->mFlags & 0x10) {
         return;
     }
@@ -371,7 +371,7 @@ void BallsCreateModels(int a)
             notFirst = 1;
         }
 
-        pBalls[i].mpUnknown00 = BallModelNew(a, pFirst, fn_800C47C4(), 0xD, notFirst);
+        pBalls[i].mpUnknown00 = BallModelNew(a, pFirst, FieldGetStaticsArchive(), 0xD, notFirst);
         if (i == 0) {
             pFirst = pBalls->mpUnknown00;
         }
@@ -447,7 +447,7 @@ void BallsResetScales(void)
 
 void BallReleaseStill(Ball_t *pBall, int a, int b)
 {
-    if (MiniGameGetType() == 0 && (fn_800AD9B4() == 2 || fn_800AD9B4() == 4)) {
+    if (MiniGameGetType() == 0 && (GamePlayGetMode() == 2 || GamePlayGetMode() == 4)) {
         return;
     }
     BallStateChange(pBall, a, b);
@@ -461,7 +461,7 @@ void BallReleaseStill(Ball_t *pBall, int a, int b)
 
         pVector->mX = pVector->mY = pVector->mZ = 0.0f;
     }
-    fn_8009BD2C(0, &pBall->mState.mUnknownB4);
+    PlyrRefSetPlayer(0, &pBall->mState.mUnknownB4);
 }
 
 void BallRelease(Ball_t *pBall, int a, int b)
@@ -472,18 +472,18 @@ void BallRelease(Ball_t *pBall, int a, int b)
 
         pVector->mX = pVector->mY = pVector->mZ = 0.0f;
     }
-    fn_8009BD2C(0, &pBall->mState.mUnknownB4);
+    PlyrRefSetPlayer(0, &pBall->mState.mUnknownB4);
 }
 
 void BallGiveToPlayer(Ball_t *pBall, Object_80039F5C *p)
 {
     p->mFlags &= ~0x04000000;
-    fn_8009BD2C(0, &pBall->mState.mUnknownCC);
-    fn_8009BD2C(0, &pBall->mState.mUnknownC8);
-    fn_8009BD2C(p, &pBall->mState.mUnknownB4);
-    fn_8009BD2C(p, &pBall->mState.mUnknownB8);
+    PlyrRefSetPlayer(0, &pBall->mState.mUnknownCC);
+    PlyrRefSetPlayer(0, &pBall->mState.mUnknownC8);
+    PlyrRefSetPlayer(p, &pBall->mState.mUnknownB4);
+    PlyrRefSetPlayer(p, &pBall->mState.mUnknownB8);
     BallStateChange(pBall, 1, 0);
-    if (fn_800AD9B4() == 3) {
+    if (GamePlayGetMode() == 3) {
         SpchIGSetBallCarrier(p->mId);
     }
     pBall->mState.mUnknownD0 = 0;
@@ -505,7 +505,7 @@ Object_80039F5C *BallGetHolder(Ball_t *pBall)
     Object_80039F5C *p = 0;
 
     if (pBall) {
-        p = fn_8009BCE8(&pBall->mState.mUnknownB4);
+        p = PlyrRefGetPlayer(&pBall->mState.mUnknownB4);
     }
     return p;
 }
@@ -515,7 +515,7 @@ Object_80039F5C *BallGetLastHolder(Ball_t *pBall)
     Object_80039F5C *p = 0;
 
     if (pBall) {
-        p = fn_8009BCE8(&pBall->mState.mUnknownB8);
+        p = PlyrRefGetPlayer(&pBall->mState.mUnknownB8);
     }
     return p;
 }
@@ -535,14 +535,14 @@ Object_80039F5C *BallGetTarget(Ball_t *pBall)
     Object_80039F5C *p = 0;
 
     if (pBall) {
-        p = fn_8009BCE8(&pBall->mState.mUnknownC8);
+        p = PlyrRefGetPlayer(&pBall->mState.mUnknownC8);
     }
     return p;
 }
 
 void BallSetTarget(Ball_t *pBall, Object_80039F5C *p)
 {
-    fn_8009BD2C(p, &pBall->mState.mUnknownC8);
+    PlyrRefSetPlayer(p, &pBall->mState.mUnknownC8);
 }
 
 Object_80039F5C *BallGetCurrentTarget(void)
@@ -552,7 +552,7 @@ Object_80039F5C *BallGetCurrentTarget(void)
 
 void BallSetCurrentTarget(Object_80039F5C *p)
 {
-    fn_8009BD2C(p, &BallGetCurrent()->mState.mUnknownC8);
+    PlyrRefSetPlayer(p, &BallGetCurrent()->mState.mUnknownC8);
 }
 
 Ball_t *BallFindHeldBy(Object_80039F5C *p)
@@ -561,7 +561,7 @@ Ball_t *BallFindHeldBy(Object_80039F5C *p)
 
     if (_Ball_pSet) {
         for (i = 0; i < _Ball_pSet->mHeader.mCount; i++) {
-            if (p == fn_8009BCE8(&_Ball_pSet->mEntries[i].mState.mUnknownB4)) {
+            if (p == PlyrRefGetPlayer(&_Ball_pSet->mEntries[i].mState.mUnknownB4)) {
                 return &_Ball_pSet->mEntries[i];
             }
         }
@@ -575,7 +575,7 @@ Ball_t *BallFindTargeting(Object_80039F5C *p)
 
     if (_Ball_pSet) {
         for (i = 0; i < _Ball_pSet->mHeader.mCount; i++) {
-            if (p == fn_8009BCE8(&_Ball_pSet->mEntries[i].mState.mUnknownC8)) {
+            if (p == PlyrRefGetPlayer(&_Ball_pSet->mEntries[i].mState.mUnknownC8)) {
                 return &_Ball_pSet->mEntries[i];
             }
         }

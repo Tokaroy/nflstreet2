@@ -6,7 +6,7 @@
    PenaltyResolvePair swaps them. */
 struct Entry_800B206C {
     int mUnknown0;
-    /* Reference word written through fn_8009BD2C, also read by byte. */
+    /* Reference word written through PlyrRefSetPlayer, also read by byte. */
     union {
         int mUnknown4;
         unsigned char mUnknown4Bytes[4];

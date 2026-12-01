@@ -22,7 +22,7 @@
 #include "game/SyncRandGetRange.h"
 #include <math.h>
 #include "game/AnimStCalls.h"
-#include "game/fn_800B65A0.h"
+#include "game/PlyrCtrlGetTeamPad.h"
 #include "game/AnimChanStartAnim.h"
 #include "game/Table_80089904.h"
 #include "engine/AnimStateAnimList.h"
@@ -64,9 +64,9 @@ static AnimStateAnimList_t _LooseBall_AnimTable;
 extern float gPlyrMoveFwdSpeed;
 int PlyrRollContestedCatch(Object_80039F5C *p);
 float Vec3Distance(Vector_80039F5C *pA, Vector_80039F5C *pB);
-int fn_80099734(Object_80039F5C *p, Ball_t *pBall, int a, int mode, void *pBlock, int b, int c, int d, int e,
+int CatchFindAnim(Object_80039F5C *p, Ball_t *pBall, int a, int mode, void *pBlock, int b, int c, int d, int e,
                 float f);
-int fn_80099F04(Object_80039F5C *p, int a, unsigned char index);
+int CatchStartAnim(Object_80039F5C *p, int a, unsigned char index);
 Object_80039F5C *AssignFindNearestPlayer(Object_80039F5C *p, int team, unsigned char a, unsigned char count, float *pOut, int b);
 void BallSolveFallToHeight(Ball_t *pBall, float height, float *pTime, Vector_80039F5C *pLanding);
 int CharSkelGetJointByName(void *p, const char *pName);
@@ -76,12 +76,12 @@ void Vec3Scale(Vector_80039F5C *pOut, Vector_80039F5C *pV, float scale);
 void Vec3Add(Vector_80039F5C *pOut, Vector_80039F5C *pA, Vector_80039F5C *pB);
 int MathArcTan2(float y, float x);
 int MathAngleDiff(int a, int b);
-void fn_8009A8D4(void *p);
+void CatchResetSearch(void *p);
 int PlyrCtrlDefenseInput(Object_80039F5C *p);
 void PlyrStateQueuePush(int a, State_80039F5C *pState, Message_800F01CC *pMessage, Object_80039F5C *p);
 void Vec2Rotate(void *pOut, void *pIn, int angle);
 void Vec3ScaleAcc(void *pOut, void *pV, float scale);
-int fn_8009F0B8(Object_80039F5C *p, int angle);
+int DefCoverIsBallInView(Object_80039F5C *p, int angle);
 void PlyrFindNearest(void *pPos, float *pExtra, int team);
 void PlyrSetPendingMsg(Object_80039F5C *p, Message_800F01CC *pMessage, int value);
 int ScrmGetSnapDefense(void);
@@ -393,7 +393,7 @@ extern "C" void LooseBallBroadcast(int id) {
             memset(&message, 0, 4);
             message.mId = 57;
             message.mUnknown1[0] = id;
-            int value = fn_8009F0B8(pOther, 0x3C71C7) ? _LooseBall_iPriorityFacing : _LooseBall_iPriorityBase;
+            int value = DefCoverIsBallInView(pOther, 0x3C71C7) ? _LooseBall_iPriorityFacing : _LooseBall_iPriorityBase;
             value += (unsigned int)(Vec2Magnitude(&delta) * _LooseBall_fPriorityPerDist);
             value += (int)((255 - pOther->mRatings[0]) * _LooseBall_fPriorityPerRating);
             value += SyncRandGetRange(0, _LooseBall_iPriorityRandom);
@@ -431,13 +431,13 @@ extern "C" int LooseBallEnter(Object_80039F5C *p) {
         if (p->mIdBytes[2] == ScrmGetOffenseTeam()) {
             AssignEngageEnd(p);
         } else {
-            Object_80039F5C *pOther = fn_8009BCE8(&p->mUnknown1036);
+            Object_80039F5C *pOther = PlyrRefGetPlayer(&p->mUnknown1036);
             if (pOther)
                 AssignEngageEnd(pOther);
         }
     }
     state->mUnknown44 = -1;
-    fn_8009A8D4(state->mUnknown48);
+    CatchResetSearch(state->mUnknown48);
     return 0;
 }
 
@@ -501,8 +501,8 @@ extern "C" int LooseBallUpdate(Object_80039F5C *p) {
                 state->mUnknown0.mZ = 0.0f;
                 Vec3Add(&p->mMotion.mPos, &p->mMotion.mPos, &state->mUnknown0);
             } else if (!ScrmIsNotReplay()) {
-                fn_8009BF5C(p, CharSkelGetJointByName(p->mpUnknown4->mpUnknown100, "LFOOTBALL"), &left, 0);
-                fn_8009BF5C(p, CharSkelGetJointByName(p->mpUnknown4->mpUnknown100, "RFOOTBALL"), &right, 0);
+                PlyrGetJointWorldPos(p, CharSkelGetJointByName(p->mpUnknown4->mpUnknown100, "LFOOTBALL"), &left, 0);
+                PlyrGetJointWorldPos(p, CharSkelGetJointByName(p->mpUnknown4->mpUnknown100, "RFOOTBALL"), &right, 0);
                 float reach = (p->mFlags & 0x400) ? 0.4f : 0.15f;
                 if (Vec3Distance(&target, &right) < reach || Vec3Distance(&target, &left) < reach)
                     BallStateCheckPlayerHit(pBall, p, 4);
@@ -551,8 +551,8 @@ extern "C" int LooseBallUpdate(Object_80039F5C *p) {
     if (state->mUnknown42 == 0) {
         if (kind == 4 || kind == 5) {
             if (!ScrmIsNotReplay() && velocity.mZ < 0.0f) {
-                int handle = fn_80099734(p, pBall, 0, 3, state->mUnknown48, 1, 0, 0, PlyrRollContestedCatch(p), 120.0f);
-                if (handle != 0x1FFFFFFF && fn_80099F04(p, handle, BallGetIndex(pBall)) == 1) {
+                int handle = CatchFindAnim(p, pBall, 0, 3, state->mUnknown48, 1, 0, 0, PlyrRollContestedCatch(p), 120.0f);
+                if (handle != 0x1FFFFFFF && CatchStartAnim(p, handle, BallGetIndex(pBall)) == 1) {
                     result = 0;
                     goto done;
                 }
@@ -665,7 +665,7 @@ extern "C" int LooseBallInput(Object_80039F5C *p) {
     if (((LooseBallBlock_t *)&p->mUnknown336)->mUnknown40 != 0xFFFF)
         return 0;
     Input_800B6D34 input;
-    fn_800B6D34(p, &input);
+    PlyrCtrlReadInput(p, &input);
     if (input.mBytes92[0] & 1) {
         LooseBallUserRecover(p);
         return 0;

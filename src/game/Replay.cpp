@@ -6,7 +6,7 @@
    recorded events. */
 #include "game/Vec2Distance.h"
 #include "game/ScreenTransition.h"
-#include "game/fn_8009D990.h"
+#include "game/GameClockGetTimerValue.h"
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
@@ -20,7 +20,7 @@
 #include "game/cammain.h"
 #include "game/Replay.h"
 #include "game/ReplayEvent.h"
-#include "game/fn_800AD9B4.h"
+#include "game/GamePlayGetMode.h"
 #include "game/PlayBookGetPlay.h"
 #include "game/MemCardUtil.h"
 #include <string.h>
@@ -34,7 +34,7 @@
 #define REPLAY_ASSERT(e) do { } while (0)
 
 /* Camera description set up by ReplayCamInitDesc (12 bytes cleared, +4 filled by
-   fn_8009BD2C, +8 set to 1) and consumed by ReplayEnterPlayback, ReplayCamStart and
+   PlyrRefSetPlayer, +8 set to 1) and consumed by ReplayEnterPlayback, ReplayCamStart and
    ReplayCamCreate (+0 selects the camera mode, +8 attaches it). */
 struct ReplayCamDesc_t {
     int mUnknown00;
@@ -141,18 +141,18 @@ void SndgEventOnReplayCase2(void);
 void SndgEventPlayReplaySfx(int a);
 void SndgMusicSetMode(int a);
 void SndgMusicResume(void);
-void fn_8009BB50(int a, int b);
-void fn_8009BD2C(Object_80039F5C *p, int *pRef);
-void fn_8009D818(int state);
-unsigned int fn_8009D86C(void);
-void fn_8009D964(int index, int value);
-void fn_800A3120(float a);
-float fn_800A32B4(void);
-int fn_800A3444(void);
-void fn_800A8644(void);
-void fn_800A866C(void);
-void fn_800B50E8(int a);
-int fn_800B81A4(void);
+void CelebrationReplayScriptHook(int a, int b);
+void PlyrRefSetPlayer(Object_80039F5C *p, int *pRef);
+void GameClockSetPeriod(int state);
+unsigned int GameClockGetPeriod(void);
+void GameClockSetTimer(int index, int value);
+void StadiumUpdate(float a);
+float StadiumGetSidelineX(void);
+int StadiumGetVenue(void);
+void GamebreakerOnReplayEnter(void);
+void GamebreakerOnReplayExit(void);
+void PlyrAttachTeamModelsAndTags(int a);
+int PlyrCtrlFindUnpluggedPad(void);
 void BallsSetVisible(int on);
 void CamReplayNextRecord(void);
 void CamGameResumeAll(void);
@@ -451,11 +451,11 @@ extern "C" void ReplaySaveGameState(ReplayGameState_t *p)
             p->mUnknown578[team][i] = *(Block_80039F5C_BB8 *)pObject->mRatings;
         }
     }
-    p->mUnknown690 = fn_8009D86C();
+    p->mUnknown690 = GameClockGetPeriod();
     p->mUnknown694 = ScrmGetDown();
-    p->mUnknown6A4[0] = fn_8009D990(0);
-    p->mUnknown6A4[1] = fn_8009D990(1);
-    p->mUnknown6A4[2] = fn_8009D990(2);
+    p->mUnknown6A4[0] = GameClockGetTimerValue(0);
+    p->mUnknown6A4[1] = GameClockGetTimerValue(1);
+    p->mUnknown6A4[2] = GameClockGetTimerValue(2);
     p->mUnknown6B0[0] = ScrmGetTeamScore(0);
     p->mUnknown6B0[1] = ScrmGetTeamScore(1);
     p->mUnknown6B4 = BallGetCurrentIndex();
@@ -480,11 +480,11 @@ extern "C" void ReplayRestoreGameState(ReplayGameState_t *p)
             *(Block_80039F5C_BB8 *)pObject->mRatings = p->mUnknown578[team][i];
         }
     }
-    fn_8009D818(p->mUnknown690);
+    GameClockSetPeriod(p->mUnknown690);
     ScrmSetDown(p->mUnknown694);
-    fn_8009D964(0, p->mUnknown6A4[0]);
-    fn_8009D964(1, p->mUnknown6A4[1]);
-    fn_8009D964(2, p->mUnknown6A4[2]);
+    GameClockSetTimer(0, p->mUnknown6A4[0]);
+    GameClockSetTimer(1, p->mUnknown6A4[1]);
+    GameClockSetTimer(2, p->mUnknown6A4[2]);
     ScrmSetTeamScore(0, p->mUnknown6B0[0]);
     ScrmSetTeamScore(1, p->mUnknown6B0[1]);
     BallSetCurrent(p->mUnknown6B4);
@@ -582,7 +582,7 @@ extern "C" void ReplayUpdateAutoPlay(Type_803EA368 *p)
     unsigned int i;
 
     p->mUnknownD80 = p->mUnknownD80 > p->mUnknownD7C ? p->mUnknownD7C : p->mUnknownD80;
-    if (fn_800B81A4() != 0xFF && _Replay_iPlayFrames > 0x1D) {
+    if (PlyrCtrlFindUnpluggedPad() != 0xFF && _Replay_iPlayFrames > 0x1D) {
         p->mUnknownD94 |= 0x200;
     }
     BallsSetVisible(1);
@@ -605,11 +605,11 @@ extern "C" void ReplayUpdateAutoPlay(Type_803EA368 *p)
     if (p->mUnknownD88 < 60) {
         ParticleSysUpdate(p->mUnknownD88 / 60.0f);
         ParticlesProcess(1.0f);
-        fn_800A3120(p->mUnknownD88 / 60.0f);
+        StadiumUpdate(p->mUnknownD88 / 60.0f);
     } else {
         ParticleSysUpdate(1.0f);
         ParticlesProcess(1.0f);
-        fn_800A3120(p->mUnknownD88 / 60.0f);
+        StadiumUpdate(p->mUnknownD88 / 60.0f);
     }
     FieldLinesUpdate();
     if (p->mUnknownD94 & 0x200) {
@@ -639,7 +639,7 @@ extern "C" void ReplayUpdateUserPlay(Type_803EA368 *p)
     }
     if (_Replay_bSuspended == 0) {
         UISGetActiveScreen(gUISMainInfo, &a, &b);
-        if (fn_800B81A4() != 0xFF) {
+        if (PlyrCtrlFindUnpluggedPad() != 0xFF) {
             p->mUnknownD94 |= 0x200;
         }
         FieldLinesUpdate();
@@ -662,7 +662,7 @@ extern "C" void ReplayUpdateUserPlay(Type_803EA368 *p)
             }
             ParticleSysUpdate(p->mUnknownD88 / 60.0f);
             ParticlesFlush();
-            fn_800A3120(p->mUnknownD88 / 60.0f);
+            StadiumUpdate(p->mUnknownD88 / 60.0f);
             _Replay_bStepped = 1;
         }
         if (p->mUnknownD94 & 0x2000000) {
@@ -691,8 +691,8 @@ extern "C" int ReplayEnterPlayback(Type_803EA368 *p, ReplayCamDesc_t *pDesc)
             if ((p->mUnknownD94 & 0x2000000) && ScrmIsFieldFlipped()) {
                 ScrmMirrorField(0, 0);
             }
-            fn_800B50E8(0);
-            fn_800B50E8(1);
+            PlyrAttachTeamModelsAndTags(0);
+            PlyrAttachTeamModelsAndTags(1);
             PlyrMgrSetLeadFlags();
             DivotSaveState();
             p->mUnknownD78 = 0;
@@ -719,7 +719,7 @@ extern "C" int ReplayEnterPlayback(Type_803EA368 *p, ReplayCamDesc_t *pDesc)
         }
         _Replay_bSavedEventFlag1 = GameEventFlagsSetFlag1(0);
         _Replay_bSavedEventFlag0 = GameEventFlagsSetFlag0(2);
-        fn_800A8644();
+        GamebreakerOnReplayEnter();
         ParticlesStopOnEnter();
         result = 0;
     }
@@ -749,8 +749,8 @@ extern "C" int ReplayExitPlayback(Type_803EA368 *p)
                 PauseSetPollDelay(4);
             }
             if (PauseIsOpen() == 0) {
-                fn_800B50E8(0);
-                fn_800B50E8(1);
+                PlyrAttachTeamModelsAndTags(0);
+                PlyrAttachTeamModelsAndTags(1);
             }
             PlyrMgrClearLeadFlags();
             PlyrMgrRefreshModels();
@@ -773,7 +773,7 @@ extern "C" int ReplayExitPlayback(Type_803EA368 *p)
         p->mpUnknownDA0 = 0;
         GameEventFlagsSetFlag1(_Replay_bSavedEventFlag1);
         GameEventFlagsSetFlag0(_Replay_bSavedEventFlag0);
-        fn_800A866C();
+        GamebreakerOnReplayExit();
         ParticlesStopOnLeave();
         SndgEventReloadCrowdBanks();
         result = 0;
@@ -1107,7 +1107,7 @@ extern "C" void ReplayUpdate(Type_803EA368 *p)
             ReplayUpdateUserPlay(p);
         }
     } else {
-        if (state == 1 && fn_800AD9B4() != 3 && ReplayIsBufferFull(p)) {
+        if (state == 1 && GamePlayGetMode() != 3 && ReplayIsBufferFull(p)) {
             ReplayStopRecording(p);
         }
         ReplayRecordUpdate(p);
@@ -1257,7 +1257,7 @@ static void PrintPlayerDebugLine(int line, char *pBuf, int)
     Object_80039F5C *p;
 
     PlyrObjsGetPlayerRef(GetHighlightedObject(), &id);
-    p = fn_8009BCE8(&id);
+    p = PlyrRefGetPlayer(&id);
     if (p != 0) {
         switch (line) {
         case 0:
@@ -1539,12 +1539,12 @@ extern "C" int ReplayTestConditions(ReplayCond_t *pCond)
         case 17:
             break;
         case 18:
-            if (fn_8009D86C() < pCond->mArg) {
+            if (GameClockGetPeriod() < pCond->mArg) {
                 ok = 0;
             }
             break;
         case 19:
-            if (fn_8009D990(1) > pCond->mArg) {
+            if (GameClockGetTimerValue(1) > pCond->mArg) {
                 ok = 0;
             }
             break;
@@ -1617,7 +1617,7 @@ extern "C" int ReplayTestConditions(ReplayCond_t *pCond)
         _Replay_bScriptOption = value374;
         _Replay_bScriptFlag = flag;
         if (hasCall) {
-            fn_8009BB50(callA, callB);
+            CelebrationReplayScriptHook(callA, callB);
         }
     } else {
         _Replay_iScriptWeight = 0;
@@ -1765,7 +1765,7 @@ extern "C" void ReplayBuildShotList(Type_803EA368 *p, RecordList_8002E7C0 *pList
             float limit;
             ReplayEventGetPos(p, pCmd->mArg, range);
             limit = _Replay_iEdgeLimit;
-            if (limit > fn_800A32B4() - (float)fabs(range[0])) {
+            if (limit > StadiumGetSidelineX() - (float)fabs(range[0])) {
                 switch (pRecord->mUnknown1C.mUnknown34) {
                 case 0:
                 case 1:
@@ -2013,7 +2013,7 @@ extern "C" GameCamera_t *ReplayCamCreate(ReplayCamDesc_t *pDesc)
     GameCamera_t *pCamera;
 
     CamMainInitDesc(&desc);
-    pObject = fn_8009BCE8(&pDesc->mUnknown04);
+    pObject = PlyrRefGetPlayer(&pDesc->mUnknown04);
     if (pObject) {
         desc.mUnknown08 = pDesc->mUnknown04;
     }
@@ -2166,7 +2166,7 @@ extern "C" Block_80170E64 *ReplayCamFindNearestObject(GameCamera_t *pCamera, flo
 
 extern "C" void ReplayCamSetFieldMargins(void)
 {
-    switch (fn_800A3444()) {
+    switch (StadiumGetVenue()) {
     case 9:
         _Replay_fCamMarginY = -1.5f;
         _Replay_fCamMarginX = -0.5f;
@@ -2550,7 +2550,7 @@ extern "C" void ReplayCamHandleMenuInput(GameCamera_t *pCamera, int player, unsi
 extern "C" void ReplayCamInitDesc(ReplayCamDesc_t *pDesc)
 {
     memset(pDesc, 0, sizeof(ReplayCamDesc_t));
-    fn_8009BD2C(0, &pDesc->mUnknown04);
+    PlyrRefSetPlayer(0, &pDesc->mUnknown04);
     pDesc->mUnknown08 = 1;
 }
 
@@ -2773,7 +2773,7 @@ extern "C" void ReplayHideGameIcons(Type_803EA368 *pGame)
 
 extern "C" void ReplayShowGameIcons(Type_803EA368 *p)
 {
-    if (fn_800AD9B4() == 4 || PauseIsOpen()) {
+    if (GamePlayGetMode() == 4 || PauseIsOpen()) {
         PlyrStarSetShown(0, 0);
     } else {
         PlyrStarSetShown(1, 1);

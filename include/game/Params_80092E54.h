@@ -8,7 +8,7 @@ struct CamCurveSelection_t { unsigned char mUnknown0; unsigned char mUnknown1[3]
 
 /* 236-byte request that GamebreakerSceneRequestLoad, GameEndLoadScene and QuarterEndLoadClip build on
    the stack and pass to AnmsStartScene; AnmsStartScene and AnmsRequestScene copy it
-   into the leading fields of a free Character_80093BCC. */
+   into the leading fields of a free AnmsCharacter_t. */
 struct Params_80092E54 {
     int mUnknown0,mUnknown4;
     int mUnknown8,mUnknownC,mUnknown10;

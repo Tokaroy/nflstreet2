@@ -153,7 +153,7 @@ unsigned char ObjParseGetFloats(int handle, const char *pKey, float *pValues, in
 int ObjParseGetVector(int handle, const char *pKey, float *pValues);
 int ObjParseGetCursor(int handle);
 void ObjParseSetCursor(int handle, int position);
-int fn_800C47C4(void);
+int FieldGetStaticsArchive(void);
 void ParticleSysSetEffectFile(int type, int index);
 int ResFindIndexByName(int set, const char *pName);
 void BigObjEmitParticles(void *pData, float t, BigObjInst *pObject, BigObj_t *pOwner);
@@ -168,7 +168,7 @@ void PhysDampLinear(BigObj_t *pOwner, float value);
 void PhysDampAngular(BigObj_t *pOwner, float value);
 void PhysSetObjectPosition(BigObj_t *pOwner, float *pPos);
 void LevelSetSurface(int a, int b);
-int fn_800A3444(void);
+int StadiumGetVenue(void);
 int ScrmIsFieldFlipped(void);
 float ScrmGetSidelineX(void);
 float ScrmGetEndLineY(void);
@@ -728,7 +728,7 @@ void BigObjAnimReplayBlend(BigObj_t *pObject, BigObjInst *pLinked, BitStream_t *
 
 void BigObjAnimLoadResident(int a)
 {
-    switch (fn_800A3444()) {
+    switch (StadiumGetVenue()) {
     case 4:
         AnimFileLoadResident(0x66, a);
         AnimFileLoadResident(0x67, a);
@@ -1202,7 +1202,7 @@ void BigObjParseSwapEvent(int handle, BigObjInst *pObject)
                 pEmitter->mUnknown40 = 1;
             }
             if (ObjParseGetString(handle, "psf", text, 64)) {
-                int index = ResFindIndexByName(fn_800C47C4(), text);
+                int index = ResFindIndexByName(FieldGetStaticsArchive(), text);
 
                 if (index == -1) {
                     pEmitter->mUnknown0 = 21;
@@ -2291,14 +2291,14 @@ void PhysPushPlayer(float step, RigidBody *pBody, unsigned int index, RigidBody 
             case 25: case 26: case 27: case 57: case 58: case 93:
                 break;
             case 16: {
-                Object_80039F5C *pPartner = fn_8009BCE8(&p->mUnknown336);
+                Object_80039F5C *pPartner = PlyrRefGetPlayer(&p->mUnknown336);
                 if (!PlyrContactResolve(p, angle, facing)) return;
                 ScrmSetTackler(pPartner);
                 p->mFlags = (p->mFlags | 0x10000) & ~0x80000;
                 return;
             }
             case 17: {
-                Object_80039F5C *pPartner = fn_8009BCE8(&p->mUnknown336);
+                Object_80039F5C *pPartner = PlyrRefGetPlayer(&p->mUnknown336);
                 if (!PlyrContactResolve(p, angle, facing)) return;
                 ScrmSetTackler(p);
                 pPartner->mFlags = (pPartner->mFlags | 0x10000) & ~0x80000;
@@ -2813,7 +2813,7 @@ void Vec3Normalize(void *, void *);
 float Vec3Distance(void *, void *);
 void ScrmEndPlay(void);
 void PhysDebugLine(Vec3_801DE1E0 *, Vec3_801DE1E0 *, int, int, int);
-int fn_800AD9B4(void);
+int GamePlayGetMode(void);
 unsigned char _Phys_bFrozen = 0;
 unsigned int _Phys_uDebugDraw = 0;
 
@@ -2821,7 +2821,7 @@ void PhysUpdateBallRest(void)
 {
     if (_Phys_uBallHitTimer) {
         Ball_t *pBall = BallGetCurrent();
-        if (fn_800AD9B4() == 3 && ScrmClassifyPosition(&pBall->mState.mPos, 0, 1) > 2) {
+        if (GamePlayGetMode() == 3 && ScrmClassifyPosition(&pBall->mState.mPos, 0, 1) > 2) {
             if (!((float)_Phys_uBallHitTimer++ <= gFrameTimeScale * 45.0f)) {
                 _Phys_uBallHitTimer = 0;
                 ScrmEndPlay();
@@ -2848,12 +2848,12 @@ void PhysUpdatePlayers(void)
             velocity.mX = 0.0f;
             velocity.mY = 0.0f;
             velocity.mZ = 0.0f;
-            fn_8009BF5C(pPlayer, 0, &a, &angles);
-            fn_8009BF5C(pPlayer, 4, &b, 0);
-            fn_8009BF5C(pPlayer, 8, &c, 0);
+            PlyrGetJointWorldPos(pPlayer, 0, &a, &angles);
+            PlyrGetJointWorldPos(pPlayer, 4, &b, 0);
+            PlyrGetJointWorldPos(pPlayer, 8, &c, 0);
             Vec3Add(&c, &c, &b);
             Vec3Scale(&c, &c, 0.5f);
-            fn_8009BF5C(pPlayer, 26, &b, 0);
+            PlyrGetJointWorldPos(pPlayer, 26, &b, 0);
             Vec3Add(&a, &b, &c);
             Vec3Scale(&a, &a, 0.5f);
             if (ScrmIsFieldFlipped()) {

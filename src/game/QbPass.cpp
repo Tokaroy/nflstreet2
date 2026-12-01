@@ -16,7 +16,7 @@
 #include <string.h>
 #include "game/ScrmGetTeamPlayerCount.h"
 #include "game/Vec3Magnitude.h"
-#include "game/fn_800B65A0.h"
+#include "game/PlyrCtrlGetTeamPad.h"
 #include "game/Record_800B15FC.h"
 #include "game/Input_800B6D34.h"
 #include "game/PlyrStateQueueFind.h"
@@ -58,13 +58,13 @@ void fn_800D7A0C(Object_80039F5C *, int);
 unsigned char PlayBookGetReceiver(int, unsigned char, unsigned char *);
 unsigned int SyncRandGetRange(unsigned int, unsigned int);
 int ScrmGetDefenseTeam(void);
-int fn_800AD9B4(void);
+int GamePlayGetMode(void);
 int PassIconsAreShown(void);
 int PassIconsWereShown(void);
 void PassIconsShow(int);
 void CamGameSetModeAll(int);
 void PassIconObjSetEnabled(int);
-void fn_800B8344(Object_80039F5C *);
+void PlyrCtrlFlagCarrierInput(Object_80039F5C *);
 
 int PlyrTryQueueMsg62(Object_80039F5C *, int, short);
 void AssignDirEvaluate(Directions_8012430C *, int, Object_80039F5C *);
@@ -94,7 +94,7 @@ void PlayBookSetReceiverOption(int, unsigned char, unsigned char);
 
 int MathArcTan2(float, float);
 void SndgSpchSetPlayFlags(int);
-unsigned int fn_800ABDA4(int);
+unsigned int GameSkillGetTeamLevel(int);
 Object_80039F5C *AssignFindNearestFreeInLane(Object_80039F5C *, int, float *, int, float, int, float);
 float fn_80124FE0(Object_80039F5C *, int);
 float AssignDirGetRankedCost(Object_80039F5C *, int, int);
@@ -168,7 +168,7 @@ int QbPassPickRandomReceiver(Object_80039F5C *p, PlyrModeState_t *s,
 {
     if (_QbPass_bRandomPick) {
         float threshold = (float)p->mRatings[6] * 0.003921568859368563f;
-        if (!fn_800ABDA4(p->mIdBytes[2])) threshold *= 0.5f;
+        if (!GameSkillGetTeamLevel(p->mIdBytes[2])) threshold *= 0.5f;
         if (!(SyncRandGetFloat(0) <= threshold)) {
             *out = 0;
             do {
@@ -258,7 +258,7 @@ void QbPassUpdateReceiverOptions(Object_80039F5C *p, PlyrModeState_t *s)
         }
         if (other->mFlags & 0x800) disabled = 1;
         if (!(p->mMotion.mPos.mY <= other->mMotion.mPos.mY) &&
-            !(fabsf(p->mMotion.mPos.mX - other->mMotion.mPos.mX) >= 3.0f) && fn_800B65A0(p->mIdBytes[2]) == 255)
+            !(fabsf(p->mMotion.mPos.mX - other->mMotion.mPos.mX) >= 3.0f) && PlyrCtrlGetTeamPad(p->mIdBytes[2]) == 255)
             disabled = 1;
         if (s->mUnknown2D[i] && disabled) {
             s->mUnknown2D[i] = 0;
@@ -337,8 +337,8 @@ int QbPassEnter(Object_80039F5C *player) {
         } else
             state->mUnknown19 = 0;
     }
-    int mode = fn_800AD9B4();
-    if (!PassIconsAreShown() && !PassIconsWereShown() && fn_800B65A0(player->mIdBytes[2]) != 255 && mode == 3 &&
+    int mode = GamePlayGetMode();
+    if (!PassIconsAreShown() && !PassIconsWereShown() && PlyrCtrlGetTeamPad(player->mIdBytes[2]) != 255 && mode == 3 &&
         BallFindHeldBy(player)) {
         PassIconsShow(0);
         CamGameSetModeAll(2);
@@ -355,7 +355,7 @@ int QbPassUpdate(Object_80039F5C *player) {
     unsigned char action = 20;
     float *weights = 0;
     Object_80039F5C *selected = 0;
-    fn_800B8344(player);
+    PlyrCtrlFlagCarrierInput(player);
     PlyrModeState_t *state = (PlyrModeState_t *)&player->mUnknown336;
     Object_80039F5C *candidate = 0;
     if (!_QbPass_bDroppedBack) {

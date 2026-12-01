@@ -20,19 +20,19 @@ public:
     virtual void SetupCamera();
     virtual int CanSnap();
 
-    int fn_800C02C8();
-    void fn_800C02D4(short value);
-    int fn_800C02E0();
-    void fn_800C02EC(short value);
-    void fn_800C02F8(int value);
-    int fn_800C0414();
-    int fn_800C0420(int index);
-    int fn_800C043C(int index);
-    int fn_800C0458();
+    int GetPickTime();
+    void SetPickTime(short value);
+    int GetSnapTime();
+    void SetSnapTime(short value);
+    void SetTempo(int value);
+    int GetTempo();
+    int IsSlotInLookMode(int index);
+    int IsSlotLocked(int index);
+    int IsSkipRequested();
 };
 
 /* .sdata word whose initial value is the object at 0x803EC914, the .sbss word
    in which 0x800CF100 stores this vtable. */
-extern PreSnapPhase *lbl_803EABA4;
+extern PreSnapPhase *gPreSnapPhase;
 
 #endif

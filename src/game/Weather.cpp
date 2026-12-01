@@ -93,7 +93,7 @@ unsigned int TMClipBBox(void *, void *, int);
 void WeatherDrawLines(unsigned int);
 void WeatherDrawQuads(unsigned int);
 int StadiumGetWeatherMode(void);
-int fn_800A3444(void);
+int StadiumGetVenue(void);
 float StadiumGetPrecipLevel(void);
 float StadiumGetWindLevel(void);
 void MatGetSlot(int, void *);
@@ -396,7 +396,7 @@ void WeatherInit(void) {
   if (_Weather_iMode) {
     switch (_Weather_iMode) {
     case 2:
-      if (fn_800A3444() == 2) {
+      if (StadiumGetVenue() == 2) {
         _Weather_uParticleAlpha = 20;
         _Weather_uSplashAlpha = 20;
         _Weather_fFallSpeed = -0.3f;

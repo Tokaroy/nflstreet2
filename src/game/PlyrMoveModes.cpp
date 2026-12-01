@@ -1,7 +1,7 @@
 /* Steering handlers for player movement modes: turn the facing toward the requested direction at a capped rate and scale the turn speed,
    keep an engaged player facing and clear of his opponent, and damp a grounded player's motion. */
 #include <math.h>
-#include "game/fn_800AD9B4.h"
+#include "game/GamePlayGetMode.h"
 #include "game/Vec3Magnitude.h"
 #include "game/Object_80039F5C.h"
 #include "game/ScrmPlayResult.h"
@@ -72,7 +72,7 @@ void PlyrMoveApplyGroundScale(Object_80039F5C *pObject)
 void PlyrMoveModeEngage(Object_80039F5C *pObject)
 {
     Object_800B26B0 *pMotion = &pObject->mMotion;
-    Object_80039F5C *pTarget = fn_8009BCE8(&pObject->mUnknown1036);
+    Object_80039F5C *pTarget = PlyrRefGetPlayer(&pObject->mUnknown1036);
     PlyrMoveCmd_t *pControl = &pObject->mUnknown528;
     Block_8011E240 *pBlock = &pObject->mBlock1032;
     FieldPoint_t delta;
@@ -88,7 +88,7 @@ void PlyrMoveModeEngage(Object_80039F5C *pObject)
             Vector_80039F5C extra;
             int facing;
 
-            fn_8009BF5C(pTarget, 11, &joint, &extra);
+            PlyrGetJointWorldPos(pTarget, 11, &joint, &extra);
             Vec2Sub(&delta, &joint, pMotion);
             facing = MathArcTan2(delta.mY, delta.mX);
             if (MathAngleDiff(facing, pMotion->mFacing) > 0x38E38) {
@@ -301,7 +301,7 @@ void PlyrMoveSteerScaled(Object_80039F5C *pObject)
         }
         factor = _PlyrMoveModes_fSpeedScale - factor;
         pMotion->mUnknown52 *= factor;
-        if (fn_800AD9B4() == 4) {
+        if (GamePlayGetMode() == 4) {
             pMotion->mUnknown52 *= _PlyrMoveModes_fMode4Scale * pControl->mUnknown0;
         }
         MotionSetTurn(pMotion, pControl->mUnknown4,

@@ -25,7 +25,7 @@ float Vec3DotProduct(void *pA, void *pB);
 void Vec3CrossProduct(void *pOut, void *pA, void *pB);
 void Vec3Mat33Mul(void *pOut, void *pIn);
 float SyncRandGetFloat(int stream);
-void fn_8009BD2C(Object_80039F5C *p, int *pRef);
+void PlyrRefSetPlayer(Object_80039F5C *p, int *pRef);
 int MotionTestApproach(Object_800B26B0 *pA, Object_800B26B0 *pB, int angle, unsigned char *pHitA, unsigned char *pHitB);
 }
 
@@ -80,12 +80,12 @@ void PlyrCollideRecordImpulse(Object_80039F5C *p, Object_80039F5C *pOther, float
     force = PlyrCollideAddImpulse(pBlock, &impulse, &zero, &zero);
     if (p->mIdBytes[3] == 1 && pOther->mIdBytes[3] == 1) {
         if (sameTeam) {
-            fn_8009BD2C(pOther, &pBlock->mUnknown44);
+            PlyrRefSetPlayer(pOther, &pBlock->mUnknown44);
             pBlock->mUnknown52++;
         } else {
-            if (force == pBlock->mUnknown28 || !fn_8009BCE8(&pBlock->mUnknown40)) {
-                fn_8009BD2C(pOther, &pBlock->mUnknown40);
-                fn_8009BD2C(pOther, &pBlock->mUnknown48);
+            if (force == pBlock->mUnknown28 || !PlyrRefGetPlayer(&pBlock->mUnknown40)) {
+                PlyrRefSetPlayer(pOther, &pBlock->mUnknown40);
+                PlyrRefSetPlayer(pOther, &pBlock->mUnknown48);
             }
             pBlock->mUnknown53++;
         }
@@ -224,7 +224,7 @@ int PlyrCollideIsExempt(Object_80039F5C *p, Object_80039F5C *pOther)
     int ref;
     unsigned int i;
 
-    fn_8009BD2C(pOther, &ref);
+    PlyrRefSetPlayer(pOther, &ref);
     for (i = 0; i < 2; i++) {
         if (pRefs[i] == ref) {
             return 1;
@@ -370,8 +370,8 @@ void PlyrCollideResetBlock(Block_80170374 *pBlock)
     pBlock->mUnknown16.mZ = 0.0f;
     pBlock->mUnknown28 = 0.0f;
     pBlock->mUnknown32 = 0.0f;
-    fn_8009BD2C(0, &pBlock->mUnknown40);
-    fn_8009BD2C(0, &pBlock->mUnknown44);
+    PlyrRefSetPlayer(0, &pBlock->mUnknown40);
+    PlyrRefSetPlayer(0, &pBlock->mUnknown44);
     pBlock->mUnknown52 = 0;
     pBlock->mUnknown53 = 0;
     pBlock->mUnknown54 = 11;
@@ -385,7 +385,7 @@ void PlyrCollideClearExempt(Object_80039F5C *p)
     int ref;
     unsigned int i;
 
-    fn_8009BD2C(0, &ref);
+    PlyrRefSetPlayer(0, &ref);
     for (i = 0; i < 2; i++) {
         pRefs[i] = ref;
     }
@@ -398,8 +398,8 @@ void PlyrCollideAddExempt(Object_80039F5C *p, Object_80039F5C *pOther)
     int none;
     unsigned int i;
 
-    fn_8009BD2C(pOther, &ref);
-    fn_8009BD2C(0, &none);
+    PlyrRefSetPlayer(pOther, &ref);
+    PlyrRefSetPlayer(0, &none);
     for (i = 0; i < 2; i++) {
         if (pRefs[i] == none) {
             break;
@@ -420,14 +420,14 @@ void PlyrCollideRemoveExempt(Object_80039F5C *p, Object_80039F5C *pOther)
     int ref;
     unsigned int i;
 
-    fn_8009BD2C(pOther, &ref);
+    PlyrRefSetPlayer(pOther, &ref);
     for (i = 0; i < 2; i++) {
         if (pRefs[i] == ref) {
             break;
         }
     }
     if (i < 2) {
-        fn_8009BD2C(0, &pRefs[i]);
+        PlyrRefSetPlayer(0, &pRefs[i]);
     }
 }
 

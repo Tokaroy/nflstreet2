@@ -221,7 +221,7 @@ unsigned int SyncRandGetRange(unsigned int,unsigned int);
 void Vec3Add(void *,void *,void *);
 int MathArcSin(float);
 void CamFreeClearVelocity(GameCamera_t *);
-int fn_800AD9B4(void);
+int GamePlayGetMode(void);
 int ScrmIsFieldFlipped(void);
 void CamMainProcess(void *,int,int,int);
 void CamMainWarpToDest(GameCamera_t *);
@@ -244,8 +244,8 @@ void CamMainSetOffset(GameCamera_t *,void *);
 int ScrmTestPlayFlag(int);
 int ScrmGetOffenseTeam(void);
 void PlyrFindNearest(void *,float *,int);
-int fn_800BA6F8(void);
-int fn_800BAA24(void);
+int PracticeIsActive(void);
+int PracticeIsDefenseOff(void);
 void Orient3Add(void *,void *,void *);
 int ScrmGetDefenseTeam(void);
 void CamMainFollowBall(GameCamera_t *);
@@ -327,7 +327,7 @@ void CamPlayStartOrbit(GameCamera_t *camera)
     camera->mUnknownE5 = 0;
     _CamPlay_bOrbitToggled = 0;
     CamFreeClearVelocity(camera);
-    if (fn_800AD9B4() == 3) {
+    if (GamePlayGetMode() == 3) {
         camera->mUnknownE0 = 180.0f;
         camera->mUnknownE4 = 1;
         if (camera->mHeader.mUnknown04[0] > 0.0f) {
@@ -362,7 +362,7 @@ unsigned char CamPlayProcessOrbit(GameCamera_t *camera)
     CamPlayVec3_t zero = {0.0f, 0.0f, 0.0f};
     float blend = 0.0f;
     camera->mUnknownE0 += _CamPlay_fOrbitDir*6.0f;
-    if (fabsf(camera->mUnknownE0-180.0f) <= 180.0f && fn_800AD9B4() != 10) {
+    if (fabsf(camera->mUnknownE0-180.0f) <= 180.0f && GamePlayGetMode() != 10) {
         blend = fabsf(camera->mUnknownE0-180.0f)*0.0055555557f;
         blend = blend < 0.0f ? 0.0f : (blend > 1.0f ? 1.0f : blend);
         Orient3Lerp(&angles,&_CamPlay_pViews[1].mUnknownC,&state->mUnknown2C,blend);
@@ -422,7 +422,7 @@ void CamPlayProcess(GameCamera_t *camera)
         break;
     case 3: CamPresetSetEaseRates(camera,1);
     case 1: case 2: case 4: {
-        int gameMode = fn_800AD9B4();
+        int gameMode = GamePlayGetMode();
         float extra = 0.0f;
         float blend = 0.0f;
         if (camera->mUnknownA4 == 0 && gameMode == 2) {
@@ -446,7 +446,7 @@ void CamPlayProcess(GameCamera_t *camera)
                 blend = blend < 0.0f ? 0.0f : (blend > 1.0f ? 1.0f : blend);
             }
         }
-        if (fn_800BA6F8() && fn_800BAA24()) blend = 0.0f;
+        if (PracticeIsActive() && PracticeIsDefenseOff()) blend = 0.0f;
         Vec3Lerp(&point,&_CamPlay_pViews[1],&_CamPlay_pViews[camera->mUnknownA0],blend);
         Orient3Lerp(&angles,&_CamPlay_pViews[1].mUnknownC,&_CamPlay_pViews[camera->mUnknownA0].mUnknownC,blend);
     apply:
@@ -461,7 +461,7 @@ void CamPlayProcess(GameCamera_t *camera)
             Vec3Add(&point,&point,&_CamPlay_aDefs[camera->mUnknown9C].mUnknown54);
             ANGLES_FROM_DEGREES(offset, _CamPlay_aDefs[camera->mUnknown9C].mUnknown60);
             Orient3Add(&angles,&angles,&offset);
-        } else if (!GameOptionsGet(18) && !fn_800BA6F8() && fn_800AD9B4() == 3 && camera->mUnknownA0 == 1) {
+        } else if (!GameOptionsGet(18) && !PracticeIsActive() && GamePlayGetMode() == 3 && camera->mUnknownA0 == 1) {
             int side = ScrmGetDefenseTeam();
             Object_80039F5C *player = PlyrGet(side,*AssignPursueGet()->mpUnknown4);
             if (player) {

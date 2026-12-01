@@ -4,7 +4,7 @@
 #include <string.h>
 #include "game/SyncRandGetRange.h"
 #include "game/SyncStateRegister.h"
-#include "game/fn_800B65A0.h"
+#include "game/PlyrCtrlGetTeamPad.h"
 
 /* 0x30-byte block allocated by CoinTossAllocState under the id 'ctos'. */
 struct CoinTossState_t {
@@ -239,7 +239,7 @@ void CoinTossSendPlayersToSpots(unsigned char *pUnused, CoinTossSpot_t *pA, Coin
         CoinTossSpot_t *pTable = side == 0 ? pA : pB;
 
         for (i = 0; i < 3; i++) {
-            Object_80039F5C *p = fn_8009BCE8(&pRefs[i]);
+            Object_80039F5C *p = PlyrRefGetPlayer(&pRefs[i]);
             CoinTossXY_t dir;
             int angle;
 
@@ -283,7 +283,7 @@ void CoinTossSnapPlayers(void)
         int *pRefs = side == 0 ? _CoinToss_pState->mRefs0 : _CoinToss_pState->mRefs1;
 
         for (i = 0; i < 3; i++) {
-            PlyrSnapToMovePoint(fn_8009BCE8(&pRefs[i]));
+            PlyrSnapToMovePoint(PlyrRefGetPlayer(&pRefs[i]));
         }
     }
 }
@@ -313,7 +313,7 @@ int CoinTossDecide(int mode)
             _CoinToss_pState->mUnknown43 = SyncRandGetRange(0, 2);
             break;
         }
-        if (fn_800B65A0(ScrmGetOffenseTeam()) != 0xFF || fn_800B65A0(ScrmGetDefenseTeam()) != 0xFF) {
+        if (PlyrCtrlGetTeamPad(ScrmGetOffenseTeam()) != 0xFF || PlyrCtrlGetTeamPad(ScrmGetDefenseTeam()) != 0xFF) {
             CamShotRequestStop();
         }
         _CoinToss_pState->mState = 10;
@@ -381,12 +381,12 @@ void CoinTossStart(void)
     PlyrRefSet(&_CoinToss_pState->mRefs0[2], 1, 0, 7);
     PlyrRefSet(&_CoinToss_pState->mRefs1[1], 1, 1, 6);
     PlyrRefSet(&_CoinToss_pState->mRefs1[2], 1, 1, 7);
-    CoinTossHoldPlayer(fn_8009BCE8(&_CoinToss_pState->mRefs0[0]));
-    CoinTossHoldPlayer(fn_8009BCE8(&_CoinToss_pState->mRefs0[1]));
-    CoinTossHoldPlayer(fn_8009BCE8(&_CoinToss_pState->mRefs0[2]));
-    CoinTossHoldPlayer(fn_8009BCE8(&_CoinToss_pState->mRefs1[0]));
-    CoinTossHoldPlayer(fn_8009BCE8(&_CoinToss_pState->mRefs1[1]));
-    CoinTossHoldPlayer(fn_8009BCE8(&_CoinToss_pState->mRefs1[2]));
+    CoinTossHoldPlayer(PlyrRefGetPlayer(&_CoinToss_pState->mRefs0[0]));
+    CoinTossHoldPlayer(PlyrRefGetPlayer(&_CoinToss_pState->mRefs0[1]));
+    CoinTossHoldPlayer(PlyrRefGetPlayer(&_CoinToss_pState->mRefs0[2]));
+    CoinTossHoldPlayer(PlyrRefGetPlayer(&_CoinToss_pState->mRefs1[0]));
+    CoinTossHoldPlayer(PlyrRefGetPlayer(&_CoinToss_pState->mRefs1[1]));
+    CoinTossHoldPlayer(PlyrRefGetPlayer(&_CoinToss_pState->mRefs1[2]));
     BannerClear(7);
     CoinTossDecide(0);
     _CoinToss_pState->mState = 0;
@@ -457,12 +457,12 @@ int CoinTossUpdate(void)
 void CoinTossFinish(void)
 {
     InGameSetInputPaused(0);
-    CoinTossReleasePlayer(fn_8009BCE8(&_CoinToss_pState->mRefs0[0]));
-    CoinTossReleasePlayer(fn_8009BCE8(&_CoinToss_pState->mRefs0[1]));
-    CoinTossReleasePlayer(fn_8009BCE8(&_CoinToss_pState->mRefs0[2]));
-    CoinTossReleasePlayer(fn_8009BCE8(&_CoinToss_pState->mRefs1[0]));
-    CoinTossReleasePlayer(fn_8009BCE8(&_CoinToss_pState->mRefs1[1]));
-    CoinTossReleasePlayer(fn_8009BCE8(&_CoinToss_pState->mRefs1[2]));
+    CoinTossReleasePlayer(PlyrRefGetPlayer(&_CoinToss_pState->mRefs0[0]));
+    CoinTossReleasePlayer(PlyrRefGetPlayer(&_CoinToss_pState->mRefs0[1]));
+    CoinTossReleasePlayer(PlyrRefGetPlayer(&_CoinToss_pState->mRefs0[2]));
+    CoinTossReleasePlayer(PlyrRefGetPlayer(&_CoinToss_pState->mRefs1[0]));
+    CoinTossReleasePlayer(PlyrRefGetPlayer(&_CoinToss_pState->mRefs1[1]));
+    CoinTossReleasePlayer(PlyrRefGetPlayer(&_CoinToss_pState->mRefs1[2]));
     _CoinToss_pState->mState = 0;
 }
 
@@ -503,7 +503,7 @@ void CoinTossApplyResultSwapped(void)
 
 int CoinTossGetCallerPad(void)
 {
-    int value = fn_800B65A0(1);
+    int value = PlyrCtrlGetTeamPad(1);
 
     return value == 0xFF ? -1 : value;
 }
@@ -513,9 +513,9 @@ int CoinTossGetWinnerPad(void)
     int value;
 
     if (_CoinToss_pState->mUnknown41 == _CoinToss_pState->mUnknown40) {
-        value = fn_800B65A0(1);
+        value = PlyrCtrlGetTeamPad(1);
     } else {
-        value = fn_800B65A0(0);
+        value = PlyrCtrlGetTeamPad(0);
     }
     return value == 0xFF ? -1 : value;
 }
@@ -525,9 +525,9 @@ int CoinTossGetLoserPad(void)
     int value;
 
     if (_CoinToss_pState->mUnknown41 == _CoinToss_pState->mUnknown40) {
-        value = fn_800B65A0(0);
+        value = PlyrCtrlGetTeamPad(0);
     } else {
-        value = fn_800B65A0(1);
+        value = PlyrCtrlGetTeamPad(1);
     }
     return value == 0xFF ? -1 : value;
 }

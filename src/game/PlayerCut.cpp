@@ -15,7 +15,7 @@
 #include "game/AudmonEvent.h"
 #include "game/ReplayEvent.h"
 #include "game/Ball.h"
-#include "game/fn_800AD9B4.h"
+#include "game/GamePlayGetMode.h"
 #include "game/GameOptions.h"
 #include "game/ScrmGetBallSpot.h"
 #include "game/ScrmGetTeamPlayerCount.h"
@@ -25,20 +25,20 @@
 #include "game/Vec2Distance.h"
 #include "game/SyncRandGetRange.h"
 #include "game/AnimStCalls.h"
-#include "game/fn_800B65A0.h"
+#include "game/PlyrCtrlGetTeamPad.h"
 #include "game/PlyrStateQueueFind.h"
 #include <math.h>
 
 extern "C" {
-void fn_800A5A8C(int a, void *pA, void *pB);
+void DefReactOnOffenseMove(int a, void *pA, void *pB);
 void PlyrStateQueuePush(int a, State_80039F5C *pState, Message_800F01CC *pMessage, Object_80039F5C *p);
 float AnimSeqGetOpcodeTime(void *p, int key);
 float AnimSeqGetTimeToOpcode(AnimSeq_t *p, int key);
 int MathAngleDiff(int a, int b);
 float PlyrMoveGetRatedSpeed(Object_80039F5C *p, float a, float b);
 void Vec2Rotate(FieldPoint_t *pOut, FieldPoint_t *pIn, int angle);
-void fn_8009BD60(Object_80039F5C *p);
-int fn_800B83F4(Object_80039F5C *p);
+void PlyrResetAnimKeys(Object_80039F5C *p);
+int PlyrCtrlRollWeakMove(Object_80039F5C *p);
 int PlyrSurfaceRollSlip(Object_80039F5C *p);
 int fn_80112928(Object_80039F5C *p);
 extern float gPlyrMoveFwdSpeed;
@@ -88,14 +88,14 @@ extern "C" void PlayerCutStartAnim(Object_80039F5C *p)
     p->mUnknown512.mUnknown4 = state->mUnknown12;
     p->mUnknown512.mUnknown8 = state->mUnknown12;
     p->mUnknown512.mUnknown0 = 1.0f;
-    fn_8009BD60(p);
+    PlyrResetAnimKeys(p);
     p->mUnknown1008.mUnknown0 = p->mpState->mUnknown1;
     p->mUnknown1008.mUnknown1 = p->mpState->mUnknown2;
     if (p->mpState->mUnknown3[0] == 1) {
         AnimStStartState(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 198, 1.0f, p);
     } else if (p->mpState->mUnknown3[0] == 2) {
         AnimStStartState(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 199, 1.0f, p);
-    } else if (fn_800B83F4(p)) {
+    } else if (PlyrCtrlRollWeakMove(p)) {
         AnimStStartState(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 239, 1.0f, p);
     } else {
         AnimStStartState(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 153, 1.0f, p);
@@ -190,7 +190,7 @@ extern "C" int PlayerCutEnter(Object_80039F5C *p)
                 &state->mUnknown0);
     Vec2Add(&state->mUnknown0, &state->mUnknown0, &p->mMotion.mPos);
     if (AnimStGetCurrentState(p->mpUnknown792) == 153) {
-        fn_800A5A8C(10, p, p);
+        DefReactOnOffenseMove(10, p, p);
     }
     return 0;
 }

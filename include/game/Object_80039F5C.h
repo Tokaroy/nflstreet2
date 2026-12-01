@@ -37,12 +37,12 @@ struct Quat_801EB488 {
 
 struct BigObjInst;
 
-struct Rig_800C8860;
+struct PlyrModelRig_t;
 
 /* Block at +44 of Block_80170E64; PlyrModelAddTwist turns the joints at +48. */
 struct Model_800C8860 {
     char mUnknown0[48];
-    Rig_800C8860 *mpRig;
+    PlyrModelRig_t *mpRig;
     char mUnknown52[4];
 };
 
@@ -211,7 +211,7 @@ struct Key_80110630 {
     unsigned char mUnknown2;
 };
 
-/* Block at +1240, reset by fn_800CE674 and fn_800CE684. Only the accessed
+/* Block at +1240, reset by PlyrContactClearHit and PlyrContactClearFoul. Only the accessed
    prefix is declared; the size is unknown. */
 struct Object_800CE674 {
     short mUnknown0;
@@ -501,8 +501,8 @@ struct Object_80039F5C {
 
 extern "C" {
 Object_80039F5C *PlyrGet(int team, unsigned short index);
-Object_80039F5C *fn_8009BCE8(int *pRef);
-void fn_8009BF5C(Object_80039F5C *p, int joint, Vector_80039F5C *pOut, void *pA);
+Object_80039F5C *PlyrRefGetPlayer(int *pRef);
+void PlyrGetJointWorldPos(Object_80039F5C *p, int joint, Vector_80039F5C *pOut, void *pA);
 }
 
 #endif

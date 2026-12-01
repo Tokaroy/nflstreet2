@@ -4,7 +4,7 @@
 #include "game/BigObjInst.h"
 #include "game/BigObj.h"
 #include "game/SyncStateRegister.h"
-#include "game/fn_800AD9B4.h"
+#include "game/GamePlayGetMode.h"
 #include "game/fn_801D2B7C.h"
 #include "game/AnimStCalls.h"
 #include <string.h>
@@ -203,7 +203,7 @@ int BigObjInstTickAll(void)
         BigObjInst *pObject = &_BigObjInst_pPool->mObjects[i];
 
         if (pObject->mUnknown184 != 0) {
-            if (fn_800AD9B4() == 5) {
+            if (GamePlayGetMode() == 5) {
                 pObject->mUnknown184(pObject, BigObjGet(i), 2);
             } else {
                 pObject->mUnknown184(pObject, BigObjGet(i), 1);

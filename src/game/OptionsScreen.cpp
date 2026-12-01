@@ -16,7 +16,7 @@ extern void *gUISMainInfo;
 int ConGetChannelInfo(int a, int b);
 int PerGetDeviceStatus(int a);
 void RumbleStart(int a, int b, int c);
-int fn_800B6644(int a);
+int PlyrCtrlGetPadTeam(int a);
 void OptAudioOnOptionChanged(int a, int b);
 Viewport_t *UISGameGetMainViewport(void);
 void UISGameSetAspect(Viewport_t *pObject, int mode);
@@ -72,7 +72,7 @@ void OptionsScreenOnChange(int id, int flag)
                 }
             } else {
                 for (i = 0; i < 10; i++) {
-                    if (PerGetDeviceStatus(ConGetChannelInfo(i, 0)) == 2 && fn_800B6644(i) != 255) {
+                    if (PerGetDeviceStatus(ConGetChannelInfo(i, 0)) == 2 && PlyrCtrlGetPadTeam(i) != 255) {
                         RumbleStart(i, 127, 20);
                     }
                 }

@@ -19,9 +19,9 @@
 
 extern "C" {
 unsigned char *PlyrGetPendingMsg(Object_80039F5C *p);
-int fn_800B76E8(Object_80039F5C *p);
+int PlyrCtrlRunInput(Object_80039F5C *p);
 void PlyrCtrlOffenseInput(Object_80039F5C *p);
-void fn_800B8344(Object_80039F5C *p);
+void PlyrCtrlFlagCarrierInput(Object_80039F5C *p);
 void PlayerMoveUpdateRun(Object_80039F5C *p);
 void PlayerMoveGetRunMode(Object_80039F5C *p, unsigned char *pOut);
 int PlayerMoveTryStartRun(Object_80039F5C *p);
@@ -191,7 +191,7 @@ extern "C" int OptionRunDecide(Object_80039F5C *p, OptionRunControl_t *pControl)
     int result = 0;
 
     if (p == BallGetCurrentHolder()) {
-        Object_80039F5C *pTarget = fn_8009BCE8(&pControl->mUnknown64);
+        Object_80039F5C *pTarget = PlyrRefGetPlayer(&pControl->mUnknown64);
         float own = AssignDirGetTotalCost(p, 3);
         float target = AssignDirGetTotalCost(pTarget, 3);
         Object_80039F5C *pOther;
@@ -253,7 +253,7 @@ extern "C" int OptionRunDecide(Object_80039F5C *p, OptionRunControl_t *pControl)
 extern "C" int OptionRunThrow(Object_80039F5C *p, int kind, int arg)
 {
     OptionRunControl_t *pControl = (OptionRunControl_t *)&p->mUnknown336;
-    Object_80039F5C *pTarget = fn_8009BCE8(&pControl->mUnknown64);
+    Object_80039F5C *pTarget = PlyrRefGetPlayer(&pControl->mUnknown64);
     int result = 0;
     Object_80039F5C *pCurrent = BallGetCurrentHolder();
 
@@ -351,7 +351,7 @@ extern "C" int OptionRunIsOutOfRoom(Object_80039F5C *p, OptionRunControl_t *pCon
 {
     int result;
 
-    fn_8009BCE8(&pControl->mUnknown64);
+    PlyrRefGetPlayer(&pControl->mUnknown64);
     result = ScrmGetSidelineX() - fabsf(p->mMotion.mPos.mX) < 1.5f;
     switch (pControl->mUnknown68) {
     case 0:
@@ -393,7 +393,7 @@ extern "C" int OptionRunUseCarryGait(Object_80039F5C *p, int a)
 
 extern "C" void OptionRunFacePartner(Object_80039F5C *p, OptionRunControl_t *pControl)
 {
-    Object_80039F5C *pTarget = fn_8009BCE8(&pControl->mUnknown64);
+    Object_80039F5C *pTarget = PlyrRefGetPlayer(&pControl->mUnknown64);
 
     if (pTarget != 0) {
         FieldPoint_t delta;
@@ -441,7 +441,7 @@ extern "C" int OptionRunUpdate(Object_80039F5C *p)
     OptionRunControl_t *pControl = (OptionRunControl_t *)&p->mUnknown336;
     int done = 0;
 
-    fn_800B8344(p);
+    PlyrCtrlFlagCarrierInput(p);
     if (PlyrTryQueueMsg62(p, 0, -1)) {
         return 0;
     }
@@ -531,12 +531,12 @@ extern "C" int OptionRunInput(Object_80039F5C *p)
         if (*PlyrGetPendingMsg(p) == 57) {
             PlyrCtrlOffenseInput(p);
         } else {
-            fn_800B76E8(p);
+            PlyrCtrlRunInput(p);
         }
     } else {
         Input_800B6D34 input;
 
-        fn_800B6D34(p, &input);
+        PlyrCtrlReadInput(p, &input);
         if ((input.mBytes92[4] & 1) || (input.mBytes92[4] & 0x10)) {
             flag = 1;
         }
@@ -558,7 +558,7 @@ extern "C" int OptionRunInput(Object_80039F5C *p)
             } else if (*PlyrGetPendingMsg(p) == 57) {
                 PlyrCtrlOffenseInput(p);
             } else {
-                fn_800B76E8(p);
+                PlyrCtrlRunInput(p);
             }
         }
     }

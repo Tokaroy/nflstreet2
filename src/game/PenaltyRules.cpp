@@ -7,10 +7,10 @@
 #include "game/Object_80039F5C.h"
 #include "game/Point2.h"
 #include "game/Ball.h"
-#include "game/fn_800AD9B4.h"
+#include "game/GamePlayGetMode.h"
 #include "game/SyncRandGetRange.h"
 #include <math.h>
-#include "game/fn_8009D990.h"
+#include "game/GameClockGetTimerValue.h"
 #include "game/BallPhysics.h"
 #include "game/PenaltySituation.h"
 struct PenaltyKindInfo_t {
@@ -77,16 +77,16 @@ int ScrmHasFieldFlippedInPlay(void);
 void PenaltyResolveOutcome(PenaltySituation_t *, PenaltyOutcome_t *, float, int);
 void PenaltyCallSetFlags(int, int);
 int PenaltyCallGetChance(void);
-void fn_800B260C(short);
-float fn_800B2618(int);
+void PenaltyCallSetChance(short);
+float PenaltyCallGetFrequency(int);
 int MathArcTan2(float, float);
 int MathAngleDiff(int, int);
 void Vec2Sub(void *, void *, void *);
 int BallStateGet(void *, int *);
 int ScrmGetPlayTurnovers(void);
 void PenaltyApplyDiscipline(float *, Object_80039F5C *, int);
-void fn_800B2370(Object_80039F5C *, int, Object_80039F5C *, float);
-int fn_8009D86C(void);
+void PenaltyCallReportFoul(Object_80039F5C *, int, Object_80039F5C *, float);
+int GameClockGetPeriod(void);
 void ClockRuleSetFlags(unsigned int);
 void SortArray(int, void *, int, int,
                  int (*)(Entry_800B206C *, Entry_800B206C *), int, int, int);
@@ -95,7 +95,7 @@ void PenaltyCallInterference(int, Object_80039F5C *, Object_80039F5C *);
 extern const char *gPossJointNames[];
 unsigned int ScrmGetTeamPlayerCount(int team);
 void ScrmEndPlay(void);
-int fn_800BA6F8(void);
+int PracticeIsActive(void);
 int ScrmIsNotReplay(void);
 int PlayBookGetReceiver(int team, int index, unsigned char *pOut);
 int CharSkelGetJointByName(void *p, const char *pName);
@@ -649,7 +649,7 @@ void PenaltyPickInterferenceByFacing(Object_80039F5C *a, float valueA, int angle
   }
 }
 void PenaltyApplyFrequency(float *value, int type, float target) {
-  float scale = fn_800B2618(type), factor = scale * 1.9800001f;
+  float scale = PenaltyCallGetFrequency(type), factor = scale * 1.9800001f;
   if (scale == 0.0f)
     *value = 0.0f;
   else if (!(scale >= 0.5050505f))
@@ -704,7 +704,7 @@ float PenaltyApplyAngleFactor(float value, Object_80039F5C *a, Object_80039F5C *
 }
 int PenaltySkipInterference(Ball_t *ball, Object_80039F5C *player) {
   int reject = 0;
-  if (fn_800AD9B4() != 3)
+  if (GamePlayGetMode() != 3)
     reject = 1;
   if (!reject && ball && BallStateGet(ball, 0) != 4)
     reject = 1;
@@ -772,7 +772,7 @@ int PenaltyHasInterferenceContact(Object_80039F5C *a, Object_80039F5C *b) {
     if (block && block->mUnknown0 && block->mUnknown35) {
       value = PenaltyApplyCallCount(PenaltyApplyAngleFactor(PenaltyGetBaseRate(block->mUnknown36), a, b));
       value = !(value < 0.00001f) ? (value <= 1.0f ? value : 1.0f) : 0.00001f;
-      fn_800B260C((short)(PenaltyCallGetChance() + 1));
+      PenaltyCallSetChance((short)(PenaltyCallGetChance() + 1));
       float limit = value * 100621.12f;
       if (!(block->mUnknown20 <= gPlyrMoveFwdSpeed * limit))
         result = 1;
@@ -786,7 +786,7 @@ void PenaltyCallInterference(int type, Object_80039F5C *a, Object_80039F5C *b) {
     value = 0.25f;
     PenaltyApplyFrequency(&value, type, 1.0f);
     PenaltyApplyDiscipline(&value, a, 9);
-    fn_800B2370(a, 9, b, value);
+    PenaltyCallReportFoul(a, 9, b, value);
   }
 }
 void PenaltyPickInterferenceNear(Object_80039F5C *a, Object_80039F5C *b, float valueB,
@@ -861,7 +861,7 @@ int PenaltyResolveEvents(Entry_800B206C *events, unsigned char count, unsigned c
 void PenaltyEnforce(int type, PenaltySituation_t *in, PenaltyOutcome_t *out) {
   PenaltySetupOutcome(in, out);
   _Penalty_aKindInfo[type].mUnknown8(in, out);
-  int mode = fn_8009D86C(), option = fn_8009D990(1);
+  int mode = GameClockGetPeriod(), option = GameClockGetTimerValue(1);
   if ((mode == 2 || mode == 4 || mode == 5) && !option &&
       !(out->mUnknownC <= 0.0f)) {
     out->mUnknownC = 0.0f;
@@ -889,16 +889,16 @@ void PenaltyCheckOffside(void) {
     Object_80039F5C *player = PlyrGet(ScrmGetDefenseTeam(), i);
     if (!(player->mMotion.mPos.mY >= line.mY + 3.0f)) {
       if (!(player->mMotion.mPos.mY >= line.mY + 0.15625f)) {
-        fn_800B2370(player, 2, 0, 1.0f);
+        PenaltyCallReportFoul(player, 2, 0, 1.0f);
         return;
       }
       for (unsigned short j = 0; j <= 4; j++) {
         Vector_80039F5C pos, dir;
         int joint =
             CharSkelGetJointByName(player->mpUnknown4->mpUnknown100, gPossJointNames[j]);
-        fn_8009BF5C(player, joint, &pos, &dir);
+        PlyrGetJointWorldPos(player, joint, &pos, &dir);
         if (!(pos.mY >= line.mY + 0.15625f)) {
-          fn_800B2370(player, 2, 0, 1.0f);
+          PenaltyCallReportFoul(player, 2, 0, 1.0f);
           return;
         }
       }
@@ -906,17 +906,17 @@ void PenaltyCheckOffside(void) {
   }
 }
 void PenaltyCheckDefenderContact(Object_80039F5C *player) {
-  int mode = fn_800AD9B4();
+  int mode = GamePlayGetMode();
   int live = ScrmGetDown();
   if (mode != 2 || !live || BallStateGet(BallGetCurrent(), 0) != 6)
     return;
   int team = ScrmGetDefenseTeam();
   if (player->mIdBytes[2] == team && player->mUnknown560.mFlags.mBytes[0] &&
       player->mUnknown560.mUnknown53) {
-    if (fn_800BA6F8())
+    if (PracticeIsActive())
       ScrmEndPlay();
     else
-      fn_800B2370(player, 3, 0, 1.0f);
+      PenaltyCallReportFoul(player, 3, 0, 1.0f);
   }
 }
 void PenaltyCheckOffenseKind1(void) {
@@ -925,10 +925,10 @@ void PenaltyCheckOffenseKind1(void) {
   if (ball)
     state = BallStateGet(ball, 0);
   if (ScrmGetDown() && state != 6)
-    fn_800B2370(PlyrGet(ScrmGetOffenseTeam(), 0), 1, 0, 1.0f);
+    PenaltyCallReportFoul(PlyrGet(ScrmGetOffenseTeam(), 0), 1, 0, 1.0f);
 }
 void PenaltyCheckGrounding(Object_80039F5C *player) {
-  if (fn_800B2618(8) <= 0.0f)
+  if (PenaltyCallGetFrequency(8) <= 0.0f)
     return;
   FieldPoint_t line;
   line = ScrmGetBallSpot();
@@ -937,7 +937,7 @@ void PenaltyCheckGrounding(Object_80039F5C *player) {
     return;
   if (player->mFlags & 0x8000) {
     if (!(ball.mY >= line.mY - 4.0f))
-      fn_800B2370(player, 11, 0, 1.0f);
+      PenaltyCallReportFoul(player, 11, 0, 1.0f);
     return;
   }
   int near = 0;
@@ -953,7 +953,7 @@ void PenaltyCheckGrounding(Object_80039F5C *player) {
     }
   }
   if (!near)
-    fn_800B2370(player, 11, 0, 1.0f);
+    PenaltyCallReportFoul(player, 11, 0, 1.0f);
 }
 void PenaltyCheckPassInterference(void) {
   Ball_t *ball = BallGetCurrent();
@@ -962,7 +962,7 @@ void PenaltyCheckPassInterference(void) {
     carrier = BallGetTarget(ball);
   if (PenaltySkipInterference(ball, carrier))
     return;
-  Object_80039F5C *tackler = fn_8009BCE8(&carrier->mUnknown560.mUnknown40);
+  Object_80039F5C *tackler = PlyrRefGetPlayer(&carrier->mUnknown560.mUnknown40);
   if (!PenaltyHasInterferenceContact(carrier, tackler))
     return;
   Vector_80039F5C pos, ballPos;
@@ -985,12 +985,12 @@ void PenaltyCheckPassInterference(void) {
                 tacklerDistance, carrierAngle, tacklerAngle);
 }
 void PenaltyRollPassPlayFoul(Object_80039F5C *player) {
-  if (fn_800AD9B4() != 3)
+  if (GamePlayGetMode() != 3)
     return;
   float chance = 450.0f;
   PenaltyApplyFrequency(&chance, 0, 10000.0f);
   if (SyncRandGetRange(0, 10000) < (unsigned int)chance)
-    fn_800B2370(player, 0, 0, 1.0f);
+    PenaltyCallReportFoul(player, 0, 0, 1.0f);
 }
 int PenaltyRollFacemask(void) {
   float chance = 2000.0f;
@@ -1000,18 +1000,18 @@ int PenaltyRollFacemask(void) {
   return 0;
 }
 void PenaltyRollRoughing(Object_80039F5C *player) {
-  if (fn_800AD9B4() != 3 || BallFindHeldBy(player))
+  if (GamePlayGetMode() != 3 || BallFindHeldBy(player))
     return;
   float chance = 75.0f;
   PenaltyApplyFrequency(&chance, 9, 100.0f);
   PenaltyApplyDiscipline(&chance, player, 9);
   if (!((float)SyncRandGetRange(0, 100) >= chance))
-    fn_800B2370(player, 12, 0, 1.0f);
+    PenaltyCallReportFoul(player, 12, 0, 1.0f);
 }
 int PenaltyRollTackleFoul(void) {
   float chance = 2300.0f;
   PenaltyApplyFrequency(&chance, 0, 10000.0f);
-  if (fn_800AD9B4() == 3 && (float)SyncRandGetRange(0, 10000) < chance)
+  if (GamePlayGetMode() == 3 && (float)SyncRandGetRange(0, 10000) < chance)
     return 1;
   return 0;
 }

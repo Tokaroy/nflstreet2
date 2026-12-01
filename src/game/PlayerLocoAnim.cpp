@@ -13,7 +13,7 @@
 #include "game/FEPlyrModel.h"
 #include "game/Table_80089904.h"
 #include "game/Ball.h"
-#include "game/fn_800AD9B4.h"
+#include "game/GamePlayGetMode.h"
 #include "game/SyncRandGetRange.h"
 #include "game/AnimStCalls.h"
 #include "game/ScrmPlayResult.h"
@@ -45,7 +45,7 @@ int PlayerLocoSelectBlendSet(Object_80039F5C *p, Block_801BE60C *block, unsigned
 void PlayerLocoSetCycleDuration(float value, Block_801BE60C *block, LocoBlendSet_t *object, AnimChannel_t *entries);
 unsigned char PlyrBallHandFromAnim(Object_80039F5C *p, unsigned short key);
 void PlyrHandSetPoseByKey(Object_80039F5C *p, int a, int b, int c);
-int fn_8009C4B0(Table_80089904 *table, Key_80110630 *key);
+int PlayerAnimTablePickRandomBest(Table_80089904 *table, Key_80110630 *key);
 int AnimChanIsMirrored(AnimChannel_t *entry);
 void AnimChanSetMirrored(AnimChannel_t *entry, int value);
 float MathInverse(float value);
@@ -182,7 +182,7 @@ int PlayerLocoUpdateCategories(void *a, Block_801BE60C *pBlock, Object_80039F5C 
     if (p->mIdBytes[3] == 1) {
         int team = ScrmGetOffenseTeam();
         int flag = 1;
-        if (fn_800AD9B4() == 3) {
+        if (GamePlayGetMode() == 3) {
             flag = 0;
         }
         unsigned char result = 2;
@@ -229,7 +229,7 @@ int PlayerLocoGetStartSide(Object_80039F5C *p, int check, int value)
             return 0;
         }
         if (BallFindHeldBy(p) == 0) {
-            if (check != 0 && fn_800AD9B4() != 2) {
+            if (check != 0 && GamePlayGetMode() != 2) {
                 value = SyncRandGetRange(0, 100) < 50;
             }
         } else {
@@ -285,7 +285,7 @@ int PlayerLocoCyclePhase(Table_80089904 *table, unsigned short key, FEPlyrModel_
         other = BallGetCurrentHolder();
         int team = ScrmGetOffenseTeam();
         int flag = 1;
-        if (fn_800AD9B4() == 3) {
+        if (GamePlayGetMode() == 3) {
             flag = 0;
         }
         block->mUnknown3C = PlayerLocoGetPrimaryCategory(p, team, flag, &value);
@@ -560,7 +560,7 @@ int PlayerLocoMoveCmdPhase(Table_80089904 *table, unsigned short key, FEPlyrMode
         AnimStSetStateFlags(p->mpUnknown792, key, 1);
         block->mUnknown1 = p->mUnknown1008.mUnknown0;
         block->mUnknown2 = p->mUnknown1008.mUnknown1;
-        int index = fn_8009C4B0(table, &p->mUnknown1008);
+        int index = PlayerAnimTablePickRandomBest(table, &p->mUnknown1008);
         block->mUnknown0 = AnimChanStartAnim(record, entries, table->mEntries[index].mUnknown0,
                                        table->mEntries[index].mUnknown2, key, p, 1.0f);
         if (block->mUnknown2 == 2 && p->mUnknown528.mUnknown0 != 0.0f)

@@ -184,8 +184,8 @@ int UnlockStatusGet(DbCursor *pObject, int index);
 void UnlockListOpen(DbCursor *pObject, int a, unsigned char b);
 void UnlockListClose(DbCursor *pObject);
 void UnlockListReadItem(DbCursor *pObject, UnlockItem_t *pRecord);
-void fn_800A2F3C(int a);
-int fn_800A3444(void);
+void StadiumSetVenue(int a);
+int StadiumGetVenue(void);
 int MiniGameIsEnabled(void);
 int MiniGameGetType(void);
 void MiniGameSetDepthCallbacks(MiniGameC *pObject);
@@ -2913,7 +2913,7 @@ void MsgTeamSelectExit(void)
             if (ChallengeIsActive()) {
                 MsgStadiumStartGame(ChalGetCurrent()->mUnknown1BC);
             } else {
-                MsgStadiumStartGame(fn_800A3444());
+                MsgStadiumStartGame(StadiumGetVenue());
             }
             MsgChallengeSetResumed(1);
         }
@@ -3205,7 +3205,7 @@ void MsgStadiumInit(int *pCount, int *pCurrent, int *pResult)
 void MsgStadiumExit(int id, int unused)
 {
     if (MsgGameGetSetupState() == 1) {
-        fn_800A2F3C(id);
+        StadiumSetVenue(id);
         FELoopStartGame();
     } else if (MiniGameGetType() != 15) {
         MsgTeamPickFreePool();

@@ -27,9 +27,9 @@ public:
     virtual void Start() = 0;
     virtual void Stop() = 0;
     virtual int GetTotalPlayerCount();
-    virtual unsigned int vfn_04(int team);
-    virtual int vfn_05(int team);
-    virtual unsigned int vfn_06();
+    virtual unsigned int GetTeamPlayerCount(int team);
+    virtual int GetActivePlayerCount(int team);
+    virtual unsigned int GetRosterPlayerCount();
     virtual void SetOption(int a, int b) {}
     virtual int GetPlayType(int a);
     virtual const float *GetAssignDirections(int a) { return 0; }
@@ -37,7 +37,7 @@ public:
     virtual void AutoFillDepthChart(int value, int *list, int *ids, unsigned int count, int b);
     virtual void UpdateRecords() { GameStatsUpdateRecords(); }
     virtual int IsWinnerUserTeam();
-    virtual void vfn_14() {}
+    virtual void ResetPlayTimer() {}
     virtual void UpdateCountdown();
     virtual void AssignPlayerAwards(const int *pKinds);
     virtual void AssignTeamAwards(const int *pKinds);
@@ -49,7 +49,7 @@ public:
         pSecond[0] = 0;
         pFirst[0] = 0;
     }
-    virtual int vfn_21() { return 1; }
+    virtual int AllowsHotspotEffects() { return 1; }
     virtual int AllowsPause(int a) { return 1; }
 
     virtual int SelectDepthRecord(AutoDepthPlayer_t *pRecords, unsigned int count);

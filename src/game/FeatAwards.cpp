@@ -12,7 +12,7 @@
 #include "game/fn_801D2B7C.h"
 
 extern "C" {
-int fn_800A3444(void);
+int StadiumGetVenue(void);
 void TeamDbOpenQuery(DbCursor *pObject, TeamQuery *pQuery);
 int TeamDbGetToid(DbCursor *pObject);
 void UserStatsOpen(DbCursor *pObject, int index);
@@ -215,7 +215,7 @@ void FeatAwardAfterGame(void)
             FeatAwardValueFeat(&cursor, &other, db, 34, TeamDbGetToid(&query));
             TeamDbSeekId(&query, (i + 1) % 2, 0);
             FeatAwardValueFeat(&cursor, &other, db, 35, TeamDbGetToid(&query));
-            FeatAwardValueFeat(&cursor, &other, db, 36, fn_800A3444());
+            FeatAwardValueFeat(&cursor, &other, db, 36, StadiumGetVenue());
             TeamDbClose(&query);
         }
         UnlockListClose(&cursor);

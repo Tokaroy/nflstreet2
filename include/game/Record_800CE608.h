@@ -1,7 +1,7 @@
 #ifndef GAME_RECORD_800CE608_H
 #define GAME_RECORD_800CE608_H
 
-/* 16-byte record fn_800CE590 fills and fn_800CE608 applies. */
+/* 16-byte record PlyrContactQueryPairRecords fills and PlyrContactApplyRecord applies. */
 struct Record_800CE608 {
     int mUnknown0;
     float mUnknown4;

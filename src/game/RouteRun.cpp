@@ -38,11 +38,11 @@ struct RouteRunBlock_t {
 };
 
 extern "C" {
-void fn_8009A8D4(void *p);
-void fn_8009BD2C(Object_80039F5C *p, int *pRef);
-void fn_8009CE88(Object_80039F5C *p, int *pRecord, int a);
-void fn_8009CEE4(Object_80039F5C *p, int ref, int joint, int a, int b);
-int fn_8009F0B8(Object_80039F5C *p, int angle);
+void CatchResetSearch(void *p);
+void PlyrRefSetPlayer(Object_80039F5C *p, int *pRef);
+void PlyrTrackRelease(Object_80039F5C *p, int *pRecord, int a);
+void PlyrTrackHeadOnJoint(Object_80039F5C *p, int ref, int joint, int a, int b);
+int DefCoverIsBallInView(Object_80039F5C *p, int angle);
 void fn_800F0BF8(Object_80039F5C *p, int a, int angle);
 int PlyrRunLegEnter(Object_80039F5C *p);
 int PlyrRunLegUpdate(Object_80039F5C *p);
@@ -290,7 +290,7 @@ extern "C" int RouteRunEnter(Object_80039F5C *p)
     int moved;
     float margin;
 
-    fn_8009A8D4(pBlock->mUnknown36);
+    CatchResetSearch(pBlock->mUnknown36);
     result = PlyrRunLegEnter(p);
     pBlock->mUnknown12 = MIN(pBlock->mUnknown12, 1.0f);
     moved = 0;
@@ -373,7 +373,7 @@ extern "C" int RouteRunUpdate(Object_80039F5C *p)
         pBlock->mUnknown34 = 0;
     }
     if (!result) {
-        if (--pBlock->mUnknown28 < 0 || fn_8009F0B8(p, 0x2AAAAA)) {
+        if (--pBlock->mUnknown28 < 0 || DefCoverIsBallInView(p, 0x2AAAAA)) {
             pBlock->mUnknown28 = (int)((int)((1.0f - p->mRatings[3] / 255.0f) * 5.0f) + 2.0f);
             if (fn_80112928(p)) {
                 result = 1;
@@ -407,20 +407,20 @@ extern "C" int RouteRunUpdate(Object_80039F5C *p)
                 if (pBlock->mUnknown60 == 0 && pBlock->mUnknown24 > 5 && (pCarrier = BallGetCurrentHolder()) != 0) {
                     int ref;
 
-                    fn_8009BD2C(pCarrier, &ref);
-                    fn_8009CEE4(p, ref, CharSkelGetJointByName(pCarrier->mpUnknown4->mpUnknown100, "up_torso"), 8, 2);
+                    PlyrRefSetPlayer(pCarrier, &ref);
+                    PlyrTrackHeadOnJoint(p, ref, CharSkelGetJointByName(pCarrier->mpUnknown4->mpUnknown100, "up_torso"), 8, 2);
                 }
             }
         }
     } else {
-        fn_8009CE88(p, &p->mUnknown16, 8);
+        PlyrTrackRelease(p, &p->mUnknown16, 8);
     }
     return result;
 }
 
 extern "C" int RouteRunExit(Object_80039F5C *p)
 {
-    fn_8009CE88(p, &p->mUnknown16, 8);
+    PlyrTrackRelease(p, &p->mUnknown16, 8);
     PlyrRunLegSaveRemaining(p);
     return 1;
 }

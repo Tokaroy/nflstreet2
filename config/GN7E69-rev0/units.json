@@ -13152,18 +13152,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x800C2788",
-          "end": "0x800C2884"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800C2EC0",
-          "end": "0x800C3404"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800C34B0",
           "end": "0x800C3BEC"
         },
         {
@@ -13280,11 +13268,11 @@
             "evidence": "evidence.tsv source-form 0x80098EAC-0x800994E0"
           },
           {
-            "function": "fn_80099C80",
+            "function": "CatchFindLeadInReachAnim",
             "evidence": "evidence.tsv source-form 0x80099C80-0x80099F04"
           },
           {
-            "function": "fn_80099F04",
+            "function": "CatchStartAnim",
             "evidence": "evidence.tsv source-form 0x80099F04-0x8009A1A8"
           },
           {
@@ -13296,7 +13284,7 @@
             "evidence": "evidence.tsv source-form 0x8009C220-0x8009C328"
           },
           {
-            "function": "fn_8009CEE4",
+            "function": "PlyrTrackHeadOnJoint",
             "evidence": "evidence.tsv source-form 0x8009CEE4-0x8009CF30"
           },
           {
@@ -13312,7 +13300,7 @@
             "evidence": "evidence.tsv source-form 0x800A46D8-0x800A4790"
           },
           {
-            "function": "fn_800A8954",
+            "function": "GamebreakerOnEvent",
             "evidence": "evidence.tsv source-form 0x800A8954-0x800A8EA4"
           },
           {
@@ -13324,7 +13312,7 @@
             "evidence": "evidence.tsv source-form 0x800B1AAC-0x800B1BF8"
           },
           {
-            "function": "fn_800B4798",
+            "function": "PlyrAdjustRatings",
             "evidence": "evidence.tsv source-form 0x800B4798-0x800B4900"
           },
           {
@@ -13336,7 +13324,7 @@
             "evidence": "evidence.tsv source-form 0x800B6868-0x800B6988"
           },
           {
-            "function": "fn_800B8028",
+            "function": "PlyrCtrlLoadPadTeams",
             "evidence": "evidence.tsv source-form 0x800B8028-0x800B81A4"
           },
           {
@@ -13360,15 +13348,7 @@
             "evidence": "evidence.tsv source-form 0x800C2150-0x800C2788"
           },
           {
-            "function": "PlyrSwing5Update",
-            "evidence": "evidence.tsv source-form 0x800C2884-0x800C2EC0"
-          },
-          {
-            "function": "PlyrCheckSidelineNeighbor",
-            "evidence": "evidence.tsv source-form 0x800C3404-0x800C34B0"
-          },
-          {
-            "function": "fn_800C3BEC",
+            "function": "PlyrAnimPickWallAnim",
             "evidence": "evidence.tsv source-form 0x800C3BEC-0x800C4184"
           },
           {
@@ -13384,7 +13364,7 @@
             "evidence": "evidence.tsv source-form 0x800C6DF8-0x800C7084"
           },
           {
-            "function": "fn_800C9FC0",
+            "function": "TurboResetForPlay",
             "evidence": "evidence.tsv source-form 0x800C9FC0-0x800CA14C"
           },
           {
@@ -13392,7 +13372,7 @@
             "evidence": "evidence.tsv source-form 0x800CDE50-0x800CE158"
           }
         ],
-        "evidence": "comparisons.json partials of src/game/cu_8008E978.cpp: the 36 functions whose compiled bytes differ from the target keep the original bytes; each names its HOLDOUT: source-form row (owner rulings of 2026-11-19 and 2026-11-20)."
+        "evidence": "comparisons.json partials of src/game/cu_8008E978.cpp: the 34 functions whose compiled bytes differ from the target keep the original bytes; each names its HOLDOUT: source-form row (owner rulings of 2026-11-19 and 2026-11-20)."
       },
       "link_roots": {
         "discarded": [

@@ -3,7 +3,7 @@
 
 struct Object_80039F5C;
 
-/* 64-byte stack block that fn_800CE770 prepares before it is passed to
+/* 64-byte stack block that PlyrContactQueryInit prepares before it is passed to
    PlyrContactRunQuery or PlyrContactRunTripleQuery. Only the members the reconstructed callers
    access are declared; the rest stays opaque. */
 struct Query_800CE770 {
@@ -34,7 +34,7 @@ struct Query_800CE770 {
 
 /* Parameter lists follow register use at the call sites only. */
 extern "C" {
-void fn_800CE770(Query_800CE770 *pQuery);
+void PlyrContactQueryInit(Query_800CE770 *pQuery);
 int PlyrContactRunQuery(Query_800CE770 *pQuery);
 int PlyrContactRunTripleQuery(Query_800CE770 *pQuery);
 }

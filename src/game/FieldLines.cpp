@@ -6,7 +6,7 @@
 #include "game/ScrmGetBallSpot.h"
 #include "game/Replay.h"
 #include "game/PauseMenu.h"
-#include "game/fn_800AD9B4.h"
+#include "game/GamePlayGetMode.h"
 #include "game/ResLoad.h"
 #include "engine/viewport.h"
 #include <dolphin/gx/GXStruct.h>
@@ -44,8 +44,8 @@ struct FieldLineBounds_t {
 
 extern "C" {
 unsigned char ReplayIsShowing(Type_803EA368 *p);
-int fn_800BA6F8(void);
-void *fn_800C47C4(void);
+int PracticeIsActive(void);
+void *FieldGetStaticsArchive(void);
 int ScrmGetDown(void);
 FieldPoint_t ScrmGetTeamSetupSpot(int team);
 float ScrmGetLineToGain(void);
@@ -107,8 +107,8 @@ float FieldLineGetScale(FieldLine_t *p)
 
 int FieldLineDraw(FieldLine_t *p)
 {
-    if (ScrmGetDown() && !fn_800BA6F8() && !ReplayIsShowing(gpReplay) &&
-        _FieldLines_abDrawEnable[p->mUnknownF4] == 1 && !PauseIsOpen() && fn_800AD9B4() != 7) {
+    if (ScrmGetDown() && !PracticeIsActive() && !ReplayIsShowing(gpReplay) &&
+        _FieldLines_abDrawEnable[p->mUnknownF4] == 1 && !PauseIsOpen() && GamePlayGetMode() != 7) {
         float zero = 0.0f;
         if (p->mUnknownE4 > zero) {
             float scale = FieldLineGetScale(p);
@@ -232,7 +232,7 @@ void FieldLinesCreate(int handle)
         p->mUnknownEC = 0.0f;
         p->mUnknownF0 = 0.0f;
         _FieldLines_abForceOn[i] = 0;
-        TMTexLibLoad(p->mUnknownF8, ResLoad(fn_800C47C4(), 17, 1));
+        TMTexLibLoad(p->mUnknownF8, ResLoad(FieldGetStaticsArchive(), 17, 1));
         p->mUnknown120 = TMTexLibGetTexture(p->mUnknownF8, 0xFF000000);
         p->mUnknown124 = TMTexLibGetClut(p->mUnknownF8, 0xFF000000, 0);
         ObjSetPriority(handle, p, 3);
@@ -264,12 +264,12 @@ void FieldLinesUpdate(void)
         FieldLine_t *p = _FieldLines_apLines[i];
         // FAKEMATCH: enabled is reused for the range gate and then the readiness result (keeps it in r28 across the calls)
         int enabled = 0;
-        int mode = fn_800AD9B4();
+        int mode = GamePlayGetMode();
         if (mode <= 3) {
             enabled = AtLeast(mode, 2);
         }
         int ready = 0;
-        if (enabled && ScrmGetDown() && !fn_800BA6F8()) {
+        if (enabled && ScrmGetDown() && !PracticeIsActive()) {
             ready = !ReplayIsShowing(gpReplay);
         }
         enabled = ready;
@@ -311,7 +311,7 @@ void FieldLinesUpdate(void)
             FieldLine_t *q4 = _FieldLines_apLines[i];
             q4->mUnknown4.mY = ScrmIsFieldFlipped() ? -ScrmGetTeamSetupSpot(ScrmGetDefenseTeam()).mY : ScrmGetTeamSetupSpot(ScrmGetDefenseTeam()).mY;
             _FieldLines_apLines[i]->mUnknown4.mZ = 0.0f;
-            if (fn_800AD9B4() != 2) {
+            if (GamePlayGetMode() != 2) {
                 enabled = 0;
             }
             switch (MiniGameGetType()) {

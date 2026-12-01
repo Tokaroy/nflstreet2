@@ -15,9 +15,9 @@
 #include "game/Object_80039F5C.h"
 #include "game/AudmonEvent.h"
 #include "game/Ball.h"
-#include "game/fn_800AD9B4.h"
+#include "game/GamePlayGetMode.h"
 #include <string.h>
-#include "game/fn_800B65A0.h"
+#include "game/PlyrCtrlGetTeamPad.h"
 #include "game/SyncRandGetRange.h"
 
 /* Partial view of the opaque player block at +336 used by the handlers
@@ -30,8 +30,8 @@ struct CarrierMoveBlock_t {
 };
 
 extern "C" {
-void fn_800A8954(int event, int team, Object_80039F5C *p);
-int fn_800C4B6C(Object_80039F5C *p);
+void GamebreakerOnEvent(int event, int team, Object_80039F5C *p);
+int PlyrSurfaceTrySlip(Object_80039F5C *p);
 int PlayerMoveGetKind(Object_80039F5C *p);
 void PlayerMoveBegin(Object_80039F5C *p, int a, int b);
 void PlayerActionAnimPitchInit(void *pBlock, Object_80039F5C *p, Object_80039F5C *pOther, float value);
@@ -42,15 +42,15 @@ void PlyrStateQueuePush(int a, State_80039F5C *pState, Message_800F01CC *pMessag
 void PlyrStateQueueReplaceHead(int a, State_80039F5C *pState, Message_800F01CC *pMessage, Object_80039F5C *p);
 float AssignDirGetTotalCostVs(Object_80039F5C *p, Object_80039F5C *a, int b);
 int AnimStStartState(void *a, void *b, void *c, unsigned short d, float f, void *e);
-void fn_8009BD60(Object_80039F5C *p);
+void PlyrResetAnimKeys(Object_80039F5C *p);
 void AnimSeqSetSpeed(void *p, float value);
 float MathInverse(float value);
 int GamebreakerGetSpeedFlag(int team);
-int fn_800CA5CC(Object_80039F5C *p, int a, int b);
+int TurboTrySpend(Object_80039F5C *p, int a, int b);
 float PlayerGetActionScale(int kind, Object_80039F5C *p);
 float LevelGetWallHeight(LevelWall_t *pRecord);
-int fn_800B83A0(Object_80039F5C *p);
-int fn_800A8444(int team);
+int PlyrCtrlRollMovesRating(Object_80039F5C *p);
+int GamebreakerIsActive(int team);
 void PlayerMoveSetResult(Object_80039F5C *p, int a);
 
 static float _CarrierMove_fBaseAnimTime = 0.25f;
@@ -64,9 +64,9 @@ static float _CarrierMove_fPickRange = 9.0f;
 extern "C" void CarrierMoveStartWallAnim(Object_80039F5C *p) {
     int flag = 0;
     int kind;
-    if (fn_800B83A0(p)) {
+    if (PlyrCtrlRollMovesRating(p)) {
         kind = 228;
-        if (fn_800A8444(p->mIdBytes[2]))
+        if (GamebreakerIsActive(p->mIdBytes[2]))
             p->mUnknown1008.mUnknown0 = 3;
         else
             p->mUnknown1008.mUnknown0 = 2;
@@ -78,21 +78,21 @@ extern "C" void CarrierMoveStartWallAnim(Object_80039F5C *p) {
     Command_800CEE74 command;
     int value;
     int unused;
-    fn_800CEE74(&command, p, 0, 0, 0, kind, flag);
-    int index = fn_800C3BEC(p, &command, &value, &unused);
+    PlyrContactCommandInit(&command, p, 0, 0, 0, kind, flag);
+    int index = PlyrAnimPickWallAnim(p, &command, &value, &unused);
     LevelWall_t *pRecord = &LevelGetData()->mUnknown140[p->mUnknown1160.mUnknown28];
     if (kind == 228) {
         if (index == -1 || (p->mUnknown1008.mUnknown0 == 3 && LevelGetWallHeight(pRecord) < 5.0f)) {
             p->mUnknown1008.mUnknown0 = 2;
-            index = fn_800C3BEC(p, &command, &value, &unused);
+            index = PlyrAnimPickWallAnim(p, &command, &value, &unused);
         }
         if (p->mUnknown1160.mUnknown24 < 2.0f) {
             p->mUnknown1008.mUnknown0 = 1;
-            index = fn_800C3BEC(p, &command, &value, &unused);
+            index = PlyrAnimPickWallAnim(p, &command, &value, &unused);
         }
     }
     if (index != -1) {
-        fn_800C39E0(p, kind, index, value, flag);
+        PlyrAnimStartStateWithArgs(p, kind, index, value, flag);
         if (AnimChanGetNumActiveByState(p->mpUnknown796, p->mpUnknown800, 228)) {
             AnimChannel_t *pRecords = p->mpUnknown800;
             int entry = AnimChanGetStateChannelByIndex(p->mpUnknown796, pRecords, 228, 0);
@@ -106,7 +106,7 @@ extern "C" void CarrierMoveStartWallAnim(Object_80039F5C *p) {
                     speed = rating * 0.0004999998f + 0.8f;
                 speed *= _CarrierMove_fRatedAnimScale;
             }
-            if (fn_800CA5CC(p, 11, 1))
+            if (TurboTrySpend(p, 11, 1))
                 speed *= PlayerGetActionScale(12, p);
             AnimChannel_t *pEntry = &pRecords[entry];
             AnimSeqSetSpeed(&pEntry->mUnknown4C, MathInverse(speed));
@@ -127,7 +127,7 @@ extern "C" void CarrierMoveStartWallAnim(Object_80039F5C *p) {
 
 extern "C" void CarrierMoveStartAnim(Object_80039F5C *p) {
     int mode = PlayerMoveGetKind(p);
-    fn_8009BD60(p);
+    PlyrResetAnimKeys(p);
     if (BallGetCurrentHolder() == p) {
         int kind = 1;
         if (!mode)
@@ -191,7 +191,7 @@ extern "C" void CarrierMoveStartAnim(Object_80039F5C *p) {
                 speed = rating * 0.0004999998f + 0.8f;
             speed *= _CarrierMove_fRatedAnimScale;
         }
-        if (fn_800CA5CC(p, 11, 1))
+        if (TurboTrySpend(p, 11, 1))
             speed *= PlayerGetActionScale(12, p);
         AnimChannel_t *pRecord = &pRecords[index];
         AnimSeqSetSpeed(&pRecord->mUnknown4C, MathInverse(speed));
@@ -203,7 +203,7 @@ extern "C" int CarrierMoveCanStart(Object_80039F5C *p)
 {
     int result = 0;
 
-    if (fn_800AD9B4() == 3) {
+    if (GamePlayGetMode() == 3) {
         switch (p->mpState->mId) {
         case 5:
         case 10:
@@ -264,7 +264,7 @@ extern "C" int CarrierMoveEnter(Object_80039F5C *p)
         CarrierMoveStartAnim(p);
     }
     AudmonEventPostId(97, &p->mMotion.mPos, p->mId, p->mpState->mId, 0, 0);
-    fn_800A8954(3, p->mIdBytes[2], p);
+    GamebreakerOnEvent(3, p->mIdBytes[2], p);
     p->mUnknown512.mUnknown14 = 0;
     p->mFlags &= ~4;
     return 0;
@@ -287,7 +287,7 @@ extern "C" int CarrierMoveUpdate(Object_80039F5C *p)
     if (p->mFlags & 1) {
         p->mFlags &= ~1;
         if (pBlock->mUnknown25) {
-            if (fn_800C4B6C(p)) {
+            if (PlyrSurfaceTrySlip(p)) {
                 return 1;
             }
         } else {
@@ -335,8 +335,8 @@ extern "C" int CarrierMoveInput(Object_80039F5C *p)
     CarrierMoveBlock_t *pBlock = (CarrierMoveBlock_t *)&p->mUnknown336;
     Input_800B6D34 input;
 
-    fn_800B65A0(p->mIdBytes[2]);
-    fn_800B6D34(p, &input);
+    PlyrCtrlGetTeamPad(p->mIdBytes[2]);
+    PlyrCtrlReadInput(p, &input);
     if (input.mUnknown95 & 64) {
         PlayerActionAnimPitchTryStart(&pBlock->mRecord, p);
     }

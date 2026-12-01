@@ -14,7 +14,7 @@
 #include "game/AudmonEvent.h"
 #include "game/ReplayEvent.h"
 #include "game/Ball.h"
-#include "game/fn_800AD9B4.h"
+#include "game/GamePlayGetMode.h"
 #include "game/GameOptions.h"
 #include "game/ScrmGetBallSpot.h"
 #include "game/ScrmGetTeamPlayerCount.h"
@@ -24,19 +24,19 @@
 #include "game/Vec2Distance.h"
 #include "game/SyncRandGetRange.h"
 #include "game/AnimStCalls.h"
-#include "game/fn_800B65A0.h"
+#include "game/PlyrCtrlGetTeamPad.h"
 #include "game/PlyrStateQueueFind.h"
 #include <math.h>
 
 extern "C" {
-void fn_800A3B58(Object_80039F5C *p, int a, int b);
-void fn_800A5A8C(int a, void *pA, void *pB);
-int fn_800A8444(int team);
-int fn_800A8740(void);
-int fn_800ABDA4(int team);
+void PlyrOverlayAnimNotify(Object_80039F5C *p, int a, int b);
+void DefReactOnOffenseMove(int a, void *pA, void *pB);
+int GamebreakerIsActive(int team);
+int GamebreakerIsDisabled(void);
+int GameSkillGetTeamLevel(int team);
 short GameSkillScaleMoveDelay(Object_80039F5C *p, short value);
-int fn_800B76E8(Object_80039F5C *p);
-void fn_800B8344(Object_80039F5C *p);
+int PlyrCtrlRunInput(Object_80039F5C *p);
+void PlyrCtrlFlagCarrierInput(Object_80039F5C *p);
 void PlayerMoveUpdateRun(Object_80039F5C *p);
 void PlayerMoveGetRunMode(Object_80039F5C *p, unsigned char *pOut);
 int PlayerMoveTryStartRun(Object_80039F5C *p);
@@ -90,8 +90,8 @@ float PlyrMoveGetRatedSpeed(Object_80039F5C *p, float a, float b);
 void GetOpenGetDepthRange(float *pA, float *pB);
 void Vec2FromAngle(FieldPoint_t *pOut, int angle, float length);
 void Vec2Rotate(FieldPoint_t *pOut, FieldPoint_t *pIn, int angle);
-void fn_8009BD60(Object_80039F5C *p);
-int fn_800B83F4(Object_80039F5C *p);
+void PlyrResetAnimKeys(Object_80039F5C *p);
+int PlyrCtrlRollWeakMove(Object_80039F5C *p);
 int CarrierMoveStart(Object_80039F5C *p, int a);
 int CarrierMovePickKind(Object_80039F5C *p, Object_80039F5C *pOther);
 int PlyrSurfaceRollSlip(Object_80039F5C *p);
@@ -147,16 +147,16 @@ extern "C" int fn_800F2828(Object_80039F5C *p, Object_80039F5C *pOther);
 extern "C" int AssignIsLaneClear(Object_80039F5C *p, Object_80039F5C *pOther, Object_80039F5C **pOut);
 extern "C" int fn_80110EB0(Object_80039F5C *p, Object_80039F5C *pOther);
 
-extern "C" void fn_8009A8D4(void *p);
+extern "C" void CatchResetSearch(void *p);
 extern "C" int AssignIsPassTarget(Object_80039F5C *p);
 extern "C" unsigned char PassLaneGetReceiverRating(Object_80039F5C *p, unsigned char *pA, unsigned char *pB);
 
-extern "C" int fn_8009FB60(Object_80039F5C *p);
-extern "C" int fn_800A5C04(Object_80039F5C *p, int a, int b);
+extern "C" int DefCoverTryPlayLandingBall(Object_80039F5C *p);
+extern "C" int DefReactUpdate(Object_80039F5C *p, int a, int b);
 extern "C" float PlayTrackGetPlayIdRate(void);
 extern "C" float PlayTrackGetResult5Rate(void);
 extern "C" int PlayerActionAiConsiderDive(Object_80039F5C *p);
-extern "C" int fn_8009E180(Object_80039F5C *p);
+extern "C" int DefCoverGetBallSituation(Object_80039F5C *p);
 extern "C" int fn_800F2C1C(Object_80039F5C *p, int a);
 extern "C" int PlyrEngageTryShed(Object_80039F5C *p, int a);
 
@@ -243,11 +243,11 @@ extern const CarrierRunMoveTest_t _CarrierRun_apMoveTests[7];
 
 extern "C" int CarrierRunHasDefenderAhead(Object_80039F5C *p)
 {
-    int result = fn_800ABDA4(p->mIdBytes[2]) == 0;
+    int result = GameSkillGetTeamLevel(p->mIdBytes[2]) == 0;
     unsigned char i;
     unsigned int count;
 
-    if (fn_800A8740()) {
+    if (GamebreakerIsDisabled()) {
         result = 1;
     }
     count = ScrmGetTeamPlayerCount(ScrmGetDefenseTeam());
@@ -327,7 +327,7 @@ extern "C" int CarrierRunCanUseSideline(Object_80039F5C *p)
 {
     int result = 1;
 
-    if (fn_800A8444(p->mIdBytes[2])) {
+    if (GamebreakerIsActive(p->mIdBytes[2])) {
         result = GameOptionsGet(14) == 1;
     }
     switch (MiniGameGetType()) {
@@ -512,7 +512,7 @@ extern "C" void CarrierRunAvoidPlayer(Object_80039F5C *p, OptionRunControl_t *co
     FieldPoint_t delta;
     int direction;
     if (linked) {
-        Object_80039F5C *partner = fn_8009BCE8(&other->mUnknown1036);
+        Object_80039F5C *partner = PlyrRefGetPlayer(&other->mUnknown1036);
         point.mX = (other->mMotion.mPos.mX + partner->mMotion.mPos.mX) * 0.5f;
         point.mY = (other->mMotion.mPos.mY + partner->mMotion.mPos.mY) * 0.5f;
         Vec2Sub(&delta, &other->mMotion.mPos, motion);
@@ -732,7 +732,7 @@ extern "C" int CarrierRunIsShielded(Object_80039F5C *p, Object_80039F5C *pOther)
     if (AssignEngageIsEngaged(pOther)) {
         result = 1;
     } else {
-        Object_80039F5C *pRef = fn_8009BCE8(&pOther->mUnknown1036);
+        Object_80039F5C *pRef = PlyrRefGetPlayer(&pOther->mUnknown1036);
 
         if (pRef) {
             FieldPoint_t delta;
@@ -896,11 +896,11 @@ extern "C" int CarrierRunTrySpin(Object_80039F5C *p, Object_80039F5C *pOther, fl
         }
     }
     if (p->mUnknown560.mFlags.mBytes[0]) {
-        Object_80039F5C *pRef = fn_8009BCE8(&p->mUnknown560.mUnknown44);
+        Object_80039F5C *pRef = PlyrRefGetPlayer(&p->mUnknown560.mUnknown44);
         if (pRef && CarrierRunTrySpinOffBlock(p, pRef)) {
             return 1;
         }
-        pRef = fn_8009BCE8(&p->mUnknown560.mUnknown40);
+        pRef = PlyrRefGetPlayer(&p->mUnknown560.mUnknown40);
         if (pRef && CarrierRunTrySpinOffBlock(p, pRef)) {
             return 1;
         }
@@ -1028,11 +1028,11 @@ extern "C" int CarrierRunTryPitch(Object_80039F5C *p, Object_80039F5C *, float, 
             }
         }
     }
-    if (fn_800ABDA4(ScrmGetOffenseTeam()) == 0) {
+    if (GameSkillGetTeamLevel(ScrmGetOffenseTeam()) == 0) {
         int count = AssignPlayInfoGetPitchCount(0);
 
         if (count + AssignPlayInfoGetPitchCount(1) > 0) result = 0;
-    } else if (fn_800ABDA4(ScrmGetOffenseTeam()) == 1) {
+    } else if (GameSkillGetTeamLevel(ScrmGetOffenseTeam()) == 1) {
         int count = AssignPlayInfoGetPitchCount(0);
 
         if (count + AssignPlayInfoGetPitchCount(1) > 1) result = 0;
@@ -1258,7 +1258,7 @@ extern "C" int CarrierRunEnter(Object_80039F5C *p)
 
     CarrierRunResetControl(p, pControl);
     ReplayEventAddPlayer(p);
-    if (fn_800AD9B4() == 3) {
+    if (GamePlayGetMode() == 3) {
         pControl->mUnknown0 = CarrierRunFindLeadBlocker(p);
         if (BallGetCurrentHolder() == p) {
             if (PassIconsAreShown()) {
@@ -1274,7 +1274,7 @@ extern "C" int CarrierRunEnter(Object_80039F5C *p)
 
 extern "C" int CarrierRunExit(Object_80039F5C *p)
 {
-    fn_800A3B58(p, 2, 0);
+    PlyrOverlayAnimNotify(p, 2, 0);
     return 1;
 }
 
@@ -1286,11 +1286,11 @@ extern "C" int CarrierRunUpdate(Object_80039F5C *p)
     Message_800F01CC message;
     int mode = 0;
 
-    fn_800B8344(p);
+    PlyrCtrlFlagCarrierInput(p);
     if (p == BallGetCurrentHolder()) {
         CarrierRunCountRetreat(p, pControl);
         StyleTrackerUpdateRun(0, 0, 0);
-        fn_800A3B58(p, 2, 0);
+        PlyrOverlayAnimNotify(p, 2, 0);
     } else {
         memset(&message, 0, 4);
         if (MiniGameGetType() == 0) {
@@ -1386,7 +1386,7 @@ extern "C" int CarrierRunNotify(Object_80039F5C *p)
 
 extern "C" int CarrierRunInput(Object_80039F5C *p)
 {
-    return fn_800B76E8(p);
+    return PlyrCtrlRunInput(p);
 }
 
 extern "C" void CarrierRunResetControl(Object_80039F5C *p, OptionRunControl_t *pControl)
@@ -1406,8 +1406,8 @@ extern "C" void CarrierRunResetControl(Object_80039F5C *p, OptionRunControl_t *p
         if (!(p->mFlags & 0x400)) {
             unsigned char roll = SyncRandGetRange(0, 100);
 
-            if ((fn_800ABDA4(1) == 0 && roll > 80) || (fn_800ABDA4(1) == 1 && roll > 40)
-                || (fn_800ABDA4(1) == 2 && roll != 0)) {
+            if ((GameSkillGetTeamLevel(1) == 0 && roll > 80) || (GameSkillGetTeamLevel(1) == 1 && roll > 40)
+                || (GameSkillGetTeamLevel(1) == 2 && roll != 0)) {
                 pControl->mUnknown56.mUnknown6 = 1;
             } else {
                 pControl->mUnknown56.mUnknown6 = 0;
@@ -1418,7 +1418,7 @@ extern "C" void CarrierRunResetControl(Object_80039F5C *p, OptionRunControl_t *p
     } else {
         pControl->mUnknown56.mUnknown6 = 1;
     }
-    if (fn_800AD9B4() == 3) {
+    if (GamePlayGetMode() == 3) {
         pControl->mUnknown0 = CarrierRunFindLeadBlocker(p);
     }
     pControl->mUnknown56.mUnknown2 = 0;

@@ -4,7 +4,7 @@
 #include "engine/AnimChannel.h"
 
 /* Partial view of the player whose momentum src/game/AnimMomentum.cpp carries
-   into an animation; fn_8009BCE8 decodes its packed partner reference. */
+   into an animation; PlyrRefGetPlayer decodes its packed partner reference. */
 struct AnimMomentumActor_t {
     char mUnknown0[12];
     unsigned int mUnknownC;

@@ -58,55 +58,55 @@ void SndgReplayRegister(void);
 void SndgIGInitAudio(void);
 void SndgIGShutdownAudio(void);
 unsigned char PortDbCountSidePlayers(int a);
-void fn_8008FCB4(int a);
-void fn_8008FD88(int a);
-void fn_8008FDC0(void);
-void fn_80094E80(void);
-void fn_80094FE8(void);
+void PlayerAnimSysInit(int a);
+void PlayerAnimSysShutdown(int a);
+void PlayerAnimLoadInGameFiles(void);
+void AnmsSysInit(void);
+void AnmsSysShutdown(void);
 void AnimPlaybackSysInit(void *p);
-void fn_80096A24(void);
-void fn_80099630(void);
-void fn_800996D4(void);
-void fn_8009AB34(void);
-void fn_8009ABC0(void);
-void fn_8009D474(int a, int b);
-void fn_8009D8CC(int a);
-void fn_800A2F48(void);
-void fn_800A30B8(void);
-void fn_800A70F4(void);
-void fn_800A7274(void);
-void fn_800ABD1C(void);
-void fn_800ABD7C(void);
-void fn_800AD634(float a);
-void fn_800AD774(void);
-void fn_800AEB1C(void);
-void fn_800AEB9C(void);
-void fn_800AF1BC(int a, int b);
-void fn_800AF1FC(void);
-void fn_800AFCB8(int a);
-void fn_800AFD54(void);
-void fn_800B0CFC(void);
-void fn_800B0DA0(void);
-void fn_800B1478(void);
-void fn_800B14B8(void);
-void fn_800B21D0(void);
-void fn_800B22D4(void);
-void fn_800B4A4C(void);
-void fn_800B62D8(int a);
-void fn_800B63A4(void);
-void fn_800B8028(void);
-void fn_800B8544(int a);
-void fn_800B85C8(void);
-void fn_800BA3F0(void);
-void fn_800BA570(void);
-void fn_800C310C(void);
-void fn_800C46B0(int a);
-void fn_800C471C(int a);
-void fn_800C47EC(void *p);
-int fn_800C8704(int *pA, int *pB);
-void fn_800C9D6C(unsigned char a, unsigned char b);
-void fn_800C9E40(void);
-void fn_800C9E4C(unsigned char a, unsigned char b);
+void AnimPlaybackSysShutdown(void);
+void CatchSysInit(void);
+void CatchSysShutdown(void);
+void CatchUpInit(void);
+void CatchUpShutdown(void);
+void GameClockInit(int a, int b);
+void GameClockStopTimer(int a);
+void StadiumInit(void);
+void StadiumShutdown(void);
+void GamebreakerInit(void);
+void GamebreakerShutdown(void);
+void GameSkillInit(void);
+void GameSkillShutdown(void);
+void GamePlayInit(float a);
+void GamePlayShutdown(void);
+void HotRtInit(void);
+void HotRtShutdown(void);
+void ResHoldInit(int a, int b);
+void ResHoldShutdown(void);
+void CallbackListInit(int a);
+void CallbackListShutdown(void);
+void PlayMotionInit(void);
+void PlayMotionShutdown(void);
+void GameEventInit(void);
+void GameEventShutdown(void);
+void PenaltyCallInit(void);
+void PenaltyCallShutdown(void);
+void PlyrRegisterRatingsChannel(void);
+void PlyrCtrlInit(int a);
+void PlyrCtrlShutdown(void);
+void PlyrCtrlLoadPadTeams(void);
+void TimedSlotsInit(int a);
+void TimedSlotsShutdown(void);
+void PracticeStateInit(void);
+void PracticeStateShutdown(void);
+void SortListReset(void);
+void FieldCreateObjects(int a);
+void FieldDestroyObjects(int a);
+void SurfaceComputeFractions(void *p);
+int GameInfoGetTeamIds(int *pA, int *pB);
+void TurboInit(unsigned char a, unsigned char b);
+void TurboShutdown(void);
+void TurboResetMeters(unsigned char a, unsigned char b);
 void PlyrAnimReplayRegister(void);
 void PlyrStateQueueInit(int a);
 void PlyrStateQueueShutdown(void);
@@ -195,14 +195,14 @@ const char *Animintf::GetName() { return "Animintf"; }
 
 int Animintf::Init()
 {
-    fn_8008FCB4(1);
-    fn_8008FDC0();
+    PlayerAnimSysInit(1);
+    PlayerAnimLoadInGameFiles();
     return 1;
 }
 
 int Animintf::Shutdown()
 {
-    fn_8008FD88(0);
+    PlayerAnimSysShutdown(0);
     return 1;
 }
 
@@ -215,13 +215,13 @@ const char *AnimScriptMan::GetName() { return "AnimScriptMan"; }
 
 int AnimScriptMan::Init()
 {
-    fn_80094E80();
+    AnmsSysInit();
     return 1;
 }
 
 int AnimScriptMan::Shutdown()
 {
-    fn_80094FE8();
+    AnmsSysShutdown();
     return 1;
 }
 
@@ -418,7 +418,7 @@ int CamScript::Init()
 
 int CamScript::Shutdown()
 {
-    fn_80096A24();
+    AnimPlaybackSysShutdown();
     return 1;
 }
 
@@ -431,13 +431,13 @@ const char *Catch::GetName() { return "Catch"; }
 
 int Catch::Init()
 {
-    fn_80099630();
+    CatchSysInit();
     return 1;
 }
 
 int Catch::Shutdown()
 {
-    fn_800996D4();
+    CatchSysShutdown();
     return 1;
 }
 
@@ -450,13 +450,13 @@ const char *CatchUp::GetName() { return "CatchUp"; }
 
 int CatchUp::Init()
 {
-    fn_8009AB34();
+    CatchUpInit();
     return 1;
 }
 
 int CatchUp::Shutdown()
 {
-    fn_8009ABC0();
+    CatchUpShutdown();
     return 1;
 }
 
@@ -490,13 +490,13 @@ const char *Clock::GetName() { return "Clock"; }
 
 int Clock::Init()
 {
-    fn_8009D474(ScrmGetGameTime(), 60);
+    GameClockInit(ScrmGetGameTime(), 60);
     return 1;
 }
 
 int Clock::Shutdown()
 {
-    fn_8009D8CC(2);
+    GameClockStopTimer(2);
     return 1;
 }
 
@@ -548,7 +548,7 @@ const char *Env::GetName() { return "Env"; }
 int Env::Init()
 {
     ResTrackLabel("EnvMgrInitStart");
-    fn_800A2F48();
+    StadiumInit();
     ResTrackLabel("EnvMgrInitFinish");
     EnvSkyObjCreate((void *)GameObjList::GetListHandle());
     ResTrackLabel("EnvObjAddObjTypeStart");
@@ -558,7 +558,7 @@ int Env::Init()
     FldObjAddObjType(GameObjList::GetListHandle());
     ResTrackLabel("FldObjAddObjTypeFinish");
     DivotInit();
-    fn_800C47EC(gLevelData);
+    SurfaceComputeFractions(gLevelData);
     PlyrNameTagReadTextColor();
     ScrmLoadFieldDimensions();
     return 1;
@@ -566,7 +566,7 @@ int Env::Init()
 
 int Env::Shutdown()
 {
-    fn_800A30B8();
+    StadiumShutdown();
     EnvSkyObjDestroy((void *)GameObjList::GetListHandle());
     return 1;
 }
@@ -580,13 +580,13 @@ const char *GameBrk::GetName() { return "GameBrk"; }
 
 int GameBrk::Init()
 {
-    fn_800A70F4();
+    GamebreakerInit();
     return 1;
 }
 
 int GameBrk::Shutdown()
 {
-    fn_800A7274();
+    GamebreakerShutdown();
     return 1;
 }
 
@@ -617,13 +617,13 @@ const char *GamePlay::GetName() { return "GamePlay"; }
 
 int GamePlay::Init()
 {
-    fn_800AD634(0.0f);
+    GamePlayInit(0.0f);
     return 1;
 }
 
 int GamePlay::Shutdown()
 {
-    fn_800AD774();
+    GamePlayShutdown();
     return 1;
 }
 
@@ -636,13 +636,13 @@ const char *GameSkill::GetName() { return "GameSkill"; }
 
 int GameSkill::Init()
 {
-    fn_800ABD1C();
+    GameSkillInit();
     return 1;
 }
 
 int GameSkill::Shutdown()
 {
-    fn_800ABD7C();
+    GameSkillShutdown();
     return 1;
 }
 
@@ -655,13 +655,13 @@ const char *HotRt::GetName() { return "HotRt"; }
 
 int HotRt::Init()
 {
-    fn_800AEB1C();
+    HotRtInit();
     return 1;
 }
 
 int HotRt::Shutdown()
 {
-    fn_800AEB9C();
+    HotRtShutdown();
     return 1;
 }
 
@@ -674,13 +674,13 @@ const char *ID3Read::GetName() { return "ID3Read"; }
 
 int ID3Read::Init()
 {
-    fn_800AF1BC(1, 2);
+    ResHoldInit(1, 2);
     return 1;
 }
 
 int ID3Read::Shutdown()
 {
-    fn_800AF1FC();
+    ResHoldShutdown();
     return 1;
 }
 
@@ -727,13 +727,13 @@ const char *JoyMsg::GetName() { return "JoyMsg"; }
 
 int JoyMsg::Init()
 {
-    fn_800AFCB8(3);
+    CallbackListInit(3);
     return 1;
 }
 
 int JoyMsg::Shutdown()
 {
-    fn_800AFD54();
+    CallbackListShutdown();
     return 1;
 }
 
@@ -766,13 +766,13 @@ const char *MiM::GetName() { return "MiM"; }
 
 int MiM::Init()
 {
-    fn_800B0CFC();
+    PlayMotionInit();
     return 1;
 }
 
 int MiM::Shutdown()
 {
-    fn_800B0DA0();
+    PlayMotionShutdown();
     return 1;
 }
 
@@ -785,13 +785,13 @@ const char *Monitor::GetName() { return "Monitor"; }
 
 int Monitor::Init()
 {
-    fn_800B1478();
+    GameEventInit();
     return 1;
 }
 
 int Monitor::Shutdown()
 {
-    fn_800B14B8();
+    GameEventShutdown();
     return 1;
 }
 
@@ -842,13 +842,13 @@ const char *Penalty::GetName() { return "Penalty"; }
 
 int Penalty::Init()
 {
-    fn_800B21D0();
+    PenaltyCallInit();
     return 1;
 }
 
 int Penalty::Shutdown()
 {
-    fn_800B22D4();
+    PenaltyCallShutdown();
     return 1;
 }
 
@@ -918,7 +918,7 @@ void PlayBook::OpenTeamPlayBooks(int flag)
     int e;
     int f;
 
-    fn_800C8704(&a, &b);
+    GameInfoGetTeamIds(&a, &b);
     if (InGameIsDemo()) {
         c = 59;
         d = 59;
@@ -1008,14 +1008,14 @@ const char *PlyrCtrl::GetName() { return "PlyrCtrl"; }
 
 int PlyrCtrl::Init()
 {
-    fn_800B62D8(10);
-    fn_800B8028();
+    PlyrCtrlInit(10);
+    PlyrCtrlLoadPadTeams();
     return 1;
 }
 
 int PlyrCtrl::Shutdown()
 {
-    fn_800B63A4();
+    PlyrCtrlShutdown();
     return 1;
 }
 
@@ -1028,13 +1028,13 @@ const char *PlyrMsg::GetName() { return "PlyrMsg"; }
 
 int PlyrMsg::Init()
 {
-    fn_800B8544(10);
+    TimedSlotsInit(10);
     return 1;
 }
 
 int PlyrMsg::Shutdown()
 {
-    fn_800B85C8();
+    TimedSlotsShutdown();
     return 1;
 }
 
@@ -1047,13 +1047,13 @@ const char *Practice::GetName() { return "Practice"; }
 
 int Practice::Init()
 {
-    fn_800BA3F0();
+    PracticeStateInit();
     return 1;
 }
 
 int Practice::Shutdown()
 {
-    fn_800BA570();
+    PracticeStateShutdown();
     return 1;
 }
 
@@ -1132,7 +1132,7 @@ int ReplayFrame::Init()
     DivotReplayRegister();
     SndgReplayRegister();
     ParticleSysReplayRegister();
-    fn_800B4A4C();
+    PlyrRegisterRatingsChannel();
     PlyrAnimReplayRegister();
     ReplayBufferInit();
     return 1;
@@ -1188,7 +1188,7 @@ const char *SideAvoid::GetName() { return "SideAvoid"; }
 
 int SideAvoid::Init()
 {
-    fn_800C310C();
+    SortListReset();
     return 1;
 }
 
@@ -1282,7 +1282,7 @@ const char *Statics::GetName() { return "Statics"; }
 int Statics::Init()
 {
     ResTrackLabel("StaticModelInitStart");
-    fn_800C46B0(GameObjList::GetListHandle());
+    FieldCreateObjects(GameObjList::GetListHandle());
     ResTrackLabel("StaticModelInitFinish");
     return 1;
 }
@@ -1290,7 +1290,7 @@ int Statics::Init()
 int Statics::Shutdown()
 {
     VptFlushObjectTrashSync();
-    fn_800C471C(GameObjList::GetListHandle());
+    FieldDestroyObjects(GameObjList::GetListHandle());
     return 1;
 }
 
@@ -1372,13 +1372,13 @@ int Turbo::Init()
     unsigned char b;
 
     _TurboGetTeamSizes(&a, &b);
-    fn_800C9D6C(a, b);
+    TurboInit(a, b);
     return 1;
 }
 
 int Turbo::Shutdown()
 {
-    fn_800C9E40();
+    TurboShutdown();
     return 1;
 }
 
@@ -1388,7 +1388,7 @@ void Turbo::ResetMeters()
     unsigned char b;
 
     _TurboGetTeamSizes(&a, &b);
-    fn_800C9E4C(a, b);
+    TurboResetMeters(a, b);
 }
 
 static void *sColorStyleDependencies[] = { 0 };
@@ -1403,7 +1403,7 @@ int ColorStyle::Init()
     int a;
     int b;
 
-    fn_800C8704(&a, &b);
+    GameInfoGetTeamIds(&a, &b);
     TeamLogoInit();
     TeamLogoTintMatchup(a, b);
     return 1;

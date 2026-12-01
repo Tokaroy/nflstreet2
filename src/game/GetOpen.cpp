@@ -15,7 +15,7 @@
 #include "game/AudmonEvent.h"
 #include "game/ReplayEvent.h"
 #include "game/Ball.h"
-#include "game/fn_800AD9B4.h"
+#include "game/GamePlayGetMode.h"
 #include "game/GameOptions.h"
 #include "game/ScrmGetBallSpot.h"
 #include "game/ScrmGetTeamPlayerCount.h"
@@ -25,7 +25,7 @@
 #include "game/Vec2Distance.h"
 #include "game/SyncRandGetRange.h"
 #include "game/AnimStCalls.h"
-#include "game/fn_800B65A0.h"
+#include "game/PlyrCtrlGetTeamPad.h"
 #include "game/PlyrStateQueueFind.h"
 #include <math.h>
 
@@ -46,12 +46,12 @@ float ScrmGetGoalLineY(void);
 float ScrmGetEndLineY(void);
 float PlyrMoveGetRatedSpeed(Object_80039F5C *p, float a, float b);
 void Vec2FromAngle(FieldPoint_t *pOut, int angle, float length);
-void fn_8009BD60(Object_80039F5C *p);
+void PlyrResetAnimKeys(Object_80039F5C *p);
 int fn_80112928(Object_80039F5C *p);
 int ScrmGetOffenseTeam(void);
 int ScrmTestPlayFlag(int a);
 extern float gPlyrMoveFwdSpeed;
-void fn_8009A8D4(void *p);
+void CatchResetSearch(void *p);
 int AssignIsPassTarget(Object_80039F5C *p);
 int PassLaneGetReceiverRating(Object_80039F5C *p, unsigned char *pA, unsigned char *pB);
 int PlayBookGetReceiver(int team, int a, unsigned char *pOut);
@@ -144,7 +144,7 @@ extern "C" int GetOpenIsOpenToCarrier(Object_80039F5C *p, float a, float b)
                 count = 1;
                 break;
             }
-            if (other->mpState->mId == 22 && fn_8009BCE8((int *)&other->mUnknown336) == p) {
+            if (other->mpState->mId == 22 && PlyrRefGetPlayer((int *)&other->mUnknown336) == p) {
                 tracking = 1;
                 break;
             }
@@ -204,7 +204,7 @@ extern "C" int GetOpenFindOpenSpot(FieldPoint_t *out, Object_80039F5C *p, float 
             point.mY = other->mMotion.mPos.mY;
             break;
         case 22:
-            if (fn_8009BCE8((int *)&other->mUnknown336)) {
+            if (PlyrRefGetPlayer((int *)&other->mUnknown336)) {
                 if (other->mpState->mId == 19) {
                     point.mX = ((FieldPoint_t *)&other->mUnknown336)->mX;
                     point.mY = ((FieldPoint_t *)&other->mUnknown336)->mY;
@@ -350,7 +350,7 @@ extern "C" int GetOpenEnter(Object_80039F5C *p)
 
     state->mUnknown20 = 250.0f;
     state->mUnknown32 = 700;
-    fn_8009A8D4(state);
+    CatchResetSearch(state);
     if (p->mIdBytes[3] == 1) {
         float fraction = (float)p->mRatings[3] * (1.0f / 255.0f);
         state->mUnknown20 += fraction * 150.0f;
@@ -441,7 +441,7 @@ extern "C" int GetOpenUpdate(Object_80039F5C *p)
                 if (!AssignIsPassTarget(p) && MathAngleDiff(p->mMotion.mFacing, 0xC00000) <= 0x71C70
                     && !state->mUnknown40 && SyncRandGetRange(0, state->mUnknown32) < state->mUnknown36) {
                     p->mUnknown512.mUnknown14 = 0;
-                    fn_8009BD60(p);
+                    PlyrResetAnimKeys(p);
                     AnimStStartState(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 152, 1.0f, p);
                     state->mUnknown39 = 1;
                 }

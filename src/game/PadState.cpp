@@ -6,7 +6,7 @@
 #include "game/PadInput.h"
 
 /* One slot's record of the pad state table (the array described as
-   Pool_800B8544 in cu_8008E978.cpp). */
+   TimedSlotPool_t in cu_8008E978.cpp). */
 struct PadState_t {
     float mUnknown00;
     float mUnknown04;
@@ -59,12 +59,12 @@ struct PadStateTable_t {
     unsigned char mCount;
 };
 
-extern PadStateTable_t lbl_803EC930;
+extern PadStateTable_t gTimedSlots;
 
 extern "C" void PadStateSetValue(unsigned int index, unsigned int id, float value)
 {
-    if (index >= lbl_803EC930.mCount) return;
-    PadState_t *pRecord = &lbl_803EC930.mpRecords[index];
+    if (index >= gTimedSlots.mCount) return;
+    PadState_t *pRecord = &gTimedSlots.mpRecords[index];
     if (pRecord->mActive != 1) return;
     switch (id) {
     case 0x33:

@@ -1,6 +1,6 @@
 /* Starts and ends a pending in-game prompt handed to the opposing team's controller and holds its result. */
 #include "game/InGame.h"
-#include "game/fn_800B65A0.h"
+#include "game/PlyrCtrlGetTeamPad.h"
 
 struct PlayerSideRec_t {
     unsigned char mUnknown0[2];
@@ -31,7 +31,7 @@ void TeamPromptStart(int a, int b, int c)
     _TeamPrompt_iPlayer = a;
     PauseBlock();
     InGameSetInputPaused(1);
-    UISGameLockPad(fn_800B65A0(PenaltyCallGetPlayer(a)->mUnknown2 ^ 1));
+    UISGameLockPad(PlyrCtrlGetTeamPad(PenaltyCallGetPlayer(a)->mUnknown2 ^ 1));
 }
 
 void TeamPromptSetResult(int value)

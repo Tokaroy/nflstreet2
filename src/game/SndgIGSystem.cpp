@@ -27,7 +27,7 @@ void SpchIGInit(void);
 void SpchIGShutdown(void);
 int StadiumHasCrowd(void);
 void GameEventAddListener(void (*pCallback)(void *));
-int fn_800C8704(int *pA, int *pB);
+int GameInfoGetTeamIds(int *pA, int *pB);
 void ResTrackLabel(const char *pText);
 
 extern SndgConfig_t gSndgIGConfig;
@@ -54,7 +54,7 @@ extern "C" void SndgIGLogStartupInfo(void)
     s3[sizeof(s3) - 1] = 0;
     s4[sizeof(s4) - 1] = 0;
     s5[sizeof(s5) - 1] = 0;
-    fn_800C8704(&a, &b);
+    GameInfoGetTeamIds(&a, &b);
 }
 
 extern "C" void SndgIGInitAudio(void)

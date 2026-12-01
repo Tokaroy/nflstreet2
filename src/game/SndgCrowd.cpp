@@ -4,7 +4,7 @@
 #include "game/ResOpenDevice.h"
 #include "game/SndgCrowd.h"
 #include "game/SndgPathfinder.h"
-#include "game/fn_800B65A0.h"
+#include "game/PlyrCtrlGetTeamPad.h"
 
 void *operator new(unsigned int size, int unknown);
 
@@ -70,8 +70,8 @@ int SndgCrowdTriggerEvent(int index, int unknown)
     int result = 0;
     int flag;
 
-    if (fn_800B65A0(unknown) == 0xFF) {
-        flag = fn_800B65A0(unknown == 0) == 0xFF;
+    if (PlyrCtrlGetTeamPad(unknown) == 0xFF) {
+        flag = PlyrCtrlGetTeamPad(unknown == 0) == 0xFF;
     } else {
         flag = 1;
     }

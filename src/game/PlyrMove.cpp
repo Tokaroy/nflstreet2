@@ -1,6 +1,6 @@
 /* Per-frame player movement update: latches the movement request, clamps its speed by move type,
    sets forward, side and backpedal speed and turn rate from the player's ratings, and runs the movement mode handler. */
-#include "game/fn_800AD9B4.h"
+#include "game/GamePlayGetMode.h"
 #include "game/ScrmGetTeamPlayerCount.h"
 #include <string.h>
 #include "game/Object_80039F5C.h"
@@ -14,7 +14,7 @@ void MotionApplyInput(Object_800B26B0 *pObject, unsigned char *a);
 void MotionAlignToFacing(Object_800B26B0 *pObject);
 float PlyrSurfaceScaleTurn(Object_80039F5C *p, float value);
 float PlyrSurfaceScaleSpeed(Object_80039F5C *p, float value);
-void FocusSlotsUpdatePlayerState(Object_80039F5C *p);
+void TurboUpdatePlayerState(Object_80039F5C *p);
 int PlayerActionAnimIsPassReady(Object_80039F5C *p);
 int AssignEngageIsEngaged(Object_80039F5C *p);
 Object_80039F5C *AssignFindNearestInCone(Object_80039F5C *p, int team, unsigned char a, unsigned char b, int angle, float *pOut, int c);
@@ -89,7 +89,7 @@ void PlyrMoveCalcSpeed(Object_80039F5C *p)
         if (pInput->mUnknown4 != p->mUnknown512.mUnknown4) {
             reverse = 1;
         }
-        if (fn_800AD9B4() == 3 && p->mUnknown528.mUnknown0 == 0.0f) {
+        if (GamePlayGetMode() == 3 && p->mUnknown528.mUnknown0 == 0.0f) {
             reverse = 1;
         }
     } else if (PlayerActionAnimIsPassReady(p) == 0) {
@@ -182,7 +182,7 @@ void PlyrMoveLatchRequest(Object_80039F5C *p)
 
     p->mUnknown512.mUnknown0 = p->mUnknown512.mUnknown0 >= 0.0f ? p->mUnknown512.mUnknown0 : 0.0f;
     pInput->mUnknown15 = 0;
-    FocusSlotsUpdatePlayerState(p);
+    TurboUpdatePlayerState(p);
     if (pRequest->mUnknown15 == 0 || pInput->mUnknown12 == _PlyrMove_uHoldFrames) {
         if (p->mFlags & 0x4000) {
             if (pInput->mUnknown12 != 0) {

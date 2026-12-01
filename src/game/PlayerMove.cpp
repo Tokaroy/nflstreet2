@@ -14,12 +14,12 @@
 #include "game/ScrmGetBallSpot.h"
 #include "game/SyncRandGetRange.h"
 #include "game/ScrmGetTeamPlayerCount.h"
-#include "game/fn_800B65A0.h"
+#include "game/PlyrCtrlGetTeamPad.h"
 
 extern "C" {
-void fn_800A3B58(Object_80039F5C *p, int a, int b);
-int fn_800ABDA4(int team);
-int fn_800CA5CC(Object_80039F5C *p, int a, int b);
+void PlyrOverlayAnimNotify(Object_80039F5C *p, int a, int b);
+int GameSkillGetTeamLevel(int team);
+int TurboTrySpend(Object_80039F5C *p, int a, int b);
 Object_80039F5C *AssignFindNearestInCone(Object_80039F5C *p, int team, unsigned char a, unsigned char count, int angle, float *pOut, int b);
 float fn_80124FE0(Object_80039F5C *p, int kind);
 int MiniGameGetType(void);
@@ -43,7 +43,7 @@ extern "C" unsigned char PlayerMoveStickVariant(Object_80039F5C *p)
 {
     Input_800B6D34 input;
 
-    fn_800B6D34(p, &input);
+    PlyrCtrlReadInput(p, &input);
     unsigned char result = p->mUnknown1228.mUnknown4;
     float x = input.mUnknown12;
     if (x != 0.0f || input.mUnknown16 != 0.0f) {
@@ -79,10 +79,10 @@ extern "C" void PlayerMoveUpdateRun(Object_80039F5C *p)
 
     if (pBlock->mUnknown0 == 2) {
         if (pBlock->mUnknown5 == 0) {
-            if (fn_800CA5CC(p, 6, 1)) {
+            if (TurboTrySpend(p, 6, 1)) {
                 pBlock->mUnknown5 = 1;
             }
-        } else if (!fn_800CA5CC(p, 6, 1)) {
+        } else if (!TurboTrySpend(p, 6, 1)) {
             pBlock->mUnknown5 = 0;
         }
     }
@@ -95,7 +95,7 @@ extern "C" void PlayerMoveUpdateRun(Object_80039F5C *p)
             StyleTrackerUpdateRun(active, 2, pBlock->mUnknown4);
         }
     }
-    fn_800A3B58(p, 6, 0);
+    PlyrOverlayAnimNotify(p, 6, 0);
 }
 
 extern "C" void PlayerMoveGetRunMode(Object_80039F5C *p, unsigned char *pOut)
@@ -130,7 +130,7 @@ extern "C" int PlayerMoveTryStartRun(Object_80039F5C *p)
         }
         if (p->mFlags & 0x4000) {
             Input_800B6D34 input;
-            fn_800B6D34(p, &input);
+            PlyrCtrlReadInput(p, &input);
             if (input.mUnknown96 & 1) {
                 enable = 2;
             }
@@ -170,7 +170,7 @@ extern "C" int PlayerMoveTryStartRun(Object_80039F5C *p)
             if (MiniGameGetType() == 2 && AssignFindNearestInCone(p, p->mIdBytes[2] ^ 1, 0, 7, 0x471C72, &distance, 0)) {
                 return 0;
             }
-            if (fn_800B65A0(p->mIdBytes[2]) == 255) {
+            if (PlyrCtrlGetTeamPad(p->mIdBytes[2]) == 255) {
                 int ok = 0;
                 if (special || (pMotion->mUnknown28 != 0.0f && MathAngleDiff(pMotion->mUnknown32, 0x400000) <= 0x3FFFFF)) {
                     ok = 1;
@@ -203,7 +203,7 @@ extern "C" int PlayerMoveTryStartRun(Object_80039F5C *p)
                     if (special) {
                         if (!(range < lbl_803EACB4 * lbl_803EACB8)) {
                             enable = 0;
-                            if (fn_800ABDA4(p->mIdBytes[2]) == 0) {
+                            if (GameSkillGetTeamLevel(p->mIdBytes[2]) == 0) {
                                 enable = SyncRandGetRange(0, 100) < lbl_803EACBC;
                             }
                         }

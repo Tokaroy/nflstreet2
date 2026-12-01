@@ -5,7 +5,7 @@
 #include "game/PlayArtState.h"
 #include <string.h>
 #include "game/PlayBookTeam.h"
-#include "game/fn_800B65A0.h"
+#include "game/PlyrCtrlGetTeamPad.h"
 
 #include "game/PlayArtPlayer.h"
 #include <math.h>
@@ -36,7 +36,7 @@ PlayBookTeam_t *PlayBookGetTeam(int);
 void UISGameSetDrawMode(int);
 int GameModeTypeIsSpecial(void);
 int MiniGameGetType(void);
-int fn_800BA6F8(void);
+int PracticeIsActive(void);
 void PlyrIconQueueAdd(float, float, void *, unsigned char);
 void UISViewObjSetDrawFunc(void (*)(int, float, float, float, float));
 void PlyrIconShutdown(void);
@@ -402,7 +402,7 @@ void PlayArtDraw(int code, float x, float y, float, float)
 {
     UISGameSetDrawMode(5);
     int flag = 1;
-    if ((!GameModeTypeIsSpecial() && MiniGameGetType() != 3 && fn_800B65A0(0) != 0xFF && fn_800B65A0(1) != 0xFF) || fn_800BA6F8()) {
+    if ((!GameModeTypeIsSpecial() && MiniGameGetType() != 3 && PlyrCtrlGetTeamPad(0) != 0xFF && PlyrCtrlGetTeamPad(1) != 0xFF) || PracticeIsActive()) {
         flag = 0;
     }
     switch ((unsigned int)code) {

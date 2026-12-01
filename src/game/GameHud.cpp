@@ -8,17 +8,17 @@
 #include "game/GameOptions.h"
 #include "game/UISLoadScreen.h"
 #include "game/UISProcessHint.h"
-#include "game/fn_800B65A0.h"
+#include "game/PlyrCtrlGetTeamPad.h"
 
 extern "C" {
 extern void *gUISMainInfo;
 
 int ChallengeIsActive(void);
 int VptManagerGetPassIcons(void);
-int fn_800A8444(int team);
-int fn_800A8488(int team);
-Object_80039F5C *fn_800B6544(int index);
-int fn_800B6644(int index);
+int GamebreakerIsActive(int team);
+int GamebreakerIsEarned(int team);
+Object_80039F5C *PlyrCtrlGetPadPlayer(int index);
+int PlyrCtrlGetPadTeam(int index);
 int MiniGameGetType(void);
 int TutorialIsActive(void);
 int ScrmGetDown(void);
@@ -55,7 +55,7 @@ static char _Hud_szScore[4];
 extern "C" {
 
 /* Returns the slot of controller id: in modes above 1, controllers whose
-   fn_800B6644 value is 1 fill the slots from the front and those with 0 from
+   PlyrCtrlGetPadTeam value is 1 fill the slots from the front and those with 0 from
    the back; otherwise each controller keeps its own index. */
 unsigned char HudGetPadSlot(int id)
 {
@@ -71,7 +71,7 @@ unsigned char HudGetPadSlot(int id)
         int index = GameTextFindPlayerPad(i);
 
         if (index != -1) {
-            int side = fn_800B6644(index);
+            int side = PlyrCtrlGetPadTeam(index);
             int mode = MiniGameGetType();
 
             if (mode != 0 && mode != 1) {
@@ -112,7 +112,7 @@ void HudUpdateMashPrompt(unsigned char id)
         int index = GameTextFindPlayerPad(id);
 
         if (index != -1) {
-            p = fn_800B6544(index);
+            p = PlyrCtrlGetPadPlayer(index);
         }
     }
     if (p == 0) {
@@ -343,7 +343,7 @@ void HudShowPressPrompt(int team)
 {
     int args[4];
 
-    if (fn_800B65A0(team) == 0xFF || !fn_800A8488(team) || fn_800A8444(team)) {
+    if (PlyrCtrlGetTeamPad(team) == 0xFF || !GamebreakerIsEarned(team) || GamebreakerIsActive(team)) {
         return;
     }
     if (team == 0) {
@@ -365,7 +365,7 @@ void HudHidePressPrompt(int team)
 {
     int args[4];
 
-    if (fn_800B65A0(team) == 0xFF) {
+    if (PlyrCtrlGetTeamPad(team) == 0xFF) {
         return;
     }
     if (team == 0) {

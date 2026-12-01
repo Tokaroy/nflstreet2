@@ -13,7 +13,7 @@
 #include "game/GameModeType.h"
 #include <string.h>
 #include "game/UISGameMsg.h"
-#include "game/fn_800B65A0.h"
+#include "game/PlyrCtrlGetTeamPad.h"
 
 /* Filled per slot by the mini-game slot query; the constructor leaves
    mUnknown8 unset. */
@@ -56,7 +56,7 @@ int PortDbGetPort(DbCursor *pObject);
 int PortDbGetSide(DbCursor *pObject);
 int ConGetChannelInfo(int a, int b);
 int PerGetDeviceStatus(int a);
-int fn_800B81A4(void);
+int PlyrCtrlFindUnpluggedPad(void);
 float SyncRandGetFloat(int stream);
 int GameTextGetPadPlayer(int a);
 int GameTextFindPlayerPad(int a);
@@ -200,8 +200,8 @@ int MsgGameStreetEventHasOpenSlot(void)
             }
             break;
         default: {
-            unsigned char first = fn_800B65A0(0) != 0xFF;
-            unsigned char second = fn_800B65A0(1) != 0xFF;
+            unsigned char first = PlyrCtrlGetTeamPad(0) != 0xFF;
+            unsigned char second = PlyrCtrlGetTeamPad(1) != 0xFF;
 
             result = first ^ second;
             break;
@@ -216,7 +216,7 @@ int MsgGameStreetEventCheckSide(void)
     if (MiniGameGetType() != 15) {
         return MiniGameGetCurrent()->IsWinnerUserTeam();
     }
-    return fn_800B65A0(ScrmGetWinner()) != 0xFF;
+    return PlyrCtrlGetTeamPad(ScrmGetWinner()) != 0xFF;
 }
 
 int MsgGameFindActivePort(void)
@@ -239,7 +239,7 @@ int MsgGameFindActivePort(void)
             result = -1;
         }
     } else {
-        int value = fn_800B81A4();
+        int value = PlyrCtrlFindUnpluggedPad();
 
         if (value != 0xFF) {
             result = value;

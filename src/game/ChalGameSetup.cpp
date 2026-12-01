@@ -43,7 +43,7 @@ int TeamDbGetId(DbCursor *pObject);
 void MsgTeamSelectSetChallengeTeam(int team, int id);
 void GameInfoSet(int index, int value);
 float SyncRandGetFloat(int stream);
-void fn_800A2F3C(int value);
+void StadiumSetVenue(int value);
 
 int ChalGameCopyTeam(int sourceTeam)
 {
@@ -168,7 +168,7 @@ void ChalGameStart(unsigned char id)
         else GameInfoSet(2, 0);
         break;
     }
-    fn_800A2F3C(pRecord->mUnknown1BC);
+    StadiumSetVenue(pRecord->mUnknown1BC);
     if (pRecord->mUnknown19C == 0) {
         GameOptionsSet(14, 0);
         GameOptionsSet(1, pRecord->mUnknown1A0);
@@ -199,7 +199,7 @@ void ChalGameStartTournament(int team, int value)
     MsgTeamSelectSetChallengeTeam(0, team);
     MsgTeamSelectSetChallengeTeam(1, otherTeam);
     GameInfoSet(2, 1);
-    fn_800A2F3C(value);
+    StadiumSetVenue(value);
     GameOptionsSet(14, 0);
     GameOptionsSet(1, 36);
     GameOptionsSet(8, 1);

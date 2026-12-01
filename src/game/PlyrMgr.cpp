@@ -11,7 +11,7 @@
 #include "game/ScrmGetTeamPlayerCount.h"
 #include "game/Vec2Distance.h"
 #include "game/LevelSurface.h"
-#include "game/fn_800AD9B4.h"
+#include "game/GamePlayGetMode.h"
 #include "game/ScrmPlayResult.h"
 #include "game/Object_8003DEC4.h"
 #include "game/LightTracker.h"
@@ -129,8 +129,8 @@ void MotionClampToGround(Object_800B26B0 *pMotion);
 void PlyrCheckSidelineNeighbor(Object_80039F5C *p);
 void PlyrContactReset(Object_80039F5C *p);
 void PlyrContactResetTarget(Object_80039F5C *p);
-void fn_800CE674(Object_800CE674 *p);
-void fn_800CE684(Object_800CE674 *p);
+void PlyrContactClearHit(Object_800CE674 *p);
+void PlyrContactClearFoul(Object_800CE674 *p);
 void PlyrBallHandUpdate(Object_80039F5C *p);
 void PlyrCollideClearExempt(Object_80039F5C *p);
 void RouteArrowHighlight(void *p);
@@ -163,7 +163,7 @@ void PlyrPoseUpdate(void *p);
 void PlayerMoveAnimUpdateState(Object_80039F5C *p);
 void PlyrApplyPose(Object_80039F5C *p);
 void PlyrTrackUpdateAll(Object_80039F5C *p);
-void fn_8009CE88(Object_80039F5C *p, int *pRecord, int a);
+void PlyrTrackRelease(Object_80039F5C *p, int *pRecord, int a);
 void PlyrTrackEnable(void *p, int *pRecord);
 int AssignEngageIsFree(void);
 void AssignEngageRelease(Object_80039F5C *p);
@@ -203,7 +203,7 @@ void SortListAdd(Object_8003DEC4 *pObject, short a, unsigned short b, int index)
 int PlyrSyncCompare(Object_80039F5C *pA, Object_80039F5C *pB);
 int SyncStateCompareBytes(const void *pA, const void *pB, unsigned int size);
 int Crc32Update(const void *p, int size, int seed);
-int fn_800ABDA4(int team);
+int GameSkillGetTeamLevel(int team);
 void *SyncStateGetData(void *pHandle);
 int PlyrMgrCompareSnapshot(PlyrMgr_t *pA, PlyrMgr_t *pB);
 int PlyrMgrSaveSnapshot(PlyrMgr_t *pManager, char *pBuffer);
@@ -215,7 +215,7 @@ Object_80039F5C *PlyrStarGetBallPlayer(void);
 int PassIconsAreShown(void);
 int PassIconsAreLocked(void);
 int PassIconGetSlot(int index, int force);
-unsigned char fn_800B65A0(int team);
+unsigned char PlyrCtrlGetTeamPad(int team);
 int ScrmIsNotReplay(void);
 void AssignInputUpdateAll(void);
 void PassLaneUpdateReceivers(void);
@@ -231,7 +231,7 @@ void PlyrUpdateControlFlag(Object_80039F5C *p, int flag);
 void PlyrContactUpdateCarrier(Object_80039F5C *p);
 void AssignEngageSysUpdate(void);
 PlayBookFormation_t *PlayBookGetFormation(int team);
-void *fn_800AEE20(Object_80039F5C *p);
+void *HotRtGetPlayerMessages(Object_80039F5C *p);
 void *RouteArrowShow(Object_80039F5C *p, FieldPoint_t *pPos, void *pRecord, unsigned char flag);
 void RouteArrowHide(void *p);
 }
@@ -367,9 +367,9 @@ extern "C" int PlyrMgrCompareSnapshot(PlyrMgr_t *pA, PlyrMgr_t *pB)
 
             result = Crc32Update(&a->mUnknown2900, 0xC0, result);
         }
-        value = fn_800ABDA4(0);
+        value = GameSkillGetTeamLevel(0);
         result = Crc32Update(&value, sizeof(value), result);
-        value = fn_800ABDA4(1);
+        value = GameSkillGetTeamLevel(1);
         result = Crc32Update(&value, sizeof(value), result);
     }
     return result;
@@ -487,16 +487,16 @@ extern "C" void PlyrInit(Object_80039F5C *p, PlyrSlot_t *pPlayer, unsigned char 
     p->mUnknown512.mUnknown0 = 0.0f;
     PlyrContactReset(&pPlayer->mObject);
     PlyrContactResetTarget(&pPlayer->mObject);
-    fn_800CE674(pReset);
-    fn_800CE684(pReset);
+    PlyrContactClearHit(pReset);
+    PlyrContactClearFoul(pReset);
     PlyrCollideClearExempt(p);
     SortListAdd(pObject, 1, team * PlyrObjsGetPerTeam() + index, 2);
 }
 
 extern "C" void PlyrContactCallback(CollideObject_t *pA, CollideObject_t *pB, CollideContactList_t *pContacts)
 {
-    Object_80039F5C *a = fn_8009BCE8(&pA->mUnknown28);
-    Object_80039F5C *b = fn_8009BCE8(&pB->mUnknown28);
+    Object_80039F5C *a = PlyrRefGetPlayer(&pA->mUnknown28);
+    Object_80039F5C *b = PlyrRefGetPlayer(&pB->mUnknown28);
 
     if (a->mFlags & 16) {
         return;
@@ -579,7 +579,7 @@ extern "C" void PlyrAnimPostUpdate(Object_80039F5C *p, PlyrModelView_t *pBlock)
 
 extern "C" void PlyrClampBehindLine(Object_80039F5C *p)
 {
-    if (fn_800AD9B4() == 2 && MiniGameGetType() != 0 && GamebreakerIsCutscenePlaying() == 0) {
+    if (GamePlayGetMode() == 2 && MiniGameGetType() != 0 && GamebreakerIsCutscenePlaying() == 0) {
         int team = ScrmGetDefenseTeam();
         if (team == p->mIdBytes[2]) {
             float limit = ScrmGetTeamSetupSpot(team).mY + 0.15625f + 1.1f;
@@ -592,7 +592,7 @@ extern "C" void PlyrClampBehindLine(Object_80039F5C *p)
 
 extern "C" void PlyrKeepInBounds(Object_80039F5C *p)
 {
-    int mode = fn_800AD9B4();
+    int mode = GamePlayGetMode();
 
     if (p->mUnknown9[2] != 0
         && ((mode == 3 && GamebreakerIsCutscenePlaying() == 0) || MiniGameGetType() == 0 || MiniGameGetType() == 1)
@@ -626,8 +626,8 @@ extern "C" void PlyrUpdateControlFlag(Object_80039F5C *p, int flag)
     }
     pState[28] = value;
     // FAKEMATCH: the unsigned char casts give the target's clrlwi after each call; the result is 0 or 1 either way.
-    if (flag == 0 && ((unsigned char)lbl_803EABA4->fn_800C0420(0) || (unsigned char)lbl_803EABA4->fn_800C0420(1))
-        && (fn_800B65A0(0) != 0xFF || fn_800B65A0(1) != 0xFF) && PlyrStarGetRingsShown() == 1
+    if (flag == 0 && ((unsigned char)gPreSnapPhase->IsSlotInLookMode(0) || (unsigned char)gPreSnapPhase->IsSlotInLookMode(1))
+        && (PlyrCtrlGetTeamPad(0) != 0xFF || PlyrCtrlGetTeamPad(1) != 0xFF) && PlyrStarGetRingsShown() == 1
         && (((PlyrModelView_t *)p->mpUnknown4)->mFlags & 1) && PassIconsAreShown() && ScrmGetOffenseTeam() == p->mIdBytes[2]) {
         unsigned char i;
 
@@ -761,9 +761,9 @@ extern "C" void PlyrMgrStepStates(void)
 
     for (i = 0; i < count; i++) {
         Object_80039F5C *p = &_PlyrMgr_pManager->mpPlayers[i].mObject;
-        fn_8009CE88(p, &p->mUnknown108, 6);
-        fn_8009CE88(p, &p->mUnknown200, 6);
-        fn_8009CE88(p, &p->mUnknown16, 6);
+        PlyrTrackRelease(p, &p->mUnknown108, 6);
+        PlyrTrackRelease(p, &p->mUnknown200, 6);
+        PlyrTrackRelease(p, &p->mUnknown16, 6);
     }
 }
 
@@ -1000,7 +1000,7 @@ extern "C" void PlyrRouteShow(int on, int team, int index)
                 pPos->mY = p->mMotion.mPos.mY;
             }
             flip = pPlay->mUnknown8.mUnknownF;
-            pRecord = fn_800AEE20(p);
+            pRecord = HotRtGetPlayerMessages(p);
             if (pRecord == 0) {
                 int entry;
 
@@ -1080,8 +1080,8 @@ extern "C" void PlyrMgrResetAll(void)
         PlyrTrackEnable(p, &p->mUnknown200);
         PlyrTrackEnable(p, &p->mUnknown16);
         PlyrCollideClearExempt(p);
-        fn_800CE674(&p->mUnknown1240);
-        fn_800CE684(&p->mUnknown1240);
+        PlyrContactClearHit(&p->mUnknown1240);
+        PlyrContactClearFoul(&p->mUnknown1240);
         p->mUnknown772 = 1.0f;
         PlyrContactReset(p);
         PlyrContactResetTarget(p);
@@ -1104,7 +1104,7 @@ extern "C" void PlyrMgrClearLeadFlags(void)
 
 extern "C" void PlyrUpdateCollRecord(CollideObject_t *pRecord)
 {
-    Object_80039F5C *p = fn_8009BCE8(&pRecord->mUnknown28);
+    Object_80039F5C *p = PlyrRefGetPlayer(&pRecord->mUnknown28);
     Object_8003DEC4 *pObject = (Object_8003DEC4 *)p->mpUnknown4;
     float radius;
     unsigned char i;
@@ -1120,7 +1120,7 @@ extern "C" void PlyrUpdateCollRecord(CollideObject_t *pRecord)
     MatPush();
     MatLoad(p->mUnknown640);
     radius = 0.0f;
-    int mode = fn_800AD9B4();
+    int mode = GamePlayGetMode();
     if ((pRecord->mUnknown2C & 2) && (mode == 2 || mode == 6 || mode == 7) && !(p->mFlags & 0x4000)) {
         pSub = pRecord->mpUnknown20;
         pRecord->mUnknown2F = 1;

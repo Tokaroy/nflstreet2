@@ -233,10 +233,10 @@ unsigned int ScrmGetTeamPlayerCount(int);
 int ScrmGetActivePlayerCount(int);
 PlayBookFormation_t *PlayBookGetFormation(int);
 Record_8011F4E0 *AssignPlayInfoGetCover(void);
-Message_800F01CC *fn_800AEE20(Object_80039F5C *);
-void fn_800AEF74(Object_80039F5C *, Message_800F01CC *);
+Message_800F01CC *HotRtGetPlayerMessages(Object_80039F5C *);
+void HotRtApplyMessages(Object_80039F5C *, Message_800F01CC *);
 void PlyrStateMirrorMessage(int, Message_800F01CC *);
-int fn_800AD9B4(void);
+int GamePlayGetMode(void);
 int PlayAlignHasSlots(PlayBookPlay_t *);
 void PlayAlignIssuePlayerRoute(PlayBookPlay_t *, Object_80039F5C *, int);
 
@@ -273,7 +273,7 @@ void PlayAlignIssuePlayerRoute(PlayBookPlay_t *record, Object_80039F5C *p, int r
     unsigned char index;
     if (!remap) index = p->mIdBytes[1];
     else index = PlaySetGetEntry(PlayBookGetFormation(p->mIdBytes[2]), p->mIdBytes[1], 0)->mUnknownB;
-    Message_800F01CC *queue = fn_800AEE20(p);
+    Message_800F01CC *queue = HotRtGetPlayerMessages(p);
     if (!queue) {
         queue = (Message_800F01CC *)PlayAlignGetRoute(record, p->mIdBytes[2], index);
         int end;
@@ -289,7 +289,7 @@ void PlayAlignIssuePlayerRoute(PlayBookPlay_t *record, Object_80039F5C *p, int r
             ++queue;
         } while (!end);
     } else {
-        fn_800AEF74(p, queue);
+        HotRtApplyMessages(p, queue);
     }
 }
 
@@ -320,7 +320,7 @@ unsigned char PlayAlignGetSlotPlayer(PlayBookFormation_t *object, PlayBookPlay_t
     unsigned char (*slots)[4] = 0;
     int override = 0;
     if (PlayAlignHasSlots(record)) {
-        int mode = fn_800AD9B4();
+        int mode = GamePlayGetMode();
         slots = record->mUnknown1C;
         index = slots[slot][0];
         Object_80039F5C *p = PlyrGet(ScrmGetOffenseTeam(), index);

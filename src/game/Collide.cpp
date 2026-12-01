@@ -2,7 +2,7 @@
    update callbacks, pairwise tests that build contact lists and per-pair contact callbacks, and
    mirroring for a flipped field. */
 #include "game/Collide.h"
-#include "game/fn_800AD9B4.h"
+#include "game/GamePlayGetMode.h"
 #include <string.h>
 #include "game/fn_801D2B7C.h"
 #include "game/Object_80039F5C.h"
@@ -216,9 +216,9 @@ extern "C" void CollideTestPair(CollideObject_t *pA, CollideObject_t *pB)
     }
     radiusA = pA->mUnknown18;
     radiusB = pB->mUnknown18;
-    if (fn_800AD9B4() == 2 && pA->mUnknown2E == 0 && pB->mUnknown2E == 0) {
-        Object_80039F5C *pObjectA = fn_8009BCE8(&pA->mUnknown28);
-        Object_80039F5C *pObjectB = fn_8009BCE8(&pB->mUnknown28);
+    if (GamePlayGetMode() == 2 && pA->mUnknown2E == 0 && pB->mUnknown2E == 0) {
+        Object_80039F5C *pObjectA = PlyrRefGetPlayer(&pA->mUnknown28);
+        Object_80039F5C *pObjectB = PlyrRefGetPlayer(&pB->mUnknown28);
 
         if ((pObjectA->mId >> 8 & 0xFF) == ScrmGetDefenseTeam() && (pObjectB->mId >> 8 & 0xFF) == ScrmGetDefenseTeam()) {
             pA->mUnknown18 += 0.4f;

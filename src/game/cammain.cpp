@@ -37,7 +37,7 @@ extern CamFuncs_t CamFreeFloatDef;
 extern CamTypeDef_t _Replay_CamType;
 extern char gMiniGameJumpBall[];
 
-void fn_8009BD2C(Object_80039F5C *p, int *pRef);
+void PlyrRefSetPlayer(Object_80039F5C *p, int *pRef);
 CamMode_t *CamPlayGetDefMode(int id);
 void CamPlayGetPosLimits(int id, int mode, float *pA, float *pB);
 int MiniGameGetType(void);
@@ -191,7 +191,7 @@ void _CamMainGetFocusPos(int kind, int ref, Vector_80039F5C *pOut)
         break;
     }
     case 2: {
-        Object_80039F5C *pObject = fn_8009BCE8(&ref);
+        Object_80039F5C *pObject = PlyrRefGetPlayer(&ref);
 
         pOut->mX = pObject->mMotion.mPos.mX;
         pOut->mY = pObject->mMotion.mPos.mY;
@@ -233,7 +233,7 @@ void _CamMainGetFocusOrient(int kind, int ref, int *pAngles)
     case 1:
         break;
     case 2:
-        fn_8009BCE8(&ref);
+        PlyrRefGetPlayer(&ref);
         break;
     case 3:
         pAngles[2] = ((CamFocusTarget_t *)ref)->mUnknown24;
@@ -378,7 +378,7 @@ void CamMainInitDesc(CameraDesc_t *pDesc)
 {
     pDesc->mUnknown00 = 0;
     pDesc->mUnknown04 = 0;
-    fn_8009BD2C(0, &pDesc->mUnknown08);
+    PlyrRefSetPlayer(0, &pDesc->mUnknown08);
     pDesc->mUnknown0C = 0;
 }
 

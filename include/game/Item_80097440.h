@@ -42,7 +42,7 @@ struct Record_80097518 {
     unsigned short mUnknownBFA[7];
 };
 
-/* Block at player +336 passed to fn_80099734, fn_800997F4 and CatchAnimSearch.
+/* Block at player +336 passed to CatchFindAnim, CatchFindLeadInAnim and CatchAnimSearch.
    Only the accessed fields are declared. */
 struct Block_800997F4 {
     int mUnknown0;
@@ -67,13 +67,13 @@ struct Block_8009A344 {
     AnimMomentum_t mUnknown24;
 };
 
-/* The 64-byte block fn_80099630 allocates under the id 'ctch'. */
+/* The 64-byte block CatchSysInit allocates under the id 'ctch'. */
 struct Block_80099630 {
     int mUnknown0;
     Block_8009A344 mUnknown4;
 };
 
-/* 12-byte block allocated by fn_8009AB34 under the id 'ctup'. */
+/* 12-byte block allocated by CatchUpInit under the id 'ctup'. */
 struct Block_8009AB34 {
     float mUnknown0[2];
     unsigned char mUnknown8;
@@ -112,7 +112,7 @@ struct Entry_8009C684 {
     unsigned char mUnknown10[8];
 };
 
-/* The 8 bytes at +16 of Entry_8009C684 that fn_8009CD00 returns for the
+/* The 8 bytes at +16 of Entry_8009C684 that PlyrTrackStartHand returns for the
    PlyrReachTrackWrist callback. */
 struct Data_80096E74 {
     unsigned int mUnknown0;
@@ -143,7 +143,7 @@ struct Entry_8009D964 {
     int mUnknown14;
 };
 
-/* Allocated through SyncStateRegister under the id 'clck' (fn_8009D474). */
+/* Allocated through SyncStateRegister under the id 'clck' (GameClockInit). */
 struct Block_8009D474 {
     int mUnknown0;
     Entry_8009D964 mEntries[6];

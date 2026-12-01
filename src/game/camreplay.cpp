@@ -87,7 +87,7 @@ int ReplayShotListHasNext(RecordList_8002E7C0 *pList);
 void ReplayShotListAdvance(void *p, RecordList_8002E7C0 *pList);
 Object_80039F5C *ReplayGetFocusPlayers(Object_80039F5C **ppA, Object_80039F5C **ppB);
 void PlyrPoseGetBoneTransform(Block_80170E64 *pBlock, int id, float *pOut, int b);
-void fn_8009BD2C(Object_80039F5C *p, int *pRef);
+void PlyrRefSetPlayer(Object_80039F5C *p, int *pRef);
 void *BallGetCurrent(void);
 CamReplayBallModel_t *BallGetModel(void *p);
 void CamMainSetMode(CamReplayCamera_t *pCamera, int mode, int a, int b);
@@ -310,7 +310,7 @@ extern "C" void CamReplayStart(CamReplayCamera_t *pCamera)
         pState->mUnknown00[2] = pRecord->mUnknown1C.mUnknown00[2];
         if (p) {
             _CamReplay_bTrackedPlayer = 1;
-            fn_8009BD2C(p, &_CamReplay_iTrackedId);
+            PlyrRefSetPlayer(p, &_CamReplay_iTrackedId);
         } else {
             _CamReplay_bTrackedPlayer = 0;
         }
@@ -614,7 +614,7 @@ extern "C" void CamReplayGetTarget(CamReplayCamera_t *pCamera, Record_8002E7C0 *
     case 5:
     case 14:
         if (pObject) {
-            fn_8009BD2C(pObject, &id);
+            PlyrRefSetPlayer(pObject, &id);
             if (!_CamReplay_bTrackedPlayer || id != _CamReplay_iTrackedId) {
                 pState->mUnknown2C = 0.0f;
             }
@@ -636,7 +636,7 @@ extern "C" void CamReplayGetTarget(CamReplayCamera_t *pCamera, Record_8002E7C0 *
                 _CamReplay_vTarget[2] = pOut[2];
             }
             _CamReplay_bTrackedPlayer = 1;
-            fn_8009BD2C(pObject, &_CamReplay_iTrackedId);
+            PlyrRefSetPlayer(pObject, &_CamReplay_iTrackedId);
         } else {
             if (_CamReplay_bTrackedPlayer) {
                 pState->mUnknown2C = 0.0f;

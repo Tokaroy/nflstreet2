@@ -1188,13 +1188,13 @@ void MsgTeamPickInitState(void)
         MsgTeamPickInitSevenCaptains();
         break;
     case 3:
-        MsgTeamPickInitTwoTeams(MiniGameGetCurrent()->vfn_05(ScrmGetOffenseTeam()));
+        MsgTeamPickInitTwoTeams(MiniGameGetCurrent()->GetActivePlayerCount(ScrmGetOffenseTeam()));
         break;
     case 2:
         MsgTeamPickInitPairedCaptains();
         break;
     case 4:
-        MsgTeamPickInitTwoTeams(MiniGameGetCurrent()->vfn_05(0));
+        MsgTeamPickInitTwoTeams(MiniGameGetCurrent()->GetActivePlayerCount(0));
         break;
     default:
         MsgTeamPickInitTwoTeams(7);

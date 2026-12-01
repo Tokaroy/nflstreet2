@@ -10,7 +10,7 @@
 extern "C" {
 void DivotOnFootstep(Object_80039F5C *pPlayer, Vector_80039F5C *pPos, int foot0);
 int StadiumGetTempLevel(void);
-int fn_800A8444(int team);
+int GamebreakerIsActive(int team);
 int ParticleSysGetFootstepEffect(int a);
 int ParticleSysGetImpactEffect(int a);
 void MatMakeUnitMatrix(float m[4][4]);
@@ -53,7 +53,7 @@ extern "C" void ParticleEventFootstep(ParticleEvent_t *pEvent)
     ParticleEventGetJoint(pBody, pEvent->mUnknown14, &pos, 0);
     speed = pPlayer->mMotion.mUnknown28;
     DivotOnFootstep(pPlayer, &pos, pEvent->mUnknown14 == 8);
-    if (fn_800A8444(0) || fn_800A8444(1) || pos.mZ >= 0.09f || speed <= 0.05f) {
+    if (GamebreakerIsActive(0) || GamebreakerIsActive(1) || pos.mZ >= 0.09f || speed <= 0.05f) {
         return;
     }
     if ((pEvent->mUnknown14 == 8 && !Vec2Equal(pPlayer->mUnknown1016, &pos.mX, 0.5f))
@@ -179,7 +179,7 @@ extern "C" void ParticleEventBodyImpact(ParticleEvent_t *pEvent)
     ParticleSpawnArgs_t args;
 
     ParticleEventGetJoint(pBody, pEvent->mUnknown14, &pos, 0);
-    if (fn_800A8444(0) || fn_800A8444(1) || pos.mZ >= 0.25f || pEvent->mUnknown18 != 0 || pEvent->mUnknown04 != 0) {
+    if (GamebreakerIsActive(0) || GamebreakerIsActive(1) || pos.mZ >= 0.25f || pEvent->mUnknown18 != 0 || pEvent->mUnknown04 != 0) {
         return;
     }
     BallGetHolder(BallGetCurrent());

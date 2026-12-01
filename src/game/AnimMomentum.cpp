@@ -112,7 +112,7 @@ extern "C" void AnimMomentumUpdateLinked(AnimMomentum_t *p, AnimMomentumActor_t 
         if (p->mUnknown17 == 255) return;
         if ((pOther->mUnknownC & 8) && p->mUnknown16) return;
         unsigned short id = AnimStGetCurrentState(pOther->mpUnknown318);
-        Object_80039F5C *pThird = fn_8009BCE8(&pOther->mUnknown150);
+        Object_80039F5C *pThird = PlyrRefGetPlayer(&pOther->mUnknown150);
         if (!pThird) return;
         Block_801BE60C *pResult = AnimStGetStateData(pThird->mpUnknown792, id);
         if (!pResult) return;

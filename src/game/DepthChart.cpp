@@ -21,7 +21,7 @@ int FormationLineupCommitTeam(int a);
 int FormationLineupRevertTeam(int a);
 int FormationLineupFillTeam(int a, int *values);
 int FormationLineupReset(void);
-int fn_800B4A18(int a, int b, int c);
+int PlyrGetAbilityName(int a, int b, int c);
 int MiniGameIsEnabled(void);
 int GameTextGetAwayTeam(void);
 int GameTextGetHomeTeam(void);
@@ -60,9 +60,9 @@ void DepthChartSetSpotSlot(int kind, int index, int value)
 
 void DepthChartGetSpotStatNames(int a, int kind, int index, int d, DepthChartText_t *p0, DepthChartText_t *p1, DepthChartText_t *p2)
 {
-    fn_800B4A18(_DepthChart_aSlotRatings[_DepthChart_aSpotSlot[kind][index]][0], p0->mUnknown8, p0->mUnknown4);
-    fn_800B4A18(_DepthChart_aSlotRatings[_DepthChart_aSpotSlot[kind][index]][1], p1->mUnknown8, p1->mUnknown4);
-    fn_800B4A18(_DepthChart_aSlotRatings[_DepthChart_aSpotSlot[kind][index]][2], p2->mUnknown8, p2->mUnknown4);
+    PlyrGetAbilityName(_DepthChart_aSlotRatings[_DepthChart_aSpotSlot[kind][index]][0], p0->mUnknown8, p0->mUnknown4);
+    PlyrGetAbilityName(_DepthChart_aSlotRatings[_DepthChart_aSpotSlot[kind][index]][1], p1->mUnknown8, p1->mUnknown4);
+    PlyrGetAbilityName(_DepthChart_aSlotRatings[_DepthChart_aSpotSlot[kind][index]][2], p2->mUnknown8, p2->mUnknown4);
 }
 
 void DepthChartGetSpotPlayer(int a, int kind, int index, int key, int e, DepthChartText_t *pPair, int *pValues, int *pResult)

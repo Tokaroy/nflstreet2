@@ -32,7 +32,7 @@ extern "C" void PlayerActionMoveBall(Ball_t *pBall, Vector_80039F5C *pPos, int *
     BallSetVelocity(pBall, &delta);
 }
 
-extern "C" void PlayerActionCharAnimUpdateAttachments(Object_80039F5C *p, Character_80093BCC *pCharacter, Attachment_800DF7CC *pAttachments, Frame_800DF7CC *pFrame, int index, unsigned int frame)
+extern "C" void PlayerActionCharAnimUpdateAttachments(Object_80039F5C *p, AnmsCharacter_t *pCharacter, Attachment_800DF7CC *pAttachments, Frame_800DF7CC *pFrame, int index, unsigned int frame)
 {
     float time = (float)frame / AnimSequencerGetTicksPerSecond(p);
     Character_800DF7CC *pView = (Character_800DF7CC *)pCharacter;
@@ -93,7 +93,7 @@ extern "C" void PlayerActionCharAnimNotify(Object_80039F5C *p, void *pRecord, un
 extern "C" int PlayerActionCharAnimLoad(Object_80039F5C *p, float *pValue)
 {
     Block_800DFCEC *pBlock = (Block_800DFCEC *)&p->mUnknown336;
-    Character_80093BCC *pCharacter = fn_80093BCC(pBlock->mUnknown8);
+    AnmsCharacter_t *pCharacter = AnmsGetScene(pBlock->mUnknown8);
     if (pCharacter) {
         Character_800DF7CC *pView = (Character_800DF7CC *)pCharacter;
         Frame_800DF7CC *pFrame = AnimSeqncrGetPlayerPtr(AnmsGetScript(pCharacter->mUnknown0, pCharacter->mUnknown4), pBlock->mUnknown9);
@@ -108,7 +108,7 @@ extern "C" int PlayerActionCharAnimLoad(Object_80039F5C *p, float *pValue)
                 pBlock->mUnknown13 = 0;
             }
             *pValue = AnimSeqGetLife(AnimFileGetAnimation(pData, 0));
-            fn_8009BD60(p);
+            PlyrResetAnimKeys(p);
             p->mUnknown1008.mUnknown0 = ((unsigned char *)pCharacter)[3];
             p->mUnknown1008.mUnknown1 = ((unsigned char *)pCharacter)[7];
             p->mUnknown1008.mUnknown2 = pBlock->mUnknown9;
@@ -129,7 +129,7 @@ extern "C" int PlayerActionCharAnimLoad(Object_80039F5C *p, float *pValue)
             if (handle != 0xFFFFFF) {
                 unsigned int other = AnimFileGetSiblingSlot(handle, 1024);
                 if (other != 0xFFFFFF) {
-                    fn_8009BD60(p);
+                    PlyrResetAnimKeys(p);
                     unsigned int key = AnimFileGetStateQueryIndex(0, other);
                     p->mUnknown1012[1] = key >> 8;
                     p->mUnknown1012[0] = key;
@@ -165,24 +165,24 @@ extern "C" void PlayerActionCharAnimEnter(Object_80039F5C *p)
 
 extern "C" int PlayerActionCharAnimExit(Object_80039F5C *p)
 {
-    Character_80093BCC *pCharacter = fn_80093BCC(p->mUnknown344);
+    AnmsCharacter_t *pCharacter = AnmsGetScene(p->mUnknown344);
     Actor_801C009C *pActor = AnmsGetScript(pCharacter->mUnknown0, pCharacter->mUnknown4);
     PlyrObjsSetDrawFlag(1);
     p->mpUnknown4->mUnknown20 &= ~0x80;
-    if (!FELoopIsMainFEActive() && fn_800AD9B4() == 7) {
+    if (!FELoopIsMainFEActive() && GamePlayGetMode() == 7) {
         return 0;
     }
     if (!(pActor->mUnknown8 & 0x40)) {
         switch (p->mIdBytes[3]) {
         case 3:
-            fn_8009BD60(p);
+            PlyrResetAnimKeys(p);
             p->mUnknown1008.mUnknown0 = 1;
             p->mUnknown1008Word = 6;
             AnimStStartState(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 82, 1.0f, p);
             AnimStCutToCurrentState(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, p);
             break;
         case 1: {
-            int mode = fn_800AD9B4();
+            int mode = GamePlayGetMode();
             AnimStStartState(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 74, 1.0f, p);
             AnimStCutToCurrentState(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, p);
             if (mode == 4) {
@@ -199,7 +199,7 @@ extern "C" int PlayerActionCharAnimUpdate(Object_80039F5C *p)
 {
     int result = 0;
     Block_800DFCEC *pBlock = (Block_800DFCEC *)&p->mUnknown336;
-    Character_80093BCC *pCharacter = fn_80093BCC(pBlock->mUnknown8);
+    AnmsCharacter_t *pCharacter = AnmsGetScene(pBlock->mUnknown8);
     Attachment_800DF7CC *pAttachments = AnmsGetSceneAttachments(pBlock->mUnknown8);
     if (!pCharacter || !pAttachments) {
         PlyrHandSetPoseByKey(p, 1, 8, 0);
@@ -220,14 +220,14 @@ extern "C" int PlayerActionCharAnimUpdate(Object_80039F5C *p)
         if (!(pActor->mUnknown8 & 64)) {
             switch (p->mIdBytes[3]) {
             case 3:
-                fn_8009BD60(p);
+                PlyrResetAnimKeys(p);
                 p->mUnknown1008.mUnknown0 = 1;
                 p->mUnknown1008Word = 6;
                 AnimStStartState(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 82, 1.0f, p);
                 AnimStCutToCurrentState(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, p);
                 break;
             case 1: {
-                int mode = fn_800AD9B4();
+                int mode = GamePlayGetMode();
                 AnimStStartState(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 74, 1.0f, p);
                 AnimStCutToCurrentState(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, p);
                 if (mode == 4) ScrmPlayerToHuddle(p);
@@ -299,7 +299,7 @@ extern "C" float PlayerActionDropBallGetSpeed(Object_80039F5C *p)
 
 extern "C" void PlayerActionDropBallStart(Object_80039F5C *p, Block_800E0230 *pBlock)
 {
-    if (p->mMotion.mUnknown28 > gPlyrMoveFwdSpeed * 0.2f || (unsigned char)fn_800B9A90(lbl_803EAB84) != 1) {
+    if (p->mMotion.mUnknown28 > gPlyrMoveFwdSpeed * 0.2f || (unsigned char)PostPlayIsReplayAllowed(gPostPlayPhase) != 1) {
         pBlock->mUnknown8 = 0;
         pBlock->mUnknown0 = PlayerActionDropBallGetSpeed(p);
         pBlock->mUnknown4 = p->mMotion.mFacing;
@@ -340,7 +340,7 @@ extern "C" void PlayerActionDropBallLetGo(Object_80039F5C *p, Block_800E0230 *pB
 
 extern "C" void PlayerActionDropBallWait(Object_80039F5C *p, Block_800E0230 *pBlock)
 {
-    if (!(p->mMotion.mUnknown28 / gPlyrMoveFwdSpeed > 0.2f) && (unsigned char)fn_800B9A90(lbl_803EAB84) == 1) {
+    if (!(p->mMotion.mUnknown28 / gPlyrMoveFwdSpeed > 0.2f) && (unsigned char)PostPlayIsReplayAllowed(gPostPlayPhase) == 1) {
         p->mUnknown512.mUnknown14 = 1;
         p->mUnknown512.mUnknown8 = pBlock->mUnknown4;
         p->mUnknown512.mUnknown4 = pBlock->mUnknown4;
@@ -399,9 +399,9 @@ extern "C" int PlayerActionDropBallExit(Object_80039F5C *p) {
 
 static inline void _PlayerActionFallBack(Object_80039F5C *p, int handle, int index)
 {
-    fn_80099F04(p, handle, index);
+    CatchStartAnim(p, handle, index);
     p->mUnknown1160.mUnknown53 = 1;
-    fn_800A2190(1);
+    PlayResultSetEventBit(1);
     AudmonEventPostId(49, &p->mMotion.mPos, p->mId, 0, 0, 0);
     AudmonEventPostId(54, &p->mMotion.mPos, p->mId, 0, 0, 0);
 }
@@ -465,7 +465,7 @@ extern "C" int PlayerActionCatchEnter(Object_80039F5C *p)
     } else {
         pBlock->mUnknown28 = 0;
     }
-    fn_800A3B58(p, 4, 0);
+    PlyrOverlayAnimNotify(p, 4, 0);
     if (AnimStGetCurrentState(p->mpUnknown792) == 227) {
         pMove->mUnknown54 = 1;
         PlayerMoveBegin(p, 1, 28);
@@ -480,14 +480,14 @@ extern "C" int PlayerActionCatchUpdate(Object_80039F5C *p)
 {
     Block_800E0850 *pBlock = (Block_800E0850 *)&p->mUnknown336;
     ++pBlock->mUnknown0;
-    fn_800B8344(p);
+    PlyrCtrlFlagCarrierInput(p);
     if (!CatchIsInCatchAnim(p)) return 1;
     Input_800B6D34 input;
     unsigned char index;
     int handle;
     CatchAnimUnpackHandle(p->mpState->mUnknown1, p->mpState->mUnknown2, &index, &handle);
     if (p->mFlags & 0x4000) {
-        fn_800B6D34(p, &input);
+        PlyrCtrlReadInput(p, &input);
         if ((input.mUnknown96 & 1) || (input.mUnknown96 & 0x10))
             pBlock->mUnknown29 = 1;
         else
@@ -509,7 +509,7 @@ extern "C" int PlayerActionCatchUpdate(Object_80039F5C *p)
         }
         pBlock->mUnknown2 = 1;
     } else if ((p->mFlags & 4) || !(pBlock->mUnknown0 <= time)) {
-        fn_8009CE88(p, &p->mUnknown16, 8);
+        PlyrTrackRelease(p, &p->mUnknown16, 8);
     }
     if (!(pBlock->mUnknown0 <= time - 30.0f)) PlyrPoseDelayBlink(p->mpUnknown4);
     Ball_t *pBall = BallGet(index);
@@ -517,7 +517,7 @@ extern "C" int PlayerActionCatchUpdate(Object_80039F5C *p)
     if (BallGetHolder(pBall) && p != BallGetHolder(pBall) && !CatchIsInCatchAnim(p) && key != 70) return 1;
     if (p->mFlags & 1) {
         p->mFlags &= ~1;
-        if (fn_800C4B6C(p)) return 1;
+        if (PlyrSurfaceTrySlip(p)) return 1;
     }
     if (p->mFlags & 4) {
         p->mFlags &= ~4;
@@ -550,7 +550,7 @@ extern "C" int PlayerActionCatchExit(Object_80039F5C *p)
 {
     Block_800E0E8C *pBlock = (Block_800E0E8C *)&p->mUnknown336;
     if (pBlock->mUnknown2 == 1) {
-        fn_8009CE88(p, &p->mUnknown16, 8);
+        PlyrTrackRelease(p, &p->mUnknown16, 8);
         pBlock->mUnknown2 = 0;
     }
     CatchResetHeightBoost(p);
@@ -669,8 +669,8 @@ extern "C" int PlayerActionTryDive(Object_80039F5C *p)
         memset(&message, 0, 4);
         message.mId = 94;
         PlyrStateQueuePush(0, p->mpState, &message, p);
-        fn_800AE7F0(13, p->mIdBytes[2], p);
-        fn_800A8954(11, p->mIdBytes[2], p);
+        GameTipTrigger(13, p->mIdBytes[2], p);
+        GamebreakerOnEvent(11, p->mIdBytes[2], p);
     }
     return result;
 }
@@ -838,8 +838,8 @@ extern "C" void PlayerActionAlignDefender(Object_80039F5C *p)
             _PlayerActionDebugSlot(pOther, pOther == pLeft ? "LB_L" : "LB_R");
         }
         pBlock = (Block_800E1954 *)&pOther->mUnknown336;
-        if (fn_8009F778(pOther) && fn_8009F6B4() == 1) pSpecial = pOther;
-        if (fn_8009F778(pOther) && fn_8009F6B4() == 1 && !pBlock->mpUnknown36) PlayAlignGetSetName(2);
+        if (DefCoverIsLinebackerMatchup(pOther) && DefCoverGetLinebackerSet() == 1) pSpecial = pOther;
+        if (DefCoverIsLinebackerMatchup(pOther) && DefCoverGetLinebackerSet() == 1 && !pBlock->mpUnknown36) PlayAlignGetSetName(2);
     }
     pBlock = (Block_800E1954 *)&p->mUnknown336;
     PlayBookFormation_t *pTeam = PlayBookGetFormation(ScrmGetDefenseTeam());
@@ -902,7 +902,7 @@ extern "C" void PlayerActionAlignDefender(Object_80039F5C *p)
         }
         break;
     case 16:
-        if (!fn_8009F778(p) && pTactics->mUnknown16[p->mIdBytes[1]] == 255) {
+        if (!DefCoverIsLinebackerMatchup(p) && pTactics->mUnknown16[p->mIdBytes[1]] == 255) {
             if (pMarked) {
                 if (!(own.mX <= goal.mX)) {
                     if (!(marked.mX >= own.mX - 2.0f)) {
@@ -933,7 +933,7 @@ extern "C" void PlayerActionAlignDefender(Object_80039F5C *p)
                     pBlock->mUnknown49 = 1;
                 }
             }
-        } else if (fn_8009F778(p) && pTactics->mUnknown16[p->mIdBytes[1]] == 255) {
+        } else if (DefCoverIsLinebackerMatchup(p) && pTactics->mUnknown16[p->mIdBytes[1]] == 255) {
             if (pMarked) {
                 if (!(own.mX <= goal.mX)) {
                     if (!(own.mX <= marked.mX + 3.0f)) pBlock->mUnknown40.mX = own.mX - 1.5f;
@@ -1054,15 +1054,15 @@ extern "C" void PlayerActionGetAlignSpot(Object_80039F5C *p, FieldPoint_t *pOut,
                 }
                 break;
             default:
-                if (fn_8009FE24(p)) {
+                if (DefCoverIsMatchupMan(p)) {
                     pBlock->mUnknown78 = 0;
                 } else {
                     pBlock->mUnknown78 = 1;
                 }
                 break;
             }
-            int ref = fn_800B0F98();
-            if (PlayMotionIsActive() && fn_8009BCE8(&ref) == pBlock->mpUnknown36) pBlock->mUnknown78 = 1;
+            int ref = PlayMotionGetSelectedRef();
+            if (PlayMotionIsActive() && PlyrRefGetPlayer(&ref) == pBlock->mpUnknown36) pBlock->mUnknown78 = 1;
             if (pBlock->mUnknown78) {
                 pOut->mX = pOther->mMotion.mUnknown40 * 10.0f + pOther->mMotion.mPos.mX;
                 if (!(pOut->mX <= p->mMotion.mPos.mX)) {

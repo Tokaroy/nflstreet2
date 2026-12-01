@@ -6,8 +6,8 @@
 #include "game/AnimStCalls.h"
 
 extern "C" {
-int fn_800C4B6C(Object_80039F5C *p);
-void fn_800C89F0(Object_80039F5C *p, int angle, int a, int b, float scale);
+int PlyrSurfaceTrySlip(Object_80039F5C *p);
+void PlyrTurnSetTarget(Object_80039F5C *p, int angle, int a, int b, float scale);
 int PlayerActionAnimIsPassReady(Object_80039F5C *p);
 int ScrmGetDefenseTeam(void);
 int MathAngleDiff(int a, int b);
@@ -36,10 +36,10 @@ extern "C" int PlayerMoveAnimWantsReverse(Object_80039F5C *p, int key)
         unsigned char team = p->mIdBytes[2];
 
         if (diff > 0x755555 && team == ScrmGetDefenseTeam() && pMotion->mUnknown28 >= 0.05f
-            && fn_800C4B6C(p)) {
+            && PlyrSurfaceTrySlip(p)) {
             result = 1;
         }
-        if (diff <= 0xAAAA9 && team == ScrmGetDefenseTeam() && fn_800C4B6C(p)) {
+        if (diff <= 0xAAAA9 && team == ScrmGetDefenseTeam() && PlyrSurfaceTrySlip(p)) {
             result = 1;
         }
     }
@@ -126,7 +126,7 @@ extern "C" int PlayerMoveAnimSelectTurn(Object_80039F5C *p, int flag)
         } else if (diff <= 0x71C71B && p->mIdBytes[2] == ScrmGetDefenseTeam()) {
             if (flag || p->mUnknown492 <= gPlyrMoveBackSpeed) {
                 int offset;
-                fn_800C89F0(p, pCur->mUnknown8, 2, 0, 1.0f);
+                PlyrTurnSetTarget(p, pCur->mUnknown8, 2, 0, 1.0f);
                 key = 159;
                 offset = diff - 0x400000;
                 if (((pCur->mUnknown8 - pCur->mUnknown4) & 0xFFFFFF) <= 0x800000) {
@@ -151,7 +151,7 @@ extern "C" int PlayerMoveAnimSelectTurn(Object_80039F5C *p, int flag)
 
     if (!handled) {
         if (pCur->mUnknown8 != pCur->mUnknown4) {
-            fn_800C89F0(p, pCur->mUnknown8, 2, 0, 1.0f);
+            PlyrTurnSetTarget(p, pCur->mUnknown8, 2, 0, 1.0f);
         }
         key = 74;
         pNext->mUnknown14 = 1;

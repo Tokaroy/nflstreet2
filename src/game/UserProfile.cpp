@@ -33,9 +33,9 @@ void MemCardFilesResetSlot(int, int, int);
 void MemCardFilesRenameSlot(int, int, char *);
 int CheatIsNoneEnabled(void);
 int MiniGameIsEnabled(void);
-int fn_800A7E40(int);
-int fn_800A7E54(int);
-int fn_800A3444(void);
+int GamebreakerGetLevelOneCount(int);
+int GamebreakerGetLevelTwoCount(int);
+int StadiumGetVenue(void);
 void UserRecAddRecent(int);
 int UserProfileGetSelected(unsigned char);
 void UserProfileTouch(int);
@@ -228,12 +228,12 @@ int UserProfileSaveRecords(unsigned char pad, int allowCreate)
     if (id != -1 && !MiniGameIsEnabled()) {
         int side = StyleTrackerGetTotal(pad);
         UserProfileAddStyleRecord(id, side);
-        int a = fn_800A7E40(pad);
+        int a = GamebreakerGetLevelOneCount(pad);
         UserProfileAddBGSHRecord(id, a);
-        int b = fn_800A7E54(pad);
+        int b = GamebreakerGetLevelTwoCount(pad);
         UserProfileAddTGSHRecord(id, b);
         UserProfileUpdateStreakRecord(id, v1, 0);
-        UserProfileSetVenueRecord(fn_800A3444(), id, side);
+        UserProfileSetVenueRecord(StadiumGetVenue(), id, side);
     }
     return changed;
 }

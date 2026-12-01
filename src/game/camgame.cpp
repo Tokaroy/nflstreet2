@@ -3,11 +3,11 @@
 
 #include <string.h>
 #include "engine/viewporttypes.h"
-#include "game/fn_800AD9B4.h"
+#include "game/GamePlayGetMode.h"
 #include "game/GameCamera.h"
 #include "game/cammain.h"
 #include "game/SyncStateRegister.h"
-#include "game/fn_800B65A0.h"
+#include "game/PlyrCtrlGetTeamPad.h"
 
 /* One camera in a saved state; only mHeader is restored. */
 struct CamGameSave_t {
@@ -230,10 +230,10 @@ void CamGameSuspendAll(void)
     CamGameState_t *pState = _CamGame_pState;
     int unassigned = 0;
 
-    if (fn_800B65A0(ScrmGetOffenseTeam()) == 0xFF) {
-        unassigned = fn_800B65A0(ScrmGetDefenseTeam()) == 0xFF;
+    if (PlyrCtrlGetTeamPad(ScrmGetOffenseTeam()) == 0xFF) {
+        unassigned = PlyrCtrlGetTeamPad(ScrmGetDefenseTeam()) == 0xFF;
     }
-    if (!unassigned && fn_800AD9B4() == 3) {
+    if (!unassigned && GamePlayGetMode() == 3) {
         pState->mSet.mUnknown14 = 1;
     }
     _CamGameForAllCamerasDo(CamMainSetActive, 0, 0, 0);

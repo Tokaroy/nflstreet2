@@ -31,7 +31,7 @@ struct SndgEventRecord_t {
 extern "C" {
 
 int GameOptionsGet(int id);
-int fn_800A8444(int index);
+int GamebreakerIsActive(int index);
 void SndgSetVolumeOption(unsigned int index, unsigned int value);
 void SndgAmbStopAllAndCue(void);
 void SndgMusicSetMode(int mode);
@@ -47,7 +47,7 @@ void SndgFadeOutChannelGroup(void);
 void SndgSpchSetPlayFlags(int flags);
 void SndgSituationReset(void);
 unsigned char ReplayIsShowing(Type_803EA368 *p);
-int fn_800A9680(void);
+int GamebreakerSceneIsRunning(void);
 int SndgMusicGetMode(void);
 int PlayAlignHasSlots(PlayBookPlay_t *pRecord);
 int ScrmGetSnapOffense(void);
@@ -84,7 +84,7 @@ int SndgSfxPlayVolume(int id, Vector_80039F5C *pos, unsigned char volume);
 unsigned char SndgSfxGetVolume(int id);
 unsigned char SndgIsInit(void);
 void SndgNullUpdate(void);
-int fn_800A3444(void);
+int StadiumGetVenue(void);
 int FileHostCheckActive(void);
 void FileDebugProcess(void);
 void SndService(void);
@@ -179,23 +179,23 @@ void SndgEventProcess(AudmonEvent_t *p)
     case 51: SndgSfxPlay(56, &p->mPos); break;
     case 52: SndgSfxPlay(57, &p->mPos); break;
     case 48:
-        SndgCrowdTriggerEvent(14, fn_8009BCE8(&p->mUnknown0)->mIdBytes[2]);
+        SndgCrowdTriggerEvent(14, PlyrRefGetPlayer(&p->mUnknown0)->mIdBytes[2]);
         SndgSfxPlay(54, &p->mPos);
         break;
     case 49:
-        SndgCrowdTriggerEvent(15, fn_8009BCE8(&p->mUnknown0)->mIdBytes[2]);
+        SndgCrowdTriggerEvent(15, PlyrRefGetPlayer(&p->mUnknown0)->mIdBytes[2]);
         SndgSfxPlay(53, &p->mPos);
         break;
     case 132: SndgAmbStopAllAndCue(); SndgCrowdTriggerEvent(2, 0); break;
     case 126: SndgMusicSetMode(10); break;
     case 127: SndgMusicSetMode(11); break;
     case 107: case 128:
-        if ((unsigned char)(GameOptionsGet(5) * 10) > 52 && !fn_800A8444(0) && !fn_800A8444(1)) SndgSetVolumeOption(2, 52);
+        if ((unsigned char)(GameOptionsGet(5) * 10) > 52 && !GamebreakerIsActive(0) && !GamebreakerIsActive(1)) SndgSetVolumeOption(2, 52);
         break;
     case 109: case 130: SndgSetVolumeOption(2, (unsigned char)(GameOptionsGet(5) * 10) & ~1U); break;
     case 88: {
         value = 15;
-        Object_80039F5C *player = fn_8009BCE8(&p->mUnknown0);
+        Object_80039F5C *player = PlyrRefGetPlayer(&p->mUnknown0);
         Object_8003DEC4 *pose = (Object_8003DEC4 *)player->mpUnknown4;
         if (pose && pose->mUnknown972) value = ((LevelSurface_t *)pose->mUnknown972)->mSurface;
         int id = SndgEventGetSurfaceSfx(value);
@@ -206,7 +206,7 @@ void SndgEventProcess(AudmonEvent_t *p)
         break;
     }
     case 97: {
-        Block_800C9D6C *table = fn_800CA8EC();
+        Block_800C9D6C *table = TurboGetBlock();
         value = 0;
         unsigned char index = 0;
         unsigned int side = ((unsigned int)p->mUnknown0 >> 8) & 255;
@@ -231,10 +231,10 @@ void SndgEventProcess(AudmonEvent_t *p)
     }
     case 36: {
         value = 15;
-        Object_80039F5C *player = fn_8009BCE8(&p->mUnknown0);
+        Object_80039F5C *player = PlyrRefGetPlayer(&p->mUnknown0);
         Object_8003DEC4 *pose = (Object_8003DEC4 *)player->mpUnknown4;
         if (pose && pose->mUnknown972) value = ((LevelSurface_t *)pose->mUnknown972)->mSurface;
-        int state = fn_800A3444();
+        int state = StadiumGetVenue();
         lbl_803EA6D1 = (lbl_803EA6D1 + 1) % 2;
         SndgSfxPlay(lbl_803EA6D1 + SndgEventGetFootstepSfx(state, value), &p->mPos);
         break;
@@ -425,7 +425,7 @@ void SndgEventProcess(AudmonEvent_t *p)
         Object_80039F5C *b = (Object_80039F5C *)p->mUnknown14;
         int id;
         if (a->mUnknown560.mUnknown28 > gPlyrMoveFwdSpeed * 3144.409912109375f ||
-            b->mUnknown560.mUnknown28 > gPlyrMoveFwdSpeed * 3144.409912109375f || fn_800A9680()) {
+            b->mUnknown560.mUnknown28 > gPlyrMoveFwdSpeed * 3144.409912109375f || GamebreakerSceneIsRunning()) {
             lbl_803EA6D0 = (lbl_803EA6D0 + 1) % 3;
             id = lbl_803EA6D0 + 15;
         } else {
@@ -434,7 +434,7 @@ void SndgEventProcess(AudmonEvent_t *p)
         }
         unsigned char volume;
         pos = &a->mMotion.mPos;
-        if (fn_800A9680()) volume = SndgSfxGetVolume(id);
+        if (GamebreakerSceneIsRunning()) volume = SndgSfxGetVolume(id);
         else {
             volume = (unsigned char)((a->mUnknown560.mUnknown28 + a->mUnknown560.mUnknown28) * SndgSfxGetVolume(id) / (gPlyrMoveFwdSpeed * 100621.1171875f) > SndgSfxGetVolume(id)
                 ? SndgSfxGetVolume(id)
@@ -454,7 +454,7 @@ void SndgEventProcess(AudmonEvent_t *p)
         break;
     case 144: SndgSfxPlay(1, &p->mPos); break;
     case 157: {
-        Object_80039F5C *player = fn_8009BCE8(&p->mUnknown0);
+        Object_80039F5C *player = PlyrRefGetPlayer(&p->mUnknown0);
         if (MiniGameGetType() != 1) {
             if (!lbl_803EA6F9) SndgMusicSetMode(9);
             else lbl_803EA6F9 = 0;
@@ -469,7 +469,7 @@ void SndgEventProcess(AudmonEvent_t *p)
     case 104:
         SndgSfxPlay(64, &p->mPos);
         if (MiniGameGetType()) {
-            Object_80039F5C *player = fn_8009BCE8(&p->mUnknown0);
+            Object_80039F5C *player = PlyrRefGetPlayer(&p->mUnknown0);
             if (!lbl_803EA6F9) SndgMusicSetMode(7);
             SndgCrowdTriggerEvent(6, player->mIdBytes[2]);
             lbl_803EA6F8 = 1;
@@ -477,7 +477,7 @@ void SndgEventProcess(AudmonEvent_t *p)
         break;
     case 105:
         if (MiniGameGetType()) {
-            Object_80039F5C *player = fn_8009BCE8(&p->mUnknown0);
+            Object_80039F5C *player = PlyrRefGetPlayer(&p->mUnknown0);
             // FAKEMATCH: the hold flag is cleared in both arms instead of once after the if; same stores
             if (!lbl_803EA6F9 || SndgMusicGetMode() == 7) {
                 SndgMusicSetMode(8);
@@ -497,7 +497,7 @@ void SndgEventProcess(AudmonEvent_t *p)
         int state = p->mUnknown14;
         int previous = p->mUnknown18;
         SndgFadeOutChannelGroup();
-        Object_80039F5C *player = fn_8009BCE8(&p->mUnknown0);
+        Object_80039F5C *player = PlyrRefGetPlayer(&p->mUnknown0);
         int id;
         if (((unsigned int)state <= 1 || state == 3 || state == 5 || state == 7) &&
             ((unsigned int)previous <= 1 || previous == 3 || previous == 5 || previous == 7)) {
@@ -653,7 +653,7 @@ void SndgEventLoadLevelBank(void)
 {
     int base = 118;
     if (lbl_803EA6FA) {
-        switch (fn_800A3444()) {
+        switch (StadiumGetVenue()) {
         case 3: base = 133; break;
         case 9: base = 121; break;
         case 4: base = 130; break;

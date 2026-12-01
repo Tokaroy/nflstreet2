@@ -1,11 +1,11 @@
-#ifndef GAME_BLOCK_800B21D0_H
-#define GAME_BLOCK_800B21D0_H
+#ifndef GAME_PENALTYSTATE_H
+#define GAME_PENALTYSTATE_H
 
 #include "game/Entry_800B206C.h"
 
-/* The 96 bytes after the first word of Block_800B21D0, compared by
+/* The 96 bytes after the first word of PenaltyState_t, compared by
    _PenaltyCallCompare. */
-struct State_800B19E8 {
+struct PenaltySyncData_t {
     Entry_800B206C mUnknown0[1];
     Entry_800B206C mUnknown24[1];
     float mUnknown48;
@@ -19,10 +19,10 @@ struct State_800B19E8 {
     unsigned char mUnknown5F[1];
 };
 
-/* Allocated through SyncStateRegister under the id 'penl' (fn_800B21D0). */
-struct Block_800B21D0 {
+/* Allocated through SyncStateRegister under the id 'penl' (PenaltyCallInit). */
+struct PenaltyState_t {
     void *mpUnknown0;
-    State_800B19E8 mUnknown4;
+    PenaltySyncData_t mUnknown4;
 };
 
 #endif

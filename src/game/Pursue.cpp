@@ -18,7 +18,7 @@
 #include "game/Lookup_8012078C.h"
 #include "game/Message_800F01CC.h"
 #include <string.h>
-#include "game/fn_800B65A0.h"
+#include "game/PlyrCtrlGetTeamPad.h"
 #include "game/Record_8011F4F8.h"
 #include "game/Record_8011F518.h"
 
@@ -28,19 +28,19 @@
 
 
 extern "C" {
-int fn_80099734(Object_80039F5C *p, Ball_t *pBall, int a, int mode, void *pBlock, int b, int c, int d,
+int CatchFindAnim(Object_80039F5C *p, Ball_t *pBall, int a, int mode, void *pBlock, int b, int c, int d,
                 int e, float range);
-int fn_80099F04(Object_80039F5C *p, int handle, unsigned char index);
+int CatchStartAnim(Object_80039F5C *p, int handle, unsigned char index);
 int PlyrRollContestedCatch(Object_80039F5C *p);
-void fn_8009A8D4(void *p);
-int fn_8009AF00(int team, int value);
-int fn_8009F0B8(Object_80039F5C *p, int angle);
-int fn_8009F7A4(Object_80039F5C *p, Object_80039F5C **ppOut);
-int fn_8009FB60(Object_80039F5C *p);
-int fn_800A5C04(Object_80039F5C *p, int a, int b);
-int fn_800A5DD0(Object_80039F5C *p);
+void CatchResetSearch(void *p);
+int CatchUpAdjustReactDelay(int team, int value);
+int DefCoverIsBallInView(Object_80039F5C *p, int angle);
+int DefCoverFindSwitchReceiver(Object_80039F5C *p, Object_80039F5C **ppOut);
+int DefCoverTryPlayLandingBall(Object_80039F5C *p);
+int DefReactUpdate(Object_80039F5C *p, int a, int b);
+int DefReactIsTurning(Object_80039F5C *p);
 int GameSkillScalePursueDelay(Object_80039F5C *p, int value);
-void fn_800C89F0(Object_80039F5C *p, int angle, int a, int b, float scale);
+void PlyrTurnSetTarget(Object_80039F5C *p, int angle, int a, int b, float scale);
 int PlayerMoveGetKind(Object_80039F5C *p);
 int PlayerActionAnimIsPassReady(Object_80039F5C *p);
 int PlayerActionAiConsiderDive(Object_80039F5C *p);
@@ -95,10 +95,10 @@ int MathAngleDiff(int a, int b);
 float MathCos(int angle);
 int ScrmIsNotReplay(void);
 int GamebreakerGetPursueFlag(int team);
-int fn_800A851C(int team, Object_80039F5C *p);
+int GamebreakerIsPlayer(int team, Object_80039F5C *p);
 int ScrmTestPlayFlag(int bit);
 float ScrmGetGoalLineY(void);
-int fn_800ABDA4(int team);
+int GameSkillGetTeamLevel(int team);
 int PursueGetTackleChance(Object_80039F5C *p, Object_80039F5C *other, Vector_80039F5C pos, float distance, int *pOut);
 int PlyrTackleStart(Object_80039F5C *p, int a, int b);
 int fn_8011E88C(Object_80039F5C *p);
@@ -114,7 +114,7 @@ float SyncRandGetFloat(int stream);
 }
 
 extern "C" {
-int fn_800A8444(int team);
+int GamebreakerIsActive(int team);
 int GamebreakerGetReadyType(int team);
 float SyncRandGetFloat(int stream);
 int MiniGameGetType(void);
@@ -173,7 +173,7 @@ extern "C" signed char PursueGetTackleDelay(Object_80039F5C *p)
     short *pRatings = p->mRatings;
     short value;
 
-    if (fn_800A8444(p->mIdBytes[2]) && GamebreakerGetReadyType(p->mIdBytes[2]) == 1) {
+    if (GamebreakerIsActive(p->mIdBytes[2]) && GamebreakerGetReadyType(p->mIdBytes[2]) == 1) {
         value = (int)(SyncRandGetFloat(0) * 45.0f);
     } else {
         value = PursueScaleRating(126, 0, PursueClampRating(pRatings[5], 0, 255), 255);
@@ -195,7 +195,7 @@ extern "C" int PursueShouldPlayBall(Object_80039F5C *p)
     if (BallStateGet(ball, &info) == 3) {
         Record_8011F518 *record = AssignPlayInfoGetPassRecord();
         if (record->mUnknown4 == 11 || record->mUnknown4 == 9) {
-            Object_80039F5C *other = fn_8009BCE8(&record->mUnknown0);
+            Object_80039F5C *other = PlyrRefGetPlayer(&record->mUnknown0);
             BallGetPosition(ball, &position);
             Vec2Sub(ballDelta, &position, &other->mMotion.mPos);
             Vec2Sub(playerDelta, &p->mMotion.mPos, &other->mMotion.mPos);
@@ -239,7 +239,7 @@ extern "C" void PursueTryMoves(Object_80039F5C *p, Object_80039F5C *other, Vecto
     Vec2Sub(delta, &position, &motion->mPos);
     int heading = MathArcTan2(delta[1], delta[0]);
     PursueState_t *state = (PursueState_t *)&p->mUnknown336;
-    if (!GamebreakerGetPursueFlag((unsigned char)(1 - p->mIdBytes[2])) && fn_800A851C(p->mIdBytes[2], p))
+    if (!GamebreakerGetPursueFlag((unsigned char)(1 - p->mIdBytes[2])) && GamebreakerIsPlayer(p->mIdBytes[2], p))
         state->mUnknown13 = 0;
     else state->mUnknown13--;
     state->mUnknown14--;
@@ -256,7 +256,7 @@ extern "C" void PursueTryMoves(Object_80039F5C *p, Object_80039F5C *other, Vecto
         if (other && !(Vec2Distance(&motion->mPos, &position) >= 5.0f) &&
             (unsigned int)(MathAngleDiff(motion->mFacing, other->mMotion.mUnknown32) - 0x2AAAAB) <= 0x2AAAA9) {
             attempt = 1;
-            chance = !fn_800ABDA4(other->mIdBytes[2] == 0) ? 10 : 50;
+            chance = !GameSkillGetTeamLevel(other->mIdBytes[2] == 0) ? 10 : 50;
         }
         if (!attempt) {
             if (MathAngleDiff(heading, motion->mFacing) <= 0x18E38D)
@@ -287,8 +287,8 @@ extern "C" void PursueTryMoves(Object_80039F5C *p, Object_80039F5C *other, Vecto
                 }
             } else if (!(distance >= 10.0f) && PursueGetTarget() == BallGetCurrentHolder()) odds = 80;
             if (SyncRandGetRange(0, 100) < (unsigned int)odds ||
-                (!GamebreakerGetPursueFlag((unsigned char)(1 - p->mIdBytes[2])) && fn_800A851C(p->mIdBytes[2], p))) {
-                reference = fn_8009BCE8(&block->mUnknown4);
+                (!GamebreakerGetPursueFlag((unsigned char)(1 - p->mIdBytes[2])) && GamebreakerIsPlayer(p->mIdBytes[2], p))) {
+                reference = PlyrRefGetPlayer(&block->mUnknown4);
                 int mode;
                 if (reference->mUnknown1052 == 1) mode = 8;
                 else {
@@ -329,7 +329,7 @@ extern "C" void PursueTryMoves(Object_80039F5C *p, Object_80039F5C *other, Vecto
             }
         }
     } else if (block->mUnknown0 == 4 && other) {
-        reference = fn_8009BCE8(&block->mUnknown4);
+        reference = PlyrRefGetPlayer(&block->mUnknown4);
         Vec2Sub(delta, &reference->mMotion.mPos, &motion->mPos);
         int angle = MathAngleDiff(heading, MathArcTan2(delta[1], delta[0]));
         if (angle > 0x471C72) {
@@ -361,7 +361,7 @@ extern "C" void PursueAvoidPlayers(Object_80039F5C *p, PursueState_t *state, flo
     if (distance >= limit) return;
     float delta[2];
     if (mode) {
-        Object_80039F5C *reference = fn_8009BCE8(&other->mUnknown1036);
+        Object_80039F5C *reference = PlyrRefGetPlayer(&other->mUnknown1036);
         target.mX = (other->mMotion.mPos.mX + reference->mMotion.mPos.mX) * 0.5f;
         target.mY = (other->mMotion.mPos.mY + reference->mMotion.mPos.mY) * 0.5f;
         Vec2Sub(delta, &other->mMotion.mPos, &motion->mPos);
@@ -998,11 +998,11 @@ extern "C" void PursueTryBlockReaction(Object_80039F5C *p, Object_80039F5C *pOth
     if (pOther == 0 || !(pOther->mFlags & 0x10000)) {
         return;
     }
-    pTarget = fn_8009BCE8(&pBlock->mUnknown40);
+    pTarget = PlyrRefGetPlayer(&pBlock->mUnknown40);
     if (pTarget == pOther) {
         found = 1;
     } else {
-        pTarget = fn_8009BCE8(&pBlock->mUnknown44);
+        pTarget = PlyrRefGetPlayer(&pBlock->mUnknown44);
         if (pTarget != 0 && (pTarget->mpState->mId == 17 || pTarget == pOther)) {
             found = 1;
         }
@@ -1114,7 +1114,7 @@ extern "C" void PursueAimAtTarget(Object_80039F5C *p, Object_80039F5C *pOther, f
         scale = 1.0f - distance / 2.5f;
     }
     if (scale != 0.0f) {
-        fn_800C89F0(p, angle, 2, flag, scale);
+        PlyrTurnSetTarget(p, angle, 2, flag, scale);
     }
 }
 
@@ -1243,7 +1243,7 @@ extern "C" void PursueMatchTarget(Object_80039F5C *p, Object_80039F5C *pOther, V
             *pAngle = pOther->mMotion.mFacing;
         } else if (id == 26) {
             if (p->mMotion.mPos.mY > ScrmGetBallSpot().mY) {
-                Object_80039F5C *pLinked = fn_8009BCE8(&pOther->mUnknown336);
+                Object_80039F5C *pLinked = PlyrRefGetPlayer(&pOther->mUnknown336);
                 if (pLinked != 0 && Vec2Distance(&pLinked->mMotion.mPos, &pOther->mMotion.mPos) < _Pursue_fLinkedRange) {
                     pVelocity->mX = pLinked->mMotion.mUnknown40;
                     pVelocity->mX = pLinked->mMotion.mUnknown44;
@@ -1269,7 +1269,7 @@ extern "C" int PursueEnter(Object_80039F5C *p)
     pState->mUnknown15 = (int)(p->mRatings[5] / 255.0f * 15.0f + 3.0f);
     pState->mUnknown40 = 0;
     pState->mUnknown42 = p->mpState->mUnknown1;
-    fn_8009A8D4(pState->mUnknown20);
+    CatchResetSearch(pState->mUnknown20);
     PlyrTryQueueMsg62(p, 0, 0);
     return 0;
 }
@@ -1298,7 +1298,7 @@ extern "C" int PursueUpdate(Object_80039F5C *p)
         PlyrStateQueueSet(0, p->mpState, &message, p);
         return 0;
     }
-    if (fn_8009FB60(p) != 0) {
+    if (DefCoverTryPlayLandingBall(p) != 0) {
         return 1;
     }
     PlyrTryQueueMsg62(p, 0, -1);
@@ -1343,7 +1343,7 @@ extern "C" int PursueUpdate(Object_80039F5C *p)
                         float selfDistance = Vec2Distance(&pos, &p->mMotion.mPos);
                         float receiverDistance = Vec2Distance(&pos, &pReceiver->mMotion.mPos);
 
-                        if (selfDistance < 10.0f && receiverDistance > 8.0f && fn_8009F0B8(p, 0x2AAAAA) != 0) {
+                        if (selfDistance < 10.0f && receiverDistance > 8.0f && DefCoverIsBallInView(p, 0x2AAAAA) != 0) {
                             intercept = SyncRandGetRange(0, 255) < (unsigned int)p->mRatings[8];
                         }
                         if (intercept) {
@@ -1366,7 +1366,7 @@ extern "C" int PursueUpdate(Object_80039F5C *p)
     }
     pLookup = AssignPursueGet();
     if ((p->mFlags & 0x4000) == 0 && (MiniGameGetType() != 0 || p->mUnknown8 == 0xFF)) {
-        if (fn_800A5DD0(p) == 0 && pOther != 0 && p->mIdBytes[2] == ScrmGetOffenseTeam()) {
+        if (DefReactIsTurning(p) == 0 && pOther != 0 && p->mIdBytes[2] == ScrmGetOffenseTeam()) {
             memset(&message, 0, sizeof(message));
             message.mId = 33;
             PlyrStateQueueSet(0, p->mpState, &message, p);
@@ -1374,7 +1374,7 @@ extern "C" int PursueUpdate(Object_80039F5C *p)
         }
         if (--pState->mUnknown15 <= 0) {
             pState->mUnknown15 = (int)(p->mRatings[5] / 255.0f * 15.0f + 3.0f);
-            result = fn_8009F7A4(p, 0) == 1;
+            result = DefCoverFindSwitchReceiver(p, 0) == 1;
         }
         if (--pState->mUnknown12 <= 0) {
             float speed;
@@ -1385,11 +1385,11 @@ extern "C" int PursueUpdate(Object_80039F5C *p)
 
             pState->mUnknown12 = (255 - p->mRatings[5]) >> 4;
             pState->mUnknown12 = GameSkillScalePursueDelay(p, pState->mUnknown12);
-            pState->mUnknown12 = fn_8009AF00(p->mIdBytes[2], pState->mUnknown12);
+            pState->mUnknown12 = CatchUpAdjustReactDelay(p->mIdBytes[2], pState->mUnknown12);
             if (MiniGameGetType() == 2 && ScrmGetActivePlayerCount(p->mIdBytes[2]) == 1) {
                 pState->mUnknown12 = (int)(pState->mUnknown12 * 0.1f);
             }
-            if (pOther != 0 && fn_800B65A0(p->mIdBytes[2]) != 0xFF && fn_800B65A0(pOther->mIdBytes[2]) == 0xFF
+            if (pOther != 0 && PlyrCtrlGetTeamPad(p->mIdBytes[2]) != 0xFF && PlyrCtrlGetTeamPad(pOther->mIdBytes[2]) == 0xFF
                 && ScrmGetPlayTurnovers() == 0) {
                 pState->mUnknown12 -= (signed char)MIN(pState->mUnknown12, pState->mUnknown12 * PlayTrackGetPlayIdRate());
                 if (AssignPlayHasSlots() != 0 && (pOther->mFlags & 0x8000) != 0) {
@@ -1425,9 +1425,9 @@ extern "C" int PursueUpdate(Object_80039F5C *p)
             PursueAvoidPlayers(p, pState, distance);
             pState->mUnknown8 = PursueClipHeading(pMotion, pState->mUnknown8, pos, dir);
             if (pState->mUnknown41 == 1 && BallStateGet(pBall, 0) == 3) {
-                int handle = fn_80099734(p, pBall, 0, 2, pState->mUnknown20, 1, 0, 0, PlyrRollContestedCatch(p), 120.0f);
+                int handle = CatchFindAnim(p, pBall, 0, 2, pState->mUnknown20, 1, 0, 0, PlyrRollContestedCatch(p), 120.0f);
 
-                if (handle != 0x1FFFFFFF && fn_80099F04(p, handle, BallGetIndex(pBall)) == 1) {
+                if (handle != 0x1FFFFFFF && CatchStartAnim(p, handle, BallGetIndex(pBall)) == 1) {
                     return 0;
                 }
             }
@@ -1439,7 +1439,7 @@ extern "C" int PursueUpdate(Object_80039F5C *p)
         pState->mUnknown4 = MAX(pState->mUnknown4, 0.0f);
         PursueCheckCarrierWindow(p, pOther, pState);
     }
-    if (fn_800A5C04(p, pState->mUnknown8, pState->mUnknown8) != 0) {
+    if (DefReactUpdate(p, pState->mUnknown8, pState->mUnknown8) != 0) {
         result = 0;
     } else {
         if ((p->mFlags & 0x4000) == 0 && (MiniGameGetType() != 0 || p->mUnknown8 == 0xFF)) {

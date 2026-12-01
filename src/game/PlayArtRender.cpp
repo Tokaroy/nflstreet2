@@ -57,7 +57,7 @@ static int _PlayArtRender_iUnused = 0;
 static unsigned char _PlayArtRender_aIconRows[6] = {2, 3, 0, 0, 1, 0};
 
 extern "C" {
-int fn_800BA6F8(void);
+int PracticeIsActive(void);
 int FELoopIsMainFEActive(void);
 int ScrmGetDown(void);
 float ScrmGetLineToGain(void);
@@ -282,7 +282,7 @@ extern "C" void PlayArtRenderAt(float x,float y,void *input,unsigned char mirror
 {
     PlayArtState_t *s=(PlayArtState_t *)input;GXColor c={255,255,255,255};float pos[3];pos[0]=x;pos[1]=y;pos[2]=0.0f;Mtx44 m;FieldPoint_t point;
     PlayArtRenderSetup();point=ScrmGetBallSpot();FieldPoint_t *pPoint=&point;
-    if(ScrmGetDown()!=0&&ScrmGetDown()!=6){float v=ScrmGetLineToGain();if(v<ScrmGetGoalLineY()&&!fn_800BA6F8()&&!FELoopIsMainFEActive())ScrmGetLineToGain();}
+    if(ScrmGetDown()!=0&&ScrmGetDown()!=6){float v=ScrmGetLineToGain();if(v<ScrmGetGoalLineY()&&!PracticeIsActive()&&!FELoopIsMainFEActive())ScrmGetLineToGain();}
     GXSetChanAmbColor(4,c);MatSetStack(VptGetMatrixStack());MatPush();MatScaleCol(1.0f,1.0f,0.0f);MatTranslate(pos);MatStore(m);GXLoadPosMtxImm(m,0);
     GXSetTevOp(GX_TEVSTAGE0, GX_REPLACE);GXSetBlendMode(0,0,0,5);int a=PlayArtRenderField(0,pPoint);GXSetTevOp(GX_TEVSTAGE0, GX_MODULATE);GXSetBlendMode(1,4,5,5);
     MatStore(m);GXLoadPosMtxImm(m,0);GXSetChanAmbColor(4,c);PlayArtRenderDiagram(a,s,mirror);GXSetBlendMode(0,0,0,5);MatPop();MatStore(m);GXLoadPosMtxImm(m,0);

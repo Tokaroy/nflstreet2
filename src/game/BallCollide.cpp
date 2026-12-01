@@ -11,7 +11,7 @@
 #define CLAMP(v, lo, hi) ((v) < (lo) ? (lo) : ((v) > (hi) ? (hi) : (v)))
 
 extern "C" {
-void fn_8009BD2C(Object_80039F5C *p, int *pRef);
+void PlyrRefSetPlayer(Object_80039F5C *p, int *pRef);
 void PlyrContactSendKnock(Object_80039F5C *p);
 void BallRecordBounce(Ball_t *pBall);
 int BallStateGet(Ball_t *pBall, int *pOut);
@@ -47,8 +47,8 @@ extern "C" int BallIsClearOfHands(Ball_t *pBall)
             Vector_80039F5C right;
 
             BallGetPosition(pBall, &pos);
-            fn_8009BF5C(p, CharSkelGetJointByName(p->mpUnknown4->mpUnknown100, "lwrist"), &left, 0);
-            fn_8009BF5C(p, CharSkelGetJointByName(p->mpUnknown4->mpUnknown100, "rwrist"), &right, 0);
+            PlyrGetJointWorldPos(p, CharSkelGetJointByName(p->mpUnknown4->mpUnknown100, "lwrist"), &left, 0);
+            PlyrGetJointWorldPos(p, CharSkelGetJointByName(p->mpUnknown4->mpUnknown100, "rwrist"), &right, 0);
             if (Vec3DistanceSqr(&pos, &left) > 0.09f) {
                 result = Vec3DistanceSqr(&pos, &right) > 0.09f;
             }
@@ -167,7 +167,7 @@ extern "C" void BallHitPlayerPart(Ball_t *pBall, Object_80039F5C *p, CollideCont
     target.mUnknown12.mY = p->mpUnknown3092->mpUnknown36[sub].mUnknown4;
     target.mUnknown12.mZ = p->mpUnknown3092->mpUnknown36[sub].mUnknown8;
     if (BounceCheckApproach(&ball, &target, &hitA, &hitB) && !BallStateCheckPlayerHit(pBall, p, sub)) {
-        fn_8009BD2C(p, &pBall->mState.mUnknownCC);
+        PlyrRefSetPlayer(p, &pBall->mState.mUnknownCC);
         BallGetDeflectNormal(&dir, p, &pBall->mState.mUnknown28, sub);
         if (hitA) {
             pBall->mState.mPos = pPos ? *pPos : pBall->mState.mUnknown28;
@@ -203,13 +203,13 @@ extern "C" void BallHitPlayerPart(Ball_t *pBall, Object_80039F5C *p, CollideCont
         if (BallStateGet(pBall, 0) == 4 && flag && p->mpState->mId == 28) {
             BallKickUp(pBall, 1);
             if (ScrmGetSnapOffense() == p->mIdBytes[2]) {
-                Record_800B15FC *pRecord = fn_800B15FC();
+                Record_800B15FC *pRecord = GameEventNewRecord();
 
-                fn_8009BD2C(p, &pRecord->mUnknown0);
+                PlyrRefSetPlayer(p, &pRecord->mUnknown0);
                 pRecord->mUnknownC = p->mMotion.mPos.mX;
                 pRecord->mUnknown10 = p->mMotion.mPos.mY;
                 pRecord->mUnknown14 = 36;
-                fn_800B1508();
+                GameEventCommit();
             }
         }
         if (BallStateGet(pBall, 0) == 4) {

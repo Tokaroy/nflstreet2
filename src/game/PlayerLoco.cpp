@@ -13,12 +13,12 @@
 #include "game/Ball.h"
 #include "game/AnimChanStartAnim.h"
 #include "game/AnimStCalls.h"
-#include "game/fn_800AD9B4.h"
+#include "game/GamePlayGetMode.h"
 #include "game/Vec3Magnitude.h"
 
 extern "C" {
 int PlayerAnimTablePickBest(Table_80089904 *pTable, const unsigned char *pValues);
-int fn_8009C4B0(Table_80089904 *pTable, Key_80110630 *pKey);
+int PlayerAnimTablePickRandomBest(Table_80089904 *pTable, Key_80110630 *pKey);
 int AnimChanIsMirrored(AnimChannel_t *pEntry);
 void AnimChanSetMirrored(AnimChannel_t *pEntry, int value);
 void AnimMomentumInit(AnimMomentum_t *p, AnimMomentumActor_t *pOther, int entry);
@@ -35,7 +35,7 @@ int MathArcTan2(float y, float x);
 int MathAngleDiff(int a, int b);
 void Vec2Sub(void *pOut, void *pA, void *pB);
 
-extern void *lbl_803EABA4;
+extern void *gPreSnapPhase;
 
 int PlayerMoveGetKind(Object_80039F5C *p);
 int PlayerMoveIsVariantPending(Object_80039F5C *p);
@@ -59,7 +59,7 @@ extern "C" int PlayerLocoHandleMomentumState(Table_80089904 *pTable, unsigned sh
         unsigned char side = p == BallGetCurrentHolder() ? 1 : 2;
         int i = PlayerAnimTablePickBest(pTable, &side);
         AnimFileGetStateAnimList(p->mpUnknown796->mUnknown2, pTable->mEntries[i].mUnknown2 & 0x7FFF, pTable);
-        int index = fn_8009C4B0(pTable, &p->mUnknown1008);
+        int index = PlayerAnimTablePickRandomBest(pTable, &p->mUnknown1008);
         if (index >= 0) {
             pPayload->mEntry = AnimChanStartAnim(pRecord, pEntries, pTable->mEntries[index].mUnknown0,
                                            pTable->mEntries[index].mUnknown2, key, p, 1.0f);
@@ -243,7 +243,7 @@ extern "C" int PlayerLocoIsEngaged(Object_80039F5C *p, int a)
                 if (pBlock->mUnknown20 == 1) {
                     result = 1;
                 } else {
-                    Object_80039F5C *pOther = fn_8009BCE8(&pBlock->mUnknown4);
+                    Object_80039F5C *pOther = PlyrRefGetPlayer(&pBlock->mUnknown4);
                     if (pOther) {
                         Pair_802270A4 delta;
                         Vec2Sub(&delta, &pOther->mMotion, &p->mMotion);
@@ -265,9 +265,9 @@ extern "C" int PlayerLocoIsEngaged(Object_80039F5C *p, int a)
 
 extern "C" int PlayerLocoUseAltCategory(Object_80039F5C *, Object_80039F5C *, int, int)
 {
-    int mode = fn_800AD9B4();
+    int mode = GamePlayGetMode();
 
-    if (mode == 3 || (mode == 2 && (unsigned char)PreSnapIsReady(lbl_803EABA4))) {
+    if (mode == 3 || (mode == 2 && (unsigned char)PreSnapIsReady(gPreSnapPhase))) {
         return 1;
     }
     return 0;

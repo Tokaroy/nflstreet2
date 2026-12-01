@@ -16,7 +16,7 @@
 #include "game/ReplayEvent.h"
 #include "game/AudmonEvent.h"
 #include "game/Ball.h"
-#include "game/fn_800AD9B4.h"
+#include "game/GamePlayGetMode.h"
 #include "game/PlayBookGetPlay.h"
 #include "game/ScrmGetBallSpot.h"
 #include "game/ScrmGetTeamPlayerCount.h"
@@ -24,8 +24,8 @@
 #include "game/SyncRandGetRange.h"
 #include "game/PlayAlign.h"
 #include "game/PlaySet.h"
-#include "game/fn_800B65A0.h"
-#include "game/fn_8009D990.h"
+#include "game/PlyrCtrlGetTeamPad.h"
+#include "game/GameClockGetTimerValue.h"
 #include "game/Possession.h"
 #include "game/Info_ScrmState.h"
 
@@ -60,25 +60,25 @@ Object_80039F5C *PlyrFindByRole(int team, int a, unsigned char n);
 Object_80039F5C *PlyrFindNearest(Vector_80039F5C *pPos, float *pOut, int team);
 void PlyrMgrResetAll(void);
 void DivotRestartRecords(void);
-void fn_8009BD2C(Object_80039F5C *p, int *pRef);
-void fn_8009D888(int index, int value);
+void PlyrRefSetPlayer(Object_80039F5C *p, int *pRef);
+void GameClockStartTimer(int index, int value);
 int GameClockIsTimerRunning(int index);
 void DefCoverStartPlay(void);
 void DefPredPostAudio(void);
 int GamebreakerIsCutscenePlaying(void);
-void fn_800A8F08(void);
-int fn_800A937C(void);
-int fn_800A9680(void);
-void fn_800AD910(int a, float b);
+void GamebreakerSaveStates(void);
+int GamebreakerSceneIsQueued(void);
+int GamebreakerSceneIsRunning(void);
+void GamePlaySetMode(int a, float b);
 void HotRtClearTeam(int team);
 int PlayMotionCheckSnap(void);
-void fn_800B14E4(void);
+void GameEventClear(void);
 void PenaltyCallClearDefenseFoul(void);
 void PlyrCtrlSaveForPlay(void);
 void PlyrCtrlHoldTeamInput(int team);
-int fn_800BA6F8(void);
-void fn_800C9FC0(void);
-void FocusSlotsPickReceivers(void);
+int PracticeIsActive(void);
+void TurboResetForPlay(void);
+void TurboPickReceivers(void);
 void PlayerMoveResetAll(void);
 void PlayerActionAnimResetSteerFrames(void);
 void HuddleGetSpot(FieldPoint_t *pOut, int *pFacing, Object_80039F5C *p, int value);
@@ -120,7 +120,7 @@ void HudHidePressPrompt(int team);
 void CamFreeClearVelocity(GameCamera_t *pCamera);
 void AudmonEventPostId(int type, Vector_80039F5C *pPos, int id, int a, int b, int c);
 int GamebreakerGetReadyType(int team);
-int fn_800A8444(int team);
+int GamebreakerIsActive(int team);
 int GamebreakerGetSavedState(int team);
 void GameEventPostTackle(Object_80039F5C *p, Object_80039F5C *pOther);
 int PlayerMoveGetKind(Object_80039F5C *p);
@@ -192,7 +192,7 @@ extern "C" void ScrmTeamToHuddle(int team)
     unsigned char i;
     unsigned int count;
 
-    if (ScrmGetDown() != 0 || fn_800BA6F8() != 0) {
+    if (ScrmGetDown() != 0 || PracticeIsActive() != 0) {
         count = ScrmGetActivePlayerCount(team);
         for (i = 0; i < count; i++) {
             Object_80039F5C *p = PlyrGet(team, i);
@@ -310,22 +310,22 @@ extern "C" void ScrmLogSnap(void)
     Object_80039F5C *p;
 
     pos = ScrmGetBallSpot();
-    pRecord = fn_800B15FC();
+    pRecord = GameEventNewRecord();
     pRecord->mUnknown14 = 3;
     pRecord->mUnknownC = pos.mX;
     pRecord->mUnknown10 = pos.mY;
     pRecord->mUnknown4 = team;
     if (ScrmGetDown() != 0) {
-        fn_8009BD2C(PlyrFindByRole(team, 7, 0), &pRecord->mUnknown0);
+        PlyrRefSetPlayer(PlyrFindByRole(team, 7, 0), &pRecord->mUnknown0);
         if (pRecord->mUnknown0 == 0) {
-            fn_8009BD2C(PlyrFindByRole(team, 24, 0), &pRecord->mUnknown0);
+            PlyrRefSetPlayer(PlyrFindByRole(team, 24, 0), &pRecord->mUnknown0);
         }
     }
-    p = fn_8009BCE8(&pRecord->mUnknown0);
+    p = PlyrRefGetPlayer(&pRecord->mUnknown0);
     if (p != 0) {
         AudmonEventPostArgs(27, &p->mMotion.mPos, p->mpState->mUnknown2 == 8, 0, 0);
     }
-    fn_800B1508();
+    GameEventCommit();
 }
 
 extern "C" int ScrmGetSnapFlag(Object_80039F5C *p)
@@ -418,10 +418,10 @@ extern "C" void ScrmStartPlay(void)
     BannerClear(0);
     HudHidePressPrompt(ScrmGetOffenseTeam());
     HudHidePressPrompt(ScrmGetDefenseTeam());
-    fn_800B14E4();
+    GameEventClear();
     DivotRestartRecords();
     AudmonEventClear();
-    fn_800AD910(3, 0.0f);
+    GamePlaySetMode(3, 0.0f);
     fn_8011F3A8();
     BallSetCurrentTarget(0);
     DefCoverStartPlay();
@@ -453,16 +453,16 @@ extern "C" void ScrmStartPlay(void)
     AssignEngageSysStartPlay();
     PlyrMgrStepStates();
     ReplayHandleCommand(gpReplay, 1, 0);
-    if (fn_800A937C() == 0 && fn_800A9680() == 0) {
+    if (GamebreakerSceneIsQueued() == 0 && GamebreakerSceneIsRunning() == 0) {
         ReplayHandleCommand(gpReplay, 2, 0);
         ReplayEventAdd(gpReplay, 2, 0, &ballPos, 0);
     }
     ScrmLogSnap();
     AssignPursueReset();
-    fn_800C9FC0();
-    FocusSlotsPickReceivers();
+    TurboResetForPlay();
+    TurboPickReceivers();
     if (ChallengeIsActive() != 0 && ChalGetCurrent()->mUnknown1A4 != 0 && GameClockIsTimerRunning(4) == 0) {
-        fn_8009D888(4, 0);
+        GameClockStartTimer(4, 0);
     }
     PenaltyCallClearDefenseFoul();
     PenaltyCheckOffside();
@@ -472,7 +472,7 @@ extern "C" void ScrmStartPlay(void)
     BallPrimeKickUp(BallGetCurrent());
     AssignResetAnimInUse();
     PlayerActionAnimResetSteerFrames();
-    if (fn_800B65A0(side) != 0xFF && ScrmGetDown() != 0) {
+    if (PlyrCtrlGetTeamPad(side) != 0xFF && ScrmGetDown() != 0) {
         GameCamera_t *pCamera = CamGameGetCamera(CamGameGetCurrentSlot());
         PlayBookPlay_t *pRecord = PlayBookGetPlay(side);
 
@@ -482,7 +482,7 @@ extern "C" void ScrmStartPlay(void)
         }
     }
     PlyrCtrlHoldTeamInput(ScrmGetDefenseTeam());
-    fn_800A8F08();
+    GamebreakerSaveStates();
     DefPredPostAudio();
 }
 
@@ -499,7 +499,7 @@ extern "C" int ScrmCanSnap(void)
         break;
     }
     result = 0;
-    if (fn_800B65A0(ScrmGetOffenseTeam()) != 0xFF) {
+    if (PlyrCtrlGetTeamPad(ScrmGetOffenseTeam()) != 0xFF) {
         if (ScrmGetPlayResult()->mUnknown1D == -2 || BallStateGet(BallGetCurrent(), 0) == 6 || !allowed) {
             if (ScrmOffenseIsSet() != 0) {
                 result = 1;
@@ -512,16 +512,16 @@ extern "C" int ScrmCanSnap(void)
             ScrmGetTeamScore(0) < ScrmGetTeamScore(1)) {
             result = 1;
         }
-        if (result == 0 && (short)fn_8009D990(0) <= (short)lbl_803EABA4->fn_800C02E0() && PlayMotionCheckSnap() != 0 &&
+        if (result == 0 && (short)GameClockGetTimerValue(0) <= (short)gPreSnapPhase->GetSnapTime() && PlayMotionCheckSnap() != 0 &&
             ScrmOffenseIsSet() != 0) {
             result = 1;
         }
     }
-    if (lbl_803EABA4->fn_800C0414() == 1 && fn_8009D990(0) > fn_8009D990(1) &&
+    if (gPreSnapPhase->GetTempo() == 1 && GameClockGetTimerValue(0) > GameClockGetTimerValue(1) &&
         ScrmGetTeamScore(ScrmGetOffenseTeam()) > ScrmGetTeamScore(ScrmGetDefenseTeam())) {
         result = 0;
     }
-    if (GamebreakerIsCutscenePlaying() == 1 || fn_800A937C() != 0) {
+    if (GamebreakerIsCutscenePlaying() == 1 || GamebreakerSceneIsQueued() != 0) {
         result = 0;
     }
     return result;
@@ -563,7 +563,7 @@ extern "C" int ScrmOffenseIsSet(void)
             break;
         }
     }
-    if (fn_800B65A0(0) == 0xFF && fn_800B65A0(1) == 0xFF && CamGameGetCurrentSlot() == 3) {
+    if (PlyrCtrlGetTeamPad(0) == 0xFF && PlyrCtrlGetTeamPad(1) == 0xFF && CamGameGetCurrentSlot() == 3) {
         blocked = 1;
     }
     if (moving > 1 || blocked || busy) {
@@ -681,7 +681,7 @@ extern "C" void ScrmUpdateBallCarrier(Object_80039F5C *p)
     Object_80039F5C *pOwner = 0;
     float margin = 0.0f;
     unsigned int value = 0;
-    int mode = fn_800AD9B4();
+    int mode = GamePlayGetMode();
     Ball_t *pBall = BallGetCurrent();
     Vector_80039F5C ballPos;
     FieldPoint_t pos;
@@ -741,12 +741,12 @@ extern "C" void ScrmUpdateBallCarrier(Object_80039F5C *p)
                     ScrmChangePossession(0);
                     AssignEngageSysReset();
                 }
-                pRecord = fn_800B15FC();
-                fn_8009BD2C(p, &pRecord->mUnknown0);
+                pRecord = GameEventNewRecord();
+                PlyrRefSetPlayer(p, &pRecord->mUnknown0);
                 pRecord->mUnknownC = ballPos.mX;
                 pRecord->mUnknown10 = ballPos.mY;
                 pRecord->mUnknown14 = 24;
-                fn_800B1508();
+                GameEventCommit();
                 if (p != 0) {
                     CamGameSetModeAll(1);
                 } else {
@@ -756,26 +756,26 @@ extern "C" void ScrmUpdateBallCarrier(Object_80039F5C *p)
             }
         }
         if (!ScrmTestPlayFlag(7) && ballPos.mX > pos.mX + 4.0f) {
-            fn_8009BD2C(p, &ref);
+            PlyrRefSetPlayer(p, &ref);
             ScrmSetPlayFlag(7, 1);
-            pRecord = fn_800B15FC();
+            pRecord = GameEventNewRecord();
             pRecord->mUnknown14 = 32;
             pRecord->mUnknown0 = ref;
             pRecord->mUnknownC = ballPos.mX;
             pRecord->mUnknown10 = ballPos.mY;
             pRecord->mUnknown4 = 7;
-            fn_800B1508();
+            GameEventCommit();
         }
         if (!ScrmTestPlayFlag(8) && ballPos.mX < pos.mX - 4.0f) {
-            fn_8009BD2C(p, &ref);
+            PlyrRefSetPlayer(p, &ref);
             ScrmSetPlayFlag(8, 1);
-            pRecord = fn_800B15FC();
+            pRecord = GameEventNewRecord();
             pRecord->mUnknown14 = 32;
             pRecord->mUnknown0 = ref;
             pRecord->mUnknownC = ballPos.mX;
             pRecord->mUnknown10 = ballPos.mY;
             pRecord->mUnknown4 = 8;
-            fn_800B1508();
+            GameEventCommit();
         }
     }
 
@@ -815,7 +815,7 @@ extern "C" void ScrmUpdateBallCarrier(Object_80039F5C *p)
                     ScrmStatAddTeamMoveScore(p->mIdBytes[2], 1);
                 }
             }
-            if (fn_800A8444(p->mIdBytes[2]) != 0 && GamebreakerGetReadyType(p->mIdBytes[2]) == 0 &&
+            if (GamebreakerIsActive(p->mIdBytes[2]) != 0 && GamebreakerGetReadyType(p->mIdBytes[2]) == 0 &&
                 GamebreakerGetSavedState(p->mIdBytes[2]) == 1) {
                 ScrmStatAddTeamOg(p->mIdBytes[2], 1);
             }
@@ -856,15 +856,15 @@ extern "C" void ScrmUpdateBallCarrier(Object_80039F5C *p)
             break;
         }
         ReplayEventAdd(gpReplay, 11, p, &p->mMotion.mPos, &p->mMotion.mFacing);
-        pRecord = fn_800B15FC();
-        fn_8009BD2C(p, &pRecord->mUnknown0);
+        pRecord = GameEventNewRecord();
+        PlyrRefSetPlayer(p, &pRecord->mUnknown0);
         pRecord->mUnknownC = ballPos.mX < 0.5f - ScrmGetSidelineX()
                                  ? 0.5f - ScrmGetSidelineX()
                                  : (ballPos.mX > ScrmGetSidelineX() - 0.5f ? ScrmGetSidelineX() - 0.5f : ballPos.mX);
         pRecord->mUnknown10 = ballPos.mY;
         pRecord->mUnknown14 = 22;
-        fn_8009BD2C(p, &pRecord->mUnknown4);
-        fn_800B1508();
+        PlyrRefSetPlayer(p, &pRecord->mUnknown4);
+        GameEventCommit();
         ScrmEndPlay();
     } else {
         Point2_t target;
@@ -887,7 +887,7 @@ extern "C" void ScrmUpdateBallCarrier(Object_80039F5C *p)
                 PossLogBallResult(p);
             }
             if (ScrmGetTackler() == 0) {
-                ScrmSetTackler(fn_8009BCE8(&pOwner->mUnknown560.mUnknown48));
+                ScrmSetTackler(PlyrRefGetPlayer(&pOwner->mUnknown560.mUnknown48));
             }
             x = p->mMotion.mPos.mX;
             line = ScrmSpotGetLine();
@@ -998,7 +998,7 @@ extern "C" void ScrmSpotRecordHit(Object_80039F5C *p, int *pValue)
 
 extern "C" void ScrmSpotCheckRetreat(void)
 {
-    int mode = fn_800AD9B4();
+    int mode = GamePlayGetMode();
     Info_ScrmState *pState = ScrmGetInfo();
 
     if (mode == 3) {
@@ -1013,7 +1013,7 @@ extern "C" void ScrmSpotCheckRetreat(void)
 
 extern "C" void ScrmSpotUpdate(void)
 {
-    int mode = fn_800AD9B4();
+    int mode = GamePlayGetMode();
     Info_ScrmState *pState = ScrmGetInfo();
     Ball_t *pBall = BallGetCurrent();
     Vector_80039F5C ballPos;
