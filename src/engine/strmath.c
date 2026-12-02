@@ -1,8 +1,8 @@
 /* String to number conversion: atoi, used by the game to read numbers out of text. */
 
-extern const unsigned char lbl_802AEF10[];
+#include "engine/ctype.h"
 
-#define CTYPE(c) ((lbl_802AEF10 + 1)[(unsigned char)(c)])
+#define CTYPE(c) ((gCtypeCharacterClasses + 1)[(unsigned char)(c)])
 
 int atoi(const char *pString)
 {

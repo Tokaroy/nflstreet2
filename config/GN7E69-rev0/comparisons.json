@@ -9565,8 +9565,8 @@
     },
     {
       "source": "src/game/PlayerQuery.cpp",
-      "profile": "game_cpp",
-      "evidence": "evidence.tsv unit row 0x8007FA48-0x800808F8 (src/game/PlayerQuery.cpp), its function, name and data rows. The source is linked with holdouts (units.json, owner ruling of 2026-11-20); the non-exact PlayerRecordFindFreeIds and PlayerRecordWriteById stay registered here as its partials (their HOLDOUT source-form rows).",
+      "profile": "player_query_cpp_data",
+      "evidence": "evidence.tsv PlayerQuery.cpp unit, data and HOLDOUT rows; the complete free-ID scan remains a measured partial. The three column/sort arrays are owned by the linked source and are placement context only in comparisons.",
       "sections": [
         {
           "section": ".text",
@@ -9585,6 +9585,24 @@
           "placement": ".bss",
           "start": "0x8030BC58",
           "end": "0x8030BC88"
+        },
+        {
+          "section": ".data._PlayerQuery_aCopyColumns",
+          "placement": ".data4",
+          "start": "0x802D68D0",
+          "end": "0x802D6928"
+        },
+        {
+          "section": ".data._PlayerQuery_aNameSortKeys",
+          "placement": ".data4",
+          "start": "0x802D6950",
+          "end": "0x802D6990"
+        },
+        {
+          "section": ".data._PlayerQuery_aPositionSortKeys",
+          "placement": ".data4",
+          "start": "0x802D6990",
+          "end": "0x802D69E0"
         }
       ],
       "functions": [
@@ -21120,32 +21138,6 @@
           "symbol": "SNDARAM_alloc",
           "start": "0x80279960",
           "end": "0x80279B24"
-        }
-      ]
-    },
-    {
-      "source": "src/game/StoryTeamList.cpp",
-      "profile": "game_cpp",
-      "evidence": "evidence.tsv provisional comparison slice 0x8018EF6C-0x8018F1F0 and the SstlRebuildForTeam function, name and source-form rows. The ordinary index-fill loop improved the pinned-profile comparison from 90.31677% to 91.72050%, and one function-scope loop counter shared by the fill and swap loops to 92.39751%. All 272 query bytes at 0x802AB254-0x802AB364 remain byte-identical. The neighboring slices probably share an original file; the original executable bytes stay linked.",
-      "sections": [
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x8018EF6C",
-          "end": "0x8018F1F0"
-        },
-        {
-          "section": ".rodata",
-          "placement": ".data3",
-          "start": "0x802AB254",
-          "end": "0x802AB364"
-        }
-      ],
-      "functions": [
-        {
-          "symbol": "SstlRebuildForTeam",
-          "start": "0x8018EF6C",
-          "end": "0x8018F1F0"
         }
       ]
     },

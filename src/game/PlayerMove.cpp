@@ -27,12 +27,12 @@ void TutorialSetMoveDone(int a, int b);
 int ScrmTestPlayFlag(int bit);
 int MathAngleDiff(int a, int b);
 
-extern unsigned char lbl_803EACAB;
-extern unsigned char lbl_803EACAC[4];
-extern float lbl_803EACB0;
-extern float lbl_803EACB4;
-extern float lbl_803EACB8;
-extern unsigned char lbl_803EACBC;
+static unsigned char _PlayerMove_cVariantDelayTicks = 8;
+static unsigned char _PlayerMove_acRandomVariants[4] = {7, 9, 10, 23};
+static float _PlayerMove_fStickThreshold = 0.05f;
+static float _PlayerMove_fRunLimit = 9.0f;
+static float _PlayerMove_fActiveRunScale = 1.25f;
+static unsigned char _PlayerMove_cSkillZeroRunThreshold = 50;
 
 void PlayerMoveGetRunMode(PlyrInfo_t *p, unsigned char *pOut);
 int PlayerMoveGetKind(PlyrInfo_t *p);
@@ -51,11 +51,11 @@ extern "C" unsigned char PlayerMoveStickVariant(PlyrInfo_t *p)
         float ax = fabsf(x);
         float ay = fabsf(y);
         if (ax > ay) {
-            if (ax > lbl_803EACB0) {
+            if (ax > _PlayerMove_fStickThreshold) {
                 result = p->mUnknown2923[x > 0.0f ? 1 : 3];
                 TutorialSetMoveDone(20, 1);
             }
-        } else if (ay > lbl_803EACB0) {
+        } else if (ay > _PlayerMove_fStickThreshold) {
             result = p->mUnknown2923[y > 0.0f ? 0 : 2];
             TutorialSetMoveDone(20, 1);
         }
@@ -70,7 +70,7 @@ extern "C" unsigned char PlayerMoveRandomVariant(void)
     if (i > 3) {
         i = 3;
     }
-    return lbl_803EACAC[i];
+    return _PlayerMove_acRandomVariants[i];
 }
 
 extern "C" void PlayerMoveUpdateRun(PlyrInfo_t *p)
@@ -141,7 +141,7 @@ extern "C" int PlayerMoveTryStartRun(PlyrInfo_t *p)
                         unsigned char value = PlayerMoveStickVariant(p);
                         if (value != pBlock->mUnknown4) {
                             if (!PlayerMoveIsVariantPending(p)) {
-                                pBlock->mUnknown11 = lbl_803EACAB;
+                                pBlock->mUnknown11 = _PlayerMove_cVariantDelayTicks;
                             }
                             pBlock->mUnknown10 = value;
                         } else if (!PlayerMoveIsVariantPending(p)) {
@@ -201,13 +201,13 @@ extern "C" int PlayerMoveTryStartRun(PlyrInfo_t *p)
                         break;
                     }
                     if (special) {
-                        if (!(range < lbl_803EACB4 * lbl_803EACB8)) {
+                        if (!(range < _PlayerMove_fRunLimit * _PlayerMove_fActiveRunScale)) {
                             enable = 0;
                             if (GameSkillGetTeamLevel(p->mIdBytes[2]) == 0) {
-                                enable = SyncRandGetRange(0, 100) < lbl_803EACBC;
+                                enable = SyncRandGetRange(0, 100) < _PlayerMove_cSkillZeroRunThreshold;
                             }
                         }
-                    } else if (!(range < lbl_803EACB4)) {
+                    } else if (!(range < _PlayerMove_fRunLimit)) {
                         enable = 0;
                     }
                     if (enable) {

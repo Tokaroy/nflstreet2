@@ -521,6 +521,43 @@
       ],
       "language": "c++",
       "evidence": "evidence.tsv compiler rows for 0x801D9634-0x801D9A88 (rcmpbase.cpp) and 0x801D9A88-0x801DA4F8 (rcmp_mad_codec.cpp): -O2 C++ with -fno-weak (the vtables, inline destructors and static-init stubs sit in the plain .text/.rodata runs of the target, not in link-once sections) and -fno-implement-inlines (the target has no out-of-line copies of the classes' inline members); complete-output comparison of both units confirms."
+    },
+    "player_query_cpp_data": {
+      "flags": [
+        "-O2",
+        "-fno-weak",
+        "-ffast-math",
+        "-fdata-sections"
+      ],
+      "include_dirs": [
+        "include/libc"
+      ],
+      "evidence": "evidence.tsv compiler 0x8007FA48-0x800808F8: PlayerQuery.cpp uses the established game_cpp options plus file-wide -fdata-sections to place its three initialized arrays without taking the intervening PlayerRatings.cpp table."
+    },
+    "player_query_cpp_data_holdouts": {
+      "flags": [
+        "-O2",
+        "-fno-weak",
+        "-ffast-math",
+        "-fdata-sections",
+        "-ffunction-sections"
+      ],
+      "include_dirs": [
+        "include/libc"
+      ],
+      "evidence": "evidence.tsv compiler 0x8007FA48-0x800808F8; same whole-file options as player_query_cpp_data plus the existing holdouts function-section mechanism."
+    },
+    "player_move_cpp_data": {
+      "flags": [
+        "-O2",
+        "-fno-weak",
+        "-ffast-math",
+        "-fdata-sections"
+      ],
+      "include_dirs": [
+        "include/libc"
+      ],
+      "evidence": "evidence.tsv compiler row 0x800D0474-0x800D0D48: same game_cpp options plus whole-file -fdata-sections; independently placed complete native byte/array/float objects preserve the unresolved surrounding zeros without filler."
     }
   },
   "externals": {
@@ -591,10 +628,6 @@
     "_dtors": {
       "address": "0x802CC670",
       "evidence": "evidence.tsv external row 0x802CC670: destructor table formed by lis/addi at 0x8023E8BC/0x8023E8C0 in exit; needed to relocate the src/dolphin/os/__ppc_eabi_init.c comparison bodies."
-    },
-    "SstlRebuildForTeam": {
-      "address": "0x8018EF6C",
-      "evidence": "evidence.tsv function/name rows at 0x8018EF6C; EditMenuSaveTeam calls the original bytes at 0x80182990."
     },
     "MemCardFilesFindNameOnPort": {
       "address": "0x8002A86C",
@@ -956,8 +989,8 @@
     },
     {
       "source": "src/game/PlayerMove.cpp",
-      "profile": "game_cpp",
-      "evidence": "evidence.tsv unit row 0x800D0474-0x800D0D48 (src/game/PlayerMove.cpp) and its function rows; every function exact. Code and .rodata linked on researched edges; its .sdata bytes 0x803EACAB-0x803EACC0 stay original bytes because the .sdata object edge is unresolved.",
+      "profile": "player_move_cpp_data",
+      "evidence": "evidence.tsv provisional PlayerMove.cpp unit row and six data/name rows: all thirteen functions and existing .rodata remain exact, plus six complete native data sections totaling 18 bytes; surrounding unresolved zero bytes stay original.",
       "sections": [
         {
           "section": ".text",
@@ -970,6 +1003,42 @@
           "placement": ".data3",
           "start": "0x80298090",
           "end": "0x80298098"
+        },
+        {
+          "section": ".sdata._PlayerMove_cVariantDelayTicks",
+          "placement": ".data5",
+          "start": "0x803EACAB",
+          "end": "0x803EACAC"
+        },
+        {
+          "section": ".sdata._PlayerMove_acRandomVariants",
+          "placement": ".data5",
+          "start": "0x803EACAC",
+          "end": "0x803EACB0"
+        },
+        {
+          "section": ".sdata._PlayerMove_fStickThreshold",
+          "placement": ".data5",
+          "start": "0x803EACB0",
+          "end": "0x803EACB4"
+        },
+        {
+          "section": ".sdata._PlayerMove_fRunLimit",
+          "placement": ".data5",
+          "start": "0x803EACB4",
+          "end": "0x803EACB8"
+        },
+        {
+          "section": ".sdata._PlayerMove_fActiveRunScale",
+          "placement": ".data5",
+          "start": "0x803EACB8",
+          "end": "0x803EACBC"
+        },
+        {
+          "section": ".sdata._PlayerMove_cSkillZeroRunThreshold",
+          "placement": ".data5",
+          "start": "0x803EACBC",
+          "end": "0x803EACBD"
         }
       ]
     },
@@ -13891,7 +13960,7 @@
     {
       "source": "src/game/PlayArt.cpp",
       "profile": "game_cpp",
-      "evidence": "evidence.tsv unit row 0x80166110-0x80167910 (src/game/PlayArt.cpp), its function rows and the data rows 0x802A4850-0x802A4908 and 0x8031D38C-0x8036167C.",
+      "evidence": "evidence.tsv unit row 0x80166110-0x80167910 (src/game/PlayArt.cpp), all fifteen function/name rows, data rows for existing rodata/BSS and initialized .data 0x802E98E0-0x802E9970 and .sdata 0x803EB3B8-0x803EB40C; shared caller-contract source-form row.",
       "link_roots": {
         "symbols": [
           "PlayArtBuildArrowQuad",
@@ -13934,6 +14003,18 @@
           "placement": ".bss",
           "start": "0x8031D38C",
           "end": "0x8036167C"
+        },
+        {
+          "section": ".data",
+          "placement": ".data4",
+          "start": "0x802E98E0",
+          "end": "0x802E9970"
+        },
+        {
+          "section": ".sdata",
+          "placement": ".data5",
+          "start": "0x803EB3B8",
+          "end": "0x803EB40C"
         }
       ]
     },
@@ -14629,13 +14710,19 @@
     {
       "source": "src/engine/ctype.c",
       "profile": "engine_c",
-      "evidence": "evidence.tsv unit row 0x801C1F54-0x801C1F94 (src/engine/ctype.c) and its data rows; every function exact, promoted from comparison-only.",
+      "evidence": "evidence.tsv ctype.c provisional unit and character-class data/name rows: both case-conversion functions, the native 257-byte biased table and its three compiler-generated section-alignment bytes. Code/read-only-data order supports inferred ownership.",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x801C1F54",
           "end": "0x801C1F94"
+        },
+        {
+          "section": ".rodata",
+          "placement": ".data3",
+          "start": "0x802AEF10",
+          "end": "0x802AF014"
         }
       ]
     },
@@ -15299,13 +15386,19 @@
     {
       "source": "src/engine/llsound.c",
       "profile": "engine_c",
-      "evidence": "evidence.tsv unit row 0x801F5034-0x801F5100 (src/engine/llsound.c) and its data rows; every function exact, promoted from comparison-only.",
+      "evidence": "evidence.tsv unit row 0x801F5034-0x801F5100 (src/engine/llsound.c) and its data rows; every function exact, promoted from comparison-only. The four-byte allocation-heap state starts at one and is defined by the file; data/name/source-form rows at 0x803EBE18 and 0x801F5034.",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x801F5034",
           "end": "0x801F5100"
+        },
+        {
+          "section": ".sdata",
+          "placement": ".data5",
+          "start": "0x803EBE18",
+          "end": "0x803EBE1C"
         }
       ]
     },
@@ -17215,7 +17308,7 @@
     {
       "source": "src/game/UVScroll.cpp",
       "profile": "game_cpp",
-      "evidence": "evidence.tsv unit row 0x801A7C20-0x801A8620 (src/game/UVScroll.cpp), its compiler row, the four exact function rows 0x801A7C20-0x801A8620, the exact data row 0x802AE898-0x802AE8E0 (.rodata) and the UVScrollFixed source-form rows.",
+      "evidence": "evidence.tsv unit row 0x801A7C20-0x801A8620 (src/game/UVScroll.cpp), its compiler row, the four exact function rows 0x801A7C20-0x801A8620, the exact data row 0x802AE898-0x802AE8E0 (.rodata) and the UVScrollFixed source-form rows. Initialized V-scroll suppression byte and native section extent: evidence.tsv data 0x803EB874-0x803EB878.",
       "sections": [
         {
           "section": ".text",
@@ -17228,6 +17321,12 @@
           "placement": ".data3",
           "start": "0x802AE898",
           "end": "0x802AE8E0"
+        },
+        {
+          "section": ".sdata",
+          "placement": ".data5",
+          "start": "0x803EB874",
+          "end": "0x803EB878"
         }
       ]
     },
@@ -19446,8 +19545,8 @@
     },
     {
       "source": "src/game/PlayerQuery.cpp",
-      "profile": "game_cpp_holdouts",
-      "evidence": "evidence.tsv unit row 0x8007FA48-0x800808F8 (src/game/PlayerQuery.cpp), its function, name and data rows; linked with holdouts (owner ruling of 2026-11-20), the two holdouts keeping their original bytes.",
+      "profile": "player_query_cpp_data_holdouts",
+      "evidence": "evidence.tsv PlayerQuery.cpp provisional unit, three exact initialized-array data rows and PlayerRecordFindFreeIds HOLDOUT row. Fifteen functions remain linked; the complete 552-byte free-ID scan remains measured at its original address. All three column/sort arrays and all existing query strings/cursor storage link.",
       "sections": [
         {
           "section": ".text",
@@ -19466,6 +19565,24 @@
           "placement": ".bss",
           "start": "0x8030BC58",
           "end": "0x8030BC88"
+        },
+        {
+          "section": ".data._PlayerQuery_aCopyColumns",
+          "placement": ".data4",
+          "start": "0x802D68D0",
+          "end": "0x802D6928"
+        },
+        {
+          "section": ".data._PlayerQuery_aNameSortKeys",
+          "placement": ".data4",
+          "start": "0x802D6950",
+          "end": "0x802D6990"
+        },
+        {
+          "section": ".data._PlayerQuery_aPositionSortKeys",
+          "placement": ".data4",
+          "start": "0x802D6990",
+          "end": "0x802D69E0"
         }
       ],
       "holdouts": {
@@ -29019,6 +29136,25 @@
         ],
         "evidence": "r1b merge notes (wave r1 lane r1b, PR #1494): src/game/InGameModules.cpp holds out its static initializer and that function's .rodata constant pool."
       }
+    },
+    {
+      "source": "src/game/StoryTeamList.cpp",
+      "profile": "game_cpp",
+      "evidence": "evidence.tsv provisional StoryTeamList.cpp unit row 0x8018EF6C-0x8018F1F0, complete SstlRebuildForTeam function/name/FAKEMATCH source-form rows and exact six-query pool data row 0x802AB254-0x802AB364; whole existing comparison file linked, historical file identity not established.",
+      "sections": [
+        {
+          "section": ".text",
+          "placement": ".text",
+          "start": "0x8018EF6C",
+          "end": "0x8018F1F0"
+        },
+        {
+          "section": ".rodata",
+          "placement": ".data3",
+          "start": "0x802AB254",
+          "end": "0x802AB364"
+        }
+      ]
     }
   ]
 }

@@ -4,6 +4,7 @@
    status, medals, points and development points, keeps the 32-team tournament bracket's teams and
    scores, and builds the goal and reward texts the challenge screens show. */
 
+#include "engine/ctype.h"
 #include <string.h>
 #include "game/StyleTracker.h"
 #include "game/DbTableCursorInline.h"
@@ -189,7 +190,6 @@ int DbUserGetId(int index);
 int DbUserGetDb(int handle);
 int DbUserGetCurrent(void);
 
-extern const unsigned char lbl_802AEF10[];
 
 }
 
@@ -547,7 +547,7 @@ void ChalReadRecord(DbCursor *pObject, Challenge_t *pRecord, int level)
 
         p = pRest;
         while (*p != 0 && length < 200) {
-            if (*p == '%' && (lbl_802AEF10 + 1)[(unsigned char)p[1]] & 4 && (unsigned int)(p[1] - '1') <= 3) {
+            if (*p == '%' && (gCtypeCharacterClasses + 1)[(unsigned char)p[1]] & 4 && (unsigned int)(p[1] - '1') <= 3) {
                 char *q;
 
                 snprintf(number, 12, "%d", pRecord->mUnknown1C4[p[1] - '1'].mValue);

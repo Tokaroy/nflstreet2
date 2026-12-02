@@ -4,6 +4,7 @@
    one column of a 'DIGP' or 'DIGT' row by its column code, and runs the game start and resume
    hooks of the module. */
 
+#include "engine/ctype.h"
 #include "engine/dbteams.h"
 #include "engine/tdbext.h"
 #include "engine/dbutil.h"
@@ -43,7 +44,6 @@ extern TDbIODevice_t tdbiofioCallback;
 extern int TDbTblDestroy(int db, int tbl);
 signed char DbUserFindIndex(int key);
 
-extern const unsigned char lbl_802AEF10[];
 extern int DbYalpLoadWeightTable(void *p, int tag);
 extern int DbThcdSetLineup(int a, int *p, int c);
 int DbResetGameInfo(void);
@@ -872,9 +872,9 @@ int DbMttsGetColumnUpdateKind(unsigned int value)
 {
     int c = value >> 24;
     int result = 255;
-    if ((lbl_802AEF10 + 1)[c] & 2) {
+    if ((gCtypeCharacterClasses + 1)[c] & 2) {
         result = 0;
-    } else if ((lbl_802AEF10 + 1)[c] & 1) {
+    } else if ((gCtypeCharacterClasses + 1)[c] & 1) {
         result = 3;
     } else if (c == '0') {
         result = 2;

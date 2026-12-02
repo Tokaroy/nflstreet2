@@ -6,6 +6,7 @@
    (Continue, Rematch, Exit), team stat leaders, the scoring summary of each
    possession, challenge rewards and the NFL Legends unlock message. */
 #include "game/GameModeType.h"
+#include "game/PlayArt.h"
 #include "game/DbUserSetCurrent.h"
 #include "game/Cheat.h"
 #include "game/GameOptions.h"
@@ -244,11 +245,6 @@ void PlayBookClearLoadFlags(unsigned int flags);
 void PlayBookDbLoadSetByOrder(int tag, int handle, int index, PlaybookTeamView *pOwner, Info_8006719C *pInfo);
 int PlayBookDbLoadPlay(int tag, int handle, int index, PlayBookPlay_t *pRecord);
 int sprintf(char *pBuffer, const char *pFormat, ...);
-void PlayArtReadPositions(int tag, Info_8006719C *pInfo, PlayBookPlay_t *pRecord, int a, int b, signed char c, int team, int index);
-void PlayArtReadRoutes(int tag, PlayBookPlay_t *pRecord, int a, int b, int team, int index);
-void PlayArtBuild(int tag, PlayBookPlay_t *pRecord, int a, int b, int c, int team, int index, int first,
-                 unsigned char count, Info_8006719C *pInfo);
-void PlayArtSetFlip(signed char team, int value, int index);
 void UISProcessHint(void *p, int id, int count, void *pArgs);
 int ScrmGetDefenseTeam(void);
 int ScrmGetPlayDown(void);

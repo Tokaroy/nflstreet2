@@ -9,6 +9,7 @@
 #include "engine/texfile.h"
 #include "game/Object_80233EAC.h"
 #include "game/LightTracker.h"
+#include "game/UVScroll.h"
 #include <string.h>
 #include "game/fn_801D2B7C.h"
 #include "game/ResLoad.h"
@@ -26,11 +27,7 @@ typedef float Mtx44[4][4];
 #include <dolphin/gx/GXTransform.h>
 
 struct DynObjTexHeader { unsigned char mUnknown0[16]; unsigned short mUnknown10; };
-struct DynObjUVMesh {
-    void *mpUnknown0; unsigned short mUnknown4; unsigned char mUnknown6;
-    unsigned char mUnknown7; unsigned char mUnknown8; unsigned char mUnknown9;
-};
-struct DynObjMeshData { unsigned char mUnknown0[0x18]; DynObjUVMesh mUnknown18; };
+struct DynObjMeshData { unsigned char mUnknown0[0x18]; UVScrollMesh mUnknown18; };
 struct DynObjMeshRef { unsigned char mUnknown0[8]; DynObjMeshData *mpUnknown8; };
 struct DynObjTexCursor { int mUnknown0; unsigned char *mpUnknown4; };
 struct DynObjAsset;
@@ -64,9 +61,6 @@ extern "C" {
 extern void *gpReplay;
 int ReplayIsShowing(void *);
 void ConGetCurrentContext(void);
-int DynObjSetupLight(void *, void *);
-void UVScrollFloat(DynObjUVMesh *);
-void UVScrollFixed(DynObjUVMesh *);
 void MatSetStack(int); void MatPush(void); void MatPushUnit(void);
 void MatPop(void); void MatMakeUnit(void); void MatLoad(Mtx44);
 void MatTranslate(void *); void MatRotQuat(void *); void MatRotX(int);
@@ -117,7 +111,7 @@ int DynObjDraw(DynObj *p, int arg)
     DynObjInstance *s = p->mpUnknown12C;
     ConGetCurrentContext();
     DynObjModel *model = s->mUnknownC.mpUnknownC;
-    int value = DynObjSetupLight(&s->mUnknown108,p->mpUnknown14C);
+    int value = DynObjSetupLight(&s->mUnknown108,static_cast<LightSource_t *>(p->mpUnknown14C));
     copy=color; GXSetChanMatColor(GX_COLOR0,copy); GXSetNumChans(1);
     GXSetChanCtrl(GX_COLOR0,GX_ENABLE,GX_SRC_REG,GX_SRC_REG,value,GX_DF_CLAMP,GX_AF_NONE);
     GXSetChanCtrl(GX_ALPHA0,GX_DISABLE,GX_SRC_REG,GX_SRC_REG,value,GX_DF_NONE,GX_AF_NONE);
@@ -308,11 +302,11 @@ void DynObjSetAnimPalFrame(DynObj *p,int index)
     int palette=TMTexLibGetClut(&p->mUnknown104,0xFF000000,index);
     TMMaterialListSelect(&s->mUnknownC.mUnknown10[0x44],0);TMMaterialBindClut(0xFF000000,palette);
 }
-void DynObjScrollUVs(DynObj *p, void *)
+void DynObjScrollUVs(DynObj *p, void *pScroll)
 {
-    DynObjUVMesh *mesh=&p->mpUnknown12C->mUnknownC.mpUnknown64->mpUnknown8->mUnknown18;
-    if(mesh->mUnknown9==4)UVScrollFloat(mesh);else if(mesh->mUnknown9==3)UVScrollFixed(mesh);
-    DCFlushRange(mesh->mpUnknown0,mesh->mUnknown4*mesh->mUnknown7);
+    UVScrollMesh *mesh=&p->mpUnknown12C->mUnknownC.mpUnknown64->mpUnknown8->mUnknown18;
+    if(mesh->mType==4)UVScrollFloat(mesh,static_cast<UVScrollState *>(pScroll));else if(mesh->mType==3)UVScrollFixed(mesh,static_cast<UVScrollState *>(pScroll));
+    DCFlushRange(mesh->mpData,mesh->mCount*mesh->mStride);
 }
 /* Render one child using its owner's shared model preparation, then
    continue through the child chain. */
@@ -320,7 +314,7 @@ int DynObjDrawChild(DynObjChild *p,int arg)
 {
     DynObjInstance *s=p->mpUnknown50->mpUnknown12C;
     GXColor color={255,255,255,255},copy;unsigned char work[0x90];Mtx44 m1,m2;
-    ConGetCurrentContext();DynObjModel *model=s->mUnknownC.mpUnknownC;int value=DynObjSetupLight(&p->mUnknown60,p->mpUnknown58);
+    ConGetCurrentContext();DynObjModel *model=s->mUnknownC.mpUnknownC;int value=DynObjSetupLight(&p->mTracker60,static_cast<LightSource_t *>(p->mpUnknown58));
     copy=color;GXSetChanMatColor(GX_COLOR0,copy);GXSetNumChans(1);
     GXSetChanCtrl(GX_COLOR0,GX_ENABLE,GX_SRC_REG,GX_SRC_REG,value,GX_DF_CLAMP,GX_AF_NONE);
     GXSetChanCtrl(GX_ALPHA0,GX_DISABLE,GX_SRC_REG,GX_SRC_REG,value,GX_DF_NONE,GX_AF_NONE);

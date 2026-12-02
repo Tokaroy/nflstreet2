@@ -23,14 +23,8 @@ struct PlayArtPlayer_t {
     };
 };
 
-struct PlayArtPlay_t {
-    union {
-        unsigned char mUnknown0[0x14];
-        struct { unsigned char mUnknown0Pad[12]; unsigned char mUnknownC; unsigned char mUnknownD[7]; };
-    };
-    unsigned int mUnknown14;
-    unsigned char mUnknown18[4];
-    unsigned char mUnknown1C[3][4];
-};
+/* The playbook record used by the route and slot helpers. */
+struct PlayBookPlay_t;
+typedef PlayBookPlay_t PlayArtPlay_t;
 
 #endif

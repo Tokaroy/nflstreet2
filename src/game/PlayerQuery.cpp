@@ -7,13 +7,34 @@
 #include "game/Object_8008044C.h"
 #include "game/PlayerCreateRecord.h"
 #include "game/DbQuery.h"
+#include "game/DbSortKey.h"
 #include "game/DbFilterColumn.h"
 #include "game/TDbCompilePerformOp.h"
 
 extern "C" {
-extern int lbl_802D68D0[];
-extern int lbl_802D6950[];
-extern int lbl_802D6990[];
+static int _PlayerQuery_aCopyColumns[22] = {
+    0x4C554C50, 0x4C574C50, 0x44425450, 0x44465450,
+    0x524F4850, 0x54414850, 0x52574550, 0x41505350,
+    0x52415550, 0x57424550, 0x54525750, 0x444E4850,
+    0x44485250, 0x434F5350, 0x4F485350, 0x54525350,
+    0x544E5050, 0x43444850, 0x54434A50, 0x44454D50,
+    0x4D545350, 0x4D544850
+};
+
+static DbSortKey _PlayerQuery_aNameSortKeys[4] = {
+    {0x59414C50, 0x414E4C50, 0, 0},
+    {0x59414C50, 0x414E4650, 0, 0},
+    {0x59414C50, 0x44494750, 0, 0},
+    {-1, -1, 3, 0}
+};
+
+static DbSortKey _PlayerQuery_aPositionSortKeys[5] = {
+    {0x59414C50, 0x4F504250, 0, 0},
+    {0x59414C50, 0x414E4C50, 0, 0},
+    {0x59414C50, 0x414E4650, 0, 0},
+    {0x59414C50, 0x44494750, 0, 0},
+    {-1, -1, 3, 0}
+};
 int TDbTblDefaultDbGet(void);
 int _TDbQrySelect(int, DbTableRef *, DbExpression *, void *, int *, DbQueryResult *);
 int TDbQryDestroy(int);
@@ -225,7 +246,7 @@ extern "C" void PlayerRecordCopyTeam(int selector, int index, int mode)
     DbTableRef tables[2];
     DbColumnValue columns[24];
     DbExpression node;
-    for (int i = 0; i < 22; ++i) columns[i].Set(from, lbl_802D68D0[i], 0);
+    for (int i = 0; i < 22; ++i) columns[i].Set(from, _PlayerQuery_aCopyColumns[i], 0);
     columns[22].Set(from, 0x44494750);
     columns[22].mValue = 0;
     columns[23].SetEnd();
@@ -277,8 +298,8 @@ extern "C" void PlayerCursorOpen(Object_8008044C *p, Desc_8008044C *desc, int ta
     switch (local.mUnknown0) {
     // FAKEMATCH: the empty case 0 leaves no compare in the target; it only shapes the dispatch tree
     case 0: break;
-    case 1: arg = lbl_802D6950; break;
-    case 2: arg = lbl_802D6990; break;
+    case 1: arg = _PlayerQuery_aNameSortKeys; break;
+    case 2: arg = _PlayerQuery_aPositionSortKeys; break;
     }
     switch (local.mUnknown4) {
     case 0: PlayerCursorOpenAll(p, arg, tag); break;

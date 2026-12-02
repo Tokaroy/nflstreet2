@@ -38,7 +38,6 @@ extern DbUserEntry_t _DbUser_aEntries[];
 extern TDbIODevice_t tdbiofioCallback;
 extern int TDbTblDestroy(int db, int tbl);
 
-extern const unsigned char lbl_802AEF10[];
 extern const int _DbUser_aDbIds[2];
 extern char lbl_802B5D64[];
 extern char lbl_802B56F4[];

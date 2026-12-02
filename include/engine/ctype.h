@@ -6,6 +6,8 @@
 extern "C" {
 #endif
 
+extern const unsigned char gCtypeCharacterClasses[257];
+
 int toupper(int c);
 
 #ifdef __cplusplus

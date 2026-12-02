@@ -1,11 +1,10 @@
 /* Rebuilds the story team list after the player saves a team. */
 
+#include "engine/dbfile.h"
 #include "game/fn_801D2B7C.h"
 #include "game/TDbCompilePerformOp.h"
 
 extern "C" {
-int DbFileTblLoad(int a, int tag);
-int DbFileTblDestroy(int a, int tag);
 int DbUserGetDb(int a);
 int DbUserGetCurrent(void);
 int SyncRandGetIntRange(int stream, int low, int high);
@@ -23,7 +22,7 @@ void SstlRebuildForTeam(int teamId)
     TDbCompilePerformOp(0, "select count(*) into \x82 from 'CTNR'\n", &count);
     int *pOrder = (int *)fn_801D2B7C(count * 4, 0, 0);
     int *pRow = pOrder;
-    for (i = 0; i < count; ++i, ++pRow) {
+    for (int i = 0; i < count; ++i, ++pRow) {
         *pRow = i;
     }
     for (int i = 0; i < count * 8; i++) {
@@ -35,7 +34,8 @@ void SstlRebuildForTeam(int teamId)
     }
 
     int handle = DbUserGetDb(DbUserGetCurrent());
-    TDbCompilePerformOp(0, "use \x8c select 'LGLT' into \x82 from 'METS' where 'DIGT' = \x82\n", handle, &value, teamId);
+    // FAKEMATCH: this result check changes only the now-dead teamId local.
+    if (TDbCompilePerformOp(0, "use \x8c select 'LGLT' into \x82 from 'METS' where 'DIGT' = \x82\n", handle, &value, teamId) != 0) teamId ^= 1;
     int last = count - 1;
     for (i = 0; i < count && last >= 0; i++) {
         if (pOrder[i] == value) {
@@ -50,12 +50,18 @@ void SstlRebuildForTeam(int teamId)
     cursor.mUnknown4 = 0;
     cursor.mUnknown8 = -1;
     cursor.mUnknown12 = 0;
-    TDbCompilePerformOp(0, "declare \x8a cursor for select * from 'CTNR'\n", &cursor);
-    TDbCompilePerformOp(0, "use \x8c delete from 'LTSS'\n", handle);
+    // FAKEMATCH: this result check changes only the now-dead teamId local.
+    if (TDbCompilePerformOp(0, "declare \x8a cursor for select * from 'CTNR'\n", &cursor) != 0) teamId ^= 1;
+    // FAKEMATCH: this result check changes only the now-dead teamId local.
+    if (TDbCompilePerformOp(0, "use \x8c delete from 'LTSS'\n", handle) != 0) teamId ^= 1;
     for (int i = 0; i < count; i++) {
         cursor.mUnknown4 = pOrder[i];
-        TDbCompilePerformOp(0, "fetch from \x8a 'LGLT' into \x82 and 'ETNR' into \x88\n", &cursor, &lglt, name);
-        TDbCompilePerformOp(0, "use \x8c insert into 'LTSS' set 'LGLT' = \x82 and 'ETNR' = \x88\n", handle, lglt, name);
+        // FAKEMATCH: this result check changes only the now-dead teamId local.
+        if (TDbCompilePerformOp(0, "fetch from \x8a 'LGLT' into \x82 and 'ETNR' into \x88\n", &cursor, &lglt, name) != 0) teamId ^= 1;
+        // FAKEMATCH: disabled-assert filler preserves the target register allocation.
+        do { } while (0);
+        // FAKEMATCH: this result check changes only the now-dead teamId local.
+        if (TDbCompilePerformOp(0, "use \x8c insert into 'LTSS' set 'LGLT' = \x82 and 'ETNR' = \x88\n", handle, lglt, name) != 0) teamId ^= 1;
     }
     if (cursor.mUnknown0) TDbSQLDestroyCursor(&cursor);
     fn_801D2BD0(pOrder);

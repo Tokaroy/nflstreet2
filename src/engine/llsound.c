@@ -9,14 +9,14 @@ extern int SNDbankheadercopy(void *pDest, int handle);
 extern int SNDbankheadersize(int handle);
 extern void SNDmemlimits(int a, int b);
 
-extern int lbl_803EBE18;
+static int _Snd_iAllocHeap = 1;
 
 void SndllResolveBank(SndBankInfo_t *pBank, int move)
 {
     void *pData;
 
     if (move) {
-        pData = fn_801D2BB0(lbl_803EBE18, SNDbankheadersize(pBank->mHandle), 0, 0);
+        pData = fn_801D2BB0(_Snd_iAllocHeap, SNDbankheadersize(pBank->mHandle), 0, 0);
         SNDbankheadercopy(pData, pBank->mHandle);
         fn_801D2BD0(pBank->pData);
     } else {
@@ -33,5 +33,5 @@ void SndSetHeap(SndBankHeap_t *pEntries, int index)
 
 void SndSetAllocHeap(int heap)
 {
-    lbl_803EBE18 = heap;
+    _Snd_iAllocHeap = heap;
 }

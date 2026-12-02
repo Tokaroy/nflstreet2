@@ -4,9 +4,7 @@
 #include <string.h>
 #include "engine/ctype.h"
 
-extern const unsigned char lbl_802AEF10[];
-
-#define CTYPE(c) ((lbl_802AEF10 + 1)[(unsigned char)(c)])
+#define CTYPE(c) ((gCtypeCharacterClasses + 1)[(unsigned char)(c)])
 
 
 char *strcpy(char *pDest, const char *pSource)

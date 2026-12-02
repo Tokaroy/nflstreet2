@@ -3,6 +3,9 @@
    front-end draw callback; the PlayArtMem module loads and frees their textures. */
 
 #include "game/PlayArtState.h"
+#include "game/PlayArt.h"
+#include "game/Vec2Add.h"
+#include "game/Vec2Distance.h"
 #include <string.h>
 #include "game/PlayBookTeam.h"
 #include "game/PlyrCtrlGetTeamPad.h"
@@ -23,7 +26,6 @@
 static PlayArtPlayer_t _PlayArt_aPlayers[9][11];
 static unsigned char _PlayArt_aFlip[3][9];
 static PlayArtState_t _PlayArt_aStates[3][9];
-extern "C" float lbl_802E992C[][2];
 
 extern "C" {
 int PlayAlignLoadSetPlayers(void *, int, signed char, int, PlayArtPlayer_t *);
@@ -44,17 +46,44 @@ int ResSetMemFlags(int);
 void PlayArtRenderLoadTextures(int);
 void PlayArtRenderUnloadTextures(void);
 
-extern int lbl_802E98E0[];
-extern unsigned char lbl_802E98F0[][3];
-extern int lbl_803EB3B8, lbl_803EB3BC, lbl_803EB3C0, lbl_803EB3C4, lbl_803EB3C8, lbl_803EB3CC, lbl_803EB3D0, lbl_803EB3D4, lbl_803EB3D8, lbl_803EB3DC, lbl_803EB3E0, lbl_803EB3E4, lbl_803EB3E8, lbl_803EB3EC, lbl_803EB3F0, lbl_803EB3F4, lbl_803EB3F8, lbl_803EB3FC, lbl_803EB400, lbl_803EB404, lbl_803EB408;
+static int _PlayArt_aiActionIds[4] = {22, 85, 92, 40};
+static unsigned char _PlayArt_aActionColors[4][3] = {
+    {255,255,255}, {218,171,0}, {255,255,255}, {255,255,255}
+};
+static PlayArtVertex_t _PlayArt_aEndSizes[6] = {
+    {15.0f,11.0f}, {10.0f,20.0f}, {10.0f,21.0f},
+    {25.0f,20.0f}, {35.0f,25.0f}, {57.0f,30.0f}
+};
+static float _PlayArt_aPlayerBoxHalfSizes[7][2] = {
+    {6.0f,4.8f}, {6.0f,4.8f}, {6.0f,4.8f}, {6.0f,4.8f},
+    {6.0f,4.8f}, {6.0f,4.8f}, {6.0f,4.8f}
+};
+static int _PlayArt_aiRouteWidths[3] = {7,3,9};
+static int _PlayArt_iColor0R = 255;
+static int _PlayArt_iColor0B = 255;
+static int _PlayArt_iColor0G = 255;
+static int _PlayArt_iColor1R = 218;
+static int _PlayArt_iColor1G = 171;
+static int _PlayArt_iColor1B = 0;
+static int _PlayArt_iColor2R = 218;
+static int _PlayArt_iColor2G = 171;
+static int _PlayArt_iColor2B = 0;
+static int _PlayArt_iColor3R = 218;
+static int _PlayArt_iColor3G = 171;
+static int _PlayArt_iColor3B = 0;
+static int _PlayArt_iSlot0R = 205;
+static int _PlayArt_iSlot0G = 8;
+static int _PlayArt_iSlot0B = 16;
+static int _PlayArt_iSlot1R = 0;
+static int _PlayArt_iSlot1G = 169;
+static int _PlayArt_iSlot1B = 95;
+static int _PlayArt_iSlot2R = 160;
+static int _PlayArt_iSlot2G = 160;
+static int _PlayArt_iSlot2B = 160;
 int ScrmGetDown(void);
 int PauseIsOpen(void);
 void PlayAlignBuildCurveStrip(PlayArtVertex_t *, PlayArtVertex_t *, int, int);
 void PlayAlignBuildSegmentStrip(PlayArtVertex_t *, PlayArtVertex_t *, int);
-void Vec2Add(void *, void *, void *);
-float Vec2Distance(void *, void *);
-extern int lbl_802E9964[];
-extern PlayArtVertex_t lbl_802E98FC[];
 
 void PlayArtBuildArrowQuad(PlayArtVertex_t *points, PlayArtVertex_t *out, int width, int length)
 {
@@ -109,7 +138,7 @@ int PlayArtBuildRoute(PlayArtPlayer_t *record, int capacity, void *vertexBuffer,
         if (!step->mUnknown14) hasArrow = 0;
         kinds[i] = step->mUnknown14;
         colors[i] = step->mUnknown20;
-        int width = lbl_802E9964[step->mUnknown1C];
+        int width = _PlayArt_aiRouteWidths[step->mUnknown1C];
         if (record->mUnknown4Word) {
             int link = step->mUnknown18 == 15 ? i : step->mUnknown18;
             // FAKEMATCH: the start floats +8/+0xC are read as one vertex through a cast, for the target's word copy
@@ -191,8 +220,8 @@ int PlayArtBuildRoute(PlayArtPlayer_t *record, int capacity, void *vertexBuffer,
                 axis[1].mY += 1.0f;
             }
             if ((unsigned int)(step->mUnknown14 - 3) < 3) {
-                strip[0].mX = lbl_802E98FC[kinds[i]].mX * 0.5f;
-                strip[0].mY = lbl_802E98FC[kinds[i]].mY * 0.5f;
+                strip[0].mX = _PlayArt_aEndSizes[kinds[i]].mX * 0.5f;
+                strip[0].mY = _PlayArt_aEndSizes[kinds[i]].mY * 0.5f;
                 arrows[i][0].mX = axis[0].mX - strip[0].mX;
                 arrows[i][0].mY = axis[0].mY + strip[0].mY;
                 arrows[i][1].mX = axis[0].mX + strip[0].mX;
@@ -202,7 +231,7 @@ int PlayArtBuildRoute(PlayArtPlayer_t *record, int capacity, void *vertexBuffer,
                 arrows[i][3].mX = axis[0].mX + strip[0].mX;
                 arrows[i][3].mY = axis[0].mY - strip[0].mY;
             } else {
-                PlayArtBuildArrowQuad(axis, strip, (int)lbl_802E98FC[kinds[i]].mX, (int)lbl_802E98FC[kinds[i]].mY);
+                PlayArtBuildArrowQuad(axis, strip, (int)_PlayArt_aEndSizes[kinds[i]].mX, (int)_PlayArt_aEndSizes[kinds[i]].mY);
                 arrows[i][0].mX = strip[0].mX;
                 arrows[i][0].mY = strip[0].mY;
                 arrows[i][1].mX = strip[1].mX;
@@ -225,16 +254,16 @@ void PlayArtSetPlayerColors(PlayArtPlay_t *record, PlayArtState_t *state, PlayAr
     unsigned char r = 130, g = 130, b = 130;
 
     if (!ScrmGetDown() && !PauseIsOpen()) {
-        r = (unsigned char)lbl_803EB3D0; g = (unsigned char)lbl_803EB3D4; b = (unsigned char)lbl_803EB3D8;
+        r = (unsigned char)_PlayArt_iColor2R; g = (unsigned char)_PlayArt_iColor2G; b = (unsigned char)_PlayArt_iColor2B;
     } else {
         int inherited = 1;
         void *queue = PlayAlignGetRoute(record, (unsigned char)team, (unsigned short)index);
         unsigned char i;
         for (i = 0; i <= 3; ++i) {
-            if (PlyrStateQueueFind(0, queue, (unsigned char)lbl_802E98E0[i], 0xFFFF) != 0xFFFF) {
-                secondaryR = lbl_802E98F0[i][0];
-                secondaryG = lbl_802E98F0[i][1];
-                secondaryB = lbl_802E98F0[i][2];
+            if (PlyrStateQueueFind(0, queue, (unsigned char)_PlayArt_aiActionIds[i], 0xFFFF) != 0xFFFF) {
+                secondaryR = _PlayArt_aActionColors[i][0];
+                secondaryG = _PlayArt_aActionColors[i][1];
+                secondaryB = _PlayArt_aActionColors[i][2];
                 found = 1;
                 break;
             }
@@ -248,31 +277,31 @@ void PlayArtSetPlayerColors(PlayArtPlay_t *record, PlayArtState_t *state, PlayAr
             switch ((unsigned int)entry->mUnknown14Word) {
             // FAKEMATCH: the 10-15 body is written twice (10-12, 13-15); it only shapes the compare tree (root 12)
             case 10: case 11: case 12:
-                r = (unsigned char)lbl_803EB3DC; g = (unsigned char)lbl_803EB3E0; b = (unsigned char)lbl_803EB3E4;
+                r = (unsigned char)_PlayArt_iColor3R; g = (unsigned char)_PlayArt_iColor3G; b = (unsigned char)_PlayArt_iColor3B;
                 inherited = 0;
                 break;
             case 13: case 14: case 15:
-                r = (unsigned char)lbl_803EB3DC; g = (unsigned char)lbl_803EB3E0; b = (unsigned char)lbl_803EB3E4;
+                r = (unsigned char)_PlayArt_iColor3R; g = (unsigned char)_PlayArt_iColor3G; b = (unsigned char)_PlayArt_iColor3B;
                 inherited = 0;
                 break;
             case 16: case 17: case 18:
-                r = (unsigned char)lbl_803EB3C4; g = (unsigned char)lbl_803EB3C8; b = (unsigned char)lbl_803EB3CC;
+                r = (unsigned char)_PlayArt_iColor1R; g = (unsigned char)_PlayArt_iColor1G; b = (unsigned char)_PlayArt_iColor1B;
                 inherited = 0;
                 break;
             case 5: case 6: case 7: case 8: case 9:
-                r = (unsigned char)lbl_803EB3B8; g = (unsigned char)lbl_803EB3C0; b = (unsigned char)lbl_803EB3BC;
+                r = (unsigned char)_PlayArt_iColor0R; g = (unsigned char)_PlayArt_iColor0G; b = (unsigned char)_PlayArt_iColor0B;
                 inherited = 0;
                 break;
             }
         }
         if (inherited) {
             unsigned int kind = entry->mUnknown14Word;
-            switch (record->mUnknown14) {
+            switch ((unsigned int)record->mUnknown14) {
             case 12: case 13: case 14: case 15: case 16: case 17: case 18:
                 if (record->mUnknownC == index) {
-                    r = (unsigned char)lbl_803EB3D0; g = (unsigned char)lbl_803EB3D4; b = (unsigned char)lbl_803EB3D8;
+                    r = (unsigned char)_PlayArt_iColor2R; g = (unsigned char)_PlayArt_iColor2G; b = (unsigned char)_PlayArt_iColor2B;
                 } else {
-                    r = (unsigned char)lbl_803EB3B8; g = (unsigned char)lbl_803EB3C0; b = (unsigned char)lbl_803EB3BC;
+                    r = (unsigned char)_PlayArt_iColor0R; g = (unsigned char)_PlayArt_iColor0G; b = (unsigned char)_PlayArt_iColor0B;
                 }
                 break;
             case 1: case 2: case 3: case 4: case 5: case 38:
@@ -281,26 +310,26 @@ void PlayArtSetPlayerColors(PlayArtPlay_t *record, PlayArtState_t *state, PlayAr
                     for (i = 0; i <= 2; ++i) {
                         if (slots[i][0] == index) {
                             switch (i) {
-                            case 0: r = (unsigned char)lbl_803EB3E8; g = (unsigned char)lbl_803EB3EC; b = (unsigned char)lbl_803EB3F0; break;
-                            case 1: r = (unsigned char)lbl_803EB3F4; g = (unsigned char)lbl_803EB3F8; b = (unsigned char)lbl_803EB3FC; break;
-                            case 2: r = (unsigned char)lbl_803EB400; g = (unsigned char)lbl_803EB404; b = (unsigned char)lbl_803EB408; break;
+                            case 0: r = (unsigned char)_PlayArt_iSlot0R; g = (unsigned char)_PlayArt_iSlot0G; b = (unsigned char)_PlayArt_iSlot0B; break;
+                            case 1: r = (unsigned char)_PlayArt_iSlot1R; g = (unsigned char)_PlayArt_iSlot1G; b = (unsigned char)_PlayArt_iSlot1B; break;
+                            case 2: r = (unsigned char)_PlayArt_iSlot2R; g = (unsigned char)_PlayArt_iSlot2G; b = (unsigned char)_PlayArt_iSlot2B; break;
                             }
                             matched = 1;
                             break;
                         }
                     }
                     if (!matched) {
-                        r = (unsigned char)lbl_803EB3B8; g = (unsigned char)lbl_803EB3C0; b = (unsigned char)lbl_803EB3BC;
+                        r = (unsigned char)_PlayArt_iColor0R; g = (unsigned char)_PlayArt_iColor0G; b = (unsigned char)_PlayArt_iColor0B;
                     }
                 } else {
-                    r = (unsigned char)lbl_803EB3B8; g = (unsigned char)lbl_803EB3C0; b = (unsigned char)lbl_803EB3BC;
+                    r = (unsigned char)_PlayArt_iColor0R; g = (unsigned char)_PlayArt_iColor0G; b = (unsigned char)_PlayArt_iColor0B;
                     for (i = 0; i <= 2; ++i) {
                         if (slots[i][0] == index) {
                             if (PlyrStateQueueFind(0, queue, 19, 0xFFFF) != 0xFFFF || PlyrStateQueueFind(0, queue, 21, 0xFFFF) != 0xFFFF) {
                                 switch (i) {
-                                case 0: r = (unsigned char)lbl_803EB3E8; g = (unsigned char)lbl_803EB3EC; b = (unsigned char)lbl_803EB3F0; break;
-                                case 1: r = (unsigned char)lbl_803EB3F4; g = (unsigned char)lbl_803EB3F8; b = (unsigned char)lbl_803EB3FC; break;
-                                case 2: r = (unsigned char)lbl_803EB400; g = (unsigned char)lbl_803EB404; b = (unsigned char)lbl_803EB408; break;
+                                case 0: r = (unsigned char)_PlayArt_iSlot0R; g = (unsigned char)_PlayArt_iSlot0G; b = (unsigned char)_PlayArt_iSlot0B; break;
+                                case 1: r = (unsigned char)_PlayArt_iSlot1R; g = (unsigned char)_PlayArt_iSlot1G; b = (unsigned char)_PlayArt_iSlot1B; break;
+                                case 2: r = (unsigned char)_PlayArt_iSlot2R; g = (unsigned char)_PlayArt_iSlot2G; b = (unsigned char)_PlayArt_iSlot2B; break;
                                 }
                             }
                             break;
@@ -310,7 +339,7 @@ void PlayArtSetPlayerColors(PlayArtPlay_t *record, PlayArtState_t *state, PlayAr
                 break;
             case 11: case 37:
                 if (!kind) {
-                    r = (unsigned char)lbl_803EB3B8; g = (unsigned char)lbl_803EB3C0; b = (unsigned char)lbl_803EB3BC;
+                    r = (unsigned char)_PlayArt_iColor0R; g = (unsigned char)_PlayArt_iColor0G; b = (unsigned char)_PlayArt_iColor0B;
                 }
                 break;
             // FAKEMATCH: no-op cases 23-35 and 36 (a dead store keeps its label apart); they only shape the compare tree
@@ -323,10 +352,10 @@ void PlayArtSetPlayerColors(PlayArtPlay_t *record, PlayArtState_t *state, PlayAr
             case 21:
                 switch (kind) {
                 case 19: case 20:
-                    r = (unsigned char)lbl_803EB3D0; g = (unsigned char)lbl_803EB3D4; b = (unsigned char)lbl_803EB3D8;
+                    r = (unsigned char)_PlayArt_iColor2R; g = (unsigned char)_PlayArt_iColor2G; b = (unsigned char)_PlayArt_iColor2B;
                     break;
                 default:
-                    r = (unsigned char)lbl_803EB3B8; g = (unsigned char)lbl_803EB3C0; b = (unsigned char)lbl_803EB3BC;
+                    r = (unsigned char)_PlayArt_iColor0R; g = (unsigned char)_PlayArt_iColor0G; b = (unsigned char)_PlayArt_iColor0B;
                     break;
                 }
                 break;
@@ -343,20 +372,21 @@ void PlayArtSetPlayerColors(PlayArtPlay_t *record, PlayArtState_t *state, PlayAr
     state->mUnknown204C[index].a = 255;
 }
 
-void PlayArtReadPositions(void *p, unsigned char *input, void *, int a, int b, signed char c, int group, int index)
+void PlayArtReadPositions(int tag, void *pInput, void *, int a, int b, signed char c, int group, int index)
 {
-    PlayAlignLoadSetPlayers(p, a, c, b, _PlayArt_aPlayers[index]);
+    unsigned char *input = (unsigned char *)pInput;
+    PlayAlignLoadSetPlayers((void *)tag, a, c, b, _PlayArt_aPlayers[index]);
     for (int i = 0; i < 11; ++i) {
         _PlayArt_aStates[group][index].mUnknown2078[i] = input[i * 0x28 + 0x8F];
     }
 }
 
-void PlayArtReadRoutes(void *p, void *, int a, int b, int, int index)
+void PlayArtReadRoutes(int tag, void *, int a, int b, int, int index)
 {
-    PlayAlignLoadPlayRoutes(p, a, b, _PlayArt_aPlayers[index]);
+    PlayAlignLoadPlayRoutes((void *)tag, a, b, _PlayArt_aPlayers[index]);
 }
 
-void PlayArtBuild(void *p, PlayArtPlay_t *object, int, int, int, int group, int index, int first, unsigned char count, void *)
+void PlayArtBuild(int tag, PlayBookPlay_t *object, int, int, int, int group, int index, int first, unsigned char count, void *)
 {
     PlayArtState_t *state = &_PlayArt_aStates[group][index];
     int remaining = 0x128;
@@ -365,10 +395,10 @@ void PlayArtBuild(void *p, PlayArtPlay_t *object, int, int, int, int group, int 
         used = 0;
     else
         used = state->mUnknown940[first];
-    PlayAlignLoadRouteSteps(p, _PlayArt_aPlayers[index], first, count);
+    PlayAlignLoadRouteSteps((void *)tag, _PlayArt_aPlayers[index], first, count);
     int flag = 1;
-    if (object->mUnknown14 <= 36)
-        flag = object->mUnknown14 <= 30;
+    if ((unsigned int)object->mUnknown14 <= 36)
+        flag = (unsigned int)object->mUnknown14 <= 30;
     state->mUnknown2083 = flag;
     if (_PlayArt_aFlip[group][index]) {
         PlayAlignSwapOuterSlots(object, 1);
@@ -379,8 +409,8 @@ void PlayArtBuild(void *p, PlayArtPlay_t *object, int, int, int, int group, int 
         state->mUnknown940[i] = used;
         float x = record->mUnknown8;
         float y = record->mUnknownC;
-        float dx = lbl_802E992C[record->mUnknown10][0];
-        float dy = lbl_802E992C[record->mUnknown10][1];
+        float dx = _PlayArt_aPlayerBoxHalfSizes[record->mUnknown10][0];
+        float dy = _PlayArt_aPlayerBoxHalfSizes[record->mUnknown10][1];
         state->mUnknown2084[i][0] = x - dx;
         state->mUnknown2084[i][1] = y - dy;
         state->mUnknown2084[i][2] = x + dx;
@@ -432,7 +462,7 @@ void PlayArtDraw(int code, float x, float y, float, float)
     }
 }
 
-void PlayArtStart(void)
+void PlayArtStart(int)
 {
     memset(_PlayArt_aFlip[0], PlayBookGetTeam(0)->mUnknown20.mUnknown10, 9);
     memset(_PlayArt_aFlip[1], PlayBookGetTeam(1)->mUnknown20.mUnknown10, 9);

@@ -493,7 +493,7 @@ int PlayAlignLoadPlayRoutes(void *handle, int, int id, PlayArtPlayer_t *records)
 int PlayAlignBuildSlotRects(PlayArtPlay_t *record, PlayArtState_t *state, PlayArtPlayer_t *)
 {
     int result = 1;
-    switch (record->mUnknown14) {
+    switch ((unsigned int)record->mUnknown14) {
     case 1: case 2: case 3: case 4: case 5: case 38: {
         state->mUnknown2160 = 0;
         unsigned char *slot = record->mUnknown1C[0];
