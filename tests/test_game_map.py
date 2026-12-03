@@ -122,6 +122,16 @@ class GameMapTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'source credit'):
             check_progress_maps.verify(self.root, site, decomp, [])
 
+    def test_sdk_units_gain_their_padding_only_for_a_listed_kind(self):
+        sections = [self.section, {'name': '.data', 'address': '0x00002000', 'size': 64, 'kind': 'data'}]
+        source = [{'source': 'src/dolphin/os.c', 'padding_extents': [
+            {'start': '0x00002004', 'end': '0x00002008'}, {'start': '0x0000100C', 'end': '0x00001010'}]}]
+        sdk = [{'name': 'os', 'source': 'src/dolphin/os.c'}, {'name': 'dsp', 'source': 'src/dolphin/dsp.c'}]
+        expected = {('os', 'data'): [('0x00002008', '0x00002010')], ('dsp', 'data'): []}
+        check_progress_maps.add_sdk_padding(expected, sdk, source, sections)
+        self.assertEqual(expected, {('os', 'data'): [('0x00002008', '0x00002010'), ('0x00002004', '0x00002008')],
+                                    ('dsp', 'data'): []})
+
     def test_authenticated_comparison_map_preserves_measured_partial_credit(self):
         self.write([('cu_a', '0x1000', '0x1020')])
         files = progress.file_map([self.section], None, [], game_map.load(self.root, [self.section]))

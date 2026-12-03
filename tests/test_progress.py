@@ -234,6 +234,40 @@ class SourceReportTests(ProgressBase):
         with self.assertRaisesRegex(ValueError, "overlap"):
             progress.report(self.binary, "a" * 40, self.report_path)
 
+    def write_padding(self, extents):
+        """Give the measured unit padding extents before its .bss range (0x80005008)."""
+        self.source_report["units"][0]["padding_extents"] = extents
+        size = sum(int(e["end"], 16) - int(e["start"], 16) for e in extents)
+        self.source_report["totals"]["data"] = {"linked": 4 + size, "matched": 4 + size}
+        self.save()
+
+    def test_padding_extents_count_as_linked_data_of_their_unit(self):
+        # Owner ruling of 2026-12-03: the linker's alignment padding before a unit's data range is
+        # linked data of that unit.
+        self.write_source()
+        pad = {"before": ".bss", "placement": ".bss", "kind": "data", "start": "0x80005004", "end": "0x80005008",
+               "align": 8, "linked": 4, "matched": 4, "status": "matched"}
+        self.write_padding([pad])
+        data = progress.report(self.binary, "a" * 40, self.report_path)
+        self.assertEqual(data["measures"]["data"], {"total": 48, "linked": 8, "matched": 8})
+
+    def test_padding_extents_must_end_at_an_aligned_range_of_their_unit(self):
+        pad = {"before": ".bss", "placement": ".bss", "kind": "data", "start": "0x80005004", "end": "0x80005008",
+               "align": 8, "linked": 4, "matched": 4, "status": "matched"}
+        for change in ({"before": ".sbss"}, {"placement": ".data2"}, {"align": 16}, {"align": 4},
+                       {"align": "8"}, {"start": "0x80005000", "end": "0x80005004"}, {"kind": "code"}):
+            with self.subTest(change=change):
+                self.write_source()
+                bad = dict(pad, **change)
+                size = int(bad["end"], 16) - int(bad["start"], 16)
+                self.write_padding([dict(bad, linked=size, matched=size)])
+                with self.assertRaisesRegex(ValueError, "invalid padding extent"):
+                    progress.report(self.binary, "a" * 40, self.report_path)
+        self.write_source()
+        self.write_padding([dict(pad, matched=0, status="unverified")])
+        with self.assertRaisesRegex(ValueError, "unverified range"):
+            progress.report(self.binary, "a" * 40, self.report_path)
+
     def test_read_only_data_after_code_counts_in_its_code_section_without_functions(self):
         self.write_source()
         follower = {"section": ".rodata", "placement": ".init", "start": "0x8000310C", "end": "0x80003110",

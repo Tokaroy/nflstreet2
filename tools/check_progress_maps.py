@@ -12,6 +12,19 @@ import sdk_map
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def add_sdk_padding(expected_extents, sdk_units, source_units, sections):
+    """Add each SDK unit's credited padding extents to its expected (name, kind) extents, only for a
+    kind the map already lists for that unit."""
+    padding = {unit.get("source"): unit.get("padding_extents", []) for unit in source_units}
+    for unit in sdk_units:
+        for extent in padding.get(unit.get("source")) or ():
+            start, end = int(extent["start"], 16), int(extent["end"], 16)
+            container = next(s for s in sections if int(s["address"], 16) <= start < end
+                             <= int(s["address"], 16) + s["size"])
+            if (unit["name"], container["kind"]) in expected_extents:
+                expected_extents[(unit["name"], container["kind"])].append((extent["start"], extent["end"]))
+
+
 def verify(root, site, decomp, source_units, comparison_site=None, *, authenticated_comparisons=False):
     if comparison_site is not None:
         for key in ("sections", "files", "measures", "functions", "comparison"):
@@ -31,6 +44,10 @@ def verify(root, site, decomp, source_units, comparison_site=None, *, authentica
                              <= int(s["address"], 16) + s["size"])
             expected_extents.setdefault((unit["name"], container["kind"]), []).append(
                 (extent["start"], extent["end"]))
+    # The source report credits the linker's alignment padding before a unit's data ranges to that
+    # unit (source_build.padding_extents); the SDK map lists only the units' own extents, so the
+    # padding joins an SDK unit's mapped extents wherever the map lists that kind for it.
+    add_sdk_padding(expected_extents, sdk_units, source_units, site["sections"])
     expected_extents = {key: sorted(value) for key, value in expected_extents.items()}
     actual_extents = {}
     actual = {}

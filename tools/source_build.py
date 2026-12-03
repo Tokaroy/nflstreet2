@@ -41,6 +41,12 @@ LINK_TIMEOUT = 600
 # left out of the link while every other function keeps its bytes (holdout_object). The flag
 # comes from the unit's named profile (owner ruling of 2026-11-20); load_manifest requires it.
 FUNCTION_SECTIONS = "-ffunction-sections"
+# Extracted assets (owner ruling of 2026-12-03): a unit may define a data object whose initial
+# bytes are an original asset kept out of Git, such as the system font image. The build writes
+# those bytes from the verified original executable to ASSETS/<file>, an include file of
+# comma-separated byte values that the unit's source includes in the object's initializer.
+ASSETS = ROOT / "build" / "assets"
+ASSET_FILE = re.compile(r"[A-Za-z0-9_]+\.inc")
 # Build inputs the report is bound to; tools/progress.py rejects reports from other versions.
 TRUSTED_TOOLS = ("tools/source_build.py", "tools/prodg_cc.py", "tools/sdk_cc.py", "tools/setup_compiler.py",
                  "tools/baseline.py", "tools/compiler-tools.json", "tools/baseline-tools.json",
@@ -241,9 +247,9 @@ def load_manifest(manifest, sections, compiler_version, comparisons=None, eviden
             raise ValueError(f"External {name} must be a non-neutral name with address and evidence")
         externals[name] = address(entry["address"])
     by_name = {section["name"]: section for section in sections}
-    units, ranges, sources, followed = [], [], set(), []
+    units, ranges, sources, followed, asset_files = [], [], set(), [], set()
     for unit in manifest.get("units", []):
-        if set(unit) - {"link_roots", "folded", "storage", "kept_locals", "holdouts"} \
+        if set(unit) - {"link_roots", "folded", "storage", "kept_locals", "holdouts", "assets"} \
                 != {"source", "profile", "evidence", "sections"} \
                 or not unit["evidence"].strip():
             raise ValueError("Each unit needs exactly source, profile, evidence and sections; "
@@ -255,6 +261,11 @@ def load_manifest(manifest, sections, compiler_version, comparisons=None, eviden
         if unit["profile"] not in profiles:
             raise ValueError(f"Unit {unit['source']} uses unknown profile {unit['profile']}")
         roots = unit.get("link_roots")
+        # A unit that configures no code range keeps none of its functions: the linker discarded
+        # every one (owner ruling of 2026-12-03), so its link_roots list no symbols and name each
+        # discarded function, and only its data is linked.
+        codeless = all((by_name.get(entry.get("placement")) or {}).get("kind") != "code"
+                       for entry in unit["sections"] if isinstance(entry, dict))
         # A holdouts unit's link_roots list only its discarded functions; holdout_functions checks them.
         if roots is not None and "holdouts" not in unit:
             # SDK libraries discard unknown library code; any other unit names each function
@@ -266,7 +277,8 @@ def load_manifest(manifest, sections, compiler_version, comparisons=None, eviden
             names = link_root_names
             if not isinstance(roots, dict) or set(roots) != keys \
                     or not isinstance(roots["evidence"], str) or not roots["evidence"].strip() \
-                    or not names(roots["symbols"]) \
+                    or not names(roots["symbols"], empty=codeless and "discarded" in keys) \
+                    or (not roots["symbols"] and (not roots.get("discarded") or "folded" in unit)) \
                     or ("discarded" in keys and (not names(roots["discarded"], empty="folded" in unit)
                                                  or set(roots["discarded"]) & set(roots["symbols"]))):
                 raise ValueError("link_roots need distinct symbol names and retention evidence"
@@ -304,6 +316,11 @@ def load_manifest(manifest, sections, compiler_version, comparisons=None, eviden
                                  f"of the same unit earlier in {entry['placement']}")
             followed.append((code["end"], entry["start"], unit["source"], entry["section"]))
         folded = folded_symbols(unit.get("folded"), placed, unit["source"])
+        assets = asset_entries(unit.get("assets"), placed, unit["source"])
+        for row in assets or ():
+            if row["file"] in asset_files:
+                raise ValueError(f"{unit['source']}: asset file {row['file']} is already used")
+            asset_files.add(row["file"])
         storage = storage_symbols(unit.get("storage"), sections, unit["source"])
         for name, (start, end) in (storage or {}).items():
             ranges.append((start, end, f"{unit['source']} storage {name}"))
@@ -348,7 +365,8 @@ def load_manifest(manifest, sections, compiler_version, comparisons=None, eviden
                       "compiler_version": versions[unit["profile"]],
                       "include_dirs": profiles[unit["profile"]].get("include_dirs", []),
                       "source_root": root, "compile_path": compile_path, "link_roots": roots,
-                      "folded": folded, "storage": storage, "kept_locals": kept, "holdouts": holdouts})
+                      "folded": folded, "storage": storage, "kept_locals": kept, "holdouts": holdouts,
+                      "assets": assets})
     ranges.sort()
     for left, right in zip(ranges, ranges[1:]):
         if right[0] < left[1]:
@@ -395,6 +413,84 @@ def folded_symbols(folded, placed, source):
         if any(entry["start"] <= result[name] < entry["end"] for entry in placed):
             raise ValueError(f"{source}: folded symbol {name} targets the unit's own range")
     return result
+
+
+def asset_entries(assets, placed, source):
+    """Validate a unit's extracted assets; return [{"symbol", "start", "end", "file"}] or None.
+
+    `assets` lists {"symbol", "start", "end", "file"} rows. Each row names a data object the unit
+    defines over exactly start-end, inside one of the unit's configured initialized-data ranges
+    (never code or uninitialized data), whose initial bytes the build writes from the verified
+    original to ASSETS/<file> for the source to include. check_assets requires an exact evidence
+    data row for the extent and check_asset_symbols the compiled object's extent."""
+    if assets is None:
+        return None
+    if not isinstance(assets, list) or not assets:
+        raise ValueError(f"{source}: assets must list the extracted data objects")
+    rows = []
+    for row in assets:
+        if not isinstance(row, dict) or set(row) != {"symbol", "start", "end", "file"} \
+                or not isinstance(row["symbol"], str) or not isinstance(row["file"], str):
+            raise ValueError(f"{source}: asset rows need symbol, start, end and file")
+        name, start, end = row["symbol"], address(row["start"]), address(row["end"])
+        if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", name) or NEUTRAL.fullmatch(name):
+            raise ValueError(f"{source}: asset symbol {name!r} must be a descriptive name")
+        if not ASSET_FILE.fullmatch(row["file"]):
+            raise ValueError(f"{source}: asset file {row['file']!r} must be a plain .inc file name")
+        if not start < end or not any(entry["kind"] == "data" and entry["start"] <= start < end <= entry["end"]
+                                      for entry in placed):
+            raise ValueError(f"{source}: asset {name} 0x{start:08X}-0x{end:08X} is not inside one of the "
+                             "unit's initialized-data ranges")
+        rows.append({"symbol": name, "start": start, "end": end, "file": row["file"]})
+    rows.sort(key=lambda row: row["start"])
+    if any(right["start"] < left["end"] for left, right in zip(rows, rows[1:])) \
+            or len({row["symbol"] for row in rows}) != len(rows) or len({row["file"] for row in rows}) != len(rows):
+        raise ValueError(f"{source}: assets overlap or repeat a symbol or file")
+    return rows
+
+
+def check_assets(units, data):
+    """Each asset extent must equal an evidence data row with exact edges."""
+    for unit in units:
+        for row in unit.get("assets") or ():
+            if (row["start"], row["end"]) not in data:
+                raise ValueError(f"{unit['source']}: asset {row['symbol']} 0x{row['start']:08X}-0x{row['end']:08X} "
+                                 "does not equal an evidence data row with exact edges")
+
+
+def write_assets(units, sections):
+    """Write each unit's asset bytes, taken from the verified original's sections, to ASSETS."""
+    ASSETS.mkdir(parents=True, exist_ok=True)
+    for unit in units:
+        for row in unit.get("assets") or ():
+            section = next(s for s in sections if s["kind"] == "data" and s["start"] <= row["start"] < row["end"] <= s["end"])
+            data = section["contents"][row["start"] - section["start"]:row["end"] - section["start"]]
+            lines = (", ".join(f"0x{value:02X}" for value in data[at:at + 16]) + ","
+                     for at in range(0, len(data), 16))
+            text = "/* Generated by tools/source_build.py from the original executable; not in Git. */\n" \
+                + "\n".join(lines) + "\n"
+            path = ASSETS / row["file"]
+            if not path.is_file() or path.read_text() != text:
+                path.write_text(text)
+    # A file no unit configures any more is removed, so no unit can still include it; only files
+    # this function wrote (named as assets and starting with its header) are deleted.
+    configured = {row["file"] for unit in units for row in unit.get("assets") or ()}
+    for path in ASSETS.glob("*.inc"):
+        if path.name not in configured and ASSET_FILE.fullmatch(path.name) \
+                and path.read_text().startswith("/* Generated by tools/source_build.py"):
+            path.unlink()
+
+
+def check_asset_symbols(unit, symbols):
+    """Each asset's symbol is one object the compiled unit defines over exactly the asset extent."""
+    placed = {entry["index"]: entry for entry in unit["sections"] if "index" in entry}
+    for row in unit.get("assets") or ():
+        found = [symbol for symbol in symbols if symbol["name"] == row["symbol"] and symbol["type"] == STT_OBJECT
+                 and symbol["shndx"] in placed]
+        if len(found) != 1 or placed[found[0]["shndx"]]["start"] + found[0]["value"] != row["start"] \
+                or found[0]["size"] != row["end"] - row["start"]:
+            raise ValueError(f"{unit['source']}: asset {row['symbol']} is not one compiled object at "
+                             f"0x{row['start']:08X}-0x{row['end']:08X}")
 
 
 def storage_symbols(storage, sections, source):
@@ -1340,7 +1436,7 @@ def repository_path(text):
 
 # Placement plan ---------------------------------------------------------------------------
 
-def plan(sections, units, objects, externals):
+def plan(sections, units, objects, externals, known=()):
     """Resolve placements and symbols. `objects` maps unit source to (sections, symbols)."""
     defined = {}
     for unit in units:
@@ -1384,6 +1480,7 @@ def plan(sections, units, objects, externals):
         for entry in unit["sections"]:
             if "index" not in entry:
                 raise ValueError(f"{unit['source']}: configured section {entry['section']} was not produced")
+        check_asset_symbols(unit, symbols)
         for entry in unit["sections"]:
             if entry.get("follows") is None:
                 continue
@@ -1440,14 +1537,19 @@ def plan(sections, units, objects, externals):
     ranges = sorted((entry["start"], entry["end"], unit["source"], entry)
                     for unit in units for entry in unit["sections"])
     pieces = {section["name"]: [] for section in sections}
+    # The linker's alignment padding before a unit's data range (padding_extents) is not an
+    # original-bytes piece: the linker pads to the range's compiled alignment, as the original did.
+    padding = padding_extents(sections, units, known)
     for section in sections:
         cursor = section["start"]
         for start, end, source, entry in ranges:
             if entry["placement"] != section["name"]:
                 continue
-            # Padding before data that follows its unit's code comes from that data's alignment.
-            if start > cursor and entry.get("follows") is None:
-                pieces[section["name"]].append({"start": cursor, "end": start, "symbols": []})
+            # Padding before data that follows its unit's code comes from that data's alignment, and
+            # the original bytes before a credited padding gap end where the gap starts.
+            stop = padding[(source, start)][0] if (source, start) in padding else start
+            if stop > cursor and entry.get("follows") is None:
+                pieces[section["name"]].append({"start": cursor, "end": stop, "symbols": []})
             pieces[section["name"]].append({"start": start, "end": end, "unit": source, "entry": entry})
             cursor = end
         if cursor < section["end"]:
@@ -1810,7 +1912,8 @@ def check_retention(unit, native, retained):
 
 def retention_roots(unit):
     """The unit's link_roots symbols, or None: none at all, or a holdouts unit, whose link_roots
-    only list discarded functions (holdout_object drops them; its run markers are the roots)."""
+    only list discarded functions (holdout_object drops them; its run markers are the roots).
+    The list is empty for a unit whose every function the linker discards (only its data links)."""
     if not unit["link_roots"] or unit.get("holdouts"):
         return None
     return unit["link_roots"]["symbols"]
@@ -1904,8 +2007,11 @@ def retained_layout(unit, compiler, wrapper):
                    if section["name"] in code and section["flags"] & SHF_ALLOC and section["size"]}
     text = linked_code.get(".text")
     retained = [symbol for symbol in linked_symbols if symbol["type"] == 2]
-    if text is None or not retained or not set(roots) <= {symbol["name"] for symbol in retained}:
-        raise ValueError("Retained-layout linker omitted required functions")
+    # With no roots (a unit whose every function the linker discards) nothing may be retained.
+    if ((text is None or not retained) if roots else (text is not None or bool(retained))) \
+            or not set(roots) <= {symbol["name"] for symbol in retained}:
+        raise ValueError("Retained-layout linker omitted required functions" if roots else
+                         "Retained-layout linker kept code of a unit without retention roots")
     for symbol in retained:
         original = functions.get(symbol["name"])
         if original is None or symbol["size"] != original["size"] \
@@ -1943,7 +2049,7 @@ def retained_layout(unit, compiler, wrapper):
             if "data" in section:
                 section["data"] = section["data"][:native_size]
             mapped.append(section)
-    if {section["name"] for section in mapped} != set(native_sections):
+    if {section["name"] for section in mapped} != set(native_sections) - (set() if roots else code):
         raise ValueError("Retained-layout linker omitted a native static section")
     mapped_indices = {section["index"] for section in mapped}
     linked_by_name = {section["name"]: section for section in mapped}
@@ -1988,6 +2094,11 @@ def compile_unit(unit, compiler, wrapper, sdk_directory, include_dirs, compariso
     if unit["compile_path"]:
         workdir, source = stage(unit), unit["compile_path"]
     includes = [ROOT / directory for directory in include_dirs + unit["include_dirs"]]
+    if unit.get("assets"):
+        missing = [row["file"] for row in unit["assets"] if not (ASSETS / row["file"]).is_file()]
+        if missing:
+            raise RuntimeError(f"{unit['source']}: extracted assets {missing} are missing; run python3 build.py")
+        includes.append(ASSETS)
     key = cache.key(unit, includes, workdir, source, comparison) if cache is not None else None
     if cache is not None and cache.restore(key, unit):
         unit["dependencies"] = dependencies(unit["depfile"], workdir)
@@ -2028,6 +2139,8 @@ def build(original, manifest_path, report_path, cache=None):
                         for entry in unit["sections"] if entry["follows"] is not None],
                        function_extents(ROOT), data_extents(ROOT))
     check_storage(units, data_extents(ROOT), sections)
+    check_assets(units, data_extents(ROOT))
+    write_assets(units, sections)
     if BUILD.exists():
         shutil.rmtree(BUILD)
     (BUILD / "obj").mkdir(parents=True)
@@ -2071,8 +2184,9 @@ def build(original, manifest_path, report_path, cache=None):
         link_object(unit, folded_names & set(unit.get("kept_locals") or ()))
         # A holdouts unit's discarded functions are already gone from its derived object.
         objects[unit["source"]] = (retained_layout(dict(unit, object=unit["link_object"]), compiler, wrapper)
-                                   if retention_roots(unit) else read_elf(unit["link_object"].read_bytes()))
-    pieces, defined, resolved = plan(sections, units, objects, externals)
+                                   if retention_roots(unit) is not None
+                                   else read_elf(unit["link_object"].read_bytes()))
+    pieces, defined, resolved = plan(sections, units, objects, externals, padding_known(ROOT))
     references = {**externals, **resolved, **{name: value for name, (value, _) in defined.items()}}
     for unit in units:
         check_folded_functions(unit, target, sections, binary, references, compiler, wrapper)
@@ -2109,13 +2223,8 @@ def build(original, manifest_path, report_path, cache=None):
     elf, output = BUILD / "main.elf", BUILD / "main.dol"
     linker_flags = []
     if strip_unused:
-        roots = set(original_roots)
-        for unit in units:
-            roots.update(retention_roots(unit) or
-                         [symbol["name"] for symbol in objects[unit["source"]][1]
-                          if symbol["bind"] == STB_GLOBAL and symbol["shndx"] != SHN_UNDEF])
         keep = BUILD / "keep.txt"
-        keep.write_text("\n".join(sorted(roots)) + "\n")
+        keep.write_text("\n".join(sorted(keep_roots(original_roots, units, objects))) + "\n")
         linker_flags = ["-strip-unused", "-keep", str(keep)]
     arguments = [*linker_flags, "-T", str(script), "-o", str(elf)] + [str(path) for path in inputs]
     response = BUILD / "link.rsp"
@@ -2328,8 +2437,71 @@ def compiled_functions(unit, obj):
     return sorted(functions, key=lambda function: (function["address"], function["symbol"]))
 
 
+def padding_known(root):
+    """The (start, end) extents of every bounded evidence data row: objects a padding gap must not hold."""
+    return [(start, end) for start, end, _, _ in evidence_rows(root, "data")]
+
+
+def keep_roots(original_roots, units, objects):
+    """The final link's keep list: the original pieces' roots, plus each unit's link_roots symbols or,
+    for a unit without link_roots, every global it defines. A codeless unit's empty list roots
+    nothing, so the linker discards its code and keeps only its data."""
+    roots = set(original_roots)
+    for unit in units:
+        listed = retention_roots(unit)
+        roots.update(listed if listed is not None else
+                     [symbol["name"] for symbol in objects[unit["source"]][1]
+                      if symbol["bind"] == STB_GLOBAL and symbol["shndx"] != SHN_UNDEF])
+    return roots
+
+
+def padding_extents(sections, units, known=()):
+    """The linker's alignment padding before each unit's data ranges: {(source, start): (start, end, align)}.
+
+    The linker pads an output section up to the alignment of the next input section it places. A
+    gap before one of a unit's initialized or uninitialized data ranges (one that does not follow
+    its own code) is that padding when the object just before it ends inside the gap's alignment
+    step: the range starts at the first boundary of its compiled alignment after that object, the
+    gap is shorter than the alignment and its target bytes are zero. The object before it is another
+    unit's range, a storage extent or a holdout pool, all of which the source build verifies. `known`
+    holds the (start, end) extents of the evidence table's data rows: a gap that any of them overlaps
+    holds a recorded object and is not padding. Such a gap is credited to the unit whose alignment
+    produced it (owner ruling of 2026-12-03). plan() places no original-bytes piece in such a gap, so
+    the linker itself pads it, and the verified executable shows the padding is the original's."""
+    objects = []
+    for unit in units:
+        objects += [(entry["start"], entry["end"], entry["placement"]) for entry in unit["sections"]]
+        for start, end in (unit.get("storage") or {}).values():
+            holder = next(s for s in sections if s["start"] <= start < end <= s["end"])
+            objects.append((start, end, holder["name"]))
+        for row in unit.get("holdouts") or ():
+            if "pool" in row:
+                holder = next(s for s in sections if s["start"] <= row["pool"]["start"] < row["pool"]["end"] <= s["end"])
+                objects.append((row["pool"]["start"], row["pool"]["end"], holder["name"]))
+    found = {}
+    for unit in units:
+        for entry in unit["sections"]:
+            if entry["kind"] == "code" or entry.get("follows") is not None:
+                continue
+            before = max((end for start, end, placement in objects
+                          if placement == entry["placement"] and end <= entry["start"]), default=None)
+            align = entry.get("align", 1)
+            if before is None or before == entry["start"] or align <= 1 \
+                    or entry["start"] != -(-before // align) * align:
+                continue
+            section = next(s for s in sections if s["name"] == entry["placement"])
+            if section["kind"] != "bss" and any(section["contents"][before - section["start"]:
+                                                                    entry["start"] - section["start"]]):
+                continue
+            if any(left < entry["start"] and before < right for left, right in known):
+                continue
+            found[(unit["source"], entry["start"])] = (before, entry["start"], align)
+    return found
+
+
 def measure(target, sections, units, manifest_bytes, result, identical, resolved, objects):
     totals = {kind: {"linked": 0, "matched": 0} for kind in ("code", "data")}
+    padding = padding_extents(sections, units, padding_known(ROOT))
     measured = []
     lock = json.loads((ROOT / "tools/compiler-tools.json").read_text())
     compilers, profile_compilers = {}, {}
@@ -2376,6 +2548,20 @@ def measure(target, sections, units, manifest_bytes, result, identical, resolved
                            "start": f"0x{start:08X}", "end": f"0x{end:08X}",
                            "linked": size, "matched": size if identical else 0,
                            "status": "matched" if identical else "unverified"})
+        # The linker's alignment padding before the unit's data ranges (padding_extents) is linked
+        # data of the unit whose alignment produced it; the complete executable is verified.
+        padded = []
+        for entry in unit["sections"]:
+            if (unit["source"], entry["start"]) not in padding:
+                continue
+            start, end, align = padding[(unit["source"], entry["start"])]
+            size = end - start
+            totals["data"]["linked"] += size
+            totals["data"]["matched"] += size if identical else 0
+            padded.append({"before": entry["section"], "placement": entry["placement"], "kind": "data",
+                           "start": f"0x{start:08X}", "end": f"0x{end:08X}", "align": align,
+                           "linked": size, "matched": size if identical else 0,
+                           "status": "matched" if identical else "unverified"})
         measured.append({"source": unit["source"], "compile_path": unit["compile_path"],
                          "source_sha256": sha256(unit["path"]),
                          "profile": unit["profile"], "flags": unit["flags"],
@@ -2409,6 +2595,10 @@ def measure(target, sections, units, manifest_bytes, result, identical, resolved
                             if unit.get("holdouts") and unit.get("folded_object") else {}),
                          "status": "matched" if identical else "unverified", "sections": entries,
                          "storage_extents": stored,
+                         "padding_extents": padded,
+                         "assets": [{"symbol": row["symbol"], "start": f"0x{row['start']:08X}",
+                                     "end": f"0x{row['end']:08X}", "file": row["file"]}
+                                    for row in unit["assets"]] if unit.get("assets") else None,
                          "functions": compiled_functions(unit, objects[unit["source"]])})
     return {"schema": 1, "target": "GN7E69-rev0", "target_sha1": target["sha1"],
             "manifest_sha256": hashlib.sha256(manifest_bytes).hexdigest(),
