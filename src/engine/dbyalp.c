@@ -7,7 +7,7 @@
 #include "engine/tdbext.h"
 #include "engine/dbutil.h"
 #include "engine/TDbLoad.h"
-#include "engine/cu_80229270.h"
+#include "engine/dbmodules.h"
 
 #include "engine/DbNiomModeFuncs.h"
 #include "engine/llmemory.h"

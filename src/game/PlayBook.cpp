@@ -26,7 +26,7 @@
 #include "game/PlayCandidate.h"
 #include "game/Challenge.h"
 #include "game/PlayTrack.h"
-#include "game/Item_80097440.h"
+#include "game/CatchAnimEntry.h"
 #include "game/Vec2Add.h"
 #include "game/PreSnapPhase.h"
 

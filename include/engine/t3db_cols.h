@@ -11,11 +11,11 @@ typedef struct TDbColLiteral_t {
 } TDbColLiteral_t;
 
 /* Column description filled by TDbTblColEnum (src/engine/t3db.c). */
-typedef struct TDbColInfo_801F9AB8 {
+typedef struct TDbColInfo_t {
     int mType;
     int mUnk4;
     int mCol;
     int mSize;
-} TDbColInfo_801F9AB8;
+} TDbColInfo_t;
 
 #endif

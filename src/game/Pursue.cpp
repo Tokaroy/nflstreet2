@@ -979,7 +979,7 @@ extern "C" PlyrInfo_t *PursueGetTarget(void)
 
 extern "C" void PursueTryBlockReaction(PlyrInfo_t *p, PlyrInfo_t *pOther)
 {
-    Block_80170374 *pBlock = &p->mUnknown560;
+    PlyrCollideBlock_t *pBlock = &p->mUnknown560;
     int found = 0;
     PlyrInfo_t *pTarget;
     Vec2_t delta;

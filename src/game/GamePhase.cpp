@@ -15,7 +15,7 @@
 #include "game/LevelWallInfo.h"
 #include "game/LevelData.h"
 #include "game/PlyrCollide.h"
-#include "game/Object_800EA284.h"
+#include "game/PlyrCollideObject.h"
 #include "game/ScrmPlayResult.h"
 #include "game/Vec2Distance.h"
 #include "game/TurboState.h"
@@ -37,7 +37,7 @@
 #include "game/MiniGameC.h"
 #include "game/PenaltyEvent.h"
 #include "game/PenaltyState.h"
-#include "game/Entry_80219044.h"
+#include "game/UISTextEntry.h"
 #include "game/QuarterEndPhase.h"
 #include "game/FELoop.h"
 #include "game/InGame.h"
@@ -92,7 +92,7 @@
 #include "engine/dslist.h"
 #include "engine/MemAlloc.h"
 #include "engine/llquat.h"
-#include "game/Item_80097440.h"
+#include "game/CatchAnimEntry.h"
 #include "game/ResOpenDevice.h"
 #include "game/ResLoad.h"
 #include "game/LevelSurface.h"
@@ -128,9 +128,9 @@
 #include "game/PenaltySituation.h"
 #include "game/Vec2Add.h"
 #include "game/PlyrNameTag.h"
-#include "game/fn_801F40F4.h"
+#include "game/SndPatchOpts.h"
 #include "game/GameInfo.h"
-#include "game/Block_800DE3B0.h"
+#include "game/AnimAlignState.h"
 
 /* Two 8-byte records whose word +4 AnimPlaybackStop decrements. */
 struct AnimPlaybackSlot_t {
@@ -194,7 +194,7 @@ extern AnmsSceneParams_t _Anms_sPreviewParams;
 extern int _Anms_aiPinnedPlayers[14];
 extern AnimPlaybackSlot_t _AnimPlayback_aSlots[2];
 extern Record_80097518 _CatchAnim_aStateLists[3];
-extern Entry_80219044 _Celebration_sReplayArg;
+extern UISTextEntry_t _Celebration_sReplayArg;
 extern StadiumCallbacks_t _Stadium_sCallbacks;
 extern StadiumState_t _Stadium_sState;
 
@@ -222,8 +222,8 @@ extern PlyrInfo_t *_Gamebreaker_apTintedPlayers[2][2];
 extern int _Gamebreaker_aUnusedBss[6];
 extern GamebreakerSceneState_t _GamebreakerScene_sState;
 extern FeatAward_t _GameEnd_sFeatAward;
-extern Entry_80219044 _GameEnd_sFeatNameArg;
-extern Entry_80219044 _GameEnd_sFeatTextArg;
+extern UISTextEntry_t _GameEnd_sFeatNameArg;
+extern UISTextEntry_t _GameEnd_sFeatTextArg;
 extern int (*_PlyrHand_apHandlers[6])(AnimFileStateAnimList_t *pTable, unsigned short key, void *pRecord,
                               AnimChannel_t *pEntries, PlyrSlot_t *p, unsigned int phase);
 extern AnimBlendList _PlyrHand_sBlendList;
@@ -292,7 +292,7 @@ struct AnimPlaybackSys_t {
     AnimPlayback_t mUnknown10[2];
 };
 
-typedef Item_80097440 Item_8009A63C;
+typedef CatchAnimEntry_t Item_8009A63C;
 
 extern "C" {
 int Crc32Update(const void *p, int size, int seed);
@@ -637,7 +637,7 @@ extern CelebrationBlockFns_t _Celebration_sReplayBlockEntry;
 }
 
 extern "C" {
-extern Entry_80219044 _Celebration_sReplayArg;
+extern UISTextEntry_t _Celebration_sReplayArg;
 }
 
 extern "C" {
@@ -2206,11 +2206,11 @@ extern FeatAward_t _GameEnd_sFeatAward;
 }
 
 extern "C" {
-extern Entry_80219044 _GameEnd_sFeatNameArg;
+extern UISTextEntry_t _GameEnd_sFeatNameArg;
 }
 
 extern "C" {
-extern Entry_80219044 _GameEnd_sFeatTextArg;
+extern UISTextEntry_t _GameEnd_sFeatTextArg;
 }
 
 extern "C" {
@@ -3181,7 +3181,7 @@ struct PlyrContactCandidate_t {
     PlyrContactPlayers_t mPlayers;
     PlyrContactPlay_t *mpPlay;
     unsigned short mKey;
-    Snapshot_801718E8 mSnapshot;
+    PlyrContactSnapshot_t mSnapshot;
 };
 
 extern "C" {
@@ -5098,8 +5098,8 @@ void GameEventFlagsShutdown(void);
 }
 
 extern "C" {
-void PlayerActionAnimBuildAlignCommand(PlyrInfo_t *p, Block_800DE3B0 *pBlock, int key, void *pData, int angle,
-                 Entry_800DE51C *pRecord);
+void PlayerActionAnimBuildAlignCommand(PlyrInfo_t *p, AnimAlignState_t *pBlock, int key, void *pData, int angle,
+                 AnimAlignNode_t *pRecord);
 }
 
 extern "C" {
@@ -5135,7 +5135,7 @@ extern float _PlyrSwing_fSwing5Damping;
 }
 
 extern "C" {
-void PlayerActionAnimUpdatePairAlign(PlyrInfo_t *p, Block_800DE3B0 *pBlock);
+void PlayerActionAnimUpdatePairAlign(PlyrInfo_t *p, AnimAlignState_t *pBlock);
 }
 
 extern "C" {
@@ -5291,11 +5291,11 @@ extern float _PlyrContact_fDiveReachScale;
 }
 
 extern "C" {
-extern float lbl_803ED6B4;
+extern float gPlyrContactTackleAngle;
 }
 
 extern "C" {
-extern float lbl_803ED6BC;
+extern float gPlyrContactTackleDist;
 }
 
 extern "C" {
@@ -5739,7 +5739,7 @@ extern "C" int CatchIsBallNotFreeFlight(PlyrInfo_t *p, Ball_t *pBall);
 
 extern "C" int CatchIsNearSidelineFacingOut(PlyrInfo_t *p);
 
-extern "C" void CatchAnimSetupSlide(PlyrInfo_t *p, Item_80097440 *pItem, Vec2_t *pTarget, Vec3_t *pPos, float time, int *pTurn, Ball_t *pBall);
+extern "C" void CatchAnimSetupSlide(PlyrInfo_t *p, CatchAnimEntry_t *pItem, Vec2_t *pTarget, Vec3_t *pPos, float time, int *pTurn, Ball_t *pBall);
 
 extern "C" float CatchAnimComputeTiming(PlyrInfo_t *p, int handle, Ball_t *pBall, float *pScale, int *pTurn);
 
@@ -7617,7 +7617,7 @@ extern "C" void GameBreakExit(void);
 
 extern "C" int PlyrAnimPathHitsWall(PlyrInfo_t *p, int skip, unsigned short key, int index, PlyrContactCommand_t *pRecord, Vec3_t *pPoint, int angle);
 
-extern "C" void PlayerActionAnimStartStateAlign(PlyrInfo_t *p, Block_800DE3B0 *pBlock, int key);
+extern "C" void PlayerActionAnimStartStateAlign(PlyrInfo_t *p, AnimAlignState_t *pBlock, int key);
 
 extern "C" void PlyrAnimStartStateWithArgs(PlyrInfo_t *p, int a, int index, int value, int flag);
 
@@ -7773,7 +7773,7 @@ extern "C" void GameInfoSetTeamScore(int team, int value);
 
 extern "C" int GameInfoGetTeamToid(int team);
 
-extern "C" void PlyrModelAddTwist(Model_800C8860 *pModel, int angle, int which);
+extern "C" void PlyrModelAddTwist(ObjModelRigPose_t *pModel, int angle, int which);
 
 extern "C" void PlyrTurnCheckReset(PlyrInfo_t *p);
 
@@ -7979,13 +7979,13 @@ extern "C" int PlyrContactQueryPairRecords(PlyrContactQuery_t *p, PlyrContactRec
 
 extern "C" void PlyrContactApplyRecord(PlyrInfo_t *p, PlyrContactRecord_t *pRecord);
 
-extern "C" void PlyrContactClearHit(Object_800CE674 *p);
+extern "C" void PlyrContactClearHit(PlyrContactHit_t *p);
 
-extern "C" void PlyrContactClearFoul(Object_800CE674 *p);
+extern "C" void PlyrContactClearFoul(PlyrContactHit_t *p);
 
-extern "C" int PlyrContactGetHitIndex(Object_800CE674 *p);
+extern "C" int PlyrContactGetHitIndex(PlyrContactHit_t *p);
 
-extern "C" float PlyrContactGetHitSpeed(Object_800CE674 *p);
+extern "C" float PlyrContactGetHitSpeed(PlyrContactHit_t *p);
 
 extern "C" void PlyrContactQueryInit(PlyrContactQuery_t *p);
 
@@ -8288,7 +8288,7 @@ AnmsSceneParams_t _Anms_sPreviewParams;
 int _Anms_aiPinnedPlayers[14];
 AnimPlaybackSlot_t _AnimPlayback_aSlots[2];
 Record_80097518 _CatchAnim_aStateLists[3];
-Entry_80219044 _Celebration_sReplayArg;
+UISTextEntry_t _Celebration_sReplayArg;
 StadiumCallbacks_t _Stadium_sCallbacks;
 StadiumState_t _Stadium_sState;
 PlyrOverlayAnimStateFn_t _PlyrOverlayAnim_apHandlers[11];
@@ -8297,8 +8297,8 @@ PlyrInfo_t *_Gamebreaker_apTintedPlayers[2][2];
 int _Gamebreaker_aUnusedBss[6];
 GamebreakerSceneState_t _GamebreakerScene_sState;
 FeatAward_t _GameEnd_sFeatAward;
-Entry_80219044 _GameEnd_sFeatNameArg;
-Entry_80219044 _GameEnd_sFeatTextArg;
+UISTextEntry_t _GameEnd_sFeatNameArg;
+UISTextEntry_t _GameEnd_sFeatTextArg;
 int (*_PlyrHand_apHandlers[6])(AnimFileStateAnimList_t *pTable, unsigned short key, void *pRecord,
                        AnimChannel_t *pEntries, PlyrSlot_t *p, unsigned int phase);
 AnimBlendList _PlyrHand_sBlendList;

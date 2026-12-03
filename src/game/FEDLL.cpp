@@ -2,7 +2,7 @@
 #include "game/MemPoolDesc.h"
 
 extern "C" {
-extern char lbl_800034A0[];
+void MemCardAllocateIOBuffer(void);
 
 int MemInitHeap(MemPoolDesc_t *pObject);
 int ChallengeGoalCheckMargin(int side, int limit, int flag);
@@ -24,19 +24,19 @@ int FEDLL::Init()
 {
     if (sShutdown) {
         MemShutdownHeap(0x40);
-        MemSnapshotRestore(lbl_800034A0, (char *)ChallengeGoalCheckMargin);
+        MemSnapshotRestore((char *)MemCardAllocateIOBuffer, (char *)ChallengeGoalCheckMargin);
         sShutdown = 0;
     }
     return 1;
 }
 
-/* Copies the code range lbl_800034A0-ChallengeGoalCheckMargin to ARAM, then passes record
-   0x40 to MemInitHeap. */
+/* Copies the code range MemCardAllocateIOBuffer-ChallengeGoalCheckMargin to ARAM, then passes
+   record 0x40 to MemInitHeap. */
 int FEDLL::Shutdown()
 {
     MemPoolDesc_t *pObject = MemPoolGetDesc(0x40);
-    pObject->mUnknown10 = (char *)ChallengeGoalCheckMargin - lbl_800034A0;
-    MemSnapshotSave(lbl_800034A0, (char *)ChallengeGoalCheckMargin);
+    pObject->mUnknown10 = (char *)ChallengeGoalCheckMargin - (char *)MemCardAllocateIOBuffer;
+    MemSnapshotSave((char *)MemCardAllocateIOBuffer, (char *)ChallengeGoalCheckMargin);
     pObject->mUnknown10 = 0x209C0;
     MemInitHeap(pObject);
     sShutdown = 1;

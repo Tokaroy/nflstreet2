@@ -8,20 +8,20 @@
 /* 100-byte block of the player object at +0xB54, copied whole by the
    snapshot functions ReplaySaveGameState / ReplayRestoreGameState. It ends where
    PlyrInfo_t::mRatings starts. */
-struct Block_80039F5C_B54 {
+struct ReplayPlyrBlock_t {
     int mUnknown00[25];
 };
 
 /* The 20 bytes of the player object at +0xBB8 (PlyrInfo_t::mRatings). */
-struct Block_80039F5C_BB8 {
+struct ReplayPlyrRatings_t {
     short mRatings[10];
 };
 
 /* Snapshot of both teams' player blocks and some game state, saved by
    ReplaySaveGameState and restored by ReplayRestoreGameState. */
 struct ReplayGameState_t {
-    Block_80039F5C_B54 mUnknown000[2][7];
-    Block_80039F5C_BB8 mUnknown578[2][7];
+    ReplayPlyrBlock_t mUnknown000[2][7];
+    ReplayPlyrRatings_t mUnknown578[2][7];
     int mUnknown690;
     int mUnknown694;
     FieldPoint_t mUnknown698;

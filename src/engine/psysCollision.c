@@ -23,10 +23,10 @@ static void _calcGroundCollision(ParticleSysObj_t *pObj, PsysParticle_t *pPartic
     }
 }
 
-static void _calcPlaneCollision(ParticleSysObj_t *pObj, PsysParticle_t *pParticle, Vec3_801DE1E0 *pNormal, float distance)
+static void _calcPlaneCollision(ParticleSysObj_t *pObj, PsysParticle_t *pParticle, Vector3_t *pNormal, float distance)
 {
-    Vec3_801DE1E0 push;
-    Vec3_801DE1E0 bounce;
+    Vector3_t push;
+    Vector3_t bounce;
     float depth;
     float speed;
 

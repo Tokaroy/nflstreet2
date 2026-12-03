@@ -6,7 +6,7 @@
 /* Colour ramp key (16 bytes). */
 typedef struct ColorRampNode_t {
     float mT;
-    Vec3_801DE1E0 mColor;
+    Vector3_t mColor;
 } ColorRampNode_t;
 
 /* Colour ramp (0x288 bytes): sorted key pointers into a fixed key pool. */
@@ -26,28 +26,28 @@ typedef struct ColorRampParms_t {
 
 /* Emitter shape parameters (0x48 bytes at +0xF4 of a particle system). */
 typedef struct EmitterLine_t {
-    Vec3_801DE1E0 mUnknown00;
-    Vec3_801DE1E0 mUnknown0C;
-    Vec3_801DE1E0 mUnknown18;
+    Vector3_t mUnknown00;
+    Vector3_t mUnknown0C;
+    Vector3_t mUnknown18;
     float mUnknown24;
     float mUnknown28;
-    Vec3_801DE1E0 mUnknown2C;
-    Vec3_801DE1E0 mUnknown38;
+    Vector3_t mUnknown2C;
+    Vector3_t mUnknown38;
     float mUnknown44;
 } EmitterLine_t;
 
 typedef struct EmitterDirected_t {
-    Vec3_801DE1E0 mUnknown00;
-    Vec3_801DE1E0 mUnknown0C;
+    Vector3_t mUnknown00;
+    Vector3_t mUnknown0C;
 } EmitterDirected_t;
 
 typedef struct EmitterCone_t {
-    Vec3_801DE1E0 mUnknown00;
+    Vector3_t mUnknown00;
     float mUnknown0C;
 } EmitterCone_t;
 
 typedef union EmitterParms_t {
-    Vec3_801DE1E0 mPoint;
+    Vector3_t mPoint;
     EmitterDirected_t mCase1;
     EmitterCone_t mCase2;
     EmitterLine_t mCase3;
@@ -55,8 +55,8 @@ typedef union EmitterParms_t {
 
 /* Plane collision parameters (normal, point, distance). */
 typedef struct PsysColPlane_t {
-    Vec3_801DE1E0 mNormal;
-    Vec3_801DE1E0 mPoint;
+    Vector3_t mNormal;
+    Vector3_t mPoint;
     float mDistance;
 } PsysColPlane_t;
 
@@ -71,7 +71,7 @@ typedef union PsysColParms_t {
     unsigned int mWord;
     PsysColGround_t mGround;
     PsysColPlane_t mPlane;
-    Vec3_801DE1E0 mParm[3];
+    Vector3_t mParm[3];
 } PsysColParms_t;
 
 /* Extra collision entry (0x14 bytes at +0x2B8 of a particle system). */
@@ -80,7 +80,7 @@ typedef struct PsysColExt_t {
     union {
         float mHeight;
         struct {
-            Vec3_801DE1E0 mNormal;
+            Vector3_t mNormal;
             float mDistance;
         } mPlane;
     } mData;
@@ -88,10 +88,10 @@ typedef struct PsysColExt_t {
 
 /* Particle record (0x54 bytes). */
 typedef struct PsysParticle_t {
-    Vec3_801DE1E0 mPrevPos;
-    Vec3_801DE1E0 mPos;
-    Vec3_801DE1E0 mVel;
-    Vec3_801DE1E0 mForce;
+    Vector3_t mPrevPos;
+    Vector3_t mPos;
+    Vector3_t mVel;
+    Vector3_t mForce;
     float mUnknown30;
     float mUnknown34;
     unsigned char mActive;
@@ -130,9 +130,9 @@ typedef struct ParticleSysObj_t {
     int mForceType;
     int mUnknown05C;
     int mUnknown060;
-    Vec3_801DE1E0 mUnknown064;
-    Vec3_801DE1E0 mUnknown070;
-    Vec4_801DE1E0 mUnknown07C;
+    Vector3_t mUnknown064;
+    Vector3_t mUnknown070;
+    Vector4_t mUnknown07C;
     ColorRamp_t *mpUnknown08C;
     float mUnknown090;
     float mUnknown094;

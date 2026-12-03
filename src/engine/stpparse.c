@@ -5,7 +5,7 @@
 
 extern "C" {
 
-int SNDI_gettag(Parser_8027823C *tag);
+int SNDI_gettag(SNDTAGINFO *tag);
 
 static SndEnvStage_t snddefaultenvelope = {0x7FFFFFFF, 127};
 
@@ -16,7 +16,7 @@ int SNDI_parsetimbre(char **cursor, SNDIPATCHHEADER *header)
     int sampleValues[0x2E];
     unsigned char *samplePayloads[0x2E];
     int azimuths[6] = { 0 };
-    Parser_8027823C tag;
+    SNDTAGINFO tag;
     int i;
     int more;
 

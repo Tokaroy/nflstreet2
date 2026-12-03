@@ -7560,7 +7560,7 @@
           "end": "0x8004EE18"
         },
         {
-          "symbol": "OnImpulse__20PhysCollisionHandlerP9RigidBodyUiT1UiP13Vec3_801DE1E0N25",
+          "symbol": "OnImpulse__20PhysCollisionHandlerP9RigidBodyUiT1UiP9Vector3_tN25",
           "start": "0x8004EE18",
           "end": "0x8004F20C"
         },

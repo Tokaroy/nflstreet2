@@ -6,13 +6,13 @@
 
 extern "C" {
 
-int SNDI_gettag(Parser_8027823C *tag);
+int SNDI_gettag(SNDTAGINFO *tag);
 int SND_attrsetdef(SndSampleAttr_t *attr);
 
 void SNDI_patchtohdr(BankVer_t *bank, unsigned char *patch, SndSampleFormat_t *format, SndSampleAttr_t *attr,
                      SndSampleDesc_t *desc, unsigned char *isStream)
 {
-    Parser_8027823C tag;
+    SNDTAGINFO tag;
     int channel;
     int dataBlockCount = 0;
     int flags = 0x200;

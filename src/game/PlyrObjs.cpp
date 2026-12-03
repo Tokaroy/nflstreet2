@@ -263,7 +263,7 @@ void PlyrObjsClipShadowToLevel(PlyrObj_t *object, Point2_t *axis, int angle) {
   PlyrPoseGetBoneTransform(object, 26, first, 0);
   first[2] = (first[2] + center[2]) * 0.5f;
   float radius = fabsf(1.0f / MathTan(angle)) * first[2];
-  Projection_8003BA10 *p = &object->mUnknown4256;
+  PlyrShadow_t *p = &object->mUnknown4256;
   radius += Vec2Distance(p->mPoints[0], p->mPoints[2]);
   for (unsigned char i = 0; i < regions->mUnknown128; ++i) {
     Point2_t a, b, mid;
@@ -298,11 +298,11 @@ void PlyrObjsClipShadowQuad(PlyrObj_t *object, float *center, Point2_t *axis,
     return;
   unsigned char i = 0;
   float height = MathTan(angle);
-  Projection_8003BA10 *p = &object->mUnknown4256;
+  PlyrShadow_t *p = &object->mUnknown4256;
   scale *= 0.7142857313156128f;
   float shift = scale / height;
   int accepted = 0;
-  Clip_8003BFCC *out = &p->mRecords[p->mUnknown672];
+  PlyrShadowClip_t *out = &p->mRecords[p->mUnknown672];
   out->mCount = 0;
   shiftedA.mX = a->mX;
   shiftedA.mY = a->mY;
@@ -708,7 +708,7 @@ int PlyrObjsCreatePlayers(int owner, int mode) {
     PlayerCursorOpen(&object, 0, mode ? 0x54415453 : 0x454D4147);
     PlyrObjsSetHeadSkeletons();
     unsigned int order[14], keys[14];
-    Creation_8003D378 init;
+    PlyrObjsCreateInfo_t init;
     init.mInit.mUnknown00 = 0;
     init.mInit.mUnknown02 = 1;
     init.mInit.mUnknown04 = (int)_PlyrObjs_pBodySkel;

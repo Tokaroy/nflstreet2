@@ -4,7 +4,7 @@
 #include "engine/tmlib.h"
 
 /* The node pool the materials are allocated from. */
-static Pool_801C750C *_TMMaterialList_pNodes = 0;
+static struct NodePool_t *_TMMaterialList_pNodes = 0;
 
 static TMMaterial_t *_TMMaterialListAllocNode(TMMaterial_t *pMaterial)
 {

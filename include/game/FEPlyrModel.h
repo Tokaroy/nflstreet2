@@ -5,7 +5,7 @@
 #include "game/PlyrObj.h"
 
 /* Argument of MotionClear, MotionIntegrate and MotionApplyInput. */
-struct Object_800B267C {
+struct FEPlyrMotion_t {
     float mUnknown0;
     float mUnknown4;
     float mUnknown8;
@@ -29,7 +29,7 @@ struct FEPlyrModel_t {
     char mUnknown10[2];
     int mUnknown12;
     char mUnknown16[408];
-    Object_800B267C mUnknown424;
+    FEPlyrMotion_t mUnknown424;
     char mUnknown464[44];
     float mUnknown508;
     char mUnknown512[16];

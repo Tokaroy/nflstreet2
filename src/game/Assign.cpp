@@ -41,7 +41,7 @@
 #include "game/Vec2Distance.h"
 #include "game/SyncRandGetRange.h"
 #include "game/SyncStateRegister.h"
-#include "game/Record_800DB60C.h"
+#include "game/PlayerActionArmState.h"
 #include "game/AnimStCalls.h"
 #include "game/AnimChanStartAnim.h"
 #include "game/PreSnapPhase.h"
@@ -645,11 +645,11 @@ float PlayerGetActionScale(int kind, PlyrInfo_t *p);
 }
 
 extern "C" {
-void PlyrContactClearHit(Object_800CE674 *p);
+void PlyrContactClearHit(PlyrContactHit_t *p);
 }
 
 extern "C" {
-void PlyrContactClearFoul(Object_800CE674 *p);
+void PlyrContactClearFoul(PlyrContactHit_t *p);
 }
 
 extern "C" {
@@ -2478,7 +2478,7 @@ struct PlyrHitImpactState_t {
     unsigned char mUnknown29;
     unsigned char mUnknown30;
     unsigned char mUnknown31;
-    Record_800DB60C mUnknown32;
+    PlayerActionArmState_t mUnknown32;
     unsigned char mUnknown56;
     unsigned char mUnknown57;
     unsigned char mUnknown58;
@@ -2585,11 +2585,11 @@ int PlyrContactRatePath(int mode, PlyrInfo_t *p);
 }
 
 extern "C" {
-int PlyrContactGetHitIndex(Object_800CE674 *p);
+int PlyrContactGetHitIndex(PlyrContactHit_t *p);
 }
 
 extern "C" {
-float PlyrContactGetHitSpeed(Object_800CE674 *p);
+float PlyrContactGetHitSpeed(PlyrContactHit_t *p);
 }
 
 extern "C" {
@@ -16617,7 +16617,7 @@ extern "C" void PlyrTrackTargetPickSteer(PlyrInfo_t *p, PlyrInfo_t *pTarget, Ply
 extern "C" void PlyrTrackTargetTryPush(PlyrInfo_t *p)
 {
     int found = 0;
-    Block_80170374 *pBlock = &p->mUnknown560;
+    PlyrCollideBlock_t *pBlock = &p->mUnknown560;
     PlyrInfo_t *pCarrier;
     PlyrInfo_t *pOther;
     FieldPoint_t delta;
@@ -17780,7 +17780,7 @@ extern "C" int PlyrStumbleInput(PlyrInfo_t *p)
 
     PlyrCtrlReadInput(p, &input);
     if (input.mUnknown95 & 64) {
-        PlayerActionAnimPitchTryStart((Record_800DB60C *)&((AssignRunLegState_t *)&p->mUnknown336)->mUnknown20, p);
+        PlayerActionAnimPitchTryStart((PlayerActionArmState_t *)&((AssignRunLegState_t *)&p->mUnknown336)->mUnknown20, p);
     } else {
         PlyrCtrlNonCarrierSwitchInput(p);
     }
@@ -18744,7 +18744,7 @@ extern "C" int PlyrHitStrikeUpdate(PlyrInfo_t *p)
 {
     PlyrHitStrikeState_t *state = (PlyrHitStrikeState_t *)&p->mUnknown336;
     int result = 0;
-    Object_800CE674 *pAnim = &p->mUnknown1240;
+    PlyrContactHit_t *pAnim = &p->mUnknown1240;
     PlyrInfo_t *pOther = PlyrRefGetPlayer(&state->mRef);
 
     if (state->mUnknown14 == 1) {
@@ -18935,7 +18935,7 @@ extern "C" int PlyrHitImpactUpdate(PlyrInfo_t *p)
 {
     int result = 0;
     PlyrHitImpactUpdateView_t *state = (PlyrHitImpactUpdateView_t *)&p->mUnknown336;
-    Object_800CE674 *pAnim = &p->mUnknown1240;
+    PlyrContactHit_t *pAnim = &p->mUnknown1240;
     PlyrHitStrikeSpeedView_t *pOtherState = 0;
     PlyrInfo_t *pOther = PlyrRefGetPlayer(&state->mRef);
     PlyrStateMsg_t message;

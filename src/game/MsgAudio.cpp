@@ -9,7 +9,7 @@
 #include "game/SndgMusic.h"
 #include "game/GameOptions.h"
 #include "game/ResOpenDevice.h"
-#include "game/fn_801F40F4.h"
+#include "game/SndPatchOpts.h"
 #include "game/UISProcessHint.h"
 
 struct OptAudioArgs_t {

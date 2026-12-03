@@ -2027,7 +2027,7 @@ static const Category_8005AB04 _InGameScreens_aLeaderCategories[11] = {
 };
 extern int _InGameScreens_aHudOffsets[4];
 extern const char *_InGameScreens_apRewardFormats[9];
-extern const float lbl_803ED6A4,lbl_803ED6A8;
+extern const float gGamebreakerLevel1Frac,gGamebreakerLevel2Frac;
 void GamebreakerCheckEarned(void);
 void PlyrCtrlCountTeamPads(int side);
 int GameTextGetHomeTeam(void);
@@ -2118,8 +2118,8 @@ void InGameRewardGetTexts(int *pResult,MenuText_t **pNames);
 void InGameHudOpen(int *pList, int *pValues, MenuArg_t *pNames, int *pScores, int *pZero, int *pModes, int *pState, int *pFlags, int *pEnabled, int *pLast)
 {
     if (ChallengeIsActive()) {
-        if (ChalGetCurrent()->mUnknown1C3) { StyleTrackerSetMeterFraction(0, lbl_803ED6A4, 0); GamebreakerCheckEarned(); }
-        if (ChalGetCurrent()->mUnknown1C2) { StyleTrackerSetMeterFraction(1, lbl_803ED6A4, 0); GamebreakerCheckEarned(); }
+        if (ChalGetCurrent()->mUnknown1C3) { StyleTrackerSetMeterFraction(0, gGamebreakerLevel1Frac, 0); GamebreakerCheckEarned(); }
+        if (ChalGetCurrent()->mUnknown1C2) { StyleTrackerSetMeterFraction(1, gGamebreakerLevel1Frac, 0); GamebreakerCheckEarned(); }
     }
     PlyrCtrlCountTeamPads(0); PlyrCtrlCountTeamPads(1);
     InGameGetPadOrder(pList);
@@ -2140,11 +2140,11 @@ void InGameHudOpen(int *pList, int *pValues, MenuArg_t *pNames, int *pScores, in
     *pEnabled = GamebreakerIsDisabled() == 0;
     if (*pEnabled == 1) {
         for (int i = 0; i < 2; i++) {
-            if (StyleTrackerGetMeterFraction(i) >= lbl_803ED6A8) pModes[i] = 2;
-            else if (StyleTrackerGetMeterFraction(i) >= lbl_803ED6A4) pModes[i] = 1;
+            if (StyleTrackerGetMeterFraction(i) >= gGamebreakerLevel2Frac) pModes[i] = 2;
+            else if (StyleTrackerGetMeterFraction(i) >= gGamebreakerLevel1Frac) pModes[i] = 1;
             else pModes[i] = 0;
             HudSetGameBreakerLevel((unsigned char)i, (unsigned char)pModes[i]);
-            if (StyleTrackerGetMeterFraction(i) >= lbl_803ED6A4) HudSetGameBreakerHalf((unsigned char)i, 2);
+            if (StyleTrackerGetMeterFraction(i) >= gGamebreakerLevel1Frac) HudSetGameBreakerHalf((unsigned char)i, 2);
             else HudSetGameBreakerHalf((unsigned char)i, 1);
         }
     }

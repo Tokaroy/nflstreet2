@@ -8,12 +8,12 @@ extern "C" {
 void rsflc(int count, float *src, float *dst, int *pos, void *phase, unsigned int stepHi,
            unsigned int stepLo);
 
-void SFILTER_rsfsetpitch(Node_80279D90 *node, int value)
+void SFILTER_rsfsetpitch(SndFilterNode_t *node, int value)
 {
     ((SndRsfState_t *)node)->m1C = value;
 }
 
-int SFILTER_rsf(Node_80279D90 *node, int count, float *a, float *b, int flag)
+int SFILTER_rsf(SndFilterNode_t *node, int count, float *a, float *b, int flag)
 {
     SndRsfState_t *s = (SndRsfState_t *)node;
     float *in = a;
@@ -99,7 +99,7 @@ int SFILTER_rsf(Node_80279D90 *node, int count, float *a, float *b, int flag)
     return count;
 }
 
-void SFILTER_rsfinit(Node_80279D90 *node, int a, int b)
+void SFILTER_rsfinit(SndFilterNode_t *node, int a, int b)
 {
     SndRsfState_t *s = (SndRsfState_t *)node;
     int i;

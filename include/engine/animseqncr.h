@@ -1,5 +1,5 @@
-#ifndef ENGINE_FN_801C065C_H
-#define ENGINE_FN_801C065C_H
+#ifndef ENGINE_ANIMSEQNCR_H
+#define ENGINE_ANIMSEQNCR_H
 
 #ifdef __cplusplus
 extern "C" {

@@ -14,15 +14,15 @@ public:
 /* Point-to-point joint between two bodies. */
 class PointConstraint : public Constraint {
 public:
-    PointConstraint(RigidBody *pBodyA, RigidBody *pBodyB, Vec3_801DE1E0 *pAnchorA,
-                   Vec3_801DE1E0 *pAnchorB);
+    PointConstraint(RigidBody *pBodyA, RigidBody *pBodyB, Vector3_t *pAnchorA,
+                   Vector3_t *pAnchorB);
     virtual void Solve(float dt);
     virtual ~PointConstraint();
 
     RigidBody *mpBodyA;
-    Vec3_801DE1E0 mAnchorA;
+    Vector3_t mAnchorA;
     RigidBody *mpBodyB;
-    Vec3_801DE1E0 mAnchorB;
+    Vector3_t mAnchorB;
 };
 
 #endif

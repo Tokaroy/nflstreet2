@@ -4,7 +4,7 @@
 
 extern "C" {
 
-int SNDCTRL_filteradd(int handle, Desc_80276798 *desc)
+int SNDCTRL_filteradd(int handle, SNDFILTERDEF *desc)
 {
     int index;
 

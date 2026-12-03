@@ -5,7 +5,7 @@
 
 extern "C" {
 
-int SFILTER_hpfFIR8(Node_80279D90 *node, int count, float *a, float *b, int flag)
+int SFILTER_hpfFIR8(SndFilterNode_t *node, int count, float *a, float *b, int flag)
 {
     int n;
 
@@ -21,7 +21,7 @@ int SFILTER_hpfFIR8(Node_80279D90 *node, int count, float *a, float *b, int flag
     return n;
 }
 
-int SFILTER_createHPFFIR8(Node_80279D90 *node)
+int SFILTER_createHPFFIR8(SndFilterNode_t *node)
 {
     node->m8 = 0;
     node->mC = 0;
@@ -34,7 +34,7 @@ int SFILTER_createHPFFIR8(Node_80279D90 *node)
     return 0;
 }
 
-void SFILTER_modifyHPFFIR8(Node_80279D90 *node, int *params)
+void SFILTER_modifyHPFFIR8(SndFilterNode_t *node, int *params)
 {
     ((SndHpfState_t *)node)->m1C.m34 = (float)(params[0] >> 7) / (float)(params[1] >> 8);
     calcFIRCoeffs(&((SndHpfState_t *)node)->m1C, 3);

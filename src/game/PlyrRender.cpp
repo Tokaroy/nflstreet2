@@ -22,7 +22,7 @@ struct PlyrRenderSlot_t {
     unsigned int mUnknown4;
     unsigned int mUnknown8;
     void *mpUnknown12;
-    Block_8003DEC4 *mpUnknown16;
+    PlyrRenderLodModel_t *mpUnknown16;
     void *mpUnknown20;
     void *mpUnknown24;
     void *mpUnknown28;
@@ -137,7 +137,7 @@ PlyrRenderPart_t _PlyrRender_aParts[56] = {
 static unsigned char _PlyrRender_aJointFlags[30] = {0};
 
 static PlyrRenderSlot_t _PlyrRender_aSlots[14];
-static Record_8020F2C4 _PlyrRender_BlendModel;
+static PlyrRenderModel_t _PlyrRender_BlendModel;
 static char _PlyrRender_aBlendBuffer[16];
 static char _PlyrRender_aShadowTexLib[40];
 
@@ -217,16 +217,16 @@ void ObjSetPriority(void *a, PlyrObj_t *pPlayer, int b);
 void ResLoadToBuffer(void *a, int b, int c);
 void ResUnLoad(void *a, int b);
 void *ResGetSize(void *a, int b);
-void TMModelReset(Record_8020F2C4 *p);
+void TMModelReset(PlyrRenderModel_t *p);
 void TMModelClone(void *pDst, void *pSrc);
-void TMModelRemapMaterials(Record_8020F2C4 *p, PlyrRenderPartTable_t *pRef);
-void TMModelResetChannels(Record_8020F2C4 *p);
-void TMModelAllocChannels(Record_8020F2C4 *p);
-void TMModelFreeChannels(Record_8020F2C4 *p);
+void TMModelRemapMaterials(PlyrRenderModel_t *p, PlyrRenderPartTable_t *pRef);
+void TMModelResetChannels(PlyrRenderModel_t *p);
+void TMModelAllocChannels(PlyrRenderModel_t *p);
+void TMModelFreeChannels(PlyrRenderModel_t *p);
 void TMMaterialListSetMatDefs(void *p, void *q);
 void TMRenderReset(void);
-void TMRenderBindModel(Record_8020F2C4 *p);
-void TMRenderBindClusterObj(Joints_8003DEC4 *p);
+void TMRenderBindModel(PlyrRenderModel_t *p);
+void TMRenderBindClusterObj(PlyrClusterObj_t *p);
 void TMRenderBindTexture(int a, int b, int c);
 void TMRenderBindMaterialList(void *p);
 void TMRenderSetBlendMode(int a);
@@ -246,22 +246,22 @@ int TMBlendSetWeightsFloat(float *p, int a);
 void TMBlendBegin(void *p);
 void TMBlendFlushBuffer(void);
 void TMBlendEnd(void);
-void TMBlendBindModel2(Record_8020F2C4 *pDst, Record_8020F2C4 *pSrc);
+void TMBlendBindModel2(PlyrRenderModel_t *pDst, PlyrRenderModel_t *pSrc);
 int TMBlendGeomAll(void);
 void Vec3Lerp(PlyrRenderVec3_t *pOut, float *pA, float *pB, float t);
 void ModelBlendInit(void *p, void *q, int a);
 void ModelBlendFree(void *p);
 void ModelBlendUpdate(void *p, short *pValues, int count);
-void ModelClusterBuildMatrices(void *pModel, Joints_8003DEC4 *pJoints, void *pPose, unsigned int mask);
-void ModelClusterBuildMatricesSlerp(void *pModel, Joints_8003DEC4 *pJoints, void *pPose, unsigned int mask, unsigned char *pFlags);
-void ModelClusterInit(Joints_8003DEC4 *p, int a, int b);
-void ModelClusterFree(Joints_8003DEC4 *p);
+void ModelClusterBuildMatrices(void *pModel, PlyrClusterObj_t *pJoints, void *pPose, unsigned int mask);
+void ModelClusterBuildMatricesSlerp(void *pModel, PlyrClusterObj_t *pJoints, void *pPose, unsigned int mask, unsigned char *pFlags);
+void ModelClusterInit(PlyrClusterObj_t *p, int a, int b);
+void ModelClusterFree(PlyrClusterObj_t *p);
 void ModelClusterBeginPose(void);
 void ModelSwapSetState(void *p, int index, int value);
 void ModelLodInstancesInit(void);
 void ModelLodInstancesShutdown(void);
-void ModelLodAddInstance(Lod_802341C4 *p);
-void ModelLodRemoveInstance(Lod_802341C4 *p);
+void ModelLodAddInstance(PlyrModelLodInst_t *p);
+void ModelLodRemoveInstance(PlyrModelLodInst_t *p);
 void ModelLodBalance(int a);
 void ModelSetMaterialLib(PlyrRenderPartTable_t *p);
 void ModelTexDescBindModel(void *p, void *pModel, ModelTexSlot_t *pDescs);
@@ -271,16 +271,16 @@ void ModelMaterialListFree(void *p);
 void ModelFloatArrayAlloc(void *p, int a);
 void ModelFloatArrayFree(void *p);
 void ModelFloatArraySetMode(void *p, int a);
-void ModelPacketSetDirty(Part_8003DEC4 *p, int a);
-void ModelPacketInit(Part_8003DEC4 *p, int a);
-void ModelPacketFree(Part_8003DEC4 *p);
-void ModelPacketSetModel(Part_8003DEC4 *p, void *pModel);
-void ModelPacketSetBlendModel(Part_8003DEC4 *p, void *pModel);
-void ModelPacketDraw(int a, Part_8003DEC4 *p, int b);
-void ModelPacketSetClusterObj(Part_8003DEC4 *p, Joints_8003DEC4 *pJoints);
-void ModelPacketSetFloatArray(Part_8003DEC4 *p, void *q);
-void ModelPacketSetMaterialList(Part_8003DEC4 *p, int a, void *q);
-void ModelPacketSetMode(Part_8003DEC4 *p, int a);
+void ModelPacketSetDirty(PlyrModelPacket_t *p, int a);
+void ModelPacketInit(PlyrModelPacket_t *p, int a);
+void ModelPacketFree(PlyrModelPacket_t *p);
+void ModelPacketSetModel(PlyrModelPacket_t *p, void *pModel);
+void ModelPacketSetBlendModel(PlyrModelPacket_t *p, void *pModel);
+void ModelPacketDraw(int a, PlyrModelPacket_t *p, int b);
+void ModelPacketSetClusterObj(PlyrModelPacket_t *p, PlyrClusterObj_t *pJoints);
+void ModelPacketSetFloatArray(PlyrModelPacket_t *p, void *q);
+void ModelPacketSetMaterialList(PlyrModelPacket_t *p, int a, void *q);
+void ModelPacketSetMode(PlyrModelPacket_t *p, int a);
 int LLLightLoadSetTinted(int a, float r, float g, float b);
 void LLLightLoadDirectional(int a, PlyrRenderVec3_t *pScale, void *p);
 int LLFogEnable(int a);
@@ -832,7 +832,7 @@ unsigned int PlyrRenderGetHideFlags(PlyrObj_t *pPlayer)
     return flags;
 }
 
-void PlyrRenderInitPart(Part_8003DEC4 *pPart, int a, Joints_8003DEC4 *pJoints, void *pContext)
+void PlyrRenderInitPart(PlyrModelPacket_t *pPart, int a, PlyrClusterObj_t *pJoints, void *pContext)
 {
     ModelPacketInit(pPart, a);
     ModelPacketSetClusterObj(pPart, pJoints);
@@ -840,7 +840,7 @@ void PlyrRenderInitPart(Part_8003DEC4 *pPart, int a, Joints_8003DEC4 *pJoints, v
     ModelPacketSetMode(pPart, 10);
 }
 
-void PlyrHeadInitFacePart(Part_8003DEC4 *pPart, void *pContext, PlyrObj_t *pPlayer)
+void PlyrHeadInitFacePart(PlyrModelPacket_t *pPart, void *pContext, PlyrObj_t *pPlayer)
 {
     ModelPacketInit(pPart, 0);
     ModelPacketSetClusterObj(pPart, &pPlayer->mUnknown4064[1]);
@@ -1091,7 +1091,7 @@ void PlyrRenderShutdown(void)
     }
 }
 
-void PlyrRenderInitPlayer(PlyrObj_t *pPlayer, Creation_8003D378 *pInit)
+void PlyrRenderInitPlayer(PlyrObj_t *pPlayer, PlyrObjsCreateInfo_t *pInit)
 {
     PlyrModelData_t *pModel;
     unsigned int i;
@@ -1334,7 +1334,7 @@ void PlyrRenderDrawShadows(void)
     GXSetCurrentMtx(0);
     for (; i < PlyrObjsGetCount(); i++) {
         PlyrObj_t *pPlayer = PlyrObjsGet(i);
-        Projection_8003BA10 *pShadow = &pPlayer->mUnknown4256;
+        PlyrShadow_t *pShadow = &pPlayer->mUnknown4256;
 
         if (pShadow->mUnknown673) {
             unsigned char r;
@@ -1392,14 +1392,14 @@ void PlyrRenderDrawClippedShadows(void)
     GXLoadPosMtxImm(m, 0);
     GXSetCurrentMtx(0);
     for (; i < PlyrObjsGetCount(); i++) {
-        Projection_8003BA10 *pShadow = &PlyrObjsGet(i)->mUnknown4256;
+        PlyrShadow_t *pShadow = &PlyrObjsGet(i)->mUnknown4256;
         unsigned char k;
 
         if (!pShadow->mUnknown673) {
             continue;
         }
         for (k = 0; k < pShadow->mUnknown672; k++) {
-            Clip_8003BFCC *pClip = &pShadow->mRecords[k];
+            PlyrShadowClip_t *pClip = &pShadow->mRecords[k];
             unsigned char r;
             unsigned char g;
             unsigned char b;

@@ -53,9 +53,9 @@ int PlayAlignHasSlots(PlayBookPlay_t *pRecord);
 int ScrmGetSnapOffense(void);
 static const unsigned int _SndgEvent_aCrowdEvents[4] = {5, 10, 12, 15};
 extern float gPlyrMoveFwdSpeed;
-extern unsigned char lbl_803EA6EC;
-extern unsigned char lbl_803EA6F8;
-extern unsigned int lbl_803EA6E0;
+extern unsigned char _SndgEvent_bFullVolume;
+extern unsigned char _SndgEvent_bMusicMode7;
+extern unsigned int _SndgEvent_uCrowdEventStep;
 void SndgEventCycleCrowdBanks(void);
 void SndgEventCycleBanks145(void);
 void SndgEventLoadFormationBank(void);
@@ -94,39 +94,39 @@ void Vec2Sub(void *out, void *a, void *b);
 int SyncRandBitPoolNew(int a, int b);
 int SyncRandBitPoolDraw(int handle);
 void SyncRandBitPoolDelete(int handle);
-extern unsigned char lbl_802D63D0[];
+extern unsigned char _SndgEvent_auGroupVariant[];
 static const unsigned char _SndgEvent_aSfxGroups[][2] = {
     {0x44, 4}, {0x66, 2}, {0x4C, 2}, {0x48, 4}, {0x50, 4}, {0x54, 4},
     {0x58, 4}, {0x5C, 4}, {0x60, 4}, {0x64, 2}, {0x4E, 2},
 };
 static Vec3_t _SndgEvent_DelayedPos;
-extern int lbl_803EA6C0;
-extern unsigned char lbl_803EA6C4;
-extern unsigned char lbl_803EA6C5;
-extern unsigned char lbl_803EA6C6;
-extern unsigned char lbl_803EA6C7;
-extern unsigned char lbl_803EA6C8;
-extern unsigned char lbl_803EA6C9;
-extern unsigned char lbl_803EA6CA;
-extern unsigned char lbl_803EA6CF;
-extern unsigned char lbl_803EA6D0;
-extern unsigned char lbl_803EA6D1;
-extern unsigned char lbl_803EA6D2;
-extern unsigned char lbl_803EA6D3;
-extern unsigned char lbl_803EA6D4;
-extern unsigned char lbl_803EA6D5;
-extern unsigned char lbl_803EA6D6;
-extern unsigned char lbl_803EA6D7;
-extern unsigned char lbl_803EA6D8;
-extern unsigned char lbl_803EA6DB;
-extern unsigned char lbl_803EA6DC;
-extern unsigned char lbl_803EA6E4;
-extern unsigned char lbl_803EA6E5;
-extern int lbl_803EA6E8;
-extern unsigned int lbl_803EA6F0;
-extern int lbl_803EA6F4;
-extern unsigned char lbl_803EA6FA;
-extern unsigned char lbl_803EA6FB;
+extern int _SndgEvent_iPatchHandle;
+extern unsigned char _SndgEvent_uCrowdBankA;
+extern unsigned char _SndgEvent_uCrowdBankB;
+extern unsigned char _SndgEvent_uCrowdExtraBank;
+extern unsigned char _SndgEvent_uBank77Step;
+extern unsigned char _SndgEvent_uLevelBankStep;
+extern unsigned char _SndgEvent_uBank145StepA;
+extern unsigned char _SndgEvent_uBank145StepB;
+extern unsigned char _SndgEvent_uLightHitVariant;
+extern unsigned char _SndgEvent_uHeavyHitVariant;
+extern unsigned char _SndgEvent_uFootstepVariant;
+extern unsigned char _SndgEvent_uTackleHeavyVariant;
+extern unsigned char _SndgEvent_uTackleMediumVariant;
+extern unsigned char _SndgEvent_uTackleLightVariant;
+extern unsigned char _SndgEvent_uUnusedVariant;
+extern unsigned char _SndgEvent_uSfx18Variant;
+extern unsigned char _SndgEvent_uSfx24Variant;
+extern unsigned char _SndgEvent_uDelayedSfxVariant;
+extern unsigned char _SndgEvent_uSfx66Variant;
+extern unsigned char _SndgEvent_uTeamBankVariant;
+extern unsigned char _SndgEvent_bEvent117;
+extern unsigned char _SndgEvent_uBankCycleStep;
+extern int _SndgEvent_iDelayedTime;
+extern unsigned int _SndgEvent_uReplaySfxStep;
+extern int _SndgEvent_iCrowdReloadMode;
+extern unsigned char _SndgEvent_bBankCycling;
+extern unsigned char _SndgEvent_bCrowdBankToggle;
 static int _SndgEvent_iCrowdBankPool;
 static int _SndgEvent_iRandomPool1;
 static int _SndgEvent_iFormationPoolLarge;
@@ -141,12 +141,12 @@ static int _SndgEvent_iRandomPool8;
 void SndgSfxSetVolume(int index, int value, unsigned char volume);
 int SndgSfxPlay(int index, Vec3_t *p);
 
-extern unsigned char lbl_803EA6CC;
-extern unsigned char lbl_803EA6CD;
-extern unsigned char lbl_803EA6CE;
-extern unsigned char lbl_803EA6F9;
-extern unsigned char lbl_803EA6D9;
-extern unsigned char lbl_803EA6DA;
+extern unsigned char _SndgEvent_bInit;
+extern unsigned char _SndgEvent_bPostRecords;
+extern unsigned char _SndgEvent_bCrowdCycle;
+extern unsigned char _SndgEvent_bMusicHold;
+extern unsigned char _SndgEvent_uSfx34Variant;
+extern unsigned char _SndgEvent_uSfx35Variant;
 
 int SndgEventPlaySfx34(Vec3_t *p);
 int SndgEventPlaySfx35(Vec3_t *p);
@@ -156,7 +156,7 @@ void SndgEventSetCrowdCycle(int value);
 
 void SndgEventInit(void)
 {
-    lbl_803EA6CC = lbl_803EA6CD = 1;
+    _SndgEvent_bInit = _SndgEvent_bPostRecords = 1;
 }
 
 void SndgEventShutdown(void)
@@ -235,8 +235,8 @@ void SndgEventProcess(AudmonEvent_t *p)
         PlyrObj_t *pose = (PlyrObj_t *)player->mpUnknown4;
         if (pose && pose->mUnknown972) value = ((LevelSurface_t *)pose->mUnknown972)->mSurface;
         int state = StadiumGetVenue();
-        lbl_803EA6D1 = (lbl_803EA6D1 + 1) % 2;
-        SndgSfxPlay(lbl_803EA6D1 + SndgEventGetFootstepSfx(state, value), &p->mPos);
+        _SndgEvent_uFootstepVariant = (_SndgEvent_uFootstepVariant + 1) % 2;
+        SndgSfxPlay(_SndgEvent_uFootstepVariant + SndgEventGetFootstepSfx(state, value), &p->mPos);
         break;
     }
     case 101: SndgEventPlaySfx34(&p->mPos); break;
@@ -254,7 +254,7 @@ void SndgEventProcess(AudmonEvent_t *p)
             SndgSfxPlay(104, &p->mPos);
         } else {
             unsigned char volume;
-            if (lbl_803EA6EC) volume = 100;
+            if (_SndgEvent_bFullVolume) volume = 100;
             else {
                 unsigned int scaled = p->mUnknown10.mValue * 4;
                 if (scaled > 24) volume = (unsigned char)(scaled > 100 ? 100 : scaled);
@@ -281,7 +281,7 @@ void SndgEventProcess(AudmonEvent_t *p)
             SndgSfxPlay(110, &p->mPos);
         } else {
             unsigned char volume;
-            if (lbl_803EA6EC) volume = 100;
+            if (_SndgEvent_bFullVolume) volume = 100;
             else {
                 unsigned int scaled = p->mUnknown10.mValue * 4;
                 if (scaled > 24) volume = (unsigned char)(scaled > 100 ? 100 : scaled);
@@ -320,7 +320,7 @@ void SndgEventProcess(AudmonEvent_t *p)
             SndgSfxPlay(110, &p->mPos);
         } else {
             unsigned char volume;
-            if (lbl_803EA6EC) volume = 100;
+            if (_SndgEvent_bFullVolume) volume = 100;
             else {
                 unsigned int scaled = p->mUnknown10.mValue * 4;
                 if (scaled > 24) volume = (unsigned char)(scaled > 100 ? 100 : scaled);
@@ -371,7 +371,7 @@ void SndgEventProcess(AudmonEvent_t *p)
         if (SndgAmbObjExists(6, (unsigned char)SndgAmbObjFindSlot(6, p->mUnknown18))) SndgSoundObjControl(6, 2, &p->mPos, 0, 0);
         else SndgSoundObjControl(6, 1, &p->mPos, 0, 0);
         break;
-    case 44: lbl_803EA6EC = 1; break;
+    case 44: _SndgEvent_bFullVolume = 1; break;
     case 46: SndgEventQueueDelayed(&p->mPos); break;
     case 96: if (p->mUnknown10.mValue <= 4) SndgEventPlayVariant18(&p->mPos); break;
     case 22: SndgSfxPlay(132, 0); break;
@@ -390,8 +390,8 @@ void SndgEventProcess(AudmonEvent_t *p)
     case 18: SndgSfxPlay(58, &p->mPos); break;
     case 125:
         if (MiniGameGetType()) {
-            lbl_803EA6E5 = (lbl_803EA6E5 + 1) % 4;
-            switch (lbl_803EA6E5) {
+            _SndgEvent_uBankCycleStep = (_SndgEvent_uBankCycleStep + 1) % 4;
+            switch (_SndgEvent_uBankCycleStep) {
             case 0: SndgEventCycleCrowdBanks(); break;
             case 1: SndgEventCycleBanks145(); SndgEventCycleBanks77(); break;
             case 2: SndgEventCycleCrowdBanks(); SndgEventLoadLevelBank(); break;
@@ -426,11 +426,11 @@ void SndgEventProcess(AudmonEvent_t *p)
         int id;
         if (a->mUnknown560.mUnknown28 > gPlyrMoveFwdSpeed * 3144.409912109375f ||
             b->mUnknown560.mUnknown28 > gPlyrMoveFwdSpeed * 3144.409912109375f || GamebreakerSceneIsRunning()) {
-            lbl_803EA6D0 = (lbl_803EA6D0 + 1) % 3;
-            id = lbl_803EA6D0 + 15;
+            _SndgEvent_uHeavyHitVariant = (_SndgEvent_uHeavyHitVariant + 1) % 3;
+            id = _SndgEvent_uHeavyHitVariant + 15;
         } else {
-            lbl_803EA6CF = (lbl_803EA6CF + 1) % 3;
-            id = lbl_803EA6CF + 12;
+            _SndgEvent_uLightHitVariant = (_SndgEvent_uLightHitVariant + 1) % 3;
+            id = _SndgEvent_uLightHitVariant + 12;
         }
         unsigned char volume;
         pos = &a->mMotion.mPos;
@@ -449,20 +449,20 @@ void SndgEventProcess(AudmonEvent_t *p)
         break;
     case 140:
         SndgSituationReset();
-        lbl_803EA6E8 = -1;
-        lbl_803EA6EC = lbl_803EA6F8 = 0;
+        _SndgEvent_iDelayedTime = -1;
+        _SndgEvent_bFullVolume = _SndgEvent_bMusicMode7 = 0;
         break;
     case 144: SndgSfxPlay(1, &p->mPos); break;
     case 157: {
         PlyrInfo_t *player = PlyrRefGetPlayer(&p->mUnknown0);
         if (MiniGameGetType() != 1) {
-            if (!lbl_803EA6F9) SndgMusicSetMode(9);
-            else lbl_803EA6F9 = 0;
+            if (!_SndgEvent_bMusicHold) SndgMusicSetMode(9);
+            else _SndgEvent_bMusicHold = 0;
             SndgCrowdTriggerEvent(5, player->mIdBytes[2]);
-        } else if (lbl_803EA6CE) {
+        } else if (_SndgEvent_bCrowdCycle) {
             SndgEventSetCrowdCycle(0);
-            lbl_803EA6E0 = (lbl_803EA6E0 + 1) % 4;
-            SndgCrowdTriggerEvent(_SndgEvent_aCrowdEvents[lbl_803EA6E0], player->mIdBytes[2]);
+            _SndgEvent_uCrowdEventStep = (_SndgEvent_uCrowdEventStep + 1) % 4;
+            SndgCrowdTriggerEvent(_SndgEvent_aCrowdEvents[_SndgEvent_uCrowdEventStep], player->mIdBytes[2]);
         }
         break;
     }
@@ -470,26 +470,26 @@ void SndgEventProcess(AudmonEvent_t *p)
         SndgSfxPlay(64, &p->mPos);
         if (MiniGameGetType()) {
             PlyrInfo_t *player = PlyrRefGetPlayer(&p->mUnknown0);
-            if (!lbl_803EA6F9) SndgMusicSetMode(7);
+            if (!_SndgEvent_bMusicHold) SndgMusicSetMode(7);
             SndgCrowdTriggerEvent(6, player->mIdBytes[2]);
-            lbl_803EA6F8 = 1;
+            _SndgEvent_bMusicMode7 = 1;
         }
         break;
     case 105:
         if (MiniGameGetType()) {
             PlyrInfo_t *player = PlyrRefGetPlayer(&p->mUnknown0);
             // FAKEMATCH: the hold flag is cleared in both arms instead of once after the if; same stores
-            if (!lbl_803EA6F9 || SndgMusicGetMode() == 7) {
+            if (!_SndgEvent_bMusicHold || SndgMusicGetMode() == 7) {
                 SndgMusicSetMode(8);
-                lbl_803EA6F9 = 0;
-            } else lbl_803EA6F9 = 0;
+                _SndgEvent_bMusicHold = 0;
+            } else _SndgEvent_bMusicHold = 0;
             SndgCrowdTriggerEvent(7, player->mIdBytes[2]);
-            lbl_803EA6F8 = 0;
+            _SndgEvent_bMusicMode7 = 0;
         }
         break;
     case 175:
-        lbl_803EA6D4 = (lbl_803EA6D4 + 1) % 2;
-        SndgSfxPlay(lbl_803EA6D4 + 10, &p->mPos);
+        _SndgEvent_uTackleLightVariant = (_SndgEvent_uTackleLightVariant + 1) % 2;
+        SndgSfxPlay(_SndgEvent_uTackleLightVariant + 10, &p->mPos);
         break;
     case 43: SndgEventPlayVariant24(&p->mPos); break;
     case 37: {
@@ -502,22 +502,22 @@ void SndgEventProcess(AudmonEvent_t *p)
         if (((unsigned int)state <= 1 || state == 3 || state == 5 || state == 7) &&
             ((unsigned int)previous <= 1 || previous == 3 || previous == 5 || previous == 7)) {
             if (!((float)amount <= gPlyrMoveFwdSpeed * 12577.6396484375f)) {
-                lbl_803EA6D2 = (lbl_803EA6D2 + 1) % 2;
-                id = lbl_803EA6D2 + 6;
+                _SndgEvent_uTackleHeavyVariant = (_SndgEvent_uTackleHeavyVariant + 1) % 2;
+                id = _SndgEvent_uTackleHeavyVariant + 6;
             } else if ((float)amount > gPlyrMoveFwdSpeed * 3144.409912109375f) {
-                lbl_803EA6D3 = (lbl_803EA6D3 + 1) % 2;
-                id = lbl_803EA6D3 + 8;
+                _SndgEvent_uTackleMediumVariant = (_SndgEvent_uTackleMediumVariant + 1) % 2;
+                id = _SndgEvent_uTackleMediumVariant + 8;
             } else {
-                lbl_803EA6D4 = (lbl_803EA6D4 + 1) % 2;
-                id = lbl_803EA6D4 + 10;
+                _SndgEvent_uTackleLightVariant = (_SndgEvent_uTackleLightVariant + 1) % 2;
+                id = _SndgEvent_uTackleLightVariant + 10;
             }
         } else {
             if (!((float)amount <= gPlyrMoveFwdSpeed * 12577.6396484375f)) {
-                lbl_803EA6D3 = (lbl_803EA6D3 + 1) % 2;
-                id = lbl_803EA6D3 + 8;
+                _SndgEvent_uTackleMediumVariant = (_SndgEvent_uTackleMediumVariant + 1) % 2;
+                id = _SndgEvent_uTackleMediumVariant + 8;
             } else {
-                lbl_803EA6D4 = (lbl_803EA6D4 + 1) % 2;
-                id = lbl_803EA6D4 + 10;
+                _SndgEvent_uTackleLightVariant = (_SndgEvent_uTackleLightVariant + 1) % 2;
+                id = _SndgEvent_uTackleLightVariant + 10;
             }
         }
         SndgSfxPlay(id, &p->mPos);
@@ -541,9 +541,9 @@ void SndgEventProcess(AudmonEvent_t *p)
     case 139:
         SndgEventSetSfx5Volume(50);
         SndgAmbObjStop(4, (unsigned char)p->mUnknown18);
-        if (lbl_803EA6F8) {
+        if (_SndgEvent_bMusicMode7) {
             SndgMusicSetMode(8);
-            lbl_803EA6F8 = 0;
+            _SndgEvent_bMusicMode7 = 0;
         }
         break;
     case 14: case 21: case 38: case 71: case 91: case 93: case 99: case 111: case 121: case 122: break;
@@ -557,15 +557,15 @@ void SndgEventProcessInPlay(AudmonEvent_t *p)
 {
     if (!ScrmGetDown()) return;
     switch (p->mType) {
-    case 117: lbl_803EA6E4 = 1; break;
+    case 117: _SndgEvent_bEvent117 = 1; break;
     case 118: SyncRandGetRange(1, 2); break;
     case 116: {
         unsigned char side = ((unsigned char *)&p->mUnknown10)[3];
         if (GameModeTypeGet() == 11 && MiniGameGetType() == 15) break;
         if (side != ScrmGetOffenseTeam()) break;
         if (SndgSfxIsPlaying(66) || SndgSfxIsPlaying(67)) break;
-        lbl_803EA6DB = (lbl_803EA6DB + 1) % 2;
-        if (lbl_803EA6DB == 0) SndgSfxPlay(66, 0);
+        _SndgEvent_uSfx66Variant = (_SndgEvent_uSfx66Variant + 1) % 2;
+        if (_SndgEvent_uSfx66Variant == 0) SndgSfxPlay(66, 0);
         else SndgSfxPlay(67, 0);
         break;
     }
@@ -580,45 +580,45 @@ void SndgEventProcessInPlay(AudmonEvent_t *p)
 
 void SndgEventCycleCrowdBanks(void)
 {
-    if (!lbl_803EA6FA) return;
-    if (lbl_803EA6FB) {
+    if (!_SndgEvent_bBankCycling) return;
+    if (_SndgEvent_bCrowdBankToggle) {
         unsigned char id;
         int busy;
         do {
-            lbl_803EA6C4 = (lbl_803EA6C4 + 1) % 30;
-            id = lbl_803EA6C4;
+            _SndgEvent_uCrowdBankA = (_SndgEvent_uCrowdBankA + 1) % 30;
+            id = _SndgEvent_uCrowdBankA;
             busy = SndgIsBankIndexLoaded(4, id);
         } while (busy);
         SndgRequestBank(3, id, 0);
-        lbl_803EA6FB = busy;
+        _SndgEvent_bCrowdBankToggle = busy;
     } else {
         unsigned char id;
         do {
-            lbl_803EA6C5 = (lbl_803EA6C5 + 1) % 30;
-            id = lbl_803EA6C5;
+            _SndgEvent_uCrowdBankB = (_SndgEvent_uCrowdBankB + 1) % 30;
+            id = _SndgEvent_uCrowdBankB;
         } while (SndgIsBankIndexLoaded(3, id));
         SndgRequestBank(4, id, 0);
-        lbl_803EA6FB = 1;
+        _SndgEvent_bCrowdBankToggle = 1;
     }
-    lbl_803EA6C6 = (lbl_803EA6C6 + 1) % 10;
-    SndgRequestBank(5, lbl_803EA6C6 + 30, 0);
+    _SndgEvent_uCrowdExtraBank = (_SndgEvent_uCrowdExtraBank + 1) % 10;
+    SndgRequestBank(5, _SndgEvent_uCrowdExtraBank + 30, 0);
 }
 
 void SndgEventCycleBanks145(void)
 {
-    if (!lbl_803EA6FA) return;
-    if ((lbl_803EA6D6 + 1) % 6 <= 2) {
+    if (!_SndgEvent_bBankCycling) return;
+    if ((_SndgEvent_uSfx18Variant + 1) % 6 <= 2) {
         int id;
         do {
-            lbl_803EA6C9 = (lbl_803EA6C9 + 1) % 10;
-            id = lbl_803EA6C9 + 145;
+            _SndgEvent_uBank145StepA = (_SndgEvent_uBank145StepA + 1) % 10;
+            id = _SndgEvent_uBank145StepA + 145;
         } while (SndgIsBankIndexLoaded(14, id));
         SndgRequestBank(13, id, 0);
     } else {
         int id;
         do {
-            lbl_803EA6CA = (lbl_803EA6CA + 1) % 10;
-            id = lbl_803EA6CA + 145;
+            _SndgEvent_uBank145StepB = (_SndgEvent_uBank145StepB + 1) % 10;
+            id = _SndgEvent_uBank145StepB + 145;
         } while (SndgIsBankIndexLoaded(13, id));
         SndgRequestBank(14, id, 0);
     }
@@ -626,7 +626,7 @@ void SndgEventCycleBanks145(void)
 
 void SndgEventLoadFormationBank(void)
 {
-    if (!lbl_803EA6FA) return;
+    if (!_SndgEvent_bBankCycling) return;
     PlayBookFormation_t *p = PlayBookGetFormation(ScrmGetDefenseTeam());
     unsigned int count = 0;
     for (int i = 0; i < 7; ++i) {
@@ -643,16 +643,16 @@ void SndgEventLoadFormationBank(void)
 
 void SndgEventCycleBanks77(void)
 {
-    if (lbl_803EA6FA) {
-        lbl_803EA6C7 = (lbl_803EA6C7 + 1) % 5;
-        SndgRequestBank(7, lbl_803EA6C7 + 77, 0);
+    if (_SndgEvent_bBankCycling) {
+        _SndgEvent_uBank77Step = (_SndgEvent_uBank77Step + 1) % 5;
+        SndgRequestBank(7, _SndgEvent_uBank77Step + 77, 0);
     }
 }
 
 void SndgEventLoadLevelBank(void)
 {
     int base = 118;
-    if (lbl_803EA6FA) {
+    if (_SndgEvent_bBankCycling) {
         switch (StadiumGetVenue()) {
         case 3: base = 133; break;
         case 9: base = 121; break;
@@ -666,8 +666,8 @@ void SndgEventLoadLevelBank(void)
         // FAKEMATCH: case 1 repeats the initial base 118 and leaves no compare in the target; it only shapes the dispatch tree
         case 1: base = 118; break;
         }
-        lbl_803EA6C8 = (lbl_803EA6C8 + 1) % 3;
-        SndgRequestBank(8, base + lbl_803EA6C8, 0);
+        _SndgEvent_uLevelBankStep = (_SndgEvent_uLevelBankStep + 1) % 3;
+        SndgRequestBank(8, base + _SndgEvent_uLevelBankStep, 0);
     }
 }
 
@@ -678,16 +678,16 @@ void SndgEventSetReplayKind(int value)
 void SndgEventReloadCrowdBanks(void)
 {
     if (!SndgIsInit()) return;
-    if (lbl_803EA6FA) {
-        switch (lbl_803EA6F4) {
+    if (_SndgEvent_bBankCycling) {
+        switch (_SndgEvent_iCrowdReloadMode) {
         case 0: {
             SndgNullUpdate();
             unsigned char id;
-            lbl_803EA6C4 = SyncRandBitPoolDraw(_SndgEvent_iCrowdBankPool);
-            id = lbl_803EA6C4;
+            _SndgEvent_uCrowdBankA = SyncRandBitPoolDraw(_SndgEvent_iCrowdBankPool);
+            id = _SndgEvent_uCrowdBankA;
             while (SndgIsBankIndexLoaded(3, id)) {
-                lbl_803EA6C4 = SyncRandBitPoolDraw(_SndgEvent_iCrowdBankPool);
-                id = lbl_803EA6C4;
+                _SndgEvent_uCrowdBankA = SyncRandBitPoolDraw(_SndgEvent_iCrowdBankPool);
+                id = _SndgEvent_uCrowdBankA;
             }
             if (MiniGameGetType()) {
                 while (!SndgIsBankReady(3)) {
@@ -696,11 +696,11 @@ void SndgEventReloadCrowdBanks(void)
                 }
             }
             SndgRequestBank(3, id, 0);
-            lbl_803EA6C5 = SyncRandBitPoolDraw(_SndgEvent_iCrowdBankPool);
-            id = lbl_803EA6C5;
+            _SndgEvent_uCrowdBankB = SyncRandBitPoolDraw(_SndgEvent_iCrowdBankPool);
+            id = _SndgEvent_uCrowdBankB;
             while (SndgIsBankIndexLoaded(4, id)) {
-                lbl_803EA6C5 = SyncRandBitPoolDraw(_SndgEvent_iCrowdBankPool);
-                id = lbl_803EA6C5;
+                _SndgEvent_uCrowdBankB = SyncRandBitPoolDraw(_SndgEvent_iCrowdBankPool);
+                id = _SndgEvent_uCrowdBankB;
             }
             if (MiniGameGetType()) {
                 while (!SndgIsBankReady(4)) {
@@ -714,7 +714,7 @@ void SndgEventReloadCrowdBanks(void)
         case 1: case 2: SndgNullUpdate(); break;
         }
     }
-    lbl_803EA6F4 = 3;
+    _SndgEvent_iCrowdReloadMode = 3;
 }
 
 void SndgEventOnReplayCase1(void)
@@ -735,14 +735,14 @@ void SndgEventLoadTeamBanks(void)
         PlyrInfo_t *p = PlyrGet(side, index);
         if (!p->mUnknown2914) { value = p->mUnknown2912; break; }
     }
-    lbl_803EA6DC = (lbl_803EA6DC + 1) % 3;
+    _SndgEvent_uTeamBankVariant = (_SndgEvent_uTeamBankVariant + 1) % 3;
     int id, other;
     if (!ScrmGetOffenseTeam()) {
-        if (value <= 2) { id = lbl_803EA6DC + 85; other = lbl_803EA6DC + 100; }
-        else { id = lbl_803EA6DC + 82; other = lbl_803EA6DC + 94; }
+        if (value <= 2) { id = _SndgEvent_uTeamBankVariant + 85; other = _SndgEvent_uTeamBankVariant + 100; }
+        else { id = _SndgEvent_uTeamBankVariant + 82; other = _SndgEvent_uTeamBankVariant + 94; }
     } else {
-        if (value <= 2) { id = lbl_803EA6DC + 91; other = lbl_803EA6DC + 112; }
-        else { id = lbl_803EA6DC + 88; other = lbl_803EA6DC + 106; }
+        if (value <= 2) { id = _SndgEvent_uTeamBankVariant + 91; other = _SndgEvent_uTeamBankVariant + 112; }
+        else { id = _SndgEvent_uTeamBankVariant + 88; other = _SndgEvent_uTeamBankVariant + 106; }
     }
     SndgRequestBank(2, id, 0);
     SndgRequestBank(16, other, 0);
@@ -776,7 +776,7 @@ void SndgEventPostRecord(void *record)
     pos.mX = p->mUnknownC;
     pos.mY = p->mUnknown10;
     pos.mZ = 0.0f;
-    if (lbl_803EA6CD) AudmonEventPostId((unsigned short)(p->mUnknown14 + 137), &pos, p->mUnknown0, p->mUnknown4, p->mUnknown8, 0);
+    if (_SndgEvent_bPostRecords) AudmonEventPostId((unsigned short)(p->mUnknown14 + 137), &pos, p->mUnknown0, p->mUnknown4, p->mUnknown8, 0);
 }
 
 void SndgEventInitRandom(void)
@@ -790,18 +790,18 @@ void SndgEventInitRandom(void)
     _SndgEvent_iRandomPool6 = SyncRandBitPoolNew(1, 3);
     _SndgEvent_iRandomPool7 = SyncRandBitPoolNew(1, 10);
     _SndgEvent_iRandomPool8 = SyncRandBitPoolNew(1, 13);
-    lbl_803EA6C5 = 1;
-    lbl_803EA6CF = 0;
-    lbl_803EA6D0 = 0;
-    lbl_803EA6D1 = 0;
-    lbl_803EA6D2 = 0;
-    lbl_803EA6D3 = 0;
-    lbl_803EA6D4 = 0;
-    lbl_803EA6D5 = 0;
-    lbl_803EA6E5 = 0;
-    lbl_803EA6C4 = 0;
-    lbl_803EA6DB = 0;
-    lbl_803EA6DC = 0;
+    _SndgEvent_uCrowdBankB = 1;
+    _SndgEvent_uLightHitVariant = 0;
+    _SndgEvent_uHeavyHitVariant = 0;
+    _SndgEvent_uFootstepVariant = 0;
+    _SndgEvent_uTackleHeavyVariant = 0;
+    _SndgEvent_uTackleMediumVariant = 0;
+    _SndgEvent_uTackleLightVariant = 0;
+    _SndgEvent_uUnusedVariant = 0;
+    _SndgEvent_uBankCycleStep = 0;
+    _SndgEvent_uCrowdBankA = 0;
+    _SndgEvent_uSfx66Variant = 0;
+    _SndgEvent_uTeamBankVariant = 0;
 }
 
 void SndgEventFreeRandom(void)
@@ -819,7 +819,7 @@ void SndgEventFreeRandom(void)
 
 void SndgEventUpdatePatch(void)
 {
-    if (lbl_803EA6C0 != 0x7FFFFFFF && SndPatchOver(lbl_803EA6C0)) lbl_803EA6C0 = 0x7FFFFFFF;
+    if (_SndgEvent_iPatchHandle != 0x7FFFFFFF && SndPatchOver(_SndgEvent_iPatchHandle)) _SndgEvent_iPatchHandle = 0x7FFFFFFF;
 }
 
 void SndgEventNull(void)
@@ -828,37 +828,37 @@ void SndgEventNull(void)
 
 void SndgEventPlayReplaySfx(int id)
 {
-    SndgSfxPlayVolume(lbl_803EA6F0 + id, 0, 127);
-    if (++lbl_803EA6F0 > 2) lbl_803EA6F0 = 2;
+    SndgSfxPlayVolume(_SndgEvent_uReplaySfxStep + id, 0, 127);
+    if (++_SndgEvent_uReplaySfxStep > 2) _SndgEvent_uReplaySfxStep = 2;
 }
 
 int SndgEventPlayVariant18(Vec3_t *pos)
 {
     unsigned int step = SyncRandGetRange(1, 2) + 1;
-    lbl_803EA6D6 = (lbl_803EA6D6 + step) % 6;
-    return SndgSfxPlay(lbl_803EA6D6 + 18, pos);
+    _SndgEvent_uSfx18Variant = (_SndgEvent_uSfx18Variant + step) % 6;
+    return SndgSfxPlay(_SndgEvent_uSfx18Variant + 18, pos);
 }
 
 int SndgEventPlayVariant24(Vec3_t *pos)
 {
     unsigned int step = SyncRandGetRange(1, 2) + 1;
-    lbl_803EA6D7 = (lbl_803EA6D7 + step) % 4;
-    return SndgSfxPlay(lbl_803EA6D7 + 24, pos);
+    _SndgEvent_uSfx24Variant = (_SndgEvent_uSfx24Variant + step) % 4;
+    return SndgSfxPlay(_SndgEvent_uSfx24Variant + 24, pos);
 }
 
 void SndgEventUpdateDelayed(void)
 {
-    if (lbl_803EA6E8 > 0 && SysGetSystemTime() >= (unsigned int)lbl_803EA6E8) {
-        lbl_803EA6D8 = (lbl_803EA6D8 + 1) % 6;
-        lbl_803EA6E8 = -1;
-        SndgSfxPlay(lbl_803EA6D8 + 28, &_SndgEvent_DelayedPos);
+    if (_SndgEvent_iDelayedTime > 0 && SysGetSystemTime() >= (unsigned int)_SndgEvent_iDelayedTime) {
+        _SndgEvent_uDelayedSfxVariant = (_SndgEvent_uDelayedSfxVariant + 1) % 6;
+        _SndgEvent_iDelayedTime = -1;
+        SndgSfxPlay(_SndgEvent_uDelayedSfxVariant + 28, &_SndgEvent_DelayedPos);
     }
 }
 
 void SndgEventQueueDelayed(Vec3_t *pos)
 {
-    if (lbl_803EA6E8 == -1) {
-        lbl_803EA6E8 = SysGetSystemTime() + 6;
+    if (_SndgEvent_iDelayedTime == -1) {
+        _SndgEvent_iDelayedTime = SysGetSystemTime() + 6;
         _SndgEvent_DelayedPos.mX = pos->mX;
         _SndgEvent_DelayedPos.mY = pos->mY;
         _SndgEvent_DelayedPos.mZ = pos->mZ;
@@ -867,31 +867,31 @@ void SndgEventQueueDelayed(Vec3_t *pos)
 
 int SndgEventPlaySfx34(Vec3_t *p)
 {
-    lbl_803EA6D9 = 0;
+    _SndgEvent_uSfx34Variant = 0;
     return SndgSfxPlay(34, p);
 }
 
 int SndgEventPlaySfx35(Vec3_t *p)
 {
-    lbl_803EA6DA = 0;
+    _SndgEvent_uSfx35Variant = 0;
     return SndgSfxPlay(35, p);
 }
 
 void SndgEventSetSfx34Volume(void)
 {
-    SndgSfxSetVolume(lbl_803EA6D9 + 34, 100, 0);
+    SndgSfxSetVolume(_SndgEvent_uSfx34Variant + 34, 100, 0);
 }
 
 int SndgEventPlayGroup(int id, Vec3_t *pos)
 {
-    if (++lbl_802D63D0[id] >= _SndgEvent_aSfxGroups[id][1]) lbl_802D63D0[id] = 0;
-    return SndgSfxPlay(_SndgEvent_aSfxGroups[id][0] + lbl_802D63D0[id], pos);
+    if (++_SndgEvent_auGroupVariant[id] >= _SndgEvent_aSfxGroups[id][1]) _SndgEvent_auGroupVariant[id] = 0;
+    return SndgSfxPlay(_SndgEvent_aSfxGroups[id][0] + _SndgEvent_auGroupVariant[id], pos);
 }
 
 int SndgEventPlayGroupVolume(int id, Vec3_t *pos, unsigned int volume)
 {
-    if (++lbl_802D63D0[id] >= _SndgEvent_aSfxGroups[id][1]) lbl_802D63D0[id] = 0;
-    int sound = _SndgEvent_aSfxGroups[id][0] + lbl_802D63D0[id];
+    if (++_SndgEvent_auGroupVariant[id] >= _SndgEvent_aSfxGroups[id][1]) _SndgEvent_auGroupVariant[id] = 0;
+    int sound = _SndgEvent_aSfxGroups[id][0] + _SndgEvent_auGroupVariant[id];
     return SndgSfxPlayVolume(sound, pos, (unsigned char)((volume * SndgSfxGetVolume(sound)) / 100));
 }
 
@@ -961,12 +961,12 @@ int SndgEventGetSurfaceSfx(int value)
 
 void SndgEventSetCrowdCycle(int value)
 {
-    lbl_803EA6CE = value;
+    _SndgEvent_bCrowdCycle = value;
 }
 
 void SndgEventSetMusicHold(int value)
 {
-    lbl_803EA6F9 = value;
+    _SndgEvent_bMusicHold = value;
 }
 
 }

@@ -6,10 +6,10 @@
 
 extern "C" {
 
-Pool_801C750C *DSNewNodeHandler(int a, int count, int size, void *pMemory);
-int DSDelNodeHandler(Pool_801C750C *pPool);
-void *DSNewNode(Pool_801C750C *pPool);
-void DSDelNode(Pool_801C750C *pPool, void *pElement);
+struct NodePool_t *DSNewNodeHandler(int a, int count, int size, void *pMemory);
+int DSDelNodeHandler(struct NodePool_t *pPool);
+void *DSNewNode(struct NodePool_t *pPool);
+void DSDelNode(struct NodePool_t *pPool, void *pElement);
 
 /* Byte offset of element (x, y) in a buffer of 8x4-byte tiles laid out
    tilesPerRow to a row. */

@@ -9,7 +9,7 @@
 #include "engine/tdbext.h"
 #include "engine/dbutil.h"
 #include "engine/TDbLoad.h"
-#include "engine/cu_80229270.h"
+#include "engine/dbmodules.h"
 
 #include "engine/DbNiomModeFuncs.h"
 #include "engine/llmemory.h"
@@ -56,7 +56,7 @@ extern int TDbQryGetCount(int ref, unsigned short *pCount);
 extern int DbCacheDeleteRows(int id, int a, int b);
 extern int TDbExists(int db);
 extern int TDbTblExists(int db, int tbl);
-extern int TDbTblColEnum(int db, int tbl, TDbColInfo_801F9AB8 *pCols, unsigned int *pCount);
+extern int TDbTblColEnum(int db, int tbl, TDbColInfo_t *pCols, unsigned int *pCount);
 extern int TDbTblColExists(int db, int tbl, int col);
 int DbTatsCopyTblDestroy(int db, int tbl);
 int DbLoadConferenceIds(void);
@@ -827,7 +827,7 @@ int DbMttsInsertTeamRow(int key, int unused, int col, int value, int index)
 
 int DbMttsBuildColumnList(int db, TDbColLiteral_t **ppCols, unsigned char *pCount)
 {
-    TDbColInfo_801F9AB8 aInfo[254];
+    TDbColInfo_t aInfo[254];
     unsigned int count;
     int status;
     int hasP;

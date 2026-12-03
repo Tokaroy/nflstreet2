@@ -222,7 +222,7 @@ extern "C" void PlayCallStartHuddleScene(void)
 }
 
 // FAKEMATCH: never-called inline helper; only the strings are evidenced
-static inline const char *_StrippedPrompts_80296BAC(int defense, int count)
+static inline const char *_PlayCallGetPickPrompt(int defense, int count)
 {
     if (!defense)
         return "Offense pick a play!";
@@ -657,7 +657,7 @@ extern "C" void PlayCallClearTeamPicked(void)
 }
 
 // FAKEMATCH: never-called inline helper; it stands in for the .data table that this unit does not compile
-static inline const char *_StrippedAbilityNames_80296BF4(int index)
+static inline const char *_PlayCallGetAbilityName(int index)
 {
     switch (index) {
     case 0: return "O-Moves";

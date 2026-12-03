@@ -472,7 +472,7 @@ float PossCalcHitFactor(PlyrInfo_t *p)
     float timing;
     void *pBall = BallGetCurrent();
     unsigned int frames;
-    Block_80170374 *pBlock;
+    PlyrCollideBlock_t *pBlock;
     int unknown;
     int handle;
     int slot;
@@ -1006,7 +1006,7 @@ void PossFumble(PlyrInfo_t *p)
 void PossTryFumble(PlyrInfo_t *p, PlyrInfo_t *pTackler)
 {
     unsigned int chance = 0;
-    Block_801718E8 *pBlock = 0;
+    PlyrContactState_t *pBlock = 0;
     int forced = 0;
 
     if (MiniGameGetType() == 0 && BallGetCurrentHolder() == p && !ScrmIsNotReplay()

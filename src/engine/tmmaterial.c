@@ -3,9 +3,9 @@
 
 #include "engine/tmlib.h"
 
-extern int DSGetNodeHandlerStat(Pool_801C750C *pPool, int a);
+extern int DSGetNodeHandlerStat(struct NodePool_t *pPool, int a);
 
-Pool_801C750C *_TMMaterial_pTexNodes[9];
+struct NodePool_t *_TMMaterial_pTexNodes[9];
 /* The material selected last. */
 static TMMaterial_t *_TMMaterial_pSelect = 0;
 

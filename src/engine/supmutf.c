@@ -5,12 +5,12 @@
 
 extern "C" {
 
-int SFILTER_unpackgetframemtf(Node_80279D90 *node)
+int SFILTER_unpackgetframemtf(SndFilterNode_t *node)
 {
     return ((SndMtSampleUnpackFilter_t *)node)->m20;
 }
 
-int SFILTER_unpackmtf(Node_80279D90 *node, int count, float *a, float *b, int flag)
+int SFILTER_unpackmtf(SndFilterNode_t *node, int count, float *a, float *b, int flag)
 {
     SndMtSampleUnpackFilter_t *decoder;
     int n;
@@ -29,7 +29,7 @@ int SFILTER_unpackmtf(Node_80279D90 *node, int count, float *a, float *b, int fl
     return 1;
 }
 
-void SFILTER_unpackmtfrestore(Node_80279D90 *node)
+void SFILTER_unpackmtfrestore(SndFilterNode_t *node)
 {
     SndMtSampleUnpackFilter_t *decoder;
 
@@ -39,7 +39,7 @@ void SFILTER_unpackmtfrestore(Node_80279D90 *node)
     }
 }
 
-void SFILTER_unpackmtfinit(Node_80279D90 *node, SndUnpackInitParams_t *params)
+void SFILTER_unpackmtfinit(SndFilterNode_t *node, SndUnpackInitParams_t *params)
 {
     SndMtSampleUnpackFilter_t *decoder;
     Snd::MTFSTATE format;

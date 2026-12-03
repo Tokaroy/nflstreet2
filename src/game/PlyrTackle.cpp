@@ -11,11 +11,11 @@
 #include "game/LevelData.h"
 #include "game/PlyrStateMsg.h"
 #include "game/PlyrInfo.h"
-#include "game/Object_800EA284.h"
+#include "game/PlyrCollideObject.h"
 #include "game/ScrmPlayResult.h"
 #include "game/PlyrContactQuery.h"
 #include "game/GameEventRecord.h"
-#include "game/Record_800DB60C.h"
+#include "game/PlayerActionArmState.h"
 #include "game/AudmonEvent.h"
 #include "game/Ball.h"
 #include "game/GamePlayGetMode.h"
@@ -117,11 +117,11 @@ int PlyrCtrlNonCarrierSwitchInput(PlyrInfo_t *p);
 }
 
 extern "C" {
-void PlyrContactClearHit(Object_800CE674 *p);
+void PlyrContactClearHit(PlyrContactHit_t *p);
 }
 
 extern "C" {
-void PlyrContactClearFoul(Object_800CE674 *p);
+void PlyrContactClearFoul(PlyrContactHit_t *p);
 }
 
 extern "C" {
@@ -1901,7 +1901,7 @@ extern "C" int PlyrWaitInput(PlyrInfo_t *p) {
 extern "C" int PlyrTackleIsShallowPath(PlyrInfo_t *p)
 {
     int result = 0;
-    Record_800EA284 *pRecord = p->mpUnknown3092->mpUnknown32;
+    PlyrCollideShape_t *pRecord = p->mpUnknown3092->mpUnknown32;
     float distance = Vec2Distance(&pRecord->mUnknown32, &pRecord->mUnknown16);
     if (distance > 0.0f) {
         result = MathArcTan(fabsf(pRecord->mUnknown32.mZ - pRecord->mUnknown16.mZ) / distance) <= 0x155555;
@@ -3153,7 +3153,7 @@ extern "C" int CarrierMomentumInput(PlyrInfo_t *p) {
     PlyrCtrlInput_t input;
     PlyrCtrlReadInput(p, &input);
     if (input.mUnknown95 & 0x40) {
-        PlayerActionAnimPitchTryStart((Record_800DB60C *)((State_800E9E18 *)&p->mUnknown336)->mUnknown20, p);
+        PlayerActionAnimPitchTryStart((PlayerActionArmState_t *)((State_800E9E18 *)&p->mUnknown336)->mUnknown20, p);
     } else {
         int mode = GamePlayGetMode();
         if (p->mIdBytes[2] == ScrmGetDefenseTeam() || mode == 3
@@ -3202,7 +3202,7 @@ extern "C" int PlyrContactResolve(PlyrInfo_t *p, int angle, int direction) {
     if (!PlyrHitGetOpponent(p))
         busy = 0;
     if (near) {
-        Record_800EA284 *pRecord = p->mpUnknown3092->mpUnknown32;
+        PlyrCollideShape_t *pRecord = p->mpUnknown3092->mpUnknown32;
         if (pRecord->mUnknown8 < 1.0f) {
             if (pRecord->mUnknown32.mZ - pRecord->mUnknown16.mZ < 0.65f)
                 blocked = 1;
@@ -3247,7 +3247,7 @@ extern "C" int PlyrContactResolve(PlyrInfo_t *p, int angle, int direction) {
             blocked = 0;
             otherDirection = MathArcTan2(delta.mY, delta.mX);
             otherAngle = (otherDirection + 0x800000) & 0xFFFFFF;
-            Record_800EA284 *pRecord = pOther->mpUnknown3092->mpUnknown32;
+            PlyrCollideShape_t *pRecord = pOther->mpUnknown3092->mpUnknown32;
             if (pRecord->mUnknown8 < 1.0f)
                 blocked = pRecord->mUnknown32.mZ - pRecord->mUnknown16.mZ < 0.65f;
             else if (pRecord->mUnknown32.mZ - pRecord->mUnknown16.mZ < 0.0f)

@@ -8,7 +8,7 @@
 #include "engine/llmatrix.h"
 
 PointConstraint::PointConstraint(RigidBody *pBodyA, RigidBody *pBodyB,
-                               Vec3_801DE1E0 *pAnchorA, Vec3_801DE1E0 *pAnchorB)
+                               Vector3_t *pAnchorA, Vector3_t *pAnchorB)
     : mpBodyA(pBodyA), mAnchorA(*pAnchorA), mpBodyB(pBodyB), mAnchorB(*pAnchorB)
 {
 }
@@ -21,20 +21,20 @@ PointConstraint::~PointConstraint()
 
 void PointConstraint::Solve(float dt)
 {
-    Vec3_801DE1E0 pointA;
-    Vec3_801DE1E0 pointB;
-    Vec3_801DE1E0 velA;
-    Vec3_801DE1E0 velB;
-    Vec3_801DE1E0 error;
-    Vec3_801DE1E0 delta;
-    Vec3_801DE1E0 normal;
-    Vec3_801DE1E0 armA;
-    Vec3_801DE1E0 armB;
-    Vec3_801DE1E0 crossA;
-    Vec3_801DE1E0 crossB;
-    Vec3_801DE1E0 turnA;
-    Vec3_801DE1E0 turnB;
-    Vec3_801DE1E0 impulse;
+    Vector3_t pointA;
+    Vector3_t pointB;
+    Vector3_t velA;
+    Vector3_t velB;
+    Vector3_t error;
+    Vector3_t delta;
+    Vector3_t normal;
+    Vector3_t armA;
+    Vector3_t armB;
+    Vector3_t crossA;
+    Vector3_t crossB;
+    Vector3_t turnA;
+    Vector3_t turnB;
+    Vector3_t impulse;
     float *pMatrixA;
     float *pMatrixB;
     float *pInertiaA;

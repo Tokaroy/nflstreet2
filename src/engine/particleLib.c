@@ -61,7 +61,7 @@ typedef struct ParticleLibState_t {
     int mHeap;
     int mPoolCount;
     float mUnknown74;
-    Vec3_801DE1E0 mUnknown78;
+    Vector3_t mUnknown78;
     int mUnknown84;
     void *mpRandom;
     ParticleCustomBehavior_t mUnknown8C;
@@ -87,7 +87,7 @@ typedef struct ParticleHeapDef_t {
 static ParticleLibState_t partLibState;
 static ParticlePoolManager_t worldPoolMan;
 ParticleHeapDef_t gPoolHeapDef = {"PSYSLIB", 0, 1, 0, 0x10, 0xA00};
-Vec3_801DE1E0 gGravNorm = {0.0f, -1.0f, 0.0f};
+Vector3_t gGravNorm = {0.0f, -1.0f, 0.0f};
 unsigned char gPartLibIsInit = 0;
 char *gPartLibVersion = "1.0b";
 static float gSysSpeedCompVal;
@@ -99,7 +99,7 @@ void MatMakeUnit(void);
 void MatRotX(int a);
 void MatRotY(int a);
 void MatRotZ(int a);
-void MatTranslate(Vec3_801DE1E0 *pPos);
+void MatTranslate(Vector3_t *pPos);
 void MatStore(float (*m)[4]);
 void MemInitHeap(ParticleHeapDef_t *pType);
 int MemShutdownHeap(int a);
@@ -114,7 +114,7 @@ void ObjDelList(void *pList);
 ParticleSysObj_t *ObjNew(unsigned char heap, int a, ParticleTemplate_t *pTemplate);
 int ObjAddToList(void *pList, void *pObj);
 void _partReadWrite(unsigned char *pSrc, unsigned char *pDst, unsigned int size, int noSwap);
-unsigned int ColorRampEval(ColorRamp_t *pRamp, float t, Vec3_801DE1E0 *pColor, unsigned int start);
+unsigned int ColorRampEval(ColorRamp_t *pRamp, float t, Vector3_t *pColor, unsigned int start);
 
 static void _genNewParticles(ParticleSysObj_t *pObj, unsigned short count, int step, int steps, float dt);
 static void _particleIntegrateTimestep(ParticleSysObj_t *pObj, PsysParticle_t *pParticle, float dt);
@@ -123,7 +123,7 @@ static void _sumSolidMotionForces(ParticleSysObj_t *pObj);
 void ParticleObjInitParms(ParticleSysObj_t *pDst, ParticleTemplate_t *pSrc);
 void ParticleObjInitState(ParticleSysObj_t *pObj);
 void ParticleObjAttachTex(ParticleSysObj_t *pObj, AnimTex_t *pTex);
-void ParticleObjSetLocalMat(ParticleSysObj_t *pObj, Vec3_801DE1E0 *pPos, Vec3_801DE1E0 *pRot);
+void ParticleObjSetLocalMat(ParticleSysObj_t *pObj, Vector3_t *pPos, Vector3_t *pRot);
 int ParticleObjUpdate(ParticleSysObj_t *pObj, int steps);
 static void _particleObjAdd(ParticleSysObj_t *pObj, ParticleTemplate_t *pTemplate);
 static void _particleObjDel(ParticleSysObj_t *pObj);
@@ -134,8 +134,8 @@ static int _partGetRandomRange(int range);
 void MatLoad(float *pMatrix);
 void MatCat(float *pMatrix);
 void EmitterPrecalcDependantVals(ParticleSysObj_t *pObj);
-void EmitterGetNewPos(Vec3_801DE1E0 *pOut, ParticleSysObj_t *pObj);
-void EmitterGetNewDir(Vec3_801DE1E0 *pOut, ParticleSysObj_t *pObj);
+void EmitterGetNewPos(Vector3_t *pOut, ParticleSysObj_t *pObj);
+void EmitterGetNewDir(Vector3_t *pOut, ParticleSysObj_t *pObj);
 void ColorRampInitParms(ColorRamp_t *pRamp, ColorRampParms_t *pParms);
 
 static void _ParticlePoolInit(void)
@@ -219,12 +219,12 @@ static void _checkParticleLives(ParticleSysObj_t *pObj)
 static void _genNewParticles(ParticleSysObj_t *pObj, unsigned short count,
                              int step, int steps, float dt)
 {
-    Vec3_801DE1E0 randomVelocity;
-    Vec3_801DE1E0 position;
-    Vec3_801DE1E0 direction;
-    Vec3_801DE1E0 offset;
-    Vec3_801DE1E0 velocityRange;
-    Vec3_801DE1E0 lastPosition;
+    Vector3_t randomVelocity;
+    Vector3_t position;
+    Vector3_t direction;
+    Vector3_t offset;
+    Vector3_t velocityRange;
+    Vector3_t lastPosition;
     float fraction = 0.0f;
     float start = (float)step / (float)steps;
     float end = ((float)step + 1.0f) / (float)steps;
@@ -249,7 +249,7 @@ static void _genNewParticles(ParticleSysObj_t *pObj, unsigned short count,
         if (transform) {
             Vec3Mat33Mul(&velocityRange, &pObj->mUnknown1F4);
         } else {
-            velocityRange = *(Vec3_801DE1E0 *)&pObj->mUnknown1F4;
+            velocityRange = *(Vector3_t *)&pObj->mUnknown1F4;
         }
     }
     if ((unsigned int)count > 1) {
@@ -326,7 +326,7 @@ static void _genNewParticles(ParticleSysObj_t *pObj, unsigned short count,
     if (pObj->mUnknown35A && step + 1 == steps && pObj->mEmitterType != 3) {
         EmitterGetNewPos(&lastPosition, pObj);
         Vec3Mat34Mul(&lastPosition, &lastPosition);
-        *(Vec3_801DE1E0 *)&pObj->mUnknown3C8 = lastPosition;
+        *(Vector3_t *)&pObj->mUnknown3C8 = lastPosition;
     }
     MatPop();
 }
@@ -427,7 +427,7 @@ static void _sumParticleForces(ParticleSysObj_t *pObj)
 
 static void _sumGasMotionForces(ParticleSysObj_t *pObj)
 {
-    Vec3_801DE1E0 force;
+    Vector3_t force;
     unsigned int i;
 
     float x;
@@ -458,7 +458,7 @@ static void _sumGasMotionForces(ParticleSysObj_t *pObj)
 
 static void _sumSolidMotionForces(ParticleSysObj_t *pObj)
 {
-    Vec3_801DE1E0 force;
+    Vector3_t force;
     unsigned short i;
 
     float x;
@@ -542,7 +542,7 @@ void ParticleLibInit(ParticleLibParms_t *pDesc)
     gPartLibIsInit = 1;
 }
 
-static inline void _ParticleCopyVec3(Vec3_801DE1E0 *pDst, Vec3_801DE1E0 *pSrc)
+static inline void _ParticleCopyVec3(Vector3_t *pDst, Vector3_t *pSrc)
 {
     pDst->x = pSrc->x;
     pDst->y = pSrc->y;
@@ -589,7 +589,7 @@ void ParticleLibSetUpdatesPerSec(unsigned int rate)
     partLibState.mUnknown10 = 1.0f / rate;
 }
 
-static void _Vec4Copy(Vec4_801DE1E0 *pDst, Vec4_801DE1E0 *pSrc)
+static void _Vec4Copy(Vector4_t *pDst, Vector4_t *pSrc)
 {
     pDst->x = pSrc->x;
     pDst->y = pSrc->y;
@@ -725,7 +725,7 @@ void ParticleObjAttachTex(ParticleSysObj_t *pObj, AnimTex_t *pTex)
     strcpy(pObj->mUnknown28C, pTex->mName);
 }
 
-void ParticleObjSetLocalMat(ParticleSysObj_t *pObj, Vec3_801DE1E0 *pPos, Vec3_801DE1E0 *pRot)
+void ParticleObjSetLocalMat(ParticleSysObj_t *pObj, Vector3_t *pPos, Vector3_t *pRot)
 {
     MatPushUnit();
     if (pPos) {
@@ -915,12 +915,12 @@ static unsigned int PSysRenderCalcParticleFrame(AnimTex_t *pTex, ParticleSysObj_
     return frame;
 }
 
-void PSysRenderCalcParticleColor(Vec4_801DE1E0 *pColor, ParticleSysObj_t *pObj, PsysParticle_t *pParticle)
+void PSysRenderCalcParticleColor(Vector4_t *pColor, ParticleSysObj_t *pObj, PsysParticle_t *pParticle)
 {
     float fadeOut;
 
     if (pObj->mUnknown03D && pObj->mpUnknown08C) {
-        pParticle->mUnknown39 = ColorRampEval(pObj->mpUnknown08C, pParticle->mAgeRatio, (Vec3_801DE1E0 *)pColor,
+        pParticle->mUnknown39 = ColorRampEval(pObj->mpUnknown08C, pParticle->mAgeRatio, (Vector3_t *)pColor,
                                             pParticle->mUnknown39);
     } else {
         pColor->x = pObj->mUnknown07C.x;
@@ -979,7 +979,7 @@ void PartRead(unsigned char **ppData, void *pDst, unsigned int size, int noSwap)
     *ppData += size;
 }
 
-void PartReadVec3(unsigned char **ppData, Vec3_801DE1E0 *pDst, int noSwap)
+void PartReadVec3(unsigned char **ppData, Vector3_t *pDst, int noSwap)
 {
     _partReadWrite(*ppData, (unsigned char *)&pDst->x, 4, noSwap);
     *ppData += 4;
@@ -989,7 +989,7 @@ void PartReadVec3(unsigned char **ppData, Vec3_801DE1E0 *pDst, int noSwap)
     *ppData += 4;
 }
 
-static void PartReadVec4(unsigned char **ppData, Vec4_801DE1E0 *pDst, int noSwap)
+static void PartReadVec4(unsigned char **ppData, Vector4_t *pDst, int noSwap)
 {
     _partReadWrite(*ppData, (unsigned char *)&pDst->x, 4, noSwap);
     *ppData += 4;
@@ -1140,7 +1140,7 @@ void ParticleParmLoad(ParticleTemplate_t *pTemplate, unsigned char *data, int no
     PartRead32(&data, &pObj->mEmitterType, noSwap);
     PartReadEmitter(&data, &pObj->mEmitter, pObj->mEmitterType, noSwap);
     PartRead8(&data, &pObj->mUnknown043, 1);
-    PartReadVec3(&data, (Vec3_801DE1E0 *)&pObj->mUnknown1F4, noSwap);
+    PartReadVec3(&data, (Vector3_t *)&pObj->mUnknown1F4, noSwap);
     PartRead8(&data, &pObj->mUnknown044, 1);
     PartRead32(&data, &pObj->mUnknown200, noSwap);
     PartRead32(&data, &pObj->mCollisionType, noSwap);

@@ -5,10 +5,10 @@
 
 extern "C" {
 
-void SFILTER_add(Node_80279D90 **list, Node_80279D90 *node)
+void SFILTER_add(SndFilterNode_t **list, SndFilterNode_t *node)
 {
-    Node_80279D90 *prev;
-    Node_80279D90 *cur;
+    SndFilterNode_t *prev;
+    SndFilterNode_t *cur;
 
     prev = 0;
     cur = *list;
@@ -28,9 +28,9 @@ void SFILTER_add(Node_80279D90 **list, Node_80279D90 *node)
     }
 }
 
-void SFILTER_remove(Node_80279D90 **list, Node_80279D90 *node)
+void SFILTER_remove(SndFilterNode_t **list, SndFilterNode_t *node)
 {
-    Node_80279D90 *prev = *list;
+    SndFilterNode_t *prev = *list;
     if (node == prev) {
         *list = prev->m8;
         return;

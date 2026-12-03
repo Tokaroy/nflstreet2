@@ -17,7 +17,7 @@ struct PlyrMovePointState_t {
     char mUnknown20[4];
 };
 
-struct Link_800CDE50 {
+struct PlyrMashLink_t {
     int mRef;
     char mUnknown4[11];
     unsigned char mUnknown15;
@@ -40,7 +40,7 @@ struct BigObjInst;
 struct PlyrModelRig_t;
 
 /* Block at +44 of ObjModel_t; PlyrModelAddTwist turns the joints at +48. */
-struct Model_800C8860 {
+struct ObjModelRigPose_t {
     char mUnknown0[48];
     PlyrModelRig_t *mpRig;
     char mUnknown52[4];
@@ -65,7 +65,7 @@ struct ObjModel_t {
     };
     union {
         AnimPose_t mUnknown44;
-        Model_800C8860 mModel44;
+        ObjModelRigPose_t mModel44;
     };
     void *mpUnknown100;
     char mUnknown104[4];
@@ -125,15 +125,15 @@ struct PlyrMoveCmd_t {
 };
 
 /* The first word is tested both as a whole and byte by byte. */
-union Flags_80170374 {
+union PlyrCollideFlags_t {
     unsigned int mAll;
     unsigned char mBytes[4];
 };
 
 /* 56-byte block at +560 (0x800AEB5C clears 0x38 bytes); PlyrCollideResetBlock resets
    it and PlyrCollideAddImpulse accumulates into it. */
-struct Block_80170374 {
-    Flags_80170374 mFlags;
+struct PlyrCollideBlock_t {
+    PlyrCollideFlags_t mFlags;
     Vec3_t mUnknown4;
     Vec3_t mUnknown16;
     float mUnknown28;
@@ -151,11 +151,11 @@ struct Block_80170374 {
 /* The 68 bytes at +560 as PlyrCollideRecordContact addresses them: the block followed by
    the contact point it copies to +56. */
 struct PlyrCollideState_t {
-    Block_80170374 mBlock;
+    PlyrCollideBlock_t mBlock;
     Vec3_t mUnknown56;
 };
 
-struct Snapshot_801718E8 {
+struct PlyrContactSnapshot_t {
     int mUnknown0;
     float mUnknown4;
     float mUnknown8;
@@ -163,7 +163,7 @@ struct Snapshot_801718E8 {
 };
 
 /* Block at +1160. */
-struct Block_801718E8 {
+struct PlyrContactState_t {
     float mUnknown0;
     float mUnknown4;
     int mUnknown8;
@@ -181,7 +181,7 @@ struct Block_801718E8 {
             float mUnknown36;
             int mUnknown40;
         };
-        Snapshot_801718E8 mSnapshot12;
+        PlyrContactSnapshot_t mSnapshot12;
     };
     int mUnknown44;
     int mUnknown48;
@@ -193,8 +193,8 @@ struct Block_801718E8 {
 
 /* The +1160 block together with the bytes after it (+1216..+1223), as PlyrContactUpdate and
    PlyrContactTryTackleAnim address them from one base. */
-struct Block_800C8330 {
-    Block_801718E8 mBlock;
+struct PlyrContactStateExt_t {
+    PlyrContactState_t mBlock;
     char mUnknown56[2];
     unsigned char mUnknown58;
     unsigned char mUnknown59;
@@ -213,7 +213,7 @@ struct PlyrAnimKey_t {
 
 /* Block at +1240, reset by PlyrContactClearHit and PlyrContactClearFoul. Only the accessed
    prefix is declared; the size is unknown. */
-struct Object_800CE674 {
+struct PlyrContactHit_t {
     short mUnknown0;
     char mUnknown2;
     char mUnknown3;
@@ -245,7 +245,7 @@ struct PlyrStateQueueEntry_t {
 };
 
 /* Object that +3092 points to; its layout is declared where it is read. */
-struct Object_800EA284;
+struct PlyrCollideObject_t;
 /* Block at player +1072 (PlyrEngageBlock_t +40), passed to AssignEngageResetScales. +52 is
    a halfword counter (AssignEngageSetShedDelay, AssignEngageIsShedDelayed, AssignEngageSysTick); +40, +44 and +48
    are reset to 1.0f by AssignEngageResetScales. The byte at +54 is player +1126. */
@@ -357,7 +357,7 @@ struct PlyrInfo_t {
         PlyrMovePointState_t mUnknown336Block;
         /* State 17 keeps a packed player reference at +336 and a flag at +351
            (PlyrContactStartTriple). */
-        Link_800CDE50 mUnknown336Link;
+        PlyrMashLink_t mUnknown336Link;
         /* Per-state scratch: state 26 reads +344 as a word (PlyrContactIsKnockable);
            state 58 keeps a player reference at +352 (PlyrContactUpdateCarrier). */
         struct {
@@ -391,7 +391,7 @@ struct PlyrInfo_t {
     /* The 68 bytes at +560, as the 56-byte block and as the block with the
        contact point that follows it. */
     union {
-        Block_80170374 mUnknown560;
+        PlyrCollideBlock_t mUnknown560;
         PlyrCollideState_t mContact560;
     };
     int mUnknown628[2];
@@ -451,7 +451,7 @@ struct PlyrInfo_t {
     DefReactState_t mTarget;
     union {
         struct {
-            Block_801718E8 mUnknown1160;
+            PlyrContactState_t mUnknown1160;
             char mUnknown1216[2];
             unsigned char mUnknown1218;
             unsigned char mUnknown1219;
@@ -460,11 +460,11 @@ struct PlyrInfo_t {
             unsigned char mUnknown1222;
             char mUnknown1223[1];
         };
-        Block_800C8330 mUnknown1160Wide;
+        PlyrContactStateExt_t mUnknown1160Wide;
     };
     PlyrInfo_t *mpUnknown1224;
     PlayerMove_t mUnknown1228;
-    Object_800CE674 mUnknown1240;
+    PlyrContactHit_t mUnknown1240;
     char mUnknown1244[1656];
     float mUnknown2900;
     union {
@@ -496,7 +496,7 @@ struct PlyrInfo_t {
     unsigned char mUnknown3088;
     char mUnknown3089[1];
     unsigned short mUnknown3090;
-    Object_800EA284 *mpUnknown3092;
+    PlyrCollideObject_t *mpUnknown3092;
 };
 
 extern "C" {

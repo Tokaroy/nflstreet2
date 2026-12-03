@@ -11,15 +11,15 @@
 #include "libc/string.h"
 
 extern "C" {
-void QuatMultiply(Vec4_801DE1E0 *pOut, Vec4_801DE1E0 *pA, Vec4_801DE1E0 *pB);
-void QuatScale(Vec4_801DE1E0 *pOut, Vec4_801DE1E0 *pQuat, float scale);
-void QuatNormalize(Vec4_801DE1E0 *pOut, Vec4_801DE1E0 *pQuat);
-void QuatToMatrix(float *pMatrix, Vec4_801DE1E0 *pQuat);
+void QuatMultiply(Vector4_t *pOut, Vector4_t *pA, Vector4_t *pB);
+void QuatScale(Vector4_t *pOut, Vector4_t *pQuat, float scale);
+void QuatNormalize(Vector4_t *pOut, Vector4_t *pQuat);
+void QuatToMatrix(float *pMatrix, Vector4_t *pQuat);
 }
 
 // A body of positive mass starts awake with the inverse of its mass and of its principal inertia
 // moments; a body of zero mass is immovable. Pose and momenta start at rest at the origin.
-RigidBody::RigidBody(float mass, Vec3_801DE1E0 *pInertia, float restLimit, ShapeCollection *pShapes,
+RigidBody::RigidBody(float mass, Vector3_t *pInertia, float restLimit, ShapeCollection *pShapes,
                      void *pOwner)
 {
     mRestLimit = restLimit;
@@ -31,13 +31,13 @@ RigidBody::RigidBody(float mass, Vec3_801DE1E0 *pInertia, float restLimit, Shape
     mpOwner = pOwner;
     mInvMass = (mass <= 0.0f) ? 0.0f : 1.0f / mass;
     {
-        Vec3_801DE1E0 &position = mPosition;
-        Vec3_801DE1E0 &linearMomentum = mLinearMomentum;
-        Vec3_801DE1E0 &angularMomentum = mAngularMomentum;
-        Vec3_801DE1E0 &linearVelocity = mLinearVelocity;
-        Vec3_801DE1E0 &angularVelocity = mAngularVelocity;
-        Vec3_801DE1E0 &force = mForce;
-        Vec3_801DE1E0 &torque = mTorque;
+        Vector3_t &position = mPosition;
+        Vector3_t &linearMomentum = mLinearMomentum;
+        Vector3_t &angularMomentum = mAngularMomentum;
+        Vector3_t &linearVelocity = mLinearVelocity;
+        Vector3_t &angularVelocity = mAngularVelocity;
+        Vector3_t &force = mForce;
+        Vector3_t &torque = mTorque;
         position.x = position.y = position.z = 0.0f;
         linearMomentum.x = linearMomentum.y = linearMomentum.z = 0.0f;
         angularMomentum.x = angularMomentum.y = angularMomentum.z = 0.0f;
@@ -90,21 +90,21 @@ int RigidBody::SetState(float *pState)
 // torque.
 int RigidBody::GetDerivative(void *pStart, float *pRate)
 {
-    Vec4_801DE1E0 spin;
-    Vec4_801DE1E0 rate;
+    Vector4_t spin;
+    Vector4_t rate;
     spin.x = mAngularVelocity.x;
     spin.y = mAngularVelocity.y;
     spin.z = mAngularVelocity.z;
     spin.w = 0.0f;
     QuatMultiply(&rate, &spin, &mOrientation);
     QuatScale(&rate, &rate, 0.5f);
-    *(Vec4_801DE1E0 *)pRate = rate;
+    *(Vector4_t *)pRate = rate;
     pRate += 4;
-    *(Vec3_801DE1E0 *)pRate = mLinearVelocity;
+    *(Vector3_t *)pRate = mLinearVelocity;
     pRate += 3;
-    *(Vec3_801DE1E0 *)pRate = mForce;
+    *(Vector3_t *)pRate = mForce;
     pRate += 3;
-    *(Vec3_801DE1E0 *)pRate = mTorque;
+    *(Vector3_t *)pRate = mTorque;
     return 13;
 }
 
@@ -153,7 +153,7 @@ void UpdateBodyDerivedState(RigidBody *pBody)
 }
 
 // Place the body and move its shapes with it.
-void SetBodyPosition(RigidBody *pBody, Vec3_801DE1E0 *pPosition)
+void SetBodyPosition(RigidBody *pBody, Vector3_t *pPosition)
 {
     pBody->mPosition = *pPosition;
     pBody->mTransform[0][3] = pBody->mPosition.x;
@@ -165,7 +165,7 @@ void SetBodyPosition(RigidBody *pBody, Vec3_801DE1E0 *pPosition)
 }
 
 // Turn the body and move its shapes with it.
-void SetBodyOrientation(RigidBody *pBody, Vec4_801DE1E0 *pOrientation)
+void SetBodyOrientation(RigidBody *pBody, Vector4_t *pOrientation)
 {
     pBody->mOrientation = *pOrientation;
     QuatToMatrix(&pBody->mTransform[0][0], &pBody->mOrientation);
@@ -182,7 +182,7 @@ void SetBodyOrientation(RigidBody *pBody, Vec4_801DE1E0 *pOrientation)
 }
 
 // Place and turn the body in one step.
-void SetBodyPose(RigidBody *pBody, Vec3_801DE1E0 *pPosition, Vec4_801DE1E0 *pOrientation)
+void SetBodyPose(RigidBody *pBody, Vector3_t *pPosition, Vector4_t *pOrientation)
 {
     pBody->mPosition = *pPosition;
     pBody->mOrientation = *pOrientation;
@@ -200,27 +200,27 @@ void SetBodyPose(RigidBody *pBody, Vec3_801DE1E0 *pPosition, Vec4_801DE1E0 *pOri
 }
 
 // Supply the quaternion pose to callers that synchronize the visible object.
-void GetBodyOrientation(RigidBody *pBody, Vec4_801DE1E0 *pOrientation)
+void GetBodyOrientation(RigidBody *pBody, Vector4_t *pOrientation)
 {
     *pOrientation = pBody->mOrientation;
 }
 
 // Rebuild derived motion after replacing linear momentum.
-void SetBodyLinearMomentum(RigidBody *pBody, Vec3_801DE1E0 *pMomentum)
+void SetBodyLinearMomentum(RigidBody *pBody, Vector3_t *pMomentum)
 {
     pBody->mLinearMomentum = *pMomentum;
     UpdateBodyDerivedState(pBody);
 }
 
 // Rebuild derived motion after replacing angular momentum.
-void SetBodyAngularMomentum(RigidBody *pBody, Vec3_801DE1E0 *pMomentum)
+void SetBodyAngularMomentum(RigidBody *pBody, Vector3_t *pMomentum)
 {
     pBody->mAngularMomentum = *pMomentum;
     UpdateBodyDerivedState(pBody);
 }
 
 // A body with zero inverse mass cannot acquire linear momentum this way.
-void SetBodyLinearVelocity(RigidBody *pBody, Vec3_801DE1E0 *pVelocity)
+void SetBodyLinearVelocity(RigidBody *pBody, Vector3_t *pVelocity)
 {
     if (pBody->mInvMass != 0.0f) {
         pBody->mLinearVelocity = *pVelocity;
@@ -231,17 +231,17 @@ void SetBodyLinearVelocity(RigidBody *pBody, Vec3_801DE1E0 *pVelocity)
 // Clear the accumulated force and torque for the next integration step.
 void ClearBodyForces(RigidBody *pBody)
 {
-    Vec3_801DE1E0 &force = pBody->mForce;
-    Vec3_801DE1E0 &torque = pBody->mTorque;
+    Vector3_t &force = pBody->mForce;
+    Vector3_t &torque = pBody->mTorque;
     force.x = force.y = force.z = 0.0f;
     torque.x = torque.y = torque.z = 0.0f;
 }
 
 // A force away from the body origin also contributes torque.
-void AddBodyForceAtPoint(RigidBody *pBody, Vec3_801DE1E0 *pForce, Vec3_801DE1E0 *pPoint)
+void AddBodyForceAtPoint(RigidBody *pBody, Vector3_t *pForce, Vector3_t *pPoint)
 {
-    Vec3_801DE1E0 offset;
-    Vec3_801DE1E0 torque;
+    Vector3_t offset;
+    Vector3_t torque;
     Vec3Sub(&offset, pPoint, &pBody->mPosition);
     Vec3CrossProduct(&torque, &offset, pForce);
     Vec3Add(&pBody->mForce, &pBody->mForce, pForce);
@@ -249,11 +249,11 @@ void AddBodyForceAtPoint(RigidBody *pBody, Vec3_801DE1E0 *pForce, Vec3_801DE1E0 
 }
 
 // Only states above one accept impulse changes to linear and angular momentum.
-void ApplyBodyImpulseAtPoint(RigidBody *pBody, Vec3_801DE1E0 *pImpulse, Vec3_801DE1E0 *pPoint)
+void ApplyBodyImpulseAtPoint(RigidBody *pBody, Vector3_t *pImpulse, Vector3_t *pPoint)
 {
     if ((unsigned int)pBody->mState > 1) {
-        Vec3_801DE1E0 offset;
-        Vec3_801DE1E0 angularImpulse;
+        Vector3_t offset;
+        Vector3_t angularImpulse;
         Vec3Sub(&offset, pPoint, &pBody->mPosition);
         Vec3CrossProduct(&angularImpulse, &offset, pImpulse);
         Vec3Add(&pBody->mLinearMomentum, &pBody->mLinearMomentum, pImpulse);
@@ -262,7 +262,7 @@ void ApplyBodyImpulseAtPoint(RigidBody *pBody, Vec3_801DE1E0 *pImpulse, Vec3_801
 }
 
 // Apply a pure angular impulse under the same state gate as a point impulse.
-void ApplyBodyAngularImpulse(RigidBody *pBody, Vec3_801DE1E0 *pImpulse)
+void ApplyBodyAngularImpulse(RigidBody *pBody, Vector3_t *pImpulse)
 {
     if ((unsigned int)pBody->mState > 1) {
         Vec3Add(&pBody->mAngularMomentum, &pBody->mAngularMomentum, pImpulse);
@@ -270,21 +270,21 @@ void ApplyBodyAngularImpulse(RigidBody *pBody, Vec3_801DE1E0 *pImpulse)
 }
 
 // Point velocity combines translation with rotation about the body origin.
-void GetBodyPointVelocity(RigidBody *pBody, Vec3_801DE1E0 *pPoint, Vec3_801DE1E0 *pVelocity)
+void GetBodyPointVelocity(RigidBody *pBody, Vector3_t *pPoint, Vector3_t *pVelocity)
 {
-    Vec3_801DE1E0 offset;
+    Vector3_t offset;
     Vec3Sub(&offset, pPoint, &pBody->mPosition);
     Vec3CrossProduct(pVelocity, &pBody->mAngularVelocity, &offset);
     Vec3Add(pVelocity, pVelocity, &pBody->mLinearVelocity);
 }
 
 // Evaluate the rotational contribution along a direction at a world-space point.
-float ComputeBodyRotationalResponse(RigidBody *pBody, Vec3_801DE1E0 *pPoint, Vec3_801DE1E0 *pDirection)
+float ComputeBodyRotationalResponse(RigidBody *pBody, Vector3_t *pPoint, Vector3_t *pDirection)
 {
     float rotationalResponse;
     if (pBody->mState != 0) {
-        Vec3_801DE1E0 offset;
-        Vec3_801DE1E0 response;
+        Vector3_t offset;
+        Vector3_t response;
         Vec3Sub(&offset, pPoint, &pBody->mPosition);
         Vec3CrossProduct(&response, &offset, pDirection);
         MatPush();
@@ -305,10 +305,10 @@ void SetBodyMotionState(RigidBody *pBody, int state)
     if (state != pBody->mState) {
         pBody->mState = state;
         if (state == 3) {
-            Vec3_801DE1E0 &linearVelocity = pBody->mLinearVelocity;
-            Vec3_801DE1E0 &angularVelocity = pBody->mAngularVelocity;
-            Vec3_801DE1E0 &linearMomentum = pBody->mLinearMomentum;
-            Vec3_801DE1E0 &angularMomentum = pBody->mAngularMomentum;
+            Vector3_t &linearVelocity = pBody->mLinearVelocity;
+            Vector3_t &angularVelocity = pBody->mAngularVelocity;
+            Vector3_t &linearMomentum = pBody->mLinearMomentum;
+            Vector3_t &angularMomentum = pBody->mAngularMomentum;
             linearVelocity.x = linearVelocity.y = linearVelocity.z = 0.0f;
             angularVelocity.x = angularVelocity.y = angularVelocity.z = 0.0f;
             linearMomentum.x = linearMomentum.y = linearMomentum.z = 0.0f;

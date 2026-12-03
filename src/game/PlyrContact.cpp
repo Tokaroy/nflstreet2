@@ -764,8 +764,8 @@ extern "C" int PlyrContactTryReaction(PlyrInfo_t *p, PlyrInfo_t *pOther, int typ
             }
         } else {
             query.mUnknown60 = 1;
-            query.mUnknown36 = (int)(lbl_803ED6B4 * 46603.378f) * 4.0f;
-            query.mUnknown44 = lbl_803ED6BC * 4.0f;
+            query.mUnknown36 = (int)(gPlyrContactTackleAngle * 46603.378f) * 4.0f;
+            query.mUnknown44 = gPlyrContactTackleDist * 4.0f;
         }
         query.mUnknown52 = type;
         if (type == 247) {
@@ -892,7 +892,7 @@ extern "C" int PlyrContactTryTackleAnim(PlyrInfo_t *p, PlyrInfo_t *pOther, int t
         }
     }
     if (result != 0) {
-        Block_800C8330 *pBlock = &p->mUnknown1160Wide;
+        PlyrContactStateExt_t *pBlock = &p->mUnknown1160Wide;
 
         pBlock->mUnknown59 = 0;
         pBlock->mUnknown56[1] = query.mUnknown54;
@@ -1205,15 +1205,15 @@ extern "C" void PlyrContactUpdateDefender(PlyrInfo_t *p)
         if (!result && !PlyrContactIsGamebreakerOffense(pOther)) {
             if (!result) {
                 if (PlyrContactCanSpecialHit(p, pOther)) {
-                    result = PlyrContactTryTackleAnim(pOther, p, 234, lbl_803ED6BC * 2.0f, (int)(lbl_803ED6B4 * 2.0f), chance);
+                    result = PlyrContactTryTackleAnim(pOther, p, 234, gPlyrContactTackleDist * 2.0f, (int)(gPlyrContactTackleAngle * 2.0f), chance);
                 } else {
                     result = PlyrContactTryWallHit(pOther, p, 0);
                     if (!result) {
                         result = PlyrContactTryReaction(pOther, p, kindC);
                     }
                     if (!result) {
-                        int reach = (int)(lbl_803ED6B4 * 1.5f);
-                        float speed = lbl_803ED6BC * 1.5f;
+                        int reach = (int)(gPlyrContactTackleAngle * 1.5f);
+                        float speed = gPlyrContactTackleDist * 1.5f;
 
                         result = PlyrContactTryTackleAnim(pOther, p, kindA, speed, reach, chance);
                         if (!result && kindA == 94 && (p->mpState->mId == 12 || p->mpState->mId == 94)
@@ -1285,8 +1285,8 @@ extern "C" void PlyrContactUpdateCarrier(PlyrInfo_t *p)
         PlyrContactGetAnimIds(p, p->mUnknown2914, &kindA, &kindB, &kindC);
         if (pOther != 0 && PlyrContactCanTackle(pOther, p)) {
             if (!result && PlyrContactCanSpecialHit(pOther, p)) {
-                result = PlyrContactTryTackleAnim(p, pOther, 234, lbl_803ED6BC * 2.0f * _PlyrContact_fTackleRangeScale,
-                                     (int)(lbl_803ED6B4 * 2.0f * _PlyrContact_fTackleRangeScale), chance);
+                result = PlyrContactTryTackleAnim(p, pOther, 234, gPlyrContactTackleDist * 2.0f * _PlyrContact_fTackleRangeScale,
+                                     (int)(gPlyrContactTackleAngle * 2.0f * _PlyrContact_fTackleRangeScale), chance);
             }
             if (!result) {
                 if (PlyrContactTestEvenHit(pOther, p, roll, chance)) {
@@ -1313,9 +1313,9 @@ extern "C" void PlyrContactUpdateCarrier(PlyrInfo_t *p)
                             scale = count = (unsigned char)_PlyrContact_fTackleRangeScale;
                         }
                         float speed = scale * 1.5f;
-                        int reach = (int)(lbl_803ED6B4 * 1.5f);
+                        int reach = (int)(gPlyrContactTackleAngle * 1.5f);
 
-                        result = PlyrContactTryTackleAnim(p, pOther, kindA, lbl_803ED6BC * speed, reach * count, chance);
+                        result = PlyrContactTryTackleAnim(p, pOther, kindA, gPlyrContactTackleDist * speed, reach * count, chance);
                     }
                 }
             }
@@ -1391,7 +1391,7 @@ extern "C" void PlyrContactResetTarget(PlyrInfo_t *p)
 
 extern "C" void PlyrContactUpdate(PlyrInfo_t *p)
 {
-    Block_800C8330 *pBlock = &p->mUnknown1160Wide;
+    PlyrContactStateExt_t *pBlock = &p->mUnknown1160Wide;
 
     if (pBlock->mUnknown60 != 0) {
         pBlock->mUnknown60--;
@@ -1427,7 +1427,7 @@ extern "C" void PlyrContactUpdate(PlyrInfo_t *p)
 
 extern "C" int PlyrContactRaisePower(PlyrInfo_t *p, float value)
 {
-    Block_801718E8 *pBlock = &p->mUnknown1160;
+    PlyrContactState_t *pBlock = &p->mUnknown1160;
 
     if (value > pBlock->mUnknown0) {
         pBlock->mUnknown0 = value;
@@ -1544,7 +1544,7 @@ extern "C" int GameInfoGetTeamId(int team)
 }
 
 // FAKEMATCH: never-called inline helper; only the strings are evidenced
-static inline const char *_StrippedQueries_80297850(int which)
+static inline const char *_PlyrContactGetScoreQuery(int which)
 {
     switch (which) {
     case 0: return "up_torso";
@@ -1579,7 +1579,7 @@ extern "C" int GameInfoGetTeamToid(int team)
     return result;
 }
 
-extern "C" void PlyrModelAddTwist(Model_800C8860 *pModel, int angle, int which)
+extern "C" void PlyrModelAddTwist(ObjModelRigPose_t *pModel, int angle, int which)
 {
     angle = angle << 8 >> 8;
     switch (which) {

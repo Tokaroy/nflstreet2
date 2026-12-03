@@ -1,5 +1,5 @@
-#ifndef ENGINE_CU_8021A438_H
-#define ENGINE_CU_8021A438_H
+#ifndef ENGINE_UIGNODE_H
+#define ENGINE_UIGNODE_H
 
 #include "types.h"
 #include <dolphin/gx/GXStruct.h>

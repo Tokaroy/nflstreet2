@@ -5,7 +5,7 @@
 
 extern "C" {
 
-int SFILTER_lpfRC(Node_80279D90 *node, int count, float *a, float *b, int flag)
+int SFILTER_lpfRC(SndFilterNode_t *node, int count, float *a, float *b, int flag)
 {
     SndRcState_t *rc;
     int n;
@@ -25,7 +25,7 @@ int SFILTER_lpfRC(Node_80279D90 *node, int count, float *a, float *b, int flag)
     return count;
 }
 
-int SFILTER_createLPFRC(Node_80279D90 *node)
+int SFILTER_createLPFRC(SndFilterNode_t *node)
 {
     node->m8 = 0;
     node->mC = 0;
@@ -38,7 +38,7 @@ int SFILTER_createLPFRC(Node_80279D90 *node)
     return 0;
 }
 
-void SFILTER_modifyLPFRC(Node_80279D90 *node, int *params)
+void SFILTER_modifyLPFRC(SndFilterNode_t *node, int *params)
 {
     SndLpfState_t *s = (SndLpfState_t *)node;
 

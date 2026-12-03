@@ -5,7 +5,7 @@
 #include "engine/TibNew.h"
 
 extern "C" {
-void (*Collision_pDebugLineProc)(Vec3_801DE1E0 *, Vec3_801DE1E0 *, int, int, int) = 0;
+void (*Collision_pDebugLineProc)(Vector3_t *, Vector3_t *, int, int, int) = 0;
 }
 
 // Reserve pointer slots and start with empty local and world bounds.
@@ -77,7 +77,7 @@ void ShapeCollection::DrawBounds(int red, int green, int blue, int worldSpace)
 }
 
 // Debug edges are optional when no line renderer is installed.
-extern "C" void DispatchCollisionDebugLine(Vec3_801DE1E0 *pA, Vec3_801DE1E0 *pB,
+extern "C" void DispatchCollisionDebugLine(Vector3_t *pA, Vector3_t *pB,
                                            int red, int green, int blue)
 {
     if (Collision_pDebugLineProc) {

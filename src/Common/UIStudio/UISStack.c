@@ -4,7 +4,7 @@
 #include <string.h>
 
 #include "UIStudio/UIStudio.h"
-#include "engine/cu_8021A438.h"
+#include "engine/UIGNode.h"
 
 void *_UISPatchFncPC(UISInfoT *pInfo, Uint8 *pBase, Int32 Offset)
 {

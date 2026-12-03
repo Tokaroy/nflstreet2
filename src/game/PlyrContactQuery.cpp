@@ -434,7 +434,7 @@ extern "C" int PlyrContactIsShallowPath(int mode, PlyrInfo_t *p)
 {
     int result = 0;
     if (mode == 1) {
-        Record_800EA284 *pRecord = p->mpUnknown3092->mpUnknown32;
+        PlyrCollideShape_t *pRecord = p->mpUnknown3092->mpUnknown32;
         if (!(pRecord->mUnknown8 >= 1.5f)) {
             float distance = Vec2Distance(&pRecord->mUnknown32, &pRecord->mUnknown16);
             if (!(distance <= 0.0f)) {
@@ -713,7 +713,7 @@ extern "C" void PlyrContactStartTriple(PlyrContactQuery_t *p, PlyrContactPlay_t 
     if (pB->mpState->mId == 32 || pB->mpState->mId == 96) {
         PlyrStateQueueReplaceHead(0, pB->mpState, &message, pB);
     } else if (pB->mpState->mId == 17) {
-        Link_800CDE50 *pLink = &pB->mUnknown336Link;
+        PlyrMashLink_t *pLink = &pB->mUnknown336Link;
         PlyrInfo_t *pOther = PlyrRefGetPlayer(&pLink->mRef);
         pOther->mFlags |= 0x80000;
         PlyrContactSendKnock();
@@ -740,7 +740,7 @@ extern "C" void PlyrContactStartTriple(PlyrContactQuery_t *p, PlyrContactPlay_t 
         if (pC->mpState->mId == 32) {
             PlyrStateQueueReplaceHead(0, pC->mpState, &message, pC);
         } else if (pC->mpState->mId == 17) {
-            Link_800CDE50 *pLink = &pC->mUnknown336Link;
+            PlyrMashLink_t *pLink = &pC->mUnknown336Link;
             PlyrInfo_t *pOther = PlyrRefGetPlayer(&pLink->mRef);
             pOther->mFlags |= 0x80000;
             PlyrContactSendKnock();
@@ -776,8 +776,8 @@ extern "C" void PlyrContactBuildPairRecords(PlyrContactQuery_t *p, PlyrContactPl
 
 extern "C" void PlyrContactSetGroupMirror(PlyrContactQuery_t *p)
 {
-    Block_800C8330 *pBlock = &p->mpUnknown0->mUnknown1160Wide;
-    Block_800C8330 *pOther;
+    PlyrContactStateExt_t *pBlock = &p->mpUnknown0->mUnknown1160Wide;
+    PlyrContactStateExt_t *pOther;
     PlyrInfo_t *pB;
     unsigned char i;
 
@@ -913,18 +913,18 @@ extern "C" void PlyrContactApplyRecord(PlyrInfo_t *p, PlyrContactRecord_t *pReco
     AnimStStartState(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, pRecord->mUnknown8, 1.0f, p);
 }
 
-extern "C" void PlyrContactClearHit(Object_800CE674 *p)
+extern "C" void PlyrContactClearHit(PlyrContactHit_t *p)
 {
     p->mUnknown0 = -1;
     p->mUnknown2 = -1;
 }
 
-extern "C" void PlyrContactClearFoul(Object_800CE674 *p)
+extern "C" void PlyrContactClearFoul(PlyrContactHit_t *p)
 {
     p->mUnknown3 = -1;
 }
 
-extern "C" int PlyrContactGetHitIndex(Object_800CE674 *p)
+extern "C" int PlyrContactGetHitIndex(PlyrContactHit_t *p)
 {
     switch (p->mUnknown0) {
     case 1:
@@ -949,7 +949,7 @@ extern "C" int PlyrContactGetHitIndex(Object_800CE674 *p)
     return 0;
 }
 
-extern "C" float PlyrContactGetHitSpeed(Object_800CE674 *p)
+extern "C" float PlyrContactGetHitSpeed(PlyrContactHit_t *p)
 {
     return _PlyrMove_afSpeedSteps[(signed char)p->mUnknown2 - 1] * (gPlyrMoveFwdSpeed * 100621.1171875f);
 }

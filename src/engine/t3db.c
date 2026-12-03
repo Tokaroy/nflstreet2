@@ -5,36 +5,36 @@
 #include "engine/TDbCreate.h"
 #include "engine/TDbLoad.h"
 #include "engine/t3db_mem.h"
-typedef struct TDbDefault_803E944C {
+typedef struct TDbDefaultDbEntry_t {
     int mDb;
     int mTbl;
-} TDbDefault_803E944C;
+} TDbDefaultDbEntry_t;
 
-typedef struct TDbIdx_801F9E84 {
+typedef struct TDbIndexView_t {
     int mUnk0;
-    struct TDbIdx_801F9E84 *pNext;
+    struct TDbIndexView_t *pNext;
     int mUnk8;
     int mId;
-} TDbIdx_801F9E84;
+} TDbIndexView_t;
 
-typedef struct TDbIdxCol_801F9E84 {
+typedef struct TDbIdxColumnView_t {
     int mUnk0;
     int mCol;
     int mUnk8;
     unsigned char mIdx;
-} TDbIdxCol_801F9E84;
+} TDbIdxColumnView_t;
 
-typedef struct TDbColDef_801F9AB8 {
+typedef struct TDbColumnView_t {
     int mType;
     int mUnk4;
     int mCol;
     int mSize;
-} TDbColDef_801F9AB8;
+} TDbColumnView_t;
 
-typedef struct TDbTbl_801F88F0 {
+typedef struct TDbTableView_t {
     int mUnk0;
-    struct TDbTbl_801F88F0 *pNext;
-    struct TDbIdx_801F9E84 *pIdx;
+    struct TDbTableView_t *pNext;
+    struct TDbIndexView_t *pIdx;
     char mUnkC[0x10];
     int mId;
     char mUnk20[8];
@@ -46,32 +46,32 @@ typedef struct TDbTbl_801F88F0 {
     unsigned short mUnk46;
     unsigned char mUnk48[2];
     unsigned char mNumCols;
-    TDbColDef_801F9AB8 mCols[1];
-} TDbTbl_801F88F0;
+    TDbColumnView_t mCols[1];
+} TDbTableView_t;
 
-typedef struct TDbDb_801F88F0 {
-    struct TDbDb_801F88F0 *pNext;
-    TDbTbl_801F88F0 *pTables;
+typedef struct TDbDatabaseView_t {
+    struct TDbDatabaseView_t *pNext;
+    TDbTableView_t *pTables;
     int mId;
     void *mHeap;
     unsigned char mState;
-} TDbDb_801F88F0;
+} TDbDatabaseView_t;
 
-typedef struct TDbQry_801F89B8 {
-    TDbDb_801F88F0 *pDb;
-    struct TDbQry_801F89B8 *pNext;
+typedef struct TDbQueryView_t {
+    TDbDatabaseView_t *pDb;
+    struct TDbQueryView_t *pNext;
     int mUnk8;
     int mRef;
-} TDbQry_801F89B8;
+} TDbQueryView_t;
 
-typedef struct TDbStrFuncs_801F8A54 {
+typedef struct TDbStrFuncs_t {
     unsigned int (*pStrlen)(const char *s);
     int (*pStrncmp)(const char *a, const char *b, unsigned int n);
     char *(*pStrcpy)(char *dst, const char *src);
     char *(*pStrncpy)(char *dst, const char *src, unsigned int n);
-} TDbStrFuncs_801F8A54;
+} TDbStrFuncs_t;
 
-typedef struct TDbInitParms_801F8A0C {
+typedef struct TDbInitParms_t {
     int mHeapSize;
     int mPool0Max;
     int mPool0Grow;
@@ -81,15 +81,15 @@ typedef struct TDbInitParms_801F8A0C {
     int mPool2Grow;
     int mIdxMax;
     int mIdxGrow;
-    TDbStrFuncs_801F8A54 *pStrFuncs;
-} TDbInitParms_801F8A0C;
+    TDbStrFuncs_t *pStrFuncs;
+} TDbInitParms_t;
 
-typedef struct TDbFile_801F9064 {
+typedef struct TDbFileDesc_t {
     int mFile;
     int mUnk4;
-} TDbFile_801F9064;
+} TDbFileDesc_t;
 
-typedef struct TDbAsync_801F9228 {
+typedef struct TDbAsyncRequest_t {
     int mDb;
     int mUnk4;
     int *pResult;
@@ -97,32 +97,32 @@ typedef struct TDbAsync_801F9228 {
     int mUnk10;
     void (*pDone)(void);
     int mIsLoad;
-} TDbAsync_801F9228;
+} TDbAsyncRequest_t;
 
-typedef struct TDbJob_801F9228 {
+typedef struct TDbAsyncJob_t {
     int mUnk0;
     int mUnk4;
-    TDbAsync_801F9228 *pReq;
+    TDbAsyncRequest_t *pReq;
     int mUnkC;
-    void (*pRun)(TDbAsync_801F9228 *pReq);
+    void (*pRun)(TDbAsyncRequest_t *pReq);
     int mUnk14;
-} TDbJob_801F9228;
+} TDbAsyncJob_t;
 
-typedef struct TDbResult_801F9718 {
+typedef struct TDbResultView_t {
     unsigned short mRows;
     int mErr;
     int mUnk8;
     int mUnkC;
-} TDbResult_801F9718;
+} TDbResultView_t;
 
 #include "engine/t3db_cols.h"
 
-typedef struct TDbTerm_801FA4B0 {
+typedef struct TDbExprView_t {
     char mUnk0[0x28];
-} TDbTerm_801FA4B0;
+} TDbExprView_t;
 
-typedef struct TDbQrySel_801F9858 {
-    TDbTbl_801F88F0 *pTbl;
+typedef struct TDbQDataTables_t {
+    TDbTableView_t *pTbl;
     char mUnk4[0x24];
     int mUnk28;
     char mUnk2C[0x24];
@@ -134,42 +134,42 @@ typedef struct TDbQrySel_801F9858 {
     char mUnkA4[0x24];
     int mUnkC8;
     char mUnkCC[0x24];
-} TDbQrySel_801F9858;
+} TDbQDataTables_t;
 
-typedef struct TDbQryRow_801F9858 {
+typedef struct TDbQDataRows_t {
     unsigned short mUnk0;
     char mUnk2[0x12];
     int mUnk14;
     char mUnk18[0x28];
-} TDbQryRow_801F9858;
+} TDbQDataRows_t;
 
-typedef struct TDbQryBuf_801F9858 {
+typedef struct TDbQDataView_t {
     int mUnk0;
     int mUnk4;
-    TDbQrySel_801F9858 mSel;
-    TDbQryRow_801F9858 mRow;
-} TDbQryBuf_801F9858;
+    TDbQDataTables_t mSel;
+    TDbQDataRows_t mRow;
+} TDbQDataView_t;
 
-typedef struct TDbRowInfo_801FA290 {
+typedef struct TDbValueView_t {
     int mUnk0;
     int mUnk4;
     int mUnk8;
     int mUnkC;
-} TDbRowInfo_801FA290;
+} TDbValueView_t;
 
-typedef struct TDbSelCol_801FA4B0 {
+typedef struct TDbColKey_t {
     int mUnk0;
     int mCol;
-} TDbSelCol_801FA4B0;
+} TDbColKey_t;
 
 
-typedef struct TDbEvent_801F8A54 {
+typedef struct TDbMemEventView_t {
     int mType;
     int mUnk4;
     int mUnk8;
-} TDbEvent_801F8A54;
+} TDbMemEventView_t;
 
-TDbDefault_803E944C _tDbDefaultDbStack[50];
+TDbDefaultDbEntry_t _tDbDefaultDbStack[50];
 TDbQryCallbackName_t _tDbQryCallbackNames[15];
 TDbMemPool_t _tDbGlobalExprPool;
 TDbMemPool_t _tDbQryMem;
@@ -185,52 +185,52 @@ extern void TDbExtMemShutdown(void *pHeap);
 extern int TDbExtMemAlloc(void *pHeap, int size, void *ppOut);
 extern int TDbExists(int db);
 extern int TDbTblDefaultDbGet(void);
-extern int _TDbIOSaveDatabase(TDbDb_801F88F0 *pDb, int a, int b);
-extern TDbTbl_801F88F0 *_TDbTblFindTable(TDbDb_801F88F0 *pDb, int tbl);
-void _TDbAsyncRun(TDbAsync_801F9228 *pReq);
-extern int _TDbExprPrepare(TDbTerm_801FA4B0 *pTerm, int *pOut, TDbTbl_801F88F0 **ppTbl, int b, int c);
-extern void _TDbExprTest(int a, TDbRowInfo_801FA290 *pInfo, TDbQrySel_801F9858 *pSel, TDbQryRow_801F9858 *pRow);
-extern int _TDbQryPrepComplex(TDbQryBuf_801F9858 *pQry);
-extern int _TDbQryPrepColLits(TDbQryBuf_801F9858 *pQry, int out);
-extern void _TDbQryFillToColLits(TDbQryBuf_801F9858 *pQry, int out);
-extern int _TDbQrySetRow(int a, TDbQryBuf_801F9858 *pQry, int d, int mode, TDbResult_801F9718 *pRes);
-extern int _TDbQryUpdateExpr(int a, TDbQryBuf_801F9858 *pQry, TDbSelCol_801FA4B0 *pCols, int *pHandles, TDbResult_801F9718 *pRes);
+extern int _TDbIOSaveDatabase(TDbDatabaseView_t *pDb, int a, int b);
+extern TDbTableView_t *_TDbTblFindTable(TDbDatabaseView_t *pDb, int tbl);
+void _TDbAsyncRun(TDbAsyncRequest_t *pReq);
+extern int _TDbExprPrepare(TDbExprView_t *pTerm, int *pOut, TDbTableView_t **ppTbl, int b, int c);
+extern void _TDbExprTest(int a, TDbValueView_t *pInfo, TDbQDataTables_t *pSel, TDbQDataRows_t *pRow);
+extern int _TDbQryPrepComplex(TDbQDataView_t *pQry);
+extern int _TDbQryPrepColLits(TDbQDataView_t *pQry, int out);
+extern void _TDbQryFillToColLits(TDbQDataView_t *pQry, int out);
+extern int _TDbQrySetRow(int a, TDbQDataView_t *pQry, int d, int mode, TDbResultView_t *pRes);
+extern int _TDbQryUpdateExpr(int a, TDbQDataView_t *pQry, TDbColKey_t *pCols, int *pHandles, TDbResultView_t *pRes);
 extern void _TDbExprFree(int a);
-extern int _TDbQrySyncStart(TDbQryBuf_801F9858 *pQry, int a);
-extern int _TDbQrySyncSkip(TDbQryBuf_801F9858 *pQry, int a);
-extern int _TDbQryPrepSimple(TDbQryBuf_801F9858 *pQry, int a, int b);
-extern int _TDbIndexDestroy(TDbIdx_801F9E84 *pIdx);
-extern int _TDbQryCreate(int a, int b, int c, int d, int ref, TDbResult_801F9718 *pRes);
-extern int _TDbQryGetCount(TDbQry_801F89B8 *pQry);
-extern int _TDbQryRetrieve(TDbQry_801F89B8 *pQry);
-extern int _TDbQryCreateTbl(TDbDb_801F88F0 *pDb, int tbl, TDbQry_801F89B8 *pQry, int a, int b);
-extern int _TDbQryUpdateWithHandler(int a, TDbQryBuf_801F9858 *pQry, int d, int e, int f, TDbResult_801F9718 *pRes);
-extern int _TDbQryColStats(int a, int b, int c, int d, int e, int f, int g, TDbResult_801F9718 *pRes);
-extern int _TDbTblResolveColRef(TDbTbl_801F88F0 *pTbl, int col);
-extern int _TDbTblInsertRow(TDbTbl_801F88F0 *pTbl, TDbColLiteral_t *pCols, TDbResult_801F9718 *pRes);
-extern int _TDbTblRowCopyTrig(TDbTbl_801F88F0 *pSrc, TDbTbl_801F88F0 *pDst, TDbResult_801F9718 *pRes);
-extern int _TDbQryPrepSearch(int a, int b, int c, TDbQryBuf_801F9858 *pQry);
-extern void _TDbQryPrepFree(TDbQryBuf_801F9858 *pQry);
-extern int _TDbQryDeleteRow(int a, TDbQryBuf_801F9858 *pQry, TDbResult_801F9718 *pRes);
-extern int _TDbQryRowCopyTrig(int a, TDbQryBuf_801F9858 *pQry, int d, TDbTbl_801F88F0 *pTbl, TDbResult_801F9718 *pRes);
-extern int _TDbIOLoadDatabase(TDbDb_801F88F0 *pDb, void *pFile, int a, int b, int c);
-extern int _TDbQryDestroy(TDbQry_801F89B8 *pQry);
-extern int _TDbTblDestroy(TDbTbl_801F88F0 *pTbl);
+extern int _TDbQrySyncStart(TDbQDataView_t *pQry, int a);
+extern int _TDbQrySyncSkip(TDbQDataView_t *pQry, int a);
+extern int _TDbQryPrepSimple(TDbQDataView_t *pQry, int a, int b);
+extern int _TDbIndexDestroy(TDbIndexView_t *pIdx);
+extern int _TDbQryCreate(int a, int b, int c, int d, int ref, TDbResultView_t *pRes);
+extern int _TDbQryGetCount(TDbQueryView_t *pQry);
+extern int _TDbQryRetrieve(TDbQueryView_t *pQry);
+extern int _TDbQryCreateTbl(TDbDatabaseView_t *pDb, int tbl, TDbQueryView_t *pQry, int a, int b);
+extern int _TDbQryUpdateWithHandler(int a, TDbQDataView_t *pQry, int d, int e, int f, TDbResultView_t *pRes);
+extern int _TDbQryColStats(int a, int b, int c, int d, int e, int f, int g, TDbResultView_t *pRes);
+extern int _TDbTblResolveColRef(TDbTableView_t *pTbl, int col);
+extern int _TDbTblInsertRow(TDbTableView_t *pTbl, TDbColLiteral_t *pCols, TDbResultView_t *pRes);
+extern int _TDbTblRowCopyTrig(TDbTableView_t *pSrc, TDbTableView_t *pDst, TDbResultView_t *pRes);
+extern int _TDbQryPrepSearch(int a, int b, int c, TDbQDataView_t *pQry);
+extern void _TDbQryPrepFree(TDbQDataView_t *pQry);
+extern int _TDbQryDeleteRow(int a, TDbQDataView_t *pQry, TDbResultView_t *pRes);
+extern int _TDbQryRowCopyTrig(int a, TDbQDataView_t *pQry, int d, TDbTableView_t *pTbl, TDbResultView_t *pRes);
+extern int _TDbIOLoadDatabase(TDbDatabaseView_t *pDb, void *pFile, int a, int b, int c);
+extern int _TDbQryDestroy(TDbQueryView_t *pQry);
+extern int _TDbTblDestroy(TDbTableView_t *pTbl);
 extern void TDbExtMemFree(void *pHeap, void *p, int size);
 unsigned int (*TDbStrlen)(const char *s) = 0;
 int (*TDbStrncmp)(const char *a, const char *b, unsigned int n) = 0;
 char *(*TDbStrcpy)(char *dst, const char *src) = 0;
 char *(*TDbStrncpy)(char *dst, const char *src, unsigned int n) = 0;
-void (*_tDbMemAllocInfoCallback)(TDbEvent_801F8A54 *pEvent) = 0;
+void (*_tDbMemAllocInfoCallback)(TDbMemEventView_t *pEvent) = 0;
 int _tDbDefaultDbStackUsed = -1;
-TDbDb_801F88F0 *_tDbDatabaseList = 0;
+TDbDatabaseView_t *_tDbDatabaseList = 0;
 void *_tDbGlobalMemoryHeapID = 0;
-TDbQry_801F89B8 *_tDbQueries = 0;
+TDbQueryView_t *_tDbQueries = 0;
 const char *_tDbstrEmptyString = "";
 
-static inline void Notify_801F8A54(int type, int a, int b)
+static inline void _TDbMemNotifyEvent(int type, int a, int b)
 {
-    TDbEvent_801F8A54 event;
+    TDbMemEventView_t event;
 
     if (_tDbMemAllocInfoCallback != 0) {
         event.mType = type;
@@ -241,10 +241,10 @@ static inline void Notify_801F8A54(int type, int a, int b)
 }
 
 /* Closing memory event (type 4, both arguments -1). */
-/* FAKEMATCH: parameterless end-event inline (same event as Notify_801F8A54(4, -1, -1)); it sets the two -1 arguments after the callback test as the target does, see include/engine/t3db.h _TDbMemNotifyEnd */
-static inline void NotifyEnd_801F8A54(void)
+/* FAKEMATCH: parameterless end-event inline (same event as _TDbMemNotifyEvent(4, -1, -1)); it sets the two -1 arguments after the callback test as the target does, see include/engine/t3db.h _TDbMemNotifyEnd */
+static inline void _TDbMemNotifyEventEnd(void)
 {
-    TDbEvent_801F8A54 event;
+    TDbMemEventView_t event;
 
     if (_tDbMemAllocInfoCallback != 0) {
         event.mType = 4;
@@ -256,9 +256,9 @@ static inline void NotifyEnd_801F8A54(void)
 
 /* Finds the open database with this id, in any state. */
 /* FAKEMATCH: inline helper chosen for codegen; with the search loop written in place TDbLoadAsync and TDbSaveAsync give 95.71% and 95.62% */
-static inline TDbDb_801F88F0 *LookupDb_801F9228(int db)
+static inline TDbDatabaseView_t *_TDbDbFindAnyState(int db)
 {
-    TDbDb_801F88F0 *pDb;
+    TDbDatabaseView_t *pDb;
 
     for (pDb = _tDbDatabaseList; pDb != 0; pDb = pDb->pNext) {
         if (db == pDb->mId) {
@@ -268,9 +268,9 @@ static inline TDbDb_801F88F0 *LookupDb_801F9228(int db)
     return pDb;
 }
 
-static inline TDbDb_801F88F0 *FindDb_801F88F0(int db)
+static inline TDbDatabaseView_t *_TDbDbFind(int db)
 {
-    TDbDb_801F88F0 *pDb;
+    TDbDatabaseView_t *pDb;
 
     for (pDb = _tDbDatabaseList; pDb != 0; pDb = pDb->pNext) {
         if (db == pDb->mId) {
@@ -308,9 +308,9 @@ static int _TDbTblDefaultDbFind(int tbl)
     return db;
 }
 
-int _TDbTblFindDbTable(int db, int tbl, TDbDb_801F88F0 **ppDb, TDbTbl_801F88F0 **ppTbl)
+int _TDbTblFindDbTable(int db, int tbl, TDbDatabaseView_t **ppDb, TDbTableView_t **ppTbl)
 {
-    TDbDb_801F88F0 *pDb;
+    TDbDatabaseView_t *pDb;
     int err;
 
     err = 0;
@@ -343,8 +343,8 @@ int _TDbTblFindDbTable(int db, int tbl, TDbDb_801F88F0 **ppDb, TDbTbl_801F88F0 *
 
 static int _TDbQryRefGet(void)
 {
-    TDbQry_801F89B8 *pHead;
-    TDbQry_801F89B8 *pQry;
+    TDbQueryView_t *pHead;
+    TDbQueryView_t *pQry;
     int ref;
 
     ref = 1;
@@ -365,7 +365,7 @@ static int _TDbQryRefGet(void)
     return ref;
 }
 
-void TDbSetDefaultInitParms(TDbInitParms_801F8A0C *pParms)
+void TDbSetDefaultInitParms(TDbInitParms_t *pParms)
 {
     if (pParms != 0) {
         pParms->mHeapSize = 0;
@@ -381,9 +381,9 @@ void TDbSetDefaultInitParms(TDbInitParms_801F8A0C *pParms)
     }
 }
 
-int TDbInit(TDbInitParms_801F8A0C *pParms)
+int TDbInit(TDbInitParms_t *pParms)
 {
-    TDbStrFuncs_801F8A54 *pFuncs;
+    TDbStrFuncs_t *pFuncs;
     int err;
     int i;
 
@@ -395,7 +395,7 @@ int TDbInit(TDbInitParms_801F8A0C *pParms)
     _tDbDatabaseList = 0;
     err = TDbExtMemInit(-1, pParms->mHeapSize, &_tDbGlobalMemoryHeapID);
     if (err == 0) {
-        Notify_801F8A54(err, -1, -1);
+        _TDbMemNotifyEvent(err, -1, -1);
         err = _TDbMemPoolInit(&_tDbGlobalExprPool, _tDbGlobalMemoryHeapID, 0x28, pParms->mPool0Max, pParms->mPool0Grow);
         if (err == 0) {
             if (_TDbMemPoolInit(&_tDbQryMem, _tDbGlobalMemoryHeapID, 0x1C, pParms->mPool1Max, pParms->mPool1Grow) == 0) {
@@ -411,7 +411,7 @@ int TDbInit(TDbInitParms_801F8A0C *pParms)
         if (err != 0) {
             TDbExtMemShutdown(_tDbGlobalMemoryHeapID);
         }
-        NotifyEnd_801F8A54();
+        _TDbMemNotifyEventEnd();
         pFuncs = pParms->pStrFuncs;
         if (pFuncs != 0) {
             TDbStrlen = (pFuncs->pStrlen != 0) ? pFuncs->pStrlen : strlen;
@@ -462,8 +462,8 @@ int TDbFindUnusedDbId(int *pDb)
 
 int TDbCreate(int db, int size)
 {
-    TDbDb_801F88F0 *pFind;
-    TDbDb_801F88F0 *pDb;
+    TDbDatabaseView_t *pFind;
+    TDbDatabaseView_t *pDb;
     void *heap;
     int err;
 
@@ -476,9 +476,9 @@ int TDbCreate(int db, int size)
     if (pDb == 0) {
         err = TDbExtMemInit(db, size, &heap);
         if (err == 0) {
-            Notify_801F8A54(1, db, -1);
+            _TDbMemNotifyEvent(1, db, -1);
             err = TDbExtMemAlloc(heap, 0x14, &pDb);
-            NotifyEnd_801F8A54();
+            _TDbMemNotifyEventEnd();
             if (err != 0) {
                 TDbExtMemShutdown(heap);
             }
@@ -507,17 +507,17 @@ int TDbCreate(int db, int size)
 
 int TDbDestroy(int db)
 {
-    TDbDb_801F88F0 *pDb;
-    TDbDb_801F88F0 *pPrev;
-    TDbQry_801F89B8 *pQry;
-    TDbQry_801F89B8 *pNextQry;
-    TDbTbl_801F88F0 *pTbl;
-    TDbTbl_801F88F0 *pNextTbl;
+    TDbDatabaseView_t *pDb;
+    TDbDatabaseView_t *pPrev;
+    TDbQueryView_t *pQry;
+    TDbQueryView_t *pNextQry;
+    TDbTableView_t *pTbl;
+    TDbTableView_t *pNextTbl;
     void *heap;
     int err;
 
     err = 0;
-    pDb = FindDb_801F88F0(db);
+    pDb = _TDbDbFind(db);
     if (pDb != 0) {
         for (pQry = _tDbQueries; pQry != 0; pQry = pNextQry) {
             pNextQry = pQry->pNext;
@@ -559,7 +559,7 @@ int TDbExists(int db)
     int err;
 
     err = 0;
-    if (FindDb_801F88F0(db) == 0) {
+    if (_TDbDbFind(db) == 0) {
         err = 5;
     }
     return err;
@@ -567,14 +567,14 @@ int TDbExists(int db)
 
 int TDbLoadFromFile(int db, int file, int a, int b, int c)
 {
-    TDbDb_801F88F0 *pDb;
-    TDbFile_801F9064 desc;
+    TDbDatabaseView_t *pDb;
+    TDbFileDesc_t desc;
     int err;
 
     if (db == 0) {
-        pDb = FindDb_801F88F0(TDbTblDefaultDbGet());
+        pDb = _TDbDbFind(TDbTblDefaultDbGet());
     } else {
-        pDb = FindDb_801F88F0(db);
+        pDb = _TDbDbFind(db);
     }
     if (pDb == 0) {
         err = 5;
@@ -588,7 +588,7 @@ int TDbLoadFromFile(int db, int file, int a, int b, int c)
 
 int TDbLoad(int db, int a, int b, int c)
 {
-    TDbDb_801F88F0 *pDb;
+    TDbDatabaseView_t *pDb;
     int err;
 
     for (pDb = _tDbDatabaseList; pDb != 0; pDb = pDb->pNext) {
@@ -607,10 +607,10 @@ int TDbLoad(int db, int a, int b, int c)
 
 int TDbSave(int db, int a, int b)
 {
-    TDbDb_801F88F0 *pDb;
+    TDbDatabaseView_t *pDb;
     int err;
 
-    pDb = FindDb_801F88F0(db);
+    pDb = _TDbDbFind(db);
     if (pDb != 0) {
         err = _TDbIOSaveDatabase(pDb, a, b);
         pDb->mState = 0;
@@ -620,10 +620,10 @@ int TDbSave(int db, int a, int b)
     return err;
 }
 
-void TDbLoadAsync(TDbAsync_801F9228 *pReq, void (*pStart)(TDbJob_801F9228 *pJob), int a, int b)
+void TDbLoadAsync(TDbAsyncRequest_t *pReq, void (*pStart)(TDbAsyncJob_t *pJob), int a, int b)
 {
-    TDbJob_801F9228 job;
-    TDbDb_801F88F0 *pDb;
+    TDbAsyncJob_t job;
+    TDbDatabaseView_t *pDb;
 
     /* FAKEMATCH: job stores in a search-found order, only for the target's store schedule */
     job.pReq = pReq;
@@ -634,7 +634,7 @@ void TDbLoadAsync(TDbAsync_801F9228 *pReq, void (*pStart)(TDbJob_801F9228 *pJob)
     job.pRun = _TDbAsyncRun;
     *pReq->pResult = 0x2E;
     pReq->mIsLoad = 1;
-    pDb = LookupDb_801F9228(pReq->mDb);
+    pDb = _TDbDbFindAnyState(pReq->mDb);
     if (pDb == 0) {
         *pReq->pResult = 5;
     } else if (pDb->mState == 1) {
@@ -645,10 +645,10 @@ void TDbLoadAsync(TDbAsync_801F9228 *pReq, void (*pStart)(TDbJob_801F9228 *pJob)
     }
 }
 
-void TDbSaveAsync(TDbAsync_801F9228 *pReq, void (*pStart)(TDbJob_801F9228 *pJob), int a, int b)
+void TDbSaveAsync(TDbAsyncRequest_t *pReq, void (*pStart)(TDbAsyncJob_t *pJob), int a, int b)
 {
-    TDbJob_801F9228 job;
-    TDbDb_801F88F0 *pDb;
+    TDbAsyncJob_t job;
+    TDbDatabaseView_t *pDb;
 
     /* FAKEMATCH: job stores in a search-found order, only for the target's store schedule */
     job.pReq = pReq;
@@ -659,7 +659,7 @@ void TDbSaveAsync(TDbAsync_801F9228 *pReq, void (*pStart)(TDbJob_801F9228 *pJob)
     job.pRun = _TDbAsyncRun;
     *pReq->pResult = 0x2E;
     pReq->mIsLoad = 0;
-    pDb = LookupDb_801F9228(pReq->mDb);
+    pDb = _TDbDbFindAnyState(pReq->mDb);
     if (pDb == 0) {
         *pReq->pResult = 5;
     } else if (pDb->mState == 1) {
@@ -670,7 +670,7 @@ void TDbSaveAsync(TDbAsync_801F9228 *pReq, void (*pStart)(TDbJob_801F9228 *pJob)
     }
 }
 
-void _TDbAsyncRun(TDbAsync_801F9228 *pReq)
+void _TDbAsyncRun(TDbAsyncRequest_t *pReq)
 {
     int err;
 
@@ -695,7 +695,7 @@ int TDbTblDefaultDbPush(int db, int *pTbls, int *pDbs)
 
     i = 0;
     err = 0;
-    notFound = FindDb_801F88F0(db) == 0;
+    notFound = _TDbDbFind(db) == 0;
     if (notFound) {
         err = 5;
     } else {
@@ -765,8 +765,8 @@ int TDbTblDefaultDbGet(void)
 
 int TDbTblInfoGetFixedRows(int db, int tbl, unsigned char *pFlag, unsigned short *pValue)
 {
-    TDbDb_801F88F0 *pDb;
-    TDbTbl_801F88F0 *pTbl;
+    TDbDatabaseView_t *pDb;
+    TDbTableView_t *pTbl;
     unsigned short value;
     int err;
 
@@ -788,14 +788,14 @@ int TDbTblInfoGetFixedRows(int db, int tbl, unsigned char *pFlag, unsigned short
 
 int TDbTblDestroy(int db, int tbl)
 {
-    TDbDb_801F88F0 *pDb;
-    TDbTbl_801F88F0 *pTbl;
+    TDbDatabaseView_t *pDb;
+    TDbTableView_t *pTbl;
     int err;
 
     if (db == 0) {
         db = TDbTblDefaultDbGet();
     }
-    pDb = FindDb_801F88F0(db);
+    pDb = _TDbDbFind(db);
     if (pDb != 0) {
         pTbl = _TDbTblFindTable(pDb, tbl);
         if (pTbl != 0) {
@@ -809,11 +809,11 @@ int TDbTblDestroy(int db, int tbl)
     return err;
 }
 
-int TDbInsertRow(int db, int tbl, TDbColLiteral_t *pCols, TDbResult_801F9718 *pRes, int cb)
+int TDbInsertRow(int db, int tbl, TDbColLiteral_t *pCols, TDbResultView_t *pRes, int cb)
 {
-    TDbResult_801F9718 res;
-    TDbDb_801F88F0 *pDb;
-    TDbTbl_801F88F0 *pTbl;
+    TDbResultView_t res;
+    TDbDatabaseView_t *pDb;
+    TDbTableView_t *pTbl;
     TDbColLiteral_t *pCol;
     int err;
 
@@ -839,13 +839,13 @@ int TDbInsertRow(int db, int tbl, TDbColLiteral_t *pCols, TDbResult_801F9718 *pR
     return err;
 }
 
-int TDbTblRowCopyTrig(int db, int tbl, int dstDb, int dstTbl, TDbResult_801F9718 *pRes, int cb)
+int TDbTblRowCopyTrig(int db, int tbl, int dstDb, int dstTbl, TDbResultView_t *pRes, int cb)
 {
-    TDbResult_801F9718 res;
-    TDbDb_801F88F0 *pDb;
-    TDbTbl_801F88F0 *pTbl;
-    TDbDb_801F88F0 *pDstDb;
-    TDbTbl_801F88F0 *pDstTbl;
+    TDbResultView_t res;
+    TDbDatabaseView_t *pDb;
+    TDbTableView_t *pTbl;
+    TDbDatabaseView_t *pDstDb;
+    TDbTableView_t *pDstTbl;
     int err;
 
     if (pRes == 0 && cb == 0) {
@@ -863,12 +863,12 @@ int TDbTblRowCopyTrig(int db, int tbl, int dstDb, int dstTbl, TDbResult_801F9718
     return err;
 }
 
-int TDbQryRowCopyTrig(int a, int b, int c, int d, int db, int tbl, TDbResult_801F9718 *pRes, int cb)
+int TDbQryRowCopyTrig(int a, int b, int c, int d, int db, int tbl, TDbResultView_t *pRes, int cb)
 {
-    TDbResult_801F9718 res;
-    TDbQryBuf_801F9858 qry;
-    TDbDb_801F88F0 *pDb;
-    TDbTbl_801F88F0 *pTbl;
+    TDbResultView_t res;
+    TDbQDataView_t qry;
+    TDbDatabaseView_t *pDb;
+    TDbTableView_t *pTbl;
     int err;
 
     if (pRes == 0 && cb == 0) {
@@ -886,10 +886,10 @@ int TDbQryRowCopyTrig(int a, int b, int c, int d, int db, int tbl, TDbResult_801
     return err;
 }
 
-int TDbQryDeleteRow(int a, int b, int c, TDbResult_801F9718 *pRes)
+int TDbQryDeleteRow(int a, int b, int c, TDbResultView_t *pRes)
 {
-    TDbResult_801F9718 res;
-    TDbQryBuf_801F9858 qry;
+    TDbResultView_t res;
+    TDbQDataView_t qry;
     int err;
 
     if (pRes == 0) {
@@ -908,16 +908,16 @@ int TDbQryDeleteRow(int a, int b, int c, TDbResult_801F9718 *pRes)
 
 int TDbTblFindUnusedId(int db, unsigned int *pTbl)
 {
-    TDbDb_801F88F0 *pDb;
-    TDbTbl_801F88F0 *p;
+    TDbDatabaseView_t *pDb;
+    TDbTableView_t *p;
 
     if (pTbl == 0) {
         return 3;
     }
     if (db == 0) {
-        pDb = FindDb_801F88F0(TDbTblDefaultDbGet());
+        pDb = _TDbDbFind(TDbTblDefaultDbGet());
     } else {
-        pDb = FindDb_801F88F0(db);
+        pDb = _TDbDbFind(db);
     }
     if (pDb == 0) {
         return 5;
@@ -941,17 +941,17 @@ int TDbTblFindUnusedId(int db, unsigned int *pTbl)
 
 int TDbTblExists(int db, int tbl)
 {
-    TDbDb_801F88F0 *pDb;
-    TDbTbl_801F88F0 *pTbl;
+    TDbDatabaseView_t *pDb;
+    TDbTableView_t *pTbl;
 
     return _TDbTblFindDbTable(db, tbl, &pDb, &pTbl);
 }
 
-int TDbTblColEnum(int db, int tbl, TDbColInfo_801F9AB8 *pCols, unsigned int *pCount)
+int TDbTblColEnum(int db, int tbl, TDbColInfo_t *pCols, unsigned int *pCount)
 {
-    TDbDb_801F88F0 *pDb;
-    TDbTbl_801F88F0 *pTbl;
-    TDbColDef_801F9AB8 *pDefs;
+    TDbDatabaseView_t *pDb;
+    TDbTableView_t *pTbl;
+    TDbColumnView_t *pDefs;
     unsigned char i;
     unsigned char n;
     int err;
@@ -985,10 +985,10 @@ int TDbTblColEnum(int db, int tbl, TDbColInfo_801F9AB8 *pCols, unsigned int *pCo
     return err;
 }
 
-int TDbTblColGetInfo(int db, int tbl, int col, TDbColInfo_801F9AB8 *pInfo)
+int TDbTblColGetInfo(int db, int tbl, int col, TDbColInfo_t *pInfo)
 {
-    TDbDb_801F88F0 *pDb;
-    TDbTbl_801F88F0 *pTbl;
+    TDbDatabaseView_t *pDb;
+    TDbTableView_t *pTbl;
     int idx;
     int type;
     int err;
@@ -1018,8 +1018,8 @@ int TDbTblColGetInfo(int db, int tbl, int col, TDbColInfo_801F9AB8 *pInfo)
 
 int TDbTblColExists(int db, int tbl, int col)
 {
-    TDbDb_801F88F0 *pDb;
-    TDbTbl_801F88F0 *pTbl;
+    TDbDatabaseView_t *pDb;
+    TDbTableView_t *pTbl;
     int err;
 
     err = _TDbTblFindDbTable(db, tbl, &pDb, &pTbl);
@@ -1033,8 +1033,8 @@ int TDbTblColExists(int db, int tbl, int col)
 
 int TDbTblInfoGetMaxRows(int db, int tbl, unsigned short *pOut)
 {
-    TDbDb_801F88F0 *pDb;
-    TDbTbl_801F88F0 *pTbl;
+    TDbDatabaseView_t *pDb;
+    TDbTableView_t *pTbl;
     int err;
 
     err = _TDbTblFindDbTable(db, tbl, &pDb, &pTbl);
@@ -1047,8 +1047,8 @@ int TDbTblInfoGetMaxRows(int db, int tbl, unsigned short *pOut)
 
 int TDbTblInfoSetPersistent(int db, int tbl, int on)
 {
-    TDbDb_801F88F0 *pDb;
-    TDbTbl_801F88F0 *pTbl;
+    TDbDatabaseView_t *pDb;
+    TDbTableView_t *pTbl;
     int err;
 
     err = _TDbTblFindDbTable(db, tbl, &pDb, &pTbl);
@@ -1062,11 +1062,11 @@ int TDbTblInfoSetPersistent(int db, int tbl, int on)
     return err;
 }
 
-int TDbTblGetCount(int db, int tbl, TDbTerm_801FA4B0 *pFilter, unsigned short *pCount)
+int TDbTblGetCount(int db, int tbl, TDbExprView_t *pFilter, unsigned short *pCount)
 {
-    TDbQryBuf_801F9858 qry;
-    TDbDb_801F88F0 *pDb;
-    TDbTbl_801F88F0 *pTbl;
+    TDbQDataView_t qry;
+    TDbDatabaseView_t *pDb;
+    TDbTableView_t *pTbl;
     unsigned short n;
     int err;
 
@@ -1103,7 +1103,7 @@ int TDbTblGetCount(int db, int tbl, TDbTerm_801FA4B0 *pFilter, unsigned short *p
     return err;
 }
 
-static inline TDbIdx_801F9E84 *FindIdx_801F9E84(TDbIdx_801F9E84 *p, int idx)
+static inline TDbIndexView_t *_TDbIdxFind(TDbIndexView_t *p, int idx)
 {
     for (; p != 0; p = p->pNext) {
         if (idx == p->mId) {
@@ -1113,10 +1113,10 @@ static inline TDbIdx_801F9E84 *FindIdx_801F9E84(TDbIdx_801F9E84 *p, int idx)
     return 0;
 }
 
-int TDbIdxCreate(int db, int tbl, int idx, TDbIdxCol_801F9E84 *pCols, struct TDbExpr_t *a, int b)
+int TDbIdxCreate(int db, int tbl, int idx, TDbIdxColumnView_t *pCols, struct TDbExpr_t *a, int b)
 {
-    TDbDb_801F88F0 *pDb;
-    TDbTbl_801F88F0 *pTbl;
+    TDbDatabaseView_t *pDb;
+    TDbTableView_t *pTbl;
     unsigned char i;
     int err;
 
@@ -1128,7 +1128,7 @@ int TDbIdxCreate(int db, int tbl, int idx, TDbIdxCol_801F9E84 *pCols, struct TDb
     if (err == 0) {
         /* FAKEMATCH: the volatile view of pTbl keeps gcse from reusing this load for the later
            reads, which reload the stack slot as the target does */
-        if (FindIdx_801F9E84((*(TDbTbl_801F88F0 *volatile *)&pTbl)->pIdx, idx) != 0) {
+        if (_TDbIdxFind((*(TDbTableView_t *volatile *)&pTbl)->pIdx, idx) != 0) {
             err = 0xC;
         }
         if (err == 0) {
@@ -1147,9 +1147,9 @@ int TDbIdxCreate(int db, int tbl, int idx, TDbIdxCol_801F9E84 *pCols, struct TDb
 
 int TDbIdxDestroy(int db, int tbl, int idx)
 {
-    TDbDb_801F88F0 *pDb;
-    TDbTbl_801F88F0 *pTbl;
-    TDbIdx_801F9E84 *p;
+    TDbDatabaseView_t *pDb;
+    TDbTableView_t *pTbl;
+    TDbIndexView_t *p;
     int err;
 
     err = _TDbTblFindDbTable(db, tbl, &pDb, &pTbl);
@@ -1157,7 +1157,7 @@ int TDbIdxDestroy(int db, int tbl, int idx)
         if (idx == 0) {
             return 3;
         }
-        p = FindIdx_801F9E84(pTbl->pIdx, idx);
+        p = _TDbIdxFind(pTbl->pIdx, idx);
         if (p == 0) {
             return 0xD;
         }
@@ -1168,23 +1168,23 @@ int TDbIdxDestroy(int db, int tbl, int idx)
 
 int TDbIdxExists(int db, int tbl, int idx)
 {
-    TDbDb_801F88F0 *pDb;
-    TDbTbl_801F88F0 *pTbl;
+    TDbDatabaseView_t *pDb;
+    TDbTableView_t *pTbl;
     int err;
 
     err = _TDbTblFindDbTable(db, tbl, &pDb, &pTbl);
     if (err != 0) {
         return err;
     }
-    if (FindIdx_801F9E84(pTbl->pIdx, idx) == 0) {
+    if (_TDbIdxFind(pTbl->pIdx, idx) == 0) {
         return 0xD;
     }
     return 0;
 }
 
-int _TDbQrySelect(int a, int b, int c, int d, int *pRef, TDbResult_801F9718 *pRes)
+int _TDbQrySelect(int a, int b, int c, int d, int *pRef, TDbResultView_t *pRes)
 {
-    TDbResult_801F9718 res;
+    TDbResultView_t res;
     int err;
 
     if (pRes == 0) {
@@ -1201,9 +1201,9 @@ int _TDbQrySelect(int a, int b, int c, int d, int *pRef, TDbResult_801F9718 *pRe
     return err;
 }
 
-static inline TDbQry_801F89B8 *FindQry_801FA148(int ref)
+static inline TDbQueryView_t *_TDbQryFind(int ref)
 {
-    TDbQry_801F89B8 *pQry;
+    TDbQueryView_t *pQry;
 
     for (pQry = _tDbQueries; pQry != 0; pQry = pQry->pNext) {
         if (ref == pQry->mRef) {
@@ -1215,12 +1215,12 @@ static inline TDbQry_801F89B8 *FindQry_801FA148(int ref)
 
 int TDbQryDestroy(int ref)
 {
-    TDbQry_801F89B8 *pQry;
+    TDbQueryView_t *pQry;
 
     if (ref == 0) {
         return 0;
     }
-    pQry = FindQry_801FA148(ref);
+    pQry = _TDbQryFind(ref);
     if (pQry == 0) {
         return 0x11;
     }
@@ -1232,10 +1232,10 @@ int TDbQryDestroy(int ref)
 
 int TDbQryGetCount(int ref)
 {
-    TDbQry_801F89B8 *pQry;
+    TDbQueryView_t *pQry;
     int err;
 
-    pQry = FindQry_801FA148(ref);
+    pQry = _TDbQryFind(ref);
     if (pQry != 0) {
         err = 0x1F;
         if (pQry->pDb->mState != 1) {
@@ -1249,10 +1249,10 @@ int TDbQryGetCount(int ref)
 
 int TDbQryRetrieve(int ref)
 {
-    TDbQry_801F89B8 *pQry;
+    TDbQueryView_t *pQry;
     int err;
 
-    pQry = FindQry_801FA148(ref);
+    pQry = _TDbQryFind(ref);
     if (pQry != 0) {
         err = 0x1F;
         if (pQry->pDb->mState != 1) {
@@ -1266,8 +1266,8 @@ int TDbQryRetrieve(int ref)
 
 int TDbQryGetSingleRow(int a, int b, int c, int out)
 {
-    TDbRowInfo_801FA290 info;
-    TDbQryBuf_801F9858 qry;
+    TDbValueView_t info;
+    TDbQDataView_t qry;
     int err;
 
     err = _TDbQryPrepSearch(a, b, c, &qry);
@@ -1300,10 +1300,10 @@ int TDbQryGetSingleRow(int a, int b, int c, int out)
     return err;
 }
 
-int TDbQrySetRow(int a, int b, int c, int d, TDbResult_801F9718 *pRes, int cb)
+int TDbQrySetRow(int a, int b, int c, int d, TDbResultView_t *pRes, int cb)
 {
-    TDbResult_801F9718 res;
-    TDbQryBuf_801F9858 qry;
+    TDbResultView_t res;
+    TDbQDataView_t qry;
     int err;
 
     if (pRes == 0) {
@@ -1320,10 +1320,10 @@ int TDbQrySetRow(int a, int b, int c, int d, TDbResult_801F9718 *pRes, int cb)
     return err;
 }
 
-int TDbQrySetFirstRow(int a, int b, int c, int d, TDbResult_801F9718 *pRes, int cb)
+int TDbQrySetFirstRow(int a, int b, int c, int d, TDbResultView_t *pRes, int cb)
 {
-    TDbResult_801F9718 res;
-    TDbQryBuf_801F9858 qry;
+    TDbResultView_t res;
+    TDbQDataView_t qry;
     int err;
 
     if (pRes == 0) {
@@ -1340,10 +1340,10 @@ int TDbQrySetFirstRow(int a, int b, int c, int d, TDbResult_801F9718 *pRes, int 
     return err;
 }
 
-int TDbQryUpdateExpr(int a, int b, int c, TDbSelCol_801FA4B0 *pCols, TDbTerm_801FA4B0 *pTerms, TDbResult_801F9718 *pRes, int cb)
+int TDbQryUpdateExpr(int a, int b, int c, TDbColKey_t *pCols, TDbExprView_t *pTerms, TDbResultView_t *pRes, int cb)
 {
-    TDbResult_801F9718 res;
-    TDbQryBuf_801F9858 qry;
+    TDbResultView_t res;
+    TDbQDataView_t qry;
     int handles[32];
     int i;
     int err;
@@ -1379,12 +1379,12 @@ int TDbQryUpdateExpr(int a, int b, int c, TDbSelCol_801FA4B0 *pCols, TDbTerm_801
 
 int TDbQryCreateTbl(int db, int tbl, int ref, int a, int b)
 {
-    TDbQry_801F89B8 *pQry;
-    TDbDb_801F88F0 *pDb;
-    TDbTbl_801F88F0 *pTbl;
+    TDbQueryView_t *pQry;
+    TDbDatabaseView_t *pDb;
+    TDbTableView_t *pTbl;
     int err;
 
-    pQry = FindQry_801FA148(ref);
+    pQry = _TDbQryFind(ref);
     if (pQry == 0) {
         return 0x11;
     }
@@ -1443,10 +1443,10 @@ int TDbUnregisterHandler(int key)
     return 0;
 }
 
-int TDbQryUpdateWithHandler(int a, int b, int c, int d, int e, int f, TDbResult_801F9718 *pRes, int cb)
+int TDbQryUpdateWithHandler(int a, int b, int c, int d, int e, int f, TDbResultView_t *pRes, int cb)
 {
-    TDbResult_801F9718 res;
-    TDbQryBuf_801F9858 qry;
+    TDbResultView_t res;
+    TDbQDataView_t qry;
     int err;
 
     if (pRes == 0) {
@@ -1463,9 +1463,9 @@ int TDbQryUpdateWithHandler(int a, int b, int c, int d, int e, int f, TDbResult_
     return err;
 }
 
-int TDbQryColStats(int a, int b, int c, int d, int e, int f, int g, TDbResult_801F9718 *pRes)
+int TDbQryColStats(int a, int b, int c, int d, int e, int f, int g, TDbResultView_t *pRes)
 {
-    TDbResult_801F9718 res;
+    TDbResultView_t res;
 
     if (pRes == 0) {
         pRes = &res;

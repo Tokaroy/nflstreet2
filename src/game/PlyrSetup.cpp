@@ -126,7 +126,7 @@ extern "C" void PlyrGetAbilityName(int index, char *pDest, int size)
 }
 
 // FAKEMATCH: never-called inline helper; only the string is evidenced
-static inline const char *_StrippedQuery_80296D28(void)
+static inline const char *_PlyrSetupGetPlayerQuery(void)
 {
     return "select \x8c into \x85 from 'YALP' where 'DIGP' = \x85\n";
 }

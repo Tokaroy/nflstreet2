@@ -3,14 +3,14 @@
 #ifndef GAME_PLAYERACTION_H
 #define GAME_PLAYERACTION_H
 
-#include "engine/fn_801C065C.h"
+#include "engine/animseqncr.h"
 #include "engine/animchan.h"
 #include "game/AnimChanStartAnim.h"
 #include "game/AnimMomentumActor.h"
 #include "game/AnimStCalls.h"
 #include "game/PlyrInfo.h"
 #include "game/ScrmPlayResult.h"
-#include "game/Record_800DB60C.h"
+#include "game/PlayerActionArmState.h"
 #include "game/GameEventRecord.h"
 #include "game/AssignBallRelease.h"
 #include "game/AssignPassRecord.h"
@@ -18,8 +18,6 @@
 #include "game/SyncRandGetRange.h"
 #include "game/PlyrCtrlGetTeamPad.h"
 #include "game/AnimFileStateAnimList.h"
-
-typedef Record_800DB60C Record_800DB074;
 
 extern "C" {
 extern float gPlyrMoveFwdSpeed;
@@ -52,7 +50,7 @@ float AnimSeqGetKeyTime(void *p, int flags);
 float AnimSeqGetTime(AnimSeq_t *p);
 int ScrmIsNotReplay(void);
 int SyncTimeGetGameTime(void);
-void PlayerActionAnimArmPitch(Record_800DB074 *pRecord, PlyrInfo_t *p, Ball_t *pBall);
+void PlayerActionAnimArmPitch(PlayerActionArmState_t *pRecord, PlyrInfo_t *p, Ball_t *pBall);
 }
 
 #include "game/AnimStStateData.h"
@@ -113,7 +111,7 @@ int MathAngleDiff(int a, int b);
 
 #include "game/PlyrInfo.h"
 #include "game/PlayerActionAnimShiftPartner.h"
-#include "game/Object_800EA284.h"
+#include "game/PlyrCollideObject.h"
 #include "game/AnimFileStateData.h"
 #include "game/AnimStStateData.h"
 #include "game/InGame.h"
@@ -236,7 +234,7 @@ struct Block_800E13E4 {
     int mUnknown12;
 };
 
-typedef Record_800EA284 Block_800E11C0;
+typedef PlyrCollideShape_t Block_800E11C0;
 
 extern "C" {
 void PlayerActionAnimStartVariant(AnimFileStateAnimList_t *pTable, PlyrInfo_t *p, unsigned short key, void *pA, void *pB,
@@ -309,7 +307,7 @@ struct Info_800DDF34 {
     int mUnknown8, mUnknown12, mUnknown16, mUnknown20;
     float mUnknown24;
 };
-struct Block_800DE3B0 {
+struct AnimAlignState_t {
     float mUnknown0;
     Vec2_t mUnknown4, mUnknownC;
     int mUnknown14;
@@ -445,7 +443,7 @@ int PlayerPathIsLaneClear(PlyrInfo_t *p, FieldPoint_t *pPoint);
 }
 
 #include "game/PlyrContactCommand.h"
-struct Entry_800DE51C { unsigned short mUnknown0; unsigned char mUnknown2; char mUnknown3[17]; };
+struct AnimAlignNode_t { unsigned short mUnknown0; unsigned char mUnknown2; char mUnknown3[17]; };
 #include "game/Frame_800DF7CC.h"
 struct Attachment_800DF7CC { Vec3_t mPos; QuatEulerAngles_t mAngles; int mFrame; };
 struct Character_800DF7CC {
@@ -473,16 +471,16 @@ extern "C" void PlyrHandSetPoseByKey(PlyrInfo_t *, int, int, int);
 extern "C" void ScrmPlayerToHuddle(PlyrInfo_t *);
 extern float gFrameTimeScale;
 
-struct Table_800DE51C { char mUnknown0[4]; unsigned short mCount; char mUnknown6[2]; Entry_800DE51C mEntries[1]; };
+struct AnimAlignNodeTable_t { char mUnknown0[4]; unsigned short mCount; char mUnknown6[2]; AnimAlignNode_t mEntries[1]; };
 extern "C" {
 AnimFileStateAnimList_t *AnimStGetStateAnimList(unsigned short, unsigned short);
-void PlyrContactNodeToWorld(Entry_800DE51C *, Vec2_t *, int *, PlyrInfo_t *, int);
+void PlyrContactNodeToWorld(AnimAlignNode_t *, Vec2_t *, int *, PlyrInfo_t *, int);
 void AnimMomentumInit(AnimMomentum_t *, PlyrInfo_t *, int);
 void AnimMomentumUpdate(AnimMomentum_t *, PlyrInfo_t *);
 void AnimMomentumUpdateLinked(AnimMomentum_t *, PlyrInfo_t *);
 float PlyrHitGetPowerRatio(PlyrInfo_t *, PlyrInfo_t *);
 int PlyrContactStartEngage(PlyrInfo_t *, unsigned short, unsigned char);
-void PlayerActionAnimUpdatePairAlign(PlyrInfo_t *, Block_800DE3B0 *);
+void PlayerActionAnimUpdatePairAlign(PlyrInfo_t *, AnimAlignState_t *);
 }
 
 extern "C" int ScrmIsFieldFlipped(void);
@@ -520,11 +518,11 @@ extern "C" int PlayerActionAnimKeysMatch(unsigned char *pA, unsigned char *pB);
 extern "C" unsigned short PlayerActionAnimFindTurnEntry(AnimFileStateAnimList_t *pTable, PlyrInfo_t *p, unsigned short key, int *pAngle, float *pTime, float *pRate);
 extern "C" int PlayerActionAnimTurnInPlacePhase(AnimFileStateAnimList_t *pTable, unsigned short key, void *pA, AnimChannel_t *pEntries, PlyrInfo_t *p, unsigned int mode);
 extern "C" int PlayerActionAnimIsFlaggedKey(unsigned int id);
-extern "C" void PlayerActionAnimSetupAlign(Block_800DE3B0 *pBlock, PlyrInfo_t *p, Command_800DE3B0 *pCommand);
-extern "C" void PlayerActionAnimFindAlignTarget(PlyrInfo_t *p, Block_800DE3B0 *pBlock, int id);
-extern "C" void PlayerActionAnimBlendAlign(PlyrInfo_t *p, Block_800DE3B0 *pBlock);
-extern "C" void PlayerActionAnimBuildAlignCommand(PlyrInfo_t *p, Block_800DE3B0 *pBlock, int key, void *pData, int angle, Entry_800DE51C *pRecord);
-extern "C" void PlayerActionAnimUpdatePairAlign(PlyrInfo_t *p, Block_800DE3B0 *pBlock);
+extern "C" void PlayerActionAnimSetupAlign(AnimAlignState_t *pBlock, PlyrInfo_t *p, Command_800DE3B0 *pCommand);
+extern "C" void PlayerActionAnimFindAlignTarget(PlyrInfo_t *p, AnimAlignState_t *pBlock, int id);
+extern "C" void PlayerActionAnimBlendAlign(PlyrInfo_t *p, AnimAlignState_t *pBlock);
+extern "C" void PlayerActionAnimBuildAlignCommand(PlyrInfo_t *p, AnimAlignState_t *pBlock, int key, void *pData, int angle, AnimAlignNode_t *pRecord);
+extern "C" void PlayerActionAnimUpdatePairAlign(PlyrInfo_t *p, AnimAlignState_t *pBlock);
 extern "C" void PlayerActionAnimShiftPartner(PlyrInfo_t *p, FieldPoint_t offset, int angle, int key);
 extern "C" int PlayerActionAnimGenericPhase(AnimFileStateAnimList_t *pTable, unsigned short key, void *pData, AnimChannel_t *pEntries, PlyrInfo_t *p, unsigned int mode);
 extern "C" void PlayerActionAnimMirrorAlign(PlyrInfo_t *p, AnimStStateData_t *pRecord);

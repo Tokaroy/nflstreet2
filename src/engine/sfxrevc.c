@@ -71,7 +71,7 @@ int filtermodsizetable[10] = { 4, 8, 4, 4, 8, 8, 4, 8, 4, 4 };
 static int fxGlobalsCreated = 0;
 
 /* The per-bus effect node lists, the effect bus state and the effect module and connection lists. */
-Node_803B4E20 **fxBusesLinkList;
+SndFxBusNode_t **fxBusesLinkList;
 SndFx_t sndfx;
 void *modlist;
 void *conlist;
@@ -90,7 +90,7 @@ void MIX_createFxglobals(void)
     sndmix.m14 = (int *)(buffer + Snd::gMaxFxBuses);
     sndmix.m100 = (float *)(sndmix.m14 + Snd::gMaxFxBuses);
     memset(buffer, 0, size);
-    fxBusesLinkList = (Node_803B4E20 **)SNDMEMI_allocz(Snd::gMaxFxBuses * 4);
+    fxBusesLinkList = (SndFxBusNode_t **)SNDMEMI_allocz(Snd::gMaxFxBuses * 4);
     memset(fxBusesLinkList, 0, Snd::gMaxFxBuses * 4);
     fxGlobalsCreated = 1;
 }
@@ -103,10 +103,10 @@ void MIX_destroyFxglobals(void)
         SNDMEMI_free(sndfx.m0);
         for (i = 0; i < Snd::gMaxFxBuses; i++) {
             if (fxBusesLinkList[i] != 0) {
-                Node_803B4E20 *node = fxBusesLinkList[i];
+                SndFxBusNode_t *node = fxBusesLinkList[i];
 
                 do {
-                    Node_803B4E20 *next = node->m0;
+                    SndFxBusNode_t *next = node->m0;
 
                     SNDMEMI_free(node);
                     node = next;

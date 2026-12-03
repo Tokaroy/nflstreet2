@@ -5,11 +5,11 @@
 
 extern "C" {
 
-int SFILTER_unpackxalf(Node_80279D90 *node, int count, float *a, float *b, int flag)
+int SFILTER_unpackxalf(SndFilterNode_t *node, int count, float *a, float *b, int flag)
 {
     // FAKEMATCH: unused stack object; reproduces the target frame (0xC0, scratch buffer at 0x10)
     volatile int spare;
-    Decoder_8027B7B0 *decoder;
+    SndXaLoopUnpackFilter_t *decoder;
     float scratch[28];
     Snd::XAFSTATE state;
     float *discard;
@@ -18,7 +18,7 @@ int SFILTER_unpackxalf(Node_80279D90 *node, int count, float *a, float *b, int f
     int got;
     int pos;
 
-    decoder = (Decoder_8027B7B0 *)node;
+    decoder = (SndXaLoopUnpackFilter_t *)node;
     total = 0;
     if (decoder->m30 <= 2) {
         if (decoder->m40 == 0) {
@@ -77,26 +77,26 @@ int SFILTER_unpackxalf(Node_80279D90 *node, int count, float *a, float *b, int f
     return total;
 }
 
-int SFILTER_unpackgetframexalf(Node_80279D90 *node)
+int SFILTER_unpackgetframexalf(SndFilterNode_t *node)
 {
-    return ((Decoder_8027B7B0 *)node)->m20;
+    return ((SndXaLoopUnpackFilter_t *)node)->m20;
 }
 
-void SFILTER_unpackxalfrestore(Node_80279D90 *node)
+void SFILTER_unpackxalfrestore(SndFilterNode_t *node)
 {
-    Decoder_8027B7B0 *decoder;
+    SndXaLoopUnpackFilter_t *decoder;
 
-    decoder = (Decoder_8027B7B0 *)node;
+    decoder = (SndXaLoopUnpackFilter_t *)node;
     if (decoder->m1C != 0) {
         delete decoder->m1C;
     }
 }
 
-void SFILTER_unpackxalfinit(Node_80279D90 *node, SndUnpackInitParams_t *params)
+void SFILTER_unpackxalfinit(SndFilterNode_t *node, SndUnpackInitParams_t *params)
 {
-    Decoder_8027B7B0 *decoder;
+    SndXaLoopUnpackFilter_t *decoder;
 
-    decoder = (Decoder_8027B7B0 *)node;
+    decoder = (SndXaLoopUnpackFilter_t *)node;
     node->m0 = SFILTER_unpackxalf;
     node->m4 = SFILTER_unpackxalfrestore;
     // FAKEMATCH: store order found by search (the +0x2C store before the +0x20 one)

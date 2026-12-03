@@ -6,7 +6,7 @@
 void MIX_setpitch(int index, int value)
 {
     SndMixVoice_t *record = &sndmix.m1DC[index];
-    Node_80279D90 *node;
+    SndFilterNode_t *node;
     int flag = 0;
 
     if (value > 0x40000) {
@@ -14,7 +14,7 @@ void MIX_setpitch(int index, int value)
     }
     node = record->m50;
     if (node == 0) {
-        record->m50 = (Node_80279D90 *)SNDMEMI_allocz(60);
+        record->m50 = (SndFilterNode_t *)SNDMEMI_allocz(60);
         if (sndmix.mE > 49) {
             flag = 1;
         }

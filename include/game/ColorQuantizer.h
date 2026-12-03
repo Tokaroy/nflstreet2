@@ -1,7 +1,7 @@
 #ifndef GAME_COLORQUANTIZER_H
 #define GAME_COLORQUANTIZER_H
 
-struct Pool_801C750C;
+struct NodePool_t;
 
 /* 64-byte tree node allocated from the ColorQuantizer pool. A node at depth 7
    is created as a leaf; other nodes have eight children selected by one bit
@@ -46,7 +46,7 @@ private:
     ColorQuantizerNode_t *mpRoot;
     ColorQuantizerNode_t *mpLists[8];
     unsigned int mLeafCount;
-    Pool_801C750C *mpPool;
+    struct NodePool_t *mpPool;
 };
 
 #endif

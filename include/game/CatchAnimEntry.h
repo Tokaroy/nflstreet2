@@ -1,5 +1,5 @@
-#ifndef GAME_ITEM_80097440_H
-#define GAME_ITEM_80097440_H
+#ifndef GAME_CATCHANIMENTRY_H
+#define GAME_CATCHANIMENTRY_H
 
 #include "game/PlyrInfo.h"
 #include "game/AnimStStateData.h"
@@ -7,7 +7,7 @@
 
 /* 60-byte records that CatchAnimBuildMirrorTable copies into the buffer at +3048 of
    Record_80097518. */
-struct Item_80097440 {
+struct CatchAnimEntry_t {
     unsigned char mUnknown0[4];
     unsigned char mUnknown4;
     unsigned char mUnknown5;
@@ -28,7 +28,7 @@ struct Item_80097440 {
 struct Slot_80097440 {
     unsigned short mUnknown0;
     unsigned short mUnknown2;
-    Item_80097440 *mpUnknown4;
+    CatchAnimEntry_t *mpUnknown4;
 };
 
 /* 3080-byte records of the .bss array at 0x8030C2B8. */
@@ -37,7 +37,7 @@ struct Record_80097518 {
     unsigned short mUnknown4;
     unsigned char mUnknown6[2];
     Slot_80097440 mUnknown8[380];
-    Item_80097440 *mpUnknownBE8;
+    CatchAnimEntry_t *mpUnknownBE8;
     unsigned short mUnknownBEC[7];
     unsigned short mUnknownBFA[7];
 };

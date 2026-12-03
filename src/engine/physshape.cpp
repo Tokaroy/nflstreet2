@@ -12,12 +12,12 @@ float Vec3Magnitude(void *pV);
 void Vec3Sub(void *pOut, void *pA, void *pB);
 float MathSinf(float x);
 float MathCosf(float x);
-void DispatchCollisionDebugLine(Vec3_801DE1E0 *pA, Vec3_801DE1E0 *pB, int red, int green,
+void DispatchCollisionDebugLine(Vector3_t *pA, Vector3_t *pB, int red, int green,
                                 int blue);
 }
 
 typedef int (*ShapeCollideFn)(CollisionShape *pA, float (*pMatrixA)[4], CollisionShape *pB,
-                              float (*pMatrixB)[4], Vec3_801DE1E0 *pContact);
+                              float (*pMatrixB)[4], Vector3_t *pContact);
 
 CollisionShape::CollisionShape(float friction, float bounce, int type)
     : mFriction(friction), mBounce(bounce), mType(type)
@@ -28,26 +28,26 @@ CollisionShape::~CollisionShape()
 {
 }
 
-void CollisionShape::GetMaterial(float *pFriction, float *pBounce, float (*)[4], Vec3_801DE1E0 *)
+void CollisionShape::GetMaterial(float *pFriction, float *pBounce, float (*)[4], Vector3_t *)
 {
     *pFriction = mFriction;
     *pBounce = mBounce;
 }
 
 static int _ShapeCollideSphereSphere(CollisionShape *pA, float (*pMatrixA)[4], CollisionShape *pB,
-                                     float (*pMatrixB)[4], Vec3_801DE1E0 *pContact);
+                                     float (*pMatrixB)[4], Vector3_t *pContact);
 static int _ShapeCollideSphereBox(CollisionShape *pA, float (*pMatrixA)[4], CollisionShape *pB,
-                                  float (*pMatrixB)[4], Vec3_801DE1E0 *pContact);
+                                  float (*pMatrixB)[4], Vector3_t *pContact);
 static int _ShapeCollideSphereCapsule(CollisionShape *pA, float (*pMatrixA)[4],
                                       CollisionShape *pB, float (*pMatrixB)[4],
-                                      Vec3_801DE1E0 *pContact);
+                                      Vector3_t *pContact);
 static int _ShapeCollideCapsuleBox(CollisionShape *pA, float (*pMatrixA)[4], CollisionShape *pB,
-                                   float (*pMatrixB)[4], Vec3_801DE1E0 *pContact);
+                                   float (*pMatrixB)[4], Vector3_t *pContact);
 static int _ShapeCollideBoxBox(CollisionShape *pA, float (*pMatrixA)[4], CollisionShape *pB,
-                               float (*pMatrixB)[4], Vec3_801DE1E0 *pContact);
+                               float (*pMatrixB)[4], Vector3_t *pContact);
 static int _ShapeCollideCapsuleCapsule(CollisionShape *pA, float (*pMatrixA)[4],
                                        CollisionShape *pB, float (*pMatrixB)[4],
-                                       Vec3_801DE1E0 *pContact);
+                                       Vector3_t *pContact);
 
 static ShapeCollideFn _ShapeCollide_apTests[3][3] = {
     { _ShapeCollideSphereSphere, _ShapeCollideSphereCapsule, _ShapeCollideSphereBox },
@@ -56,7 +56,7 @@ static ShapeCollideFn _ShapeCollide_apTests[3][3] = {
 };
 
 int ShapeCollide(CollisionShape *pA, float (*pMatrixA)[4], CollisionShape *pB,
-                 float (*pMatrixB)[4], Vec3_801DE1E0 *pContact)
+                 float (*pMatrixB)[4], Vector3_t *pContact)
 {
     if (_ShapeCollide_apTests[pA->mType][pB->mType] != 0) {
         return _ShapeCollide_apTests[pA->mType][pB->mType](pA, pMatrixA, pB, pMatrixB, pContact);
@@ -64,11 +64,11 @@ int ShapeCollide(CollisionShape *pA, float (*pMatrixA)[4], CollisionShape *pB,
     return _ShapeCollide_apTests[pB->mType][pA->mType](pB, pMatrixB, pA, pMatrixA, pContact);
 }
 
-float SegmentPointParam(Vec3_801DE1E0 *pStart, Vec3_801DE1E0 *pEnd, Vec3_801DE1E0 *pPoint)
+float SegmentPointParam(Vector3_t *pStart, Vector3_t *pEnd, Vector3_t *pPoint)
 {
-    Vec3_801DE1E0 toPoint;
-    Vec3_801DE1E0 fromEnd;
-    Vec3_801DE1E0 toEnd;
+    Vector3_t toPoint;
+    Vector3_t fromEnd;
+    Vector3_t toEnd;
     float along;
 
     Vec3Sub(&toPoint, pPoint, pStart);
@@ -84,9 +84,9 @@ float SegmentPointParam(Vec3_801DE1E0 *pStart, Vec3_801DE1E0 *pEnd, Vec3_801DE1E
     return along / Vec3DotProduct(&toEnd, &toEnd);
 }
 
-static inline void _ClampSegmentParam(float *pParam, float *pOther, Vec3_801DE1E0 *pStart,
-                                      Vec3_801DE1E0 *pEnd, Vec3_801DE1E0 *pOtherStart,
-                                      Vec3_801DE1E0 *pOtherEnd)
+static inline void _ClampSegmentParam(float *pParam, float *pOther, Vector3_t *pStart,
+                                      Vector3_t *pEnd, Vector3_t *pOtherStart,
+                                      Vector3_t *pOtherEnd)
 {
     int clamped = 0;
 
@@ -98,7 +98,7 @@ static inline void _ClampSegmentParam(float *pParam, float *pOther, Vec3_801DE1E
         clamped = 1;
     }
     if (clamped) {
-        Vec3_801DE1E0 point;
+        Vector3_t point;
         float t = *pOther;
 
         point.x = (pOtherEnd->x - pOtherStart->x) * t + pOtherStart->x;
@@ -108,11 +108,11 @@ static inline void _ClampSegmentParam(float *pParam, float *pOther, Vec3_801DE1E
     }
 }
 
-int ClosestLineParams(Vec3_801DE1E0 *pStartA, Vec3_801DE1E0 *pEndA, Vec3_801DE1E0 *pStartB,
-                      Vec3_801DE1E0 *pEndB, float *pParamA, float *pParamB);
+int ClosestLineParams(Vector3_t *pStartA, Vector3_t *pEndA, Vector3_t *pStartB,
+                      Vector3_t *pEndB, float *pParamA, float *pParamB);
 
-int ClosestSegmentParams(Vec3_801DE1E0 *pStartA, Vec3_801DE1E0 *pEndA, Vec3_801DE1E0 *pStartB,
-                         Vec3_801DE1E0 *pEndB, float *pParamA, float *pParamB)
+int ClosestSegmentParams(Vector3_t *pStartA, Vector3_t *pEndA, Vector3_t *pStartB,
+                         Vector3_t *pEndB, float *pParamA, float *pParamB)
 {
     if (ClosestLineParams(pStartA, pEndA, pStartB, pEndB, pParamA, pParamB)) {
         _ClampSegmentParam(pParamA, pParamB, pStartA, pEndA, pStartB, pEndB);
@@ -122,12 +122,12 @@ int ClosestSegmentParams(Vec3_801DE1E0 *pStartA, Vec3_801DE1E0 *pEndA, Vec3_801D
     return 0;
 }
 
-int ClosestLineParams(Vec3_801DE1E0 *pStartA, Vec3_801DE1E0 *pEndA, Vec3_801DE1E0 *pStartB,
-                      Vec3_801DE1E0 *pEndB, float *pParamA, float *pParamB)
+int ClosestLineParams(Vector3_t *pStartA, Vector3_t *pEndA, Vector3_t *pStartB,
+                      Vector3_t *pEndB, float *pParamA, float *pParamB)
 {
-    Vec3_801DE1E0 offset;
-    Vec3_801DE1E0 dirB;
-    Vec3_801DE1E0 dirA;
+    Vector3_t offset;
+    Vector3_t dirB;
+    Vector3_t dirA;
     float bb;
     float aa;
     float ab;
@@ -156,7 +156,7 @@ int ClosestLineParams(Vec3_801DE1E0 *pStartA, Vec3_801DE1E0 *pEndA, Vec3_801DE1E
     return 1;
 }
 
-CapsuleShape::CapsuleShape(float friction, float bounce, Vec3_801DE1E0 *pA, Vec3_801DE1E0 *pB,
+CapsuleShape::CapsuleShape(float friction, float bounce, Vector3_t *pA, Vector3_t *pB,
                            float radius)
     : CollisionShape(friction, bounce, 1)
 {
@@ -168,11 +168,11 @@ CapsuleShape::CapsuleShape(float friction, float bounce, Vec3_801DE1E0 *pA, Vec3
 
 void CapsuleShape::GetBounds(BoundingBox *pBounds)
 {
-    Vec3_801DE1E0 end;
-    Vec3_801DE1E0 start;
-    Vec3_801DE1E0 low;
-    Vec3_801DE1E0 high;
-    Vec3_801DE1E0 radius;
+    Vector3_t end;
+    Vector3_t start;
+    Vector3_t low;
+    Vector3_t high;
+    Vector3_t radius;
 
     Vec3Add(&end, &mCenter, &mHalfAxis);
     Vec3Sub(&start, &mCenter, &mHalfAxis);
@@ -189,16 +189,16 @@ void CapsuleShape::GetBounds(BoundingBox *pBounds)
     pBounds->ExtendToPoint(&high);
 }
 
-float CapsuleShape::TestPoint(Vec3_801DE1E0 *pPoint, float (*pMatrix)[4], Vec3_801DE1E0 *pDelta,
-                              float length, Vec3_801DE1E0 *pNormal, Vec3_801DE1E0 *pContact,
+float CapsuleShape::TestPoint(Vector3_t *pPoint, float (*pMatrix)[4], Vector3_t *pDelta,
+                              float length, Vector3_t *pNormal, Vector3_t *pContact,
                               float *pDepth)
 {
-    Vec3_801DE1E0 closest;
-    Vec3_801DE1E0 offset;
-    Vec3_801DE1E0 toPoint;
-    Vec3_801DE1E0 end;
-    Vec3_801DE1E0 start;
-    Vec3_801DE1E0 axis;
+    Vector3_t closest;
+    Vector3_t offset;
+    Vector3_t toPoint;
+    Vector3_t end;
+    Vector3_t start;
+    Vector3_t axis;
     float halfLength;
     float axisLength;
     float along;
@@ -247,7 +247,7 @@ float CapsuleShape::TestPoint(Vec3_801DE1E0 *pPoint, float (*pMatrix)[4], Vec3_8
     }
     if (!capped) {
         if (dist < 1e-8f) {
-            Vec3_801DE1E0 turned;
+            Vector3_t turned;
 
             turned.x = axis.y;
             turned.y = axis.z;
@@ -292,10 +292,10 @@ float CapsuleShape::TestPoint(Vec3_801DE1E0 *pPoint, float (*pMatrix)[4], Vec3_8
     return weight;
 }
 
-void CapsuleShape::GetWorldSegment(float (*pMatrix)[4], Vec3_801DE1E0 *pEnd,
-                                   Vec3_801DE1E0 *pStart, Vec3_801DE1E0 *pHalfAxis)
+void CapsuleShape::GetWorldSegment(float (*pMatrix)[4], Vector3_t *pEnd,
+                                   Vector3_t *pStart, Vector3_t *pHalfAxis)
 {
-    Vec3_801DE1E0 center;
+    Vector3_t center;
 
     MatPush();
     MatLoad((float *)pMatrix);
@@ -306,12 +306,12 @@ void CapsuleShape::GetWorldSegment(float (*pMatrix)[4], Vec3_801DE1E0 *pEnd,
     Vec3Sub(pStart, &center, pHalfAxis);
 }
 
-float CapsuleShape::GetSupportWeight(Vec3_801DE1E0 *pPoint, Vec3_801DE1E0 *pDirection,
+float CapsuleShape::GetSupportWeight(Vector3_t *pPoint, Vector3_t *pDirection,
                                      float (*pMatrix)[4])
 {
-    Vec3_801DE1E0 end;
-    Vec3_801DE1E0 start;
-    Vec3_801DE1E0 axis;
+    Vector3_t end;
+    Vector3_t start;
+    Vector3_t axis;
 
     GetWorldSegment(pMatrix, &end, &start, &axis);
     Vec3Normalize(&axis, &axis);
@@ -321,13 +321,13 @@ float CapsuleShape::GetSupportWeight(Vec3_801DE1E0 *pPoint, Vec3_801DE1E0 *pDire
     return 0.0f;
 }
 
-void CapsuleShape::ClosestSurfacePoint(Vec3_801DE1E0 *pPoint, Vec3_801DE1E0 *pEnd,
-                                       Vec3_801DE1E0 *pStart, Vec3_801DE1E0 *pAxis,
-                                       Vec3_801DE1E0 *pContact, unsigned char *pOnSide)
+void CapsuleShape::ClosestSurfacePoint(Vector3_t *pPoint, Vector3_t *pEnd,
+                                       Vector3_t *pStart, Vector3_t *pAxis,
+                                       Vector3_t *pContact, unsigned char *pOnSide)
 {
-    Vec3_801DE1E0 closest;
-    Vec3_801DE1E0 offset;
-    Vec3_801DE1E0 toPoint;
+    Vector3_t closest;
+    Vector3_t offset;
+    Vector3_t toPoint;
     float halfLength;
     float axisLength;
     float along;
@@ -375,7 +375,7 @@ void CapsuleShape::ClosestSurfacePoint(Vec3_801DE1E0 *pPoint, Vec3_801DE1E0 *pEn
     }
     if (!capped) {
         if (dist < 1e-8f) {
-            Vec3_801DE1E0 turned;
+            Vector3_t turned;
 
             turned.x = pAxis->y;
             turned.y = pAxis->z;
@@ -399,12 +399,12 @@ void CapsuleShape::ClosestSurfacePoint(Vec3_801DE1E0 *pPoint, Vec3_801DE1E0 *pEn
     }
 }
 
-int CapsuleShape::ProjectsInside(Vec3_801DE1E0 *pEnd, Vec3_801DE1E0 *pStart,
-                                 Vec3_801DE1E0 *pAxis, Vec3_801DE1E0 *pPointB)
+int CapsuleShape::ProjectsInside(Vector3_t *pEnd, Vector3_t *pStart,
+                                 Vector3_t *pAxis, Vector3_t *pPointB)
 {
-    Vec3_801DE1E0 toPoint;
-    Vec3_801DE1E0 closest;
-    Vec3_801DE1E0 offset;
+    Vector3_t toPoint;
+    Vector3_t closest;
+    Vector3_t offset;
     float axisLength = Vec3Magnitude(&mHalfAxis);
     float along;
 
@@ -429,14 +429,14 @@ int CapsuleShape::ProjectsInside(Vec3_801DE1E0 *pEnd, Vec3_801DE1E0 *pStart,
         }                                                                          \
     }
 
-unsigned int CapsuleShape::RingPoints(Vec3_801DE1E0 *pCenter, Vec3_801DE1E0 *pNormal,
-                                      Vec3_801DE1E0 *pEnd, Vec3_801DE1E0 *pStart,
-                                      Vec3_801DE1E0 *pAxis, Vec3_801DE1E0 *pOut,
+unsigned int CapsuleShape::RingPoints(Vector3_t *pCenter, Vector3_t *pNormal,
+                                      Vector3_t *pEnd, Vector3_t *pStart,
+                                      Vector3_t *pAxis, Vector3_t *pOut,
                                       unsigned int max, float radius)
 {
-    Vec3_801DE1E0 u;
-    Vec3_801DE1E0 v;
-    Vec3_801DE1E0 sum;
+    Vector3_t u;
+    Vector3_t v;
+    Vector3_t sum;
     unsigned int count;
 
     v.x = pNormal->y;
@@ -464,7 +464,7 @@ unsigned int CapsuleShape::RingPoints(Vec3_801DE1E0 *pCenter, Vec3_801DE1E0 *pNo
     return count;
 }
 
-SphereShape::SphereShape(float friction, float bounce, Vec3_801DE1E0 *pCenter, float radius)
+SphereShape::SphereShape(float friction, float bounce, Vector3_t *pCenter, float radius)
     : CollisionShape(friction, bounce, 0)
 {
     mCenter = *pCenter;
@@ -473,9 +473,9 @@ SphereShape::SphereShape(float friction, float bounce, Vec3_801DE1E0 *pCenter, f
 
 void SphereShape::GetBounds(BoundingBox *pBounds)
 {
-    Vec3_801DE1E0 low;
-    Vec3_801DE1E0 high;
-    Vec3_801DE1E0 radius;
+    Vector3_t low;
+    Vector3_t high;
+    Vector3_t radius;
 
     radius.x = mRadius;
     radius.y = mRadius;
@@ -485,12 +485,12 @@ void SphereShape::GetBounds(BoundingBox *pBounds)
     pBounds->SetBounds(&low, &high);
 }
 
-float SphereShape::TestPoint(Vec3_801DE1E0 *pPoint, float (*pMatrix)[4], Vec3_801DE1E0 *pDelta,
-                             float length, Vec3_801DE1E0 *pNormal, Vec3_801DE1E0 *pContact,
+float SphereShape::TestPoint(Vector3_t *pPoint, float (*pMatrix)[4], Vector3_t *pDelta,
+                             float length, Vector3_t *pNormal, Vector3_t *pContact,
                              float *pDepth)
 {
-    Vec3_801DE1E0 center;
-    Vec3_801DE1E0 offset;
+    Vector3_t center;
+    Vector3_t offset;
     float dist;
     float weight = 0.5f;
 
@@ -528,7 +528,7 @@ float SphereShape::TestPoint(Vec3_801DE1E0 *pPoint, float (*pMatrix)[4], Vec3_80
     return weight;
 }
 
-BoxShape::BoxShape(float friction, float bounce, Vec3_801DE1E0 *pCenter, float halfX, float halfY,
+BoxShape::BoxShape(float friction, float bounce, Vector3_t *pCenter, float halfX, float halfY,
                    float halfZ)
     : CollisionShape(friction, bounce, 2)
 {
@@ -540,8 +540,8 @@ BoxShape::BoxShape(float friction, float bounce, Vec3_801DE1E0 *pCenter, float h
 
 void BoxShape::GetBounds(BoundingBox *pBounds)
 {
-    Vec3_801DE1E0 low;
-    Vec3_801DE1E0 high;
+    Vector3_t low;
+    Vector3_t high;
 
     Vec3Sub(&low, &mCenter, &mHalfSize);
     Vec3Add(&high, &mCenter, &mHalfSize);
@@ -555,16 +555,16 @@ static inline float _Clamp(float value, float low, float high)
     return value < low ? low : (value > high ? high : value);
 }
 
-float BoxShape::TestPoint(Vec3_801DE1E0 *pPoint, float (*pMatrix)[4], Vec3_801DE1E0 *pDelta,
-                          float length, Vec3_801DE1E0 *pNormal, Vec3_801DE1E0 *pContact,
+float BoxShape::TestPoint(Vector3_t *pPoint, float (*pMatrix)[4], Vector3_t *pDelta,
+                          float length, Vector3_t *pNormal, Vector3_t *pContact,
                           float *pDepth)
 {
-    Vec3_801DE1E0 local;
-    Vec3_801DE1E0 delta;
-    Vec3_801DE1E0 best;
-    Vec3_801DE1E0 face;
-    Vec3_801DE1E0 origin;
-    Vec3_801DE1E0 offset;
+    Vector3_t local;
+    Vector3_t delta;
+    Vector3_t best;
+    Vector3_t face;
+    Vector3_t origin;
+    Vector3_t offset;
     float bestDist;
     float dist;
     float weight;
@@ -675,7 +675,7 @@ float BoxShape::TestPoint(Vec3_801DE1E0 *pPoint, float (*pMatrix)[4], Vec3_801DE
     return weight;
 }
 
-static inline void _SetVec(Vec3_801DE1E0 *pOut, float x, float y, float z)
+static inline void _SetVec(Vector3_t *pOut, float x, float y, float z)
 {
     pOut->x = x;
     pOut->y = y;
@@ -700,8 +700,8 @@ static inline void _SetVec(Vec3_801DE1E0 *pOut, float x, float y, float z)
         }                                                                                     \
     }
 
-unsigned int BoxShape::SegmentHits(Vec3_801DE1E0 *pStart, Vec3_801DE1E0 *pEnd,
-                                   Vec3_801DE1E0 *pOut, unsigned int max, int withEnds)
+unsigned int BoxShape::SegmentHits(Vector3_t *pStart, Vector3_t *pEnd,
+                                   Vector3_t *pOut, unsigned int max, int withEnds)
 {
     unsigned int count = 0;
     float t;
@@ -738,7 +738,7 @@ unsigned int BoxShape::SegmentHits(Vec3_801DE1E0 *pStart, Vec3_801DE1E0 *pEnd,
     return count;
 }
 
-unsigned int BoxShape::QuadHits(Vec3_801DE1E0 *pQuad, Vec3_801DE1E0 *pOut, unsigned int max)
+unsigned int BoxShape::QuadHits(Vector3_t *pQuad, Vector3_t *pOut, unsigned int max)
 {
     unsigned int count;
 
@@ -750,13 +750,13 @@ unsigned int BoxShape::QuadHits(Vec3_801DE1E0 *pQuad, Vec3_801DE1E0 *pOut, unsig
 }
 
 void BoxShape::GetCornersIn(float (*pMatrix)[4], BoxShape *pOther, float (*pOtherMatrix)[4],
-                            Vec3_801DE1E0 *pCorners)
+                            Vector3_t *pCorners)
 {
-    Vec3_801DE1E0 corner;
-    Vec3_801DE1E0 axisX;
-    Vec3_801DE1E0 axisY;
-    Vec3_801DE1E0 axisZ;
-    Vec3_801DE1E0 origin;
+    Vector3_t corner;
+    Vector3_t axisX;
+    Vector3_t axisY;
+    Vector3_t axisZ;
+    Vector3_t origin;
 
     MatPush();
     Vec3Sub(&corner, &pOther->mCenter, &pOther->mHalfSize);
@@ -797,15 +797,15 @@ void BoxShape::GetCornersIn(float (*pMatrix)[4], BoxShape *pOther, float (*pOthe
     Vec3Add(&pCorners[7], &corner, &axisY);
 }
 
-float BoxShape::ClosestSurfacePoint(Vec3_801DE1E0 *pPoint, float (*pMatrix)[4],
-                                    Vec3_801DE1E0 *pLocal, Vec3_801DE1E0 *pOut)
+float BoxShape::ClosestSurfacePoint(Vector3_t *pPoint, float (*pMatrix)[4],
+                                    Vector3_t *pLocal, Vector3_t *pOut)
 {
-    Vec3_801DE1E0 local;
-    Vec3_801DE1E0 offset;
-    Vec3_801DE1E0 face;
-    Vec3_801DE1E0 best;
-    Vec3_801DE1E0 relative;
-    Vec3_801DE1E0 origin;
+    Vector3_t local;
+    Vector3_t offset;
+    Vector3_t face;
+    Vector3_t best;
+    Vector3_t relative;
+    Vector3_t origin;
     float bestDist;
     float dist;
 
@@ -864,13 +864,13 @@ float BoxShape::ClosestSurfacePoint(Vec3_801DE1E0 *pPoint, float (*pMatrix)[4],
 }
 
 static int _ShapeCollideSphereSphere(CollisionShape *pA, float (*pMatrixA)[4], CollisionShape *pB,
-                                     float (*pMatrixB)[4], Vec3_801DE1E0 *pContact)
+                                     float (*pMatrixB)[4], Vector3_t *pContact)
 {
     SphereShape *pSphereA = (SphereShape *)pA;
     SphereShape *pSphereB = (SphereShape *)pB;
-    Vec3_801DE1E0 centerA;
-    Vec3_801DE1E0 centerB;
-    Vec3_801DE1E0 offset;
+    Vector3_t centerA;
+    Vector3_t centerB;
+    Vector3_t offset;
     float distSq;
 
     MatPush();
@@ -901,13 +901,13 @@ static int _ShapeCollideSphereSphere(CollisionShape *pA, float (*pMatrixA)[4], C
 }
 
 static int _ShapeCollideSphereBox(CollisionShape *pA, float (*pMatrixA)[4], CollisionShape *pB,
-                                  float (*pMatrixB)[4], Vec3_801DE1E0 *pContact)
+                                  float (*pMatrixB)[4], Vector3_t *pContact)
 {
     SphereShape *pSphere = (SphereShape *)pA;
     BoxShape *pBox = (BoxShape *)pB;
-    Vec3_801DE1E0 center;
-    Vec3_801DE1E0 local;
-    Vec3_801DE1E0 surface;
+    Vector3_t center;
+    Vector3_t local;
+    Vector3_t surface;
 
     MatPush();
     MatLoad((float *)pMatrixA);
@@ -928,15 +928,15 @@ static int _ShapeCollideSphereBox(CollisionShape *pA, float (*pMatrixA)[4], Coll
 
 static int _ShapeCollideSphereCapsule(CollisionShape *pA, float (*pMatrixA)[4],
                                       CollisionShape *pB, float (*pMatrixB)[4],
-                                      Vec3_801DE1E0 *pContact)
+                                      Vector3_t *pContact)
 {
     SphereShape *pSphere = (SphereShape *)pA;
     CapsuleShape *pCapsule = (CapsuleShape *)pB;
-    Vec3_801DE1E0 center;
-    Vec3_801DE1E0 surface;
-    Vec3_801DE1E0 end;
-    Vec3_801DE1E0 start;
-    Vec3_801DE1E0 axis;
+    Vector3_t center;
+    Vector3_t surface;
+    Vector3_t end;
+    Vector3_t start;
+    Vector3_t axis;
     unsigned char inside;
 
     MatPush();
@@ -952,7 +952,7 @@ static int _ShapeCollideSphereCapsule(CollisionShape *pA, float (*pMatrixA)[4],
         return 1;
     }
     {
-        Vec3_801DE1E0 offset;
+        Vector3_t offset;
 
         Vec3Sub(&offset, &surface, &center);
         if (Vec3MagnitudeSqr(&offset) < pSphere->mRadius * pSphere->mRadius) {
@@ -964,23 +964,23 @@ static int _ShapeCollideSphereCapsule(CollisionShape *pA, float (*pMatrixA)[4],
 }
 
 static int _ShapeCollideCapsuleBox(CollisionShape *pA, float (*pMatrixA)[4], CollisionShape *pB,
-                                   float (*pMatrixB)[4], Vec3_801DE1E0 *pContact)
+                                   float (*pMatrixB)[4], Vector3_t *pContact)
 {
     CapsuleShape *pCapsule = (CapsuleShape *)pA;
     BoxShape *pBox = (BoxShape *)pB;
-    Vec3_801DE1E0 end;
-    Vec3_801DE1E0 start;
-    Vec3_801DE1E0 axis;
-    Vec3_801DE1E0 localEnd;
-    Vec3_801DE1E0 localStart;
-    Vec3_801DE1E0 dir;
-    Vec3_801DE1E0 quad[4];
-    Vec3_801DE1E0 offset;
-    Vec3_801DE1E0 side;
-    Vec3_801DE1E0 points[12];
-    Vec3_801DE1E0 relEnd;
-    Vec3_801DE1E0 relStart;
-    Vec3_801DE1E0 origin;
+    Vector3_t end;
+    Vector3_t start;
+    Vector3_t axis;
+    Vector3_t localEnd;
+    Vector3_t localStart;
+    Vector3_t dir;
+    Vector3_t quad[4];
+    Vector3_t offset;
+    Vector3_t side;
+    Vector3_t points[12];
+    Vector3_t relEnd;
+    Vector3_t relStart;
+    Vector3_t origin;
     float absX;
     float absY;
     float absZ;
@@ -1098,13 +1098,13 @@ static int _ShapeCollideCapsuleBox(CollisionShape *pA, float (*pMatrixA)[4], Col
     count += pBox->SegmentHits(&corners[a], &corners[b], &points[count], 16 - count, 1)
 
 static int _ShapeCollideBoxBox(CollisionShape *pA, float (*pMatrixA)[4], CollisionShape *pB,
-                               float (*pMatrixB)[4], Vec3_801DE1E0 *pContact)
+                               float (*pMatrixB)[4], Vector3_t *pContact)
 {
     BoxShape *pBoxA = (BoxShape *)pA;
     BoxShape *pBoxB = (BoxShape *)pB;
-    Vec3_801DE1E0 corners[8];
-    Vec3_801DE1E0 center;
-    Vec3_801DE1E0 points[16];
+    Vector3_t corners[8];
+    Vector3_t center;
+    Vector3_t points[16];
     float (*pMatrix)[4];
     unsigned int count;
     unsigned int i;
@@ -1159,20 +1159,20 @@ static int _ShapeCollideBoxBox(CollisionShape *pA, float (*pMatrixA)[4], Collisi
 
 static int _ShapeCollideCapsuleCapsule(CollisionShape *pA, float (*pMatrixA)[4],
                                        CollisionShape *pB, float (*pMatrixB)[4],
-                                       Vec3_801DE1E0 *pContact)
+                                       Vector3_t *pContact)
 {
     CapsuleShape *pCapsuleA = (CapsuleShape *)pA;
     CapsuleShape *pCapsuleB = (CapsuleShape *)pB;
-    Vec3_801DE1E0 endA;
-    Vec3_801DE1E0 startA;
-    Vec3_801DE1E0 endB;
-    Vec3_801DE1E0 startB;
-    Vec3_801DE1E0 axisA;
-    Vec3_801DE1E0 axisB;
-    Vec3_801DE1E0 pointA;
-    Vec3_801DE1E0 pointB;
-    Vec3_801DE1E0 offset;
-    Vec3_801DE1E0 points[32];
+    Vector3_t endA;
+    Vector3_t startA;
+    Vector3_t endB;
+    Vector3_t startB;
+    Vector3_t axisA;
+    Vector3_t axisB;
+    Vector3_t pointA;
+    Vector3_t pointB;
+    Vector3_t offset;
+    Vector3_t points[32];
     float paramA;
     float paramB;
     unsigned int count;
@@ -1262,8 +1262,8 @@ static int _ShapeCollideCapsuleCapsule(CollisionShape *pA, float (*pMatrixA)[4],
 
 void SphereShape::Draw(const float pMatrix[4][4], int red, int green, int blue)
 {
-    Vec3_801DE1E0 a;
-    Vec3_801DE1E0 b;
+    Vector3_t a;
+    Vector3_t b;
     float step = 0.31415927f;
     float prevSin = MathSinf(0.0f) * mRadius;
     float prevCos = MathCosf(0.0f) * mRadius;
@@ -1319,18 +1319,18 @@ void SphereShape::Draw(const float pMatrix[4][4], int red, int green, int blue)
 void CapsuleShape::Draw(const float pMatrix[4][4], int red, int green, int blue)
 {
     float step = 0.62831855f;
-    Vec3_801DE1E0 side;
-    Vec3_801DE1E0 up;
-    Vec3_801DE1E0 ring;
-    Vec3_801DE1E0 prevRing;
-    Vec3_801DE1E0 top;
-    Vec3_801DE1E0 prevTop;
-    Vec3_801DE1E0 bottom;
-    Vec3_801DE1E0 prevBottom;
-    Vec3_801DE1E0 sideOffset;
-    Vec3_801DE1E0 prevSideOffset;
-    Vec3_801DE1E0 upOffset;
-    Vec3_801DE1E0 prevUpOffset;
+    Vector3_t side;
+    Vector3_t up;
+    Vector3_t ring;
+    Vector3_t prevRing;
+    Vector3_t top;
+    Vector3_t prevTop;
+    Vector3_t bottom;
+    Vector3_t prevBottom;
+    Vector3_t sideOffset;
+    Vector3_t prevSideOffset;
+    Vector3_t upOffset;
+    Vector3_t prevUpOffset;
     float angle;
 
     float prevSin;
@@ -1395,7 +1395,7 @@ void CapsuleShape::Draw(const float pMatrix[4][4], int red, int green, int blue)
 
 void BoxShape::Draw(const float pMatrix[4][4], int red, int green, int blue)
 {
-    Vec3_801DE1E0 corners[8];
+    Vector3_t corners[8];
 
     corners[0].x = -mHalfSize.x;
     corners[0].y = -mHalfSize.y;

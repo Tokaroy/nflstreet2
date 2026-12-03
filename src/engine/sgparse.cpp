@@ -4,7 +4,7 @@
 #include "engine/sndsys.h"
 #include <string.h>
 
-extern "C" int SNDI_gettag(Parser_8027823C *tag);
+extern "C" int SNDI_gettag(SNDTAGINFO *tag);
 extern "C" int SND_attrsetdef(SndSampleAttr_t *attr);
 
 extern "C" void SNDI_patchtohdrgen(void *unused, unsigned char *patch, SndSampleFormat_t *format,
@@ -14,7 +14,7 @@ extern "C" void SNDI_patchtohdrgen(void *unused, unsigned char *patch, SndSample
     unsigned char *commonPayloads[0x2B];
     int sampleValues[0x2E];
     unsigned char *samplePayloads[0x2E];
-    Parser_8027823C tag;
+    SNDTAGINFO tag;
     int dataBlockCount = 0;
     int i;
 

@@ -29,8 +29,8 @@ void EmitterInitParms(ParticleSysObj_t *pDst, ParticleSysObj_t *pSrc)
 
 void EmitterPrecalcDependantVals(ParticleSysObj_t *pObj)
 {
-    Vec3_801DE1E0 side;
-    Vec3_801DE1E0 dir;
+    Vector3_t side;
+    Vector3_t dir;
     EmitterLine_t *pCase3;
 
     if (pObj->mEmitterType == 3) {
@@ -45,25 +45,25 @@ void EmitterPrecalcDependantVals(ParticleSysObj_t *pObj)
 }
 
 /* Fixed-origin modes use their first vector; mode 3 samples its two endpoints. */
-void EmitterGetNewPos(Vec3_801DE1E0 *pOut, ParticleSysObj_t *pObj)
+void EmitterGetNewPos(Vector3_t *pOut, ParticleSysObj_t *pObj)
 {
     switch (pObj->mEmitterType) {
     case 0: {
-        Vec3_801DE1E0 *pPoint = &pObj->mEmitter.mPoint;
+        Vector3_t *pPoint = &pObj->mEmitter.mPoint;
         pOut->x = pPoint->x;
         pOut->y = pPoint->y;
         pOut->z = pPoint->z;
         break;
     }
     case 1: {
-        Vec3_801DE1E0 *pPoint = &pObj->mEmitter.mCase1.mUnknown00;
+        Vector3_t *pPoint = &pObj->mEmitter.mCase1.mUnknown00;
         pOut->x = pPoint->x;
         pOut->y = pPoint->y;
         pOut->z = pPoint->z;
         break;
     }
     case 2: {
-        Vec3_801DE1E0 *pPoint = &pObj->mEmitter.mCase2.mUnknown00;
+        Vector3_t *pPoint = &pObj->mEmitter.mCase2.mUnknown00;
         pOut->x = pPoint->x;
         pOut->y = pPoint->y;
         pOut->z = pPoint->z;
@@ -76,7 +76,7 @@ void EmitterGetNewPos(Vec3_801DE1E0 *pOut, ParticleSysObj_t *pObj)
 }
 
 /* Mode 2 scales the polar angle without scaling the azimuth draw. */
-void EmitterGetNewDir(Vec3_801DE1E0 *pOut, ParticleSysObj_t *pObj)
+void EmitterGetNewDir(Vector3_t *pOut, ParticleSysObj_t *pObj)
 {
     EmitterDirected_t *pCase1;
     EmitterCone_t *pCase2;
@@ -86,7 +86,7 @@ void EmitterGetNewDir(Vec3_801DE1E0 *pOut, ParticleSysObj_t *pObj)
     case 0: {
         int phi;
         int theta;
-        Vec3_801DE1E0 dir;
+        Vector3_t dir;
 
         phi = MathArcCos(1.0f - 2.0f * ParticleGetRandom());
         theta = (int)(ParticleGetRandom() * 16777216.0f);
@@ -107,7 +107,7 @@ void EmitterGetNewDir(Vec3_801DE1E0 *pOut, ParticleSysObj_t *pObj)
     case 2: {
         int phi;
         int theta;
-        Vec3_801DE1E0 dir;
+        Vector3_t dir;
 
         pCase2 = &pObj->mEmitter.mCase2;
         phi = (int)(pCase2->mUnknown0C * 3.7450704e-07f * (float)MathArcCos(1.0f - ParticleGetRandom()) * 2670176.8f);

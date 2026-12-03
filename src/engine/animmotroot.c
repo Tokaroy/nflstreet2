@@ -3,7 +3,7 @@
 
 #include "engine/animchan.h"
 
-typedef struct Entry_801BCA74 {
+typedef struct AnimMotRootEntry_t {
     float mUnknown0;
     unsigned char mUnknown4[4];
     unsigned char mUnknown8;
@@ -12,17 +12,17 @@ typedef struct Entry_801BCA74 {
     Orient3_t mUnknownC;
     Vec2_t mUnknown18;
     unsigned char mUnknown20[12];
-} Entry_801BCA74;
+} AnimMotRootEntry_t;
 
-typedef struct Anim_801BCA74 {
+typedef struct AnimMotRootList_t {
     unsigned short mUnknown0;
     unsigned char mUnknown2[2];
-    Entry_801BCA74 mUnknown4[1];
-} Anim_801BCA74;
+    AnimMotRootEntry_t mUnknown4[1];
+} AnimMotRootList_t;
 
 void OrientLerpAngle(int *pOut, int a, int b, float t);
 
-int AnimMotBlendRootAngle(AnimHeader_t *pObject, AnimChannel_t *pRecords, Anim_801BCA74 *pAnim, int *pOut, int key, int all)
+int AnimMotBlendRootAngle(AnimHeader_t *pObject, AnimChannel_t *pRecords, AnimMotRootList_t *pAnim, int *pOut, int key, int all)
 {
     float total = 0.0f;
     int found = 0;
@@ -31,7 +31,7 @@ int AnimMotBlendRootAngle(AnimHeader_t *pObject, AnimChannel_t *pRecords, Anim_8
     int i;
 
     for (i = 0; i < pAnim->mUnknown0; i++) {
-        Entry_801BCA74 *pEntry = &pAnim->mUnknown4[i];
+        AnimMotRootEntry_t *pEntry = &pAnim->mUnknown4[i];
         int index = pEntry->mUnknown9;
 
         if (i + 1 < pAnim->mUnknown0 && pAnim->mUnknown4[i + 1].mUnknown9 == index) {
@@ -116,7 +116,7 @@ static inline void _AnimMotBlendSum(Vec2_t *pSum, Vec2_t *pDelta, float weight)
     Vec2Lerp(pSum, pDelta, pSum, weight);
 }
 
-int AnimMotBlendRootOffset(AnimHeader_t *pObject, AnimChannel_t *pRecords, Anim_801BCA74 *pAnim, Vec2_t *pOut, int key, int all)
+int AnimMotBlendRootOffset(AnimHeader_t *pObject, AnimChannel_t *pRecords, AnimMotRootList_t *pAnim, Vec2_t *pOut, int key, int all)
 {
     Vec2_t sum;
     Vec2_t offset;
@@ -129,7 +129,7 @@ int AnimMotBlendRootOffset(AnimHeader_t *pObject, AnimChannel_t *pRecords, Anim_
     sum.mX = 0.0f;
     total = 0.0f;
     for (i = 0; i < pAnim->mUnknown0; i++) {
-        Entry_801BCA74 *pEntry = &pAnim->mUnknown4[i];
+        AnimMotRootEntry_t *pEntry = &pAnim->mUnknown4[i];
 
         if (pEntry->mUnknown8 & 4) {
             int index = pEntry->mUnknown9;

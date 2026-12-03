@@ -251,8 +251,8 @@ struct SNDIPATCHHEADER {
     unsigned char unk_0xFC[4];
 };
 
-struct Node_803B4E20 {
-    Node_803B4E20 *m0;
+struct SndFxBusNode_t {
+    SndFxBusNode_t *m0;
 };
 
 struct SndAdpcmLoop_t {
@@ -261,7 +261,7 @@ struct SndAdpcmLoop_t {
     unsigned char m4;
 };
 
-struct Params_80279D0C {
+struct SndHpfParams_t {
     int m0;
     int m4;
 };
@@ -282,7 +282,7 @@ extern SndDrvState_t snddrv;
 extern int sndmixwritelog;
 extern void (*MIXoutputfn)(void **outputs, int count);
 extern int _Mix_iUnused;
-extern void (*MIXinitfn)(Setup_80272EC4 *setup);
+extern void (*MIXinitfn)(SndMixerSetup_t *setup);
 extern void (*MIXrestorefn)(void);
 extern void (*MIXaudioslicefn)(void **buffers, int count);
 extern void (*MIXplayinitfn)(int index, int a, int b, int c, int d, void *p, int count, int e, int f, int g, int h,
@@ -290,7 +290,7 @@ extern void (*MIXplayinitfn)(int index, int a, int b, int c, int d, void *p, int
 extern void (*MIXplayfn)(int index);
 extern void (*MIXstopfn)(int index);
 extern void (*MIXsetpitchfn)(int index, int value);
-extern Node_803B4E20 **fxBusesLinkList;
+extern SndFxBusNode_t **fxBusesLinkList;
 /* The effect bus state of sfxrevc.c (8 bytes): the per-bus wet buffers and a word the
    mixer clears after mixing a voice into a bus. */
 typedef struct SndFx_t {
@@ -316,10 +316,10 @@ void SNDSYS_leavecritical(void);
 void SNDSYS_linkmaincpumixer(void);
 int MIX_getframe(int index);
 void MIX_sethighpass(int index, int value);
-void SFILTER_modifyHPFFIR8(Node_80279D90 *node, Params_80279D0C *params);
-void SFILTER_remove(Node_80279D90 **list, Node_80279D90 *node);
-void SFILTER_rsfinit(Node_80279D90 *node, int a, int b);
-void SFILTER_timestretchsetratio(Node_80279D90 *node, int ratio);
+void SFILTER_modifyHPFFIR8(SndFilterNode_t *node, SndHpfParams_t *params);
+void SFILTER_remove(SndFilterNode_t **list, SndFilterNode_t *node);
+void SFILTER_rsfinit(SndFilterNode_t *node, int a, int b);
+void SFILTER_timestretchsetratio(SndFilterNode_t *node, int ratio);
 void MIX_reset(void);
 void SndHalSetVol(int index);
 void SNDPKTPLAYI_flushcallbackdata(void);
@@ -328,7 +328,7 @@ int SNDPLATFORM_setfxlevel(int index, int slot);
 void MIX_destroy(void);
 void MIX_play(int index);
 void MIX_audioslice(void **buffers, int count);
-int SFILTER_timestretchinit(Node_80279D90 *node, unsigned char *data, int index);
+int SFILTER_timestretchinit(SndFilterNode_t *node, unsigned char *data, int index);
 
 void SNDDRV_DSPMixerResetChannel(SndDrvMixChannel_t *voice);
 void SNDDRV_DSPMixerSetPan(AXVPB *vpb, float *p, unsigned short a, int b);
@@ -381,12 +381,12 @@ void MIX_playinit(int index, int type, int mode, int a, int b, void *data, int c
 void SNDMIX_setmasterlowpass(float value);
 void *SNDI_New(int size);
 void SNDI_Delete(void *p);
-void MIX_create(Setup_80272EC4 *setup);
+void MIX_create(SndMixerSetup_t *setup);
 void MIXI_stop(int index);
 void MIX_stop(int index);
 void SNDMIX_setdrygain(int index, int channel, float value);
 void SNDMIX_setwetgain(int index, int slot, float value);
-void MIX_filteradd(int index, int slot, Desc_80276798 *desc);
+void MIX_filteradd(int index, int slot, SNDFILTERDEF *desc);
 int MIX_getframe(int index);
 void MIX_sethighpass(int index, int value);
 void MIX_setpitch(int index, int value);

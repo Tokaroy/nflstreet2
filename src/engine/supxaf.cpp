@@ -5,7 +5,7 @@
 
 extern "C" {
 
-int SFILTER_unpackxaf(Node_80279D90 *node, int count, float *a, float *b, int flag)
+int SFILTER_unpackxaf(SndFilterNode_t *node, int count, float *a, float *b, int flag)
 {
     SndXaUnpackFilter_t *decoder;
     int n;
@@ -25,12 +25,12 @@ int SFILTER_unpackxaf(Node_80279D90 *node, int count, float *a, float *b, int fl
     return n;
 }
 
-int SFILTER_unpackgetframexaf(Node_80279D90 *node)
+int SFILTER_unpackgetframexaf(SndFilterNode_t *node)
 {
     return ((SndXaUnpackFilter_t *)node)->mFramePosition;
 }
 
-void SFILTER_unpackxafrestore(Node_80279D90 *node)
+void SFILTER_unpackxafrestore(SndFilterNode_t *node)
 {
     SndXaUnpackFilter_t *decoder;
 
@@ -40,7 +40,7 @@ void SFILTER_unpackxafrestore(Node_80279D90 *node)
     }
 }
 
-void SFILTER_unpackxafinit(Node_80279D90 *node, SndUnpackInitParams_t *params)
+void SFILTER_unpackxafinit(SndFilterNode_t *node, SndUnpackInitParams_t *params)
 {
     SndXaUnpackFilter_t *decoder;
 

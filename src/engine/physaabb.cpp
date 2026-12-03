@@ -5,12 +5,12 @@
 #include "engine/llmatrix.h"
 
 extern "C" {
-void DispatchCollisionDebugLine(Vec3_801DE1E0 *pA, Vec3_801DE1E0 *pB, int a, int b, int c);
+void DispatchCollisionDebugLine(Vector3_t *pA, Vector3_t *pB, int a, int b, int c);
 }
 
 BoundingBox::BoundingBox()
 {
-    Vec3_801DE1E0 *pMax = &mMax;
+    Vector3_t *pMax = &mMax;
 
     mMin.x = mMin.y = mMin.z = 0.0f;
     pMax->x = pMax->y = pMax->z = 0.0f;
@@ -20,19 +20,19 @@ BoundingBox::~BoundingBox()
 {
 }
 
-void BoundingBox::SetBounds(Vec3_801DE1E0 *pMin, Vec3_801DE1E0 *pMax)
+void BoundingBox::SetBounds(Vector3_t *pMin, Vector3_t *pMax)
 {
     mMin = *pMin;
     mMax = *pMax;
 }
 
-void BoundingBox::SetToPoint(Vec3_801DE1E0 *pPoint)
+void BoundingBox::SetToPoint(Vector3_t *pPoint)
 {
     mMin = *pPoint;
     mMax = *pPoint;
 }
 
-void BoundingBox::ExtendToPoint(Vec3_801DE1E0 *pPoint)
+void BoundingBox::ExtendToPoint(Vector3_t *pPoint)
 {
     mMin.x = pPoint->x <= mMin.x ? pPoint->x : mMin.x;
     mMin.y = pPoint->y <= mMin.y ? pPoint->y : mMin.y;
@@ -44,11 +44,11 @@ void BoundingBox::ExtendToPoint(Vec3_801DE1E0 *pPoint)
 
 void BoundingBox::TransformBox(float (*m)[4], BoundingBox *pOut)
 {
-    Vec3_801DE1E0 axisX;
-    Vec3_801DE1E0 axisY;
-    Vec3_801DE1E0 axisZ;
-    Vec3_801DE1E0 corner;
-    Vec3_801DE1E0 point;
+    Vector3_t axisX;
+    Vector3_t axisY;
+    Vector3_t axisZ;
+    Vector3_t corner;
+    Vector3_t point;
     float sizeX;
     float sizeY;
     float sizeZ;
@@ -91,12 +91,12 @@ void BoundingBox::TransformBox(float (*m)[4], BoundingBox *pOut)
 
 void BoundingBox::DrawDebug(int a, int b, int c)
 {
-    Vec3_801DE1E0 axisX;
-    Vec3_801DE1E0 axisY;
-    Vec3_801DE1E0 axisZ;
-    Vec3_801DE1E0 corner;
-    Vec3_801DE1E0 point;
-    Vec3_801DE1E0 corners[8];
+    Vector3_t axisX;
+    Vector3_t axisY;
+    Vector3_t axisZ;
+    Vector3_t corner;
+    Vector3_t point;
+    Vector3_t corners[8];
     float sizeX = mMax.x - mMin.x;
     float sizeY = mMax.y - mMin.y;
     float sizeZ = mMax.z - mMin.z;

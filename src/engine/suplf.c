@@ -5,12 +5,12 @@
 
 extern "C" {
 
-int SFILTER_unpacklfgetframe(Node_80279D90 *node)
+int SFILTER_unpacklfgetframe(SndFilterNode_t *node)
 {
     return ((SndPcmLoopUnpackFilter_t *)node)->m20;
 }
 
-int SFILTER_unpacklf(Node_80279D90 *node, int count, float *a, float *b, int flag)
+int SFILTER_unpacklf(SndFilterNode_t *node, int count, float *a, float *b, int flag)
 {
     SndPcmLoopUnpackFilter_t *decoder;
     int n;
@@ -34,7 +34,7 @@ int SFILTER_unpacklf(Node_80279D90 *node, int count, float *a, float *b, int fla
     return 1;
 }
 
-void SFILTER_unpacklfinit(Node_80279D90 *node, SndUnpackInitParams_t *params)
+void SFILTER_unpacklfinit(SndFilterNode_t *node, SndUnpackInitParams_t *params)
 {
     SndPcmLoopUnpackFilter_t *decoder;
 

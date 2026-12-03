@@ -1,5 +1,5 @@
-#ifndef GAME_OBJECT_800EA284_H
-#define GAME_OBJECT_800EA284_H
+#ifndef GAME_PLYRCOLLIDEOBJECT_H
+#define GAME_PLYRCOLLIDEOBJECT_H
 
 #include "game/PlyrInfo.h"
 #include "game/BallSweep.h"
@@ -7,7 +7,7 @@
 /* 48-byte record of the arrays that words +32 and +36 of the player's +3092
    object point to. The two points at +16 and +32 are also read as one
    BallSegment_t. */
-struct Record_800EA284 {
+struct PlyrCollideShape_t {
     float mUnknown0;
     float mUnknown4;
     float mUnknown8;
@@ -23,10 +23,10 @@ struct Record_800EA284 {
     };
 };
 
-struct Object_800EA284 {
+struct PlyrCollideObject_t {
     char mUnknown0[32];
-    Record_800EA284 *mpUnknown32;
-    Record_800EA284 *mpUnknown36;
+    PlyrCollideShape_t *mpUnknown32;
+    PlyrCollideShape_t *mpUnknown36;
 };
 
 #endif

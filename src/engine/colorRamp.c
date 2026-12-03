@@ -4,9 +4,9 @@
 float MathCos(int angle);
 
 void ColorRampSetInterp(ColorRamp_t *pRamp, int interp);
-unsigned short ColorRampInsertColor(ColorRamp_t *pRamp, float t, Vec3_801DE1E0 *pColor);
+unsigned short ColorRampInsertColor(ColorRamp_t *pRamp, float t, Vector3_t *pColor);
 
-static void _colorRampInsertIndex(ColorRamp_t *pRamp, unsigned short index, float t, Vec3_801DE1E0 *pColor)
+static void _colorRampInsertIndex(ColorRamp_t *pRamp, unsigned short index, float t, Vector3_t *pColor)
 {
     ColorRampNode_t *pNode = pRamp->mpNodes[pRamp->mCount];
     unsigned short i;
@@ -22,7 +22,7 @@ static void _colorRampInsertIndex(ColorRamp_t *pRamp, unsigned short index, floa
     pRamp->mCount++;
 }
 
-static void _colorRampAppend(ColorRamp_t *pRamp, float t, Vec3_801DE1E0 *pColor)
+static void _colorRampAppend(ColorRamp_t *pRamp, float t, Vector3_t *pColor)
 {
     unsigned short count = pRamp->mCount;
 
@@ -33,7 +33,7 @@ static void _colorRampAppend(ColorRamp_t *pRamp, float t, Vec3_801DE1E0 *pColor)
     pRamp->mCount++;
 }
 
-static void _colorRampInterp(Vec3_801DE1E0 *pOut, Vec3_801DE1E0 *pA, Vec3_801DE1E0 *pB, unsigned int interp, float t)
+static void _colorRampInterp(Vector3_t *pOut, Vector3_t *pA, Vector3_t *pB, unsigned int interp, float t)
 {
     switch (interp) {
     case 0:
@@ -81,7 +81,7 @@ void ColorRampInitParms(ColorRamp_t *pRamp, ColorRampParms_t *pParm)
     }
 }
 
-unsigned short ColorRampInsertColor(ColorRamp_t *pRamp, float t, Vec3_801DE1E0 *pColor)
+unsigned short ColorRampInsertColor(ColorRamp_t *pRamp, float t, Vector3_t *pColor)
 {
     int inserted = 0;
     unsigned short i;
@@ -100,7 +100,7 @@ unsigned short ColorRampInsertColor(ColorRamp_t *pRamp, float t, Vec3_801DE1E0 *
     return i;
 }
 
-unsigned int ColorRampEval(ColorRamp_t *pRamp, float t, Vec3_801DE1E0 *pColor, unsigned int start)
+unsigned int ColorRampEval(ColorRamp_t *pRamp, float t, Vector3_t *pColor, unsigned int start)
 {
     int found = 0;
     ColorRampNode_t *pNode = 0;

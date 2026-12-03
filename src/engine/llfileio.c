@@ -37,7 +37,7 @@ extern void *File_pAsyncRequestList;
 extern SysCriticalSection_t File_AsyncRequestListCS;
 extern FileInitParms_t File_InitParms;
 extern SysCriticalSection_t File_AsyncThreadActiveCS;
-extern unsigned char lbl_802F4AC0[];
+extern unsigned char _SystemFontData[];
 
 unsigned char ModuleLoaded = 1;
 static FileAsyncRequest_t *_pFile_CurRequest = 0;
@@ -579,7 +579,7 @@ void FileAsyncCheckError(void)
 void FileInitErrorMessages(void)
 {
     if (!_bFileFontInitialized) {
-        FontAddFontFromBuffer(0, 0, (FontHeader_t *)lbl_802F4AC0);
+        FontAddFontFromBuffer(0, 0, (FontHeader_t *)_SystemFontData);
         _FileErrorFont = FontCreateFont(0);
         FontUploadTextures(_FileErrorFont, 0);
         _bFileFontInitialized = 1;

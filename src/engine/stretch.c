@@ -218,14 +218,14 @@ int stretch(TIMESTRETCHSTATE *p, int count, float *src, float *dst)
     return total;
 }
 
-void SFILTER_timestretchsetratio(Node_80279D90 *node, int ratio)
+void SFILTER_timestretchsetratio(SndFilterNode_t *node, int ratio)
 {
     TIMESTRETCHSTATE *p = (TIMESTRETCHSTATE *)node;
 
     p->m24 = ratio * (1.0f / 4096.0f);
 }
 
-int SFILTER_timestretch(Node_80279D90 *node, int count, float *a, float *b, int flag)
+int SFILTER_timestretch(SndFilterNode_t *node, int count, float *a, float *b, int flag)
 {
     TIMESTRETCHSTATE *p = (TIMESTRETCHSTATE *)node;
     // FAKEMATCH: buffer pointer local (target keeps a and b in their saved registers in this order)
@@ -271,12 +271,12 @@ void SFILTER_timestretchrestore(TIMESTRETCHSTATE *p)
     }
 }
 
-int SFILTER_timestretchinit(Node_80279D90 *node, unsigned char *data, int index)
+int SFILTER_timestretchinit(SndFilterNode_t *node, unsigned char *data, int index)
 {
     TIMESTRETCHSTATE *p = (TIMESTRETCHSTATE *)node;
 
     p->mNode.m0 = SFILTER_timestretch;
-    p->mNode.m4 = (void (*)(Node_80279D90 *))SFILTER_timestretchrestore;
+    p->mNode.m4 = (void (*)(SndFilterNode_t *))SFILTER_timestretchrestore;
     if (index >= 0) {
         p->m20 = SNDPKTPLAYI_voicetopackethandle(SNDDRV_getmastervoice(index));
     } else {

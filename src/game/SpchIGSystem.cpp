@@ -8,7 +8,7 @@
 #include "game/ScrmGetTeamPlayerCount.h"
 #include "game/GameModeType.h"
 #include "game/ResOpenDevice.h"
-#include "game/fn_801F40F4.h"
+#include "game/SndPatchOpts.h"
 #include "game/Vec3Magnitude.h"
 #include "game/SyncRandGetRange.h"
 #include "game/PlyrInfo.h"
@@ -482,7 +482,7 @@ extern "C" void SpchIGPauseChannel(int index)
 
 extern "C" void SpchIGResumeChannel(int index)
 {
-    Info_801F40F4 info;
+    SndPatchOpts_t info;
 
     SndFillPatchOpts(&info);
     if (SpchIGGetChannelStream(index) != 0) {

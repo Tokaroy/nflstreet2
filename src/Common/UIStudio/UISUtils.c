@@ -5,7 +5,7 @@
 #include <string.h>
 
 #include "UIStudio/UIStudio.h"
-#include "engine/cu_8021A438.h"
+#include "engine/UIGNode.h"
 
 static Float32 _UISUtils_afColorMultiplier[4];
 static Float32 _UISUtils_afColorAdditive[4];

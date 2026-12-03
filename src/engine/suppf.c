@@ -5,7 +5,7 @@
 
 extern "C" {
 
-int SFILTER_unpackpf(Node_80279D90 *node, int count, float *a, float *b, int flag)
+int SFILTER_unpackpf(SndFilterNode_t *node, int count, float *a, float *b, int flag)
 {
     SndPcmPacketUnpackFilter_t *decoder;
     int length;
@@ -44,7 +44,7 @@ int SFILTER_unpackpf(Node_80279D90 *node, int count, float *a, float *b, int fla
     return decoder->mPendingCount;
 }
 
-void SFILTER_unpackpfinit(Node_80279D90 *node, SndUnpackInitParams_t *params)
+void SFILTER_unpackpfinit(SndFilterNode_t *node, SndUnpackInitParams_t *params)
 {
     SndPcmPacketUnpackFilter_t *decoder;
 

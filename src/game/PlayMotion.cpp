@@ -67,7 +67,7 @@ extern "C" void PlayMotionPruneEntries(void)
 }
 
 // FAKEMATCH: never-called inline helper; it stands in for the .data table that this unit does not compile
-static inline const char *_StrippedNames_80296AA4(int index)
+static inline const char *_PlayMotionGetSlotName(int index)
 {
     switch (index) {
     case 0: return "M1ri";

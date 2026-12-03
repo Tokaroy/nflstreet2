@@ -22,13 +22,13 @@ static void *_pToImage = NULL;
 static Uint8 _bAbortPlayback = 0;
 static Uint8 _bIsFinished = 1;
 
-struct StreamTap_801F5DA4 *STREAM_create(int numRequests, int numFilters, int numTaps, void *pMem,
+struct StreamTap_t *STREAM_create(int numRequests, int numFilters, int numTaps, void *pMem,
                                        int memSize);
-void STREAM_setfilter(struct StreamTap_801F5DA4 *h, int index, unsigned int mask, unsigned int value,
+void STREAM_setfilter(struct StreamTap_t *h, int index, unsigned int mask, unsigned int value,
                  int tap);
-void STREAM_destroy(struct StreamTap_801F5DA4 *h);
-struct StreamTap_801F5DA4 *STREAM_taphandle(struct StreamTap_801F5DA4 *h, int tap);
-int STREAM_queuefile(struct StreamTap_801F5DA4 *h, SndFileDesc_t *pFile, int offset,
+void STREAM_destroy(struct StreamTap_t *h);
+struct StreamTap_t *STREAM_taphandle(struct StreamTap_t *h, int tap);
+int STREAM_queuefile(struct StreamTap_t *h, SndFileDesc_t *pFile, int offset,
                 unsigned int endMarker);
 int YUV_convert_RGBA(Uint8 *pY, Uint8 *pU, Uint8 *pV, Int32 a, Int32 b, Int32 c, void *pDst,
                  Int32 Stride, Int32 d);
@@ -219,7 +219,7 @@ void LLUIGFmvStartInstance(UIGLibrary_t *pObject, LLUIGFmvMovie_t *pMovie)
         pSub->pTap = STREAM_taphandle(pSub->pStream, 2);
         STREAM_setfilter(pSub->pStream, 1, 0xFFFF, 17235, 2);
     } else {
-        pSub->pTap = (struct StreamTap_801F5DA4 *)-1;
+        pSub->pTap = (struct StreamTap_t *)-1;
         STREAM_setfilter(pSub->pStream, 1, 0xFFFF, 17235, -1);
     }
     File.pRes = UIGLibraryGetResFile(pObject, pMovie->unk_3C);
@@ -252,7 +252,7 @@ void LLUIGFmvStopInstance(UIGLibrary_t *pObject, LLUIGFmvMovie_t *pMovie)
     }
     pSub = &pMovie->Sub;
     if (pSub->pStream != NULL) {
-        if (UIGFmvHaveSound() && pSub->pTap != (struct StreamTap_801F5DA4 *)-1) {
+        if (UIGFmvHaveSound() && pSub->pTap != (struct StreamTap_t *)-1) {
             MovieRcmpShutdownAudio(&pSub->Info);
         }
         MovieRcmpShutdownVideo(&pSub->Info);

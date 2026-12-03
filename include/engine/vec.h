@@ -1,18 +1,18 @@
 #ifndef ENGINE_VEC_H
 #define ENGINE_VEC_H
 
-typedef struct Vec3_801DE1E0 {
+typedef struct Vector3_t {
     float x;
     float y;
     float z;
-} Vec3_801DE1E0;
+} Vector3_t;
 
-typedef struct Vec4_801DE1E0 {
+typedef struct Vector4_t {
     float x;
     float y;
     float z;
     float w;
-} Vec4_801DE1E0;
+} Vector4_t;
 
 /* Vector helpers of src/engine/llvector.c, which defines them with float *
    parameters; they are declared with void * here, as game/Vec3Magnitude.h

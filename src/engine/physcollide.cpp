@@ -14,15 +14,15 @@
 extern "C" {
 float Vec3Magnitude(void *pV);
 void Vec3Sub(void *pOut, void *pA, void *pB);
-void ApplyBodyAngularImpulse(RigidBody *pBody, Vec3_801DE1E0 *pImpulse);
-float ComputeBodyRotationalResponse(RigidBody *pBody, Vec3_801DE1E0 *pPoint,
-                                    Vec3_801DE1E0 *pDirection);
+void ApplyBodyAngularImpulse(RigidBody *pBody, Vector3_t *pImpulse);
+float ComputeBodyRotationalResponse(RigidBody *pBody, Vector3_t *pPoint,
+                                    Vector3_t *pDirection);
 }
 
 #define _CLAMP(value, low, high) ((value) < (low) ? (low) : ((value) > (high) ? (high) : (value)))
 
 int ShapeCollide(CollisionShape *pA, float (*pMatrixA)[4], CollisionShape *pB,
-                 float (*pMatrixB)[4], Vec3_801DE1E0 *pContact);
+                 float (*pMatrixB)[4], Vector3_t *pContact);
 
 ContactSystem::ContactSystem(unsigned int maxBodies, unsigned int maxContacts, float depthLimit,
                              float minTestLength, CollisionHandler *pHandler)
@@ -126,17 +126,17 @@ int ContactSystem::CollidePair(RigidBody *pA, RigidBody *pB, float dt)
 void ContactSystem::Respond(float dt, RigidBody *pA, RigidBody *pB, unsigned int count,
                             BodyContact *pContacts, int mode)
 {
-    Vec3_801DE1E0 impulses[16];
-    Vec3_801DE1E0 frictions[16];
-    Vec3_801DE1E0 correction;
-    Vec3_801DE1E0 maxCorrection;
+    Vector3_t impulses[16];
+    Vector3_t frictions[16];
+    Vector3_t correction;
+    Vector3_t maxCorrection;
     unsigned int indices[16];
-    Vec3_801DE1E0 pointsA[16];
-    Vec3_801DE1E0 pointsB[16];
-    Vec3_801DE1E0 position;
-    Vec3_801DE1E0 normal;
-    Vec3_801DE1E0 move;
-    Vec3_801DE1E0 negated;
+    Vector3_t pointsA[16];
+    Vector3_t pointsB[16];
+    Vector3_t position;
+    Vector3_t normal;
+    Vector3_t move;
+    Vector3_t negated;
     unsigned int hits = 0;
     unsigned int i;
 
@@ -212,17 +212,17 @@ void ContactSystem::Respond(float dt, RigidBody *pA, RigidBody *pB, unsigned int
     }
 }
 
-void ContactSystem::ApplyRollingFriction(RigidBody *pBody, float dt, Vec3_801DE1E0 *pPoint,
-                                         Vec3_801DE1E0 *pDirection)
+void ContactSystem::ApplyRollingFriction(RigidBody *pBody, float dt, Vector3_t *pPoint,
+                                         Vector3_t *pDirection)
 {
     if (pBody->mUnknown04C > 0.0f) {
         CollisionShape *pShape = pBody->mpShapes->GetShape(0);
 
         if (pShape->GetSupportWeight(pPoint, pDirection, pBody->mTransform) != 0.0f) {
-            Vec3_801DE1E0 *pMomentum = &pBody->mAngularMomentum;
+            Vector3_t *pMomentum = &pBody->mAngularMomentum;
             float amount = pBody->mUnknown04C * dt;
             float length = Vec3Magnitude(pMomentum);
-            Vec3_801DE1E0 impulse;
+            Vector3_t impulse;
 
             if (amount > length) {
                 impulse.x = -pMomentum->x;
@@ -236,28 +236,28 @@ void ContactSystem::ApplyRollingFriction(RigidBody *pBody, float dt, Vec3_801DE1
     }
 }
 
-void ContactSystem::SetCorrectionLimits(Vec3_801DE1E0 *pMin, Vec3_801DE1E0 *pMax)
+void ContactSystem::SetCorrectionLimits(Vector3_t *pMin, Vector3_t *pMax)
 {
     mCorrectionMin = *pMin;
     mCorrectionMax = *pMax;
 }
 
 int ContactSystem::ResolveContact(float dt, RigidBody *pA, RigidBody *pB, BodyContact *pContact,
-                                  Vec3_801DE1E0 *pImpulse, Vec3_801DE1E0 *pFriction,
-                                  Vec3_801DE1E0 *pCorrection, Vec3_801DE1E0 *pPointA,
-                                  Vec3_801DE1E0 *pPointB, Vec3_801DE1E0 *pNormal)
+                                  Vector3_t *pImpulse, Vector3_t *pFriction,
+                                  Vector3_t *pCorrection, Vector3_t *pPointA,
+                                  Vector3_t *pPointB, Vector3_t *pNormal)
 {
-    Vec3_801DE1E0 velocityA;
-    Vec3_801DE1E0 velocityB;
-    Vec3_801DE1E0 relative;
-    Vec3_801DE1E0 normalA;
-    Vec3_801DE1E0 normalB;
-    Vec3_801DE1E0 along;
-    Vec3_801DE1E0 tangent;
-    Vec3_801DE1E0 impulse;
-    Vec3_801DE1E0 friction;
-    Vec3_801DE1E0 probeB;
-    Vec3_801DE1E0 probeA;
+    Vector3_t velocityA;
+    Vector3_t velocityB;
+    Vector3_t relative;
+    Vector3_t normalA;
+    Vector3_t normalB;
+    Vector3_t along;
+    Vector3_t tangent;
+    Vector3_t impulse;
+    Vector3_t friction;
+    Vector3_t probeB;
+    Vector3_t probeA;
     float depthA;
     float depthB;
     float frictionA;

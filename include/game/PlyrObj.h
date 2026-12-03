@@ -73,7 +73,7 @@ struct Weight_80042530 {
 
 /* 0x34-byte record copied by TMModelClone; the static at 0x80365D54 in
    src/game/PlyrRender.cpp has the same layout. */
-struct Record_8020F2C4 {
+struct PlyrRenderModel_t {
     int mUnknown0;
     char mUnknown4[24];
     int mUnknown28;
@@ -81,9 +81,9 @@ struct Record_8020F2C4 {
 };
 
 /* One of the two 0x44-byte blocks at +0x400, selected by LOD. */
-struct Block_8003DEC4 {
+struct PlyrRenderLodModel_t {
     char mUnknown0[16];
-    Record_8020F2C4 mUnknown16;
+    PlyrRenderModel_t mUnknown16;
 };
 
 struct PlyrRenderSlot_t;
@@ -110,7 +110,7 @@ struct Params_80233CBC {
 };
 
 /* One of the twelve 0xF0-byte model parts at +0x48C. */
-struct Part_8003DEC4 {
+struct PlyrModelPacket_t {
     char mUnknown0[12];
     Model_801A209C *mpUnknown12;
     char mUnknown16[4];
@@ -121,14 +121,14 @@ struct Part_8003DEC4 {
 struct JointMtx_8003DEC4 {
     float mUnknown0[12];
 };
-struct Joints_8003DEC4 {
+struct PlyrClusterObj_t {
     JointMtx_8003DEC4 *mpUnknown0;
     int mUnknown4;
     int mUnknown8;
 };
 
 /* 0x28-byte level-of-detail record at +0x1078, set up by ModelLodAddInstance. */
-struct Lod_802341C4 {
+struct PlyrModelLodInst_t {
     unsigned int mUnknown0;
     char mUnknown4[8];
     float mUnknown12;
@@ -141,7 +141,7 @@ struct Lod_802341C4 {
 };
 
 /* Clipped shadow polygon: up to seven points and texture coordinates. */
-struct Clip_8003BFCC {
+struct PlyrShadowClip_t {
     float mPoints[7][3];
     Point2_t mPairs[7];
     unsigned char mCount;
@@ -150,11 +150,11 @@ struct Clip_8003BFCC {
 
 /* 0x2A4-byte shadow projection at +0x10A0: a colour, a quad, and up to
    mUnknown672 clipped polygons, drawn when mUnknown673 is set. */
-struct Projection_8003BA10 {
+struct PlyrShadow_t {
     float mColor[4];
     float mPoints[4][3];
     Point2_t mPairs[4];
-    Clip_8003BFCC mRecords[4];
+    PlyrShadowClip_t mRecords[4];
     unsigned char mUnknown672;
     unsigned char mUnknown673;
 };
@@ -205,19 +205,19 @@ struct PlyrObj_t {
         int mUnknown1012;
         int mUnknown1016;
         int mUnknown1020;
-        Block_8003DEC4 mUnknown1024[2];
+        PlyrRenderLodModel_t mUnknown1024[2];
         PlyrRenderSlot_t *mUnknown1160;
-        Part_8003DEC4 mUnknown1164[12];
+        PlyrModelPacket_t mUnknown1164[12];
         char mUnknown4044[16];
         ModelTexSlot_t *mUnknown4060;
-        Joints_8003DEC4 mUnknown4064[6];
-        Joints_8003DEC4 mUnknown4136[2];
+        PlyrClusterObj_t mUnknown4064[6];
+        PlyrClusterObj_t mUnknown4136[2];
         char mUnknown4160[24];
         };
     };
     char mUnknown4184[32];
-    Lod_802341C4 mUnknown4216;
-    Projection_8003BA10 mUnknown4256;
+    PlyrModelLodInst_t mUnknown4216;
+    PlyrShadow_t mUnknown4256;
     char mUnknown4932[24];
     int mUnknown4956;
     LightTracker_t mUnknown4960;

@@ -23,7 +23,7 @@
 #include "engine/MemAlloc.h"
 #include "game/ResOpenDevice.h"
 #include "game/ResLoad.h"
-#include "game/fn_801F40F4.h"
+#include "game/SndPatchOpts.h"
 #include "game/LevelSurface.h"
 #include "game/Vec3Magnitude.h"
 #include "game/bitstream.h"
@@ -683,7 +683,7 @@ void SndgChannelsInitFE(void);
 void SndgChannelsShutdownFE(void);
 void SndgChannelsUpdate(int unknown);
 unsigned char SndgListenerAttenuate(SndgListener_t *src, Vec3_t *pos, unsigned char volume);
-void SndgChannelSetPatchOpts(int idx, Vec3_t *pos, Info_801F40F4 *out);
+void SndgChannelSetPatchOpts(int idx, Vec3_t *pos, SndPatchOpts_t *out);
 unsigned char SndgChannelScaleVolume(int idx, unsigned char volume);
 int SndgChannelGetStream(int idx);
 void SndgChannelSetStream(int idx, int handle);
@@ -2093,7 +2093,7 @@ extern "C" int SndgSfxPlayVolume(int index, Vec3_t *pPos, unsigned char c)
     int result = 0x7FFFFFFF;
     SndgSfx_t *pEntry;
     unsigned int now;
-    Info_801F40F4 params;
+    SndPatchOpts_t params;
 
     if (!_Sndg_sState.m20) {
         return 0x7FFFFFFF;
@@ -2441,7 +2441,7 @@ extern "C" unsigned char SndgListenerAttenuate(SndgListener_t *src, Vec3_t *pos,
     return volume;
 }
 
-extern "C" void SndgChannelSetPatchOpts(int idx, Vec3_t *pos, Info_801F40F4 *out)
+extern "C" void SndgChannelSetPatchOpts(int idx, Vec3_t *pos, SndPatchOpts_t *out)
 {
     SndgChannel_t *e = &_Sndg_aChannels[idx];
 

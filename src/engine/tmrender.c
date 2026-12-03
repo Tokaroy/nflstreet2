@@ -69,7 +69,7 @@ void TMRenderSetDefaultTexture(TMTexture_t *pTexture)
 
 void TMRenderReset(void)
 {
-    TMRenderState_t *pState = &lbl_803E96E8;
+    TMRenderState_t *pState = &TMRender_State;
 
     TMRenderBindModel(0);
     TMRenderBindMaterialList(0);
@@ -119,7 +119,7 @@ void TMRenderBeginFrame(void)
 
 void TMRenderBeginViewport(void)
 {
-    TMRenderState_t *pState = &lbl_803E96E8;
+    TMRenderState_t *pState = &TMRender_State;
 
     GXGetViewportv(&pState->mViewport.mLeft);
 }
@@ -131,12 +131,12 @@ void TMRenderEndFrame(void)
 
 void TMRenderBindModel(TMModel_t *pModel)
 {
-    TMRenderState_t *pState = &lbl_803E96E8;
+    TMRenderState_t *pState = &TMRender_State;
 
     if (pModel != 0) {
-        if (lbl_803E96E8.mpGeom != pModel->mpGeom) {
+        if (TMRender_State.mpGeom != pModel->mpGeom) {
             pState->mUnknown60 = -1;
-            lbl_803E96E8.mpGeom = pModel->mpGeom;
+            TMRender_State.mpGeom = pModel->mpGeom;
         }
         pState->mpSwap = pModel->mpSwap;
         pState->mpChannels = pModel->mpChannels;
@@ -147,7 +147,7 @@ void TMRenderBindModel(TMModel_t *pModel)
         pState->mpSkel = pModel->mpSkel;
         TMRenderBindTexXformList(pModel->mpTxfm);
     } else {
-        lbl_803E96E8.mpGeom = 0;
+        TMRender_State.mpGeom = 0;
         pState->mpSwap = 0;
         pState->mpChannels = 0;
         pState->mpInst = 0;
@@ -163,7 +163,7 @@ void TMRenderBindModel(TMModel_t *pModel)
 
 void TMRenderBindClusterObj(TMClusterObj_t *pClusterObj)
 {
-    lbl_803E96E8.mpClusterObj = pClusterObj;
+    TMRender_State.mpClusterObj = pClusterObj;
     if (pClusterObj != 0) {
         GXSetArray(GX_POS_MTX_ARRAY, pClusterObj->mpMatrices, 0x30);
         GXSetArray(GX_NRM_MTX_ARRAY, pClusterObj->mpMatrices, 0x10);
@@ -172,7 +172,7 @@ void TMRenderBindClusterObj(TMClusterObj_t *pClusterObj)
 
 void TMRenderBindShader(TMShader_t *pShader)
 {
-    TMRenderState_t *pState = &lbl_803E96E8;
+    TMRenderState_t *pState = &TMRender_State;
 
     if (pShader == 0) {
         pShader = TMShaderLibGetShader(0);
@@ -231,7 +231,7 @@ void TMRenderBindTexture(GXTexMapID id, TMTexture_t *pTexture, TMClut_t *pClut)
 
 void TMRenderBindMaterial(TMMaterial_t *pMaterial)
 {
-    TMRenderState_t *pState = &lbl_803E96E8;
+    TMRenderState_t *pState = &TMRender_State;
 
     if (pMaterial == pState->mpMaterial) {
         return;
@@ -293,19 +293,19 @@ void TMRenderBindMaterial(TMMaterial_t *pMaterial)
 
 void TMRenderBindMaterialIndex(int index)
 {
-    if (lbl_803E96E8.mpMaterialList != 0) {
-        TMRenderBindMaterial(TMMaterialListGetMaterial(lbl_803E96E8.mpMaterialList, index));
+    if (TMRender_State.mpMaterialList != 0) {
+        TMRenderBindMaterial(TMMaterialListGetMaterial(TMRender_State.mpMaterialList, index));
     }
 }
 
 void TMRenderBindMaterialList(TMMaterialList_t *pList)
 {
-    lbl_803E96E8.mpMaterialList = pList;
+    TMRender_State.mpMaterialList = pList;
 }
 
 void TMRenderBindTexXformList(void *pTexXForm)
 {
-    lbl_803E96E8.mpTexXForm = pTexXForm;
+    TMRender_State.mpTexXForm = pTexXForm;
     _TMRender_TexXFormIdx[0] = -2;
     _TMRender_TexXFormIdx[1] = -2;
     _TMRender_TexXFormIdx[2] = -2;
@@ -314,7 +314,7 @@ void TMRenderBindTexXformList(void *pTexXForm)
 
 void TMRenderSetBlendMode(unsigned int mode)
 {
-    TMRenderState_t *pState = &lbl_803E96E8;
+    TMRenderState_t *pState = &TMRender_State;
 
     if (mode != pState->mBlendMode) {
         switch (mode) {
@@ -343,7 +343,7 @@ void TMRenderSetBlendMode(unsigned int mode)
 
 void TMRenderSetZRange(float nearZ, float farZ)
 {
-    TMRenderState_t *pState = &lbl_803E96E8;
+    TMRenderState_t *pState = &TMRender_State;
     TMRenderViewport_t *pViewport;
 
     pState->mViewport.mNear = nearZ;

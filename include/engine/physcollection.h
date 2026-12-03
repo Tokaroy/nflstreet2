@@ -25,7 +25,7 @@ public:
 
 /* Optional line renderer for collision debug drawing; the game installs it at physics setup. */
 extern "C" {
-extern void (*Collision_pDebugLineProc)(Vec3_801DE1E0 *, Vec3_801DE1E0 *, int, int, int);
+extern void (*Collision_pDebugLineProc)(Vector3_t *, Vector3_t *, int, int, int);
 }
 
 #endif

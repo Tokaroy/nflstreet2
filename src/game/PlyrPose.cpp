@@ -324,7 +324,7 @@ void PlyrPoseBuildWorldMatrix(PlyrObj_t *pObject);
 void PlyrPoseSetFromModel(FEPlyrModel_t *pRecord)
 {
     PlyrObj_t *pObject = pRecord->mUnknown4;
-    Object_800B267C *pMotion = &pRecord->mUnknown424;
+    FEPlyrMotion_t *pMotion = &pRecord->mUnknown424;
 
     if (!ScrmIsFieldFlipped()) {
         pObject->mUnknown4[0] = pRecord->mUnknown424.mUnknown0;

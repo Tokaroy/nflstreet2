@@ -8,7 +8,7 @@
 
 extern "C" {
 
-extern const int lbl_80293968[];
+extern const int gPlayerBodyTypePflt[];
 
 static int _PlayerDb_aSgtColumns[4] = { 0x31544753, 0x32544753, 0x33544753, 0x34544753 };
 
@@ -232,7 +232,7 @@ void PlayerDbSetHairStyle(PlayerCursor *pObject, int value)
 void PlayerDbSetPybt(DbCursor *pObject, int index)
 {
     DbCursorSetInt(pObject, 0x54425950, index);
-    DbCursorSetValue(pObject, 0x544C4650, lbl_80293968[index]);
+    DbCursorSetValue(pObject, 0x544C4650, gPlayerBodyTypePflt[index]);
 }
 
 void PlayerDbSetSkinTone(PlayerCursor *pObject, int value)

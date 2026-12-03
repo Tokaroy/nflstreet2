@@ -10,7 +10,7 @@ void MIX_setlowpass(int index, float cutoff)
 
     if (!(cutoff >= 1.0f)) {
         if (record->m54 == 0) {
-            record->m54 = (Node_80279D90 *)SNDMEMI_allocz(sizeof(SndLpfState_t));
+            record->m54 = (SndFilterNode_t *)SNDMEMI_allocz(sizeof(SndLpfState_t));
             record->m54->m4 = 0;
             record->m54->m18 = sizeof(SndLpfState_t);
             record->m54->m1A = 0;

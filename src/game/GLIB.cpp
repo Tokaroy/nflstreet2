@@ -5,7 +5,7 @@
 extern RenderBin_t RenderBin_GameDefs[16];
 
 /* Parameter block passed to GlibInit, which copies all 44 bytes. */
-struct GlibParams_801CE138 {
+struct GlibInitParams_t {
     int mUnknown0;
     int mUnknown4;
     int mUnknown8;
@@ -22,7 +22,7 @@ struct GlibParams_801CE138 {
 
 extern "C" {
 
-int GlibInit(GlibParams_801CE138 *pParams);
+int GlibInit(GlibInitParams_t *pParams);
 int GlibShutdown(void);
 int GlibRenderInit(void);
 int GlibRenderShutdown(void);
@@ -32,7 +32,7 @@ int GlibRenderGetBin(int index);
 void GlibRenderSetDefaultBin(void);
 }
 
-static GlibParams_801CE138 sParams = { 640, 448, 0, 0, 0, 4, { 1 }, { 0 }, { 0 }, 0x100000, 1, 1 };
+static GlibInitParams_t sParams = { 640, 448, 0, 0, 0, 4, { 1 }, { 0 }, { 0 }, 0x100000, 1, 1 };
 static void *sDependencies[] = { 0 };
 GLIB gGLIB;
 

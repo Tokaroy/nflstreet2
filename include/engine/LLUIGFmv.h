@@ -12,12 +12,12 @@ typedef struct LLUIGFmvStream_t {
     Int32 unk_04;   /* 0x04 */
     void *unk_08;   /* 0x08 */
     Uint8 unk_0C[0x04];
-    struct StreamTap_801F5DA4 *pStream; /* 0x10 */
+    struct StreamTap_t *pStream; /* 0x10 */
     Uint16 unk_14;  /* 0x14 */
     Int16 unk_16;   /* 0x16 */
     void *unk_18;   /* 0x18 */
     void *unk_1C;   /* 0x1C */
-    struct StreamTap_801F5DA4 *pTap; /* 0x20: -1 when none */
+    struct StreamTap_t *pTap; /* 0x20: -1 when none */
     MovieRcmpInfo_t Info; /* 0x24 */
     Int32 unk_30;   /* 0x30 */
     Int32 unk_34;   /* 0x34 */

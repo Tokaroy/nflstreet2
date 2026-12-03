@@ -4,7 +4,7 @@
    results popup with Retry, Quit or the next step, and at the end of a category sends the
    player to the matching game mode. */
 
-#include "engine/cu_80229270.h"
+#include "engine/dbmodules.h"
 #include "game/StyleTracker.h"
 #include "game/UISProcessHint.h"
 #include "game/TDbCompilePerformOp.h"
@@ -435,8 +435,8 @@ void TutorialSetupSession(void);
 void TutorialBlinkPrompts(unsigned int mask);
 
 extern void *gUISMainInfo;
-extern const float lbl_803ED6A4;
-extern const float lbl_803ED6A8;
+extern const float gGamebreakerLevel1Frac;
+extern const float gGamebreakerLevel2Frac;
 }
 
 #define TIME_HOURS(t) ((t) / 3600)
@@ -1188,9 +1188,9 @@ void TutorialPreSnapNewStuff::OnEnter(float dt)
         GamebreakerDeactivate(1);
         GamebreakerSaveStates();
         if (step == 7) {
-            StyleTrackerSetMeterFraction(1, lbl_803ED6A8, 0);
+            StyleTrackerSetMeterFraction(1, gGamebreakerLevel2Frac, 0);
         } else {
-            StyleTrackerSetMeterFraction(1, lbl_803ED6A4 + 0.2f, 0);
+            StyleTrackerSetMeterFraction(1, gGamebreakerLevel1Frac + 0.2f, 0);
         }
         GamebreakerCheckEarned();
     } else {

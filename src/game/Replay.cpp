@@ -447,8 +447,8 @@ extern "C" void ReplaySaveGameState(ReplayGameState_t *p)
         count = ScrmGetTeamPlayerCount(team);
         for (i = 0; i < count; i++) {
             pObject = PlyrGet(team, i);
-            p->mUnknown000[team][i] = *(Block_80039F5C_B54 *)((char *)pObject + 0xB54);
-            p->mUnknown578[team][i] = *(Block_80039F5C_BB8 *)pObject->mRatings;
+            p->mUnknown000[team][i] = *(ReplayPlyrBlock_t *)((char *)pObject + 0xB54);
+            p->mUnknown578[team][i] = *(ReplayPlyrRatings_t *)pObject->mRatings;
         }
     }
     p->mUnknown690 = GameClockGetPeriod();
@@ -476,8 +476,8 @@ extern "C" void ReplayRestoreGameState(ReplayGameState_t *p)
         for (i = 0; i < count; i++) {
             pObject = PlyrGet(team, i);
             PauseIsOpen();
-            *(Block_80039F5C_B54 *)((char *)pObject + 0xB54) = p->mUnknown000[team][i];
-            *(Block_80039F5C_BB8 *)pObject->mRatings = p->mUnknown578[team][i];
+            *(ReplayPlyrBlock_t *)((char *)pObject + 0xB54) = p->mUnknown000[team][i];
+            *(ReplayPlyrRatings_t *)pObject->mRatings = p->mUnknown578[team][i];
         }
     }
     GameClockSetPeriod(p->mUnknown690);

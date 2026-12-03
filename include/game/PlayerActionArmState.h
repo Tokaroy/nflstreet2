@@ -1,11 +1,11 @@
-#ifndef GAME_RECORD_800DB60C_H
-#define GAME_RECORD_800DB60C_H
+#ifndef GAME_PLAYERACTIONARMSTATE_H
+#define GAME_PLAYERACTIONARMSTATE_H
 
 #include "game/PlyrInfo.h"
 
 /* Record passed as the first argument of PlayerActionAnimPitchTryStart and PlayerActionAnimArmPitch.
    The accessed prefix is declared; the original full size is not established. */
-struct Record_800DB60C {
+struct PlayerActionArmState_t {
     unsigned char mUnknown0;
     unsigned char mUnknown1;
     char mUnknown2[2];
@@ -17,7 +17,7 @@ struct Record_800DB60C {
 };
 
 extern "C" {
-void PlayerActionAnimPitchTryStart(Record_800DB60C *pRecord, PlyrInfo_t *p);
+void PlayerActionAnimPitchTryStart(PlayerActionArmState_t *pRecord, PlyrInfo_t *p);
 }
 
 #endif

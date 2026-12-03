@@ -21,7 +21,7 @@ char *MemCardMgrGetLastAction(void);
 void MemCardUtilFormatBlocks(int value, char *pOut, int size, int unused, const char *pText);
 int snprintf(char *pOut, int size, const char *pFormat, ...);
 void MemCardMsgFormat(int value, int index, char *pA, char *pB, int flag, char *pC, char *pD, char *pE);
-extern unsigned char lbl_803EB720;
+extern unsigned char _MemCardMsg_bSaveAllWarning;
 
 void MemCardMsgGetStatusText(int status, char *pText)
 {
@@ -67,7 +67,7 @@ void MemCardMsgGetText(int value, MemCardMsgText_t *pA, MemCardMsgText_t *pB, Me
     case 63: {
         int key = MemCardMgrGetFileType();
         if (key < 1 || key > 3) {
-            flag = lbl_803EB720;
+            flag = _MemCardMsg_bSaveAllWarning;
         }
     }
     case 2:

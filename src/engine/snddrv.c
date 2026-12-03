@@ -253,7 +253,7 @@ void SNDDRV_audiocallback(void **buffers, void *unused)
 
 void SNDDRV_initmixer(void)
 {
-    Setup_80272EC4 setup;
+    SndMixerSetup_t setup;
     int i;
 
     SNDSYS_linkmaincpumixer();
@@ -1087,7 +1087,7 @@ int SNDPLATFORM_stop(int index)
     return 0;
 }
 
-int SNDPLATFORM_filteradd(int index, Desc_80276798 *desc)
+int SNDPLATFORM_filteradd(int index, SNDFILTERDEF *desc)
 {
     CHANPUB *record = &sndgs.m1CC[index];
     int i;

@@ -18,7 +18,7 @@
 #include <string.h>
 #include "engine/Font.h"
 #include "engine/llmatrix.h"
-#include "engine/cu_8021A438.h"
+#include "engine/UIGNode.h"
 #include "engine/viewport.h"
 #include "engine/sound.h"
 #include "engine/texture.h"

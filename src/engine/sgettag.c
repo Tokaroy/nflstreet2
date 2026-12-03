@@ -5,7 +5,7 @@
 
 extern "C" {
 
-int SNDI_gettag(Parser_8027823C *p)
+int SNDI_gettag(SNDTAGINFO *p)
 {
     while (*p->m0 == 0xFC) {
         p->m0++;

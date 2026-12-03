@@ -549,6 +549,18 @@
     }
   },
   "externals": {
+    "TMRender_State": {
+      "address": "0x803E96E8",
+      "evidence": "evidence.tsv data and name rows for 0x803E96E8 (the render-state record that tmrender.c, tmrendergeom.c and llmodelobj.c reference through an extern; its .bss stays original)."
+    },
+    "GCmpTypeLZH": {
+      "address": "0x80301968",
+      "evidence": "evidence.tsv data and name rows for 0x80301968 (the LZH codec record that src/engine/GCmp.c registers through an extern; its bytes stay original)."
+    },
+    "_SystemFontData": {
+      "address": "0x802F4AC0",
+      "evidence": "evidence.tsv data and name rows for 0x802F4AC0 (the built-in font that src/engine/llfileio.c loads through an extern; its bytes stay original)."
+    },
     "YUV_convert": {
       "address": "0x801DB900",
       "evidence": "evidence.tsv function and related name rows at 0x801DB900 (YUV_convert, a registered holdout of src/engine/yuvconv.c, original bytes linked). render.c calls it by name."
@@ -788,6 +800,186 @@
     "gPlyrMoveMinSpeedFrac": {
       "address": "0x803ED6CC",
       "evidence": "evidence.tsv data and name rows at 0x803ED6CC (gPlyrMoveMinSpeedFrac): the 0.62 float that DefPred.cpp, Assign.cpp and GamePhase.cpp read, linked-only original bytes."
+    },
+    "_SndgEvent_iPatchHandle": {
+      "address": "0x803EA6C0",
+      "evidence": "evidence.tsv data and name rows for 0x803EA6C0 (_SndgEvent_iPatchHandle): Sound patch handle that SndgEventUpdatePatch (0x80071758) polls with SndPatchOver and resets to the none value 0x7FFFFFFF (its initial value) once the patch is over. Original bytes stay linked; the source references it through an extern."
+    },
+    "_SndgEvent_uCrowdBankA": {
+      "address": "0x803EA6C4",
+      "evidence": "evidence.tsv data and name rows for 0x803EA6C4 (_SndgEvent_uCrowdBankA): Crowd sound bank index requested on bank channel 3: SndgEventCycleCrowdBanks steps it modulo 30 past indices loaded on channel 4 and SndgEventReloadCrowdBanks draws it from the crowd bank random pool. Original bytes stay linked; the source references it through an extern."
+    },
+    "_SndgEvent_uCrowdBankB": {
+      "address": "0x803EA6C5",
+      "evidence": "evidence.tsv data and name rows for 0x803EA6C5 (_SndgEvent_uCrowdBankB): Crowd sound bank index requested on bank channel 4, the partner of _SndgEvent_uCrowdBankA: stepped modulo 30 past indices loaded on channel 3 (SndgEventCycleCrowdBanks) or drawn from the crowd bank pool (SndgEventReloadCrowdBanks). Original bytes stay linked; the source references it through an extern."
+    },
+    "_SndgEvent_uCrowdExtraBank": {
+      "address": "0x803EA6C6",
+      "evidence": "evidence.tsv data and name rows for 0x803EA6C6 (_SndgEvent_uCrowdExtraBank): Third crowd bank step: SndgEventCycleCrowdBanks advances it modulo 10 and requests bank 30 + it on channel 5. Original bytes stay linked; the source references it through an extern."
+    },
+    "_SndgEvent_uBank77Step": {
+      "address": "0x803EA6C7",
+      "evidence": "evidence.tsv data and name rows for 0x803EA6C7 (_SndgEvent_uBank77Step): Bank step of SndgEventCycleBanks77: advanced modulo 5, which requests bank 77 + it on channel 7. Original bytes stay linked; the source references it through an extern."
+    },
+    "_SndgEvent_uLevelBankStep": {
+      "address": "0x803EA6C8",
+      "evidence": "evidence.tsv data and name rows for 0x803EA6C8 (_SndgEvent_uLevelBankStep): Level sound bank step: SndgEventLoadLevelBank advances it modulo 3 and requests the venue base bank (118-133 by StadiumGetVenue) plus it on channel 8. Original bytes stay linked; the source references it through an extern."
+    },
+    "_SndgEvent_uBank145StepA": {
+      "address": "0x803EA6C9",
+      "evidence": "evidence.tsv data and name rows for 0x803EA6C9 (_SndgEvent_uBank145StepA): Bank step of SndgEventCycleBanks145 for channel 13: advanced modulo 10 past banks 145 + n loaded on channel 14. Original bytes stay linked; the source references it through an extern."
+    },
+    "_SndgEvent_uBank145StepB": {
+      "address": "0x803EA6CA",
+      "evidence": "evidence.tsv data and name rows for 0x803EA6CA (_SndgEvent_uBank145StepB): Bank step of SndgEventCycleBanks145 for channel 14: advanced modulo 10 past banks 145 + n loaded on channel 13. Original bytes stay linked; the source references it through an extern."
+    },
+    "_SndgEvent_bInit": {
+      "address": "0x803EA6CC",
+      "evidence": "evidence.tsv data and name rows for 0x803EA6CC (_SndgEvent_bInit): Set to 1 by SndgEventInit and never read: the module initialised flag. Original bytes stay linked; the source references it through an extern."
+    },
+    "_SndgEvent_bPostRecords": {
+      "address": "0x803EA6CD",
+      "evidence": "evidence.tsv data and name rows for 0x803EA6CD (_SndgEvent_bPostRecords): Gate of SndgEventPostRecord: the record callback posts audio event 137 + kind only while it is set; SndgEventInit sets it. Original bytes stay linked; the source references it through an extern."
+    },
+    "_SndgEvent_bCrowdCycle": {
+      "address": "0x803EA6CE",
+      "evidence": "evidence.tsv data and name rows for 0x803EA6CE (_SndgEvent_bCrowdCycle): Enables the cycling crowd reactions of event 157 in mini-game type 1 (step through _SndgEvent_aCrowdEvents); written by SndgEventSetCrowdCycle. Original bytes stay linked; the source references it through an extern."
+    },
+    "_SndgEvent_uLightHitVariant": {
+      "address": "0x803EA6CF",
+      "evidence": "evidence.tsv data and name rows for 0x803EA6CF (_SndgEvent_uLightHitVariant): Player collision (event 35) sound variant for slow hits: advanced modulo 3 to play sfx 12-14 when neither player is above the 3144.41 x forward-speed threshold. Original bytes stay linked; the source references it through an extern."
+    },
+    "_SndgEvent_uHeavyHitVariant": {
+      "address": "0x803EA6D0",
+      "evidence": "evidence.tsv data and name rows for 0x803EA6D0 (_SndgEvent_uHeavyHitVariant): Player collision (event 35) sound variant for fast hits or a running Gamebreaker scene: advanced modulo 3 to play sfx 15-17. Original bytes stay linked; the source references it through an extern."
+    },
+    "_SndgEvent_uFootstepVariant": {
+      "address": "0x803EA6D1",
+      "evidence": "evidence.tsv data and name rows for 0x803EA6D1 (_SndgEvent_uFootstepVariant): Footstep sound alternation: event 36 toggles it modulo 2 and adds it to the surface footstep sfx from SndgEventGetFootstepSfx. Original bytes stay linked; the source references it through an extern."
+    },
+    "_SndgEvent_uTackleHeavyVariant": {
+      "address": "0x803EA6D2",
+      "evidence": "evidence.tsv data and name rows for 0x803EA6D2 (_SndgEvent_uTackleHeavyVariant): Tackle (event 37) sound variant for amounts above the 12577.64 x forward-speed threshold: toggled modulo 2 to play sfx 6-7. Original bytes stay linked; the source references it through an extern."
+    },
+    "_SndgEvent_uTackleMediumVariant": {
+      "address": "0x803EA6D3",
+      "evidence": "evidence.tsv data and name rows for 0x803EA6D3 (_SndgEvent_uTackleMediumVariant): Tackle (event 37) sound variant for medium amounts: toggled modulo 2 to play sfx 8-9. Original bytes stay linked; the source references it through an extern."
+    },
+    "_SndgEvent_uTackleLightVariant": {
+      "address": "0x803EA6D4",
+      "evidence": "evidence.tsv data and name rows for 0x803EA6D4 (_SndgEvent_uTackleLightVariant): Tackle (event 37) and event 175 sound variant for light amounts: toggled modulo 2 to play sfx 10-11. Original bytes stay linked; the source references it through an extern."
+    },
+    "_SndgEvent_uUnusedVariant": {
+      "address": "0x803EA6D5",
+      "evidence": "evidence.tsv data and name rows for 0x803EA6D5 (_SndgEvent_uUnusedVariant): Cleared with the other sound variant counters by SndgEventInitRandom and never read. Original bytes stay linked; the source references it through an extern."
+    },
+    "_SndgEvent_uSfx18Variant": {
+      "address": "0x803EA6D6",
+      "evidence": "evidence.tsv data and name rows for 0x803EA6D6 (_SndgEvent_uSfx18Variant): Variant of the six-sound group 18-23: SndgEventPlayVariant18 advances it by a random 1 or 2 modulo 6 and plays sfx 18 + it; SndgEventCycleBanks145 also reads it to choose a channel. Original bytes stay linked; the source references it through an extern."
+    },
+    "_SndgEvent_uSfx24Variant": {
+      "address": "0x803EA6D7",
+      "evidence": "evidence.tsv data and name rows for 0x803EA6D7 (_SndgEvent_uSfx24Variant): Variant of the four-sound group 24-27: SndgEventPlayVariant24 advances it by a random 1 or 2 modulo 4 and plays sfx 24 + it. Original bytes stay linked; the source references it through an extern."
+    },
+    "_SndgEvent_uDelayedSfxVariant": {
+      "address": "0x803EA6D8",
+      "evidence": "evidence.tsv data and name rows for 0x803EA6D8 (_SndgEvent_uDelayedSfxVariant): Variant of the delayed sound: SndgEventUpdateDelayed advances it modulo 6 and plays sfx 28 + it at _SndgEvent_DelayedPos when the delay expires. Original bytes stay linked; the source references it through an extern."
+    },
+    "_SndgEvent_uSfx34Variant": {
+      "address": "0x803EA6D9",
+      "evidence": "evidence.tsv data and name rows for 0x803EA6D9 (_SndgEvent_uSfx34Variant): Offset added to sfx 34 by SndgEventSetSfx34Volume; SndgEventPlaySfx34 clears it. Original bytes stay linked; the source references it through an extern."
+    },
+    "_SndgEvent_uSfx35Variant": {
+      "address": "0x803EA6DA",
+      "evidence": "evidence.tsv data and name rows for 0x803EA6DA (_SndgEvent_uSfx35Variant): Cleared by SndgEventPlaySfx35 like _SndgEvent_uSfx34Variant for sfx 34; never read. Original bytes stay linked; the source references it through an extern."
+    },
+    "_SndgEvent_uSfx66Variant": {
+      "address": "0x803EA6DB",
+      "evidence": "evidence.tsv data and name rows for 0x803EA6DB (_SndgEvent_uSfx66Variant): In-play event 116 alternation: toggled modulo 2 to play sfx 66 or 67 for the offense. Original bytes stay linked; the source references it through an extern."
+    },
+    "_SndgEvent_uTeamBankVariant": {
+      "address": "0x803EA6DC",
+      "evidence": "evidence.tsv data and name rows for 0x803EA6DC (_SndgEvent_uTeamBankVariant): Team bank variant: SndgEventLoadTeamBanks advances it modulo 3 and adds it to the bank ids it requests on channels 2 and 16. Original bytes stay linked; the source references it through an extern."
+    },
+    "_SndgEvent_uCrowdEventStep": {
+      "address": "0x803EA6E0",
+      "evidence": "evidence.tsv data and name rows for 0x803EA6E0 (_SndgEvent_uCrowdEventStep): Index into _SndgEvent_aCrowdEvents that event 157 advances modulo 4 to pick the crowd reaction. Original bytes stay linked; the source references it through an extern."
+    },
+    "_SndgEvent_bEvent117": {
+      "address": "0x803EA6E4",
+      "evidence": "evidence.tsv data and name rows for 0x803EA6E4 (_SndgEvent_bEvent117): Set to 1 when the in-play audio event 117 arrives (SndgEventProcessInPlay) and never read; role name after that event. Original bytes stay linked; the source references it through an extern."
+    },
+    "_SndgEvent_uBankCycleStep": {
+      "address": "0x803EA6E5",
+      "evidence": "evidence.tsv data and name rows for 0x803EA6E5 (_SndgEvent_uBankCycleStep): Step of the event 125 bank rotation: advanced modulo 4, it selects which crowd, 145, 77 and level bank cycles run. Original bytes stay linked; the source references it through an extern."
+    },
+    "_SndgEvent_iDelayedTime": {
+      "address": "0x803EA6E8",
+      "evidence": "evidence.tsv data and name rows for 0x803EA6E8 (_SndgEvent_iDelayedTime): System time at which the queued delayed sound plays: SndgEventQueueDelayed sets it to now + 6 when it is -1, SndgEventUpdateDelayed plays the sound and resets it to -1. Original bytes stay linked; the source references it through an extern."
+    },
+    "_SndgEvent_bFullVolume": {
+      "address": "0x803EA6EC",
+      "evidence": "evidence.tsv data and name rows for 0x803EA6EC (_SndgEvent_bFullVolume): Set by event 44 and cleared by event 140; while set, events 63, 67 and 73 play their sound group at volume 100 instead of scaling it by the event value. Original bytes stay linked; the source references it through an extern."
+    },
+    "_SndgEvent_uReplaySfxStep": {
+      "address": "0x803EA6F0",
+      "evidence": "evidence.tsv data and name rows for 0x803EA6F0 (_SndgEvent_uReplaySfxStep): Offset added to the replay sound id by SndgEventPlayReplaySfx, incremented after each play and held at 2. Original bytes stay linked; the source references it through an extern."
+    },
+    "_SndgEvent_iCrowdReloadMode": {
+      "address": "0x803EA6F4",
+      "evidence": "evidence.tsv data and name rows for 0x803EA6F4 (_SndgEvent_iCrowdReloadMode): Mode SndgEventReloadCrowdBanks switches on (0 reloads both crowd banks from the random pool, 1 and 2 only update) and sets to 3 when done. Original bytes stay linked; the source references it through an extern."
+    },
+    "_SndgEvent_bMusicMode7": {
+      "address": "0x803EA6F8",
+      "evidence": "evidence.tsv data and name rows for 0x803EA6F8 (_SndgEvent_bMusicMode7): Set when event 104 switches the music to mode 7 in a mini-game; events 105 and 139 switch the music to mode 8 and clear it, event 140 clears it. Original bytes stay linked; the source references it through an extern."
+    },
+    "_SndgEvent_bMusicHold": {
+      "address": "0x803EA6F9",
+      "evidence": "evidence.tsv data and name rows for 0x803EA6F9 (_SndgEvent_bMusicHold): Written by SndgEventSetMusicHold; while set, events 157 and 104 leave the music mode alone and clear it. Original bytes stay linked; the source references it through an extern."
+    },
+    "_SndgEvent_bBankCycling": {
+      "address": "0x803EA6FA",
+      "evidence": "evidence.tsv data and name rows for 0x803EA6FA (_SndgEvent_bBankCycling): Gate tested first by every bank cycling function (SndgEventCycleCrowdBanks, SndgEventCycleBanks145, SndgEventLoadFormationBank, SndgEventCycleBanks77, SndgEventLoadLevelBank, SndgEventReloadCrowdBanks); initially 1. Original bytes stay linked; the source references it through an extern."
+    },
+    "_SndgEvent_bCrowdBankToggle": {
+      "address": "0x803EA6FB",
+      "evidence": "evidence.tsv data and name rows for 0x803EA6FB (_SndgEvent_bCrowdBankToggle): Selects which of the two crowd banks SndgEventCycleCrowdBanks reloads next (channel 3 when set, channel 4 otherwise). Original bytes stay linked; the source references it through an extern."
+    },
+    "_SndgEvent_auGroupVariant": {
+      "address": "0x802D63D0",
+      "evidence": "evidence.tsv data and name rows for 0x802D63D0 (_SndgEvent_auGroupVariant): Per-group sound variant counters: SndgEventPlayGroup and SndgEventPlayGroupVolume advance entry [group] and wrap it at the group size from _SndgEvent_aSfxGroups, then play the group base sound plus it. Original bytes stay linked; the source references it through an extern."
+    },
+    "gGamebreakerLevel1Frac": {
+      "address": "0x803ED6A4",
+      "evidence": "evidence.tsv data and name rows for 0x803ED6A4 (gGamebreakerLevel1Frac): Gamebreaker meter fraction of the first level: InGameScreens.cpp gives a team meter mode 1 at this fraction and sets the meter to it when a challenge grants the level, and HudSetGameBreakerMeter splits the bar at it; 0.5. Original bytes stay linked; the source references it through an extern."
+    },
+    "gGamebreakerLevel2Frac": {
+      "address": "0x803ED6A8",
+      "evidence": "evidence.tsv data and name rows for 0x803ED6A8 (gGamebreakerLevel2Frac): Gamebreaker meter fraction of the second level: InGameScreens.cpp gives meter mode 2 at this fraction, the tutorial fills the meter to it, and HudSetGameBreakerMeter scales the second bar between the two levels; 1.0. Original bytes stay linked; the source references it through an extern."
+    },
+    "gPlyrContactTackleAngle": {
+      "address": "0x803ED6B4",
+      "evidence": "evidence.tsv data and name rows for 0x803ED6B4 (gPlyrContactTackleAngle): Base tackle angle in degrees: PlyrContact.cpp passes it times 1.5 or 2 as the angle argument of PlyrContactTryTackleAnim, which converts degrees to 24-bit angle units (x 46603.378), and its query uses it times 4 the same way. Original bytes stay linked; the source references it through an extern."
+    },
+    "gPlyrContactTackleDist": {
+      "address": "0x803ED6BC",
+      "evidence": "evidence.tsv data and name rows for 0x803ED6BC (gPlyrContactTackleDist): Base tackle distance: PlyrContact.cpp passes it times 1.5, 2 or the tackle range scale as the distance argument of PlyrContactTryTackleAnim (query +44) and times 4 as its own query distance, beside gPlyrContactTackleAngle. Original bytes stay linked; the source references it through an extern."
+    },
+    "gPlayerBodyTypePflt": {
+      "address": "0x80293968",
+      "evidence": "evidence.tsv data and name rows for 0x80293968 (gPlayerBodyTypePflt): Table from a player body type (the PYBT column, record +0x118) to the value written to the PFLT column (record +0x11C): PlayerDbSetPybt and PlayerRecordFixup look the companion value up here; read by PlayerDb.cpp and PlayerCreateDb.cpp. Original bytes stay linked; the source references it through an extern."
+    },
+    "_PlayerDbText_iFitChars": {
+      "address": "0x803EB4C8",
+      "evidence": "evidence.tsv data and name rows for 0x803EB4C8 (_PlayerDbText_iFitChars): Character count PlayerDbTextFitText pads a fitted text to, and whose x 6 gives its pixel width (75 characters). Original bytes stay linked; the source references it through an extern."
+    },
+    "PerDriver_JoyDriver": {
+      "address": "0x802F94D0",
+      "evidence": "evidence.tsv data and name rows for 0x802F94D0 (PerDriver_JoyDriver): NASCAR 2005 DOL-GN4E-USA symbols.tsv `PerDriver_JoyDriver` (0x802b0058, 20 bytes, next to PerDriver_LGWheelDriver), the PerDriver_t of the joystick driver; here the 20 bytes hold the five _PerJoyDriver entry points (Init, Shutdown, Poll, GetData, SendData), which agrees. Original bytes stay linked; the source references it through an extern."
+    },
+    "_MemCardMsg_bSaveAllWarning": {
+      "address": "0x803EB720",
+      "evidence": "evidence.tsv external and name rows for 0x803EB720 (_MemCardMsg_bSaveAllWarning): the .sdata byte (initial 1) that src/game/MemCardMsg.cpp reads to add the unsaved-files warning to message 63. Original bytes stay linked; the source references it through an extern."
     }
   },
   "units": [
@@ -22626,7 +22818,7 @@
       "evidence": "evidence.tsv unit row 0x801E9538-0x801E9F70 (src/engine/rigidbody.cpp), its compiler, function, name, source-form, type and field rows, data rows 0x802B1690-0x802B1708 and linker row 0x802B16CC-0x802B16D8; all twenty functions exact, with the file .rodata (head and tail literal pools, the pool of the discarded GetBodyKineticEnergy and the body vtable) linked.",
       "link_roots": {
         "symbols": [
-          "__9RigidBodyfP13Vec3_801DE1E0fP15ShapeCollectionPv",
+          "__9RigidBodyfP9Vector3_tfP15ShapeCollectionPv",
           "GetState__9RigidBodyPf",
           "SetState__9RigidBodyPf",
           "GetDerivative__9RigidBodyPvPf",
@@ -24603,7 +24795,7 @@
     {
       "source": "src/engine/supxalf.cpp",
       "profile": "sound_cxx",
-      "evidence": "evidence.tsv unit row 0x8027B4F4-0x8027B888 (src/engine/supxalf.cpp), its four function and name rows, the Decoder_8027B7B0 type row, the source-form row 0x8027B4F4-0x8027B888; no owned data, and the sound_cxx compiler rows 0x802714A8-0x8027CF9C; every function exact, completed in the c17 wave and linked.",
+      "evidence": "evidence.tsv unit row 0x8027B4F4-0x8027B888 (src/engine/supxalf.cpp), its four function and name rows, the SndXaLoopUnpackFilter_t type row, the source-form row 0x8027B4F4-0x8027B888; no owned data, and the sound_cxx compiler rows 0x802714A8-0x8027CF9C; every function exact, completed in the c17 wave and linked.",
       "sections": [
         {
           "section": ".text",

@@ -15,7 +15,7 @@ void MatMakeUnit(void);
 
 static void _TMRenderGeomSubmit(TMGeomNode_t *pNode, TMChannelList_t *pList)
 {
-    TMRenderState_t *pState = &lbl_803E96E8;
+    TMRenderState_t *pState = &TMRender_State;
 
     if (pNode->mFormatIndex != pState->mUnknown60) {
         TMChannelListSubmit_DFA(pList);
@@ -189,7 +189,7 @@ static void _TMRenderGeom(TMRenderState_t *pState, TMGeomNode_t *pNode)
 
 void TMRenderGeomSkinAll(void)
 {
-    TMRenderState_t *pState = &lbl_803E96E8;
+    TMRenderState_t *pState = &TMRender_State;
     TMGeom_t *pGeom = pState->mpGeom;
     unsigned int i;
 
@@ -202,7 +202,7 @@ void TMRenderGeomSkinAll(void)
 
 void TMRenderGeomList(unsigned short *pIndices, unsigned int count)
 {
-    TMRenderState_t *pState = &lbl_803E96E8;
+    TMRenderState_t *pState = &TMRender_State;
     TMGeom_t *pGeom = pState->mpGeom;
     unsigned int i;
 
@@ -215,7 +215,7 @@ void TMRenderGeomList(unsigned short *pIndices, unsigned int count)
 
 void TMRenderGeomAll(void)
 {
-    TMRenderState_t *pState = &lbl_803E96E8;
+    TMRenderState_t *pState = &TMRender_State;
     TMGeom_t *pGeom = pState->mpGeom;
     unsigned int i;
 
@@ -228,7 +228,7 @@ void TMRenderGeomAll(void)
 
 void TMRenderGeomNode(int state, int arg)
 {
-    TMSwapDef_t *pSwap = lbl_803E96E8.mpSwap;
+    TMSwapDef_t *pSwap = TMRender_State.mpSwap;
 
     if (pSwap != 0) {
         TMSwapState_t *pSwapState = TMSwapGetState(pSwap, state, arg);
@@ -241,8 +241,8 @@ void TMRenderGeomNode(int state, int arg)
 
 void TMRenderGeomListDirect(unsigned short *pIndices, unsigned int count)
 {
-    TMGeom_t *pGeom = lbl_803E96E8.mpGeom;
-    TMRenderState_t *pState = &lbl_803E96E8;
+    TMGeom_t *pGeom = TMRender_State.mpGeom;
+    TMRenderState_t *pState = &TMRender_State;
     TMMaterialList_t *pList = pState->mpMaterialList;
     TMGeomAttr_t *pAttrs;
     unsigned int i;
@@ -271,7 +271,7 @@ void TMRenderGeomListDirect(unsigned short *pIndices, unsigned int count)
                     }
                 }
             }
-            if (pNode->mFormatIndex != lbl_803E96E8.mUnknown60) {
+            if (pNode->mFormatIndex != TMRender_State.mUnknown60) {
                 // FAKEMATCH: integer address sum (index offset first) gives the target's add order; same address as &pAttrs[pNode->mFirstAttr]
                 TMGeomAttr_t *pAttr = (TMGeomAttr_t *)(pNode->mFirstAttr * sizeof(TMGeomAttr_t) + (unsigned int)pAttrs);
                 int n = pNode->mNumAttrs;
@@ -287,7 +287,7 @@ void TMRenderGeomListDirect(unsigned short *pIndices, unsigned int count)
                     GXSetVtxDesc(GX_VA_PNMTXIDX, GX_DIRECT);
                 }
                 if (pNode->mFormatIndex != 0) {
-                    lbl_803E96E8.mUnknown60 = pNode->mFormatIndex;
+                    TMRender_State.mUnknown60 = pNode->mFormatIndex;
                 }
             } else {
                 // FAKEMATCH: integer address sum, as above

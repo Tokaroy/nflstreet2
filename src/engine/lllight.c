@@ -333,8 +333,8 @@ void _LLLightBuildSet(LLLightScene_t *pScene, LLLightSetRef_t *pRefs, LLLightSet
         case 3:
             if (pSet->mUnknown0 < 4) {
                 GXLightObj *pObj = &pSet->mUnknown8[pSet->mUnknown0++];
-                Vec3_801DE1E0 pos;
-                Vec3_801DE1E0 dir;
+                Vector3_t pos;
+                Vector3_t dir;
 
                 pos.x = pLight->mUnknown36[0] * 10000.0f;
                 pos.y = pLight->mUnknown36[1] * 10000.0f;
@@ -352,7 +352,7 @@ void _LLLightBuildSet(LLLightScene_t *pScene, LLLightSetRef_t *pRefs, LLLightSet
         case 4:
             if (pSet->mUnknown0 < 4) {
                 GXLightObj *pObj = &pSet->mUnknown8[pSet->mUnknown0++];
-                Vec3_801DE1E0 dir;
+                Vector3_t dir;
 
                 dir.x = -pLight->mUnknown36[0];
                 dir.y = -pLight->mUnknown36[1];
@@ -394,8 +394,8 @@ void _LLLightClearCurrentSet(void)
 void LLLightLoadDirectional(int index, float *pColor, float *pDir)
 {
     GXLightObj light;
-    Vec3_801DE1E0 pos;
-    Vec3_801DE1E0 dir;
+    Vector3_t pos;
+    Vector3_t dir;
     unsigned char rgb[4];
 
     { float c; if (!(pColor[0] < 0.0f)) { c = pColor[0]; if (!(c <= 255.0f)) c = 255.0f; } else c = 0.0f; pColor[0] = c; }

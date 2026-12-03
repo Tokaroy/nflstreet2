@@ -1,7 +1,7 @@
 /* In-game HUD messages: posts the score and down displays, the per-controller "Mash" and "Press" button prompts, short alert and callout texts, and the HUD show/hide toggles to the UI object. */
 #include <string.h>
 #include "game/PlyrInfo.h"
-#include "game/Entry_80219044.h"
+#include "game/UISTextEntry.h"
 #include "game/Challenge.h"
 #include "game/AudmonEvent.h"
 #include "game/HudEvents.h"
@@ -46,10 +46,10 @@ static unsigned char _Hud_uMashNextPad = 0;
 static unsigned char _Hud_bHidden = 0;
 
 static char _Hud_szMessage[0x52];
-static Entry_80219044 _Hud_ScoreText;
-static Entry_80219044 _Hud_MessageText;
-static Entry_80219044 _Hud_MashText;
-static Entry_80219044 _Hud_PressText;
+static UISTextEntry_t _Hud_ScoreText;
+static UISTextEntry_t _Hud_MessageText;
+static UISTextEntry_t _Hud_MashText;
+static UISTextEntry_t _Hud_PressText;
 static char _Hud_szScore[4];
 
 extern "C" {
@@ -276,7 +276,7 @@ void HudSetDown(void)
 
 void HudShowAlert(const char *pText)
 {
-    Entry_80219044 *args[1];
+    UISTextEntry_t *args[1];
 
     strncpy(_Hud_szMessage, pText, 0x1D);
     args[0] = &_Hud_MessageText;
@@ -288,7 +288,7 @@ void HudShowAlert(const char *pText)
 
 void HudShowCallout(const char *pText)
 {
-    Entry_80219044 *args[1];
+    UISTextEntry_t *args[1];
 
     strncpy(_Hud_szMessage, pText, sizeof(_Hud_szMessage));
     args[0] = &_Hud_MessageText;

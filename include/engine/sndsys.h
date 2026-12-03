@@ -20,7 +20,7 @@
 #include "engine/eaxadecf.h"
 
 typedef struct TIMESTRETCHSTATE {
-    Node_80279D90 mNode;
+    SndFilterNode_t mNode;
     unsigned char *m1C;
     int m20;
     float m24;
@@ -51,13 +51,13 @@ typedef struct SndMemPool_t {
     int mNegativeEntryCount;
 } SndMemPool_t;
 
-typedef struct Parser_8027823C {
+typedef struct SNDTAGINFO {
     unsigned char *m0;
     int m4;
     int m8;
     unsigned char *mC;
     unsigned int m10;
-} Parser_8027823C;
+} SNDTAGINFO;
 
 /* A submitted packet: its frame count (31 bits) and last flag, and one data pointer per channel. */
 typedef struct SndPacket_t {
@@ -129,7 +129,7 @@ typedef struct SndFirState_t {
 } SndFirState_t;
 
 typedef struct SndHpfState_t {
-    Node_80279D90 mNode;
+    SndFilterNode_t mNode;
     SndFirState_t m1C;
 } SndHpfState_t;
 
@@ -140,12 +140,12 @@ typedef struct SndRcState_t {
 } SndRcState_t;
 
 typedef struct SndLpfState_t {
-    Node_80279D90 mNode;
+    SndFilterNode_t mNode;
     SndRcState_t m1C;
 } SndLpfState_t;
 
 typedef struct SndRsfState_t {
-    Node_80279D90 mNode;
+    SndFilterNode_t mNode;
     int m1C;
     unsigned int m20;
     void (*m24)(int count, float *src, float *dst, int *pos, void *phase, unsigned int stepHi,
@@ -156,7 +156,7 @@ typedef struct SndRsfState_t {
 } SndRsfState_t;
 
 typedef struct SndPcmUnpackFilter_t {
-    Node_80279D90 mNode;
+    SndFilterNode_t mNode;
     int m1C;
     unsigned int m20;
     unsigned int m24;
@@ -164,7 +164,7 @@ typedef struct SndPcmUnpackFilter_t {
 } SndPcmUnpackFilter_t;
 
 typedef struct SndPcmLoopUnpackFilter_t {
-    Node_80279D90 mNode;
+    SndFilterNode_t mNode;
     int m1C;
     unsigned int m20;
     unsigned int m24;
@@ -173,7 +173,7 @@ typedef struct SndPcmLoopUnpackFilter_t {
 } SndPcmLoopUnpackFilter_t;
 
 typedef struct SndMtSampleUnpackFilter_t {
-    Node_80279D90 mNode;
+    SndFilterNode_t mNode;
     unsigned int m1C;
     unsigned int m20;
     int m24;
@@ -181,7 +181,7 @@ typedef struct SndMtSampleUnpackFilter_t {
 } SndMtSampleUnpackFilter_t;
 
 typedef struct SndMtLoopUnpackFilter_t {
-    Node_80279D90 mNode;
+    SndFilterNode_t mNode;
     Snd::CMTBLKDecf *m1C;
     int m20;
     int m24;
@@ -190,7 +190,7 @@ typedef struct SndMtLoopUnpackFilter_t {
 } SndMtLoopUnpackFilter_t;
 
 typedef struct SndMtUnpackFilter_t {
-    Node_80279D90 mNode;
+    SndFilterNode_t mNode;
     unsigned char *mpPacket;
     int mPacketCount;
     int mStream;
@@ -203,7 +203,7 @@ typedef struct SndMtUnpackFilter_t {
 } SndMtUnpackFilter_t;
 
 typedef struct SndPcmPacketUnpackFilter_t {
-    Node_80279D90 mNode;
+    SndFilterNode_t mNode;
     unsigned char *mpPacket;
     int mPacketLength;
     int mPosition;
@@ -214,15 +214,15 @@ typedef struct SndPcmPacketUnpackFilter_t {
 } SndPcmPacketUnpackFilter_t;
 
 typedef struct SndXaUnpackFilter_t {
-    Node_80279D90 mNode;
+    SndFilterNode_t mNode;
     Snd::CEAXABLKDecf *mpDecoder;
     char *mpData;
     int mFrameCount;
     int mFramePosition;
 } SndXaUnpackFilter_t;
 
-typedef struct Decoder_8027B7B0 {
-    Node_80279D90 mNode;
+typedef struct SndXaLoopUnpackFilter_t {
+    SndFilterNode_t mNode;
     Snd::CEAXABLKDecf *m1C;
     int m20;
     int m24;
@@ -237,10 +237,10 @@ typedef struct Decoder_8027B7B0 {
     int m48;
     float m4C;
     float m50;
-} Decoder_8027B7B0;
+} SndXaLoopUnpackFilter_t;
 
-typedef struct Decoder_8027BA6C {
-    Node_80279D90 mNode;
+typedef struct SndXaPacketUnpackFilter_t {
+    SndFilterNode_t mNode;
     Snd::CEAXABLKDecf *m1C;
     int m20;
     int m24;
@@ -249,7 +249,7 @@ typedef struct Decoder_8027BA6C {
     int m30;
     int m34;
     unsigned char m38;
-} Decoder_8027BA6C;
+} SndXaPacketUnpackFilter_t;
 
 namespace Snd {
 extern int gFoldDownTarget;
@@ -276,23 +276,23 @@ float SNDI_sin(float x);
 void calcFIRCoeffs(SndFirState_t *state, int type);
 void SNDI_fir8init(SndFirState_t *state);
 void SNDI_fir8(SndFirState_t *state, int count, float *in, float *out);
-int SFILTER_createLPFRC(Node_80279D90 *node);
-void SFILTER_modifyLPFRC(Node_80279D90 *node, int *params);
-int SFILTER_unpackxalf(Node_80279D90 *node, int count, float *a, float *b, int flag);
-int SFILTER_unpackxapf(Node_80279D90 *node, int count, float *a, float *b, int flag);
-int SFILTER_unpackpf(Node_80279D90 *node, int count, float *a, float *b, int flag);
+int SFILTER_createLPFRC(SndFilterNode_t *node);
+void SFILTER_modifyLPFRC(SndFilterNode_t *node, int *params);
+int SFILTER_unpackxalf(SndFilterNode_t *node, int count, float *a, float *b, int flag);
+int SFILTER_unpackxapf(SndFilterNode_t *node, int count, float *a, float *b, int flag);
+int SFILTER_unpackpf(SndFilterNode_t *node, int count, float *a, float *b, int flag);
 
 /* Defined in another file of the library. */
 void SNDPKTPLAYI_freeframes(int index, int channel, int value);
-void SFILTER_unpackmtpfinit(Node_80279D90 *node, SndUnpackInitParams_t *params);
-void SFILTER_unpackfinit(Node_80279D90 *node, SndUnpackInitParams_t *params);
-void SFILTER_unpacklfinit(Node_80279D90 *node, SndUnpackInitParams_t *params);
-void SFILTER_unpackmtfinit(Node_80279D90 *node, SndUnpackInitParams_t *params);
-void SFILTER_unpackmtlfinit(Node_80279D90 *node, SndUnpackInitParams_t *params);
-void SFILTER_unpackpfinit(Node_80279D90 *node, SndUnpackInitParams_t *params);
-void SFILTER_unpackxafinit(Node_80279D90 *node, SndUnpackInitParams_t *params);
-void SFILTER_unpackxalfinit(Node_80279D90 *node, SndUnpackInitParams_t *params);
-void SFILTER_unpackxapfinit(Node_80279D90 *node, SndUnpackInitParams_t *params);
+void SFILTER_unpackmtpfinit(SndFilterNode_t *node, SndUnpackInitParams_t *params);
+void SFILTER_unpackfinit(SndFilterNode_t *node, SndUnpackInitParams_t *params);
+void SFILTER_unpacklfinit(SndFilterNode_t *node, SndUnpackInitParams_t *params);
+void SFILTER_unpackmtfinit(SndFilterNode_t *node, SndUnpackInitParams_t *params);
+void SFILTER_unpackmtlfinit(SndFilterNode_t *node, SndUnpackInitParams_t *params);
+void SFILTER_unpackpfinit(SndFilterNode_t *node, SndUnpackInitParams_t *params);
+void SFILTER_unpackxafinit(SndFilterNode_t *node, SndUnpackInitParams_t *params);
+void SFILTER_unpackxalfinit(SndFilterNode_t *node, SndUnpackInitParams_t *params);
+void SFILTER_unpackxapfinit(SndFilterNode_t *node, SndUnpackInitParams_t *params);
 
 }
 

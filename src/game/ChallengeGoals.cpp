@@ -1,6 +1,6 @@
 /* Challenge goals: checks each goal of the current challenge (score margins, team stats, the winner) during and after the game, and sends the goal list to the screens. */
 
-#include "game/Entry_80219044.h"
+#include "game/UISTextEntry.h"
 #include "game/StyleTracker.h"
 #include "game/Challenge.h"
 #include "game/AudmonEvent.h"
@@ -42,7 +42,7 @@ int ScrmGetWinner(void);
 int DbMttsGetTeamColumn(int handle, int tag, void *pValue);
 
 static int _Challenge_iMode = 3;
-static Entry_80219044 _Challenge_aGoalEntries[4];
+static UISTextEntry_t _Challenge_aGoalEntries[4];
 static char _Challenge_aszGoalText[4][64];
 static ChallengeGoalResults_t _Challenge_GoalResults;
 

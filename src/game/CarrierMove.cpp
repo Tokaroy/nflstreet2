@@ -8,7 +8,7 @@
 #include "engine/animchan.h"
 #include "game/PlyrContactCommand.h"
 #include "game/LevelData.h"
-#include "game/Record_800DB60C.h"
+#include "game/PlayerActionArmState.h"
 #include "game/StyleTracker.h"
 #include "game/PlyrCtrlInput.h"
 #include "game/PlyrStateMsg.h"
@@ -23,7 +23,7 @@
 /* Partial view of the opaque player block at +336 used by the handlers
    below. */
 struct CarrierMoveBlock_t {
-    Record_800DB60C mRecord;
+    PlayerActionArmState_t mRecord;
     unsigned char mUnknown24;
     unsigned char mUnknown25;
     unsigned short mUnknown26;

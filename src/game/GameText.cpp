@@ -5,7 +5,7 @@
 
 #include <stdio.h>
 #include <string.h>
-#include "game/Entry_80219044.h"
+#include "game/UISTextEntry.h"
 #include "game/PlyrInfo.h"
 #include "game/ScrmPlayResult.h"
 #include <string.h>
@@ -72,8 +72,8 @@ static int _GameText_iResetParam = 0;
 static unsigned char _GameText_bPauseState = 0;
 static char _GameText_szEmpty[] = "";
 
-static Entry_80219044 *_GameText_apDialogEntries[3];
-static Entry_80219044 _GameText_aDialogEntries[3];
+static UISTextEntry_t *_GameText_apDialogEntries[3];
+static UISTextEntry_t _GameText_aDialogEntries[3];
 static char _GameText_szDialogText[256];
 static char _GameText_szSavedDialogText[256];
 static char _GameText_aszNames[3][129];
@@ -84,7 +84,7 @@ void *UIGLibraryGetGlobal(int index);
 int UIGLibraryUnLoadItem(void *pObject, int a, int b);
 int DbFnigGetHomeTeam(void);
 int DbFnigGetAwayTeam(void);
-int UISLoadModalScreen(void *p, int a, int b, int c, Entry_80219044 **ppEntries);
+int UISLoadModalScreen(void *p, int a, int b, int c, UISTextEntry_t **ppEntries);
 void UISUnloadScreen(void *p, int a, int b, int c);
 void FileDebugProcess(void);
 void SndgUpdate(int a);

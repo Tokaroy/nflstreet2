@@ -5,16 +5,16 @@
 
 extern "C" {
 
-int SFILTER_unpackxapf(Node_80279D90 *node, int count, float *a, float *b, int flag)
+int SFILTER_unpackxapf(SndFilterNode_t *node, int count, float *a, float *b, int flag)
 {
-    Decoder_8027BA6C *decoder;
+    SndXaPacketUnpackFilter_t *decoder;
     Snd::XAFSTATE state;
     int last;
     int total;
     int seed;
     int n;
 
-    decoder = (Decoder_8027BA6C *)node;
+    decoder = (SndXaPacketUnpackFilter_t *)node;
     total = 0;
     seed = 0;
     if (decoder->m34 != 0) {
@@ -55,21 +55,21 @@ int SFILTER_unpackxapf(Node_80279D90 *node, int count, float *a, float *b, int f
     return total;
 }
 
-void SFILTER_unpackxapfrestore(Node_80279D90 *node)
+void SFILTER_unpackxapfrestore(SndFilterNode_t *node)
 {
-    Decoder_8027BA6C *decoder;
+    SndXaPacketUnpackFilter_t *decoder;
 
-    decoder = (Decoder_8027BA6C *)node;
+    decoder = (SndXaPacketUnpackFilter_t *)node;
     if (decoder->m1C != 0) {
         delete decoder->m1C;
     }
 }
 
-void SFILTER_unpackxapfinit(Node_80279D90 *node, SndUnpackInitParams_t *params)
+void SFILTER_unpackxapfinit(SndFilterNode_t *node, SndUnpackInitParams_t *params)
 {
-    Decoder_8027BA6C *decoder;
+    SndXaPacketUnpackFilter_t *decoder;
 
-    decoder = (Decoder_8027BA6C *)node;
+    decoder = (SndXaPacketUnpackFilter_t *)node;
     node->m0 = SFILTER_unpackxapf;
     node->m4 = SFILTER_unpackxapfrestore;
     decoder->m30 = SNDPKTPLAYI_voicetopackethandle(SNDDRV_getmastervoice(params->m1C));

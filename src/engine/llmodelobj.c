@@ -125,7 +125,7 @@ void ModelObjEnvMapTexCoords(TMRenderState_t *pState, TMGeomNode_t *pNode)
 void ModelObjEnvMapSwapState(TMModel_t *pModel, int key)
 {
     TMGeom_t *pGeom = pModel->mpGeom;
-    TMRenderState_t *pState = &lbl_803E96E8;
+    TMRenderState_t *pState = &TMRender_State;
     TMSwapDef_t *pSwap = pState->mpSwap;
     TMSwapState_t *pSwapState;
     unsigned short *pIndex;

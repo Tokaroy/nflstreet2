@@ -20,7 +20,7 @@ public:
    the collision shapes that follow it. */
 class RigidBody : public IntegrableSystem {
 public:
-    RigidBody(float mass, Vec3_801DE1E0 *pInertia, float restLimit, ShapeCollection *pShapes,
+    RigidBody(float mass, Vector3_t *pInertia, float restLimit, ShapeCollection *pShapes,
               void *pOwner);
     virtual ~RigidBody();
     virtual int GetState(float *pState);
@@ -32,16 +32,16 @@ public:
     float mRestLimit;
     float mUnknown04C;
     float mUnknown050;
-    Vec4_801DE1E0 mOrientation;
-    Vec3_801DE1E0 mPosition;
-    Vec3_801DE1E0 mLinearMomentum;
-    Vec3_801DE1E0 mAngularMomentum;
+    Vector4_t mOrientation;
+    Vector3_t mPosition;
+    Vector3_t mLinearMomentum;
+    Vector3_t mAngularMomentum;
     float mTransform[4][4];
     float mWorldInvInertia[4][4];
-    Vec3_801DE1E0 mLinearVelocity;
-    Vec3_801DE1E0 mAngularVelocity;
-    Vec3_801DE1E0 mForce;
-    Vec3_801DE1E0 mTorque;
+    Vector3_t mLinearVelocity;
+    Vector3_t mAngularVelocity;
+    Vector3_t mForce;
+    Vector3_t mTorque;
     int mState;
     ShapeCollection *mpShapes;
     int mUserData;
@@ -58,12 +58,12 @@ public:
 
 extern "C" {
 void UpdateBodyDerivedState(RigidBody *pBody);
-void SetBodyPosition(RigidBody *pBody, Vec3_801DE1E0 *pPosition);
-void SetBodyOrientation(RigidBody *pBody, Vec4_801DE1E0 *pOrientation);
-void SetBodyPose(RigidBody *pBody, Vec3_801DE1E0 *pPosition, Vec4_801DE1E0 *pOrientation);
-void SetBodyAngularMomentum(RigidBody *pBody, Vec3_801DE1E0 *pMomentum);
-void ApplyBodyImpulseAtPoint(RigidBody *pBody, Vec3_801DE1E0 *pImpulse, Vec3_801DE1E0 *pPoint);
-void GetBodyPointVelocity(RigidBody *pBody, Vec3_801DE1E0 *pPoint, Vec3_801DE1E0 *pVel);
+void SetBodyPosition(RigidBody *pBody, Vector3_t *pPosition);
+void SetBodyOrientation(RigidBody *pBody, Vector4_t *pOrientation);
+void SetBodyPose(RigidBody *pBody, Vector3_t *pPosition, Vector4_t *pOrientation);
+void SetBodyAngularMomentum(RigidBody *pBody, Vector3_t *pMomentum);
+void ApplyBodyImpulseAtPoint(RigidBody *pBody, Vector3_t *pImpulse, Vector3_t *pPoint);
+void GetBodyPointVelocity(RigidBody *pBody, Vector3_t *pPoint, Vector3_t *pVel);
 void SetBodyMotionState(RigidBody *pBody, int state);
 }
 #endif

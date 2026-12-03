@@ -179,15 +179,6 @@ typedef struct Range_80216190 {
     unsigned short mUnknown18;
 } Range_80216190;
 
-typedef struct Source_80235328 {
-    char *mpUnknown0;
-} Source_80235328;
-
-typedef struct Owner_80235328 {
-    char mUnknown0[8];
-    Source_80235328 *mpUnknown8;
-} Owner_80235328;
-
 typedef struct Cache_8022F8A8 {
     unsigned short mUnknown0;
     char mUnknown2[2];
@@ -225,7 +216,7 @@ typedef struct Entry_802FB310 {
     int mUnknown12;
 } Entry_802FB310;
 
-/* Index column list element passed to TDbIdxCreate (src/engine/t3db.c TDbIdxCol_801F9E84). */
+/* Index column list element passed to TDbIdxCreate (src/engine/t3db.c TDbIdxColumnView_t). */
 typedef struct DbCacheIdxCol_t {
     int mTable;
     int mCol;
@@ -269,7 +260,7 @@ static CacheCol_802FB340 _DbCache_aCachedCols[2] = {
     { 0x44494754, 0x4D414554, 0x3FF, 0x3F1, 0 },
     { 0x44494750, 0x59414C50, 0x7FFF, 0x7F15, DbFindUnusedPlayerIds },
 };
-extern Table_803E96E8 lbl_803E96E8;
+extern Table_803E96E8 TMRender_State;
 extern int _DbUser_iSize;
 extern char *_DbUser_pFileName;
 extern int _DbUser_iMode;
@@ -301,8 +292,8 @@ extern int TDbTblDefaultDbPop(void);
 extern int TDbTblFindUnusedId(int handle, int *pTable);
 extern int TDbTblExists(int handle, int table);
 extern int TDbTblColExists(int db, int tbl, int col);
-extern int TDbTblColEnum(int db, int tbl, TDbColInfo_801F9AB8 *pCols, unsigned int *pCount);
-extern int TDbTblColGetInfo(int db, int tbl, int col, TDbColInfo_801F9AB8 *pInfo);
+extern int TDbTblColEnum(int db, int tbl, TDbColInfo_t *pCols, unsigned int *pCount);
+extern int TDbTblColGetInfo(int db, int tbl, int col, TDbColInfo_t *pInfo);
 extern int TDbTblDestroy(int db, int tbl);
 extern int TDbTblRowCopyTrig(int db, int tbl, int dstDb, int dstTbl, void *pRes, int cb);
 extern int TDbIdxExists(int db, int tbl, int idx);
@@ -688,7 +679,6 @@ void ModelTexLoadEx(int a, ModelTexSet_t *pSprite, int c, int d, const char *pNa
 void ModelTexUnload(ModelTexSet_t *pSprite, int keep);
 void ModelTexCopyImage(ModelTexOwner_t *pHolder, int index, void *pData, unsigned char sourceIndex);
 void ModelTexCopyPalette(ModelTexSet_t *pSprite, int index, void *pData, unsigned char sourceIndex, int offset);
-void ModelObjEnvMapSwapState(Owner_80235328 *pOwner, int key);
 void ModelObjSetLightParamsNop(void *p);
 void ModelObjSetLightColorsNop(void *p);
 void ModelObjSetTextureFlagsNop(ModelObj_t *p, int flags);
@@ -909,7 +899,7 @@ void DbCacheUpdateHandler(int ready, unsigned short id, unsigned char *pDone)
 
 /* Writes one 64-bit column key (owner word, column id) per column of pInfo, the 'DIGT'
    column keyed by digtKey instead of key, then the -1 terminator. */
-void DbCacheWriteColumnKeys(unsigned int key, unsigned int digtKey, TDbColInfo_801F9AB8 *pInfo,
+void DbCacheWriteColumnKeys(unsigned int key, unsigned int digtKey, TDbColInfo_t *pInfo,
                  unsigned long long *pKeys, unsigned short count)
 {
     unsigned char i;
@@ -930,7 +920,7 @@ static inline unsigned long long _DbCacheColKey(unsigned int table, unsigned int
 }
 
 /* Ends a column list: type 18, no column. */
-static inline void _DbCacheSetColEnd(TDbColInfo_801F9AB8 *pCol)
+static inline void _DbCacheSetColEnd(TDbColInfo_t *pCol)
 {
     pCol->mCol = -1;
     pCol->mType = 18;
@@ -986,7 +976,7 @@ static inline void _DbCacheSetAndExpr(TDbExpr_t *pExpr, TDbExpr_t *pA, TDbExpr_t
 /* Creates a new table with the columns of cache table index and copies the rows of team key into it (all rows for key 1023). */
 int DbCacheCreateScratchTable(int key, unsigned short index, int db, int *pTable)
 {
-    TDbColInfo_801F9AB8 aCols[254];
+    TDbColInfo_t aCols[254];
     unsigned long long aKeys[254];
     TDbSQLTableRef_t aTables[3];
     TDbExpr_t where;

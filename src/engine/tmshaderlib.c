@@ -4,7 +4,7 @@
 #include "engine/tmlib.h"
 
 /* The node pool the shaders are allocated from. */
-static Pool_801C750C *_TMShaderLib_pNodes = 0;
+static struct NodePool_t *_TMShaderLib_pNodes = 0;
 
 /* The registered shader libraries. */
 static TMRegistry_t _TMShaderLib_Registry;

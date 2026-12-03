@@ -2,7 +2,7 @@
 /* Console start-up: the intro movies, the progressive-scan display prompt, the reset button while the front end runs, and the layout of the memory pools. */
 
 #include <dolphin/vi.h>
-#include "game/Entry_80219044.h"
+#include "game/UISTextEntry.h"
 #include "engine/viewport.h"
 #include "game/MsgGame.h"
 #include "engine/MemAlloc.h"
@@ -18,7 +18,7 @@ class RcmpCodec;
 RcmpCodec *MAD_CODEC_create();
 
 extern "C" {
-extern char lbl_800034A0[];
+void MemCardAllocateIOBuffer(void);
 extern char File_MoviedatStr[];
 extern void *gUISMainInfo;
 extern unsigned char Per_BtnMask[8];
@@ -55,7 +55,7 @@ void STREAM_setfilter(int a, int b, int c, int d, int e);
 void STREAM_destroy(int a);
 int STREAM_taphandle(int a, int b);
 int STREAM_queuefile(int a, struct MovieStreamDesc_t *pDesc, int b, int c);
-int UISLoadModalScreen(void *p, int a, int b, int c, struct Entry_80219044 **ppEntries);
+int UISLoadModalScreen(void *p, int a, int b, int c, struct UISTextEntry_t **ppEntries);
 void UISActivateScreen(void *p, short a, short b);
 void UISGetActiveScreen(void *p, unsigned short *pA, unsigned short *pB);
 }
@@ -77,8 +77,8 @@ static void (*_Boot_pPrevResetCallback)(void) = 0;
 static unsigned char _Boot_bResetPressed = 0;
 static unsigned char _Boot_bMovieAbort;
 static void *_Boot_pMovieFile;
-static Entry_80219044 *_Boot_apMessageLines[3];
-static Entry_80219044 _Boot_aMessageLines[3];
+static UISTextEntry_t *_Boot_apMessageLines[3];
+static UISTextEntry_t _Boot_aMessageLines[3];
 static char _Boot_szProgressiveMode[] = "Screen display has been set to\nProgressive Mode.";
 static char _Boot_szInterlacedMode[] = "Screen display has been set to Interlaced Mode.";
 static char _Boot_szContinue[] = "|^Continue";
@@ -262,8 +262,8 @@ void BootSetupMemPools(void)
     if (pDebug->mUnknownC + pDebug->mUnknown10 - 0x80000000 > top) {
         pDebug->mUnknown10 = 0;
     }
-    pUnload->mUnknownC = (int)lbl_800034A0;
-    pUnload->mUnknown10 = (char *)ChallengeGoalCheckMargin - lbl_800034A0;
+    pUnload->mUnknownC = (int)MemCardAllocateIOBuffer;
+    pUnload->mUnknown10 = (char *)ChallengeGoalCheckMargin - (char *)MemCardAllocateIOBuffer;
     pAuxRam->mUnknownC = AuxRamInit();
     pAuxRam->mUnknown10 = 0xAFC000 - pAuxRam->mUnknownC;
 }

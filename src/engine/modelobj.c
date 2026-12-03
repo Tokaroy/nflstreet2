@@ -58,8 +58,8 @@ extern void TMRenderGeomNode(int state, int arg);
 extern int LLFogEnable(int enable);
 /* Model objects are drawn only while this is set. */
 static int _ModelObj_bRenderEnabled = 1;
-typedef struct Owner_80235328 Owner_80235328;
-void ModelObjEnvMapSwapState(Owner_80235328 *pOwner, int key);
+struct TMModel_t;
+void ModelObjEnvMapSwapState(struct TMModel_t *pModel, int key);
 void ModelObjSetTextureFlagsNop(ModelObj_t *p, int flags);
 void ModelObjSetFlags(ModelObj_t *p, int flags);
 void ModelObjClearFlags(ModelObj_t *p, int flags);
@@ -198,7 +198,7 @@ void ModelObjRender(ModelObj_t *p, int handle, int lightMask)
         TMRenderBindModel(&p->mUnknown100);
         TMRenderBindMaterialList(p->mUnknown92);
         if (p->mUnknown0 & 0x800000) {
-            ModelObjEnvMapSwapState((Owner_80235328 *)&p->mUnknown100, p->mUnknown4);
+            ModelObjEnvMapSwapState((struct TMModel_t *)&p->mUnknown100, p->mUnknown4);
         }
         if (p->mUnknown100.mUnknown20 == 0 || p->mUnknown4 == -1) {
             TMRenderGeomAll();

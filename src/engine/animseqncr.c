@@ -2,7 +2,7 @@
    offsets into pointers, gives access to its player, static and item records and
    their timed keys, and measures the sequence's length. */
 
-#include "engine/fn_801C065C.h"
+#include "engine/animseqncr.h"
 #include "engine/animchan.h"
 #include "engine/animemot.h"
 #include "engine/AnimSeqCamera.h"

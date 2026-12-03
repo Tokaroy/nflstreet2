@@ -185,13 +185,13 @@ extern "C" void CatchAnimBuildMirrorTable(unsigned short count, int index)
 {
     unsigned short i;
 
-    _CatchAnim_aStateLists[index].mpUnknownBE8 = (Item_80097440 *)MemAllocMem(count * sizeof(Item_80097440), 0, 0);
+    _CatchAnim_aStateLists[index].mpUnknownBE8 = (CatchAnimEntry_t *)MemAllocMem(count * sizeof(CatchAnimEntry_t), 0, 0);
     for (i = 0; i < count; i++) {
-        Item_80097440 *p = &_CatchAnim_aStateLists[index].mpUnknownBE8[i];
+        CatchAnimEntry_t *p = &_CatchAnim_aStateLists[index].mpUnknownBE8[i];
 
         // FAKEMATCH: a cast keeps this an ordinary call instead of the inline builtin copy
         ((void (*)(void *, void *, unsigned int))memcpy)(p, _CatchAnim_aStateLists[index].mUnknown8[i].mpUnknown4,
-                                                         sizeof(Item_80097440));
+                                                         sizeof(CatchAnimEntry_t));
         CatchAnimMirrorVector(&p->mUnknown8, &p->mUnknown8);
         CatchAnimMirrorVector(&p->mUnknown14, &p->mUnknown14);
         p->mUnknown28 = CatchAnimMirrorAngle(p->mUnknown28);
@@ -305,7 +305,7 @@ extern "C" int CatchIsNearSidelineFacingOut(PlyrInfo_t *p)
     return 0;
 }
 
-extern "C" void CatchAnimSetupSlide(PlyrInfo_t *p, Item_80097440 *pItem, Vec2_t *pTarget, Vec3_t *pPos,
+extern "C" void CatchAnimSetupSlide(PlyrInfo_t *p, CatchAnimEntry_t *pItem, Vec2_t *pTarget, Vec3_t *pPos,
                             float time, int *pTurn, Ball_t *pBall)
 {
     Vec3_t ballPos;
@@ -359,7 +359,7 @@ extern "C" float CatchAnimComputeTiming(PlyrInfo_t *p, int handle, Ball_t *pBall
     unsigned int low = 222;
     unsigned int high = 445;
     unsigned int rating = p->mRatings[3] + p->mRatings[0] / 2 + p->mRatings[3] / 4;
-    Item_80097440 *pItem;
+    CatchAnimEntry_t *pItem;
     Vec3_t ballPos;
     Vec3_t startPos;
     Vec3_t drift;
@@ -510,7 +510,7 @@ extern "C" int CatchAnimSearch(PlyrInfo_t *p, Vec3_t *pPos, int facing, unsigned
     Vec3_t landing;
     Vec3_t reach;
     Vec2_t delta;
-    Item_80097440 *pItem = 0;
+    CatchAnimEntry_t *pItem = 0;
     int mirror = 0;
     int heading;
     unsigned short end;
@@ -846,7 +846,7 @@ extern "C" int CatchAnimSearchReach(PlyrInfo_t *p, Vec3_t *pPos, int facing, uns
         }
         for (i = start; i < end; i++) {
             for (j = 0; j <= 1; j++) {
-                Item_80097440 *pItem;
+                CatchAnimEntry_t *pItem;
                 int handle;
                 int diff;
                 int angle;
@@ -1364,7 +1364,7 @@ extern "C" float CatchAnimGetTime(int handle)
 
 extern "C" int CatchAnimGetSide(int handle)
 {
-    Item_80097440 *p = _CatchAnim_aStateLists[(handle >> 29) & 3].mUnknown8[handle & 0x1FFFFFFF].mpUnknown4;
+    CatchAnimEntry_t *p = _CatchAnim_aStateLists[(handle >> 29) & 3].mUnknown8[handle & 0x1FFFFFFF].mpUnknown4;
     int result;
 
     if (handle < 0) {
@@ -1377,7 +1377,7 @@ extern "C" int CatchAnimGetSide(int handle)
 
 extern "C" int CatchAnimGetAngle(int handle)
 {
-    Item_80097440 *p = _CatchAnim_aStateLists[(handle >> 29) & 3].mUnknown8[handle & 0x1FFFFFFF].mpUnknown4;
+    CatchAnimEntry_t *p = _CatchAnim_aStateLists[(handle >> 29) & 3].mUnknown8[handle & 0x1FFFFFFF].mpUnknown4;
 
     if (handle < 0) {
         CatchAnimMirrorAngle(p->mUnknown38);

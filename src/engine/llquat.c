@@ -184,7 +184,7 @@ void QuatFromMat(float *q)
     QuatFromMatrix(q, &m);
 }
 
-void QuatTranslate(Vec3_801DE1E0 *pOut, Vec3_801DE1E0 *v, Quat_t *q)
+void QuatTranslate(Vector3_t *pOut, Vector3_t *v, Quat_t *q)
 {
     float x2 = q->x + q->x;
     float y2 = q->y + q->y;
@@ -208,7 +208,7 @@ void QuatTranslate(Vec3_801DE1E0 *pOut, Vec3_801DE1E0 *v, Quat_t *q)
     pOut->z += rz;
 }
 
-void QuatFromAxisAngle(Quat_t *q, Vec3_801DE1E0 *pAxis, int angle)
+void QuatFromAxisAngle(Quat_t *q, Vector3_t *pAxis, int angle)
 {
     float s;
     float c;

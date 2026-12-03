@@ -74,7 +74,7 @@ void SleepController::UpdateSleepState(RigidBody *pBody, float dt)
 {
     int state = pBody->mState;
     float time = 0.0f;
-    Vec3_801DE1E0 vel;
+    Vector3_t vel;
     float speedSq;
     float maxSpeed;
     float target;

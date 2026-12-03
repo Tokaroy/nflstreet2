@@ -127,37 +127,37 @@ typedef struct SndGlobalState_t {
     int m234;
 } SndGlobalState_t;
 
-typedef struct Setup_80272EC4 {
+typedef struct SndMixerSetup_t {
     int m0;
     void (*m4)(int);
     unsigned char m8;
     unsigned char m9;
     unsigned char mA;
-} Setup_80272EC4;
+} SndMixerSetup_t;
 
-typedef struct Node_80279D90 Node_80279D90;
+typedef struct SndFilterNode_t SndFilterNode_t;
 
-struct Node_80279D90 {
-    int (*m0)(Node_80279D90 *node, int count, float *a, float *b, int flag);
-    void (*m4)(Node_80279D90 *node);
-    Node_80279D90 *m8;
+struct SndFilterNode_t {
+    int (*m0)(SndFilterNode_t *node, int count, float *a, float *b, int flag);
+    void (*m4)(SndFilterNode_t *node);
+    SndFilterNode_t *m8;
     int mC;
-    Node_80279D90 *m10;
+    SndFilterNode_t *m10;
     int m14;
     unsigned short m18;
     unsigned char m1A;
     unsigned char m1B;
 };
 
-typedef struct Desc_80276798 {
+typedef struct SNDFILTERDEF {
     int m0;
     int m4;
     unsigned char mUnknown8[2];
     unsigned short mA;
-    void (*mC)(Node_80279D90 *node, int a, int slot);
-    int (*m10)(Node_80279D90 *node, int count, float *a, float *b, int flag);
-    void (*m14)(Node_80279D90 *node);
-} Desc_80276798;
+    void (*mC)(SndFilterNode_t *node, int a, int slot);
+    int (*m10)(SndFilterNode_t *node, int count, float *a, float *b, int flag);
+    void (*m14)(SndFilterNode_t *node);
+} SNDFILTERDEF;
 
 typedef struct SndMixVoice_t {
     unsigned char m0;
@@ -168,13 +168,13 @@ typedef struct SndMixVoice_t {
     float *m34;
     float *m38;
     float m3C;
-    Node_80279D90 *m40;
-    int (*m44)(Node_80279D90 *node);
-    Node_80279D90 *m48;
-    Node_80279D90 *m4C;
-    Node_80279D90 *m50;
-    Node_80279D90 *m54;
-    Node_80279D90 *m58;
+    SndFilterNode_t *m40;
+    int (*m44)(SndFilterNode_t *node);
+    SndFilterNode_t *m48;
+    SndFilterNode_t *m4C;
+    SndFilterNode_t *m50;
+    SndFilterNode_t *m54;
+    SndFilterNode_t *m58;
 } SndMixVoice_t;
 
 typedef struct SndUnpackInitParams_t {
@@ -188,17 +188,17 @@ typedef struct SndUnpackInitParams_t {
     int m1C;
     int m20;
     int m24;
-    int (*m28)(Node_80279D90 *node);
+    int (*m28)(SndFilterNode_t *node);
 } SndUnpackInitParams_t;
 
 typedef struct SndSoftwareMixerState_t {
-    Setup_80272EC4 m0;
+    SndMixerSetup_t m0;
     unsigned short mC;
     unsigned char mE;
     unsigned char mUnknownF;
     void (*m10)(int count);
     int *m14;
-    void (*m18[6][3])(Node_80279D90 *node, SndUnpackInitParams_t *params);
+    void (*m18[6][3])(SndFilterNode_t *node, SndUnpackInitParams_t *params);
     int m60[6][3];
     void *mA8[2];
     int *mB0[2];
@@ -206,9 +206,9 @@ typedef struct SndSoftwareMixerState_t {
     int *mD0[6];
     float mE8[6];
     float *m100;
-    Node_80279D90 *m104[6];
-    Node_80279D90 *m11C[6];
-    Node_80279D90 m134[6];
+    SndFilterNode_t *m104[6];
+    SndFilterNode_t *m11C[6];
+    SndFilterNode_t m134[6];
     SndMixVoice_t *m1DC;
     void (*m1E0)(int count, float *src, float *dst, float gain);
     void (*m1E4)(int count, short *src, float *dst);
@@ -277,7 +277,7 @@ int SNDPLATFORM_setpitch(int index);
 void SNDPLATFORM_lowpass(int index, int value);
 void SNDPLATFORM_highpass(int index, int value);
 int SNDPLATFORM_packetplaydestroy(int index);
-int SNDPLATFORM_filteradd(int index, Desc_80276798 *desc);
+int SNDPLATFORM_filteradd(int index, SNDFILTERDEF *desc);
 
 void decode16x87(int count, short *src, float *dst);
 unsigned char *SNDPKTPLAYI_get(int index, int channel, int *length, int *b);
@@ -285,10 +285,10 @@ void SNDPKTPLAYI_freeframes(int index, int channel, int value);
 void fn_802797F4(void *(*alloc)(int size));
 void fn_80279800(void (*release)(void *p));
 int fn_8027980C(int (*copy)(void *dst, void *src, int size));
-void SFILTER_ft24_32init(Node_80279D90 *node);
-int SFILTER_createHPFFIR8(Node_80279D90 *node);
-void SFILTER_add(Node_80279D90 **list, Node_80279D90 *node);
-void SFILTER_rsfsetpitch(Node_80279D90 *node, int value);
+void SFILTER_ft24_32init(SndFilterNode_t *node);
+int SFILTER_createHPFFIR8(SndFilterNode_t *node);
+void SFILTER_add(SndFilterNode_t **list, SndFilterNode_t *node);
+void SFILTER_rsfsetpitch(SndFilterNode_t *node, int value);
 void MIXI_initunpack16(void);
 void MIXI_initunpackmt(void);
 void MIXI_initunpackxa(void);

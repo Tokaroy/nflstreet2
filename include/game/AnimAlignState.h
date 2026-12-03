@@ -1,26 +1,26 @@
-#ifndef GAME_BLOCK_800DE3B0_H
-#define GAME_BLOCK_800DE3B0_H
+#ifndef GAME_ANIMALIGNSTATE_H
+#define GAME_ANIMALIGNSTATE_H
 
 #include "game/AnimStStateData.h"
 
 /* Records of the table AnimFileGetStateData returns. */
 
-struct Entry_800DE51C {
+struct AnimAlignNode_t {
     unsigned short mUnknown0;
     unsigned char mUnknown2;
     char mUnknown3[17];
 };
 
-struct Table_800DE51C {
+struct AnimAlignNodeTable_t {
     char mUnknown0[4];
     unsigned short mCount;
     char mUnknown6[2];
-    Entry_800DE51C mEntries[1];
+    AnimAlignNode_t mEntries[1];
 };
 
 /* Per-key block that AnimStGetStateData returns and PlayerActionAnimBuildAlignCommand fills. */
 
-struct Block_800DE3B0 {
+struct AnimAlignState_t {
     float mUnknown0;
     Vec2_t mUnknown4, mUnknownC;
     int mUnknown14;

@@ -36,12 +36,12 @@ typedef struct StreamFilter_801F6074 {
     int mTap;
 } StreamFilter_801F6074;
 
-typedef struct StreamTap_801F5DA4 {
+typedef struct StreamTap_t {
     struct Stream_801F5DA4 *pStream;
     int mIndex;
     int mBytes;
     char *pRead;
-} StreamTap_801F5DA4;
+} StreamTap_t;
 
 typedef struct Stream_801F5DA4 {
     int mMagic;
@@ -50,7 +50,7 @@ typedef struct Stream_801F5DA4 {
     int mNumRequests;
     StreamFilter_801F6074 *pFilters;
     int mNumFilters;
-    StreamTap_801F5DA4 *pTaps;
+    StreamTap_t *pTaps;
     int mNumTaps;
     char *pBuffer;
     char *pWrap;
@@ -95,17 +95,17 @@ static unsigned int requestidcounter;
 
 static void startnextrequest(Stream_801F5DA4 *s, int priority);
 static void restartstream(Stream_801F5DA4 *s, int priority);
-void STREAM_kill(StreamTap_801F5DA4 *h);
-StreamChunk_801F5D84 *STREAM_get(StreamTap_801F5DA4 *h);
-void STREAM_release(StreamTap_801F5DA4 *h, StreamChunk_801F5D84 *c);
-void STREAM_setgreedystate(StreamTap_801F5DA4 *h, int state);
+void STREAM_kill(StreamTap_t *h);
+StreamChunk_801F5D84 *STREAM_get(StreamTap_t *h);
+void STREAM_release(StreamTap_t *h, StreamChunk_801F5D84 *c);
+void STREAM_setgreedystate(StreamTap_t *h, int state);
 
 static unsigned int getint(unsigned int value)
 {
     return (value >> 24) | ((value >> 8) & 0xFF00) | ((value << 8) & 0xFF0000) | (value << 24);
 }
 
-static int validatehandle(StreamTap_801F5DA4 *h, Stream_801F5DA4 **ps, StreamTap_801F5DA4 **pt)
+static int validatehandle(StreamTap_t *h, Stream_801F5DA4 **ps, StreamTap_t **pt)
 {
     Stream_801F5DA4 *s;
 
@@ -245,7 +245,7 @@ static int parsechunks(Stream_801F5DA4 *s)
     int cancelled;
     int pad;
     int used;
-    StreamTap_801F5DA4 *t;
+    StreamTap_t *t;
 
     while (s->pWrite - s->pHead > 7) {
         c = (StreamChunk_801F5D84 *)s->pHead;
@@ -482,10 +482,10 @@ static void restartstream(Stream_801F5DA4 *s, int priority)
 int STREAM_overhead(int numRequests, int numFilters, int numTaps)
 {
     return sizeof(Stream_801F5DA4) + numRequests * sizeof(StreamRequest_801F5EA4) + numFilters * sizeof(StreamFilter_801F6074) +
-           numTaps * sizeof(StreamTap_801F5DA4) + 32;
+           numTaps * sizeof(StreamTap_t) + 32;
 }
 
-StreamTap_801F5DA4 *STREAM_create(int numRequests, int numFilters, int numTaps, void *pMem, int memSize)
+StreamTap_t *STREAM_create(int numRequests, int numFilters, int numTaps, void *pMem, int memSize)
 {
     Stream_801F5DA4 *s = pMem;
     int bufferSize = memSize - STREAM_overhead(numRequests, numFilters, numTaps);
@@ -502,7 +502,7 @@ StreamTap_801F5DA4 *STREAM_create(int numRequests, int numFilters, int numTaps, 
     s->mNumRequests = numRequests;
     s->pFilters = (StreamFilter_801F6074 *)(s->pRequests + numRequests);
     s->mNumFilters = numFilters;
-    s->pTaps = (StreamTap_801F5DA4 *)(s->pFilters + numFilters);
+    s->pTaps = (StreamTap_t *)(s->pFilters + numFilters);
     s->mNumTaps = numTaps;
     pBuffer = (char *)(((unsigned int)(s->pTaps + numTaps) & ~31) + 32);
     s->pBuffer = pBuffer;
@@ -550,7 +550,7 @@ StreamTap_801F5DA4 *STREAM_create(int numRequests, int numFilters, int numTaps, 
         pFilter->mTap = 1;
     }
     for (i = 0; i < numTaps; i++) {
-        StreamTap_801F5DA4 *pTap = &s->pTaps[i];
+        StreamTap_t *pTap = &s->pTaps[i];
         // FAKEMATCH: index written before byte count; this source order gives the target schedule (+0x8 at 0x801F6AA0, +0x4 at 0x801F6AA8)
         pTap->pStream = s;
         pTap->mIndex = i + 1;
@@ -559,10 +559,10 @@ StreamTap_801F5DA4 *STREAM_create(int numRequests, int numFilters, int numTaps, 
     return s->pTaps;
 }
 
-void STREAM_setfilter(StreamTap_801F5DA4 *h, int index, unsigned int mask, unsigned int value, int tap)
+void STREAM_setfilter(StreamTap_t *h, int index, unsigned int mask, unsigned int value, int tap)
 {
     Stream_801F5DA4 *s;
-    StreamTap_801F5DA4 *t;
+    StreamTap_t *t;
     StreamFilter_801F6074 *f;
 
     if (validatehandle(h, &s, &t) == 0 && index > 0 && index <= s->mNumFilters &&
@@ -575,10 +575,10 @@ void STREAM_setfilter(StreamTap_801F5DA4 *h, int index, unsigned int mask, unsig
     }
 }
 
-void STREAM_destroy(StreamTap_801F5DA4 *h)
+void STREAM_destroy(StreamTap_t *h)
 {
     Stream_801F5DA4 *s;
-    StreamTap_801F5DA4 *t;
+    StreamTap_t *t;
 
     if (validatehandle(h, &s, &t) == 0) {
         STREAM_kill(h);
@@ -592,10 +592,10 @@ void STREAM_destroy(StreamTap_801F5DA4 *h)
     }
 }
 
-void STREAM_setgreedylevel(StreamTap_801F5DA4 *h, int level)
+void STREAM_setgreedylevel(StreamTap_t *h, int level)
 {
     Stream_801F5DA4 *s;
-    StreamTap_801F5DA4 *t;
+    StreamTap_t *t;
     int old;
 
     if (validatehandle(h, &s, &t) == 0) {
@@ -607,10 +607,10 @@ void STREAM_setgreedylevel(StreamTap_801F5DA4 *h, int level)
     }
 }
 
-void STREAM_setgreedystate(StreamTap_801F5DA4 *h, int state)
+void STREAM_setgreedystate(StreamTap_t *h, int state)
 {
     Stream_801F5DA4 *s;
-    StreamTap_801F5DA4 *t;
+    StreamTap_t *t;
 
     if (validatehandle(h, &s, &t) == 0) {
         s->mGreedyState = state;
@@ -620,10 +620,10 @@ void STREAM_setgreedystate(StreamTap_801F5DA4 *h, int state)
     }
 }
 
-StreamTap_801F5DA4 *STREAM_taphandle(StreamTap_801F5DA4 *h, int tap)
+StreamTap_t *STREAM_taphandle(StreamTap_t *h, int tap)
 {
     Stream_801F5DA4 *s;
-    StreamTap_801F5DA4 *t;
+    StreamTap_t *t;
 
     if (validatehandle(h, &s, &t) != 0 || tap <= 0 || tap > s->mNumTaps) {
         return 0;
@@ -631,10 +631,10 @@ StreamTap_801F5DA4 *STREAM_taphandle(StreamTap_801F5DA4 *h, int tap)
     return &s->pTaps[tap - 1];
 }
 
-int STREAM_queuefile(StreamTap_801F5DA4 *h, SndFileDesc_t *pFile, int offset, unsigned int endMarker)
+int STREAM_queuefile(StreamTap_t *h, SndFileDesc_t *pFile, int offset, unsigned int endMarker)
 {
     Stream_801F5DA4 *s;
-    StreamTap_801F5DA4 *t;
+    StreamTap_t *t;
     StreamRequest_801F5EA4 *req;
     int state;
 
@@ -672,10 +672,10 @@ int STREAM_queuefile(StreamTap_801F5DA4 *h, SndFileDesc_t *pFile, int offset, un
     return req->mID;
 }
 
-int STREAM_queuemem(StreamTap_801F5DA4 *h, char *pMem, int size, unsigned int endMarker)
+int STREAM_queuemem(StreamTap_t *h, char *pMem, int size, unsigned int endMarker)
 {
     Stream_801F5DA4 *s;
-    StreamTap_801F5DA4 *t;
+    StreamTap_t *t;
     StreamRequest_801F5EA4 *req;
     StreamChunk_801F5D84 *c;
     int state;
@@ -713,10 +713,10 @@ int STREAM_queuemem(StreamTap_801F5DA4 *h, char *pMem, int size, unsigned int en
     return req->mID;
 }
 
-void STREAM_cancelrequest(StreamTap_801F5DA4 *h, int id)
+void STREAM_cancelrequest(StreamTap_t *h, int id)
 {
     Stream_801F5DA4 *s;
-    StreamTap_801F5DA4 *t;
+    StreamTap_t *t;
     StreamRequest_801F5EA4 *req;
     StreamChunk_801F5D84 *c;
     char *pTail = 0;
@@ -789,10 +789,10 @@ void STREAM_cancelrequest(StreamTap_801F5DA4 *h, int id)
     }
 }
 
-void STREAM_kill(StreamTap_801F5DA4 *h)
+void STREAM_kill(StreamTap_t *h)
 {
     Stream_801F5DA4 *s;
-    StreamTap_801F5DA4 *t;
+    StreamTap_t *t;
     StreamChunk_801F5D84 *c;
     unsigned int size = 0;
     int pad;
@@ -841,10 +841,10 @@ void STREAM_kill(StreamTap_801F5DA4 *h)
     }
 }
 
-StreamChunk_801F5D84 *STREAM_get(StreamTap_801F5DA4 *h)
+StreamChunk_801F5D84 *STREAM_get(StreamTap_t *h)
 {
     Stream_801F5DA4 *s;
-    StreamTap_801F5DA4 *t;
+    StreamTap_t *t;
     StreamChunk_801F5D84 *c;
     StreamChunk_801F5D84 *pNext;
     unsigned int size;
@@ -879,10 +879,10 @@ StreamChunk_801F5D84 *STREAM_get(StreamTap_801F5DA4 *h)
     return c;
 }
 
-void STREAM_release(StreamTap_801F5DA4 *h, StreamChunk_801F5D84 *c)
+void STREAM_release(StreamTap_t *h, StreamChunk_801F5D84 *c)
 {
     Stream_801F5DA4 *s;
-    StreamTap_801F5DA4 *t;
+    StreamTap_t *t;
     int state;
 
     if (validatehandle(h, &s, &t) != 0 || (char *)c < s->pWrap || (char *)c > s->pBufferEnd - 8 ||
@@ -906,10 +906,10 @@ void STREAM_release(StreamTap_801F5DA4 *h, StreamChunk_801F5D84 *c)
     }
 }
 
-int STREAM_gettable(StreamTap_801F5DA4 *h)
+int STREAM_gettable(StreamTap_t *h)
 {
     Stream_801F5DA4 *s;
-    StreamTap_801F5DA4 *t;
+    StreamTap_t *t;
 
     if (validatehandle(h, &s, &t) != 0) {
         return 0;
@@ -917,10 +917,10 @@ int STREAM_gettable(StreamTap_801F5DA4 *h)
     return t->mBytes;
 }
 
-int STREAM_state(StreamTap_801F5DA4 *h)
+int STREAM_state(StreamTap_t *h)
 {
     Stream_801F5DA4 *s;
-    StreamTap_801F5DA4 *t;
+    StreamTap_t *t;
 
     if (validatehandle(h, &s, &t) != 0) {
         return 0;
@@ -928,10 +928,10 @@ int STREAM_state(StreamTap_801F5DA4 *h)
     return s->mState;
 }
 
-int STREAM_isendofstream(StreamTap_801F5DA4 *h)
+int STREAM_isendofstream(StreamTap_t *h)
 {
     Stream_801F5DA4 *s;
-    StreamTap_801F5DA4 *t;
+    StreamTap_t *t;
 
     if (validatehandle(h, &s, &t) != 0) {
         return 0;
@@ -939,10 +939,10 @@ int STREAM_isendofstream(StreamTap_801F5DA4 *h)
     return s->mState == 0 && t->mBytes == 0;
 }
 
-int STREAM_buffersize(StreamTap_801F5DA4 *h)
+int STREAM_buffersize(StreamTap_t *h)
 {
     Stream_801F5DA4 *s;
-    StreamTap_801F5DA4 *t;
+    StreamTap_t *t;
 
     if (validatehandle(h, &s, &t) != 0) {
         return 0;

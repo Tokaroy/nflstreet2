@@ -3,10 +3,10 @@
 
 #include "engine/sndlib.h"
 
-void MIX_filteradd(int index, int slot, Desc_80276798 *desc)
+void MIX_filteradd(int index, int slot, SNDFILTERDEF *desc)
 {
     SndMixVoice_t *record = &sndmix.m1DC[index];
-    Node_80279D90 *node = (Node_80279D90 *)SNDMEMI_allocz(desc->m4);
+    SndFilterNode_t *node = (SndFilterNode_t *)SNDMEMI_allocz(desc->m4);
 
     desc->mC(node, desc->m0, slot);
     node->m18 = desc->mA;

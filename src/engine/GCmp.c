@@ -31,7 +31,7 @@ static unsigned char _GCmpModuleActive = 0;
 static int _GCmpNumTypes = 0;
 static GCmpCodec_t **_GCmpTypes;
 static char _GCmp_szLabel[32] = "GCMP.LIB";
-extern GCmpCodec_t lbl_80301968;
+extern GCmpCodec_t GCmpTypeLZH;
 
 int GCmpInit(int count)
 {
@@ -45,7 +45,7 @@ int GCmpInit(int count)
         GCmpRegisterType(1, &GCmpTypeRLE);
         GCmpRegisterType(2, &GCmpTypeHuffman);
         GCmpRegisterType(3, &GCmpTypeLZM);
-        GCmpRegisterType(5, &lbl_80301968);
+        GCmpRegisterType(5, &GCmpTypeLZH);
         _GCmpTypes[4] = 0;
         for (i = 0; i <= 5 && err == 0; i++) {
             if (_GCmpTypes[i] != 0 && _GCmpTypes[i]->mpStartup != 0) {

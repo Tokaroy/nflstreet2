@@ -5,7 +5,7 @@
 
 extern "C" {
 
-int SFILTER_ft24_32(Node_80279D90 *node, int count, float *a, float *b, int flag)
+int SFILTER_ft24_32(SndFilterNode_t *node, int count, float *a, float *b, int flag)
 {
     int i;
     int value;
@@ -25,7 +25,7 @@ int SFILTER_ft24_32(Node_80279D90 *node, int count, float *a, float *b, int flag
     return count;
 }
 
-void SFILTER_ft24_32init(Node_80279D90 *node)
+void SFILTER_ft24_32init(SndFilterNode_t *node)
 {
     node->m0 = SFILTER_ft24_32;
     node->m4 = 0;

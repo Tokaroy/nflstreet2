@@ -65,7 +65,7 @@ void PlyrCollideRecordImpulse(PlyrInfo_t *p, PlyrInfo_t *pOther, float *pImpulse
 {
     Vec3_t impulse;
     Vec3_t zero;
-    Block_80170374 *pBlock;
+    PlyrCollideBlock_t *pBlock;
     int sameTeam;
     float force;
 
@@ -92,7 +92,7 @@ void PlyrCollideRecordImpulse(PlyrInfo_t *p, PlyrInfo_t *pOther, float *pImpulse
     }
 }
 
-float PlyrCollideAddImpulse(Block_80170374 *pBlock, Vec3_t *pImpulse, Vec3_t *pPoint, Vec3_t *pCentre)
+float PlyrCollideAddImpulse(PlyrCollideBlock_t *pBlock, Vec3_t *pImpulse, Vec3_t *pPoint, Vec3_t *pCentre)
 {
     Vec3_t arm;
     Vec3_t torque;
@@ -161,7 +161,7 @@ unsigned int PlyrCollidePartWeight(int part)
     return 0;
 }
 
-void PlyrCollideSetPartFlags(Block_80170374 *pBlock, int part, int otherPart)
+void PlyrCollideSetPartFlags(PlyrCollideBlock_t *pBlock, int part, int otherPart)
 {
     switch (otherPart) {
     case 2:
@@ -359,7 +359,7 @@ void PlyrCollideContacts(PlyrInfo_t *pA, CollideObject_t *pRecordA, PlyrInfo_t *
     PlyrCollideRecordImpulse(pB, pA, totalB);
 }
 
-void PlyrCollideResetBlock(Block_80170374 *pBlock)
+void PlyrCollideResetBlock(PlyrCollideBlock_t *pBlock)
 {
     pBlock->mFlags.mBytes[0] = 0;
     pBlock->mUnknown4.mX = 0.0f;

@@ -4,7 +4,7 @@
 #include <dolphin/gx/GXStruct.h>
 #include <dolphin/mtx.h>
 
-typedef struct Pool_801C750C Pool_801C750C;
+struct NodePool_t;
 
 #include "engine/texfile.h"
 #include "engine/texture.h"
@@ -44,10 +44,10 @@ extern int _Tex_ImageHeap;
 void MatStore(Mtx44 mtx);
 void MemFill(void *p, unsigned int size, int c, int d);
 
-Pool_801C750C *DSNewNodeHandler(int a, int count, int size, void *pMemory);
-int DSDelNodeHandler(Pool_801C750C *pPool);
-void *DSNewNode(Pool_801C750C *pPool);
-void DSDelNode(Pool_801C750C *pPool, void *pElement);
+struct NodePool_t *DSNewNodeHandler(int a, int count, int size, void *pMemory);
+int DSDelNodeHandler(struct NodePool_t *pPool);
+void *DSNewNode(struct NodePool_t *pPool);
+void DSDelNode(struct NodePool_t *pPool, void *pElement);
 
 typedef struct TMRegistryEntry_t {
     const char *mpName;
@@ -480,7 +480,7 @@ typedef struct TMRenderState_t {
     unsigned int mLod;
 } TMRenderState_t;
 
-extern TMRenderState_t lbl_803E96E8;
+extern TMRenderState_t TMRender_State;
 
 /* tmrender.c */
 void TMRenderDisable32BitIndirectCluts(void);

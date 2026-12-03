@@ -129,8 +129,8 @@ void MotionClampToGround(Motion_t *pMotion);
 void PlyrCheckSidelineNeighbor(PlyrInfo_t *p);
 void PlyrContactReset(PlyrInfo_t *p);
 void PlyrContactResetTarget(PlyrInfo_t *p);
-void PlyrContactClearHit(Object_800CE674 *p);
-void PlyrContactClearFoul(Object_800CE674 *p);
+void PlyrContactClearHit(PlyrContactHit_t *p);
+void PlyrContactClearFoul(PlyrContactHit_t *p);
 void PlyrBallHandUpdate(PlyrInfo_t *p);
 void PlyrCollideClearExempt(PlyrInfo_t *p);
 void RouteArrowHighlight(void *p);
@@ -181,7 +181,7 @@ void PlyrInitAnimChannels(PlyrInfo_t *p);
 int ScrmGetOffenseTeam(void);
 PlyrObj_t *PlyrObjsFindByKey(int value);
 void PlyrTrackInit(void *pDst, AnimPose_t *pPose);
-void PlyrCollideResetBlock(Block_80170374 *pBlock);
+void PlyrCollideResetBlock(PlyrCollideBlock_t *pBlock);
 void MatPush(void);
 void MatLoad(void *p);
 void MatPop(void);
@@ -282,7 +282,7 @@ extern "C" int PlyrMgrCreate(PlyrMgr_t *pManager)
         PlyrInit(p, &pPlayers[i], i / pManager->mPerTeam, i % pManager->mPerTeam);
         PlyrStateQueueClear(0, &p->mQueue[0]);
         PlyrClearPendingMsg(p, 0);
-        p->mpUnknown3092 = (Object_800EA284 *)CollideSetAddObject((CollideSet_t *)pManager->mpUnknown4, 0,
+        p->mpUnknown3092 = (PlyrCollideObject_t *)CollideSetAddObject((CollideSet_t *)pManager->mpUnknown4, 0,
                                                           pPlayers[i].mObject.mId);
         PlyrAddParticleEvents(p);
     }
@@ -456,7 +456,7 @@ extern "C" int PlyrMgrGetSnapshotSize(void)
 extern "C" void PlyrInit(PlyrInfo_t *p, PlyrSlot_t *pPlayer, unsigned char team, unsigned char index)
 {
     PlyrObj_t *pObject = PlyrObjsGetBySide(team, index);
-    Object_800CE674 *pReset = &pPlayer->mObject.mUnknown1240;
+    PlyrContactHit_t *pReset = &pPlayer->mObject.mUnknown1240;
 
     PlyrObjectInit(p, pObject);
     PlyrMoveCmdClear(&p->mUnknown512);

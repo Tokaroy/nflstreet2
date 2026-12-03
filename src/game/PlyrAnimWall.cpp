@@ -59,15 +59,15 @@ extern "C" int PlyrAnimPathHitsWall(PlyrInfo_t *p, int skip, unsigned short key,
     return result;
 }
 
-extern "C" void PlayerActionAnimStartStateAlign(PlyrInfo_t *p, Block_800DE3B0 *pBlock, int key)
+extern "C" void PlayerActionAnimStartStateAlign(PlyrInfo_t *p, AnimAlignState_t *pBlock, int key)
 {
-    Entry_800DE51C *pRecord = 0;
+    AnimAlignNode_t *pRecord = 0;
     AnimFileStateAnimList_t *pTable = AnimStGetStateAnimList(p->mpUnknown796->mUnknown2, AnimStGetCurrentState(p->mpUnknown792));
     unsigned int i;
 
     pBlock->mUnknown3F = pBlock->mUnknown3E = -1;
     for (i = 0; i < pTable->mCount; i++) {
-        Table_800DE51C *pRecords = (Table_800DE51C *)AnimFileGetStateData(AnimStGetCurrentState(p->mpUnknown792), p->mpUnknown796->mUnknown2);
+        AnimAlignNodeTable_t *pRecords = (AnimAlignNodeTable_t *)AnimFileGetStateData(AnimStGetCurrentState(p->mpUnknown792), p->mpUnknown796->mUnknown2);
 
         // FAKEMATCH: one row spelled as mEntries[i] and (mEntries + i) in one condition for the target's shared row pointer
         if (pRecords->mEntries[i].mUnknown2 == 1 && (pRecords->mEntries + i)->mUnknown0 == (key & ~0x8000)) {
@@ -102,7 +102,7 @@ extern "C" void PlyrAnimStartStateWithArgs(PlyrInfo_t *p, int a, int index, int 
 extern "C" int PlyrAnimPairAlignHandler(AnimFileStateAnimList_t *pTable, unsigned short key, void *pA, AnimChannel_t *pEntries,
                            PlyrInfo_t *p, unsigned int mode)
 {
-    Block_800DE3B0 *pBlock = (Block_800DE3B0 *)AnimStGetStateData(p->mpUnknown792, key);
+    AnimAlignState_t *pBlock = (AnimAlignState_t *)AnimStGetStateData(p->mpUnknown792, key);
 
     switch (mode) {
     case 0: {

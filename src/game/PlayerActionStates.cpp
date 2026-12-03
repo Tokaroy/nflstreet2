@@ -431,7 +431,7 @@ extern "C" void PlayerActionCatchGetBallPos(int a, Vec3_t *pOut, unsigned char *
 extern "C" int PlayerActionCatchEnter(PlyrInfo_t *p)
 {
     Block_800E0850 *pBlock = (Block_800E0850 *)&p->mUnknown336;
-    Block_801718E8 *pMove = &p->mUnknown1160;
+    PlyrContactState_t *pMove = &p->mUnknown1160;
     Vec3_t velocity;
     Vec3_t pos;
     unsigned char index;
@@ -696,7 +696,7 @@ extern "C" int PlayerActionDiveEnter(PlyrInfo_t *p)
 extern "C" int PlayerActionDiveUpdate(PlyrInfo_t *p)
 {
     int result = 0;
-    Block_801718E8 *pBlock1160 = &p->mUnknown1160;
+    PlyrContactState_t *pBlock1160 = &p->mUnknown1160;
     Block_800E1438 *pBlock = (Block_800E1438 *)&p->mUnknown336;
     if (AnimStGetCurrentState(p->mpUnknown792) != 70) {
         p->mUnknown1008.mUnknown0 = 2;

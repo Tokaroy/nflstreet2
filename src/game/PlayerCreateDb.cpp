@@ -41,7 +41,7 @@ int PlayerGetUnlockRosterCount(void);
 extern int lbl_802D6850[18];
 extern int lbl_802D69F0[];
 extern int lbl_802D6AD8[];
-extern const int lbl_80293968[];
+extern const int gPlayerBodyTypePflt[];
 static DbCursor _PlayerCreateDb_sGearColorCursor;
 static QueryCursor _PlayerCreateDb_sFirstNameCursor;
 static QueryCursor _PlayerCreateDb_sLastNameCursor;
@@ -630,7 +630,7 @@ void PlayerRecordFixup(PlayerCreateRecord_t *pRecord)
     if (cdhp >= 2 && cdhp <= 4) {
         pRecord->mUnknownC0 = 5;
     }
-    pRecord->mUnknown11C = lbl_80293968[pRecord->mUnknown118];
+    pRecord->mUnknown11C = gPlayerBodyTypePflt[pRecord->mUnknown118];
 }
 
 void PlayerRecordInsert(int handle, PlayerCreateRecord_t *pRecord, int team, int offset)

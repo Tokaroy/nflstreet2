@@ -1,7 +1,7 @@
 /* What happens when the ball hits a part of a player's body: it bounces off the part and may
    pop up loose. */
 
-#include "game/Object_800EA284.h"
+#include "game/PlyrCollideObject.h"
 #include "game/GameEventRecord.h"
 #include "game/CollideContacts.h"
 #include "game/Ball.h"

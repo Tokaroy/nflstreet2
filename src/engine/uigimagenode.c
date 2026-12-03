@@ -12,7 +12,7 @@
 #include "UIStudio/UIStudio.h"
 #include "engine/Resource.h"
 #include "engine/llmatrix.h"
-#include "engine/cu_8021A438.h"
+#include "engine/UIGNode.h"
 #include "engine/viewport.h"
 #include "engine/MemAlloc.h"
 #include "game/ResOpenDevice.h"

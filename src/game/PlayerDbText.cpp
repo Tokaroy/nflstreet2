@@ -9,7 +9,7 @@
 
 extern "C" {
 int sprintf(char *pBuffer, const char *pFormat, ...);
-extern int lbl_803EB4C8;
+extern int _PlayerDbText_iFitChars;
 }
 
 /* Text boxes: the fitted copy of a name and the three shown strings. */
@@ -145,7 +145,7 @@ unsigned char PlayerDbTextIsJerseyFree(int team, short jersey)
 /* Discarded by the GameCube linker; body from the Xbox counterpart 0x1524F0. */
 int PlayerDbTextFitText(char *pText)
 {
-    int width = lbl_803EB4C8 * 6;
+    int width = _PlayerDbText_iFitChars * 6;
     int length;
     int count;
     int i;
@@ -166,7 +166,7 @@ int PlayerDbTextFitText(char *pText)
     if (width < 3) {
         count--;
     }
-    for (i = count; i < lbl_803EB4C8; i++) {
+    for (i = count; i < _PlayerDbText_iFitChars; i++) {
         _PlayerDbText_szFitted[i] = ' ';
     }
     _PlayerDbText_szFitted[i] = 0;

@@ -12,7 +12,7 @@ class BroadPhase;
 struct BodyContact {
     unsigned int mShapeA;
     unsigned int mShapeB;
-    Vec3_801DE1E0 mPoint;
+    Vector3_t mPoint;
 };
 
 /* The game's collision handler: slot 1 vetoes a body pair, slot 2 sees the pair's contacts
@@ -23,8 +23,8 @@ public:
     virtual int OnContacts(float dt, RigidBody *pA, RigidBody *pB, unsigned int count,
                            BodyContact *pContacts) = 0;
     virtual void OnImpulse(RigidBody *pA, unsigned int shapeA, RigidBody *pB, unsigned int shapeB,
-                           Vec3_801DE1E0 *pPointA, Vec3_801DE1E0 *pPointB,
-                           Vec3_801DE1E0 *pImpulse) = 0;
+                           Vector3_t *pPointA, Vector3_t *pPointB,
+                           Vector3_t *pImpulse) = 0;
 };
 
 /* The world's collision system: it keeps the broad phase, the contact buffer and its size, the
@@ -41,13 +41,13 @@ public:
     int CollidePair(RigidBody *pA, RigidBody *pB, float dt);
     void Respond(float dt, RigidBody *pA, RigidBody *pB, unsigned int count,
                  BodyContact *pContacts, int mode);
-    void ApplyRollingFriction(RigidBody *pBody, float dt, Vec3_801DE1E0 *pPoint,
-                              Vec3_801DE1E0 *pDirection);
-    void SetCorrectionLimits(Vec3_801DE1E0 *pMin, Vec3_801DE1E0 *pMax);
+    void ApplyRollingFriction(RigidBody *pBody, float dt, Vector3_t *pPoint,
+                              Vector3_t *pDirection);
+    void SetCorrectionLimits(Vector3_t *pMin, Vector3_t *pMax);
     int ResolveContact(float dt, RigidBody *pA, RigidBody *pB, BodyContact *pContact,
-                       Vec3_801DE1E0 *pImpulse, Vec3_801DE1E0 *pFriction,
-                       Vec3_801DE1E0 *pCorrection, Vec3_801DE1E0 *pPointA,
-                       Vec3_801DE1E0 *pPointB, Vec3_801DE1E0 *pNormal);
+                       Vector3_t *pImpulse, Vector3_t *pFriction,
+                       Vector3_t *pCorrection, Vector3_t *pPointA,
+                       Vector3_t *pPointB, Vector3_t *pNormal);
 
     BroadPhase *mpBroadPhase;
     unsigned int mMaxContacts;
@@ -55,8 +55,8 @@ public:
     float mDepthLimit;
     float mMinTestLength;
     CollisionHandler *mpHandler;
-    Vec3_801DE1E0 mCorrectionMin;
-    Vec3_801DE1E0 mCorrectionMax;
+    Vector3_t mCorrectionMin;
+    Vector3_t mCorrectionMax;
 };
 
 #endif

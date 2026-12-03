@@ -6,7 +6,7 @@
 #include "game/StyleTracker.h"
 #include "game/StyleAwardRule.h"
 #include "game/DbCursor.h"
-#include "game/Entry_80219044.h"
+#include "game/UISTextEntry.h"
 #include "game/PlyrInfo.h"
 #include "game/GameEventRecord.h"
 #include "game/AudmonEvent.h"
@@ -55,7 +55,7 @@ struct StyleTrackerState_t {
     unsigned short mTeamZeroEventCounts[127];
     unsigned short mTeamOneEventCounts[127];
     char mAwardText[80];
-    Entry_80219044 mTextArg;
+    UISTextEntry_t mTextArg;
     char mTeamZeroComboText[251];
     char mTeamOneComboText[251];
     unsigned char unk_0x1ECE;
@@ -581,8 +581,8 @@ extern "C" void StyleTrackerShowAward(int i, const char *pName, int a, int mode)
         }
         args[0].i = i;
         args[1].p = &_StyleTracker_pState->mTextArg;
-        ((Entry_80219044 *)args[1].p)->mpText = _StyleTracker_pState->mAwardText;
-        ((Entry_80219044 *)args[1].p)->mLength = strlen(_StyleTracker_pState->mAwardText);
+        ((UISTextEntry_t *)args[1].p)->mpText = _StyleTracker_pState->mAwardText;
+        ((UISTextEntry_t *)args[1].p)->mLength = strlen(_StyleTracker_pState->mAwardText);
         args[2].i = a;
         args[3].i = mode;
         UISProcessHint(gUISMainInfo, 0x80000013, 4, args);
@@ -610,7 +610,7 @@ extern "C" void StyleTrackerShowMeter(int side, int value, int a, int b) {
 }
 
 extern "C" void StyleTrackerShowCombo(int i) {
-    Entry_80219044 *args[1];
+    UISTextEntry_t *args[1];
 
     if (_StyleTracker_bEnabled) {
         args[0] = &_StyleTracker_pState->mTextArg;

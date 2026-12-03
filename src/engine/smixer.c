@@ -21,7 +21,7 @@ void (*MIXoutputfn)(void **outputs, int count);
 int _Mix_iUnused;
 
 /* The mixer hooks the sound driver calls, installed by SNDSYS_linkmaincpumixer. */
-void (*MIXinitfn)(Setup_80272EC4 *setup);
+void (*MIXinitfn)(SndMixerSetup_t *setup);
 void (*MIXrestorefn)(void);
 void (*MIXaudioslicefn)(void **buffers, int count);
 void (*MIXplayinitfn)(int index, int a, int b, int c, int d, void *p, int count, int e, int f, int g, int h,
@@ -122,7 +122,7 @@ void SNDI_Delete(void *p)
     SNDMEMI_free(p);
 }
 
-void MIX_create(Setup_80272EC4 *setup)
+void MIX_create(SndMixerSetup_t *setup)
 {
     int i;
 
@@ -256,7 +256,7 @@ void MIX_playinit(int index, int type, int mode, int a, int b, void *data, int c
         table = 2;
     }
     if (sndmix.m18[kind][table] != 0) {
-        record->m48 = (Node_80279D90 *)SNDMEMI_allocz(sndmix.m60[kind][table]);
+        record->m48 = (SndFilterNode_t *)SNDMEMI_allocz(sndmix.m60[kind][table]);
         params.m0 = a;
         params.m4 = b;
         params.m8 = c;
@@ -277,7 +277,7 @@ void MIX_playinit(int index, int type, int mode, int a, int b, void *data, int c
         if (mode != 0) {
             index = -1;
         }
-        record->m4C = (Node_80279D90 *)SNDMEMI_allocz(6196);
+        record->m4C = (SndFilterNode_t *)SNDMEMI_allocz(6196);
         record->m4C->m4 = 0;
         record->m4C->m18 = 200;
         record->m4C->m1A = slot;
@@ -312,7 +312,7 @@ void MIXI_stop(int index)
 void MIX_stop(int index)
 {
     SndMixVoice_t *record = &sndmix.m1DC[index];
-    Node_80279D90 *next;
+    SndFilterNode_t *next;
     int i;
 
     for (i = 0; i < Snd::gMaxFxBuses; i++) {

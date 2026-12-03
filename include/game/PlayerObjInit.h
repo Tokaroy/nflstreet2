@@ -17,7 +17,7 @@ struct PlayerObjInit_t {
 
 /* Full creation record built by PlyrObjsCreatePlayers: the PlayerObjInit_t header,
    model ids, a name and the 53 FMCAPPORT values read by PlyrRenderInitPlayer. */
-struct Creation_8003D378 {
+struct PlyrObjsCreateInfo_t {
     PlayerObjInit_t mInit;
     int mUnknown1C;
     PlayerHeadIds_t mUnknown20;

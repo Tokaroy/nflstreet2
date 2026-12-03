@@ -1,6 +1,6 @@
 /* In-game HUD event wrappers: each function posts one UI event (0x800000xx) to the in-game UI instance, driving the two GameBreaker meter halves and level, the Player/Points score table, per-player text popups in team colour, and two per-side on/off indicators. */
 #include <string.h>
-#include "game/Entry_80219044.h"
+#include "game/UISTextEntry.h"
 #include "game/HudEvents.h"
 #include "game/UISProcessHint.h"
 
@@ -12,8 +12,8 @@ struct HudPopupPlayer_t {
 
 extern "C" {
 extern void *gUISMainInfo;
-extern const float lbl_803ED6A4;
-extern const float lbl_803ED6A8;
+extern const float gGamebreakerLevel1Frac;
+extern const float gGamebreakerLevel2Frac;
 
 int GamebreakerGetReadyId(int a);
 unsigned char GameRestartIsInProgress(void);
@@ -28,15 +28,15 @@ int HudLookupColor(int key, unsigned char *pRed, unsigned char *pGreen, unsigned
 static unsigned char _Hud_abEvent31Shown[4] = { 0 };
 static unsigned char _Hud_abEvent3DShown[4] = { 0 };
 
-static Entry_80219044 _Hud_aScoreHeaderEntry[2];
+static UISTextEntry_t _Hud_aScoreHeaderEntry[2];
 static char _Hud_aScoreHeaderText[2][32];
-static Entry_80219044 _Hud_aScoreNameEntry[6];
+static UISTextEntry_t _Hud_aScoreNameEntry[6];
 static char _Hud_aScoreNameText[6][32];
-static Entry_80219044 _Hud_aScoreValueEntry[6];
+static UISTextEntry_t _Hud_aScoreValueEntry[6];
 static char _Hud_aScoreValueText[6][32];
-static Entry_80219044 _Hud_aScoreExtraEntry[6];
+static UISTextEntry_t _Hud_aScoreExtraEntry[6];
 static char _Hud_aScoreExtraText[6][32];
-static Entry_80219044 _Hud_PopupEntry;
+static UISTextEntry_t _Hud_PopupEntry;
 static char _Hud_aPopupText[80];
 
 static const int _Hud_aiTeamColorIndex[4] = { 0, 1, 7, 3 };
@@ -81,12 +81,12 @@ extern "C" void HudSetGameBreakerMeter(int a, float t, int b, int direct)
     float second;
 
     args[0].i = a;
-    if (t <= lbl_803ED6A4) {
-        first = t / lbl_803ED6A4;
+    if (t <= gGamebreakerLevel1Frac) {
+        first = t / gGamebreakerLevel1Frac;
         second = 0.0f;
     } else {
         first = 1.0f;
-        second = (t - lbl_803ED6A4) / (lbl_803ED6A8 - lbl_803ED6A4);
+        second = (t - gGamebreakerLevel1Frac) / (gGamebreakerLevel2Frac - gGamebreakerLevel1Frac);
     }
 
     args[1].f = first;

@@ -5,13 +5,13 @@
 void MIX_sethighpass(int index, int value)
 {
     SndMixVoice_t *record = &sndmix.m1DC[index];
-    Node_80279D90 *node;
-    Params_80279D0C params;
+    SndFilterNode_t *node;
+    SndHpfParams_t params;
 
     if (value > 0) {
         node = record->m58;
         if (node == 0) {
-            record->m58 = (Node_80279D90 *)SNDMEMI_allocz(88);
+            record->m58 = (SndFilterNode_t *)SNDMEMI_allocz(88);
             record->m58->m4 = 0;
             record->m58->m18 = 80;
             record->m58->m1A = 0;
