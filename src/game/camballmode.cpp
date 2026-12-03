@@ -1,23 +1,22 @@
-/* Start and stop of the ball-following camera mode. */
+/* Start and stop of the ball-following camera mode, and its mode record. */
 
-struct CamBallCamera_t {
-    char mPad00[0xDC];
-    void (*mUnknownDC)(CamBallCamera_t *pCamera, int msg);
-};
+#include "game/cammain.h"
 
 static unsigned char _CamBall_bActive = 0;
 
 extern "C" {
-void CamBallMsgFunc(CamBallCamera_t *pCamera, int msg);
+void CamBallMsgFunc(GameCamera_t *pCamera, int msg, int arg);
 
-void CamBallInit(CamBallCamera_t *pCamera)
+void CamBallInit(GameCamera_t *pCamera, CameraDesc_t *pDesc)
 {
     pCamera->mUnknownDC = CamBallMsgFunc;
     _CamBall_bActive = 1;
 }
 
-void CamBallUninit(CamBallCamera_t *pCamera)
+void CamBallUninit(GameCamera_t *pCamera)
 {
     _CamBall_bActive = 0;
 }
 }
+
+CamMode_t CamBallMode = { CamBallInit, CamBallUninit, 0 };

@@ -70,7 +70,7 @@ extern CamPlayMode_t CamPresetMode;
 extern CamPlayMode_t CamCurveMode;
 extern CamPlayMode_t gCamReplayMode;
 extern CamPlayMode_t gCamShotMode;
-extern "C" CamPlayMode_t lbl_802DCF80;
+extern CamPlayMode_t CamBallMode;
 static CamPlayView_t _CamPlay_aaViews[12][6] = {
     {
         {{0.0f, -12.0f, 3.5f}, {0xCAAAAB, 0, 0}, 5},
@@ -199,7 +199,7 @@ static CamPlayDef_t _CamPlay_aDefs[18] = {
      {0.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 0.0f}},
     {_CamPlay_aaViews[0], &CamPresetMode, 6.0f, {-9.0f, 9.0f}, {{-45.0f, 45.0f}, {-45.0f, 45.0f}},
      {0.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 0.0f}},
-    {_CamPlay_aaViews[0], &lbl_802DCF80, 6.0f, {-9.0f, 9.0f}, {{-45.0f, 45.0f}, {-45.0f, 45.0f}},
+    {_CamPlay_aaViews[0], &CamBallMode, 6.0f, {-9.0f, 9.0f}, {{-45.0f, 45.0f}, {-45.0f, 45.0f}},
      {0.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 0.0f}},
     {_CamPlay_aaViews[0], &gCamReplayMode, 6.0f, {-9.0f, 9.0f}, {{-45.0f, 45.0f}, {-45.0f, 45.0f}},
      {0.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 0.0f}},

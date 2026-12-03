@@ -63,9 +63,12 @@ extern "C" int PATHI_serviceaction(PathEvent_t *event, PathAction_t *action)
                         (operand >> 12) & 15, (operand >> 8) & 15, (operand >> 4) & 15, &info);
                 else
                     action->mBits4.complete = 1;
-            } else if (wait <= (int)(Path::IPathToReal::realimp->GetMilliseconds() - event->mActionStartedAt)) {
-                action->mHalves.high = -1;
-                action->mBits4.complete = 1;
+            } else {
+                lhs = Path::IPathToReal::realimp->GetMilliseconds() - event->mActionStartedAt;
+                if (wait <= lhs) {
+                    action->mHalves.high = -1;
+                    action->mBits4.complete = 1;
+                }
             }
             break;
         }

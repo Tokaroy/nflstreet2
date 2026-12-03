@@ -183,9 +183,12 @@ void FontLLUploadPalettes(void **ppTlut0, void **ppTlut1, void **ppTlut2)
     unsigned int i;
     unsigned int j;
 
-    for (i = 0; i < levels; i++) {
-        _LLFontOutsideOutlinePal[i] = ((i * 0xFF / (levels - 1)) << 8) | 0xFF;
-    }
+    // FAKEMATCH: the do-while(0) around the first loop only raises its intensity giv's allocation weight (holdout draft).
+    do {
+        for (i = 0; i < levels; i++) {
+            _LLFontOutsideOutlinePal[i] = ((i * 0xFF / (levels - 1)) << 8) | 0xFF;
+        }
+    } while (0);
     for (; i < 16; i++) {
         _LLFontOutsideOutlinePal[i] = 0xFFFF;
     }

@@ -1,4 +1,6 @@
-/* Skeleton joint chains: build a chain between two joints, pose it and clamp joint angles. */
+/* Character inverse kinematics (IK): builds a joint chain on a skeleton, bends the chain so its end
+   reaches a target point (cyclic coordinate descent, with optional joint-angle limits) and turns a
+   chain's last joint, such as a player's head, to look at a point. */
 
 #include "engine/skeleton.h"
 #include "engine/MemAlloc.h"
@@ -35,13 +37,13 @@ typedef struct CharIKResult_t {
     short mBone;
 } CharIKResult_t;
 
-extern unsigned char lbl_803EBBD8;
-extern unsigned char lbl_803EBBD9;
-extern float lbl_803EBBDC;
-extern float lbl_803EBBE0;
-extern float lbl_803EBBE4;
-extern float lbl_802F489C[3];
-extern float lbl_802F48A8[3];
+static float _CharIK_aForwardAxis[3] = {0.0f, 0.0f, 1.0f};
+static float _CharIK_aUpAxis[3] = {0.0f, 1.0f, 0.0f};
+static unsigned char _CharIK_bApplyAngles = 1;
+static unsigned char _CharIK_bUseLimits = 0;
+static float _CharIK_fLookSideRange = 1.5f;
+static float _CharIK_fLookMinForward = 0.2f;
+static float _CharIK_fLookMaxUp = 0.5f;
 
 int MathArcCos(float x);
 void QuatMultiply(float *pDst, float *pA, float *pB);
@@ -98,11 +100,12 @@ static inline void _CharIKGetMatrixPos(float *pPos, float *pMatrix)
     pPos[2] = pMatrix[11];
 }
 
+// FAKEMATCH: reverse store order keeps the destination out of a stwu update form (holdout draft).
 static inline void _CharIKSetAngles(int *pDst, int *pSrc)
 {
-    pDst[0] = pSrc[0];
-    pDst[1] = pSrc[1];
     pDst[2] = pSrc[2];
+    pDst[1] = pSrc[1];
+    pDst[0] = pSrc[0];
 }
 
 void CharIKSolveCCD(CharIKChain_t *pChain, CharIKResult_t *pResult, SkelPose_t *pInst,
@@ -143,7 +146,8 @@ void CharIKSolveCCD(CharIKChain_t *pChain, CharIKResult_t *pResult, SkelPose_t *
         CharIKBuildChainMatrices(pChain, pChain->mStart, pChain->mEnd, angles, mats);
         _CharIKGetMatrixPos(endPos, mats[pChain->mEnd]);
         for (; i >= pChain->mStart; i--) {
-            bone = pChain->mpLinks[i].mBone;
+            CharIKLink_t *pLink = &pChain->mpLinks[i];
+            bone = pLink->mBone;
             _CharIKGetMatrixPos(jointPos, mats[i]);
             Vec3Sub(toEnd, endPos, jointPos);
             Vec3Sub(toTarget, pTarget, jointPos);
@@ -165,13 +169,14 @@ void CharIKSolveCCD(CharIKChain_t *pChain, CharIKResult_t *pResult, SkelPose_t *
                 rot[2] = (euler.mUnknown8 << 8) >> 8;
                 pRest = &pSkel->mRest[bone];
                 pLimit = &pLimits[bone];
-                if (lbl_803EBBD9) {
+                if (_CharIK_bUseLimits) {
                     CharIKClampAngle(pLimit->mRange[0], pRest->x, &rot[0]);
                     CharIKClampAngle(pLimit->mRange[1], pRest->y, &rot[1]);
                     CharIKClampAngle(pLimit->mRange[2], pRest->z, &rot[2]);
                 }
-                if (lbl_803EBBD8) {
-                    _CharIKSetAngles(angles[bone], rot);
+                if (_CharIK_bApplyAngles) {
+                    // FAKEMATCH: do-while(0) only splits the write-back for register allocation (holdout draft).
+                    do { _CharIKSetAngles(angles[bone], rot); } while (0);
                 }
                 MatLoad(mats[i - 1]);
                 MatTranslate(pSkel->mPos[bone]);
@@ -241,7 +246,7 @@ void CharIKSolveLookAt(CharIKChain_t *pChain, CharIKResult_t *pResult, SkelPose_
     MatPush();
     _CharIKRotate(pAngles[bone].x, pAngles[bone].y, pAngles[bone].z);
     MatStore(joint);
-    Vec3Mat33Mul(up, lbl_802F48A8);
+    Vec3Mat33Mul(up, _CharIK_aUpAxis);
     MatPop();
     up[0] = 0.0f;
     Vec3Normalize(up, up);
@@ -251,16 +256,16 @@ void CharIKSolveLookAt(CharIKChain_t *pChain, CharIKResult_t *pResult, SkelPose_
     Vec3Mat33Mul(dir, dir);
     MatPop();
     Vec3RotateZYX(dir, dir, 0, 0, *pYaw);
-    if (!(dir[2] >= lbl_803EBBE0)) {
+    if (!(dir[2] >= _CharIK_fLookMinForward)) {
         d = __builtin_fabs(dir[0]);
-        dir[2] = !(d >= lbl_803EBBDC) ? 1.0f - d : lbl_803EBBE0;
+        dir[2] = !(d >= _CharIK_fLookSideRange) ? 1.0f - d : _CharIK_fLookMinForward;
     }
-    if (!(dir[1] <= lbl_803EBBE4)) {
-        dir[1] = lbl_803EBBE4;
+    if (!(dir[1] <= _CharIK_fLookMaxUp)) {
+        dir[1] = _CharIK_fLookMaxUp;
     }
     Vec3RotateZYX(dir, dir, 0, 0, -*pYaw);
     Vec3Normalize(dir, dir);
-    if (!(Vec3DotProduct(lbl_802F489C, dir) >= 0.9999f)) {
+    if (!(Vec3DotProduct(_CharIK_aForwardAxis, dir) >= 0.9999f)) {
         Vec3CrossProduct(side, fwd, dir);
         Vec3CrossProduct(up, dir, side);
         MatMakeUnitMatrix(rot);
@@ -326,5 +331,5 @@ CharIKChain_t *CharIKCreateChain(Skel_t *pSkel, int start, int end, int type)
 
 void CharIKEnableLimits(unsigned char enable)
 {
-    lbl_803EBBD9 = enable;
+    _CharIK_bUseLimits = enable;
 }

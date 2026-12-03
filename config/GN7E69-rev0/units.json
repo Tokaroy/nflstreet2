@@ -793,10 +793,6 @@
       "address": "0x80089E70",
       "evidence": "evidence.tsv function and name rows for the registered FEPlyrPoseTransitions.cpp holdout; event slot 214 in src/game/GamePhase.cpp points to the original code."
     },
-    "PlyrAlignMoveToTarget": {
-      "address": "0x800E2FE4",
-      "evidence": "evidence.tsv function and name rows for the PlyrAlignApproach.cpp holdout, called by PlyrAlignUpdate in src/game/PlyrTackle.cpp."
-    },
     "_f_bss": {
       "address": "0x803064C0",
       "evidence": "Linker-defined start of .bss: __start forms it with lis/ori at 0x80003134-0x80003164 and passes the span to memset; no object storage claimed."
@@ -1408,20 +1404,26 @@
     },
     {
       "source": "src/engine/Memory.c",
-      "profile": "engine_c_holdouts",
-      "evidence": "evidence.tsv unit row 0x801D134C-0x801D34C4 (src/engine/Memory.c), its compiler, type, source-form and function rows; linked with holdouts (owner ruling of 2026-11-20): 38 of 39 functions exact, the holdout _ShortenBlock keeps the original bytes (MemInitHeap exact since wave m1 lane m1c). It links its 52-byte .sdata run 0x803EBCC4-0x803EBCF8 (the fifteen _Mem_* state objects, NASCAR 2005 names, their data rows); the strings stay external at their original addresses. Its .bss _Mem_pAddrToHeap 0x80384BC0-0x80384CC0 is linked from the compiled object and its COMMON lock _Mem_Crit 0x803E92AC-0x803E92CC is placed by the storage map (their data rows; COMMON ruling (a) of #1329).",
+      "profile": "engine_c",
+      "evidence": "evidence.tsv unit row 0x801D134C-0x801D34C4 (src/engine/Memory.c), its compiler, type, source-form and function rows; all 39 functions exact and linked (_ShortenBlock, the last holdout, exact in the single-holdout round of 2026-12-03 with its FAKEMATCH source-form row). It links its 52-byte .sdata run 0x803EBCC4-0x803EBCF8 (the fifteen _Mem_* state objects, NASCAR 2005 names, their data rows), its .rodata strings 0x802AF628-0x802AFCA0 and its .data kind-name table pKind 0x802F7B30-0x802F7B40 (their data rows; the strings and the table of the heap printers and checkers that SN's linker strips, listed in link_roots.discarded, linker row Memory.c stripped heap printers and checkers). Its .bss _Mem_pAddrToHeap 0x80384BC0-0x80384CC0 is linked from the compiled object and its COMMON lock _Mem_Crit 0x803E92AC-0x803E92CC is placed by the storage map (their data rows; COMMON ruling (a) of #1329).",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x801D134C",
-          "end": "0x801D177C"
+          "end": "0x801D34C4"
         },
         {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x801D18A0",
-          "end": "0x801D34C4"
+          "section": ".rodata",
+          "placement": ".data3",
+          "start": "0x802AF628",
+          "end": "0x802AFCA0"
+        },
+        {
+          "section": ".data",
+          "placement": ".data4",
+          "start": "0x802F7B30",
+          "end": "0x802F7B40"
         },
         {
           "section": ".sdata",
@@ -1436,14 +1438,10 @@
           "end": "0x80384CC0"
         }
       ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "_ShortenBlock",
-            "evidence": "evidence.tsv source-form 0x801D177C-0x801D18A0"
-          }
-        ],
-        "evidence": "round-3 lane-6 merge notes (PR #1452 holdouts table): src/engine/Memory.c holds out fn_801D177C, fn_801D18A0, fn_801D1C14, fn_801D2130 and fn_801D2478 (fn_801D2478, MemCustomHeap, exact since #1492; fn_801D2130 named MemInitHeap in round 5 lane 3 and exact since wave m1 lane m1c; _ShortenBlock remains)."
+      "link_roots": {
+        "symbols": ["MemInit", "MemShutdown", "MemInitHeap", "MemCustomHeap", "MemShutdownHeap", "MemCheckSentinelAll", "MemHeapBreakdown", "MemHeapActive", "MemFindUnusedHeap", "MemSetDefaultHeap", "MemGetDefaultHeap", "MemGetHeapStart", "MemGetLargestFree", "MemCheckSentinel", "MemAllocMem", "MemHAllocMem", "MemFree", "MemHReallocMem", "MemReallocMem", "MemGetSizeByAddr", "MemCopy", "MemSetGroupLabel", "MemPushGroupLabel", "MemPopGroupLabel", "MemGetGroupLabelByAddr"],
+        "discarded": ["_PrintInfo", "_PrintBlock", "_PrintFree2", "_PrintFree", "_MemCheckSentinelAll", "_MemCheckSentinel", "_MemHeapBreakdown", "MemDebugSetup", "MemPrintHeapStatistics", "MemPrintGroupStatistics"],
+        "evidence": "evidence.tsv linker row Memory.c stripped heap printers and checkers"
       },
       "storage": [
         {
@@ -2830,13 +2828,13 @@
     },
     {
       "source": "src/game/PlyrAlignApproach.cpp",
-      "profile": "game_cpp_holdouts",
-      "evidence": "evidence.tsv provisional unit row 0x800E2FE4-0x800E3A34, its literal rows and documented leading holdout. The exact lane routine and the full native literal pool link.",
+      "profile": "game_cpp",
+      "evidence": "evidence.tsv unit row 0x800E2FE4-0x800E3A34 (src/game/PlyrAlignApproach.cpp), its compiler and source-form rows, the exact function rows and the data rows for .rodata 0x8029DB28-0x8029DB70 and .sdata 0x803EAD38-0x803EAD4C; both functions exact and the whole file linked.",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
-          "start": "0x800E36DC",
+          "start": "0x800E2FE4",
           "end": "0x800E3A34"
         },
         {
@@ -2844,17 +2842,14 @@
           "placement": ".data3",
           "start": "0x8029DB28",
           "end": "0x8029DB70"
+        },
+        {
+          "section": ".sdata",
+          "placement": ".data5",
+          "start": "0x803EAD38",
+          "end": "0x803EAD4C"
         }
-      ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "PlyrAlignMoveToTarget",
-            "evidence": "evidence.tsv source-form 0x800E2FE4-0x800E36DC"
-          }
-        ],
-        "evidence": "merge notes of the pull request linking the exact player alignment lane routine"
-      }
+      ]
     },
     {
       "source": "src/game/PlayerPathHelpers.cpp",
@@ -11873,13 +11868,19 @@
     {
       "source": "src/game/camballmode.cpp",
       "profile": "game_cpp",
-      "evidence": "evidence.tsv unit row 0x801422C8-0x801422EC (src/game/camballmode.cpp) and its data, compiler and source-form rows.",
+      "evidence": "evidence.tsv unit row 0x801422C8-0x801422EC (src/game/camballmode.cpp) and its data, compiler and source-form rows; .data 0x802DCF80-0x802DCF8C is the mode record CamBallMode.",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x801422C8",
           "end": "0x801422EC"
+        },
+        {
+          "section": ".data",
+          "placement": ".data4",
+          "start": "0x802DCF80",
+          "end": "0x802DCF8C"
         },
         {
           "section": ".sdata",
@@ -28443,7 +28444,7 @@
     {
       "source": "src/engine/charik.c",
       "profile": "engine_c_holdouts",
-      "evidence": "evidence.tsv unit row of src/engine/charik.c (0x801C3EFC-0x801C4960) and the data rows of its whole data sections; linked with holdouts (owner ruling of 2026-11-20): 6 of 7 functions exact, the 1 holdout keeps the original bytes.",
+      "evidence": "evidence.tsv unit row of src/engine/charik.c (0x801C3EFC-0x801C4960) and the data rows of its data sections (.rodata 0x802AF0F0-0x802AF100, .data 0x802F489C-0x802F48B4, .sdata 0x803EBBD8-0x803EBBE8); linked with holdouts (owner ruling of 2026-11-20): 6 of 7 functions exact, the 1 holdout keeps the original bytes.",
       "sections": [
         {
           "section": ".text",
@@ -28462,6 +28463,18 @@
           "placement": ".data3",
           "start": "0x802AF0F0",
           "end": "0x802AF100"
+        },
+        {
+          "section": ".data",
+          "placement": ".data4",
+          "start": "0x802F489C",
+          "end": "0x802F48B4"
+        },
+        {
+          "section": ".sdata",
+          "placement": ".data5",
+          "start": "0x803EBBD8",
+          "end": "0x803EBBE8"
         }
       ],
       "holdouts": {
@@ -28706,7 +28719,7 @@
     {
       "source": "src/engine/spchpick.c",
       "profile": "speech_cxx_holdouts",
-      "evidence": "evidence.tsv provisional spchpick.c unit 0x801AF75C-0x801B1A3C; all67 functions and all32 initialized/1280 BSS bytes reconstructed. Two documented holdouts (iSPCH_ChooseSamples, iSPCH_MakeSampleRequests) retain original code; all other code links through the existing owner-approved named profile.",
+      "evidence": "evidence.tsv provisional spchpick.c unit 0x801AF75C-0x801B1A3C; all67 functions and all32 initialized/1280 BSS bytes reconstructed. One documented holdout (iSPCH_MakeSampleRequests) retains original code (iSPCH_ChooseSamples is exact since wave m1 lane m1d, 2026-11-28); all other code links through the existing owner-approved named profile.",
       "sections": [
         {
           "section": ".text",

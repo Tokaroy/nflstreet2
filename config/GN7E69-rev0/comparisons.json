@@ -9052,32 +9052,6 @@
       ]
     },
     {
-      "source": "src/game/PlyrAlignApproach.cpp",
-      "profile": "game_cpp",
-      "evidence": "evidence.tsv provisional unit row 0x800E2FE4-0x800E3A34, its exact literal extent and HOLDOUT source-form row 0x800E2FE4-0x800E36DC. The approach-command routine is the sole comparison. Its code stays original while the lane routine and full native literal pool link from source.",
-      "sections": [
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800E2FE4",
-          "end": "0x800E3A34"
-        },
-        {
-          "section": ".rodata",
-          "placement": ".data3",
-          "start": "0x8029DB28",
-          "end": "0x8029DB70"
-        }
-      ],
-      "functions": [
-        {
-          "symbol": "PlyrAlignMoveToTarget",
-          "start": "0x800E2FE4",
-          "end": "0x800E36DC"
-        }
-      ]
-    },
-    {
       "source": "src/game/PlyrObjs.cpp",
       "profile": "game_cpp",
       "evidence": "evidence.tsv unit row 0x8003BA00-0x8003E214 (src/game/PlyrObjs.cpp), projected geometry and resource group rows. The source is linked with holdouts (units.json); the three non-exact functions stay registered here as its partials.",
@@ -19979,7 +19953,7 @@
     {
       "source": "src/engine/spchpick.c",
       "profile": "speech_cxx",
-      "evidence": "Complete spchpick.c reconstructed and named. Two full partial bodies keep their original providers in the linked file and remain measured with the existing speech_cxx profile; units.json links every exact function and whole native data through speech_cxx_holdouts. Each partial has a HOLDOUT source-form row.",
+      "evidence": "Complete spchpick.c reconstructed and named. One full partial body (iSPCH_MakeSampleRequests) keeps its original provider in the linked file and remains measured with the existing speech_cxx profile; units.json links every exact function and whole native data through speech_cxx_holdouts. The partial has a HOLDOUT source-form row.",
       "sections": [
         {
           "section": ".text",
@@ -20481,228 +20455,6 @@
       ],
       "discarded": [
         "PSysRenderCalcParticleFrame"
-      ]
-    },
-    {
-      "source": "src/engine/Memory.c",
-      "profile": "engine_c",
-      "evidence": "evidence.tsv unit, source-form, compiler and type rows 0x801D134C-0x801D34C4 (src/engine/Memory.c) and its function rows. The file is linked with holdouts (units.json); these comparisons register the two holdouts as partials and keep the exact functions measured. The file defines its .sdata state run 0x803EBCC4-0x803EBCF8 (_Mem_heapCreatedByLib through _Mem_HeapBreakdown, data rows) and the 16-entry address table 0x80384BC0 (.bss _Mem_pAddrToHeap, data row 0x80384BC0-0x80384CC0); the lock 0x803E92AC and the strings 0x802AF628/0x802AF9A4/0x802AF9B0/0x802AF9BC stay external; no .rodata or .data is emitted.",
-      "sections": [
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x801D134C",
-          "end": "0x801D34C4"
-        },
-        {
-          "section": ".sdata",
-          "placement": ".data5",
-          "start": "0x803EBCC4",
-          "end": "0x803EBCF8"
-        },
-        {
-          "section": ".bss",
-          "placement": ".bss",
-          "start": "0x80384BC0",
-          "end": "0x80384CC0"
-        }
-      ],
-      "functions": [
-        {
-          "symbol": "_FindHeapByIdent",
-          "start": "0x801D134C",
-          "end": "0x801D13A4"
-        },
-        {
-          "symbol": "_FindHeapByAddr",
-          "start": "0x801D13A4",
-          "end": "0x801D1474"
-        },
-        {
-          "symbol": "_BuildHeapAddrTable",
-          "start": "0x801D1474",
-          "end": "0x801D1588"
-        },
-        {
-          "symbol": "_FreeListInsert",
-          "start": "0x801D1588",
-          "end": "0x801D1620"
-        },
-        {
-          "symbol": "_FreeListDelete",
-          "start": "0x801D1620",
-          "end": "0x801D177C"
-        },
-        {
-          "symbol": "_ShortenBlock",
-          "start": "0x801D177C",
-          "end": "0x801D18A0"
-        },
-        {
-          "symbol": "_SplitBlock",
-          "start": "0x801D18A0",
-          "end": "0x801D1ACC"
-        },
-        {
-          "symbol": "_FindAndSplit",
-          "start": "0x801D1ACC",
-          "end": "0x801D1B64"
-        },
-        {
-          "symbol": "_FindAndSplitHead",
-          "start": "0x801D1B64",
-          "end": "0x801D1C14"
-        },
-        {
-          "symbol": "_SplitBlockTail",
-          "start": "0x801D1C14",
-          "end": "0x801D1E30"
-        },
-        {
-          "symbol": "_FindAndSplitTail",
-          "start": "0x801D1E30",
-          "end": "0x801D1ED8"
-        },
-        {
-          "symbol": "_DebugSetup",
-          "start": "0x801D1ED8",
-          "end": "0x801D2050"
-        },
-        {
-          "symbol": "_PrintDefault",
-          "start": "0x801D2050",
-          "end": "0x801D2054"
-        },
-        {
-          "symbol": "MemInit",
-          "start": "0x801D2054",
-          "end": "0x801D20C8"
-        },
-        {
-          "symbol": "MemShutdown",
-          "start": "0x801D20C8",
-          "end": "0x801D2130"
-        },
-        {
-          "symbol": "MemInitHeap",
-          "start": "0x801D2130",
-          "end": "0x801D2478"
-        },
-        {
-          "symbol": "MemCustomHeap",
-          "start": "0x801D2478",
-          "end": "0x801D2570"
-        },
-        {
-          "symbol": "MemShutdownHeap",
-          "start": "0x801D2570",
-          "end": "0x801D2694"
-        },
-        {
-          "symbol": "MemCheckSentinelAll",
-          "start": "0x801D2694",
-          "end": "0x801D26C4"
-        },
-        {
-          "symbol": "MemHeapBreakdown",
-          "start": "0x801D26C4",
-          "end": "0x801D2700"
-        },
-        {
-          "symbol": "MemHeapActive",
-          "start": "0x801D2700",
-          "end": "0x801D2730"
-        },
-        {
-          "symbol": "MemFindUnusedHeap",
-          "start": "0x801D2730",
-          "end": "0x801D277C"
-        },
-        {
-          "symbol": "MemSetDefaultHeap",
-          "start": "0x801D277C",
-          "end": "0x801D27A0"
-        },
-        {
-          "symbol": "MemGetDefaultHeap",
-          "start": "0x801D27A0",
-          "end": "0x801D27B8"
-        },
-        {
-          "symbol": "MemGetHeapStart",
-          "start": "0x801D27B8",
-          "end": "0x801D27F4"
-        },
-        {
-          "symbol": "MemGetLargestFree",
-          "start": "0x801D27F4",
-          "end": "0x801D2874"
-        },
-        {
-          "symbol": "MemCheckSentinel",
-          "start": "0x801D2874",
-          "end": "0x801D28A8"
-        },
-        {
-          "symbol": "_MemAllocInternal",
-          "start": "0x801D28A8",
-          "end": "0x801D2B7C"
-        },
-        {
-          "symbol": "MemAllocMem",
-          "start": "0x801D2B7C",
-          "end": "0x801D2BB0"
-        },
-        {
-          "symbol": "MemHAllocMem",
-          "start": "0x801D2BB0",
-          "end": "0x801D2BD0"
-        },
-        {
-          "symbol": "MemFree",
-          "start": "0x801D2BD0",
-          "end": "0x801D2E5C"
-        },
-        {
-          "symbol": "MemHReallocMem",
-          "start": "0x801D2E5C",
-          "end": "0x801D310C"
-        },
-        {
-          "symbol": "MemReallocMem",
-          "start": "0x801D310C",
-          "end": "0x801D3148"
-        },
-        {
-          "symbol": "MemGetSizeByAddr",
-          "start": "0x801D3148",
-          "end": "0x801D31F0"
-        },
-        {
-          "symbol": "MemCopy",
-          "start": "0x801D31F0",
-          "end": "0x801D3318"
-        },
-        {
-          "symbol": "MemSetGroupLabel",
-          "start": "0x801D3318",
-          "end": "0x801D339C"
-        },
-        {
-          "symbol": "MemPushGroupLabel",
-          "start": "0x801D339C",
-          "end": "0x801D342C"
-        },
-        {
-          "symbol": "MemPopGroupLabel",
-          "start": "0x801D342C",
-          "end": "0x801D3470"
-        },
-        {
-          "symbol": "MemGetGroupLabelByAddr",
-          "start": "0x801D3470",
-          "end": "0x801D34C4"
-        }
       ]
     },
     {
@@ -21642,7 +21394,7 @@
     {
       "source": "src/engine/charik.c",
       "profile": "engine_c",
-      "evidence": "evidence.tsv provisional unit row 0x801C3EFC-0x801C4960 (src/engine/charik.c), its compiler and type rows, exact function rows and the exact data row for its .rodata 0x802AF0F0-0x802AF100. Draft comparisons only; the solver switches 0x803EBBD8/0x803EBBD9, the .sdata tuning floats 0x803EBBDC-0x803EBBE4, the axis vectors 0x802F489C/0x802F48A8 and the matrix, vector and quaternion helpers stay external; original assembly remains linked.",
+      "evidence": "evidence.tsv provisional unit row 0x801C3EFC-0x801C4960 (src/engine/charik.c), its compiler and type rows, exact function rows and the exact data row for its .rodata 0x802AF0F0-0x802AF100. The file defines its .data axis vectors 0x802F489C-0x802F48B4 and its .sdata switches and look-at limits 0x803EBBD8-0x803EBBE8 (evidence.tsv data rows); the matrix, vector and quaternion helpers stay external. CharIKSolveCCD is the one holdout and keeps its original bytes.",
       "sections": [
         {
           "section": ".text",
@@ -21655,6 +21407,18 @@
           "placement": ".data3",
           "start": "0x802AF0F0",
           "end": "0x802AF100"
+        },
+        {
+          "section": ".data",
+          "placement": ".data4",
+          "start": "0x802F489C",
+          "end": "0x802F48B4"
+        },
+        {
+          "section": ".sdata",
+          "placement": ".data5",
+          "start": "0x803EBBD8",
+          "end": "0x803EBBE8"
         }
       ],
       "functions": [
@@ -21793,7 +21557,7 @@
     {
       "source": "src/engine/pathaction.c",
       "profile": "path_cxx",
-      "evidence": "Complete named file; documented holdouts remain measured under path_cxx. units.json links every exact function and whole native data through existing path_cxx_holdouts. Provisional file edges retained; see unit and HOLDOUT source-form rows.",
+      "evidence": "Complete named file; its one documented holdout, PATHI_serviceaction, remains measured under path_cxx. units.json links every exact function and whole native data through existing path_cxx_holdouts. Provisional file edges retained; see unit and HOLDOUT source-form rows.",
       "sections": [
         {
           "section": ".text",
