@@ -464,19 +464,7 @@
       "include_dirs": [
         "include/libc"
       ],
-      "evidence": "evidence.tsv sndvd.c native data sections/compiler row. Whole-file existing -O2 -G0 plus -fdata-sections emits each explicitly zero-initialized state object as its ordinary separate native data section, matching nine evidenced original addresses without a derived-object COMMON map or padding. Original initializer spelling/flags are not recovered. All12 code bodies must retain native bytes and relocation destinations."
-    },
-    "sndvd_native_c_holdouts": {
-      "flags": [
-        "-O2",
-        "-G0",
-        "-fdata-sections",
-        "-ffunction-sections"
-      ],
-      "include_dirs": [
-        "include/libc"
-      ],
-      "evidence": "evidence.tsv sndvd.c source forms: sndvd_native_c plus the named whole-file function-sections holdout mechanism. No COMMON storage map, kept_locals or per-function options. DECOMP_COMPARE only guards two input-section directives for existing hardware assembly; all state definitions are identical in both builds."
+      "evidence": "evidence.tsv sndvd.c native data sections/compiler row. Whole-file existing -O2 -G0 plus -fdata-sections emits each explicitly zero-initialized state object as its ordinary separate native data section, matching nine evidenced original addresses without a derived-object COMMON map or padding. Original initializer spelling/flags are not recovered. All 12 code bodies compile exact."
     },
     "proview_native_c": {
       "flags": [
@@ -644,10 +632,6 @@
     "_Handoff_auTurnDirections": {
       "address": "0x803EADE8",
       "evidence": "evidence.tsv data and name rows for 0x803EADE8 (original .sdata used by the TurnToPlayPickDirection holdout; storage is unclaimed)."
-    },
-    "_TDbIOReadTableNew": {
-      "address": "0x801FB0F8",
-      "evidence": "evidence.tsv function/name rows at0x801FB0F8; complete measured comparison in its original file; original target code remains linked."
     },
     "T3DB_Lexer_Number": {
       "address": "0x80200DD4",
@@ -15291,7 +15275,7 @@
     {
       "source": "src/engine/memcardmgr.c",
       "profile": "engine_c_holdouts",
-      "evidence": "evidence.tsv unit row 0x801D5D30-0x801D86B4 (src/engine/memcardmgr.c), its compiler, function and name rows and the exact data rows of its .rodata 0x802AFEC8-0x802AFF40, .data 0x802F7B64-0x802F7BA0, .sdata 0x803EBD00-0x803EBD44, .sbss 0x803ECF10-0x803ECF1C and .bss 0x80398DE0-0x80399100; linked with holdouts (owner ruling of 2026-11-20): 64 exact functions and all of the file's data linked, the holdouts MemCardMgrUpdate and MemCardMgrGetFileSize keep the original bytes (MemCardMgrEnablePolling and MemCardMgrFormatDate promoted in round 6).",
+      "evidence": "evidence.tsv unit row 0x801D5D30-0x801D86B4 (src/engine/memcardmgr.c), its compiler, function and name rows and the exact data rows of its .rodata 0x802AFEC8-0x802AFF40, .data 0x802F7B64-0x802F7BA0, .sdata 0x803EBD00-0x803EBD44, .sbss 0x803ECF10-0x803ECF1C and .bss 0x80398DE0-0x80399100; linked with holdouts (owner ruling of 2026-11-20): 65 exact functions and all of the file's data linked, the holdout MemCardMgrUpdate keeps the original bytes (MemCardMgrEnablePolling and MemCardMgrFormatDate promoted in round 6, MemCardMgrGetFileSize in the close lanes of 2026-12-02).",
       "sections": [
         {
           "section": ".text",
@@ -15303,12 +15287,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x801D83F0",
-          "end": "0x801D8618"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x801D8658",
           "end": "0x801D86B4"
         },
         {
@@ -15347,13 +15325,9 @@
           {
             "function": "MemCardMgrUpdate",
             "evidence": "evidence.tsv source-form 0x801D6F58-0x801D83F0"
-          },
-          {
-            "function": "MemCardMgrGetFileSize",
-            "evidence": "evidence.tsv source-form 0x801D8618-0x801D8658"
           }
         ],
-        "evidence": "w2f merge notes (PR body holdout table, wave w2 lane w2f): src/engine/memcardmgr.c holds out MemCardMgrEnablePolling (was fn_801D654C), MemCardMgrUpdate, MemCardMgrFormatDate and MemCardMgrGetFileSize (was fn_801D8618); round 6 promoted MemCardMgrEnablePolling and MemCardMgrFormatDate, leaving MemCardMgrUpdate and MemCardMgrGetFileSize."
+        "evidence": "w2f merge notes (PR body holdout table, wave w2 lane w2f): src/engine/memcardmgr.c holds out MemCardMgrEnablePolling (was fn_801D654C), MemCardMgrUpdate, MemCardMgrFormatDate and MemCardMgrGetFileSize (was fn_801D8618); round 6 promoted MemCardMgrEnablePolling and MemCardMgrFormatDate and the close lanes of 2026-12-02 MemCardMgrGetFileSize, leaving MemCardMgrUpdate."
       }
     },
     {
@@ -20836,19 +20810,13 @@
     },
     {
       "source": "src/engine/t3db_io.c",
-      "profile": "engine_c_fastmath_holdouts",
-      "evidence": "evidence.tsv unit row of src/engine/t3db_io.c and its function, name, compiler and source-form rows; linked with holdouts (owner ruling of 2026-11-20): every function exact except the holdouts, whose ranges keep the original bytes and stay registered partials in comparisons.json; every data section the file compiles is linked whole.",
+      "profile": "engine_c_fastmath",
+      "evidence": "evidence.tsv unit row of src/engine/t3db_io.c and its function, name, compiler and source-form rows; every function exact and linked; every data section the file compiles is linked whole.",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x801FA870",
-          "end": "0x801FB0F8"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x801FB5C0",
           "end": "0x801FC9D4"
         },
         {
@@ -20857,16 +20825,7 @@
           "start": "0x802F9548",
           "end": "0x802F9948"
         }
-      ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "_TDbIOReadTableNew",
-            "evidence": "evidence.tsv source-form 0x801FB0F8-0x801FB5C0"
-          }
-        ],
-        "evidence": "x1b merge notes (swarm x1 tracking table): src/engine/t3db_io.c holds out _TDbIOReadTableNew."
-      }
+      ]
     },
     {
       "source": "src/engine/T3DB_Lexer.c",
@@ -27585,19 +27544,13 @@
     },
     {
       "source": "src/engine/sndvd.c",
-      "profile": "sndvd_native_c_holdouts",
-      "evidence": "evidence.tsv sndvd.c whole unit, native data sections, labeled hardware-assembly input sections and DSIHandler HOLDOUT. Eleven exact functions956bytes and complete82native data bytes link. All9state objects have identical definitions in both builds; ordinary -fdata-sections maps every native section whole, with no COMMON/storage map, data omission or fake padding. Full628-byte handler stays original/partial.",
+      "profile": "sndvd_native_c",
+      "evidence": "evidence.tsv sndvd.c whole unit, native data sections and DSIHandler source forms. All twelve functions (1584 bytes) are exact and link in one run with the complete 82 native data bytes. All 9 state objects use ordinary -fdata-sections, so every native section maps whole, with no COMMON/storage map, data omission or fake padding.",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x801ADDB4",
-          "end": "0x801AE018"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x801AE28C",
           "end": "0x801AE3E4"
         },
         {
@@ -27660,16 +27613,7 @@
           "start": "0x802CC651",
           "end": "0x802CC652"
         }
-      ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "DSIHandler",
-            "evidence": "evidence.tsv source-form 0x801AE018-0x801AE28C"
-          }
-        ],
-        "evidence": "Full628-byte command handler retains original code after natural source/profile forms and RTL investigation; no instruction workaround is retained."
-      }
+      ]
     },
     {
       "source": "src/engine/proview.c",
@@ -29042,19 +28986,13 @@
     },
     {
       "source": "src/engine/sprintf.c",
-      "profile": "engine_c_holdouts",
-      "evidence": "evidence.tsv provisional unit row 0x801C20F0-0x801C2EB4 (src/engine/sprintf.c), its engine_c compiler row, function and name rows and the exact data row for its .rodata 0x802AF018-0x802AF058; linked with holdouts (owner ruling of 2026-11-20): _WriteInt (r6 lane 4, FAKEMATCH source-form row 0x801C20F0), _WriteHex, _WriteString, vsnprintf (wave m1 lane m1c, FAKEMATCH source-form row 0x801C289C), snprintf and sprintf exact and linked with the whole .rodata, _WriteFloat exact since wave g1 lane g1d (2026-12-01), the holdout _WriteSci keeps the original bytes. Callers name snprintf and sprintf (wave r1 lane r1b caller rename).",
+      "profile": "engine_c",
+      "evidence": "evidence.tsv provisional unit row 0x801C20F0-0x801C2EB4 (src/engine/sprintf.c), its engine_c compiler row, function and name rows and the exact data row for its .rodata 0x802AF018-0x802AF058; all eight functions exact and linked with the whole .rodata: _WriteInt (r6 lane 4, FAKEMATCH source-form row 0x801C20F0), _WriteHex, _WriteString, vsnprintf (wave m1 lane m1c, FAKEMATCH source-form row 0x801C289C), snprintf and sprintf, _WriteFloat exact since wave g1 lane g1d (2026-12-01) and _WriteSci exact since the close lanes of 2026-12-02 (its source-form row). Callers name snprintf and sprintf (wave r1 lane r1b caller rename).",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x801C20F0",
-          "end": "0x801C2428"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x801C2728",
           "end": "0x801C2EB4"
         },
         {
@@ -29063,16 +29001,7 @@
           "start": "0x802AF018",
           "end": "0x802AF058"
         }
-      ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "_WriteSci",
-            "evidence": "evidence.tsv source-form 0x801C2428-0x801C2728"
-          }
-        ],
-        "evidence": "e2b HOLDOUT rows (wave e2 lane e2b, PR #1465) and r1b merge notes: src/engine/sprintf.c holds out _WriteSci (_WriteInt linked in r6 lane 4, vsnprintf in wave m1 lane m1c, _WriteFloat in wave g1 lane g1d)."
-      }
+      ]
     },
     {
       "source": "src/game/InGameModules.cpp",

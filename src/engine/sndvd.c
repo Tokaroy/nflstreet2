@@ -10,6 +10,9 @@
 #define DI_CR (*(volatile u32 *)0xCC00601C)
 #define DI_IMMBUF (*(volatile u32 *)0xCC006020)
 
+/* Release-style assertion form. */
+#define SNDVD_ASSERT(e) do { } while (0)
+
 int g_hDVD = 0;
 
 int g_nDvdAudioCfg = 0;
@@ -82,12 +85,7 @@ u32 CheckSeekOffset(int offset)
     return 0;
 }
 
-// FAKEMATCH: Give the hand-written exception symbols separate input sections
-// for whole-function retention; comparisons keep the contiguous exception block.
 asm(
-#ifndef DECOMP_COMPARE
-    ".section .text.DSIExcHandler,\"ax\"\n"
-#endif
     ".globl DSIExcHandler\n"
     ".type DSIExcHandler,@function\n"
     "DSIExcHandler:\n"
@@ -134,9 +132,6 @@ asm(
     "\tb DSIentry\n"
     ".size DSIExcHandler,.-DSIExcHandler\n"
     "\n"
-#ifndef DECOMP_COMPARE
-    ".section .text.DSIHandlerZeroEntry,\"ax\"\n"
-#endif
     ".globl DSIHandlerZeroEntry\n"
     ".type DSIHandlerZeroEntry,@function\n"
     "DSIHandlerZeroEntry:\n"
@@ -183,6 +178,8 @@ void DSIHandler(int unused, OSContext *context, u32 dsisr, u32 dar)
             }
             if (g_nDvdError)
                 ForceDvdDeIrq();
+            // FAKEMATCH: compiled-out assert; its empty do-while keeps this error call apart from the default arm's identical call tail
+            SNDVD_ASSERT(g_nDvdError == 0);
             break;
         case 0xE000:
             DI_IMMBUF = g_nDvdError;
@@ -210,8 +207,12 @@ void DSIHandler(int unused, OSContext *context, u32 dsisr, u32 dar)
         DisDvdBP();
         *(u32 *)addr = context->gpr[(insn >> 21) & 0x1F];
         EnaDvdBP();
+        // FAKEMATCH: dead increment of the unused loop counter; the empty block boundary gives context r29 and offset r28
+        if (context) i++;
     }
     context->srr0 += 4;
+    // FAKEMATCH: compiled-out assert; its empty do-while keeps the context argument copy after the srr0 update
+    SNDVD_ASSERT(context->srr0 != 0);
     OSLoadContext(context);
 }
 

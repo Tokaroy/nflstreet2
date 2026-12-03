@@ -135,11 +135,13 @@ static char *_WriteSci(float value, char *pOut, char *pEnd, int width, int preci
         exponent = -exponent;
     }
     if (precision) {
-        length = 6 + negative + precision;
+        length = precision + 6 + negative;
     } else {
         length = negative + 5;
     }
     width -= length;
+    // FAKEMATCH: dead self-increment of length; the block boundary keeps the width subtraction apart from the pad test
+    if (length) length++;
     while (width > 0 && pOut < pEnd) {
         *pOut++ = ' ';
     }
@@ -161,16 +163,20 @@ static char *_WriteSci(float value, char *pOut, char *pEnd, int width, int preci
     if (pOut + 4 < pEnd) {
         *pOut++ = 'e' + caseOffset;
         *pOut++ = expNegative ? '-' : '+';
-        *pOut++ = exponent / 10 + '0';
-        *pOut++ = exponent % 10 + '0';
+        digit = exponent / 10;
+        *pOut++ = digit + '0';
+        exponent -= digit * 10;
+        *pOut++ = exponent + '0';
     } else if (pOut < pEnd) {
         *pOut++ = 'e' + caseOffset;
         if (pOut < pEnd) {
             *pOut++ = expNegative ? '-' : '+';
+            digit = exponent / 10;
             if (pOut < pEnd) {
-                *pOut++ = exponent / 10 + '0';
+                *pOut++ = digit + '0';
+                exponent -= digit * 10;
                 if (pOut < pEnd) {
-                    *pOut++ = exponent % 10 + '0';
+                    *pOut++ = exponent + '0';
                 }
             }
         }

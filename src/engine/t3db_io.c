@@ -316,6 +316,7 @@ int _TDbIOReadTableNew(TDbDatabase_t *pDb, TDbIOTableHdr_t *pHdr, int id,
     unsigned char pad[8];
     int i;
     int err;
+    int dummy = 0;
 
     _TDbMemNotify(2, (int)pDb->mId, id);
     err = TDbExtMemAlloc(pDb->mHeap, pHdr->mColumnCount * sizeof(TDbColumn_t) + 0x4C, &pTable);
@@ -355,12 +356,15 @@ int _TDbIOReadTableNew(TDbDatabase_t *pDb, TDbIOTableHdr_t *pHdr, int id,
                 if ((pTable->mFlags & 0x60) && err == 0 && pTable->mExtraSize != 0) {
                     err = TDbExtMemAlloc(pDb->mHeap, pTable->mExtraSize, &pTable->mExtraData);
                     if (err == 0) {
-                        int readStatus = _TDbIOReadBuffer(pStream, pTable->mExtraData, pTable->mExtraSize);
-                        if (readStatus != 0) {
-                            err = readStatus;
+                        err = _TDbIOReadBuffer(pStream, pTable->mExtraData, pTable->mExtraSize);
+                        // FAKEMATCH: a never-taken increment of an unused local splits the status copy from its test.
+                        if (dummy != 0) {
+                            dummy++;
+                        }
+                        // FAKEMATCH: complement the status and zero so the test stays apart from the cleanup tests.
+                        if (~(unsigned int)err != ~0U) {
                             goto freeExtraData;
                         }
-                        err = readStatus;
                         if (pTable->mExtraSize & 7) {
                             err = pStream->mDevice->mSeek(pStream->mHandle, 8 - (pTable->mExtraSize & 7));
                             memset(pad, 0, sizeof(pad));
@@ -368,7 +372,7 @@ int _TDbIOReadTableNew(TDbDatabase_t *pDb, TDbIOTableHdr_t *pHdr, int id,
                             pStream->mCrcA = _TDbIOCRC32(pad, 8 - (pTable->mExtraSize & 7), pStream->mCrcA);
                             pStream->mCrcB = _TDbIOCRC32(pad, 8 - (pTable->mExtraSize & 7), pStream->mCrcB);
                         }
-                        /* FAKEMATCH: complement the status and zero to keep the two cleanup tests separate. */
+                        // FAKEMATCH: complement the status and zero to keep the two cleanup tests separate.
                         if (~(unsigned int)err != ~0U) {
                         freeExtraData:
                             TDbExtMemFree(pDb->mHeap, pTable->mExtraData, pTable->mExtraSize);

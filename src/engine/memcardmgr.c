@@ -1559,6 +1559,9 @@ int MemCardMgrGetFileSize(int unused, int dataSize, int headerSize)
     } else {
         total = size / 0x2000 * 0x2000;
     }
+    // FAKEMATCH: dead store; its use of size keeps size the copy's canonical register in cse,
+    // so the exact-multiple arm keeps the target's separate mr r3,r9 / cmpwi r3,0.
+    dataSize = size;
     return total;
 }
 

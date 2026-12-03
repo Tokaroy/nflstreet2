@@ -20279,86 +20279,6 @@
       ]
     },
     {
-      "source": "src/engine/sndvd.c",
-      "profile": "sndvd_native_c",
-      "evidence": "evidence.tsv sndvd.c whole unit, native data sections, labeled hardware-assembly input sections and DSIHandler HOLDOUT. Eleven exact functions956bytes and complete82native data bytes link. All9state objects have identical definitions in both builds; ordinary -fdata-sections maps every native section whole, with no COMMON/storage map, data omission or fake padding. Full628-byte handler stays original/partial.",
-      "sections": [
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x801ADDB4",
-          "end": "0x801AE3E4"
-        },
-        {
-          "section": ".rodata",
-          "placement": ".data3",
-          "start": "0x802AEA00",
-          "end": "0x802AEA18"
-        },
-        {
-          "section": ".data.g_hDVD",
-          "placement": ".data4",
-          "start": "0x802CC5E0",
-          "end": "0x802CC5E4"
-        },
-        {
-          "section": ".data.g_nDvdAudioCfg",
-          "placement": ".data4",
-          "start": "0x802CC600",
-          "end": "0x802CC604"
-        },
-        {
-          "section": ".data.g_aBuffer",
-          "placement": ".data4",
-          "start": "0x802CC620",
-          "end": "0x802CC640"
-        },
-        {
-          "section": ".data.g_nDvdError",
-          "placement": ".data4",
-          "start": "0x802CC640",
-          "end": "0x802CC644"
-        },
-        {
-          "section": ".data.g_nDvdCurrOffset",
-          "placement": ".data4",
-          "start": "0x802CC644",
-          "end": "0x802CC648"
-        },
-        {
-          "section": ".data.g_nDvdReadLength",
-          "placement": ".data4",
-          "start": "0x802CC648",
-          "end": "0x802CC64C"
-        },
-        {
-          "section": ".data.g_nBaseOffset",
-          "placement": ".data4",
-          "start": "0x802CC64C",
-          "end": "0x802CC650"
-        },
-        {
-          "section": ".data.g_nEmuState",
-          "placement": ".data4",
-          "start": "0x802CC650",
-          "end": "0x802CC651"
-        },
-        {
-          "section": ".data.g_nLidState",
-          "placement": ".data4",
-          "start": "0x802CC651",
-          "end": "0x802CC652"
-        }
-      ],
-      "functions": [
-        {
-          "symbol": "DSIHandler",
-          "start": "0x801AE018",
-          "end": "0x801AE28C"
-        }
-      ]
-    },
-    {
       "source": "src/engine/animtran.c",
       "profile": "engine_c_fastmath",
       "evidence": "evidence.tsv unit row 0x801BE82C-0x801BF090 (src/engine/animtran.c, animtran.c), function rows, data row 0x802AEE68-0x802AEEA8 and compiler row engine_c_fastmath. Comparison only; original bytes stay linked.",
@@ -20602,102 +20522,6 @@
           "symbol": "UISStackProcess",
           "start": "0x8021A45C",
           "end": "0x8021C5EC"
-        }
-      ]
-    },
-    {
-      "source": "src/engine/t3db_io.c",
-      "profile": "engine_c_fastmath",
-      "evidence": "evidence.tsv whole-file unit, function, data, type and source-form rows; complete bodies compared at full original extents under the unchanged engine_c_fastmath profile. Remaining partials stay measured and their original bytes linked.",
-      "sections": [
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x801FA870",
-          "end": "0x801FC9D4"
-        },
-        {
-          "section": ".data",
-          "placement": ".data4",
-          "start": "0x802F9548",
-          "end": "0x802F9948"
-        }
-      ],
-      "functions": [
-        {
-          "symbol": "_TDbIOInitCRCTable",
-          "start": "0x801FA870",
-          "end": "0x801FA8C8"
-        },
-        {
-          "symbol": "_TDbIOWriteBuffer",
-          "start": "0x801FA8C8",
-          "end": "0x801FA964"
-        },
-        {
-          "symbol": "_TDbIOReadBuffer",
-          "start": "0x801FA964",
-          "end": "0x801FAA00"
-        },
-        {
-          "symbol": "_TDbIODatabaseSaveSize",
-          "start": "0x801FAA00",
-          "end": "0x801FAAF8"
-        },
-        {
-          "symbol": "_TDbIOReadTableAppend",
-          "start": "0x801FAAF8",
-          "end": "0x801FAEDC"
-        },
-        {
-          "symbol": "_TDbIOReadTableRow",
-          "start": "0x801FAEDC",
-          "end": "0x801FB0F8"
-        },
-        {
-          "symbol": "_TDbIOReadTableNew",
-          "start": "0x801FB0F8",
-          "end": "0x801FB5C0"
-        },
-        {
-          "symbol": "_TDbIOReadIndex",
-          "start": "0x801FB5C0",
-          "end": "0x801FB9D0"
-        },
-        {
-          "symbol": "_TDbIOReadExprNode",
-          "start": "0x801FB9D0",
-          "end": "0x801FBAC4"
-        },
-        {
-          "symbol": "_TDbIOWriteExprNode",
-          "start": "0x801FBAC4",
-          "end": "0x801FBC2C"
-        },
-        {
-          "symbol": "_TDbIOWriteIndex",
-          "start": "0x801FBC2C",
-          "end": "0x801FBD2C"
-        },
-        {
-          "symbol": "_TDbIOWriteTable",
-          "start": "0x801FBD2C",
-          "end": "0x801FBFEC"
-        },
-        {
-          "symbol": "_TDbIOLoadDatabase",
-          "start": "0x801FBFEC",
-          "end": "0x801FC5FC"
-        },
-        {
-          "symbol": "_TDbIOSaveDatabase",
-          "start": "0x801FC5FC",
-          "end": "0x801FC950"
-        },
-        {
-          "symbol": "_TDbIOCRC32",
-          "start": "0x801FC950",
-          "end": "0x801FC9D4"
         }
       ]
     },
@@ -21642,7 +21466,7 @@
     {
       "source": "src/engine/memcardmgr.c",
       "profile": "engine_c",
-      "evidence": "evidence.tsv compiler row 0x801D5D30-0x801D86B4 (src/engine/memcardmgr.c) and its function rows. Comparisons of every function of the file; the file is linked with holdouts (units.json), its strings, .data, .sdata, .sbss and .bss defined in the source; MemCardMgrUpdate (the 5272-byte card state machine) is drafted and held out with MemCardMgrGetFileSize (MemCardMgrEnablePolling and MemCardMgrFormatDate exact and linked since round 6).",
+      "evidence": "evidence.tsv compiler row 0x801D5D30-0x801D86B4 (src/engine/memcardmgr.c) and its function rows. Comparisons of every function of the file; the file is linked with holdouts (units.json), its strings, .data, .sdata, .sbss and .bss defined in the source; MemCardMgrUpdate (the 5272-byte card state machine) is drafted and held out (MemCardMgrEnablePolling and MemCardMgrFormatDate exact and linked since round 6, MemCardMgrGetFileSize since the close lanes of 2026-12-02).",
       "sections": [
         {
           "section": ".text",
@@ -24733,62 +24557,6 @@
           "symbol": "_TDbQryColStats",
           "start": "0x8020B094",
           "end": "0x8020B564"
-        }
-      ]
-    },
-    {
-      "source": "src/engine/sprintf.c",
-      "profile": "engine_c",
-      "evidence": "evidence.tsv provisional unit row 0x801C20F0-0x801C2EB4 (src/engine/sprintf.c, renamed from the neutral cu_801C20F0.c), its compiler row and function rows and the exact data row for its .rodata 0x802AF018-0x802AF058. Draft comparisons only; original assembly remains linked.",
-      "sections": [
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x801C20F0",
-          "end": "0x801C2EB4"
-        },
-        {
-          "section": ".rodata",
-          "placement": ".data3",
-          "start": "0x802AF018",
-          "end": "0x802AF058"
-        }
-      ],
-      "functions": [
-        {
-          "symbol": "_WriteFloat",
-          "start": "0x801C21D0",
-          "end": "0x801C2428"
-        },
-        {
-          "symbol": "_WriteSci",
-          "start": "0x801C2428",
-          "end": "0x801C2728"
-        },
-        {
-          "symbol": "_WriteHex",
-          "start": "0x801C2728",
-          "end": "0x801C27D0"
-        },
-        {
-          "symbol": "_WriteString",
-          "start": "0x801C27D0",
-          "end": "0x801C289C"
-        },
-        {
-          "symbol": "vsnprintf",
-          "start": "0x801C289C",
-          "end": "0x801C2D88"
-        },
-        {
-          "symbol": "snprintf",
-          "start": "0x801C2D88",
-          "end": "0x801C2E18"
-        },
-        {
-          "symbol": "sprintf",
-          "start": "0x801C2E18",
-          "end": "0x801C2EB4"
         }
       ]
     },
