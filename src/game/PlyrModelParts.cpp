@@ -35,7 +35,7 @@ extern "C" {
 
 unsigned char *PlaTexCacheGetTexture(int player, int slot);
 void TMModelRemapClusters(void *, void *);
-void fn_80233CF0(void *pInstance, void *pModel, void *p);
+void ModelLodBindData(void *pInstance, void *pModel, void *p);
 
 void PlyrModelLodClear(PlyrModelLodView *pInstance)
 {
@@ -44,7 +44,7 @@ void PlyrModelLodClear(PlyrModelLodView *pInstance)
 
 void PlyrModelLodInit(PlyrModelLodView *pInstance, PlyrModelLodView *pSource, void *p)
 {
-    fn_80233CF0(pInstance, pSource->mpUnknown18, p);
+    ModelLodBindData(pInstance, pSource->mpUnknown18, p);
 }
 
 void PlyrModelLodBindSkeleton(PlyrModelLodView *pInstance, void *p)

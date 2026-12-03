@@ -110,7 +110,7 @@ int PlyrObjsDrawTrails();
 void PlayerObjAddObjType(int, int, int);
 void PlyrRenderSetHideFlagged(int);
 int PlaModelGetPart(int, int);
-void fn_80234A14(void *, int);
+void ModelPacketSetDirty(void *, int);
 void PlyrRenderNewFrame();
 void PlyrObjsInitStateTables(int);
 void PlyrStatesRegister(int, int);
@@ -1034,7 +1034,7 @@ void PlyrObjsSetBodyType(int index, int value) {
     value = 2;
   object->mUnknown1016 = value;
   object->mUnknown1020 = PlaModelGetPart(0, value);
-  fn_80234A14(&object->mBytes992[172], 1);
+  ModelPacketSetDirty(&object->mBytes992[172], 1);
 }
 void PlyrObjsDrawShadows() {
   PlyrRenderNewFrame();

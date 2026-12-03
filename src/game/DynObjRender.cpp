@@ -7,7 +7,7 @@
 #include "game/GameVpt.h"
 #include "game/PlyrInfo.h"
 #include "engine/texfile.h"
-#include "game/Object_80233EAC.h"
+#include "engine/llmodel.h"
 #include "game/LightTracker.h"
 #include "game/UVScroll.h"
 #include <string.h>
@@ -72,22 +72,22 @@ void TMModelRemapMaterials(void *, void *); void TMModelRemapClusters(void *, vo
 void TMModelAllocChannels(void *); void TMModelFreeChannels(void *);
 void TMMaterialListAllocDefs(void *, void *); void TMMaterialListFree(void *);
 void TMMaterialListSelect(void *, int); void TMMaterialBindClut(unsigned int, int);
-void TMRenderBindModel(Object_8023417C *); void TMRenderBindClusterObj(void *);
+void TMRenderBindModel(ModelLodModel_t *); void TMRenderBindClusterObj(void *);
 void TMRenderBindTexture(int, int, unsigned char *);
 void TMRenderBindMaterialList(void *); void TMRenderSetBlendMode(int);
 void TMRenderGeomSkinAll(void); void TMRenderGeomList(void *, int); void TMRenderGeomAll(void);
 void TMTexLibLoad(DynObjTexLib *, int); void TMTexLibUnload(DynObjTexLib *);
 void TMTexLibRegistryReset(void); void TMTexLibRegister(const char *, DynObjTexLib *);
 int TMTexLibGetClut(DynObjTexLib *, unsigned int, int);
-void fn_80233BB8(void *, int, int); void fn_80233BDC(void *, void *); void fn_80233BD8(void *);
-void fn_80233CBC(void *, int, int); void fn_802337D4(void *, void *, void *, unsigned int);
-void fn_80234A30(DynObjPacket *, int); void fn_80234A90(DynObjPacket *);
-void fn_80234A94(DynObjPacket *, DynObjContext *);
-void fn_80234AFC(void *); void fn_80234B1C(void *); void fn_80234B20(void *, Mtx44, Mtx44);
-int fn_80234B80(void *); void fn_80234DC4(void *, int); void fn_80234DC8(void *, unsigned int);
-void fn_80234B88(DynObjPacket *); void fn_80234BF4(void *, DynObjPacket *, int);
-void fn_80234CA4(DynObjPacket *, void *); void fn_80234CF0(DynObjPacket *, int, DynObjContext *);
-void fn_80234DC0(DynObjPacket *, int); unsigned int fn_80234D4C(float *, void *, void *, void *);
+void ModelClusterInit(void *, int, int); void ModelClusterSetSkeleton(void *, void *); void ModelClusterFree(void *);
+void ModelSwapSetState(void *, int, int); void ModelClusterBuildMatrices(void *, void *, void *, unsigned int);
+void ModelPacketInit(DynObjPacket *, int); void ModelPacketFree(DynObjPacket *);
+void ModelPacketSetModel(DynObjPacket *, DynObjContext *);
+void ModelDrawContextInit(void *); void ModelDrawContextBegin(void *); void ModelDrawContextSetMatrix(void *, Mtx44, Mtx44);
+int ModelDrawContextFinish(void *); void ModelDrawContextSetMode(void *, int); void ModelDrawContextSetClipFlags(void *, unsigned int);
+void ModelPacketUpdateGeomList(DynObjPacket *); void ModelPacketDraw(void *, DynObjPacket *, int);
+void ModelPacketSetClusterObj(DynObjPacket *, void *); void ModelPacketSetMaterialList(DynObjPacket *, int, DynObjContext *);
+void ModelPacketSetMode(DynObjPacket *, int); unsigned int ModelProjectBBox(float *, void *, void *, void *);
 void Vec3Mat33Mul(void *, void *); void Vec3Normalize(void *, void *); float Vec3DotProduct(void *, void *);
 int ObjParseGetString(int, const char *, char *, int); void ObjParseRewind(int);
 int ObjParseFindPath(int, const char *); int ObjParseFindChild(int, const char *);
@@ -122,13 +122,13 @@ int DynObjDraw(DynObj *p, int arg)
     MatPop(); MatTranslate(&p->mUnknown4); MatRotQuat(&p->mUnknown18);
     MatRotX(0x400000); MatTranslate(&p->mUnknownB4); MatRotY(p->mUnknownCC);
     MatStore(m2); TMXform(0,m2); TMXformSelect(0);
-    unsigned int flags=fn_80234D4C(_DynObj_afCullBox,m1,0,0);
+    unsigned int flags=ModelProjectBBox(_DynObj_afCullBox,m1,0,0);
     if(DynObjIsFacingAway(p)) flags|=0x3F;
     p->mUnknown138=0;
     if(!(flags&0x3F)) {
-        fn_80234AFC(work); fn_80234DC8(work,flags&0xF2000); fn_80234B1C(work);
-        fn_80234B20(work,m1,0); fn_80234B80(work); fn_80234DC4(work,0);
-        if(!ReplayIsShowing(gpReplay)) fn_80233CBC(&s->mUnknownC.mUnknown10[4],0,p->mUnknown13C);
+        ModelDrawContextInit(work); ModelDrawContextSetClipFlags(work,flags&0xF2000); ModelDrawContextBegin(work);
+        ModelDrawContextSetMatrix(work,m1,0); ModelDrawContextFinish(work); ModelDrawContextSetMode(work,0);
+        if(!ReplayIsShowing(gpReplay)) ModelSwapSetState(&s->mUnknownC.mUnknown10[4],0,p->mUnknown13C);
         if(p->mUnknown140) {
             Vec3_t delta;
             void *viewport=VptManagerGetCurrentCamera(GameVpt::GetViewport());
@@ -144,13 +144,13 @@ int DynObjDraw(DynObj *p, int arg)
         if(enabled) {
             if(p->mpUnknown130) {
                 if(model->mpUnknown8->mpUnknown0->mUnknown11&8) {
-                    TMRenderBindMaterialList(s->mUnknownC.mpUnknownE8); fn_80234B88(&s->mUnknownC);
+                    TMRenderBindMaterialList(s->mUnknownC.mpUnknownE8); ModelPacketUpdateGeomList(&s->mUnknownC);
                     if(!p->mUnknown138) {
                         p->mUnknown138=1;
                         if(!s->mUnknownC.mpUnknownC->mUnknown1C) TMModelAllocChannels(s->mUnknownC.mpUnknownC);
-                        TMRenderBindModel(reinterpret_cast<Object_8023417C *>(model));
+                        TMRenderBindModel(reinterpret_cast<ModelLodModel_t *>(model));
                         TMRenderBindClusterObj(s->mUnknownC.mpUnknownE0); MatPush(); MatMakeUnit();
-                        fn_802337D4(model,s->mUnknownFC,p->mpUnknownDC,0);
+                        ModelClusterBuildMatrices(model,s->mUnknownFC,p->mpUnknownDC,0);
                         MatPop(); TMRenderGeomSkinAll();
                     }
                     GXSetCurrentMtx(GX_PNMTX0);GXLoadPosMtxImm(m2,GX_PNMTX0);GXLoadNrmMtxImm(m2,GX_PNMTX0);
@@ -161,10 +161,10 @@ int DynObjDraw(DynObj *p, int arg)
                         s->mUnknown4.mpUnknown4->mpUnknown0->mpUnknown10->mpUnknown4-=p->mUnknownFC*40;
                     } else TMRenderGeomList(s->mUnknownC.mUnknown60,s->mUnknownC.mUnknown5C);
                 } else {
-                    p->mUnknown138=1;fn_802337D4(s->mUnknownC.mpUnknownC,s->mUnknownFC,p->mpUnknownDC,0);
-                    fn_80234BF4(work,&s->mUnknownC,0);
+                    p->mUnknown138=1;ModelClusterBuildMatrices(s->mUnknownC.mpUnknownC,s->mUnknownFC,p->mpUnknownDC,0);
+                    ModelPacketDraw(work,&s->mUnknownC,0);
                 }
-            } else fn_80234BF4(work,&s->mUnknownC,0);
+            } else ModelPacketDraw(work,&s->mUnknownC,0);
         }
     }
     MatPop(); if(p->mpUnknown1E0)DynObjDrawChild(p->mpUnknown1E0,arg);
@@ -254,14 +254,14 @@ void DynObjRenderInit(void *data,int handle,DynObj *p)
     }
     TMTexLibRegistryReset();TMTexLibRegister("model",&s->mpUnknown0->mUnknown14C);
     TMMaterialListAllocDefs(&s->mUnknown4,s->mpUnknown0->mpUnknown148);TMTexLibRegistryReset();
-    if(strstr(p->mUnknown158,"CROWDGROUP"))fn_80234A30(&s->mUnknownC,0x80);else fn_80234A30(&s->mUnknownC,0x40);
-    fn_80234CF0(&s->mUnknownC,0,&s->mUnknown4);fn_80234DC0(&s->mUnknownC,8);
-    fn_80234A94(&s->mUnknownC,&s->mpUnknown0->mUnknown4);
+    if(strstr(p->mUnknown158,"CROWDGROUP"))ModelPacketInit(&s->mUnknownC,0x80);else ModelPacketInit(&s->mUnknownC,0x40);
+    ModelPacketSetMaterialList(&s->mUnknownC,0,&s->mUnknown4);ModelPacketSetMode(&s->mUnknownC,8);
+    ModelPacketSetModel(&s->mUnknownC,&s->mpUnknown0->mUnknown4);
     if(skel) {
         TMModelRemapClusters(&s->mpUnknown0->mUnknown4,skel->mpUnknown0);
-        fn_80233BB8(s->mUnknownFC,0x100,1);fn_80233BDC(s->mUnknownFC,skel->mpUnknown0);
-        fn_80234CA4(&s->mUnknownC,s->mUnknownFC);
-    } else fn_80233BB8(s->mUnknownFC,0,1);
+        ModelClusterInit(s->mUnknownFC,0x100,1);ModelClusterSetSkeleton(s->mUnknownFC,skel->mpUnknown0);
+        ModelPacketSetClusterObj(&s->mUnknownC,s->mUnknownFC);
+    } else ModelClusterInit(s->mUnknownFC,0,1);
     DynObjSetPartState(p,0,0);p->mUnknownE8.mWord=1;
     if(ObjParseGetString(handle,"tideEnvMapRef",name,256))p->mUnknownE8.mWord=2;
     p->mUnknown14=DynObjDraw;LightTrackerReset(&s->mUnknown108);
@@ -269,7 +269,7 @@ void DynObjRenderInit(void *data,int handle,DynObj *p)
 void DynObjRenderShutdown(DynObj *p)
 {
     DynObjInstance *s=p->mpUnknown12C;
-    TMMaterialListFree(&s->mUnknown4);fn_80233BD8(s->mUnknownFC);fn_80234A90(&s->mUnknownC);
+    TMMaterialListFree(&s->mUnknown4);ModelClusterFree(s->mUnknownFC);ModelPacketFree(&s->mUnknownC);
     if(s->mUnknownC.mpUnknownC->mUnknown1C)TMModelFreeChannels(s->mUnknownC.mpUnknownC);
     s->mpUnknown0->mUnknown138--;
     if(s->mpUnknown0->mUnknown138<=0) {
@@ -323,19 +323,19 @@ int DynObjDrawChild(DynObjChild *p,int arg)
     MatTranslate(&p->mpUnknown50->mUnknownB4);MatRotY(p->mpUnknown50->mUnknownCC);MatStore(m1);
     MatPop();MatPush();MatTranslate(&p->mUnknown30);MatRotQuat(&p->mUnknown3C);
     MatRotX(0x400000);MatTranslate(&p->mpUnknown50->mUnknownB4);MatRotY(p->mpUnknown50->mUnknownCC);MatStore(m2);
-    unsigned int flags=fn_80234D4C(_DynObj_afCullBox,m1,0,0);if(DynObjChildIsFacingAway(p))flags|=0x3F;
+    unsigned int flags=ModelProjectBBox(_DynObj_afCullBox,m1,0,0);if(DynObjChildIsFacingAway(p))flags|=0x3F;
     if(!(flags&0x3F)) {
-        fn_80234AFC(work);fn_80234DC8(work,flags&0xF2000);fn_80234B1C(work);fn_80234B20(work,m1,0);
-        fn_80234B80(work);fn_80234DC4(work,0);s->mUnknownC.mUnknown5C=1;
+        ModelDrawContextInit(work);ModelDrawContextSetClipFlags(work,flags&0xF2000);ModelDrawContextBegin(work);ModelDrawContextSetMatrix(work,m1,0);
+        ModelDrawContextFinish(work);ModelDrawContextSetMode(work,0);s->mUnknownC.mUnknown5C=1;
         unsigned int enabled=ReplayIsShowing(gpReplay)?(p->mpUnknown50->mUnknownE8.mBytes[3]&4):(p->mpUnknown50->mUnknownE8.mBytes[3]&1);
         if(enabled) {
             if(model->mpUnknown8->mpUnknown0->mUnknown11&8) {
-                fn_80234B88(&s->mUnknownC);TMRenderBindMaterialList(s->mUnknownC.mpUnknownE8);
+                ModelPacketUpdateGeomList(&s->mUnknownC);TMRenderBindMaterialList(s->mUnknownC.mpUnknownE8);
                 if(!p->mpUnknown50->mUnknown138) {
                     p->mpUnknown50->mUnknown138=1;
                     if(!s->mUnknownC.mpUnknownC->mUnknown1C)TMModelAllocChannels(s->mUnknownC.mpUnknownC);
-                    TMRenderBindModel(reinterpret_cast<Object_8023417C *>(model));TMRenderBindClusterObj(s->mUnknownC.mpUnknownE0);
-                    MatPush();MatMakeUnit();fn_802337D4(model,s->mUnknownFC,p->mpUnknown50->mpUnknownDC,0);
+                    TMRenderBindModel(reinterpret_cast<ModelLodModel_t *>(model));TMRenderBindClusterObj(s->mUnknownC.mpUnknownE0);
+                    MatPush();MatMakeUnit();ModelClusterBuildMatrices(model,s->mUnknownFC,p->mpUnknown50->mpUnknownDC,0);
                     MatPop();TMRenderGeomSkinAll();GXSetNumTexGens(1);GXSetNumTevStages(1);GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
                 }
                 GXSetCurrentMtx(GX_PNMTX0);GXLoadPosMtxImm(m2,GX_PNMTX0);GXLoadNrmMtxImm(m2,GX_PNMTX0);
@@ -348,9 +348,9 @@ int DynObjDrawChild(DynObjChild *p,int arg)
             } else {
                 if(!p->mpUnknown50->mUnknown138) {
                     MatLoad(m2);p->mpUnknown50->mUnknown138=1;
-                    fn_802337D4(s->mUnknownC.mpUnknownC,s->mUnknownFC,p->mpUnknown50->mpUnknownDC,0);
+                    ModelClusterBuildMatrices(s->mUnknownC.mpUnknownC,s->mUnknownFC,p->mpUnknown50->mpUnknownDC,0);
                 }
-                fn_80234BF4(work,&s->mUnknownC,0);
+                ModelPacketDraw(work,&s->mUnknownC,0);
             }
         }
     }

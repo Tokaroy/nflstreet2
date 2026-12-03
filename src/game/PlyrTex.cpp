@@ -10,8 +10,8 @@
 
 extern "C" {
 ModelTexSlot_t *PlaTexCacheGetDescs(int player);
-ModelTexSlot_t *fn_802345F8(ModelTexSlot_t *pDescs, const char *pName);
-void fn_80234844(ModelTexSlot_t *pDesc);
+ModelTexSlot_t *ModelTexDescFind(ModelTexSlot_t *pDescs, const char *pName);
+void ModelTexDescUnload(ModelTexSlot_t *pDesc);
 void DCStoreRange(void *p, unsigned int size);
 }
 
@@ -64,7 +64,7 @@ void *PlyrTexGetLib(int player)
 
 void PlyrTexFreeDesc(ModelTexSlot_t *pDesc)
 {
-    fn_80234844(pDesc);
+    ModelTexDescUnload(pDesc);
 }
 
 /* Copies the image blocks and the +0x1C block selected by header halfword
@@ -102,7 +102,7 @@ void PlyrTexApplyFilters(ModelTexSlot_t *pDescs, PlyrTexPartFilter *pEntries)
         pEntries = _PlyrTex_aPartFilters;
     }
     for (i = 0; pEntries[i].mpName; i++) {
-        ModelTexSlot_t *pDesc = fn_802345F8(pDescs, pEntries[i].mpName);
+        ModelTexSlot_t *pDesc = ModelTexDescFind(pDescs, pEntries[i].mpName);
 
         if (pEntries[i].mUnknown4) {
             TMTexWrapDesc_t pair = { 0, 0 };

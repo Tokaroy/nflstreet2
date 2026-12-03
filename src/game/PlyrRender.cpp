@@ -249,38 +249,38 @@ void TMBlendEnd(void);
 void TMBlendBindModel2(Record_8020F2C4 *pDst, Record_8020F2C4 *pSrc);
 int TMBlendGeomAll(void);
 void Vec3Lerp(PlyrRenderVec3_t *pOut, float *pA, float *pB, float t);
-void fn_802336C4(void *p, void *q, int a);
-void fn_80233728(void *p);
-void fn_80233760(void *p, short *pValues, int count);
-void fn_802337D4(void *pModel, Joints_8003DEC4 *pJoints, void *pPose, unsigned int mask);
-void fn_80233850(void *pModel, Joints_8003DEC4 *pJoints, void *pPose, unsigned int mask, unsigned char *pFlags);
-void fn_80233BB8(Joints_8003DEC4 *p, int a, int b);
-void fn_80233BD8(Joints_8003DEC4 *p);
-void fn_80233BE0(void);
-void fn_80233CBC(void *p, int index, int value);
-void fn_802341AC(void);
-void fn_802341B8(void);
-void fn_802341C4(Lod_802341C4 *p);
-void fn_802341E8(Lod_802341C4 *p);
+void ModelBlendInit(void *p, void *q, int a);
+void ModelBlendFree(void *p);
+void ModelBlendUpdate(void *p, short *pValues, int count);
+void ModelClusterBuildMatrices(void *pModel, Joints_8003DEC4 *pJoints, void *pPose, unsigned int mask);
+void ModelClusterBuildMatricesSlerp(void *pModel, Joints_8003DEC4 *pJoints, void *pPose, unsigned int mask, unsigned char *pFlags);
+void ModelClusterInit(Joints_8003DEC4 *p, int a, int b);
+void ModelClusterFree(Joints_8003DEC4 *p);
+void ModelClusterBeginPose(void);
+void ModelSwapSetState(void *p, int index, int value);
+void ModelLodInstancesInit(void);
+void ModelLodInstancesShutdown(void);
+void ModelLodAddInstance(Lod_802341C4 *p);
+void ModelLodRemoveInstance(Lod_802341C4 *p);
 void ModelLodBalance(int a);
-void fn_802345BC(PlyrRenderPartTable_t *p);
-void fn_8023465C(void *p, void *pModel, ModelTexSlot_t *pDescs);
-void fn_8023472C(void *p, int a, int b, ModelTexSlot_t *pA, ModelTexSlot_t *pB, int c);
-void fn_8023488C(void *p, int a);
-void fn_802348AC(void *p);
-void FloatArrayAlloc(void *p, int a);
-void fn_80234994(void *p);
-void fn_802349B8(void *p, int a);
-void fn_80234A14(Part_8003DEC4 *p, int a);
-void fn_80234A30(Part_8003DEC4 *p, int a);
-void fn_80234A90(Part_8003DEC4 *p);
-void fn_80234A94(Part_8003DEC4 *p, void *pModel);
-void fn_80234AD8(Part_8003DEC4 *p, void *pModel);
-void fn_80234BF4(int a, Part_8003DEC4 *p, int b);
-void fn_80234CA4(Part_8003DEC4 *p, Joints_8003DEC4 *pJoints);
-void fn_80234CAC(Part_8003DEC4 *p, void *q);
-void fn_80234CF0(Part_8003DEC4 *p, int a, void *q);
-void fn_80234DC0(Part_8003DEC4 *p, int a);
+void ModelSetMaterialLib(PlyrRenderPartTable_t *p);
+void ModelTexDescBindModel(void *p, void *pModel, ModelTexSlot_t *pDescs);
+void ModelMaterialBindTexture(void *p, int a, int b, ModelTexSlot_t *pA, ModelTexSlot_t *pB, int c);
+void ModelMaterialListAlloc(void *p, int a);
+void ModelMaterialListFree(void *p);
+void ModelFloatArrayAlloc(void *p, int a);
+void ModelFloatArrayFree(void *p);
+void ModelFloatArraySetMode(void *p, int a);
+void ModelPacketSetDirty(Part_8003DEC4 *p, int a);
+void ModelPacketInit(Part_8003DEC4 *p, int a);
+void ModelPacketFree(Part_8003DEC4 *p);
+void ModelPacketSetModel(Part_8003DEC4 *p, void *pModel);
+void ModelPacketSetBlendModel(Part_8003DEC4 *p, void *pModel);
+void ModelPacketDraw(int a, Part_8003DEC4 *p, int b);
+void ModelPacketSetClusterObj(Part_8003DEC4 *p, Joints_8003DEC4 *pJoints);
+void ModelPacketSetFloatArray(Part_8003DEC4 *p, void *q);
+void ModelPacketSetMaterialList(Part_8003DEC4 *p, int a, void *q);
+void ModelPacketSetMode(Part_8003DEC4 *p, int a);
 int LLLightLoadSetTinted(int a, float r, float g, float b);
 void LLLightLoadDirectional(int a, PlyrRenderVec3_t *pScale, void *p);
 int LLFogEnable(int a);
@@ -455,17 +455,17 @@ void PlyrRenderDrawModel(PlyrObj_t *pPlayer, unsigned int flags)
     GXSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_AND, GX_ALWAYS, 0);
     GXSetCullMode(1);
     TMRenderSetBlendMode(1);
-    fn_80234BF4(0, &pPlayer->mUnknown1164[0], 0);
+    ModelPacketDraw(0, &pPlayer->mUnknown1164[0], 0);
     light = PlyrHeadDrawFace(pPlayer);
-    fn_80234BF4(0, &pPlayer->mUnknown1164[2], 0);
-    fn_80234BF4(0, &pPlayer->mUnknown1164[3], 0);
+    ModelPacketDraw(0, &pPlayer->mUnknown1164[2], 0);
+    ModelPacketDraw(0, &pPlayer->mUnknown1164[3], 0);
     TMRenderSetZRange(0.0f, depth);
-    fn_80234BF4(0, &pPlayer->mUnknown1164[7], 0);
+    ModelPacketDraw(0, &pPlayer->mUnknown1164[7], 0);
     GXSetAlphaCompare(GX_GREATER, 0, GX_AOP_AND, GX_ALWAYS, 0);
     TMRenderSetBlendMode(2);
     PlyrHeadDrawFaceAlpha(pPlayer, light);
-    fn_80234BF4(0, &pPlayer->mUnknown1164[11], 0);
-    fn_80234BF4(0, &pPlayer->mUnknown1164[9], 0);
+    ModelPacketDraw(0, &pPlayer->mUnknown1164[11], 0);
+    ModelPacketDraw(0, &pPlayer->mUnknown1164[9], 0);
     if (!PlayerLookShowsHair(pPlayer->mUnknown4971)) {
         TMRenderSetBlendMode(1);
     }
@@ -475,12 +475,12 @@ void PlyrRenderDrawModel(PlyrObj_t *pPlayer, unsigned int flags)
         depth = 1.0f - pPlayer->mUnknown4216.mUnknown16 * _PlyrRender_fHairDepthBias;
     }
     TMRenderSetZRange(0.0f, depth);
-    fn_80234BF4(0, &pPlayer->mUnknown1164[6], 0);
+    ModelPacketDraw(0, &pPlayer->mUnknown1164[6], 0);
     if (!PlayerLookShowsHair(pPlayer->mUnknown4971)) {
         TMRenderSetBlendMode(2);
     }
-    fn_80234BF4(0, &pPlayer->mUnknown1164[1], 0);
-    fn_80234BF4(0, &pPlayer->mUnknown1164[8], 0);
+    ModelPacketDraw(0, &pPlayer->mUnknown1164[1], 0);
+    ModelPacketDraw(0, &pPlayer->mUnknown1164[8], 0);
     TMRenderSetBlendMode(1);
     TMRenderSetZRange(0.0f, 1.0f);
     GXSetCullMode(0);
@@ -517,7 +517,7 @@ int PlyrHeadDrawFace(PlyrObj_t *pPlayer)
         GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY, GX_FALSE, GX_PTIDENTITY);
         TMRenderGeomNode(1, 0);
     } else {
-        fn_80234BF4(0, &pPlayer->mUnknown1164[4], 0);
+        ModelPacketDraw(0, &pPlayer->mUnknown1164[4], 0);
     }
     return result;
 }
@@ -530,7 +530,7 @@ void PlyrHeadDrawFaceAlpha(PlyrObj_t *pPlayer, int flag)
         TMRenderBindClusterObj(&pPlayer->mUnknown4064[1]);
         TMRenderGeomNode(4, 0);
     } else {
-        fn_80234BF4(0, &pPlayer->mUnknown1164[5], 0);
+        ModelPacketDraw(0, &pPlayer->mUnknown1164[5], 0);
     }
 }
 
@@ -569,13 +569,13 @@ void PlyrRenderDrawAfterimages(PlyrObj_t *pPlayer, PlyrRenderSlot_t *pSlot, unsi
         if (i < count) {
             PlyrRenderPoseModel(pPlayer, 0, pPlayer->mUnknown5188.mUnknown260[index], &pPlayer->mUnknown5188, index,
                         pSlot->mpUnknown12, pSlot->mpUnknown36, pSlot->mUnknown8);
-            fn_80234BF4(0, &pPlayer->mUnknown1164[0], 0);
+            ModelPacketDraw(0, &pPlayer->mUnknown1164[0], 0);
             PlyrHeadDrawFace(pPlayer);
-            fn_80234BF4(0, &pPlayer->mUnknown1164[7], 0);
-            fn_80234BF4(0, &pPlayer->mUnknown1164[2], 0);
-            fn_80234BF4(0, &pPlayer->mUnknown1164[3], 0);
-            fn_80234BF4(0, &pPlayer->mUnknown1164[9], 0);
-            fn_80234BF4(0, &pPlayer->mUnknown1164[6], 0);
+            ModelPacketDraw(0, &pPlayer->mUnknown1164[7], 0);
+            ModelPacketDraw(0, &pPlayer->mUnknown1164[2], 0);
+            ModelPacketDraw(0, &pPlayer->mUnknown1164[3], 0);
+            ModelPacketDraw(0, &pPlayer->mUnknown1164[9], 0);
+            ModelPacketDraw(0, &pPlayer->mUnknown1164[6], 0);
         }
         index++;
         index &= 1;
@@ -621,7 +621,7 @@ void PlyrRenderPoseModel(PlyrObj_t *pPlayer, float *pScale, float (*pMatrix)[4],
         MatScaleCol(pScale[0], pScale[1], pScale[2]);
     }
     MatPush();
-    fn_80233BE0();
+    ModelClusterBeginPose();
     if (!(pPlayer->mUnknown20 & 0x2000)) {
         if (pTrail) {
             MatTranslate(&pTrail->mUnknown448[index].mX);
@@ -632,12 +632,12 @@ void PlyrRenderPoseModel(PlyrObj_t *pPlayer, float *pScale, float (*pMatrix)[4],
         }
     }
     if (pPlayer->mUnknown20 & 0x4000) {
-        fn_80233850(pPlayer->mUnknown1164[0].mpUnknown12, &pPlayer->mUnknown4064[0], pPose, 0xE0000000,
+        ModelClusterBuildMatricesSlerp(pPlayer->mUnknown1164[0].mpUnknown12, &pPlayer->mUnknown4064[0], pPose, 0xE0000000,
                     _PlyrRender_aJointFlags);
     } else {
-        fn_802337D4(pPlayer->mUnknown1164[0].mpUnknown12, &pPlayer->mUnknown4064[0], pPose, 0xE0000000);
+        ModelClusterBuildMatrices(pPlayer->mUnknown1164[0].mpUnknown12, &pPlayer->mUnknown4064[0], pPose, 0xE0000000);
     }
-    fn_802337D4(pPlayer->mUnknown1164[4].mpUnknown12, &pPlayer->mUnknown4064[1], pPose, 0xE0000000);
+    ModelClusterBuildMatrices(pPlayer->mUnknown1164[4].mpUnknown12, &pPlayer->mUnknown4064[1], pPose, 0xE0000000);
     if (CheatFlagsIsSet(0x20) && !GameModeTypeGet()) {
         for (i = 1; i < pPlayer->mUnknown1164[4].mpUnknown12->mpUnknown12->mUnknown4; i++) {
             if (pPlayer->mUnknown1164[4].mpUnknown12->mpUnknown12->mpUnknown0->mUnknown0[i][0] == 13) {
@@ -650,7 +650,7 @@ void PlyrRenderPoseModel(PlyrObj_t *pPlayer, float *pScale, float (*pMatrix)[4],
         }
     }
     if (pPlayer->mUnknown1164[7].mpUnknown12) {
-        fn_802337D4(pPlayer->mUnknown1164[7].mpUnknown12, &pPlayer->mUnknown4064[3], pPose, 0xE0000000);
+        ModelClusterBuildMatrices(pPlayer->mUnknown1164[7].mpUnknown12, &pPlayer->mUnknown4064[3], pPose, 0xE0000000);
         if (CheatFlagsIsSet(0x20) && !GameModeTypeGet()) {
             if (pPlayer->mUnknown1164[7].mpUnknown12->mpUnknown12->mUnknown4 == 1) {
                 for (j = 0; j < 12; j++) {
@@ -672,7 +672,7 @@ void PlyrRenderPoseModel(PlyrObj_t *pPlayer, float *pScale, float (*pMatrix)[4],
         }
     }
     if (pPlayer->mUnknown1164[9].mpUnknown12) {
-        fn_802337D4(pPlayer->mUnknown1164[9].mpUnknown12, &pPlayer->mUnknown4064[4], pPose, 0xE0000000);
+        ModelClusterBuildMatrices(pPlayer->mUnknown1164[9].mpUnknown12, &pPlayer->mUnknown4064[4], pPose, 0xE0000000);
         if (CheatFlagsIsSet(0x20) && !GameModeTypeGet()) {
             if (pPlayer->mUnknown1164[9].mpUnknown12->mpUnknown12->mUnknown4 == 1) {
                 for (j = 0; j < 12; j++) {
@@ -714,7 +714,7 @@ void PlyrRenderPoseModel(PlyrObj_t *pPlayer, float *pScale, float (*pMatrix)[4],
         pHead[0] = pPose[39];
         pHead[1] = pPose[40];
         pHead[2] = pPose[41];
-        fn_802337D4(pPlayer->mUnknown1164[6].mpUnknown12, &pPlayer->mUnknown4064[2], pHead, 0xE0000000);
+        ModelClusterBuildMatrices(pPlayer->mUnknown1164[6].mpUnknown12, &pPlayer->mUnknown4064[2], pHead, 0xE0000000);
         MatPop();
     }
     if (pPlayer->mUnknown1164[11].mpUnknown12) {
@@ -737,7 +737,7 @@ void PlyrRenderPoseModel(PlyrObj_t *pPlayer, float *pScale, float (*pMatrix)[4],
         pHat[6] = pPose[60];
         pHat[7] = pPose[61];
         pHat[8] = pPose[62];
-        fn_802337D4(pPlayer->mUnknown1164[11].mpUnknown12, &pPlayer->mUnknown4064[5], pHat, 0xE0000000);
+        ModelClusterBuildMatrices(pPlayer->mUnknown1164[11].mpUnknown12, &pPlayer->mUnknown4064[5], pHat, 0xE0000000);
         if (CheatFlagsIsSet(0x20) && !GameModeTypeGet()) {
             if (pPlayer->mUnknown1164[6].mpUnknown12->mpUnknown12->mUnknown4 == 1) {
                 for (j = 0; j < 12; j++) {
@@ -779,7 +779,7 @@ void PlyrRenderPoseModel(PlyrObj_t *pPlayer, float *pScale, float (*pMatrix)[4],
                 apHands[k][0] = ((PlyrRenderPoseJoint_t *)pPose)[bone + 1].mX;
                 apHands[k][1] = ((PlyrRenderPoseJoint_t *)pPose)[bone + 1].mY;
                 apHands[k][2] = ((PlyrRenderPoseJoint_t *)pPose)[bone + 1].mZ;
-                fn_802337D4(ppModels[k], &pPlayer->mUnknown4136[k], apHands[k], 0);
+                ModelClusterBuildMatrices(ppModels[k], &pPlayer->mUnknown4136[k], apHands[k], 0);
                 if (CheatFlagsIsSet(0x20) && !GameModeTypeGet()) {
                     if (pPlayer->mUnknown1164[11].mpUnknown12->mpUnknown12->mUnknown4 == 1) {
                         for (j = 0; j < 12; j++) {
@@ -834,21 +834,21 @@ unsigned int PlyrRenderGetHideFlags(PlyrObj_t *pPlayer)
 
 void PlyrRenderInitPart(Part_8003DEC4 *pPart, int a, Joints_8003DEC4 *pJoints, void *pContext)
 {
-    fn_80234A30(pPart, a);
-    fn_80234CA4(pPart, pJoints);
-    fn_80234CF0(pPart, 0, pContext);
-    fn_80234DC0(pPart, 10);
+    ModelPacketInit(pPart, a);
+    ModelPacketSetClusterObj(pPart, pJoints);
+    ModelPacketSetMaterialList(pPart, 0, pContext);
+    ModelPacketSetMode(pPart, 10);
 }
 
 void PlyrHeadInitFacePart(Part_8003DEC4 *pPart, void *pContext, PlyrObj_t *pPlayer)
 {
-    fn_80234A30(pPart, 0);
-    fn_80234CA4(pPart, &pPlayer->mUnknown4064[1]);
-    fn_80234CF0(pPart, 0, pContext);
-    fn_80234DC0(pPart, 10);
-    FloatArrayAlloc(&pPlayer->mUnknown816, 0x40);
-    fn_80234CAC(pPart, &pPlayer->mUnknown816);
-    fn_802349B8(&pPlayer->mUnknown816, 12);
+    ModelPacketInit(pPart, 0);
+    ModelPacketSetClusterObj(pPart, &pPlayer->mUnknown4064[1]);
+    ModelPacketSetMaterialList(pPart, 0, pContext);
+    ModelPacketSetMode(pPart, 10);
+    ModelFloatArrayAlloc(&pPlayer->mUnknown816, 0x40);
+    ModelPacketSetFloatArray(pPart, &pPlayer->mUnknown816);
+    ModelFloatArraySetMode(&pPlayer->mUnknown816, 12);
     pPlayer->mUnknown830 = 0x24;
 }
 
@@ -882,11 +882,11 @@ void PlyrHeadBuildModel(PlyrObj_t *pPlayer, int unused)
             values[7] = 0x1000;
         }
     }
-    fn_802336C4(&pPlayer->mUnknown1024[0], PlaModelGetPartLod(6, 0, 0), _PlyrRender_uHeadModelSize);
-    fn_802336C4(&pPlayer->mUnknown1024[1], PlaModelGetPartLod(6, 0, 1), _PlyrRender_uHeadModelSize >> 1);
+    ModelBlendInit(&pPlayer->mUnknown1024[0], PlaModelGetPartLod(6, 0, 0), _PlyrRender_uHeadModelSize);
+    ModelBlendInit(&pPlayer->mUnknown1024[1], PlaModelGetPartLod(6, 0, 1), _PlyrRender_uHeadModelSize >> 1);
     if (pPlayer->mUnknown992 == 0xFFFF) {
-        fn_80233760(&pPlayer->mUnknown1024[0], values, 53);
-        fn_80233760(&pPlayer->mUnknown1024[1], values, 53);
+        ModelBlendUpdate(&pPlayer->mUnknown1024[0], values, 53);
+        ModelBlendUpdate(&pPlayer->mUnknown1024[1], values, 53);
     } else {
         a = pPlayer->mUnknown1024[0].mUnknown16.mUnknown28;
         b = pPlayer->mUnknown1024[1].mUnknown16.mUnknown28;
@@ -894,8 +894,8 @@ void PlyrHeadBuildModel(PlyrObj_t *pPlayer, int unused)
         TMModelClone(&pPlayer->mUnknown1024[1].mUnknown16, PlaModelGetPartLod(4, 0, 1));
         pPlayer->mUnknown1024[0].mUnknown16.mUnknown28 = a;
         pPlayer->mUnknown1024[1].mUnknown16.mUnknown28 = b;
-        fn_80233760(&pPlayer->mUnknown1024[0], values, 37);
-        fn_80233760(&pPlayer->mUnknown1024[1], values, 37);
+        ModelBlendUpdate(&pPlayer->mUnknown1024[0], values, 37);
+        ModelBlendUpdate(&pPlayer->mUnknown1024[1], values, 37);
     }
     a = pPlayer->mUnknown1024[0].mUnknown16.mUnknown28;
     b = pPlayer->mUnknown1024[1].mUnknown16.mUnknown28;
@@ -923,20 +923,20 @@ void PlyrHeadBuildModel(PlyrObj_t *pPlayer, int unused)
 
 void PlyrHeadFreeModel(PlyrObj_t *pPlayer)
 {
-    fn_80233728(&pPlayer->mUnknown1024[0]);
-    fn_80233728(&pPlayer->mUnknown1024[1]);
+    ModelBlendFree(&pPlayer->mUnknown1024[0]);
+    ModelBlendFree(&pPlayer->mUnknown1024[1]);
 }
 
 void PlyrRenderBindParts(PlyrObj_t *pPlayer, PlyrRenderSlot_t *pSlot)
 {
     unsigned int i;
 
-    fn_80234A94(&pPlayer->mUnknown1164[0], pSlot->mpUnknown12);
-    fn_80234CA4(&pPlayer->mUnknown1164[0], &pPlayer->mUnknown4064[0]);
-    fn_80234AD8(&pPlayer->mUnknown1164[4], pSlot->mpUnknown16);
-    fn_80234CA4(&pPlayer->mUnknown1164[4], &pPlayer->mUnknown4064[1]);
-    fn_80234AD8(&pPlayer->mUnknown1164[5], pSlot->mpUnknown16);
-    fn_80234CA4(&pPlayer->mUnknown1164[5], &pPlayer->mUnknown4064[1]);
+    ModelPacketSetModel(&pPlayer->mUnknown1164[0], pSlot->mpUnknown12);
+    ModelPacketSetClusterObj(&pPlayer->mUnknown1164[0], &pPlayer->mUnknown4064[0]);
+    ModelPacketSetBlendModel(&pPlayer->mUnknown1164[4], pSlot->mpUnknown16);
+    ModelPacketSetClusterObj(&pPlayer->mUnknown1164[4], &pPlayer->mUnknown4064[1]);
+    ModelPacketSetBlendModel(&pPlayer->mUnknown1164[5], pSlot->mpUnknown16);
+    ModelPacketSetClusterObj(&pPlayer->mUnknown1164[5], &pPlayer->mUnknown4064[1]);
     if ((pPlayer->mUnknown20 & 0x10) && pSlot->mUnknown8 == 0) {
         if (!(pPlayer->mUnknown20 & 8) && pPlayer->mUnknown820) {
             if (PlyrObjsFindPlayer((ObjModel_t *)pPlayer)->mpState->mId == 0x32) {
@@ -948,26 +948,26 @@ void PlyrRenderBindParts(PlyrObj_t *pPlayer, PlyrRenderSlot_t *pSlot)
                 pPlayer->mUnknown820[pPlayer->mUnknown4972 + 2] = f + -1.0f;
             }
         }
-        fn_80234CAC(&pPlayer->mUnknown1164[4], &pPlayer->mUnknown816);
-        fn_80234A14(&pPlayer->mUnknown1164[4], 1);
-        fn_80234CAC(&pPlayer->mUnknown1164[5], &pPlayer->mUnknown816);
-        fn_80234A14(&pPlayer->mUnknown1164[5], 1);
+        ModelPacketSetFloatArray(&pPlayer->mUnknown1164[4], &pPlayer->mUnknown816);
+        ModelPacketSetDirty(&pPlayer->mUnknown1164[4], 1);
+        ModelPacketSetFloatArray(&pPlayer->mUnknown1164[5], &pPlayer->mUnknown816);
+        ModelPacketSetDirty(&pPlayer->mUnknown1164[5], 1);
     } else {
-        fn_80234CAC(&pPlayer->mUnknown1164[4], 0);
-        fn_80234CAC(&pPlayer->mUnknown1164[5], 0);
+        ModelPacketSetFloatArray(&pPlayer->mUnknown1164[4], 0);
+        ModelPacketSetFloatArray(&pPlayer->mUnknown1164[5], 0);
     }
-    fn_80234A94(&pPlayer->mUnknown1164[6], pSlot->mpUnknown20);
-    fn_80234CA4(&pPlayer->mUnknown1164[6], &pPlayer->mUnknown4064[2]);
-    fn_80234A94(&pPlayer->mUnknown1164[7], pSlot->mpUnknown24);
-    fn_80234A94(&pPlayer->mUnknown1164[8], pSlot->mpUnknown24);
-    fn_80234CA4(&pPlayer->mUnknown1164[7], &pPlayer->mUnknown4064[3]);
-    fn_80234CA4(&pPlayer->mUnknown1164[8], &pPlayer->mUnknown4064[3]);
-    fn_80234A94(&pPlayer->mUnknown1164[9], pSlot->mpUnknown28);
-    fn_80234CA4(&pPlayer->mUnknown1164[9], &pPlayer->mUnknown4064[4]);
-    fn_80234A94(&pPlayer->mUnknown1164[11], pSlot->mpUnknown32);
-    fn_80234CA4(&pPlayer->mUnknown1164[11], &pPlayer->mUnknown4064[5]);
-    fn_80234A94(&pPlayer->mUnknown1164[1], pSlot->mpUnknown12);
-    fn_80234CA4(&pPlayer->mUnknown1164[1], &pPlayer->mUnknown4064[0]);
+    ModelPacketSetModel(&pPlayer->mUnknown1164[6], pSlot->mpUnknown20);
+    ModelPacketSetClusterObj(&pPlayer->mUnknown1164[6], &pPlayer->mUnknown4064[2]);
+    ModelPacketSetModel(&pPlayer->mUnknown1164[7], pSlot->mpUnknown24);
+    ModelPacketSetModel(&pPlayer->mUnknown1164[8], pSlot->mpUnknown24);
+    ModelPacketSetClusterObj(&pPlayer->mUnknown1164[7], &pPlayer->mUnknown4064[3]);
+    ModelPacketSetClusterObj(&pPlayer->mUnknown1164[8], &pPlayer->mUnknown4064[3]);
+    ModelPacketSetModel(&pPlayer->mUnknown1164[9], pSlot->mpUnknown28);
+    ModelPacketSetClusterObj(&pPlayer->mUnknown1164[9], &pPlayer->mUnknown4064[4]);
+    ModelPacketSetModel(&pPlayer->mUnknown1164[11], pSlot->mpUnknown32);
+    ModelPacketSetClusterObj(&pPlayer->mUnknown1164[11], &pPlayer->mUnknown4064[5]);
+    ModelPacketSetModel(&pPlayer->mUnknown1164[1], pSlot->mpUnknown12);
+    ModelPacketSetClusterObj(&pPlayer->mUnknown1164[1], &pPlayer->mUnknown4064[0]);
     for (i = 0; i < 2; i++) {
         int part;
         int key;
@@ -982,16 +982,16 @@ void PlyrRenderBindParts(PlyrObj_t *pPlayer, PlyrRenderSlot_t *pSlot)
         if (pPlayer->mUnknown116[i].mUnknown0 == 1 && pSlot->mUnknown8 == 0) {
             // FAKEMATCH: compiled-out assert on the hand model; its second use of i * 4 lets loop.c keep a separate index
             FX_ASSERT(pSlot->mpUnknown36[i] != 0);
-            fn_80234A94(&pPlayer->mUnknown1164[part], pSlot->mpUnknown36[i]);
-            fn_80234CA4(&pPlayer->mUnknown1164[part], &pPlayer->mUnknown4136[i]);
-            fn_80233CBC(&pPlayer->mUnknown1164[part].mUnknown20, key, 0);
+            ModelPacketSetModel(&pPlayer->mUnknown1164[part], pSlot->mpUnknown36[i]);
+            ModelPacketSetClusterObj(&pPlayer->mUnknown1164[part], &pPlayer->mUnknown4136[i]);
+            ModelSwapSetState(&pPlayer->mUnknown1164[part].mUnknown20, key, 0);
         } else {
-            fn_80234A94(&pPlayer->mUnknown1164[part], pSlot->mpUnknown12);
-            fn_80234CA4(&pPlayer->mUnknown1164[part], &pPlayer->mUnknown4064[0]);
+            ModelPacketSetModel(&pPlayer->mUnknown1164[part], pSlot->mpUnknown12);
+            ModelPacketSetClusterObj(&pPlayer->mUnknown1164[part], &pPlayer->mUnknown4064[0]);
             if (pSlot->mUnknown8 <= 1) {
-                fn_80233CBC(&pPlayer->mUnknown1164[part].mUnknown20, key, PlyrHandGetPartIndex(pPlayer->mUnknown116, i));
+                ModelSwapSetState(&pPlayer->mUnknown1164[part].mUnknown20, key, PlyrHandGetPartIndex(pPlayer->mUnknown116, i));
             } else {
-                fn_80233CBC(&pPlayer->mUnknown1164[part].mUnknown20, key, 0);
+                ModelSwapSetState(&pPlayer->mUnknown1164[part].mUnknown20, key, 0);
             }
         }
     }
@@ -1003,7 +1003,7 @@ void PlyrRenderInitLod(PlyrObj_t *pPlayer)
     pPlayer->mUnknown4216.mpUnknown32 = &pPlayer->mUnknown908;
     pPlayer->mUnknown4216.mpUnknown28 = _PlyrRender_aLodBounds;
     pPlayer->mUnknown4216.mUnknown36 = 0;
-    fn_802341C4(&pPlayer->mUnknown4216);
+    ModelLodAddInstance(&pPlayer->mUnknown4216);
 }
 
 void PlyrRenderUpdateLods(void)
@@ -1013,7 +1013,7 @@ void PlyrRenderUpdateLods(void)
 
 void PlyrRenderFreeLod(PlyrObj_t *pPlayer)
 {
-    fn_802341E8(&pPlayer->mUnknown4216);
+    ModelLodRemoveInstance(&pPlayer->mUnknown4216);
 }
 
 void PlyrRenderAddSlot(PlyrObj_t *pPlayer)
@@ -1064,7 +1064,7 @@ void PlyrHeadOnModelLoaded(PlyrObj_t *pPlayer)
 
 void PlyrRenderInit(int a, int b, int c, int d)
 {
-    fn_802341AC();
+    ModelLodInstancesInit();
     _PlyrRender_uNumSlots = 0;
     TMModelReset(&_PlyrRender_BlendModel);
     PlyrRenderLoadShadowTexture();
@@ -1080,7 +1080,7 @@ void PlyrRenderNewFrame(void)
 
 void PlyrRenderShutdown(void)
 {
-    fn_802341B8();
+    ModelLodInstancesShutdown();
     TMModelFreeChannels(&_PlyrRender_BlendModel);
     _PlyrRender_BlendModel.mUnknown0 = 0;
     TMBufferDelete(_PlyrRender_aBlendBuffer);
@@ -1122,36 +1122,36 @@ void PlyrRenderInitPlayer(PlyrObj_t *pPlayer, Creation_8003D378 *pInit)
     PlyrRenderUnbindPartTable();
     pPlayer->mUnknown976 |= 0x10;
     PlyrRenderAddSlot(pPlayer);
-    fn_80233BB8(&pPlayer->mUnknown4064[0], 0, 0);
-    fn_80233BB8(&pPlayer->mUnknown4064[1], 0, 0);
-    fn_80233BB8(&pPlayer->mUnknown4064[2], 0, 0);
-    fn_80233BB8(&pPlayer->mUnknown4064[3], 0, 0);
-    fn_80233BB8(&pPlayer->mUnknown4064[4], 0, 0);
-    fn_80233BB8(&pPlayer->mUnknown4064[5], 0, 0);
+    ModelClusterInit(&pPlayer->mUnknown4064[0], 0, 0);
+    ModelClusterInit(&pPlayer->mUnknown4064[1], 0, 0);
+    ModelClusterInit(&pPlayer->mUnknown4064[2], 0, 0);
+    ModelClusterInit(&pPlayer->mUnknown4064[3], 0, 0);
+    ModelClusterInit(&pPlayer->mUnknown4064[4], 0, 0);
+    ModelClusterInit(&pPlayer->mUnknown4064[5], 0, 0);
     TMTexLibRegistryReset();
     TMTexLibRegister("platex", PlyrTexGetLib(pPlayer->mUnknown4971));
-    fn_8023488C(pPlayer->mUnknown4044, 0x38);
+    ModelMaterialListAlloc(pPlayer->mUnknown4044, 0x38);
     TMMaterialListSetMatDefs(pPlayer->mUnknown4044, pModel->mpUnknown24);
-    fn_8023465C(pPlayer->mUnknown4044, pModel, PlaTexCacheGetDescs(pPlayer->mUnknown4971));
-    fn_8023472C(pPlayer->mUnknown4044, 0x11, 1, &PlaTexCacheGetDescs(pPlayer->mUnknown4971)[25],
+    ModelTexDescBindModel(pPlayer->mUnknown4044, pModel, PlaTexCacheGetDescs(pPlayer->mUnknown4971));
+    ModelMaterialBindTexture(pPlayer->mUnknown4044, 0x11, 1, &PlaTexCacheGetDescs(pPlayer->mUnknown4971)[25],
                 &PlaTexCacheGetDescs(pPlayer->mUnknown4971)[25], 0);
-    fn_8023472C(pPlayer->mUnknown4044, 0x12, 1, &PlaTexCacheGetDescs(pPlayer->mUnknown4971)[25],
+    ModelMaterialBindTexture(pPlayer->mUnknown4044, 0x12, 1, &PlaTexCacheGetDescs(pPlayer->mUnknown4971)[25],
                 &PlaTexCacheGetDescs(pPlayer->mUnknown4971)[25], 0);
-    fn_8023472C(pPlayer->mUnknown4044, 0x1A, 1, &PlaTexCacheGetDescs(pPlayer->mUnknown4971)[26],
+    ModelMaterialBindTexture(pPlayer->mUnknown4044, 0x1A, 1, &PlaTexCacheGetDescs(pPlayer->mUnknown4971)[26],
                 &PlaTexCacheGetDescs(pPlayer->mUnknown4971)[26], 0);
-    fn_8023472C(pPlayer->mUnknown4044, 0x1B, 1, &PlaTexCacheGetDescs(pPlayer->mUnknown4971)[26],
+    ModelMaterialBindTexture(pPlayer->mUnknown4044, 0x1B, 1, &PlaTexCacheGetDescs(pPlayer->mUnknown4971)[26],
                 &PlaTexCacheGetDescs(pPlayer->mUnknown4971)[26], 0);
-    fn_8023472C(pPlayer->mUnknown4044, 0x15, 1, &PlaTexCacheGetDescs(pPlayer->mUnknown4971)[27],
+    ModelMaterialBindTexture(pPlayer->mUnknown4044, 0x15, 1, &PlaTexCacheGetDescs(pPlayer->mUnknown4971)[27],
                 &PlaTexCacheGetDescs(pPlayer->mUnknown4971)[27], 0);
-    fn_8023472C(pPlayer->mUnknown4044, 0x16, 1, &PlaTexCacheGetDescs(pPlayer->mUnknown4971)[27],
+    ModelMaterialBindTexture(pPlayer->mUnknown4044, 0x16, 1, &PlaTexCacheGetDescs(pPlayer->mUnknown4971)[27],
                 &PlaTexCacheGetDescs(pPlayer->mUnknown4971)[27], 0);
-    fn_8023472C(pPlayer->mUnknown4044, 0x1E, 1, &PlaTexCacheGetDescs(pPlayer->mUnknown4971)[28],
+    ModelMaterialBindTexture(pPlayer->mUnknown4044, 0x1E, 1, &PlaTexCacheGetDescs(pPlayer->mUnknown4971)[28],
                 &PlaTexCacheGetDescs(pPlayer->mUnknown4971)[28], 0);
-    fn_8023472C(pPlayer->mUnknown4044, 0x1F, 1, &PlaTexCacheGetDescs(pPlayer->mUnknown4971)[28],
+    ModelMaterialBindTexture(pPlayer->mUnknown4044, 0x1F, 1, &PlaTexCacheGetDescs(pPlayer->mUnknown4971)[28],
                 &PlaTexCacheGetDescs(pPlayer->mUnknown4971)[28], 0);
-    fn_8023472C(pPlayer->mUnknown4044, 0x14, 1, &PlaTexCacheGetDescs(pPlayer->mUnknown4971)[29],
+    ModelMaterialBindTexture(pPlayer->mUnknown4044, 0x14, 1, &PlaTexCacheGetDescs(pPlayer->mUnknown4971)[29],
                 &PlaTexCacheGetDescs(pPlayer->mUnknown4971)[29], 0);
-    fn_8023472C(pPlayer->mUnknown4044, 0x1D, 1, &PlaTexCacheGetDescs(pPlayer->mUnknown4971)[30],
+    ModelMaterialBindTexture(pPlayer->mUnknown4044, 0x1D, 1, &PlaTexCacheGetDescs(pPlayer->mUnknown4971)[30],
                 &PlaTexCacheGetDescs(pPlayer->mUnknown4971)[30], 0);
     PlyrTexApplyFilters(PlaTexCacheGetDescs(pPlayer->mUnknown4971), 0);
     TMTexLibRegistryReset();
@@ -1165,30 +1165,30 @@ void PlyrRenderInitPlayer(PlyrObj_t *pPlayer, Creation_8003D378 *pInit)
     PlyrRenderInitPart(&pPlayer->mUnknown1164[1], 0, &pPlayer->mUnknown4064[0], pPlayer->mUnknown4044);
     PlyrRenderInitPart(&pPlayer->mUnknown1164[11], 0, &pPlayer->mUnknown4064[5], pPlayer->mUnknown4044);
     for (i = 0; i < 2; i++) {
-        fn_80233BB8(&pPlayer->mUnknown4136[i], 0, 0);
+        ModelClusterInit(&pPlayer->mUnknown4136[i], 0, 0);
         PlyrRenderInitPart(&pPlayer->mUnknown1164[2 + i], 0, &pPlayer->mUnknown4136[i], pPlayer->mUnknown4044);
     }
     PlyrRenderInitLod(pPlayer);
-    fn_80233CBC(&pPlayer->mUnknown1164[0].mUnknown20, 5, _PlyrRender_aPartParams[5]);
-    fn_80233CBC(&pPlayer->mUnknown1164[0].mUnknown20, 7, _PlyrRender_aPartParams[7]);
-    fn_80233CBC(&pPlayer->mUnknown1164[0].mUnknown20, 8, _PlyrRender_aPartParams[8]);
-    fn_80233CBC(&pPlayer->mUnknown1164[0].mUnknown20, 9, _PlyrRender_aPartParams[9]);
-    fn_80233CBC(&pPlayer->mUnknown1164[0].mUnknown20, 10, _PlyrRender_aPartParams[10]);
-    fn_80233CBC(&pPlayer->mUnknown1164[0].mUnknown20, 11, _PlyrRender_aPartParams[11]);
-    fn_80233CBC(&pPlayer->mUnknown1164[0].mUnknown20, 14, _PlyrRender_aPartParams[14]);
-    fn_80233CBC(&pPlayer->mUnknown1164[0].mUnknown20, 15, _PlyrRender_aPartParams[15]);
-    fn_80233CBC(&pPlayer->mUnknown1164[0].mUnknown20, 16, _PlyrRender_aPartParams[16]);
-    fn_80233CBC(&pPlayer->mUnknown1164[0].mUnknown20, 17, _PlyrRender_aPartParams[17]);
-    fn_80233CBC(&pPlayer->mUnknown1164[0].mUnknown20, 18, _PlyrRender_aPartParams[18]);
-    fn_80233CBC(&pPlayer->mUnknown1164[4].mUnknown20, 1, _PlyrRender_aPartParams[1]);
-    fn_80233CBC(&pPlayer->mUnknown1164[4].mUnknown20, 2, _PlyrRender_aPartParams[2]);
-    fn_80233CBC(&pPlayer->mUnknown1164[4].mUnknown20, 3, _PlyrRender_aPartParams[3]);
-    fn_80233CBC(&pPlayer->mUnknown1164[5].mUnknown20, 4, _PlyrRender_aPartParams[4]);
-    fn_80233CBC(&pPlayer->mUnknown1164[6].mUnknown20, 0, _PlyrRender_aPartParams[0]);
-    fn_80233CBC(&pPlayer->mUnknown1164[7].mUnknown20, 27, 0);
-    fn_80233CBC(&pPlayer->mUnknown1164[9].mUnknown20, 28, 0);
-    fn_80233CBC(&pPlayer->mUnknown1164[11].mUnknown20, 29, 0);
-    fn_80233CBC(&pPlayer->mUnknown1164[11].mUnknown20, 30, 0);
+    ModelSwapSetState(&pPlayer->mUnknown1164[0].mUnknown20, 5, _PlyrRender_aPartParams[5]);
+    ModelSwapSetState(&pPlayer->mUnknown1164[0].mUnknown20, 7, _PlyrRender_aPartParams[7]);
+    ModelSwapSetState(&pPlayer->mUnknown1164[0].mUnknown20, 8, _PlyrRender_aPartParams[8]);
+    ModelSwapSetState(&pPlayer->mUnknown1164[0].mUnknown20, 9, _PlyrRender_aPartParams[9]);
+    ModelSwapSetState(&pPlayer->mUnknown1164[0].mUnknown20, 10, _PlyrRender_aPartParams[10]);
+    ModelSwapSetState(&pPlayer->mUnknown1164[0].mUnknown20, 11, _PlyrRender_aPartParams[11]);
+    ModelSwapSetState(&pPlayer->mUnknown1164[0].mUnknown20, 14, _PlyrRender_aPartParams[14]);
+    ModelSwapSetState(&pPlayer->mUnknown1164[0].mUnknown20, 15, _PlyrRender_aPartParams[15]);
+    ModelSwapSetState(&pPlayer->mUnknown1164[0].mUnknown20, 16, _PlyrRender_aPartParams[16]);
+    ModelSwapSetState(&pPlayer->mUnknown1164[0].mUnknown20, 17, _PlyrRender_aPartParams[17]);
+    ModelSwapSetState(&pPlayer->mUnknown1164[0].mUnknown20, 18, _PlyrRender_aPartParams[18]);
+    ModelSwapSetState(&pPlayer->mUnknown1164[4].mUnknown20, 1, _PlyrRender_aPartParams[1]);
+    ModelSwapSetState(&pPlayer->mUnknown1164[4].mUnknown20, 2, _PlyrRender_aPartParams[2]);
+    ModelSwapSetState(&pPlayer->mUnknown1164[4].mUnknown20, 3, _PlyrRender_aPartParams[3]);
+    ModelSwapSetState(&pPlayer->mUnknown1164[5].mUnknown20, 4, _PlyrRender_aPartParams[4]);
+    ModelSwapSetState(&pPlayer->mUnknown1164[6].mUnknown20, 0, _PlyrRender_aPartParams[0]);
+    ModelSwapSetState(&pPlayer->mUnknown1164[7].mUnknown20, 27, 0);
+    ModelSwapSetState(&pPlayer->mUnknown1164[9].mUnknown20, 28, 0);
+    ModelSwapSetState(&pPlayer->mUnknown1164[11].mUnknown20, 29, 0);
+    ModelSwapSetState(&pPlayer->mUnknown1164[11].mUnknown20, 30, 0);
 }
 
 void PlyrRenderDrawPlayer(PlyrObj_t *pPlayer)
@@ -1283,19 +1283,19 @@ void PlyrRenderFreePlayer(PlyrObj_t *pPlayer)
     unsigned int i;
 
     PlyrHeadFreeModel(pPlayer);
-    fn_80234994(&pPlayer->mUnknown816);
-    fn_802348AC(pPlayer->mUnknown4044);
-    fn_80233BD8(&pPlayer->mUnknown4064[0]);
-    fn_80233BD8(&pPlayer->mUnknown4064[1]);
-    fn_80233BD8(&pPlayer->mUnknown4064[2]);
-    fn_80233BD8(&pPlayer->mUnknown4064[3]);
-    fn_80233BD8(&pPlayer->mUnknown4064[4]);
-    fn_80233BD8(&pPlayer->mUnknown4064[5]);
+    ModelFloatArrayFree(&pPlayer->mUnknown816);
+    ModelMaterialListFree(pPlayer->mUnknown4044);
+    ModelClusterFree(&pPlayer->mUnknown4064[0]);
+    ModelClusterFree(&pPlayer->mUnknown4064[1]);
+    ModelClusterFree(&pPlayer->mUnknown4064[2]);
+    ModelClusterFree(&pPlayer->mUnknown4064[3]);
+    ModelClusterFree(&pPlayer->mUnknown4064[4]);
+    ModelClusterFree(&pPlayer->mUnknown4064[5]);
     for (i = 0; i < 2; i++) {
-        fn_80233BD8(&pPlayer->mUnknown4136[i]);
+        ModelClusterFree(&pPlayer->mUnknown4136[i]);
     }
     for (i = 0; i < 12; i++) {
-        fn_80234A90(&pPlayer->mUnknown1164[i]);
+        ModelPacketFree(&pPlayer->mUnknown1164[i]);
     }
     PlyrRenderFreeLod(pPlayer);
 }
@@ -1455,12 +1455,12 @@ void PlyrRenderSetHideFlagged(unsigned char enable)
 
 void PlyrRenderBindPartTable(int index)
 {
-    fn_802345BC(&_PlyrRender_aPartTables[index]);
+    ModelSetMaterialLib(&_PlyrRender_aPartTables[index]);
 }
 
 void PlyrRenderUnbindPartTable(void)
 {
-    fn_802345BC(0);
+    ModelSetMaterialLib(0);
 }
 
 void PlyrHeadSetModel(PlyrObj_t *pPlayer, int id, void (*pCallback)(PlyrObj_t *pPlayer))
@@ -1498,8 +1498,8 @@ static void _PlyrHeadSetModelNow(PlyrObj_t *pPlayer, int id)
         TMModelClone(&pPlayer->mUnknown1024[1].mUnknown16, PlaModelGetPartLod(6, pPlayer->mUnknown4970, 1));
         pPlayer->mUnknown1024[0].mUnknown16.mUnknown28 = a;
         pPlayer->mUnknown1024[1].mUnknown16.mUnknown28 = b;
-        fn_80233760(&pPlayer->mUnknown1024[0], values, 53);
-        fn_80233760(&pPlayer->mUnknown1024[1], values, 53);
+        ModelBlendUpdate(&pPlayer->mUnknown1024[0], values, 53);
+        ModelBlendUpdate(&pPlayer->mUnknown1024[1], values, 53);
         a = pPlayer->mUnknown1024[0].mUnknown16.mUnknown28;
         b = pPlayer->mUnknown1024[1].mUnknown16.mUnknown28;
         TMModelClone(&pPlayer->mUnknown1024[0].mUnknown16, PlaModelGetPartLod(5, 0, 0));
@@ -1524,8 +1524,8 @@ static void _PlyrHeadSetModelNow(PlyrObj_t *pPlayer, int id)
         if (PlayerLookHidesHead(pPlayer->mUnknown4971)) {
             values[7] = 0x1000;
         }
-        fn_80233760(&pPlayer->mUnknown1024[0], values, 37);
-        fn_80233760(&pPlayer->mUnknown1024[1], values, 37);
+        ModelBlendUpdate(&pPlayer->mUnknown1024[0], values, 37);
+        ModelBlendUpdate(&pPlayer->mUnknown1024[1], values, 37);
         PlaModelFreeFace(pPlayer->mUnknown1016);
         TMModelClone(&pPlayer->mUnknown1024[0].mUnknown16, PlaModelGetPartLod(5, 0, 0));
         TMModelClone(&pPlayer->mUnknown1024[1].mUnknown16, PlaModelGetPartLod(5, 0, 1));
@@ -1569,8 +1569,8 @@ void PlyrHeadProcessModel(void)
         TMModelClone(&pPlayer->mUnknown1024[1].mUnknown16, PlaModelGetPartLod(6, pPlayer->mUnknown4970, 1));
         pPlayer->mUnknown1024[0].mUnknown16.mUnknown28 = a;
         pPlayer->mUnknown1024[1].mUnknown16.mUnknown28 = b;
-        fn_80233760(&pPlayer->mUnknown1024[0], values, 53);
-        fn_80233760(&pPlayer->mUnknown1024[1], values, 53);
+        ModelBlendUpdate(&pPlayer->mUnknown1024[0], values, 53);
+        ModelBlendUpdate(&pPlayer->mUnknown1024[1], values, 53);
         a = pPlayer->mUnknown1024[0].mUnknown16.mUnknown28;
         b = pPlayer->mUnknown1024[1].mUnknown16.mUnknown28;
         TMModelClone(&pPlayer->mUnknown1024[0].mUnknown16, PlaModelGetPartLod(5, 0, 0));
@@ -1595,8 +1595,8 @@ void PlyrHeadProcessModel(void)
         if (PlayerLookHidesHead(pPlayer->mUnknown4971)) {
             values[7] = 0x1000;
         }
-        fn_80233760(&pPlayer->mUnknown1024[0], values, 37);
-        fn_80233760(&pPlayer->mUnknown1024[1], values, 37);
+        ModelBlendUpdate(&pPlayer->mUnknown1024[0], values, 37);
+        ModelBlendUpdate(&pPlayer->mUnknown1024[1], values, 37);
         PlaModelFreeFace(pPlayer->mUnknown1016);
         TMModelClone(&pPlayer->mUnknown1024[0].mUnknown16, PlaModelGetPartLod(5, 0, 0));
         TMModelClone(&pPlayer->mUnknown1024[1].mUnknown16, PlaModelGetPartLod(5, 0, 1));

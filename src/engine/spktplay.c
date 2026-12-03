@@ -97,7 +97,7 @@ int SNDPKTPLAY_start(int index, SndPacketFormat_t *info, SndPacketAttr_t *params
     int render;
     int count;
     int voice;
-    int result;
+    int result = -1;
     int i;
 
     SNDI_checkplayopts(opts);
@@ -135,7 +135,11 @@ int SNDPKTPLAY_start(int index, SndPacketFormat_t *info, SndPacketAttr_t *params
         stream->mHighChannel = SNDPKTPLAYI_gethighchannel(voice, info->m2);
         record = &lbl_803A6C24.m1CC[voice];
         record->m18 = -1;
+        // FAKEMATCH: dead increments of result (overwritten by SNDPLATFORM_packetplay below) after the first two
+        // record stores; flow deletes them, the branch boundaries they leave give the target's register choice
+        if (record != 0) result++;
         record->m14 = 0;
+        if (record != 0) result++;
         record->m20 = info->m0;
         record->m22 = info->m3;
         record->m23 = info->m2;

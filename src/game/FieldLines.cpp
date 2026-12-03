@@ -71,7 +71,7 @@ void TMTexLibLoad(void *p, int a);
 void TMTexLibUnload(void *p);
 int TMTexLibGetTexture(void *p, unsigned int key);
 int TMTexLibGetClut(void *p, unsigned int key, int a);
-void fn_80234D00(FieldLineBounds_t *pIn, FieldLineBounds_t *pOut);
+void ModelClipBBox(FieldLineBounds_t *pIn, FieldLineBounds_t *pOut);
 int LLFogEnable(int a);
 void GXSetChanMatColor(int a, GXColor color);
 void GXSetNumChans(int a);
@@ -93,7 +93,7 @@ float FieldLineGetScale(FieldLine_t *p)
     float extra = 0.0f;
     MatPush();
     MatTranslate(&p->mUnknown4);
-    fn_80234D00(&_FieldLines_ProjBounds, &bounds);
+    ModelClipBBox(&_FieldLines_ProjBounds, &bounds);
     float distance = Vec2Distance(&bounds.mUnknown10, &bounds.mUnknown0);
     MatPop();
     if (distance < 0.08f) {

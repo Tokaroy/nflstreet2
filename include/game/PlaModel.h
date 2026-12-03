@@ -1,7 +1,7 @@
 #ifndef GAME_PLAMODEL_H
 #define GAME_PLAMODEL_H
 
-#include "game/Object_80233EAC.h"
+#include "engine/llmodel.h"
 
 struct PlayerHeadIds_t;
 struct PlyrObj_t;
@@ -12,7 +12,7 @@ struct PlyrObj_t;
 typedef void (*PlaModelLoadCallback_t)(PlyrObj_t *pPlayer);
 
 extern "C" {
-Object_8023417C *PlaModelGetPartLod(int type, int index, int a);
+ModelLodModel_t *PlaModelGetPartLod(int type, int index, int a);
 void PlaModelInit(unsigned int players, int mode);
 void PlaModelLoadFace(int id);
 void PlaModelFreeFace(int a);

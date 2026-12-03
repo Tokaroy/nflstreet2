@@ -8,7 +8,7 @@
 #include "game/TDbCompilePerformOp.h"
 #include "game/FMCAPPORT.h"
 #include "game/CAPPortrait.h"
-#include "game/Object_80233EAC.h"
+#include "engine/llmodel.h"
 #include "game/PlaModel.h"
 #include "engine/texfile.h"
 
@@ -42,11 +42,11 @@ void LLUIGTexNodeSetCreateCallback(void (*pCallback)(int, unsigned int, Portrait
 int DbUserGetId(int index);
 int DbUserGetDb(int a);
 int DbUserGetCurrent(void);
-void fn_802336C4(void *pObject, Object_8023417C *pModel, int b);
-void fn_80233728(void *pObject);
-void fn_80233760(void *pObject, short *pValues, int count);
-void fn_802347EC(void *pData, ModelTexSlot_t *pDesc, int a, int b);
-void fn_80234844(ModelTexSlot_t *pDesc);
+void ModelBlendInit(void *pObject, ModelLodModel_t *pModel, int b);
+void ModelBlendFree(void *pObject);
+void ModelBlendUpdate(void *pObject, short *pValues, int count);
+void ModelTexDescLoad(void *pData, ModelTexSlot_t *pDesc, int a, int b);
+void ModelTexDescUnload(ModelTexSlot_t *pDesc);
 
 extern char File_PlafaceStr[];
 extern char File_PlahairStr[];
@@ -58,10 +58,10 @@ static PortraitSlotTable_t *_Portrait_pSlots = 0;
 static AnimSkeleton_t *(*_Portrait_apGetSkeleton[2])(void) = { PlyrObjsGetBodySkeleton, PlyrObjsGetSkel19 };
 static int _Portrait_aiSkeletonParam[2] = { 15, 32 };
 static const char *_Portrait_apszArchives[2] = { File_PlafaceStr, File_PlahairStr };
-static ModelLod_802DF190 _Portrait_aLod0[2] = { { 0.5f, 1000, 100000, 0xFFFF }, { 0.0f, 0, 0, 0xFFFF } };
-static ModelLod_802DF190 _Portrait_aLod1[2] = { { 0.5f, 1000, 100000, 0xFFFF }, { 0.0f, 0, 0, 0xFFFF } };
-static ModelLod_802DF190 *_Portrait_apLods[2] = { _Portrait_aLod0, _Portrait_aLod1 };
-static Object_80233EAC _Portrait_aModels[2];
+static ModelLod_t _Portrait_aLod0[2] = { { 0.5f, 1000, 100000, 0xFFFF }, { 0.0f, 0, 0, 0xFFFF } };
+static ModelLod_t _Portrait_aLod1[2] = { { 0.5f, 1000, 100000, 0xFFFF }, { 0.0f, 0, 0, 0xFFFF } };
+static ModelLod_t *_Portrait_apLods[2] = { _Portrait_aLod0, _Portrait_aLod1 };
+static ModelLodSet_t _Portrait_aModels[2];
 
 extern "C" {
 
@@ -140,7 +140,7 @@ void PortraitLoadParts(PortraitJob_t *pObject)
 
     for (i = 0; i < 4; i++) {
         if (pObject->mpUnknown368[i] != 0) {
-            fn_802347EC(pObject->mpUnknown368[i], &pObject->mUnknown384[i], 7, 1);
+            ModelTexDescLoad(pObject->mpUnknown368[i], &pObject->mUnknown384[i], 7, 1);
         }
     }
 
@@ -157,7 +157,7 @@ void PortraitFreeParts(PortraitJob_t *pObject)
         if (pObject->mUnknown384[i].mpName != 0) {
             fn_801D2BD0(pObject->mUnknown384[i].mpName);
             pObject->mUnknown384[i].mpName = 0;
-            fn_80234844(&pObject->mUnknown384[i]);
+            ModelTexDescUnload(&pObject->mUnknown384[i]);
         }
     }
 
@@ -189,7 +189,7 @@ void PortraitLoadModels(PortraitJob_t *pObject)
             pObject->mpUnknown512[i] = fn_801D2B7C(ResGetSize(pArchive, id), 0, 0);
             _Portrait_apLods[i]->mId = id;
             AnimSkeleton_t *pSkeleton = PortraitGetSkeleton(i);
-            fn_80233EAC(&_Portrait_aModels[i], _Portrait_apLods[i], "CAPPORT", 0, pArchive, pSkeleton,
+            ModelLodLoad(&_Portrait_aModels[i], _Portrait_apLods[i], "CAPPORT", 0, pArchive, pSkeleton,
                         &pObject->mpUnknown512[i], 1);
         } else {
             pObject->mpUnknown512[i] = 0;
@@ -199,14 +199,14 @@ void PortraitLoadModels(PortraitJob_t *pObject)
     memset(values, 0, sizeof(values));
     if (pObject->mUnknown44[0] == 0xFFFF) {
         PortraitConvertMorphs(&pObject->mValues52, values);
-        fn_802336C4(pObject->mUnknown520, PlaModelGetPartLod(6, 0, 0), 50000);
-        fn_80233760(pObject->mUnknown520, values, 53);
+        ModelBlendInit(pObject->mUnknown520, PlaModelGetPartLod(6, 0, 0), 50000);
+        ModelBlendUpdate(pObject->mUnknown520, values, 53);
     } else {
         PlaModelLoadFace(pObject->mUnknown44[0]);
         values[1] = 0x1000;
         values[pObject->mUnknown364 + 2] = 0x1000;
-        fn_802336C4(pObject->mUnknown520, PlaModelGetPartLod(4, 0, 0), 50000);
-        fn_80233760(pObject->mUnknown520, values, 37);
+        ModelBlendInit(pObject->mUnknown520, PlaModelGetPartLod(4, 0, 0), 50000);
+        ModelBlendUpdate(pObject->mUnknown520, values, 37);
     }
     PlaModelResetFace(0);
     PlyrRenderUnbindPartTable();
@@ -221,7 +221,7 @@ void PortraitFreeModels(PortraitJob_t *pObject)
             fn_801D2BD0(pObject->mpUnknown512[i]);
         }
     }
-    fn_80233728(pObject->mUnknown520);
+    ModelBlendFree(pObject->mUnknown520);
     if (pObject->mUnknown44[0] != 0xFFFF) {
         PlaModelFreeFace(0);
     }
@@ -235,7 +235,7 @@ int PortraitIsReady(void)
 void *PortraitGetModel(PortraitJob_t *pObject, int index)
 {
     if (index != 0) {
-        return fn_8023417C(&_Portrait_aModels[index], 0);
+        return ModelLodGetModel(&_Portrait_aModels[index], 0);
     }
     return pObject->mUnknown520;
 }

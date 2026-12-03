@@ -60,7 +60,7 @@ void ResTrackResume(void);
 void SortArray(int a, void *pBase, int count, int size,
                  int (*pCompare)(const PlaTexCacheSortEntry_t *, const PlaTexCacheSortEntry_t *),
                  int b, int c, int d);
-void fn_802347EC(void *pData, ModelTexSlot_t *pDesc, int a, int b);
+void ModelTexDescLoad(void *pData, ModelTexSlot_t *pDesc, int a, int b);
 
 extern char File_PlaPartsTexStr[];
 }
@@ -417,7 +417,7 @@ void PlaTexCacheStart(void)
     _PlaTexCache_iStream = ResStreamOpen(1, 1, _PlaTexCache_uMaxSize, 100, PlaTexCacheOnStreamRead);
     for (player = 0; player < _PlaTexCache_uPlayerCount; player++) {
         for (i = 0; i < 32; i++) {
-            fn_802347EC(_PlaTexCache_apTextures[player][i], &_PlaTexCache_aDescs[player][i], 6, 0);
+            ModelTexDescLoad(_PlaTexCache_apTextures[player][i], &_PlaTexCache_aDescs[player][i], 6, 0);
         }
     }
 }

@@ -55,8 +55,8 @@ void ObjSetListObjFunc(int handle, int a, int b, int (*pCallback)(FldObj_t *));
 int ObjNewInList(int handle, int a, int b, int *pDesc);
 void ObjRemoveFromList(int handle, int item);
 void ObjSetPriority(int handle, int item, int a);
-void fn_80234DFC(int a, void *pB, int c, int d, const char *pName, int e);
-void fn_80234EA0(void *p, int a);
+void ModelTexLoadEx(int a, void *pB, int c, int d, const char *pName, int e);
+void ModelTexUnload(void *p, int a);
 void ModelObjSetFlags(void *p, int flags);
 void ModelObjSetSwapStateFromFlags(void *p, int a);
 void ModelObjInit(void *p, int a);
@@ -104,7 +104,7 @@ void FldObjInit(FldObj_t *pObject, int *pArgs)
     for (i = 0; i < 5; i++) {
         pObject->mUnknown18[i] = pArgs[i + 1];
         pObject->mUnknown4AC[i] = FldObjLoadModel(pObject->mpUnknown14, pObject->mUnknown18[i]);
-        fn_80234DFC(pObject->mUnknown4AC[i], &pObject->mUnknown4C0[i], 0, 0, _FldObj_aLayers[i].mpName,
+        ModelTexLoadEx(pObject->mUnknown4AC[i], &pObject->mUnknown4C0[i], 0, 0, _FldObj_aLayers[i].mpName,
                     _FldObj_aLayers[i].mUnknown4);
         TMTexLibSetFilterParm((TMTexLib_t *)&pObject->mUnknown4C0[i], &_FldObj_TexFilter);
         ModelObjInit(&pObject->mUnknown2C[i], 6);
@@ -133,7 +133,7 @@ void FldObjRelease(FldObj_t *pObject)
     }
     ModelObjReset(&pObject->mUnknown2C[5]);
     for (i = 0; i < 5; i++) {
-        fn_80234EA0(&pObject->mUnknown4C0[i], _FldObj_aLayers[i].mUnknown4);
+        ModelTexUnload(&pObject->mUnknown4C0[i], _FldObj_aLayers[i].mUnknown4);
         ResUnLoad(pObject->mpUnknown14, pObject->mUnknown18[i]);
     }
 }

@@ -486,7 +486,7 @@ void PostPlayPhase::OnEnter(float dt)
     _PostPlay_pState->mUnknown164 = 2;
     ShowResultText();
     EngineParamWords desc = { 3, 14 };
-    fn_802345C4(&desc, 2);
+    ModelLodSetBudgets(&desc, 2);
     ScrmQuarterEnd();
     _PostPlay_iReplayChannel = -1;
     _PostPlay_bAutoReplayStarted = 0;

@@ -323,6 +323,7 @@ void SNDSTRMI_parsedata(SndStreamChannel_t *channel, SndStreamChunk_t *chunk)
     SndStreamDataChunk_t *data = (SndStreamDataChunk_t *)chunk;
     SndPacket_t packet;
     unsigned char *samples;
+    unsigned int *offsets;
     int i;
 
     if (request->unk_0x25[0]) {
@@ -330,12 +331,13 @@ void SNDSTRMI_parsedata(SndStreamChannel_t *channel, SndStreamChunk_t *chunk)
     } else {
         packet.mFrames = data->mFrames;
     }
-    samples = (unsigned char *)&data->mOffsets[channel->mFormat.mChannels];
+    offsets = data->mOffsets;
+    samples = (unsigned char *)(offsets + channel->mFormat.mChannels);
     for (i = 0; i < channel->mFormat.mChannels; i++) {
         if (request->unk_0x25[0]) {
-            packet.mChannelData[i] = samples + data->mOffsets[i];
+            packet.mChannelData[i] = samples + offsets[i];
         } else {
-            packet.mChannelData[i] = samples + data->mOffsets[i];
+            packet.mChannelData[i] = samples + offsets[i];
         }
     }
     if (packet.mFrames == 0) {

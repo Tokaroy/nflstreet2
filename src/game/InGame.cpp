@@ -112,13 +112,13 @@ void PerCheckConnectSingle(unsigned char a);
 int PerIsDeviceConnected(unsigned char a);
 float RemapCheckEntry(int a, int b, char *p);
 void UISUnloadScreen(void *p, int a, int b, int c);
-void fn_802345C4(struct EngineParamWords *pDesc, int count);
+void ModelLodSetBudgets(struct EngineParamWords *pDesc, int count);
 void LLCacheLockedDisable(void);
 void SyncTimeAdvance(int a);
 unsigned int SyncTimeUpdateTicks(void);
 }
 
-/* Argument of fn_802345C4. */
+/* Argument of ModelLodSetBudgets. */
 struct EngineParamWords {
     int mUnknown0;
     int mUnknown4;
@@ -307,7 +307,7 @@ int InGame::Init()
     LoadingEnd(0);
     DCFlushRange((void *)0x80000000, (u32)OSGetArenaHi() + 0x80000000);
     EngineParamWords desc = { 4, 14 };
-    fn_802345C4(&desc, 2);
+    ModelLodSetBudgets(&desc, 2);
     UISGameLoadKeyItem(1, 3);
     UISGameLoadKeyItem(1, 0);
     AudmonEventPost(0x6A, 0);
@@ -409,7 +409,7 @@ int InGame::Shutdown()
     UISGameFreeKeyItem(1, 3);
     UISUnloadScreen(gUISSubInfo, 1, 5, 0);
     EngineParamWords desc = { 6, 14 };
-    fn_802345C4(&desc, 2);
+    ModelLodSetBudgets(&desc, 2);
     FormationLineupClearAll();
     GameOptionsSetDeferWrites(0);
     PadInputSetAxisCallback(0);

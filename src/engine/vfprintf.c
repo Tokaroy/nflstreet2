@@ -151,9 +151,11 @@ fftoa (double value, int prec, int conv, int strip, char *sign)
   double ip, eps;
   char c;
 
+  /* FAKEMATCH: the empty do-while and the do-while(0) wrappers around the lo and mant reads (word-access macro shape) give the target's register allocation; same reads, same values. */
+  do { } while (0);
   u.d = value;
-  lo = u.w[1];
-  mant = u.w[0] & 0xfffff;
+  do { lo = u.w[1]; } while (0);
+  do { mant = u.w[0] & 0xfffff; } while (0);
   e = u.w[0] >> 20;
   neg = e & 0x800;
   e &= 0x7ff;

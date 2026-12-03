@@ -38,8 +38,8 @@ void ObjSetListObjFunc(int handle, int a, int b, int (*pCallback)(void *));
 int ObjNewInList(int handle, int a, int b, int *pDesc);
 void ObjRemoveFromList(int handle, void *pItem);
 void ObjSetPriority(int handle, void *pItem, int b);
-void fn_80234DCC(int a, void *p, const char *pName, int b);
-void fn_80234EA0(void *p, int a);
+void ModelTexLoad(int a, void *p, const char *pName, int b);
+void ModelTexUnload(void *p, int a);
 void ModelObjSetAmbientColor(void *p, int a, float b, float c, float d, float e);
 void ModelObjRelocateModelRes(int a);
 }
@@ -60,7 +60,7 @@ void EnvObjAttachModel(void)
     pObject->mpUnknown18 = pData;
     pObject->mUnknown1C = index;
     pObject->mUnknown20 = handle;
-    fn_80234DCC(handle, pObject->mUnknownE64, "Environment", 1);
+    ModelTexLoad(handle, pObject->mUnknownE64, "Environment", 1);
 }
 
 int EnvObjDrawMain(void *pObject)
@@ -97,7 +97,7 @@ void EnvObjAddObjType(int handle)
 void EnvObjRemoveObjType(int handle)
 {
     EnvLayersFree(_EnvObj_pMain);
-    fn_80234EA0(_EnvObj_pMain->mUnknownE64, 1);
+    ModelTexUnload(_EnvObj_pMain->mUnknownE64, 1);
     ResUnLoad(_EnvObj_pMain->mpUnknown18, _EnvObj_pMain->mUnknown1C);
     ObjRemoveFromList(handle, _EnvObj_pMain);
     VptTrashObject((int)_EnvObj_pMain);

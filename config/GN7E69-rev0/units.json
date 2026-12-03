@@ -655,7 +655,7 @@
     },
     "SNDI_validrendermode": {
       "address": "0x802796DC",
-      "evidence": "evidence.tsv function and name rows for 0x802796DC (SNDI_validrendermode, srender.c, registered in comparisons.json, original bytes linked); called by SNDPKTPLAY_start (spktplay.c comparison, c19 wave)."
+      "evidence": "evidence.tsv function and name rows for 0x802796DC (SNDI_validrendermode, srender.c, registered in comparisons.json, original bytes linked); called by SNDPKTPLAY_start (spktplay.c, linked)."
     },
     "SNDPLATFORM_outputcaps": {
       "address": "0x802733A0",
@@ -668,10 +668,6 @@
     "STREAM_kill": {
       "address": "0x801F7208",
       "evidence": "evidence.tsv function and name rows for 0x801F7208 (STREAM_kill, a registered holdout of src/engine/stream.c, original bytes linked); called by name from src/engine/sst.c (n1e naming wave)."
-    },
-    "DbManagerMode2Leave": {
-      "address": "0x802331BC",
-      "evidence": "evidence.tsv function and name rows for 0x802331BC (DbManagerMode2Leave, a registered holdout of src/engine/dbmanager.c, original bytes linked); called by name from src/engine/cu_802336C4.c, src/engine/dbcache.c, src/engine/dbuser.c (n1e naming wave)."
     },
     "DbTatsCopyAllTables": {
       "address": "0x8022ED50",
@@ -728,6 +724,62 @@
     "_DbSrpt_szDeclareTeamIdsQuery": {
       "address": "0x802B3888",
       "evidence": "evidence.tsv data and name rows for 0x802B3888 (original .rodata query literal used by src/engine/dbsrpt.c, which references it through an extern; its bytes stay original)."
+    },
+    "_LLModel_szBase": {
+      "address": "0x802B7128",
+      "evidence": "evidence.tsv data row for 0x802B7128 (_LLModel_szBase, data of src/engine/llmodel.c that keeps its original bytes; the file references it through an extern)."
+    },
+    "_LLModel_szOver": {
+      "address": "0x802B7130",
+      "evidence": "evidence.tsv data row for 0x802B7130 (_LLModel_szOver, data of src/engine/llmodel.c that keeps its original bytes; the file references it through an extern)."
+    },
+    "_LLModel_szOnePass": {
+      "address": "0x802B7154",
+      "evidence": "evidence.tsv data row for 0x802B7154 (_LLModel_szOnePass, data of src/engine/llmodel.c that keeps its original bytes; the file references it through an extern)."
+    },
+    "_LLModel_szTwoPass": {
+      "address": "0x802B715C",
+      "evidence": "evidence.tsv data row for 0x802B715C (_LLModel_szTwoPass, data of src/engine/llmodel.c that keeps its original bytes; the file references it through an extern)."
+    },
+    "_LLModel_fZero": {
+      "address": "0x802B7168",
+      "evidence": "evidence.tsv data row for 0x802B7168 (_LLModel_fZero, data of src/engine/llmodel.c that keeps its original bytes; the file references it through an extern)."
+    },
+    "_LLModel_fOne": {
+      "address": "0x802B7170",
+      "evidence": "evidence.tsv data row for 0x802B7170 (_LLModel_fOne, data of src/engine/llmodel.c that keeps its original bytes; the file references it through an extern)."
+    },
+    "_LLModel_auLodBudget": {
+      "address": "0x802FB3F8",
+      "evidence": "evidence.tsv data row for 0x802FB3F8 (_LLModel_auLodBudget, data of src/engine/llmodel.c that keeps its original bytes; the file references it through an extern)."
+    },
+    "_LLModel_ScreenBox": {
+      "address": "0x802FB418",
+      "evidence": "evidence.tsv data row for 0x802FB418 (_LLModel_ScreenBox, data of src/engine/llmodel.c that keeps its original bytes; the file references it through an extern)."
+    },
+    "_LLModel_auLodCount": {
+      "address": "0x803A2628",
+      "evidence": "evidence.tsv data row for 0x803A2628 (_LLModel_auLodCount, data of src/engine/llmodel.c that keeps its original bytes; the file references it through an extern)."
+    },
+    "_LLModel_apLodInstances": {
+      "address": "0x803A2648",
+      "evidence": "evidence.tsv data row for 0x803A2648 (_LLModel_apLodInstances, data of src/engine/llmodel.c that keeps its original bytes; the file references it through an extern)."
+    },
+    "_LLModel_nLodInstances": {
+      "address": "0x803EC0F0",
+      "evidence": "evidence.tsv data row for 0x803EC0F0 (_LLModel_nLodInstances, data of src/engine/llmodel.c that keeps its original bytes; the file references it through an extern)."
+    },
+    "_LLModel_pMaterialLib": {
+      "address": "0x803EC0F4",
+      "evidence": "evidence.tsv data row for 0x803EC0F4 (_LLModel_pMaterialLib, data of src/engine/llmodel.c that keeps its original bytes; the file references it through an extern)."
+    },
+    "_LLModel_iOnePassShader": {
+      "address": "0x803ED020",
+      "evidence": "evidence.tsv data row for 0x803ED020 (_LLModel_iOnePassShader, data of src/engine/llmodel.c that keeps its original bytes; the file references it through an extern)."
+    },
+    "_LLModel_iTwoPassShader": {
+      "address": "0x803ED024",
+      "evidence": "evidence.tsv data row for 0x803ED024 (_LLModel_iTwoPassShader, data of src/engine/llmodel.c that keeps its original bytes; the file references it through an extern)."
     }
   },
   "units": [
@@ -4395,19 +4447,13 @@
     },
     {
       "source": "src/engine/dbmanager.c",
-      "profile": "engine_c_fastmath_holdouts",
-      "evidence": "evidence.tsv provisional unit row 0x802328A8-0x802336C4 (src/engine/dbmanager.c), its function and name rows and the compiler and source-form rows of the range it was split from (src/engine/cu_8022F428.c); linked with holdouts (owner ruling of 2026-11-20): every function exact except the holdout, whose range keeps the original bytes. The SQL strings (.rodata 0x802B6E10-0x802B7120) and handler and mode tables (.data 0x802FB38C-0x802FB3F8) link from this file.",
+      "profile": "engine_c_fastmath",
+      "evidence": "evidence.tsv provisional unit row 0x802328A8-0x802336C4 (src/engine/dbmanager.c), its function and name rows and the compiler and source-form rows of the range it was split from (src/engine/cu_8022F428.c); every function exact and linked (DbManagerMode2Leave, the last holdout, since close lane 6 of 2026-12-02: its source-form row). The SQL strings (.rodata 0x802B6E10-0x802B7120) and handler and mode tables (.data 0x802FB38C-0x802FB3F8) link from this file.",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x802328A8",
-          "end": "0x802331BC"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x80233344",
           "end": "0x802336C4"
         },
         {
@@ -4422,21 +4468,12 @@
           "start": "0x802FB38C",
           "end": "0x802FB3F8"
         }
-      ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "DbManagerMode2Leave",
-            "evidence": "evidence.tsv source-form 0x802331BC-0x80233344"
-          }
-        ],
-        "evidence": "x1f merge notes (swarm x1 tracking table): src/engine/dbmanager.c holds out fn_802331BC only."
-      }
+      ]
     },
     {
-      "source": "src/engine/cu_802336C4.c",
+      "source": "src/engine/llmodel.c",
       "profile": "engine_c_fastmath_holdouts",
-      "evidence": "evidence.tsv provisional unit row 0x802336C4-0x80235010 (src/engine/cu_802336C4.c), its function, name and source-form rows and the data row of its compiled .rodata 0x802B7120-0x802B7128; linked with holdouts (owner ruling of 2026-11-20): every function exact except the holdout, whose range keeps the original bytes. Its other literals, strings, statics and tables are referenced through neutral external labels and keep their original bytes.",
+      "evidence": "evidence.tsv provisional unit row 0x802336C4-0x80235010 (src/engine/llmodel.c), its function, name and source-form rows and the data row of its compiled .rodata 0x802B7120-0x802B7128; linked with holdouts (owner ruling of 2026-11-20): every function exact except the holdout, whose range keeps the original bytes. Its other literals, strings, statics and tables are referenced through named externals (units.json externals, their evidence.tsv data rows) and keep their original bytes.",
       "sections": [
         {
           "section": ".text",
@@ -4460,11 +4497,11 @@
       "holdouts": {
         "functions": [
           {
-            "function": "fn_802338D4",
+            "function": "ModelPoseBuildMatrices",
             "evidence": "evidence.tsv source-form 0x802338D4-0x80233BB8"
           }
         ],
-        "evidence": "r1a merge notes (PR #1496 holdouts table): src/engine/cu_802336C4.c holds out fn_802338D4 (r5 lane 4, 2026-11-27: fn_80233760 exact and linked)."
+        "evidence": "r1a merge notes (PR #1496 holdouts table): src/engine/llmodel.c (then cu_802336C4.c) holds out ModelPoseBuildMatrices (0x802338D4, then fn_802338D4); ModelBlendUpdate (0x80233760, then fn_80233760) is exact and linked since r5 lane 4, 2026-11-27. Its source-form HOLDOUT row 0x802338D4-0x80233BB8 gives the current state."
       }
     },
     {
@@ -20864,18 +20901,12 @@
     {
       "source": "src/engine/vfprintf.c",
       "profile": "engine_c_holdouts",
-      "evidence": "evidence.tsv provisional whole-file grouping and exact function rows; native first-three-function prefix plus complete digit alphabet, scratch allocations and staging state. Linked with holdouts (da1c; owner ruling of 2026-11-20, config README Holdouts): all eight bodies compile with the file; strround, strrev, itoa, _vfwrite, vfprintf and _vfprintf_r are exact and link as the runs 0x8026247C-0x802625A0 and 0x80262A88-0x80264424 (_vfprintf_r since the da1 fix round: source-form row _vfprintf_r expstr local); fftoa and add_separators keep their original bytes (their HOLDOUT: rows); the whole .rodata 0x802B7538-0x802B7608 links. No whole-file closure.",
+      "evidence": "evidence.tsv provisional whole-file grouping and exact function rows; native first-three-function prefix plus complete digit alphabet, scratch allocations and staging state. Linked with holdouts (da1c; owner ruling of 2026-11-20, config README Holdouts): all eight bodies compile with the file; strround, strrev, itoa, fftoa, _vfwrite, vfprintf and _vfprintf_r are exact and link as the run 0x8026247C-0x80264424 (_vfprintf_r since the da1 fix round: source-form row _vfprintf_r expstr local; fftoa since close lane 6 of 2026-12-02: its source-form row); add_separators keeps its original bytes (its HOLDOUT: row); the whole .rodata 0x802B7538-0x802B7608 links. No whole-file closure.",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x8026247C",
-          "end": "0x802625A0"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x80262A88",
           "end": "0x80264424"
         },
         {
@@ -20906,15 +20937,11 @@
       "holdouts": {
         "functions": [
           {
-            "function": "fftoa",
-            "evidence": "evidence.tsv source-form 0x802625A0-0x80262A88"
-          },
-          {
             "function": "add_separators",
             "evidence": "evidence.tsv source-form 0x80264424-0x802645AC"
           }
         ],
-        "evidence": "da1c merge notes (swarm o1/da1/da1c report) and the da1 fix round (PR #1376): src/engine/vfprintf.c holds out fftoa and add_separators (their HOLDOUT: rows); _vfprintf_r matched in the fix round and links. Linked with holdouts so its .rodata 0x802B7538-0x802B7608 and the exact _vfwrite, vfprintf and _vfprintf_r link."
+        "evidence": "da1c merge notes (swarm o1/da1/da1c report) and the da1 fix round (PR #1376): src/engine/vfprintf.c holds out add_separators (its HOLDOUT: row); _vfprintf_r matched in the fix round and fftoa in close lane 6 (2026-12-02), both link. Linked with holdouts so its .rodata 0x802B7538-0x802B7608 and the exact _vfwrite, vfprintf and _vfprintf_r link."
       }
     },
     {
@@ -24156,19 +24183,13 @@
     },
     {
       "source": "src/engine/spktplay.c",
-      "profile": "sound_cxx_holdouts",
-      "evidence": "evidence.tsv unit row 0x80278A68-0x80279648 (src/engine/spktplay.c), its function and name rows, the data rows 0x802C20A0-0x802C20B0 and 0x803B5060-0x803B53E4, and the sound_cxx compiler row 0x80276DE4-0x8027CF9C. Thirteen functions and both data sections link. Only SNDPKTPLAY_start keeps original code and stays a comparison.",
+      "profile": "sound_cxx",
+      "evidence": "evidence.tsv unit row 0x80278A68-0x80279648 (src/engine/spktplay.c), its function and name rows, the data rows 0x802C20A0-0x802C20B0 and 0x803B5060-0x803B53E4, and the sound_cxx compiler row 0x80276DE4-0x8027CF9C. All fourteen functions and both data sections link; SNDPKTPLAY_start was promoted from its holdout in the close lanes of 2026-12-02.",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x80278A68",
-          "end": "0x80278BF0"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x80279048",
           "end": "0x80279648"
         },
         {
@@ -24183,16 +24204,7 @@
           "start": "0x803B5060",
           "end": "0x803B53E4"
         }
-      ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "SNDPKTPLAY_start",
-            "evidence": "evidence.tsv source-form 0x80278BF0-0x80279048"
-          }
-        ],
-        "evidence": "evidence.tsv source-form 0x80278BF0-0x80279048 records the measured remaining register differences and forms tried."
-      }
+      ]
     },
     {
       "source": "src/engine/spktctoh.c",

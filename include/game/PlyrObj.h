@@ -103,7 +103,7 @@ struct Model_801A209C {
     Joints_801A209C *mpUnknown12;
 };
 
-/* Parameter block at +0x14 of each part, set through fn_80233CBC. */
+/* Parameter block at +0x14 of each part, set through ModelSwapSetState. */
 struct Params_80233CBC {
     char mUnknown0[8];
     unsigned char mUnknown8[212];
@@ -117,7 +117,7 @@ struct Part_8003DEC4 {
     Params_80233CBC mUnknown20;
 };
 
-/* Matrix palette set up by fn_80233BB8: one 3x4 float matrix per joint. */
+/* Matrix palette set up by ModelClusterInit: one 3x4 float matrix per joint. */
 struct JointMtx_8003DEC4 {
     float mUnknown0[12];
 };
@@ -127,7 +127,7 @@ struct Joints_8003DEC4 {
     int mUnknown8;
 };
 
-/* 0x28-byte level-of-detail record at +0x1078, set up by fn_802341C4. */
+/* 0x28-byte level-of-detail record at +0x1078, set up by ModelLodAddInstance. */
 struct Lod_802341C4 {
     unsigned int mUnknown0;
     char mUnknown4[8];

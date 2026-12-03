@@ -2,7 +2,7 @@
 
 extern "C" {
 void GlibSyncFrame(void);
-void fn_802348CC(int);
+void ModelPassShadersInit(int);
 void ModelPassShadersClear(void);
 }
 
@@ -15,7 +15,7 @@ const char *GRender::GetName() { return "GRender"; }
 
 int GRender::Init()
 {
-    fn_802348CC(0);
+    ModelPassShadersInit(0);
     return 1;
 }
 

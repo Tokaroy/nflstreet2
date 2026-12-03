@@ -14,8 +14,8 @@ void ObjSetListObjFunc(int handle, int type, int a, int (*pCallback)(EnvSkyObj_t
 int ObjNewInList(int handle, int type, int a, void *pInit);
 void ObjRemoveFromList(int handle, int item);
 void ObjSetPriority(int handle, int item, int a);
-void fn_80234DFC(int a, void *pB, int c, int d, const char *pName, int e);
-void fn_80234EA0(void *p, int a);
+void ModelTexLoadEx(int a, void *pB, int c, int d, const char *pName, int e);
+void ModelTexUnload(void *p, int a);
 void ModelObjReset(void *p);
 void ModelObjRelocateModelRes(int a);
 
@@ -40,14 +40,14 @@ void EnvSkyObjLoadModel(EnvSkyObj_t *pInstance)
 
     ModelObjRelocateModelRes(handle);
     pInstance->mUnknown14 = handle;
-    fn_80234DFC(handle, pInstance->mUnknown18, 0, 0, "SkyObj", 1);
+    ModelTexLoadEx(handle, pInstance->mUnknown18, 0, 0, "SkyObj", 1);
 }
 
 void EnvSkyObjFreeModel(EnvSkyObj_t *pInstance)
 {
     ModelObjReset(&pInstance->mUnknown48);
     ModelObjReset(&pInstance->mUnknown108);
-    fn_80234EA0(pInstance->mUnknown18, 1);
+    ModelTexUnload(pInstance->mUnknown18, 1);
     pInstance->mUnknown14 = 0;
 }
 

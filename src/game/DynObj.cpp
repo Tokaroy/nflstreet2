@@ -10,7 +10,7 @@
 #include "engine/physcollide.h"
 #include "engine/animchan.h"
 #include "game/Object_8008044C.h"
-#include "game/fn_80233CBC.h"
+#include "engine/llmodel.h"
 #include "game/BigObjDesc.h"
 #include "game/ParticleSys.h"
 #include "game/DynObjRender.h"
@@ -1627,11 +1627,11 @@ int VptGetMatrixStack(void);
 void ModelObjSetAmbientColor(void *, int, float, float, float, float);
 void ModelObjStoreMatrix(void *, int); void ModelObjDraw(void *, int);
 int ResLoad(void *, int, int);
-void ModelObjRelocateModelRes(int); void fn_80234DCC(int, void *, const char *, int);
+void ModelObjRelocateModelRes(int); void ModelTexLoad(int, void *, const char *, int);
 void ModelObjInit(void *, int); void ModelObjReset(void *);
 void ModelObjSetModel(void *, int); void ModelObjSetTexturesDefault(void *, void *);
 void ModelObjSetModeNop(void *, int); void ModelObjSetFlags(void *, int); void ModelObjSetSwapStateFromFlags(void *, int);
-void fn_80234EA0(void *, int); void ResUnLoad(void *, int);
+void ModelTexUnload(void *, int); void ResUnLoad(void *, int);
 void DynObjLoadSkeleton(void *, int, BigObj_t *);
 void DynObjRenderInit(void *, int, DynObj *);
 void DynObjLoadAnimPal(void *, DynObj *);
@@ -1931,7 +1931,7 @@ void DynObjLoadModel(void *pData, int handle, BigObj_t *pObject)
         pInstance->mpCache->mId = ResFindIndexByName((int)pData, name);
         pInstance->mpCache->mHandle = ResLoad(pData, pInstance->mpCache->mId, 1);
         ModelObjRelocateModelRes(pInstance->mpCache->mHandle);
-        fn_80234DCC(pInstance->mpCache->mHandle, pInstance->mpCache->mUnknown260, "Objects", 3);
+        ModelTexLoad(pInstance->mpCache->mHandle, pInstance->mpCache->mUnknown260, "Objects", 3);
     }
     Object_80235588 *pRender = &pInstance->mRender;
     ModelObjInit(pRender, 6);
@@ -1950,7 +1950,7 @@ void DynObjFreeModel(BigObj_t *pObject)
     ModelObjReset(&pInstance->mRender);
     pInstance->mpCache->mReferences--;
     if (pInstance->mpCache->mReferences <= 0) {
-        fn_80234EA0(pInstance->mpCache->mUnknown260, 3);
+        ModelTexUnload(pInstance->mpCache->mUnknown260, 3);
         ResUnLoad(pInstance->mpCache->mpArchive, pInstance->mpCache->mId);
     }
     fn_801D2BD0(p->mpRender12C);
@@ -2146,12 +2146,12 @@ void DynObjModelCacheFree(void)
 }
 void DynObjSetPartState(BigObj_t *p, int index, int value)
 {
-    fn_80233CBC((char *)p->mUnknown300 + 32, index, value);
+    ModelSwapSetState((char *)p->mUnknown300 + 32, index, value);
     p->mWord316 = value;
 }
 void DynObjSetPart(BigObj_t *p, int index, int value)
 {
-    fn_80233CBC((char *)p->mUnknown300 + 32, index, value);
+    ModelSwapSetState((char *)p->mUnknown300 + 32, index, value);
 }
 int DynObjFindSkeleton(const char *pName)
 {

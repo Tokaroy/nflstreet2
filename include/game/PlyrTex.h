@@ -7,7 +7,7 @@
 struct PlyrObj_t;
 
 /* Entry of the table walked by PlyrTexApplyFilters: a texture name looked up with
-   fn_802345F8, a flag, and the descriptor passed to TMTexLibSetFilterParm. */
+   ModelTexDescFind, a flag, and the descriptor passed to TMTexLibSetFilterParm. */
 struct PlyrTexPartFilter {
     const char *mpName;
     unsigned char mUnknown4;

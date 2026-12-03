@@ -12,7 +12,7 @@
 #include "game/PlayerLook.h"
 #include "game/PlaModel.h"
 #include "game/fn_801D2B7C.h"
-#include "game/fn_80233CBC.h"
+#include "engine/llmodel.h"
 
 #include <string.h>
 
@@ -64,8 +64,8 @@ void PlaTexCacheDiscardRequests(void);
 void PlyrHeadSetModel(PlyrObj_t *pPlayer, int id, PlaModelLoadCallback_t pCallback);
 void PlyrHeadProcessModel(void);
 void PlyrTexRequestNameplate(PlyrObj_t *pPlayer);
-void fn_80233C7C(void *p);
-void fn_80234A14(void *p, int a);
+void ModelSwapReset(void *p);
+void ModelPacketSetDirty(void *p, int a);
 int GameInfoGet(int index);
 
 void FEPlyrLoadStartNextPart(void);
@@ -81,10 +81,10 @@ extern "C" void FEPlyrLoadHatDone(PlyrObj_t *pPlayer)
     FEPlyrLoadState_t *pState = _FEPlyrLoad_pState;
     FEPlyrLoadRequest_t *pEntry = &pState->mEntries[pState->mCurrent];
 
-    fn_80234A14(&pPlayer->mUnknown1164[7], 1);
-    fn_80234A14(&pPlayer->mUnknown1164[8], 1);
-    fn_80233C7C(&pPlayer->mUnknown1164[7].mUnknown20);
-    fn_80233CBC(&pPlayer->mUnknown1164[7].mUnknown20, 27, 0);
+    ModelPacketSetDirty(&pPlayer->mUnknown1164[7], 1);
+    ModelPacketSetDirty(&pPlayer->mUnknown1164[8], 1);
+    ModelSwapReset(&pPlayer->mUnknown1164[7].mUnknown20);
+    ModelSwapSetState(&pPlayer->mUnknown1164[7].mUnknown20, 27, 0);
     PlayerLookApplyHeadDecal(pPlayer->mUnknown4971, pPlayer->mUnknown4970);
     pEntry->mUnknownFA &= ~0x21;
 }
@@ -94,9 +94,9 @@ extern "C" void FEPlyrLoadHeadDone(PlyrObj_t *pPlayer)
     FEPlyrLoadState_t *pState = _FEPlyrLoad_pState;
     FEPlyrLoadRequest_t *pEntry = &pState->mEntries[pState->mCurrent];
 
-    fn_80234A14(&pPlayer->mUnknown1164[6], 1);
-    fn_80233C7C(&pPlayer->mUnknown1164[6].mUnknown20);
-    fn_80233CBC(&pPlayer->mUnknown1164[6].mUnknown20, 0, 0);
+    ModelPacketSetDirty(&pPlayer->mUnknown1164[6], 1);
+    ModelSwapReset(&pPlayer->mUnknown1164[6].mUnknown20);
+    ModelSwapSetState(&pPlayer->mUnknown1164[6].mUnknown20, 0, 0);
     pEntry->mUnknownFA &= ~0x42;
 }
 
@@ -105,9 +105,9 @@ extern "C" void FEPlyrLoadSlot1Done(PlyrObj_t *pPlayer)
     FEPlyrLoadState_t *pState = _FEPlyrLoad_pState;
     FEPlyrLoadRequest_t *pEntry = &pState->mEntries[pState->mCurrent];
 
-    fn_80234A14(&pPlayer->mUnknown1164[9], 1);
-    fn_80233C7C(&pPlayer->mUnknown1164[9].mUnknown20);
-    fn_80233CBC(&pPlayer->mUnknown1164[9].mUnknown20, 28, 0);
+    ModelPacketSetDirty(&pPlayer->mUnknown1164[9], 1);
+    ModelSwapReset(&pPlayer->mUnknown1164[9].mUnknown20);
+    ModelSwapSetState(&pPlayer->mUnknown1164[9].mUnknown20, 28, 0);
     pEntry->mUnknownFA &= ~0x84;
 }
 
@@ -116,11 +116,11 @@ extern "C" void FEPlyrLoadAccessoryDone(PlyrObj_t *pPlayer)
     FEPlyrLoadState_t *pState = _FEPlyrLoad_pState;
     FEPlyrLoadRequest_t *pEntry = &pState->mEntries[pState->mCurrent];
 
-    fn_80234A14(&pPlayer->mUnknown1164[11], 1);
-    fn_80233C7C(&pPlayer->mUnknown1164[11].mUnknown20);
-    fn_80233CBC(&pPlayer->mUnknown1164[11].mUnknown20, 29, 0);
-    fn_80233C7C(&pPlayer->mUnknown1164[11].mUnknown20);
-    fn_80233CBC(&pPlayer->mUnknown1164[11].mUnknown20, 30, 0);
+    ModelPacketSetDirty(&pPlayer->mUnknown1164[11], 1);
+    ModelSwapReset(&pPlayer->mUnknown1164[11].mUnknown20);
+    ModelSwapSetState(&pPlayer->mUnknown1164[11].mUnknown20, 29, 0);
+    ModelSwapReset(&pPlayer->mUnknown1164[11].mUnknown20);
+    ModelSwapSetState(&pPlayer->mUnknown1164[11].mUnknown20, 30, 0);
     pEntry->mUnknownFA &= ~0x210;
 }
 
@@ -129,8 +129,8 @@ extern "C" void FEPlyrLoadFaceDone(PlyrObj_t *pPlayer)
     FEPlyrLoadState_t *pState = _FEPlyrLoad_pState;
     FEPlyrLoadRequest_t *pEntry = &pState->mEntries[pState->mCurrent];
 
-    fn_80234A14(&pPlayer->mUnknown1164[4], 1);
-    fn_80234A14(&pPlayer->mUnknown1164[5], 1);
+    ModelPacketSetDirty(&pPlayer->mUnknown1164[4], 1);
+    ModelPacketSetDirty(&pPlayer->mUnknown1164[5], 1);
     pEntry->mUnknownFA &= ~0x108;
 }
 

@@ -23,10 +23,10 @@ void MatScaleCol(float, float, float);
 int ObjNewType_(int, int, int, void (*)(UISModel_t *, UISModelDesc_t *), void (*)(UISModel_t *));
 int ObjDelType(int);
 int ObjSetListObjFunc(void *, int, int, int (*)(UISModel_t *, int));
-void fn_80234DFC(int, void *, int, int, const char *, int);
-void fn_80234EA0(void *, int);
-void fn_80234EEC(void *, int, void *, unsigned char);
-void fn_80234F74(void *, int, void *, unsigned char, int);
+void ModelTexLoadEx(int, void *, int, int, const char *, int);
+void ModelTexUnload(void *, int);
+void ModelTexCopyImage(void *, int, void *, unsigned char);
+void ModelTexCopyPalette(void *, int, void *, unsigned char, int);
 void ModelObjSetFlags(void *, int);
 void ModelObjClearFlags(void *, int);
 void ModelObjInit(void *, int);
@@ -55,7 +55,7 @@ void UISModelBind(UISModel_t *pObject, UISModelDesc_t *pDesc)
         }
         ModelObjInit(&pObject->mUnknown48, 6);
         ModelObjSetModel(&pObject->mUnknown48, pObject->mUnknown14);
-        fn_80234DFC(pObject->mUnknown14, pObject->mUnknown18, 0, 0, "UISModel", 0);
+        ModelTexLoadEx(pObject->mUnknown14, pObject->mUnknown18, 0, 0, "UISModel", 0);
         ModelObjSetTexturesDefault(&pObject->mUnknown48, pObject->mUnknown18);
         if (FELoopIsMainFEActive()) {
             if (pObject->mUnknown1CE == 26) {
@@ -98,7 +98,7 @@ void UISModelFree(UISModel_t *pObject)
 {
     if (pObject->mUnknown198 & 1) {
         ModelObjReset(&pObject->mUnknown48);
-        fn_80234EA0(pObject->mUnknown18, 0);
+        ModelTexUnload(pObject->mUnknown18, 0);
     }
     ResBankUnload(_UISModel_pLibCache, pObject->mUnknown1CC, pObject->mUnknown1CE);
     ResBankCloseFile(_UISModel_pLibCache, pObject->mUnknown1CC);
@@ -145,8 +145,8 @@ void UISModelCopyTexture(UISModel_t *pObject, void *pData, int index, int compon
     if (pObject->mUnknown198 & 1) {
         UISModelRender_t *pState = &pObject->mUnknown48;
         unsigned char part = component;
-        fn_80234EEC(pState, index, pData, part);
-        fn_80234F74(pState->mpUnknown58, index, pData, part, 0);
+        ModelTexCopyImage(pState, index, pData, part);
+        ModelTexCopyPalette(pState->mpUnknown58, index, pData, part, 0);
     }
 }
 

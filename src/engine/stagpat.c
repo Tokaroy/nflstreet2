@@ -154,6 +154,9 @@ int SNDBANKI_playtimbre(int bank_index, int patch_index, BankVer_t *bank, SndPla
             }
         }
         if (tag->m3 == 1) {
+            // FAKEMATCH: dead increment (index is reassigned before any read); its branch boundary
+            // stops GCSE hoisting the send-count address out of the render-mode loop
+            if (voice != 0) index++;
             rec->m1C = rec->m4C + opts->m8;
             rec->m1C += rec->m50[0];
             rec->m1E = opts->mA;

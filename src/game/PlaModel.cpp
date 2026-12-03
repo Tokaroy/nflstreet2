@@ -5,7 +5,7 @@
    face and hair models of real players by name. */
 #include "game/PlyrObj.h"
 #include "game/DbCursor.h"
-#include "game/Object_80233EAC.h"
+#include "engine/llmodel.h"
 #include "game/PlaModel.h"
 #include "game/PlayerLook.h"
 #include "game/fn_801D2B7C.h"
@@ -27,9 +27,9 @@ void HairListOpen(DbCursor *pObject);
 void HairListClose(DbCursor *pObject);
 void HairListFind(DbCursor *pObject, int id, int *pResult);
 int HairListGetModel(DbCursor *pObject);
-void PlyrModelLodClear(ModelLod_802DF190 *pLod);
-void PlyrModelLodInit(ModelLod_802DF190 *pLod, ModelLod_802DF190 *pSource, AnimSkeleton_t *pSkeleton);
-void PlyrModelLodBindSkeleton(ModelLod_802DF190 *pLod, AnimSkeleton_t *pSkeleton);
+void PlyrModelLodClear(ModelLod_t *pLod);
+void PlyrModelLodInit(ModelLod_t *pLod, ModelLod_t *pSource, AnimSkeleton_t *pSkeleton);
+void PlyrModelLodBindSkeleton(ModelLod_t *pLod, AnimSkeleton_t *pSkeleton);
 void PlyrRenderBindPartTable(int a);
 void PlyrRenderUnbindPartTable(void);
 int snprintf(char *pBuffer, int size, const char *pFormat, ...);
@@ -87,60 +87,60 @@ void PlaModelFinishAsyncLoads(void);
 
 static const char *_PlaModel_apszBodyTypes[4] = { "Heavy", "Muscular", "Thin", "Athletic" };
 
-static ModelLod_802DF190 _PlaModel_aBodyLods[4][3] = {
+static ModelLod_t _PlaModel_aBodyLods[4][3] = {
     { LOD(0.3f, 2700, 63000, 1), LOD(0.0725f, 1500, 32000, 2), LOD_END },
     { LOD(0.3f, 2700, 63000, 3), LOD(0.0725f, 1500, 32000, 4), LOD_END },
     { LOD(0.3f, 2700, 63000, 5), LOD(0.0725f, 1500, 32000, 6), LOD_END },
     { LOD(0.3f, 2700, 63000, 7), LOD(0.0725f, 1500, 32000, 8), LOD_END },
 };
 
-static ModelLod_802DF190 _PlaModel_aHandLods[4][2][2] = {
+static ModelLod_t _PlaModel_aHandLods[4][2][2] = {
     { { LOD(2.0f, 228, 8000, 13), LOD_END }, { LOD(2.0f, 228, 8000, 14), LOD_END } },
     { { LOD(2.0f, 228, 8000, 15), LOD_END }, { LOD(2.0f, 228, 8000, 16), LOD_END } },
     { { LOD(2.0f, 228, 8000, 17), LOD_END }, { LOD(2.0f, 228, 8000, 18), LOD_END } },
     { { LOD(2.0f, 228, 8000, 19), LOD_END }, { LOD(2.0f, 228, 8000, 20), LOD_END } },
 };
 
-static ModelLod_802DF190 _PlaModel_aFaceLods[3] = {
+static ModelLod_t _PlaModel_aFaceLods[3] = {
     LOD(0.3f, 770, 63000, NO_MODEL), LOD(0.0725f, 400, 32000, NO_MODEL), LOD_END,
 };
 
-static ModelLod_802DF190 _PlaModel_aBaseHeadLods[3] = {
+static ModelLod_t _PlaModel_aBaseHeadLods[3] = {
     LOD(0.3f, 770, 63000, 9), LOD(0.0725f, 400, 32000, 10), LOD_END,
 };
 
-static ModelLod_802DF190 _PlaModel_aMorphHeadLods[3] = {
+static ModelLod_t _PlaModel_aMorphHeadLods[3] = {
     LOD(0.3f, 770, 63000, 11), LOD(0.0725f, 400, 32000, 12), LOD_END,
 };
 
-static ModelLod_802DF190 _PlaModel_aPlayerPartLods[4][14][3] = {
+static ModelLod_t _PlaModel_aPlayerPartLods[4][14][3] = {
     PLAYER_LODS_14(1), PLAYER_LODS_14(1), PLAYER_LODS_14(1), PLAYER_LODS_14(0x151),
 };
 
-static ModelLod_802DF190 *_PlaModel_apBodyLods[4] = {
+static ModelLod_t *_PlaModel_apBodyLods[4] = {
     _PlaModel_aBodyLods[0], _PlaModel_aBodyLods[1], _PlaModel_aBodyLods[2], _PlaModel_aBodyLods[3],
 };
 
-static ModelLod_802DF190 *_PlaModel_apHandLods[4][2] = {
+static ModelLod_t *_PlaModel_apHandLods[4][2] = {
     { _PlaModel_aHandLods[0][0], _PlaModel_aHandLods[0][1] },
     { _PlaModel_aHandLods[1][0], _PlaModel_aHandLods[1][1] },
     { _PlaModel_aHandLods[2][0], _PlaModel_aHandLods[2][1] },
     { _PlaModel_aHandLods[3][0], _PlaModel_aHandLods[3][1] },
 };
 
-static ModelLod_802DF190 *_PlaModel_apHairLods[14] = PLAYER_TABLE(0);
-static ModelLod_802DF190 *_PlaModel_apHatLods[14] = PLAYER_TABLE(1);
-static ModelLod_802DF190 *_PlaModel_apGlassesLods[14] = PLAYER_TABLE(2);
-static ModelLod_802DF190 *_PlaModel_apJewelLods[14] = PLAYER_TABLE(3);
+static ModelLod_t *_PlaModel_apHairLods[14] = PLAYER_TABLE(0);
+static ModelLod_t *_PlaModel_apHatLods[14] = PLAYER_TABLE(1);
+static ModelLod_t *_PlaModel_apGlassesLods[14] = PLAYER_TABLE(2);
+static ModelLod_t *_PlaModel_apJewelLods[14] = PLAYER_TABLE(3);
 
 static unsigned char _PlaModel_uFaceLoadsPending = 0;
 static unsigned char _PlaModel_uHairLoadsPending = 0;
 static unsigned char _PlaModel_uHatLoadsPending = 0;
 static unsigned char _PlaModel_uGlassesLoadsPending = 0;
 static unsigned char _PlaModel_uJewelLoadsPending = 0;
-static ModelLod_802DF190 *_PlaModel_pFaceLods = _PlaModel_aFaceLods;
-static ModelLod_802DF190 *_PlaModel_pBaseHeadLods = _PlaModel_aBaseHeadLods;
-static ModelLod_802DF190 *_PlaModel_pMorphHeadLods = _PlaModel_aMorphHeadLods;
+static ModelLod_t *_PlaModel_pFaceLods = _PlaModel_aFaceLods;
+static ModelLod_t *_PlaModel_pBaseHeadLods = _PlaModel_aBaseHeadLods;
+static ModelLod_t *_PlaModel_pMorphHeadLods = _PlaModel_aMorphHeadLods;
 static unsigned char _PlaModel_bCacheFace = 0;
 static AnimSkeleton_t *_PlaModel_pBodySkeleton = 0;
 static AnimSkeleton_t *_PlaModel_apHandSkeletons[2] = { 0 };
@@ -154,15 +154,15 @@ static PlaModelQueueEntry_t *_PlaModel_apLoadQueues[4];
 static int _PlaModel_aiLoadQueueCounts[4];
 static void *_PlaModel_apLoadQueueArchives[4];
 static unsigned int _PlaModel_auLoadQueuedPlayers[4];
-static Object_80233EAC _PlaModel_aBodies[4];
-static Object_80233EAC _PlaModel_aHands[4][2];
-static Object_80233EAC _PlaModel_Face;
-static Object_80233EAC _PlaModel_BaseHead;
-static Object_80233EAC _PlaModel_MorphHead;
-static Object_80233EAC _PlaModel_aHair[14];
-static Object_80233EAC _PlaModel_aHats[14];
-static Object_80233EAC _PlaModel_aGlasses[14];
-static Object_80233EAC _PlaModel_aJewels[14];
+static ModelLodSet_t _PlaModel_aBodies[4];
+static ModelLodSet_t _PlaModel_aHands[4][2];
+static ModelLodSet_t _PlaModel_Face;
+static ModelLodSet_t _PlaModel_BaseHead;
+static ModelLodSet_t _PlaModel_MorphHead;
+static ModelLodSet_t _PlaModel_aHair[14];
+static ModelLodSet_t _PlaModel_aHats[14];
+static ModelLodSet_t _PlaModel_aGlasses[14];
+static ModelLodSet_t _PlaModel_aJewels[14];
 static void *_PlaModel_apBodyData[4][2];
 static void *_PlaModel_apHandData[4][2][1];
 static void *_PlaModel_apHairData[14][2];
@@ -214,7 +214,7 @@ void PlaModelLoadBodies(int load)
     unsigned int i;
     unsigned int j;
     unsigned int count;
-    ModelLod_802DF190 **tbl;
+    ModelLod_t **tbl;
 
     // FAKEMATCH: both switch arms set the same table pointer and count; the
     // per-arm assignments keep the target's dead LOD-mode compares and blt 2.
@@ -237,7 +237,7 @@ void PlaModelLoadBodies(int load)
                     fn_801D2B7C(ResGetSize(_PlaModel_pModelArchive, tbl[i][j].mId), 4, 0);
             }
         }
-        fn_80233EAC(&_PlaModel_aBodies[i], tbl[i], "PLYRBODY", 0, _PlaModel_pModelArchive, 0,
+        ModelLodLoad(&_PlaModel_aBodies[i], tbl[i], "PLYRBODY", 0, _PlaModel_pModelArchive, 0,
                     _PlaModel_apBodyData[i], 1);
     }
 }
@@ -263,7 +263,7 @@ void PlaModelLoadHands(int load)
     unsigned int j;
     unsigned int k;
     unsigned int count;
-    ModelLod_802DF190 *(*tbl)[2];
+    ModelLod_t *(*tbl)[2];
 
     // FAKEMATCH: both switch arms set the same table pointer; the per-arm
     // assignment puts the table's lis in each arm as the target does.
@@ -287,7 +287,7 @@ void PlaModelLoadHands(int load)
                         fn_801D2B7C(ResGetSize(_PlaModel_pModelArchive, tbl[i][j][k].mId), 4, 0);
                 }
             }
-            fn_80233EAC(&_PlaModel_aHands[i][j], tbl[i][j], "PLYRHAND", 0, _PlaModel_pModelArchive, 0,
+            ModelLodLoad(&_PlaModel_aHands[i][j], tbl[i][j], "PLYRHAND", 0, _PlaModel_pModelArchive, 0,
                         _PlaModel_apHandData[i][j], 1);
         }
     }
@@ -323,7 +323,7 @@ void PlaModelLoadBaseHead(int load)
             }
         }
     }
-    fn_80233EAC(&_PlaModel_BaseHead, _PlaModel_pBaseHeadLods, "BASEHEAD", 0, _PlaModel_pModelArchive, 0, _PlaModel_apBaseHeadData, 1);
+    ModelLodLoad(&_PlaModel_BaseHead, _PlaModel_pBaseHeadLods, "BASEHEAD", 0, _PlaModel_pModelArchive, 0, _PlaModel_apBaseHeadData, 1);
 }
 
 void PlaModelFreeBaseHead(void)
@@ -408,7 +408,7 @@ void PlaModelPostInit(void)
 
 void PlaModelLoadHair(int index, int load)
 {
-    ModelLod_802DF190 *pLods;
+    ModelLod_t *pLods;
     unsigned int count;
     unsigned int k;
     unsigned int id0;
@@ -437,13 +437,13 @@ void PlaModelLoadHair(int index, int load)
         }
         ResCopyToBuffer(HairArchive(id0), HairId(_PlaModel_apHairLods[index][0].mId), _PlaModel_apHairData[index][0]);
         ResCopyToBuffer(HairArchive(id1), HairId(_PlaModel_apHairLods[index][1].mId), _PlaModel_apHairData[index][1]);
-        fn_80233EAC(&_PlaModel_aHair[index], _PlaModel_apHairLods[index], "PLYRMODEL", 0, HairArchive(id0),
+        ModelLodLoad(&_PlaModel_aHair[index], _PlaModel_apHairLods[index], "PLYRMODEL", 0, HairArchive(id0),
                     _PlaModel_pHairSkeleton, _PlaModel_apHairData[index], 0);
         if (_PlaModel_bSyncLoads) {
             ResSync(0);
         }
     } else {
-        fn_80233EAC(&_PlaModel_aHair[index], _PlaModel_apHairLods[index], "PLYRMODEL", 0, HairArchive(id0),
+        ModelLodLoad(&_PlaModel_aHair[index], _PlaModel_apHairLods[index], "PLYRMODEL", 0, HairArchive(id0),
                     _PlaModel_pHairSkeleton, _PlaModel_apHairData[index], 0);
     }
 
@@ -458,7 +458,7 @@ void PlaModelLoadHair(int index, int load)
 
 void PlaModelLoadHat(int index, int load)
 {
-    ModelLod_802DF190 *pLods = _PlaModel_apHatLods[index];
+    ModelLod_t *pLods = _PlaModel_apHatLods[index];
 
     if (_PlaModel_iLodMode == 0) {
         pLods[1].mId = NO_MODEL;
@@ -468,20 +468,20 @@ void PlaModelLoadHat(int index, int load)
         if (_PlaModel_bSyncLoads) {
             GlibSyncFrame();
         }
-        fn_80233EAC(&_PlaModel_aHats[index], _PlaModel_apHatLods[index], "PLYRMODEL", 0, _PlaModel_pHatArchive,
+        ModelLodLoad(&_PlaModel_aHats[index], _PlaModel_apHatLods[index], "PLYRMODEL", 0, _PlaModel_pHatArchive,
                     _PlaModel_pBodySkeleton, _PlaModel_apHatData[index], 1);
         if (_PlaModel_bSyncLoads) {
             ResSync(0);
         }
     } else {
-        fn_80233EAC(&_PlaModel_aHats[index], _PlaModel_apHatLods[index], "PLYRMODEL", 0, _PlaModel_pHatArchive,
+        ModelLodLoad(&_PlaModel_aHats[index], _PlaModel_apHatLods[index], "PLYRMODEL", 0, _PlaModel_pHatArchive,
                     _PlaModel_pBodySkeleton, _PlaModel_apHatData[index], 0);
     }
 }
 
 void PlaModelLoadGlasses(int index, int load)
 {
-    ModelLod_802DF190 *pLods = _PlaModel_apGlassesLods[index];
+    ModelLod_t *pLods = _PlaModel_apGlassesLods[index];
 
     if (_PlaModel_iLodMode == 0) {
         pLods[1].mId = NO_MODEL;
@@ -491,20 +491,20 @@ void PlaModelLoadGlasses(int index, int load)
         if (_PlaModel_bSyncLoads) {
             GlibSyncFrame();
         }
-        fn_80233EAC(&_PlaModel_aGlasses[index], _PlaModel_apGlassesLods[index], "PLYRMODEL", 0, _PlaModel_pGlassesArchive,
+        ModelLodLoad(&_PlaModel_aGlasses[index], _PlaModel_apGlassesLods[index], "PLYRMODEL", 0, _PlaModel_pGlassesArchive,
                     _PlaModel_pBodySkeleton, _PlaModel_apGlassesData[index], 1);
         if (_PlaModel_bSyncLoads) {
             ResSync(0);
         }
     } else {
-        fn_80233EAC(&_PlaModel_aGlasses[index], _PlaModel_apGlassesLods[index], "PLYRMODEL", 0, _PlaModel_pGlassesArchive,
+        ModelLodLoad(&_PlaModel_aGlasses[index], _PlaModel_apGlassesLods[index], "PLYRMODEL", 0, _PlaModel_pGlassesArchive,
                     _PlaModel_pBodySkeleton, _PlaModel_apGlassesData[index], 0);
     }
 }
 
 void PlaModelLoadJewel(int index, int load)
 {
-    ModelLod_802DF190 *pLods = _PlaModel_apJewelLods[index];
+    ModelLod_t *pLods = _PlaModel_apJewelLods[index];
     unsigned int count;
     unsigned int k;
 
@@ -526,13 +526,13 @@ void PlaModelLoadJewel(int index, int load)
         if (_PlaModel_bSyncLoads) {
             GlibSyncFrame();
         }
-        fn_80233EAC(&_PlaModel_aJewels[index], _PlaModel_apJewelLods[index], "PLYRMODEL", 0, _PlaModel_pJewelArchive,
+        ModelLodLoad(&_PlaModel_aJewels[index], _PlaModel_apJewelLods[index], "PLYRMODEL", 0, _PlaModel_pJewelArchive,
                     _PlaModel_pJewelSkeleton, _PlaModel_apJewelData[index], 1);
         if (_PlaModel_bSyncLoads) {
             ResSync(0);
         }
     } else {
-        fn_80233EAC(&_PlaModel_aJewels[index], _PlaModel_apJewelLods[index], "PLYRMODEL", 0, _PlaModel_pJewelArchive,
+        ModelLodLoad(&_PlaModel_aJewels[index], _PlaModel_apJewelLods[index], "PLYRMODEL", 0, _PlaModel_pJewelArchive,
                     _PlaModel_pJewelSkeleton, _PlaModel_apJewelData[index], 0);
     }
 
@@ -552,7 +552,7 @@ static inline void CopyEntry(PlaModelQueueEntry_t *pDest, PlaModelQueueEntry_t *
 
 /* Queues the models of one player part for PlaModelQueueRead, keeping each
    queue sorted by id so that equal models are read only once. */
-void PlaModelQueuePart(int type, int index, ModelLod_802DF190 *pLods, void **ppData)
+void PlaModelQueuePart(int type, int index, ModelLod_t *pLods, void **ppData)
 {
     int count;
     int i;
@@ -652,39 +652,39 @@ void PlaModelLoadMorphHead(int load, int flag)
         _PlaModel_apMorphHeadData[0] = fn_801D2B7C(size0, value, 0);
         _PlaModel_apMorphHeadData[1] = fn_801D2B7C(size1, value, 0);
     }
-    fn_80233EAC(&_PlaModel_MorphHead, _PlaModel_pMorphHeadLods, "PLYRMODEL", 0, _PlaModel_pModelArchive, 0, _PlaModel_apMorphHeadData, 1);
+    ModelLodLoad(&_PlaModel_MorphHead, _PlaModel_pMorphHeadLods, "PLYRMODEL", 0, _PlaModel_pModelArchive, 0, _PlaModel_apMorphHeadData, 1);
 }
 
-Object_8023417C *PlaModelGetPartLod(int type, int index, int a)
+ModelLodModel_t *PlaModelGetPartLod(int type, int index, int a)
 {
     switch (type) {
     case 0:
-        return fn_8023417C(&_PlaModel_aBodies[index], a);
+        return ModelLodGetModel(&_PlaModel_aBodies[index], a);
     case 1:
-        return fn_8023417C(&_PlaModel_aHands[index][0], a);
+        return ModelLodGetModel(&_PlaModel_aHands[index][0], a);
     case 2:
-        return fn_8023417C(&_PlaModel_aHands[index][1], a);
+        return ModelLodGetModel(&_PlaModel_aHands[index][1], a);
     case 3:
-        return fn_8023417C(&_PlaModel_aHair[index], a);
+        return ModelLodGetModel(&_PlaModel_aHair[index], a);
     case 4:
-        return fn_8023417C(&_PlaModel_Face, a);
+        return ModelLodGetModel(&_PlaModel_Face, a);
     case 5:
-        return fn_8023417C(&_PlaModel_BaseHead, a);
+        return ModelLodGetModel(&_PlaModel_BaseHead, a);
     case 6:
-        return fn_8023417C(&_PlaModel_MorphHead, a);
+        return ModelLodGetModel(&_PlaModel_MorphHead, a);
     case 7:
-        return fn_8023417C(&_PlaModel_aHats[index], a);
+        return ModelLodGetModel(&_PlaModel_aHats[index], a);
     case 8:
-        return fn_8023417C(&_PlaModel_aGlasses[index], a);
+        return ModelLodGetModel(&_PlaModel_aGlasses[index], a);
     case 9:
-        return fn_8023417C(&_PlaModel_aJewels[index], a);
+        return ModelLodGetModel(&_PlaModel_aJewels[index], a);
     }
     return 0;
 }
 
-Object_80233EAC *PlaModelGetPart(int type, int index)
+ModelLodSet_t *PlaModelGetPart(int type, int index)
 {
-    Object_80233EAC *pObject;
+    ModelLodSet_t *pObject;
 
     switch (type) {
     case 0:
@@ -814,10 +814,10 @@ void PlaModelLoadFace(int id)
     if (_PlaModel_bCacheFace) {
         memcpy(_PlaModel_apFaceData[0], _PlaModel_apFaceCache[0], size0);
         memcpy(_PlaModel_apFaceData[1], _PlaModel_apFaceCache[1], size1);
-        fn_80233EAC(&_PlaModel_Face, _PlaModel_pFaceLods, "PLYRMODEL", 0, _PlaModel_pFaceArchive, _PlaModel_pBodySkeleton,
+        ModelLodLoad(&_PlaModel_Face, _PlaModel_pFaceLods, "PLYRMODEL", 0, _PlaModel_pFaceArchive, _PlaModel_pBodySkeleton,
                     (void **)_PlaModel_apFaceData, 0);
     } else {
-        fn_80233EAC(&_PlaModel_Face, _PlaModel_pFaceLods, "PLYRMODEL", 0, _PlaModel_pFaceArchive, _PlaModel_pBodySkeleton,
+        ModelLodLoad(&_PlaModel_Face, _PlaModel_pFaceLods, "PLYRMODEL", 0, _PlaModel_pFaceArchive, _PlaModel_pBodySkeleton,
                     (void **)_PlaModel_apFaceData, 1);
     }
     if (_PlaModel_bSyncLoads) {
@@ -854,7 +854,7 @@ void PlaModelFreeMorphHead(void)
 
 void PlaModelSetHair(int index, PlayerHeadIds_t *pIds)
 {
-    ModelLod_802DF190 *pLods;
+    ModelLod_t *pLods;
 
     if (_PlaModel_uHairLoadsPending) {
         ResSync(0);
@@ -886,7 +886,7 @@ void PlaModelClearHair(int index)
 
 void PlaModelSetHat(int index, int id)
 {
-    ModelLod_802DF190 *pLods;
+    ModelLod_t *pLods;
 
     if (_PlaModel_uHatLoadsPending) {
         ResSync(0);
@@ -917,7 +917,7 @@ void PlaModelClearHat(int index)
 
 void PlaModelSetGlasses(int index, int id)
 {
-    ModelLod_802DF190 *pLods;
+    ModelLod_t *pLods;
 
     if (_PlaModel_uGlassesLoadsPending) {
         ResSync(0);
@@ -948,7 +948,7 @@ void PlaModelClearGlasses(int index)
 
 void PlaModelSetJewel(int index, int id)
 {
-    ModelLod_802DF190 *pLods;
+    ModelLod_t *pLods;
 
     if (_PlaModel_uJewelLoadsPending) {
         ResSync(0);
@@ -1020,7 +1020,7 @@ void PlaModelQueueRead(void)
 
 void PlaModelQueueHair(int index, PlayerHeadIds_t *pIds)
 {
-    ModelLod_802DF190 *pLods;
+    ModelLod_t *pLods;
 
     if (pIds->mUnknown0 != NO_MODEL) {
         pLods = _PlaModel_apHairLods[index];
@@ -1035,7 +1035,7 @@ void PlaModelQueueHair(int index, PlayerHeadIds_t *pIds)
 
 void PlaModelQueueHat(int index, int id)
 {
-    ModelLod_802DF190 *pLods;
+    ModelLod_t *pLods;
 
     if (id != NO_MODEL) {
         pLods = _PlaModel_apHatLods[index];
@@ -1114,8 +1114,8 @@ void PlaModelSetSkeletons(AnimSkeleton_t *pSkeleton, AnimSkeleton_t **ppHandSkel
     unsigned int k;
     unsigned int nBody = 2;
     unsigned int nHand = 1;
-    ModelLod_802DF190 **bodyTbl;
-    ModelLod_802DF190 *(*handTbl)[2];
+    ModelLod_t **bodyTbl;
+    ModelLod_t *(*handTbl)[2];
 
     // FAKEMATCH: both switch arms set the same table pointers; the per-arm
     // assignment keeps the switch compares and hoists both tables' addresses
@@ -1269,7 +1269,7 @@ void PlaModelLoadFaceAsync(int id, PlyrObj_t *pPlayer, PlaModelLoadCallback_t pC
 
 void PlaModelLoadHairAsync(int index, PlayerHeadIds_t *pIds, PlyrObj_t *pPlayer, PlaModelLoadCallback_t pCallback)
 {
-    ModelLod_802DF190 *pLods;
+    ModelLod_t *pLods;
 
     _PlaModel_uHairLoadsPending = 1;
     _PlaModel_apHairCallback[0] = pCallback;
@@ -1298,7 +1298,7 @@ void PlaModelLoadHairAsync(int index, PlayerHeadIds_t *pIds, PlyrObj_t *pPlayer,
 
 void PlaModelLoadHatAsync(int index, int id, PlyrObj_t *pPlayer, PlaModelLoadCallback_t pCallback)
 {
-    ModelLod_802DF190 *pLods;
+    ModelLod_t *pLods;
 
     _PlaModel_uHatLoadsPending = 1;
     _PlaModel_apHatCallback[0] = pCallback;
@@ -1326,7 +1326,7 @@ void PlaModelLoadHatAsync(int index, int id, PlyrObj_t *pPlayer, PlaModelLoadCal
 
 void PlaModelLoadGlassesAsync(int index, int id, PlyrObj_t *pPlayer, PlaModelLoadCallback_t pCallback)
 {
-    ModelLod_802DF190 *pLods;
+    ModelLod_t *pLods;
 
     _PlaModel_uGlassesLoadsPending = 1;
     _PlaModel_apGlassesCallback[0] = pCallback;
@@ -1354,7 +1354,7 @@ void PlaModelLoadGlassesAsync(int index, int id, PlyrObj_t *pPlayer, PlaModelLoa
 
 void PlaModelLoadJewelAsync(int index, int id, PlyrObj_t *pPlayer, PlaModelLoadCallback_t pCallback)
 {
-    ModelLod_802DF190 *pLods;
+    ModelLod_t *pLods;
 
     _PlaModel_uJewelLoadsPending = 1;
     _PlaModel_apJewelCallback[0] = pCallback;
@@ -1381,7 +1381,7 @@ void PlaModelFinishAsyncLoads(void)
 {
     if (_PlaModel_uFaceLoadsPending == 1) {
         _PlaModel_uFaceLoadsPending = 0;
-        fn_80233EAC(&_PlaModel_Face, _PlaModel_pFaceLods, "PLYRMODEL", 0, _PlaModel_pFaceArchive, _PlaModel_pBodySkeleton,
+        ModelLodLoad(&_PlaModel_Face, _PlaModel_pFaceLods, "PLYRMODEL", 0, _PlaModel_pFaceArchive, _PlaModel_pBodySkeleton,
                     (void **)_PlaModel_apFaceData, 0);
         _PlaModel_apFaceCallback[0](_PlaModel_apFacePlayer[0]);
     }

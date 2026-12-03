@@ -9,7 +9,7 @@
 #include "game/DbCursor.h"
 #include "game/Object_8008044C.h"
 #include "game/Challenge.h"
-#include "game/Request_802329F0.h"
+#include "engine/dbmanager.h"
 #include "game/DepthChart.h"
 #include "game/AutoDepth.h"
 #include "game/EditMenu.h"
@@ -417,7 +417,7 @@ void MsgMainMenuEnter(void)
 void MsgMainMenuLeave(int mode)
 {
     int save = 1;
-    Request_802329F0 request;
+    DbManagerInitRequest_t request;
 
     if (_MsgMainMenu_bEntered) {
         MsgTeamSelectSetEditMode(0);

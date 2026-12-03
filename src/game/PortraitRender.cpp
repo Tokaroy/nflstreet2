@@ -28,7 +28,7 @@ struct PortraitVec3_t {
     float mUnknown8;
 };
 
-/* Argument of fn_802338D4: a halfword-triple table at +0x30 and an output buffer at +0x34. */
+/* Argument of ModelPoseBuildMatrices: a halfword-triple table at +0x30 and an output buffer at +0x34. */
 struct PortraitPoseDesc_t {
     char mUnknown0[48];
     SkeletonJointTriple_t *mpUnknown48;
@@ -60,24 +60,24 @@ void TMRenderSetBlendMode(int a);
 void TMRenderSetZRange(float a, float b);
 void TMTexLibRegistryReset(void);
 void TMTexLibRegister(const char *pName, void *p);
-void fn_802337D4(void *a, void *b, SkeletonJointTriple_t *pTriples, unsigned int c);
-void fn_802338D4(PortraitPoseDesc_t *pObject, AnimSkeleton_t *pData, PortraitMtx44_t *pOut);
-void fn_80233BB8(SkeletonPose_t *pObject, int a, int b);
-void fn_80233BD8(SkeletonPose_t *pObject);
-void fn_80233BDC(SkeletonPose_t *pObject, AnimSkeleton_t *pData);
-void fn_80233CBC(void *pObject, int a, int b);
-void fn_8023465C(ModelPartBinding_t *pObject, Object_8023417C *pModel, ModelTexSlot_t *pDesc);
-void fn_8023488C(ModelPartBinding_t *pObject, int a);
-void fn_802348AC(ModelPartBinding_t *pObject);
-void fn_80234A30(ModelDrawObject_t *pObject, int a);
-void fn_80234A90(ModelDrawObject_t *pObject);
-void fn_80234A94(ModelDrawObject_t *pObject, void *p);
-void fn_80234AD8(ModelDrawObject_t *pObject, void *p);
-void fn_80234BF4(int a, ModelDrawObject_t *pObject, int b);
-void fn_80234CA4(ModelDrawObject_t *pObject, SkeletonPose_t *p);
-void fn_80234CAC(ModelDrawObject_t *pObject, void *p);
-void fn_80234CF0(ModelDrawObject_t *pObject, int a, ModelPartBinding_t *p);
-void fn_80234DC0(ModelDrawObject_t *pObject, int a);
+void ModelClusterBuildMatrices(void *a, void *b, SkeletonJointTriple_t *pTriples, unsigned int c);
+void ModelPoseBuildMatrices(PortraitPoseDesc_t *pObject, AnimSkeleton_t *pData, PortraitMtx44_t *pOut);
+void ModelClusterInit(SkeletonPose_t *pObject, int a, int b);
+void ModelClusterFree(SkeletonPose_t *pObject);
+void ModelClusterSetSkeleton(SkeletonPose_t *pObject, AnimSkeleton_t *pData);
+void ModelSwapSetState(void *pObject, int a, int b);
+void ModelTexDescBindModel(ModelPartBinding_t *pObject, ModelLodModel_t *pModel, ModelTexSlot_t *pDesc);
+void ModelMaterialListAlloc(ModelPartBinding_t *pObject, int a);
+void ModelMaterialListFree(ModelPartBinding_t *pObject);
+void ModelPacketInit(ModelDrawObject_t *pObject, int a);
+void ModelPacketFree(ModelDrawObject_t *pObject);
+void ModelPacketSetModel(ModelDrawObject_t *pObject, void *p);
+void ModelPacketSetBlendModel(ModelDrawObject_t *pObject, void *p);
+void ModelPacketDraw(int a, ModelDrawObject_t *pObject, int b);
+void ModelPacketSetClusterObj(ModelDrawObject_t *pObject, SkeletonPose_t *p);
+void ModelPacketSetFloatArray(ModelDrawObject_t *pObject, void *p);
+void ModelPacketSetMaterialList(ModelDrawObject_t *pObject, int a, ModelPartBinding_t *p);
+void ModelPacketSetMode(ModelDrawObject_t *pObject, int a);
 int LLLightLoadSetTinted(int a, float x, float y, float z);
 void GXSetChanMatColor(int a, GXColor color);
 void GXSetNumChans(int a);
@@ -108,14 +108,14 @@ void PortraitRenderClearPartValues(ModelDrawObject_t *pObject, unsigned int inde
     if (pObject->mpUnknown12 != 0) {
         switch (index) {
         case 0:
-            fn_80233CBC(pObject->mUnknown20, 1, 0);
-            fn_80233CBC(pObject->mUnknown20, 2, 0);
-            fn_80233CBC(pObject->mUnknown20, 3, 0);
+            ModelSwapSetState(pObject->mUnknown20, 1, 0);
+            ModelSwapSetState(pObject->mUnknown20, 2, 0);
+            ModelSwapSetState(pObject->mUnknown20, 3, 0);
             break;
         case 1:
-            fn_80233CBC(pObject->mUnknown20, 4, 0);
+            ModelSwapSetState(pObject->mUnknown20, 4, 0);
         case 2:
-            fn_80233CBC(pObject->mUnknown20, 0, 0);
+            ModelSwapSetState(pObject->mUnknown20, 0, 0);
             break;
         }
     }
@@ -144,8 +144,8 @@ void PortraitRenderInitPoses(PortraitJob_t *pObject)
         AnimSkeleton_t *pData = PortraitGetSkeleton(i);
         int value = PortraitGetSkeletonParam(i);
 
-        fn_80233BB8(&pObject->mUnknown588[i], value, 0);
-        fn_80233BDC(&pObject->mUnknown588[i], pData);
+        ModelClusterInit(&pObject->mUnknown588[i], value, 0);
+        ModelClusterSetSkeleton(&pObject->mUnknown588[i], pData);
     }
 
     pData0 = PortraitGetSkeleton(0);
@@ -169,28 +169,28 @@ void PortraitRenderFreePoses(PortraitJob_t *pObject)
     unsigned int i;
 
     for (i = 0; i <= 1; i++) {
-        fn_80233BD8(&pObject->mUnknown588[i]);
+        ModelClusterFree(&pObject->mUnknown588[i]);
     }
 }
 
 void PortraitRenderBindMaterials(PortraitJob_t *pObject)
 {
-    Object_8023417C *pResult = PlaModelGetPartLod(0, 0, 0);
+    ModelLodModel_t *pResult = PlaModelGetPartLod(0, 0, 0);
     ModelPartBinding_t *pUnknown612 = &pObject->mUnknown612;
     void *pElement = pObject->mUnknown384[0].mpUnknown24;
     ModelTexSlot_t *pDescs = pObject->mUnknown384;
 
     TMTexLibRegistryReset();
     TMTexLibRegister("capport", pElement);
-    fn_8023488C(pUnknown612, 0x38);
+    ModelMaterialListAlloc(pUnknown612, 0x38);
     TMMaterialListSetMatDefs(pUnknown612, pResult->mpUnknown18);
-    fn_8023465C(pUnknown612, pResult, pDescs);
+    ModelTexDescBindModel(pUnknown612, pResult, pDescs);
     TMTexLibRegistryReset();
 }
 
 void PortraitRenderFreeMaterials(PortraitJob_t *pObject)
 {
-    fn_802348AC(&pObject->mUnknown612);
+    ModelMaterialListFree(&pObject->mUnknown612);
 }
 
 void PortraitRenderInitDrawObjects(PortraitJob_t *pObject)
@@ -198,7 +198,7 @@ void PortraitRenderInitDrawObjects(PortraitJob_t *pObject)
     unsigned int i;
 
     for (i = 0; i <= 2; i++) {
-        fn_80234A30(&pObject->mUnknown620[i], 0x100);
+        ModelPacketInit(&pObject->mUnknown620[i], 0x100);
     }
 }
 
@@ -207,7 +207,7 @@ void PortraitRenderFreeDrawObjects(PortraitJob_t *pObject)
     unsigned int i;
 
     for (i = 0; i <= 2; i++) {
-        fn_80234A90(&pObject->mUnknown620[i]);
+        ModelPacketFree(&pObject->mUnknown620[i]);
     }
 }
 
@@ -240,21 +240,21 @@ void PortraitRenderPoseModels(PortraitJob_t *pObject)
         switch (i) {
         case 0:
             pUnknown588 = &pObject->mUnknown588[0];
-            fn_80234AD8(pElement, PortraitGetModel(pObject, 0));
+            ModelPacketSetBlendModel(pElement, PortraitGetModel(pObject, 0));
             break;
         case 1:
             pUnknown588 = &pObject->mUnknown588[0];
-            fn_80234AD8(pElement, PortraitGetModel(pObject, 0));
+            ModelPacketSetBlendModel(pElement, PortraitGetModel(pObject, 0));
             break;
         case 2:
             pUnknown588 = &pObject->mUnknown588[1];
-            fn_80234A94(pElement, PortraitGetModel(pObject, 1));
+            ModelPacketSetModel(pElement, PortraitGetModel(pObject, 1));
             break;
         }
-        fn_80234CAC(pElement, 0);
-        fn_80234CA4(pElement, pUnknown588);
-        fn_80234CF0(pElement, 0, pUnknown612);
-        fn_80234DC0(pElement, 15);
+        ModelPacketSetFloatArray(pElement, 0);
+        ModelPacketSetClusterObj(pElement, pUnknown588);
+        ModelPacketSetMaterialList(pElement, 0, pUnknown612);
+        ModelPacketSetMode(pElement, 15);
         PortraitRenderClearPartValues(pElement, i);
     }
 
@@ -262,14 +262,14 @@ void PortraitRenderPoseModels(PortraitJob_t *pObject)
     desc.mpUnknown48 = pObject->mUnknown1340;
     desc.mpUnknown52 = matrices;
     MatPushUnit();
-    fn_802338D4(&desc, pData0, 0);
+    ModelPoseBuildMatrices(&desc, pData0, 0);
     MatPop();
 
     MatPushUnit();
     MatLoad(_PortraitRender_ModelMtx);
     if (pObject->mUnknown620[0].mpUnknown12 != 0) {
         MatPush();
-        fn_802337D4(pObject->mUnknown620[0].mpUnknown12, pObject->mUnknown588,
+        ModelClusterBuildMatrices(pObject->mUnknown620[0].mpUnknown12, pObject->mUnknown588,
                     pObject->mUnknown1340, 0xE0000000);
         MatPop();
     }
@@ -280,7 +280,7 @@ void PortraitRenderPoseModels(PortraitJob_t *pObject)
         triples[0].mUnknown0 = pObject->mUnknown1340[13].mUnknown0;
         triples[0].mUnknown2 = pObject->mUnknown1340[13].mUnknown2;
         triples[0].mUnknown4 = pObject->mUnknown1340[13].mUnknown4;
-        fn_802337D4(pObject->mUnknown620[2].mpUnknown12, pObject->mUnknown620[2].mpUnknown224,
+        ModelClusterBuildMatrices(pObject->mUnknown620[2].mpUnknown12, pObject->mUnknown620[2].mpUnknown224,
                     triples, 0xE0000000);
         MatPop();
     }
@@ -425,12 +425,12 @@ void PortraitRenderDrawModels(PortraitJob_t *pObject)
     GXSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_AND, GX_ALWAYS, 0);
     GXSetCullMode(GX_CULL_FRONT);
     TMRenderSetBlendMode(1);
-    fn_80234BF4(0, &pObject->mUnknown620[0], 0);
+    ModelPacketDraw(0, &pObject->mUnknown620[0], 0);
     GXSetAlphaCompare(GX_GREATER, 0, GX_AOP_AND, GX_ALWAYS, 0);
     TMRenderSetBlendMode(2);
     TMRenderSetZRange(0.0f, _PortraitRender_fZFar);
-    fn_80234BF4(0, &pObject->mUnknown620[1], 0);
-    fn_80234BF4(0, &pObject->mUnknown620[2], 0);
+    ModelPacketDraw(0, &pObject->mUnknown620[1], 0);
+    ModelPacketDraw(0, &pObject->mUnknown620[2], 0);
     PortraitRenderEnd2D();
 }
 

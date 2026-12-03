@@ -1319,7 +1319,7 @@ void PreSnapPhase::OnEnter(float dt)
     PreSnapStartKickoffScene();
     BallsSetVisible(1);
     EngineParamWords desc = { 0, 14 };
-    fn_802345C4(&desc, 2);
+    ModelLodSetBudgets(&desc, 2);
     AudmonEventPost(115, 0);
     TurboAssignControllers();
     for (i = 0; i <= 1; i++) {
@@ -1373,7 +1373,7 @@ void PreSnapPhase::OnUpdate(float dt)
     }
     if (ScrmOffenseAllPlaced() != 0) {
         EngineParamWords desc = { 0, 14 };
-        fn_802345C4(&desc, 2);
+        ModelLodSetBudgets(&desc, 2);
     }
     if (_PreSnap_pState->mUnknownB8 != -1) {
         _PreSnap_pState->mUnknownB8++;
@@ -1422,7 +1422,7 @@ void PreSnapPhase::OnExit(float dt)
     PlyrTeamClearFlag10(ScrmGetDefenseTeam());
     _PreSnap_pState->mUnknownC5 = 0;
     EngineParamWords desc = { 0, 14 };
-    fn_802345C4(&desc, 2);
+    ModelLodSetBudgets(&desc, 2);
 }
 
 int PreSnapPhase::GetPickTime()

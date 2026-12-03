@@ -2,7 +2,7 @@
    pieces of a player model are shown. */
 
 #include "game/PlyrObj.h"
-#include "game/fn_80233CBC.h"
+#include "engine/llmodel.h"
 
 extern "C" {
 static int _PlyrSwitch_aKeyParts[31][2] = {
@@ -44,30 +44,30 @@ int PlyrSwitchGet(int index, int key);
 void PlyrSwitchSet(int index, int key, int value)
 {
     PlyrObj_t *pObject = PlyrObjsGet(index);
-    fn_80233CBC(&pObject->mUnknown1164[_PlyrSwitch_aKeyParts[key][1]].mUnknown20, key, value);
+    ModelSwapSetState(&pObject->mUnknown1164[_PlyrSwitch_aKeyParts[key][1]].mUnknown20, key, value);
     switch (key) {
     case 6:
-        fn_80233CBC(&pObject->mUnknown1164[10].mUnknown20, 6, value);
+        ModelSwapSetState(&pObject->mUnknown1164[10].mUnknown20, 6, value);
         break;
     case 25:
     case 26:
         if (PlyrSwitchGet(index, 27) != 255)
-            fn_80233CBC(&pObject->mUnknown1164[8].mUnknown20, key, value);
+            ModelSwapSetState(&pObject->mUnknown1164[8].mUnknown20, key, value);
         else
-            fn_80233CBC(&pObject->mUnknown1164[8].mUnknown20, key, 255);
+            ModelSwapSetState(&pObject->mUnknown1164[8].mUnknown20, key, 255);
         break;
     case 27:
-        fn_80233CBC(&pObject->mUnknown1164[7].mUnknown20, key, value);
+        ModelSwapSetState(&pObject->mUnknown1164[7].mUnknown20, key, value);
         break;
     case 28:
-        fn_80233CBC(&pObject->mUnknown1164[9].mUnknown20, 28, value);
+        ModelSwapSetState(&pObject->mUnknown1164[9].mUnknown20, 28, value);
         break;
     case 29:
     case 30:
-        fn_80233CBC(&pObject->mUnknown1164[11].mUnknown20, key, value);
+        ModelSwapSetState(&pObject->mUnknown1164[11].mUnknown20, key, value);
         break;
     case 0:
-        fn_80233CBC(&pObject->mUnknown1164[6].mUnknown20, 0, value);
+        ModelSwapSetState(&pObject->mUnknown1164[6].mUnknown20, 0, value);
         break;
     case 5:
     default:

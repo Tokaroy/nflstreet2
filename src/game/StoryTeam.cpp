@@ -6,7 +6,7 @@
 #include "game/FaceFeatures.h"
 #include "game/FMCAPPORT.h"
 #include "game/Object_8008044C.h"
-#include "game/Request_802329F0.h"
+#include "engine/dbmanager.h"
 #include "game/DbQueryTable.h"
 #include "game/StoryTeam.h"
 #include <string.h>
@@ -268,7 +268,7 @@ int StoryTeamCreate(void)
 
 void StoryTeamCreatePlayer(int index, int value)
 {
-    Request_802329F0 request;
+    DbManagerInitRequest_t request;
     int busy = DbNiomIsModeActive();
     if (!busy) {
         request.mMode = 0;

@@ -24,7 +24,7 @@ void QuatToEulerYZX(int *pAngles, Quat_t *pRot);
 void QuatFromEulerYZX(Quat_t *pOut, int a, int b, int c);
 void QuatSlerp(Quat_t *pOut, Quat_t *pA, Quat_t *pB, float t);
 void Vec3Lerp(float *pOut, float *pA, float *pB, float t);
-void fn_802338D4(AnimPose_t *pPose, AnimSkeleton_t *pSkeleton, unsigned int flags);
+void ModelPoseBuildMatrices(AnimPose_t *pPose, AnimSkeleton_t *pSkeleton, unsigned int flags);
 }
 
 static unsigned char _AnimBlend_bInterpBones = 1;
@@ -402,7 +402,7 @@ void AnimBuildPoseMatrices(PlyrObj_t *pObject)
         MatTranslate(pObject->mUnknown44.mUnknown8);
         MatRotY(pObject->mUnknown44.mUnknown32);
     }
-    fn_802338D4(&pObject->mUnknown44, pObject->mUnknown100, 0xE0000000);
+    ModelPoseBuildMatrices(&pObject->mUnknown44, pObject->mUnknown100, 0xE0000000);
     MatPop();
 }
 }
