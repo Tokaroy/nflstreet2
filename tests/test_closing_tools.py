@@ -420,6 +420,30 @@ class HoldoutReport(unittest.TestCase):
                 [row] = files_closed.survey(report)
                 self.assertEqual((row['linked'], row['closed']), ('partly' if holdouts else 'yes', closed))
 
+    def test_files_closed_counts_the_address_built_names_a_file_uses(self):
+        source = self.root / 'src/game/Uses.cpp'
+        source.parent.mkdir(parents=True)
+        source.write_text('#include "game/Object_800EA284.h"\n'
+                          '#include "game/Descriptive.h"\n'
+                          '// fn_80001234 in a comment, "lbl_80005678" in a string\n'
+                          'extern Block_80039F5C gTable[];\n'
+                          'int x = 0x80001234 + mUnknown1C;\n'
+                          '#if defined(DECOMP_COMPARE)\n'
+                          '#if 1\n'
+                          'void fn_80009ABC(void);\n'
+                          '#endif\n'
+                          '#else\n'
+                          'void fn_8000DEF0(void);\n'
+                          '#endif\n'
+                          '/* #include "game/cu_80001000.h" */\n'
+                          '#include <game/Record_80002000.h>\n'
+                          'int y = vfn_02;\n')
+        with patch.object(files_closed, 'ROOT', self.root):
+            self.assertEqual(files_closed.used_placeholders('src/game/Uses.cpp'),
+                             ['Object_800EA284.h', 'Record_80002000.h', 'Block_80039F5C', 'fn_8000DEF0', 'vfn_02'])
+            # A unit whose source is not on disk (a report row only) uses nothing.
+            self.assertEqual(files_closed.used_placeholders('src/game/Missing.cpp'), [])
+
     def test_a_public_holdout_resolves_at_its_target_start_for_other_files(self):
         references, ambiguous = function_compare.reference_addresses(self.root, {'externals': {}}, [self.unit])
         self.assertEqual((references, ambiguous), ({'a': 0x80003110, 'b': 0x80003118}, set()))
