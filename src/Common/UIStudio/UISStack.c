@@ -26,7 +26,7 @@ typedef void UISMessageFncT(Int32 Message, Uint16 GroupID, Uint16 ScreenID, Int3
 
 void UISStringFormat(void *p, UIGTextBuffer_t *pDst, UIGTextBuffer_t *pFormat, Int32 a, Int32 *pArgs);
 
-extern Int32 lbl_8039F808[20];
+static Int32 _UISStack_aiFormatArgs[20];
 
 #define UIS_FLOAT(Word) (*(Float32 *)&(Word))
 #define UIS_EPSILON 1e-7f
@@ -47,8 +47,8 @@ Int32 UISStackProcess(UISInfoT *pInfo, Int32 *pFrame, UISRunStateT *pState, UISS
     Uint8 Op;
 
     while (pState->pCode != NULL) {
-        ppCode = &pState->pCode;
         ppTop = &pState->pTop;
+        ppCode = &pState->pCode;
         pTop = pState->pTop;
         Op = *pState->pCode;
         pState->pCode++;
@@ -130,13 +130,10 @@ Int32 UISStackProcess(UISInfoT *pInfo, Int32 *pFrame, UISRunStateT *pState, UISS
             pControlInfo = (UISControlInfoT *)*--*ppTop;
             pSubControlInfo = (UISControlInfoT *)*--*ppTop;
             if (NumArgs > 4) {
-                if (NumArgs > 5) {
-                    Offset = *--*ppTop;
-                    if (Offset != 0) {
-                        pAcelFnc = _UISPatchFncPC(pInfo, (Uint8 *)pScreen->pData, Offset);
-                    } else {
-                        pAcelFnc = NULL;
-                    }
+                if (NumArgs > 5 && (Offset = *--*ppTop) != 0) {
+                    pAcelFnc = _UISPatchFncPC(pInfo, (Uint8 *)pScreen->pData, Offset);
+                } else {
+                    pAcelFnc = NULL;
                 }
                 Offset = *--*ppTop;
                 if (Offset != 0) {
@@ -187,7 +184,7 @@ Int32 UISStackProcess(UISInfoT *pInfo, Int32 *pFrame, UISRunStateT *pState, UISS
             Value = *--pState->pTop;
             pOffset = (Int32 *)*--pState->pTop;
             if (pOffset != NULL) {
-                pObject = (Uint8 *)pScreen->pData + *pOffset;
+                pObject = (void *)(*pOffset + (Int32)pScreen->pData);
             } else {
                 pObject = NULL;
             }
@@ -218,10 +215,10 @@ Int32 UISStackProcess(UISInfoT *pInfo, Int32 *pFrame, UISRunStateT *pState, UISS
             nParam = *--*ppTop;
             (*ppTop)--;
             pParam = *ppTop - nParam;
-            GameMessage = *pParam;
             pReturn = pParam - 1;
+            GameMessage = *pParam++;
             pSavedPC = *ppCode;
-            ((UISMessageFncT *)pInfo->pMessageFnc)(GameMessage, Group, Screen, nParam, pParam + 1, pReturn);
+            ((UISMessageFncT *)pInfo->pMessageFnc)(GameMessage, Group, Screen, nParam, pParam, pReturn);
             *ppCode = pSavedPC;
             break;
         }
@@ -377,7 +374,7 @@ Int32 UISStackProcess(UISInfoT *pInfo, Int32 *pFrame, UISRunStateT *pState, UISS
             Value = *--*ppTop;
             Value2 = *--*ppTop;
             **ppTop = Value || Value2;
-            (*ppTop)++;
+            pState->pTop++;
             break;
         }
         case 33: {
@@ -566,7 +563,7 @@ Int32 UISStackProcess(UISInfoT *pInfo, Int32 *pFrame, UISRunStateT *pState, UISS
             NumArgs = **ppCode;
             (*ppCode)++;
             pOffset = (Int32 *)*--*ppTop;
-            ID = *(Int32 *)((Uint8 *)pScreen->pData + *pOffset);
+            ID = *(Int32 *)(*pOffset + (Int32)pScreen->pData);
             if (ID != 0xFFFFFFFF) {
                 Action.s.GroupID = ID;
                 Action.s.ScreenID = ID >> 16;
@@ -617,10 +614,10 @@ Int32 UISStackProcess(UISInfoT *pInfo, Int32 *pFrame, UISRunStateT *pState, UISS
             Value = *--pState->pTop;
             pOffset = (Int32 *)*--pState->pTop;
             Index = *--pState->pTop;
-            pList = (Int32 *)((Uint8 *)pScreen->pData + *pOffset);
+            pList = (Int32 *)(*pOffset + (Int32)pScreen->pData);
             if (Index < ((UISControlListT *)pList)->nList) {
-                pObject = (Uint8 *)pScreen->pData + ((UISControlListT *)pList)->Offsets[Index];
-                if (pObject != pControlState || pControlState->bEnabled == 0) {
+                pObject = (void *)(((UISControlListT *)pList)->Offsets[Index] + (Int32)pScreen->pData);
+                if ((void *)pControlState != pObject || pControlState->bEnabled == 0) {
                     Action.s.GroupID = Value;
                     Action.s.ScreenID = 0;
                     Action.Words[1] = (Int32)pList;
@@ -679,17 +676,19 @@ Int32 UISStackProcess(UISInfoT *pInfo, Int32 *pFrame, UISRunStateT *pState, UISS
             Uint32 Count;
             Uint32 i;
             UIGTextBuffer_t *pFormat;
+            UIGTextBuffer_t *pDst;
 
             Count = *--*ppTop;
             for (i = 0; i < Count; i++) {
                 if (i < 20) {
-                    lbl_8039F808[Count - i - 1] = *--*ppTop;
+                    _UISStack_aiFormatArgs[Count - i - 1] = *--*ppTop;
                 } else {
                     (*ppTop)--;
                 }
             }
             pFormat = (UIGTextBuffer_t *)*--*ppTop;
-            UISStringFormat(pScreen->pData, (UIGTextBuffer_t *)*--*ppTop, pFormat, Count, lbl_8039F808);
+            pDst = (UIGTextBuffer_t *)*--*ppTop;
+            UISStringFormat(pScreen->pData, pDst, pFormat, Count, _UISStack_aiFormatArgs);
             break;
         }
         case 119: {
@@ -811,11 +810,12 @@ Int32 UISStackProcess(UISInfoT *pInfo, Int32 *pFrame, UISRunStateT *pState, UISS
             d = **ppCode;
             (*ppCode)++;
             Value = (a << 24) | (b << 16) | (c << 8) | d;
-            a = **ppCode;
+            c = **ppCode;
             (*ppCode)++;
-            b = **ppCode;
+            Offset = c << 8;
+            d = **ppCode;
             (*ppCode)++;
-            Offset = (a << 8) | b;
+            Offset |= d;
             Value += (*ppTop)[(Int16)Offset];
             if (Op == 107) {
                 **ppTop = Value;
@@ -840,15 +840,15 @@ Int32 UISStackProcess(UISInfoT *pInfo, Int32 *pFrame, UISRunStateT *pState, UISS
             c = **ppCode;
             (*ppCode)++;
             Value = (a << 24) | (b << 16) | (c << 8);
-            c = **ppCode;
+            d = **ppCode;
             (*ppCode)++;
-            Value |= c;
+            Value |= d;
             c = **ppCode;
             (*ppCode)++;
             Offset = c << 8;
-            c = **ppCode;
+            d = **ppCode;
             (*ppCode)++;
-            Offset |= c;
+            Offset |= d;
             *(Int32 *)(Value + (*ppTop)[(Int16)Offset]) = pTop[-1];
             (*ppTop)--;
             break;
@@ -935,15 +935,15 @@ Int32 UISStackProcess(UISInfoT *pInfo, Int32 *pFrame, UISRunStateT *pState, UISS
                 c = **ppCode;
                 (*ppCode)++;
                 Value = (a << 24) | (b << 16) | (c << 8);
-                c = **ppCode;
+                d = **ppCode;
                 (*ppCode)++;
-                Value |= c;
+                Value |= d;
                 c = **ppCode;
                 (*ppCode)++;
                 Offset = c << 8;
-                c = **ppCode;
+                d = **ppCode;
                 (*ppCode)++;
-                Offset |= c;
+                Offset |= d;
                 pArray = (Int32 *)(Value + (*ppTop)[(Int16)Offset]);
                 break;
             }
@@ -962,7 +962,8 @@ Int32 UISStackProcess(UISInfoT *pInfo, Int32 *pFrame, UISRunStateT *pState, UISS
             } else {
                 pTop[-(NumDims + bOnStack)] = pArray[Element + NumDims + 1];
             }
-            *ppTop -= NumDims - 1 + bOnStack;
+            Value = NumDims - 1;
+            *ppTop -= Value + bOnStack;
             break;
         }
         case 92:
@@ -973,6 +974,7 @@ Int32 UISStackProcess(UISInfoT *pInfo, Int32 *pFrame, UISRunStateT *pState, UISS
             Int32 Element;
             Int32 Stride;
             Int32 bOnStack;
+            Int32 Consume;
             Int32 NumDims;
             Int32 Dim;
             Int32 Size;
@@ -1008,21 +1010,22 @@ Int32 UISStackProcess(UISInfoT *pInfo, Int32 *pFrame, UISRunStateT *pState, UISS
                 c = **ppCode;
                 (*ppCode)++;
                 Value = (a << 24) | (b << 16) | (c << 8);
-                c = **ppCode;
+                d = **ppCode;
                 (*ppCode)++;
-                Value |= c;
+                Value |= d;
                 c = **ppCode;
                 (*ppCode)++;
                 Offset = c << 8;
-                c = **ppCode;
+                d = **ppCode;
                 (*ppCode)++;
-                Offset |= c;
+                Offset |= d;
                 pArray = (Int32 *)(Value + (*ppTop)[(Int16)Offset]);
                 break;
             }
             NumDims = pArray[0];
+            Consume = bOnStack + 1;
             for (Dim = 0; Dim < NumDims; Dim++) {
-                Value = pTop[-(Dim + bOnStack + 1) - 1];
+                Value = pTop[-(Dim + Consume) - 1];
                 Size = pArray[Dim + 1];
                 if (Value >= Size || Value < 0) {
                     Value = Size - 1;
@@ -1031,7 +1034,7 @@ Int32 UISStackProcess(UISInfoT *pInfo, Int32 *pFrame, UISRunStateT *pState, UISS
                 Stride *= Size;
             }
             pArray[Element + NumDims + 1] = pTop[-1 - bOnStack];
-            *ppTop -= NumDims + (bOnStack + 1);
+            *ppTop -= NumDims + Consume;
             break;
         }
         case 99: {
@@ -1094,7 +1097,7 @@ Int32 UISStackProcess(UISInfoT *pInfo, Int32 *pFrame, UISRunStateT *pState, UISS
             pState->pCode++;
             Count = (a << 24) | (b << 16) | (c << 8) | d;
             for (i = 0; i < Count; i++) {
-                pTop[i] = pTop[i - Count];
+                pTop[i] = pTop[-Count + i];
             }
             *ppTop += Count;
             break;
@@ -1299,7 +1302,6 @@ Int32 UISStackProcess(UISInfoT *pInfo, Int32 *pFrame, UISRunStateT *pState, UISS
             Uint32 Length;
             Uint32 FindLength;
             Uint32 ReplaceLength;
-            Uint32 NumTries;
             Int32 Diff;
             Uint32 i;
             Uint32 j;
@@ -1313,9 +1315,8 @@ Int32 UISStackProcess(UISInfoT *pInfo, Int32 *pFrame, UISRunStateT *pState, UISS
                 FindLength = strlen(pFind->pText);
                 ReplaceLength = strlen(pReplace->pText);
                 if (Length != 0 && FindLength != 0 && Length >= FindLength) {
-                    NumTries = Length - FindLength + 1;
                     Diff = ReplaceLength - FindLength;
-                    for (i = 0; i < NumTries; i++) {
+                    for (i = 0; i < Length - FindLength + 1; i++) {
                         bMatch = 1;
                         for (j = i; j < i + FindLength; j++) {
                             if (j >= pString->Length ||

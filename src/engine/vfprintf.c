@@ -868,6 +868,8 @@ char *add_separators(char *dst, char *start, char *end, int *pLen)
         return 0;
 
     state = 0;
+    // FAKEMATCH: the empty do-while keeps state = 0 ahead of the scan setup, as the target orders it; no code, same values
+    do { } while (0);
     p = start;
     dot = end;
     while (p <= end && state != 2) {

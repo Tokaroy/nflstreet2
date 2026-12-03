@@ -549,6 +549,106 @@
     }
   },
   "externals": {
+    "_DbMtts_szInsertSlotQuery": {
+      "address": "0x802B2F64",
+      "evidence": "evidence.tsv data and name rows for 0x802B2F64 (original .rodata query literal used by src/engine/dbmtts.c, which references it through an extern; its bytes stay original)."
+    },
+    "_DbMtts_szDeleteSlotsQuery": {
+      "address": "0x802B3010",
+      "evidence": "evidence.tsv data and name rows for 0x802B3010 (original .rodata query literal used by src/engine/dbmtts.c, which references it through an extern; its bytes stay original)."
+    },
+    "_DbMtts_szSetSlotTeamQuery": {
+      "address": "0x802B30D0",
+      "evidence": "evidence.tsv data and name rows for 0x802B30D0 (original .rodata query literal used by src/engine/dbmtts.c, which references it through an extern; its bytes stay original)."
+    },
+    "_DbMtts_szSetSlotDetailsQuery": {
+      "address": "0x802B3180",
+      "evidence": "evidence.tsv data and name rows for 0x802B3180 (original .rodata query literal used by src/engine/dbmtts.c, which references it through an extern; its bytes stay original)."
+    },
+    "_DbMtts_szFetchSlotQuery": {
+      "address": "0x802B32D8",
+      "evidence": "evidence.tsv data and name rows for 0x802B32D8 (original .rodata query literal used by src/engine/dbmtts.c, which references it through an extern; its bytes stay original)."
+    },
+    "_DbMtts_szGetTeamTeftQuery": {
+      "address": "0x802B3384",
+      "evidence": "evidence.tsv data and name rows for 0x802B3384 (original .rodata query literal used by src/engine/dbmtts.c, which references it through an extern; its bytes stay original)."
+    },
+    "_DbMtts_szCountTatsTeamQuery": {
+      "address": "0x802B33B8",
+      "evidence": "evidence.tsv data and name rows for 0x802B33B8 (original .rodata query literal used by src/engine/dbmtts.c, which references it through an extern; its bytes stay original)."
+    },
+    "_DbMtts_szSetSlotTeamAppliedQuery": {
+      "address": "0x802B33F8",
+      "evidence": "evidence.tsv data and name rows for 0x802B33F8 (original .rodata query literal used by src/engine/dbmtts.c, which references it through an extern; its bytes stay original)."
+    },
+    "_DbMtts_szGetTeamDetailsQuery": {
+      "address": "0x802B3438",
+      "evidence": "evidence.tsv data and name rows for 0x802B3438 (original .rodata query literal used by src/engine/dbmtts.c, which references it through an extern; its bytes stay original)."
+    },
+    "_DbMtts_szSetTeamDetailsQuery": {
+      "address": "0x802B3494",
+      "evidence": "evidence.tsv data and name rows for 0x802B3494 (original .rodata query literal used by src/engine/dbmtts.c, which references it through an extern; its bytes stay original)."
+    },
+    "_DbMtts_szDeclareSlotCursorQuery": {
+      "address": "0x802B3524",
+      "evidence": "evidence.tsv data and name rows for 0x802B3524 (original .rodata query literal used by src/engine/dbmtts.c, which references it through an extern; its bytes stay original)."
+    },
+    "_DbMtts_szDeleteTableQuery": {
+      "address": "0x802B35D4",
+      "evidence": "evidence.tsv data and name rows for 0x802B35D4 (original .rodata query literal used by src/engine/dbmtts.c, which references it through an extern; its bytes stay original)."
+    },
+    "_DbMtts_szDeleteRpstQuery": {
+      "address": "0x802B35E4",
+      "evidence": "evidence.tsv data and name rows for 0x802B35E4 (original .rodata query literal used by src/engine/dbmtts.c, which references it through an extern; its bytes stay original)."
+    },
+    "_DbMtts_szDeleteDrstQuery": {
+      "address": "0x802B35F8",
+      "evidence": "evidence.tsv data and name rows for 0x802B35F8 (original .rodata query literal used by src/engine/dbmtts.c, which references it through an extern; its bytes stay original)."
+    },
+    "_DbMtts_aPlayerTables": {
+      "address": "0x802FA600",
+      "evidence": "evidence.tsv data and name rows for 0x802FA600 (original .data table-id table used by src/engine/dbmtts.c, which references it through an extern; its bytes stay original)."
+    },
+    "_DbMtts_aLetterTableIndex": {
+      "address": "0x802FA614",
+      "evidence": "evidence.tsv data and name rows for 0x802FA614 (original .data letter-to-table index table used by src/engine/dbmtts.c, which references it through an extern; its bytes stay original)."
+    },
+    "_DbMtts_apPlayerTableSets": {
+      "address": "0x803EC010",
+      "evidence": "evidence.tsv data and name rows for 0x803EC010 (original .sdata pointer used by src/engine/dbmtts.c, which references it through an extern; its bytes stay original)."
+    },
+    "_DbMtts_aPlayerTableCounts": {
+      "address": "0x803EC014",
+      "evidence": "evidence.tsv data and name rows for 0x803EC014 (original .sdata count byte used by src/engine/dbmtts.c, which references it through an extern; its bytes stay original)."
+    },
+    "_DbMtts_appPlayerColumnLists": {
+      "address": "0x803EC018",
+      "evidence": "evidence.tsv data and name rows for 0x803EC018 (original .sdata pointer used by src/engine/dbmtts.c, which references it through an extern; its bytes stay original)."
+    },
+    "_DbMtts_apPlayerColumnCounts": {
+      "address": "0x803EC01C",
+      "evidence": "evidence.tsv data and name rows for 0x803EC01C (original .sdata pointer used by src/engine/dbmtts.c, which references it through an extern; its bytes stay original)."
+    },
+    "_DbMtts_aTeamTables": {
+      "address": "0x803EC020",
+      "evidence": "evidence.tsv data and name rows for 0x803EC020 (original .sdata table id used by src/engine/dbmtts.c, which references it through an extern; its bytes stay original)."
+    },
+    "_DbMtts_apTeamColumnList": {
+      "address": "0x803EC024",
+      "evidence": "evidence.tsv data and name rows for 0x803EC024 (original .sdata pointer used by src/engine/dbmtts.c, which references it through an extern; its bytes stay original)."
+    },
+    "_DbMtts_pBeginGameFunc": {
+      "address": "0x803EC028",
+      "evidence": "evidence.tsv data and name rows for 0x803EC028 (original .sdata function pointer used by src/engine/dbmtts.c, which references it through an extern; its bytes stay original)."
+    },
+    "_DbMtts_pResumeGameFunc": {
+      "address": "0x803EC02C",
+      "evidence": "evidence.tsv data and name rows for 0x803EC02C (original .sdata function pointer used by src/engine/dbmtts.c, which references it through an extern; its bytes stay original)."
+    },
+    "_DbMtts_aTeamColumnCounts": {
+      "address": "0x803ED01C",
+      "evidence": "evidence.tsv data and name rows for 0x803ED01C (original .sbss count byte used by src/engine/dbmtts.c, which references it through an extern; its bytes stay original)."
+    },
     "YUV_convert": {
       "address": "0x801DB900",
       "evidence": "evidence.tsv function and related name rows at 0x801DB900 (YUV_convert, a registered holdout of src/engine/yuvconv.c, original bytes linked). render.c calls it by name."
@@ -5576,19 +5676,13 @@
     },
     {
       "source": "src/engine/stagpat.c",
-      "profile": "sound_cxx_holdouts",
-      "evidence": "evidence.tsv unit row 0x80270494-0x80270D6C (src/engine/stagpat.c, NASCAR 2005 stagpat.c), its function and name rows, the data rows of its .rodata literal pool 0x802B7A78-0x802B7A88 and .data 0x80300038-0x8030003C (freekey and padding) and the sound_cxx compiler row 0x8026E4C0-0x80270494; linked with holdouts (owner ruling of 2026-11-20, config README Holdouts): SNDBANKI_findfreekey and SNDBANKI_playpatch exact, the holdout SNDBANKI_playtimbre 0x80270518-0x80270B10 keeps the original bytes and stays a registered partial; the whole .rodata and .data are linked.",
+      "profile": "sound_cxx",
+      "evidence": "evidence.tsv unit row 0x80270494-0x80270D6C (src/engine/stagpat.c, NASCAR 2005 stagpat.c), its function and name rows, the data rows of its .rodata literal pool 0x802B7A78-0x802B7A88 and .data 0x80300038-0x8030003C (freekey and padding) and the sound_cxx compiler row 0x8026E4C0-0x80270494; every function exact and linked (SNDBANKI_playtimbre promoted from holdout in the single-holdout round of 2026-12-03); the whole .rodata and .data are linked.",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x80270494",
-          "end": "0x80270518"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x80270B10",
           "end": "0x80270D6C"
         },
         {
@@ -5603,16 +5697,7 @@
           "start": "0x80300038",
           "end": "0x8030003C"
         }
-      ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "SNDBANKI_playtimbre",
-            "evidence": "evidence.tsv source-form 0x80270518-0x80270B10"
-          }
-        ],
-        "evidence": "merge notes of #1370 (w1) holdouts table: src/engine/stagpat.c holds out SNDBANKI_playtimbre; its HOLDOUT: row evidence.tsv source-form 0x80270518-0x80270B10 lists the forms tried and the RTL-dump finding."
-      }
+      ]
     },
     {
       "source": "src/engine/stpparse.c",
@@ -23384,7 +23469,7 @@
     {
       "source": "src/engine/sst.c",
       "profile": "sound_cxx_holdouts",
-      "evidence": "evidence.tsv unit row 0x8026D200-0x8026E4C0 (src/engine/sst.c, NASCAR 2005 sst.c), its function, name, data and source-form rows (own .rodata 0x802B7910-0x802B7938 and .data 0x802FFFFC-0x80300020) and the sound_cxx compiler row 0x8026E4C0-0x80270494; linked with holdouts (owner ruling of 2026-11-20, config README Holdouts): 19 of 20 functions exact, the holdout SNDSTRMI_parsedata keeps the original bytes and stays a registered partial; the whole .rodata and .data are linked.",
+      "evidence": "evidence.tsv unit row 0x8026D200-0x8026E4C0 (src/engine/sst.c, NASCAR 2005 sst.c), its function, name, data and source-form rows (own .rodata 0x802B7910-0x802B7938 and .data 0x802FFFFC-0x80300020) and the sound_cxx compiler row 0x8026E4C0-0x80270494; linked with holdouts (owner ruling of 2026-11-20, config README Holdouts): 19 of 20 functions exact, the holdout SNDSTRMI_parsedata keeps the original bytes and stays a registered partial; the whole .rodata, .data and .bss (sndss 0x803A7648-0x803A76C8, data row) are linked.",
       "sections": [
         {
           "section": ".text",
@@ -23409,6 +23494,12 @@
           "placement": ".data4",
           "start": "0x802FFFFC",
           "end": "0x80300020"
+        },
+        {
+          "section": ".bss",
+          "placement": ".bss",
+          "start": "0x803A7648",
+          "end": "0x803A76C8"
         }
       ],
       "holdouts": {
@@ -28727,7 +28818,7 @@
     {
       "source": "src/Common/UIStudio/UISStack.c",
       "profile": "engine_c_holdouts",
-      "evidence": "evidence.tsv unit row 0x8021A438-0x8021C5EC (src/Common/UIStudio/UISStack.c), its compiler, function and data rows; linked with holdouts (owner ruling of 2026-11-20): 1 of 2 functions exact, the holdouts UISStackProcess keep the original bytes.",
+      "evidence": "evidence.tsv unit row 0x8021A438-0x8021C5EC (src/Common/UIStudio/UISStack.c), its compiler, function and data rows; linked with holdouts (owner ruling of 2026-11-20): 1 of 2 functions exact, the holdout UISStackProcess keeps the original bytes; its .rodata and its .bss (_UISStack_aiFormatArgs 0x8039F808-0x8039F858, data row) are linked from the compiled object.",
       "sections": [
         {
           "section": ".text",
@@ -28740,6 +28831,12 @@
           "placement": ".data3",
           "start": "0x802B1E78",
           "end": "0x802B1E88"
+        },
+        {
+          "section": ".bss",
+          "placement": ".bss",
+          "start": "0x8039F808",
+          "end": "0x8039F858"
         }
       ],
       "holdouts": {

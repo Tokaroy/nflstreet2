@@ -41,7 +41,7 @@ int SNDBANKI_playtimbre(int bank_index, int patch_index, BankVer_t *bank, SndPla
     int rate;
     int format;
     int result = -9;
-    int cursor = 0;
+    int cursor;
     int found = 0;
     int render;
     int voice;
@@ -54,6 +54,7 @@ int SNDBANKI_playtimbre(int bank_index, int patch_index, BankVer_t *bank, SndPla
 
     pan = (signed char)opts->m1;
     send = (signed char)opts->m5;
+    cursor = 0;
     // FAKEMATCH: found is never set (success leaves by break), as in SNDPKTPLAY_start
     while (!found && (render = SNDI_validrendermode(&cursor, tag)) != 0) {
         SNDPLATFORM_getvoicerange(render, &rate, &format);
@@ -115,8 +116,8 @@ int SNDBANKI_playtimbre(int bank_index, int patch_index, BankVer_t *bank, SndPla
             rec->m6C = 0;
         }
         rec->m6E = opts->mE;
-        rec->m8A = 0;
         rec->m8C = opts->mC;
+        rec->m8A = 0;
         iSNDcalcpitch(voice);
         rec->m4[7] = bank_index;
         rec->m4[6] = patch_index;
@@ -132,13 +133,13 @@ int SNDBANKI_playtimbre(int bank_index, int patch_index, BankVer_t *bank, SndPla
             ch = &lbl_803A6C24.m1CC[index];
             ch->m24 = render;
             ch->m2B = volume;
-            ch->m38 = level;
             ch->m5F = opts->m4;
-            ch->m30 = 0.0f;
+            ch->m38 = level;
             ch->m74 = tag->m20;
+            ch->m30 = 0.0f;
             ch->m5C = tag->mF;
-            ch->m5D = 0;
             ch->m5E = tag->mE;
+            ch->m5D = 0;
             ch->m40 = rec->m40;
             ch->m44 = rec->m44;
             ch->m3C = rec->m3C;
@@ -154,19 +155,16 @@ int SNDBANKI_playtimbre(int bank_index, int patch_index, BankVer_t *bank, SndPla
             }
         }
         if (tag->m3 == 1) {
-            // FAKEMATCH: dead increment (index is reassigned before any read); its branch boundary
-            // stops GCSE hoisting the send-count address out of the render-mode loop
-            if (voice != 0) index++;
             rec->m1C = rec->m4C + opts->m8;
             rec->m1C += rec->m50[0];
             rec->m1E = opts->mA;
         } else {
             table = lbl_802C1F68[lbl_803A772C][tag->m3 - 1];
             for (i = 0; i < tag->m3; i++) {
-                ch = &lbl_803A6C24.m1CC[rec->m4[i]];
-                ch->m1C = table[i] << 8;
-                ch->m1E = 0;
-                ch->m1C += rec->m50[i];
+                Record_803A6DF0 *dst = &lbl_803A6C24.m1CC[rec->m4[i]];
+                dst->m1C = table[i] << 8;
+                dst->m1C += rec->m50[i];
+                dst->m1E = 0;
             }
         }
         rec->m60 = send;

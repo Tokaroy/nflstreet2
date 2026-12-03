@@ -8,7 +8,7 @@
 
 extern "C" {
 
-extern SndStreamChannel_t *lbl_803A7648[];
+static SndStreamChannel_t *sndss[32];
 
 void *memset(void *dest, int ch, unsigned int count);
 int memcmp(const void *a, const void *b, unsigned int count);
@@ -205,12 +205,12 @@ SndStreamChannel_t *SNDSTRMI_getstreamptr(int index)
     if (index >= lbl_803A6C24.m1C.m22 || index < 0) {
         return 0;
     }
-    return lbl_803A7648[index];
+    return sndss[index];
 }
 
 void SNDSTRMI_removerequest(int id)
 {
-    SndStreamChannel_t *channel = lbl_803A7648[(unsigned char)id];
+    SndStreamChannel_t *channel = sndss[(unsigned char)id];
     SndStreamRequest_t *request = SNDSTRMI_getrequestptr(id);
 
     SNDLINKI_remove(&channel->mRequests, &request->mLink);
@@ -224,7 +224,7 @@ void SNDSTRMI_releasecallback(void *buffer, void *unused)
 {
     SndStreamBufferTag_t *tag = ((SndStreamBufferTag_t **)buffer)[-1];
 
-    STREAM_release(lbl_803A7648[tag->mStream]->mpTap, tag);
+    STREAM_release(sndss[tag->mStream]->mpTap, tag);
 }
 
 void SNDSTRMI_framescallback(int unused, unsigned int frames, void *context)
@@ -268,7 +268,7 @@ typedef struct SndStreamUserDataMessage_t {
 
 int SNDSTRMI_parseheader(int stream, SndStreamChunk_t *chunk)
 {
-    SndStreamChannel_t *channel = lbl_803A7648[stream];
+    SndStreamChannel_t *channel = sndss[stream];
     SndStreamRequest_t *request;
     SndSampleDesc_t desc;
     SndStreamUserDataMessage_t message;
@@ -324,10 +324,13 @@ void SNDSTRMI_parsedata(SndStreamChannel_t *channel, SndStreamChunk_t *chunk)
     SndPacket_t packet;
     unsigned char *samples;
     unsigned int *offsets;
+    unsigned int value;
     int i;
 
+    // FAKEMATCH: one function-scope value read in the first arm of both tests keeps those arms apart, as in the target
     if (request->unk_0x25[0]) {
-        packet.mFrames = data->mFrames;
+        value = data->mFrames;
+        packet.mFrames = value;
     } else {
         packet.mFrames = data->mFrames;
     }
@@ -335,7 +338,8 @@ void SNDSTRMI_parsedata(SndStreamChannel_t *channel, SndStreamChunk_t *chunk)
     samples = (unsigned char *)(offsets + channel->mFormat.mChannels);
     for (i = 0; i < channel->mFormat.mChannels; i++) {
         if (request->unk_0x25[0]) {
-            packet.mChannelData[i] = samples + offsets[i];
+            value = offsets[i];
+            packet.mChannelData[i] = samples + value;
         } else {
             packet.mChannelData[i] = samples + offsets[i];
         }
@@ -354,7 +358,7 @@ void SNDSTRMI_parsedata(SndStreamChannel_t *channel, SndStreamChunk_t *chunk)
 
 int SNDSTRMI_parsechunk(int stream, SndStreamChunk_t *chunk)
 {
-    SndStreamChannel_t *channel = lbl_803A7648[stream];
+    SndStreamChannel_t *channel = sndss[stream];
 
     if (chunk->mId == 0x5343446C) {
         SNDSTRMI_parsedata(channel, chunk);
@@ -406,7 +410,7 @@ void SNDSTRMI_service(void)
 
     SNDSYS_entercritical();
     for (stream = 0; stream < lbl_803A6C24.m1C.m22; stream++) {
-        channel = lbl_803A7648[stream];
+        channel = sndss[stream];
         if (channel == 0 || channel->mRequests.mCount == 0) {
             continue;
         }
@@ -449,7 +453,7 @@ int SNDSTRMI_numcreated(void)
     int i;
 
     for (i = 0; i < lbl_803A6C24.m1C.m22; i++) {
-        if (lbl_803A7648[i] != 0) {
+        if (sndss[i] != 0) {
             count++;
         }
     }
@@ -474,7 +478,7 @@ int SNDSTRMI_create(void *opts, int numRequests, int numPackets, void *memory, i
 
     SNDSYS_entercritical();
     for (; i < lbl_803A6C24.m1C.m22; i++) {
-        if (lbl_803A7648[i] == 0) {
+        if (sndss[i] == 0) {
             goto found;
         }
     }
@@ -543,7 +547,7 @@ found:
         iSNDserveraddclient(SNDSTRMI_service);
         lbl_803A6C24.m1C8 = (void (*)(void))SNDSTRMI_destroyall;
     }
-    lbl_803A7648[id] = channel;
+    sndss[id] = channel;
     if (shared == 0) {
         SNDSTRM_setgreedylevel(id, STREAM_buffersize(channel->mpTap) / 3);
     }
@@ -618,7 +622,7 @@ int SNDSTRM_destroy(int stream)
     SNDPKTPLAY_destroy(channel->mBuffer);
     tap = channel->mpTap;
     shared = channel->mSharedTap;
-    lbl_803A7648[stream] = 0;
+    sndss[stream] = 0;
     SNDSYS_leavecritical();
     if (shared == 0) {
         STREAM_destroy(tap);

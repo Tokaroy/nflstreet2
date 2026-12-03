@@ -71,12 +71,15 @@ void *SNDARAM_alloc(int size)
         } else {
             for (; index < _SndAram_sState.mCount; index++) {
                 SndAramAllocation_t *pAllocs = _SndAram_sState.mpAllocations;
+                unsigned int next = pAllocs[index].mStart;
                 if (index == 0) {
                     start = _SndAram_sState.mLower;
+                    length = next - start;
                 } else {
-                    start = pAllocs[index - 1].mStart + pAllocs[index - 1].mLength;
+                    SndAramAllocation_t *prev = &pAllocs[index - 1];
+                    start = prev->mStart + prev->mLength;
+                    length = next - start;
                 }
-                length = pAllocs[index].mStart - start;
                 SNDARAM_constrain(&start, &length);
                 if (size <= length) {
                     for (int i = _SndAram_sState.mCount; i > index; i--) {

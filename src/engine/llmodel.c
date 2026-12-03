@@ -443,9 +443,12 @@ void ModelPoseBuildMatrices(ModelPose_t *pPose, ModelPoseSkeleton_t *pSkeleton, 
     pBone = pSkeleton->mBones;
     _ModelBuildBoneMatrix(&root, &pMatrices[0], pAngles[0], pAngles[1], pAngles[2], pBone->mPos);
     for (i = 1; i < pSkeleton->mNumBones; i++) {
+        int rz, ry, rx;
         pBone = &pSkeleton->mBones[i];
-        _ModelBuildBoneMatrix(&pMatrices[pBone->mParent], &pMatrices[i], pAngles[i * 3],
-                              pAngles[i * 3 + 1], pAngles[i * 3 + 2], pBone->mPos);
+        rz = pAngles[i * 3 + 2];
+        ry = pAngles[i * 3 + 1];
+        rx = pAngles[i * 3];
+        _ModelBuildBoneMatrix(&pMatrices[pBone->mParent], &pMatrices[i], rx, ry, rz, pBone->mPos);
     }
     if (pCache != 0) {
         DCFlushRange(pPose->mpMatrices, i * sizeof(Mtx44));
