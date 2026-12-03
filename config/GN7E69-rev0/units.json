@@ -557,10 +557,6 @@
       "address": "0x80301968",
       "evidence": "evidence.tsv data and name rows for 0x80301968 (the LZH codec record that src/engine/GCmp.c registers through an extern; its bytes stay original)."
     },
-    "_SystemFontData": {
-      "address": "0x802F4AC0",
-      "evidence": "evidence.tsv data and name rows for 0x802F4AC0 (the built-in font that src/engine/llfileio.c loads through an extern; its bytes stay original)."
-    },
     "YUV_convert": {
       "address": "0x801DB900",
       "evidence": "evidence.tsv function and related name rows at 0x801DB900 (YUV_convert, a registered holdout of src/engine/yuvconv.c, original bytes linked). render.c calls it by name."
@@ -15127,7 +15123,7 @@
     {
       "source": "src/engine/llfileio.c",
       "profile": "engine_c",
-      "evidence": "evidence.tsv unit row 0x801C9DD8-0x801CB1BC (src/engine/llfileio.c) and its data rows; every function and data placement exact, promoted from comparison-only. The file links its .rodata, .data (_File_FontColor), .sdata (ModuleLoaded.._File_strGameName) and .sbss (device.39.._FileErrorFont); the font image 0x802F4AC0 stays original bytes (data row 0x802F4A74 .data).",
+      "evidence": "evidence.tsv unit row 0x801C9DD8-0x801CB1BC (src/engine/llfileio.c) and its data rows; every function and data placement exact, promoted from comparison-only. The file links its .rodata, .data (_File_FontColor), .sdata (ModuleLoaded.._File_strGameName) and .sbss (device.39.._FileErrorFont); the font image 0x802F4AC0 is src/engine/llFileioFont.c.",
       "sections": [
         {
           "section": ".text",
@@ -15158,6 +15154,27 @@
           "placement": ".sbss",
           "start": "0x803ECEE8",
           "end": "0x803ECEFC"
+        }
+      ]
+    },
+    {
+      "source": "src/engine/llFileioFont.c",
+      "profile": "engine_c",
+      "evidence": "evidence.tsv unit row 0x802F4AC0-0x802F7A00 (src/engine/llFileioFont.c) and its data row: a data-only file, after NASCAR 2005's llFileioFont.c, holding the 64-byte-aligned font image _SystemFontData. Its bytes are the original asset, which the build extracts from the original executable (assets, owner ruling of 2026-12-03).",
+      "sections": [
+        {
+          "section": ".data",
+          "placement": ".data4",
+          "start": "0x802F4AC0",
+          "end": "0x802F7A00"
+        }
+      ],
+      "assets": [
+        {
+          "symbol": "_SystemFontData",
+          "start": "0x802F4AC0",
+          "end": "0x802F79E0",
+          "file": "llFileioFont.inc"
         }
       ]
     },
@@ -18527,6 +18544,96 @@
           "end": "0x803EB6B4"
         }
       ]
+    },
+    {
+      "source": "src/Common/Interface/PlayData/PlayBuffer.cpp",
+      "profile": "game_cpp",
+      "evidence": "evidence.tsv unit row 0x802A8750-0x802A98A0 (src/Common/Interface/PlayData/PlayBuffer.cpp), its linker row and its .rodata, .sdata and .bss data rows.",
+      "sections": [
+        {
+          "section": ".rodata",
+          "placement": ".data3",
+          "start": "0x802A8750",
+          "end": "0x802A98A0"
+        },
+        {
+          "section": ".sdata",
+          "placement": ".data5",
+          "start": "0x803EB6C0",
+          "end": "0x803EB6C8"
+        },
+        {
+          "section": ".bss",
+          "placement": ".bss",
+          "start": "0x80363180",
+          "end": "0x80364D78"
+        }
+      ],
+      "link_roots": {
+        "symbols": [],
+        "discarded": [
+          "_PlayBufferSaveExtras__FP14PlayBookPlay_ti",
+          "_PlayBufferSaveReads__FP14PlayBookPlay_ti",
+          "_PlayBufferSaveHole__FP14PlayBookPlay_ti",
+          "_PlayBufferSaveMotion__FP14PlayBookPlay_ti",
+          "_PlayBufferSaveSlots__FiP12PlayBuffer_t",
+          "_PlayBufferSaveSteps__FiP12PlayBuffer_t",
+          "_PlayBufferSaveRoute__FiP12PlayBuffer_t",
+          "_PlayBufferUpdateRoutePoints__FP16PlayRouteBuild_ti",
+          "_PlayBufferNewId__FiiUi",
+          "_PlayBufferAddPlayToSet__Fii",
+          "_PlayBufferNextPlayOrder__Fi",
+          "_PlayBufferSavePlay__FP14PlayBookPlay_ti",
+          "_PlayBufferNextFormationOrder__Fi",
+          "_PlayBufferNextSetOrder__Fi",
+          "_PlayBufferCompareSpots__FPvT0",
+          "_PlayBufferSwapSpots__FPvT0",
+          "_PlayBufferSpreadSpots__FP6Vec2_tPUc",
+          "_PlayBufferScaleSpots__FP6Vec2_tPUc",
+          "_PlayBufferScaleSpotsSmall__FP6Vec2_tPUc",
+          "_PlayBufferGetSpots__FP6Vec2_tP12PlayBuffer_t",
+          "_PlayBufferSaveFormation__FiPc",
+          "_PlayBufferSaveSet__FP13PlayBookSet_t",
+          "_PlayBufferUpdateSetSpots__FP6Vec2_ti",
+          "_PlayBufferSaveSetEntry__FiiiP12PlayBuffer_t",
+          "_PlayBufferSavePosition__FiiiP12PlayBuffer_t",
+          "_PlayBufferSaveGroup__FiiP13PlayBookSet_t",
+          "_PlayBufferSavePositions__FiP12PlayBuffer_t",
+          "_PlayBufferRenumberPlays__Fv",
+          "_PlayBufferRenumberSets__Fv",
+          "_PlayBufferRenumberFormations__Fv",
+          "_PlayBufferUpdatePositions__FP19PlayBookFormation_t",
+          "_PlayBufferDeleteRows__Fiii",
+          "PlayBufferSetDb__Fi",
+          "PlayBufferGetDb__Fv",
+          "PlayBufferSave__FP12PlayBuffer_t",
+          "_PlayBufferSaveFormationSet__FiP12PlayBuffer_t",
+          "_PlayBufferSaveToSet__FiP12PlayBuffer_ti",
+          "PlayBufferCopyPlay__Fiii",
+          "_PlayBufferLoad__FP12PlayBuffer_tiii",
+          "PlayBufferStore__FP12PlayBuffer_t",
+          "_PlayBufferMakeName__FPcN20",
+          "_PlayBufferFindSet__FPcP13PlayBookSet_t",
+          "_PlayBufferHasRoom__FiUi",
+          "_PlayBufferGetSetFormation__Fi",
+          "_PlayBufferFindPlay__FPcP13PlayBookSet_tP14PlayBookPlay_t",
+          "_PlayBufferLoadPlay__FP12PlayBuffer_tiiiP14PlayBookTeam_tUc",
+          "_PlayBufferSnapSpot__FP12FieldPoint_t",
+          "_PlayBufferSpotUnchanged__FiP13PlayBookSet_tii",
+          "PlayBufferHasRoomForFormation__Fi",
+          "PlayBufferHasRoomForPlay__Fi",
+          "PlayBufferHasRoomForPlays__FiUi",
+          "PlayBufferStepsEqual__FPUcT0",
+          "PlayBufferCopyRoute__FP15PlayArtPlayer_tP16PlayRouteBuild_t",
+          "PlayBufferIsEnabled__Fv",
+          "PlayBufferGetErrorText__FiPc",
+          "PlayBufferDeleteSet__Fi",
+          "PlayBufferUpdate__FP12PlayBuffer_t",
+          "PlayBufferFormationExists__FPc",
+          "_PlayBufferTrimRight__FPcc"
+        ],
+        "evidence": "evidence.tsv linker row PlayBuffer.cpp discarded functions"
+      }
     },
     {
       "source": "src/game/MemCardUI.cpp",
