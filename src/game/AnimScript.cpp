@@ -775,9 +775,9 @@ extern "C" int AnmsSetupCastBalls(AnmsCharacter_t *pCharacter, AnmsSeqBank_t *pA
                     } else if (AnmsGetBallMode() == 1) {
                         if (pActor->mUnknown18 != 0) {
                             if (pActor->mUnknown18->mUnknown0[0x13] == 0) {
-                                fn_800D7A0C(p, 1);
+                                PlyrBallHandSet(p, 1);
                             } else {
-                                fn_800D7A0C(p, 2);
+                                PlyrBallHandSet(p, 2);
                             }
                         }
                     }

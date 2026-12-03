@@ -464,7 +464,7 @@ AnimScript_t *AnimFileGetAnimation(void *, int);
 int AnimSeqHasOpcode(AnimSeq_t *, AnimScript_t *, unsigned short);
 int AnimChanIsMirrored(AnimChannel_t *);
 void AnimChanSetMirrored(AnimChannel_t *, int);
-void fn_800D7A0C(PlyrInfo_t *, int);
+void PlyrBallHandSet(PlyrInfo_t *, int);
 unsigned int AnimFileGetSiblingSlot(unsigned int, int);
 int AnimFileGetStateQueryIndex(int state, unsigned int slot);
 }

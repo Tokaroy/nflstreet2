@@ -18290,94 +18290,6 @@
       ]
     },
     {
-      "source": "src/game/PlyrAnimTurn.cpp",
-      "profile": "game_cpp",
-      "evidence": "evidence.tsv inferred open/provisional grouping row 0x800D760C-0x800D8140, the function rows of its eleven bodies and the .rodata row 0x8029D678-0x8029D7B8. The four file-static functions SN's linker discarded (_StrippedFramesToTime, _StrippedPrintBlankName, _StrippedCheckDownOpcodes, _StrippedGetHoldWeight) supply the unreferenced pool and strings 0x8029D678-0x8029D6BC, the strings 0x8029D6C8-0x8029D758 and the float table 0x8029D75C-0x8029D77C (evidence.tsv linker rows). Data row 0x803192BC-0x803192F4 (.bss).",
-      "sections": [
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800D760C",
-          "end": "0x800D8140"
-        },
-        {
-          "section": ".rodata",
-          "placement": ".data3",
-          "start": "0x8029D678",
-          "end": "0x8029D7B8"
-        },
-        {
-          "section": ".bss",
-          "placement": ".bss",
-          "start": "0x803192BC",
-          "end": "0x803192F4"
-        }
-      ],
-      "functions": [
-        {
-          "symbol": "PlyrAnimReplayWrite",
-          "start": "0x800D760C",
-          "end": "0x800D7708"
-        },
-        {
-          "symbol": "PlyrAnimReplayRead",
-          "start": "0x800D7708",
-          "end": "0x800D77F0"
-        },
-        {
-          "symbol": "PlyrAnimReplayRegister",
-          "start": "0x800D77F0",
-          "end": "0x800D782C"
-        },
-        {
-          "symbol": "PlyrBallHandUpdate",
-          "start": "0x800D782C",
-          "end": "0x800D78C4"
-        },
-        {
-          "symbol": "PlyrBallHandFromAnim",
-          "start": "0x800D78C4",
-          "end": "0x800D7A0C"
-        },
-        {
-          "symbol": "fn_800D7A0C",
-          "start": "0x800D7A0C",
-          "end": "0x800D7A18"
-        },
-        {
-          "symbol": "fn_800D7A18",
-          "start": "0x800D7A18",
-          "end": "0x800D7A4C"
-        },
-        {
-          "symbol": "PlyrAnimTurnComputeStep",
-          "start": "0x800D7A4C",
-          "end": "0x800D7BC4"
-        },
-        {
-          "symbol": "PlyrAnimTurnTowardCarrier",
-          "start": "0x800D7BC4",
-          "end": "0x800D7D78"
-        },
-        {
-          "symbol": "PlyrAnimRampLevels",
-          "start": "0x800D7D78",
-          "end": "0x800D7E9C"
-        },
-        {
-          "symbol": "fn_800D7E9C",
-          "start": "0x800D7E9C",
-          "end": "0x800D8140"
-        }
-      ],
-      "discarded": [
-        "_StrippedFramesToTime",
-        "_StrippedPrintBlankName",
-        "_StrippedCheckDownOpcodes",
-        "_StrippedGetHoldWeight"
-      ]
-    },
-    {
       "source": "src/game/PlaModel.cpp",
       "profile": "game_cpp",
       "evidence": "evidence.tsv unit row 0x8015D3EC-0x8015FFA8 (src/game/PlaModel.cpp), its source-form rows, the 60 function extents, the .rodata row 0x802A3F10-0x802A4010, the .data row 0x802DF180-0x802E32B0 and the .sdata row 0x803EB330-0x803EB364. The source is linked with holdouts (units.json); the two non-exact functions stay registered here as its partials.",
@@ -18521,12 +18433,12 @@
           "end": "0x8015E2FC"
         },
         {
-          "symbol": "fn_8015E2FC",
+          "symbol": "PlaModelGetPartLod",
           "start": "0x8015E2FC",
           "end": "0x8015E440"
         },
         {
-          "symbol": "fn_8015E440",
+          "symbol": "PlaModelGetPart",
           "start": "0x8015E440",
           "end": "0x8015E548"
         },
@@ -18571,12 +18483,12 @@
           "end": "0x8015E73C"
         },
         {
-          "symbol": "fn_8015E73C",
+          "symbol": "PlaModelLoadFace",
           "start": "0x8015E73C",
           "end": "0x8015E908"
         },
         {
-          "symbol": "fn_8015E908",
+          "symbol": "PlaModelFreeFace",
           "start": "0x8015E908",
           "end": "0x8015E950"
         },
@@ -18591,7 +18503,7 @@
           "end": "0x8015E9F4"
         },
         {
-          "symbol": "fn_8015E9F4",
+          "symbol": "PlaModelSetHair",
           "start": "0x8015E9F4",
           "end": "0x8015EB00"
         },
@@ -18601,7 +18513,7 @@
           "end": "0x8015EB4C"
         },
         {
-          "symbol": "fn_8015EB4C",
+          "symbol": "PlaModelSetHat",
           "start": "0x8015EB4C",
           "end": "0x8015EC28"
         },
@@ -18611,7 +18523,7 @@
           "end": "0x8015EC74"
         },
         {
-          "symbol": "fn_8015EC74",
+          "symbol": "PlaModelSetGlasses",
           "start": "0x8015EC74",
           "end": "0x8015ED50"
         },
@@ -18621,37 +18533,37 @@
           "end": "0x8015ED9C"
         },
         {
-          "symbol": "fn_8015ED9C",
+          "symbol": "PlaModelSetJewel",
           "start": "0x8015ED9C",
           "end": "0x8015EE74"
         },
         {
-          "symbol": "fn_8015EE74",
+          "symbol": "PlaModelQueueBegin",
           "start": "0x8015EE74",
           "end": "0x8015EF10"
         },
         {
-          "symbol": "fn_8015EF10",
+          "symbol": "PlaModelQueueRead",
           "start": "0x8015EF10",
           "end": "0x8015F068"
         },
         {
-          "symbol": "fn_8015F068",
+          "symbol": "PlaModelQueueHair",
           "start": "0x8015F068",
           "end": "0x8015F124"
         },
         {
-          "symbol": "fn_8015F124",
+          "symbol": "PlaModelQueueHat",
           "start": "0x8015F124",
           "end": "0x8015F1D4"
         },
         {
-          "symbol": "fn_8015F1D4",
+          "symbol": "PlaModelQueueGlasses",
           "start": "0x8015F1D4",
           "end": "0x8015F298"
         },
         {
-          "symbol": "fn_8015F298",
+          "symbol": "PlaModelQueueJewel",
           "start": "0x8015F298",
           "end": "0x8015F35C"
         },
@@ -18666,17 +18578,17 @@
           "end": "0x8015F3FC"
         },
         {
-          "symbol": "fn_8015F3FC",
+          "symbol": "PlaModelResetFace",
           "start": "0x8015F3FC",
           "end": "0x8015F484"
         },
         {
-          "symbol": "fn_8015F484",
+          "symbol": "PlaModelSetSkeletons",
           "start": "0x8015F484",
           "end": "0x8015F5BC"
         },
         {
-          "symbol": "fn_8015F5BC",
+          "symbol": "PlaModelFindFace",
           "start": "0x8015F5BC",
           "end": "0x8015F638"
         },
@@ -18691,7 +18603,7 @@
           "end": "0x8015F82C"
         },
         {
-          "symbol": "fn_8015F82C",
+          "symbol": "PlaModelLoadFaceAsync",
           "start": "0x8015F82C",
           "end": "0x8015F958"
         },
@@ -19971,7 +19883,7 @@
           "end": "0x801533D4"
         },
         {
-          "symbol": "vfn_22__23MiniGameOpenFieldRulesCi",
+          "symbol": "GetStopCount__23MiniGameOpenFieldRulesCi",
           "start": "0x801533D4",
           "end": "0x80153414"
         },
@@ -20690,144 +20602,6 @@
           "symbol": "GlowDraw",
           "start": "0x80197FDC",
           "end": "0x801981D8"
-        }
-      ]
-    },
-    {
-      "source": "src/game/PlayAlign.cpp",
-      "profile": "game_cpp",
-      "evidence": "evidence.tsv unit row 0x80164568-0x80166110 (src/game/PlayAlign.cpp), its function rows and the data rows 0x802A4610-0x802A4850, 0x803EB3B0-0x803EB3B8 and 0x8031D2B8-0x8031D370. The source is linked with holdouts (units.json); its one non-exact function, PlayAlignIssuePlayerRoute, stays registered here as its partial.",
-      "sections": [
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x80164568",
-          "end": "0x80166110"
-        },
-        {
-          "section": ".rodata",
-          "placement": ".data3",
-          "start": "0x802A4610",
-          "end": "0x802A4850"
-        },
-        {
-          "section": ".sdata",
-          "placement": ".data5",
-          "start": "0x803EB3B0",
-          "end": "0x803EB3B8"
-        },
-        {
-          "section": ".bss",
-          "placement": ".bss",
-          "start": "0x8031D2B8",
-          "end": "0x8031D370"
-        }
-      ],
-      "functions": [
-        {
-          "symbol": "PlayAlignGetKeyPlayer",
-          "start": "0x80164B78",
-          "end": "0x80164C4C"
-        },
-        {
-          "symbol": "PlayAlignIssueTeamRoutes",
-          "start": "0x80164C4C",
-          "end": "0x80164CE4"
-        },
-        {
-          "symbol": "PlayAlignIssuePlayerRoute",
-          "start": "0x80164CE4",
-          "end": "0x80164E30"
-        },
-        {
-          "symbol": "PlayAlignRouteHasCommand",
-          "start": "0x80164E30",
-          "end": "0x80164EC8"
-        },
-        {
-          "symbol": "PlayAlignGetRoute",
-          "start": "0x80164EC8",
-          "end": "0x80164ED8"
-        },
-        {
-          "symbol": "PlayAlignGetSlotPlayer",
-          "start": "0x80164ED8",
-          "end": "0x80165000"
-        },
-        {
-          "symbol": "PlayAlignSetSlotValue",
-          "start": "0x80165000",
-          "end": "0x80165098"
-        },
-        {
-          "symbol": "PlayAlignIsPlayType2Or17",
-          "start": "0x80165098",
-          "end": "0x801650BC"
-        },
-        {
-          "symbol": "PlayAlignIsPlayType11To18",
-          "start": "0x801650BC",
-          "end": "0x801650DC"
-        },
-        {
-          "symbol": "PlayAlignHasSlots",
-          "start": "0x801650DC",
-          "end": "0x801650FC"
-        },
-        {
-          "symbol": "PlayAlignIsPlayType21",
-          "start": "0x801650FC",
-          "end": "0x80165110"
-        },
-        {
-          "symbol": "PlayAlignSwapOuterSlots",
-          "start": "0x80165110",
-          "end": "0x801651E0"
-        },
-        {
-          "symbol": "PlayAlignLoadSetPlayers",
-          "start": "0x801651E0",
-          "end": "0x80165464"
-        },
-        {
-          "symbol": "PlayAlignLoadPlayRoutes",
-          "start": "0x80165464",
-          "end": "0x80165770"
-        },
-        {
-          "symbol": "PlayAlignBuildSlotRects",
-          "start": "0x80165770",
-          "end": "0x80165890"
-        },
-        {
-          "symbol": "PlayAlignLoadRouteSteps",
-          "start": "0x80165890",
-          "end": "0x80165C50"
-        },
-        {
-          "symbol": "PlayAlignCurvePoint",
-          "start": "0x80165C50",
-          "end": "0x80165D18"
-        },
-        {
-          "symbol": "PlayAlignSampleCurve",
-          "start": "0x80165D18",
-          "end": "0x80165DF8"
-        },
-        {
-          "symbol": "PlayAlignStripEdge",
-          "start": "0x80165DF8",
-          "end": "0x80165F78"
-        },
-        {
-          "symbol": "PlayAlignBuildCurveStrip",
-          "start": "0x80165F78",
-          "end": "0x801660A0"
-        },
-        {
-          "symbol": "PlayAlignBuildSegmentStrip",
-          "start": "0x801660A0",
-          "end": "0x80166110"
         }
       ]
     },
@@ -23666,44 +23440,6 @@
           "symbol": "GameOptionsWriteRecord",
           "start": "0x8007F19C",
           "end": "0x8007F298"
-        }
-      ]
-    },
-    {
-      "source": "src/game/CarrierRun.cpp",
-      "profile": "game_cpp",
-      "evidence": "evidence.tsv source-form 0x8012D8A8-0x8012DDCC documents the original-byte function holdout.",
-      "sections": [
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x8012D8A8",
-          "end": "0x8012DDCC"
-        },
-        {
-          "section": ".rodata",
-          "placement": ".data3",
-          "start": "0x8029F9A0",
-          "end": "0x8029FB20"
-        },
-        {
-          "section": ".data",
-          "placement": ".data4",
-          "start": "0x802DB05C",
-          "end": "0x802DB074"
-        },
-        {
-          "section": ".sdata",
-          "placement": ".data5",
-          "start": "0x803EB118",
-          "end": "0x803EB128"
-        }
-      ],
-      "functions": [
-        {
-          "symbol": "CarrierRunAvoidPlayer",
-          "start": "0x8012D8A8",
-          "end": "0x8012DDCC"
         }
       ]
     },

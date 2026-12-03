@@ -175,7 +175,7 @@ void PortraitRenderFreePoses(PortraitJob_t *pObject)
 
 void PortraitRenderBindMaterials(PortraitJob_t *pObject)
 {
-    Object_8023417C *pResult = fn_8015E2FC(0, 0, 0);
+    Object_8023417C *pResult = PlaModelGetPartLod(0, 0, 0);
     ModelPartBinding_t *pUnknown612 = &pObject->mUnknown612;
     void *pElement = pObject->mUnknown384[0].mpUnknown24;
     ModelTexSlot_t *pDescs = pObject->mUnknown384;

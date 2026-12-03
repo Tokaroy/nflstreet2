@@ -199,7 +199,7 @@ extern "C" void FEPlyrLoadBegin(int index)
     FaceMorphBuildWeights(&block, &values);
     if (strlen(pName)) {
         PlayerLookGetHeadIds(pPlayer->mUnknown4971, pName, &ids);
-        head = fn_8015F5BC(pName);
+        head = PlaModelFindFace(pName);
     } else {
         PlayerLookGetHeadIds(pPlayer->mUnknown4971, 0, &ids);
         head = 0xFFFF;

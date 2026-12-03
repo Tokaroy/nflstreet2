@@ -77,7 +77,7 @@ void MotionClear(Object_800B267C *pObject);
 void MotionIntegrate(Object_800B267C *pObject);
 void MotionApplyInput(Object_800B267C *pObject, unsigned char *a);
 int FieldGetStaticsArchive(void);
-void fn_800D7A0C(FEPlyrModel_t *pRecord, int a);
+void PlyrBallHandSet(FEPlyrModel_t *pRecord, int a);
 void PlyrStateQueueInit(int a);
 void PlyrStateQueueShutdown(void);
 struct State_80039F5C;
@@ -454,7 +454,7 @@ void FEPlyrSetPose(int index, unsigned int value)
 
     if (value > 30) {
         _FEPlyr_pScene->mUnknown20 |= 1;
-        fn_800D7A0C(pRecord, 2);
+        PlyrBallHandSet(pRecord, 2);
     } else {
         _FEPlyr_pScene->mUnknown20 &= ~1;
     }

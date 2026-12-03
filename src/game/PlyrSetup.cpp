@@ -151,7 +151,7 @@ extern "C" void PlyrAnimInstallGameHandlers(void)
     _PlyrAnim_apHandlers[86] = PlayerActionAnimReactionPhase;
     _PlyrAnim_apHandlers[176] = PlyrTakeSnapSelectAnim;
     _PlyrAnim_apHandlers[68] = fn_800F2CB4;
-    _PlyrAnim_apHandlers[192] = fn_800D7E9C;
+    _PlyrAnim_apHandlers[192] = PlyrAnimTurnPhase;
     _PlyrAnim_apHandlers[204] = fn_8010680C;
     _PlyrAnim_apHandlers[48] = LooseBallAnimEvent;
     _PlyrAnim_apHandlers[43] = PlayerLocoHandleMomentumState;
@@ -167,8 +167,8 @@ extern "C" void PlyrAnimInstallGameHandlers(void)
     _PlyrAnim_apHandlers[37] = PlyrTakeSnapSelectAnim;
     _PlyrAnim_apHandlers[100] = PlayerActionAnimTurnInPlacePhase;
     _PlyrAnim_apHandlers[47] = PlayerActionAnimTurnInPlacePhase;
-    _PlyrAnim_apHandlers[70] = fn_800D7E9C;
-    _PlyrAnim_apHandlers[207] = fn_800D7E9C;
+    _PlyrAnim_apHandlers[70] = PlyrAnimTurnPhase;
+    _PlyrAnim_apHandlers[207] = PlyrAnimTurnPhase;
     _PlyrAnim_apHandlers[116] = PlayerActionAnimTurnInPlacePhase;
     _PlyrAnim_apHandlers[201] = PlayerActionAnimTurnInPlacePhase;
     _PlyrAnim_apHandlers[82] = PlayerActionAnimTurnInPlacePhase;

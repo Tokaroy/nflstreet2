@@ -54,7 +54,7 @@ float _QbPass_fRunLineMargin = 1.5f;
 extern "C" {
 PlyrInfo_t *BallGetCurrentHolder(void);
 void QbPassResetTarget(PlyrInfo_t *);
-void fn_800D7A0C(PlyrInfo_t *, int);
+void PlyrBallHandSet(PlyrInfo_t *, int);
 unsigned char PlayBookGetReceiver(int, unsigned char, unsigned char *);
 unsigned int SyncRandGetRange(unsigned int, unsigned int);
 int ScrmGetDefenseTeam(void);
@@ -285,9 +285,9 @@ int QbPassEnter(PlyrInfo_t *player) {
     QbPassResetTarget(player);
     _QbPass_bDroppedBack = 0;
     if (player->mUnknown776 != 2 && player->mUnknown2913 == 0)
-        fn_800D7A0C(player, 2);
+        PlyrBallHandSet(player, 2);
     else if (player->mUnknown776 != 1 && player->mUnknown2913 == 1)
-        fn_800D7A0C(player, 1);
+        PlyrBallHandSet(player, 1);
     if (player->mFlags & 0x4000) {
         for (int i = 0; i < 3; ++i)
             PlayBookGetReceiver(player->mIdBytes[2], i, &state->mUnknown2D[i]);

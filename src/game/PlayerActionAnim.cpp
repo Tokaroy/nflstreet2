@@ -200,6 +200,7 @@ extern "C" void PlayerActionAnimTossUpdate(Record_800DB074 *pRecord, PlyrInfo_t 
             p->mUnknown778 = -1;
             AssignPlayInfoGetBallRelease(BallGetIndex(BallGetCurrent()))->mUnknownB = 0;
         }
+        if (p->mFlags & 0x1000) pBall++; // FAKEMATCH: dead increment (pBall is not read again); its use makes cse prefer pBall for the known 0 of the !pBall store, so the three mUnknown0 stores stay apart
     }
 }
 

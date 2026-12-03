@@ -73,7 +73,7 @@ extern "C" int PlayerAnimUserOpcodeCallback(void *object,int event,unsigned int 
             mode=AnimChanIsMirrored(&p->mpUnknown800[index]);
             if(AnimSeqGetOpcodeParameter()==2) selection=1;
             if(mode) selection=selection==2?1:2;
-            if(!PlayerActionAnimIsPitchArmed(p)) fn_800D7A0C(p,selection);
+            if(!PlayerActionAnimIsPitchArmed(p)) PlyrBallHandSet(p,selection);
             result=1;break;
         }
         case 0xC017: {

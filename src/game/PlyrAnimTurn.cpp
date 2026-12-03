@@ -2,7 +2,7 @@
    player's anim state and anim, the hand a player carries the ball in for the
    current anim state, and the turning anim state that steps a player's facing
    toward the commanded direction or the ball carrier over the anim's frames. */
-#include "game/State_800D7A4C.h"
+#include "game/PlyrPursuitState.h"
 #include "game/AnimStStateData.h"
 #include "game/PlyrInfo.h"
 #include "game/AnimMomentumActor.h"
@@ -27,7 +27,7 @@ float AnimSeqGetOpcodeTime(void *p, int key);
 void OSReport(const char *pMsg, ...);
 unsigned char PlyrBallHandFromAnim(PlyrInfo_t *p, unsigned short id);
 void PlyrAnimTurnComputeStep(PlyrInfo_t *p, AnimStStateData_t *pBlock);
-void PlyrTackleAimAtCarrier(PlyrInfo_t *p, State_800D7A4C *pState);
+void PlyrTackleAimAtCarrier(PlyrInfo_t *p, PlyrPursuitState_t *pState);
 int PlayerAnimTablePickRandomBest(AnimFileStateAnimList_t *pTable, Key_80110630 *pKey);
 int TurboTrySpend(PlyrInfo_t *p, int kind, int apply);
 float PlayerGetActionScale(int kind, PlyrInfo_t *p);
@@ -38,12 +38,12 @@ int ScrmGetDefenseTeam(void);
 
 unsigned short gPlyrAnimReplayStates[2][7];
 unsigned short gPlyrAnimReplayAnims[2][7];
-extern signed char lbl_802DA87C[];
-extern float lbl_803EAD00;
-extern float lbl_803EAD04;
-extern float lbl_803EAD08;
-extern float lbl_803EAD0C;
-extern float lbl_803EAD10;
+static signed char _PlyrAnim_acLevelCaps[11] = {75, 20, 15, 20, 15, 10, 5, 10, 5, 10, 10};
+static float _PlyrAnim_fTurnLimitNear = 5.0f;
+static float _PlyrAnim_fTurnLimitFar = 10.0f;
+static float _PlyrAnim_fTurnSpeedScale = 1.25f;
+static float _PlyrAnim_fPursuitSideSpeedScale = 1.1f;
+static float _PlyrAnim_fPursuitSpeedScale = 1.2f;
 }
 
 // FAKEMATCH: invented unused static; its body exists only for its int-to-float double and 1.0f in .rodata
@@ -203,13 +203,13 @@ static float _StrippedGetHoldWeight(int index)
 }
 }
 
-extern "C" void fn_800D7A0C(PlyrInfo_t *p, int value)
+extern "C" void PlyrBallHandSet(PlyrInfo_t *p, int value)
 {
     p->mUnknown776 = value;
     p->mUnknown777 = value;
 }
 
-extern "C" void fn_800D7A18(PlyrInfo_t *p)
+extern "C" void PlyrBallHandKeepState(PlyrInfo_t *p)
 {
     p->mUnknown778Unsigned = AnimStGetCurrentState(p->mpUnknown792);
 }
@@ -218,7 +218,7 @@ extern "C" void PlyrAnimTurnComputeStep(PlyrInfo_t *p, AnimStStateData_t *pBlock
 {
     pBlock->mUnknownCHalf = pBlock->mUnknown0Word = 0;
     PlyrMoveCmd_t *pMove = &p->mUnknown512;
-    State_800D7A4C *pState = (State_800D7A4C *)&p->mUnknown336;
+    PlyrPursuitState_t *pState = (PlyrPursuitState_t *)&p->mUnknown336;
     if (pMove->mUnknown14 == 6 && pState->mUnknown11) {
         int facing = p->mMotion.mFacing;
         if (pBlock->mUnknown24Float > 0.0f) {
@@ -238,7 +238,7 @@ extern "C" void PlyrAnimTurnComputeStep(PlyrInfo_t *p, AnimStStateData_t *pBlock
 
 extern "C" void PlyrAnimTurnTowardCarrier(PlyrInfo_t *p, AnimStStateData_t *pBlock)
 {
-    State_800D7A4C *pState = (State_800D7A4C *)&p->mUnknown336;
+    PlyrPursuitState_t *pState = (PlyrPursuitState_t *)&p->mUnknown336;
 
     if (pState->mUnknown5 == 3 && BallGetCurrentHolder() && pState->mUnknown11) {
         float count = pBlock->mUnknownCHalf;
@@ -252,18 +252,18 @@ extern "C" void PlyrAnimTurnTowardCarrier(PlyrInfo_t *p, AnimStStateData_t *pBlo
         pBlock->mUnknown0Word = value;
         if (value < 0) {
             if (pBlock->mUnknownCHalf <= 5) {
-                int limit = (int)(-lbl_803EAD00 * 46603.38f);
+                int limit = (int)(-_PlyrAnim_fTurnLimitNear * 46603.38f);
                 pBlock->mUnknown0Word = value < limit ? limit : value;
             } else {
-                int limit = (int)(-lbl_803EAD04 * 46603.38f);
+                int limit = (int)(-_PlyrAnim_fTurnLimitFar * 46603.38f);
                 pBlock->mUnknown0Word = value < limit ? limit : value;
             }
         } else {
             if (pBlock->mUnknownCHalf <= 5) {
-                int limit = (int)(lbl_803EAD00 * 46603.38f);
+                int limit = (int)(_PlyrAnim_fTurnLimitNear * 46603.38f);
                 pBlock->mUnknown0Word = value < limit ? limit : value;
             } else {
-                int limit = (int)(lbl_803EAD04 * 46603.38f);
+                int limit = (int)(_PlyrAnim_fTurnLimitFar * 46603.38f);
                 pBlock->mUnknown0Word = value > limit ? limit : value;
             }
         }
@@ -277,10 +277,10 @@ extern "C" void PlyrAnimRampLevels(PlyrInfo_t *p, AnimStStateData_t *pBlock)
         unsigned char k = p->mUnknown560.mUnknown54;
         if (k <= 10 && pBlock->mUnknown8 > 0.0f) {
             signed char *pLevels = pBlock->mUnknownE;
-            if (pLevels[k] < lbl_802DA87C[k]) {
-                float step = lbl_802DA87C[k] * 0.2f;
+            if (pLevels[k] < _PlyrAnim_acLevelCaps[k]) {
+                float step = _PlyrAnim_acLevelCaps[k] * 0.2f;
                 signed char level = (int)(pLevels[k] + step);
-                pLevels[k] = level > lbl_802DA87C[k] ? lbl_802DA87C[k] : level;
+                pLevels[k] = level > _PlyrAnim_acLevelCaps[k] ? _PlyrAnim_acLevelCaps[k] : level;
                 pBlock->mUnknown8 -= step * 0.01f;
                 float rest = pBlock->mUnknown8;
                 if (!(rest >= 0.0f)) {
@@ -293,11 +293,11 @@ extern "C" void PlyrAnimRampLevels(PlyrInfo_t *p, AnimStStateData_t *pBlock)
     }
 }
 
-extern "C" int fn_800D7E9C(AnimFileStateAnimList_t *pTable, unsigned short key, void *pRecord, AnimChannel_t *pEntries,
+extern "C" int PlyrAnimTurnPhase(AnimFileStateAnimList_t *pTable, unsigned short key, void *pRecord, AnimChannel_t *pEntries,
                            PlyrInfo_t *p, unsigned int phase)
 {
     AnimStStateData_t *pBlock = AnimStGetStateData(p->mpUnknown792, key);
-    State_800D7A4C *pState = (State_800D7A4C *)&p->mUnknown336;
+    PlyrPursuitState_t *pState = (PlyrPursuitState_t *)&p->mUnknown336;
 
     switch (phase) {
     case 0: {
@@ -313,15 +313,17 @@ extern "C" int fn_800D7E9C(AnimFileStateAnimList_t *pTable, unsigned short key, 
             pBlock->mUnknown24Float = pInfo->mUnknown24;
             pBlock->mUnknown20Float = pInfo->mUnknown24;
             if (pState->mUnknown9 == 1) {
-                scale = lbl_803EAD0C;
+                scale = _PlyrAnim_fPursuitSideSpeedScale;
             } else {
-                scale = lbl_803EAD10;
+                scale = _PlyrAnim_fPursuitSpeedScale;
             }
         } else {
-            scale = lbl_803EAD08;
+            scale = _PlyrAnim_fTurnSpeedScale;
         }
         if (TurboTrySpend(p, 3, 1)) {
-            scale *= PlayerGetActionScale(pState->mUnknown5 == 3 ? 11 : 10, p);
+            unsigned char st = pState->mUnknown5;
+            if (st != 0) phase++; // FAKEMATCH: dead increment (phase is not read after the switch) keeps a block boundary after the state load, so the selection's li 10 stays after the compare and phase wins r31
+            scale *= PlayerGetActionScale(st == 3 ? 11 : 10, p);
         }
         pBlock->mUnknown8 = scale;
         for (int i = 0; i != 11; i++) {
@@ -330,9 +332,9 @@ extern "C" int fn_800D7E9C(AnimFileStateAnimList_t *pTable, unsigned short key, 
         p->mpUnknown800[pBlock->mUnknown4Word].mUnknown2C = scale;
         AnimMomentumInit(&pBlock->mUnknown28, (AnimMomentumActor_t *)p, pBlock->mUnknown4Word);
         PlyrAnimTurnComputeStep(p, pBlock);
-        if (pState->mUnknown5 == 3) {
+        if (((PlyrPursuitState_t *)&p->mUnknown336)->mUnknown5 == 3) {
             GameTipTrigger(6, ScrmGetDefenseTeam(), p);
-            if (pState->mUnknown5 == 3 && pBlock->mUnknownCHalf != 0) {
+            if (((PlyrPursuitState_t *)&p->mUnknown336)->mUnknown5 == 3 && pBlock->mUnknownCHalf != 0) {
                 pBlock->mUnknownCHalf += 6;
             }
         }

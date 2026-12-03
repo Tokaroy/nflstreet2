@@ -121,7 +121,7 @@ extern "C" int PlayerActionCharAnimLoad(PlyrInfo_t *p, float *pValue)
                     AnimChannel_t *pEntry = &p->mpUnknown800[AnimChanGetStateChannelByIndex(p->mpUnknown796, p->mpUnknown800, 10, i)];
                     AnimChanSetMirrored(pEntry, !AnimChanIsMirrored(pEntry));
                 }
-                fn_800D7A0C(p, p->mUnknown776 == 2 ? 1 : 2);
+                PlyrBallHandSet(p, p->mUnknown776 == 2 ? 1 : 2);
             }
             if ((pView->mFlags & 16) && AnimChanGetNumActiveByState(p->mpUnknown796, p->mpUnknown800, 10)) {
                 p->mpUnknown800[AnimChanGetStateChannelByIndex(p->mpUnknown796, p->mpUnknown800, 10, 0)].mUnknown2C = 1.0f / p->mUnknown768;

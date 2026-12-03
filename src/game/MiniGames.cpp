@@ -699,7 +699,7 @@ public:
     virtual unsigned int GetGoalLimit();
     virtual int GetGoalTotal(int team);
     virtual int GetGoalCount(int team);
-    virtual unsigned short vfn_22(int team);
+    virtual unsigned short GetStopCount(int team);
 };
 
 struct MiniGameOpenFieldData {
@@ -5490,7 +5490,7 @@ int MiniGameOpenFieldRulesC::GetGoalCount(int team)
     return MiniGameOpenFieldGetData(MiniGameGetCurrent())->mpUnknown52->mUnknown24[team];
 }
 
-unsigned short MiniGameOpenFieldRulesC::vfn_22(int team)
+unsigned short MiniGameOpenFieldRulesC::GetStopCount(int team)
 {
     return MiniGameOpenFieldGetData(MiniGameGetCurrent())->mpUnknown52->mUnknown28[team];
 }

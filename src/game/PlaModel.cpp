@@ -550,7 +550,7 @@ static inline void CopyEntry(PlaModelQueueEntry_t *pDest, PlaModelQueueEntry_t *
     pDest->mpData = pData;
 }
 
-/* Queues the models of one player part for fn_8015EF10, keeping each
+/* Queues the models of one player part for PlaModelQueueRead, keeping each
    queue sorted by id so that equal models are read only once. */
 void PlaModelQueuePart(int type, int index, ModelLod_802DF190 *pLods, void **ppData)
 {
@@ -655,7 +655,7 @@ void PlaModelLoadMorphHead(int load, int flag)
     fn_80233EAC(&_PlaModel_MorphHead, _PlaModel_pMorphHeadLods, "PLYRMODEL", 0, _PlaModel_pModelArchive, 0, _PlaModel_apMorphHeadData, 1);
 }
 
-Object_8023417C *fn_8015E2FC(int type, int index, int a)
+Object_8023417C *PlaModelGetPartLod(int type, int index, int a)
 {
     switch (type) {
     case 0:
@@ -682,7 +682,7 @@ Object_8023417C *fn_8015E2FC(int type, int index, int a)
     return 0;
 }
 
-Object_80233EAC *fn_8015E440(int type, int index)
+Object_80233EAC *PlaModelGetPart(int type, int index)
 {
     Object_80233EAC *pObject;
 
@@ -788,7 +788,7 @@ void PlaModelFreeSharedModels(void)
     PlaModelFreeBaseHead();
 }
 
-void fn_8015E73C(int id)
+void PlaModelLoadFace(int id)
 {
     int size0;
     int size1;
@@ -825,7 +825,7 @@ void fn_8015E73C(int id)
     }
 }
 
-void fn_8015E908(int a)
+void PlaModelFreeFace(int a)
 {
     fn_801D2BD0(_PlaModel_apFaceData[0]);
     fn_801D2BD0(_PlaModel_apFaceData[1]);
@@ -852,7 +852,7 @@ void PlaModelFreeMorphHead(void)
     }
 }
 
-void fn_8015E9F4(int index, PlayerHeadIds_t *pIds)
+void PlaModelSetHair(int index, PlayerHeadIds_t *pIds)
 {
     ModelLod_802DF190 *pLods;
 
@@ -884,7 +884,7 @@ void PlaModelClearHair(int index)
     }
 }
 
-void fn_8015EB4C(int index, int id)
+void PlaModelSetHat(int index, int id)
 {
     ModelLod_802DF190 *pLods;
 
@@ -915,7 +915,7 @@ void PlaModelClearHat(int index)
     }
 }
 
-void fn_8015EC74(int index, int id)
+void PlaModelSetGlasses(int index, int id)
 {
     ModelLod_802DF190 *pLods;
 
@@ -946,7 +946,7 @@ void PlaModelClearGlasses(int index)
     }
 }
 
-void fn_8015ED9C(int index, int id)
+void PlaModelSetJewel(int index, int id)
 {
     ModelLod_802DF190 *pLods;
 
@@ -967,7 +967,7 @@ void fn_8015ED9C(int index, int id)
     _PlaModel_auLoadQueuedPlayers[3] &= ~(1 << index);
 }
 
-void fn_8015EE74(void)
+void PlaModelQueueBegin(void)
 {
     unsigned int i;
 
@@ -984,7 +984,7 @@ void fn_8015EE74(void)
 
 /* Reads every queued model; a model already read for another player is
    copied from that player's buffer. */
-void fn_8015EF10(void)
+void PlaModelQueueRead(void)
 {
     unsigned int i;
     int j;
@@ -1018,7 +1018,7 @@ void fn_8015EF10(void)
     }
 }
 
-void fn_8015F068(int index, PlayerHeadIds_t *pIds)
+void PlaModelQueueHair(int index, PlayerHeadIds_t *pIds)
 {
     ModelLod_802DF190 *pLods;
 
@@ -1033,7 +1033,7 @@ void fn_8015F068(int index, PlayerHeadIds_t *pIds)
     }
 }
 
-void fn_8015F124(int index, int id)
+void PlaModelQueueHat(int index, int id)
 {
     ModelLod_802DF190 *pLods;
 
@@ -1048,7 +1048,7 @@ void fn_8015F124(int index, int id)
     }
 }
 
-void fn_8015F1D4(int index, int id)
+void PlaModelQueueGlasses(int index, int id)
 {
     if ((id == NO_MODEL || (_PlaModel_apGlassesLods[index][0].mId == id && _PlaModel_apGlassesLods[index][0].mpUnknown10)) &&
         _PlaModel_apGlassesLods[index][1].mId == id && _PlaModel_apGlassesLods[index][1].mpUnknown10) {
@@ -1059,7 +1059,7 @@ void fn_8015F1D4(int index, int id)
     PlaModelQueuePart(2, index, _PlaModel_apGlassesLods[index], _PlaModel_apGlassesData[index]);
 }
 
-void fn_8015F298(int index, int id)
+void PlaModelQueueJewel(int index, int id)
 {
     if ((id == NO_MODEL || (_PlaModel_apJewelLods[index][0].mId == id && _PlaModel_apJewelLods[index][0].mpUnknown10)) &&
         _PlaModel_apJewelLods[index][1].mId == id && _PlaModel_apJewelLods[index][1].mpUnknown10) {
@@ -1094,7 +1094,7 @@ void PlaModelEndFaceCache(void)
     _PlaModel_aiFaceCacheIds[1] = 0;
 }
 
-void fn_8015F3FC(int a)
+void PlaModelResetFace(int a)
 {
     unsigned int i;
 
@@ -1106,7 +1106,7 @@ void fn_8015F3FC(int a)
     }
 }
 
-void fn_8015F484(AnimSkeleton_t *pSkeleton, AnimSkeleton_t **ppHandSkeletons,
+void PlaModelSetSkeletons(AnimSkeleton_t *pSkeleton, AnimSkeleton_t **ppHandSkeletons,
                  AnimSkeleton_t *pHairSkeleton, AnimSkeleton_t *pSkeleton3)
 {
     unsigned int i;
@@ -1156,7 +1156,7 @@ void fn_8015F484(AnimSkeleton_t *pSkeleton, AnimSkeleton_t **ppHandSkeletons,
     }
 }
 
-int fn_8015F5BC(const char *pName)
+int PlaModelFindFace(const char *pName)
 {
     char name[43];
     char *p;
@@ -1175,7 +1175,7 @@ int fn_8015F5BC(const char *pName)
     return id;
 }
 
-// FAKEMATCH: linker-discarded user of the unreferenced .rodata string at 0x802A3F9C, modelled on fn_8015F5BC; only its string reaches the target.
+// FAKEMATCH: linker-discarded user of the unreferenced .rodata string at 0x802A3F9C, modelled on PlaModelFindFace; only its string reaches the target.
 static int _PlayerHeadFindCapModel(int cap, const char *pName)
 {
     char name[43];
@@ -1241,7 +1241,7 @@ void PlayerHeadGetHairModels(const char *pName, int style, int shape, int hat, P
     }
 }
 
-void fn_8015F82C(int id, PlyrObj_t *pPlayer, PlaModelLoadCallback_t pCallback)
+void PlaModelLoadFaceAsync(int id, PlyrObj_t *pPlayer, PlaModelLoadCallback_t pCallback)
 {
     int size0;
     int size1;

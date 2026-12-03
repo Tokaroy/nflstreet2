@@ -90,7 +90,7 @@ void CharRelocateSkeleton(AnimSkeleton_t *);
 void CharSkelMirrorRest(AnimSkeleton_t *, AnimSkeleton_t *);
 void PlyrIKInit(void *, int, int, int);
 void PlyrIKCreateChain(int, AnimSkeleton_t *, const char *, const char *, int);
-void fn_8015F484(AnimSkeleton_t *, AnimSkeleton_t **, AnimSkeleton_t *,
+void PlaModelSetSkeletons(AnimSkeleton_t *, AnimSkeleton_t **, AnimSkeleton_t *,
                  AnimSkeleton_t *);
 int PlayerDbSeekOriginalId(Object_8008044C *, int, int *);
 int PlayerDbGetId(Object_8008044C *);
@@ -109,7 +109,7 @@ int PlyrObjsDrawShadowClips();
 int PlyrObjsDrawTrails();
 void PlayerObjAddObjType(int, int, int);
 void PlyrRenderSetHideFlagged(int);
-int fn_8015E440(int, int);
+int PlaModelGetPart(int, int);
 void fn_80234A14(void *, int);
 void PlyrRenderNewFrame();
 void PlyrObjsInitStateTables(int);
@@ -125,14 +125,14 @@ void ResTrackPause();
 void ResTrackResume();
 int SysGetLastError();
 void *fn_801D2B7C(int, int, int);
-void fn_8015EE74();
-void fn_8015EF10();
+void PlaModelQueueBegin();
+void PlaModelQueueRead();
 int PlayerDbGetNameKey(Object_8008044C *, char *, int);
-int fn_8015F5BC(const char *);
-void fn_8015F068(int, PlayerHeadIds_t *);
-void fn_8015F124(int, int);
-void fn_8015F1D4(int, int);
-void fn_8015F298(int, int);
+int PlaModelFindFace(const char *);
+void PlaModelQueueHair(int, PlayerHeadIds_t *);
+void PlaModelQueueHat(int, int);
+void PlaModelQueueGlasses(int, int);
+void PlaModelQueueJewel(int, int);
 void PlayerDbGetNickname(Object_8008044C *, char *, int);
 void PlayerLookLoadBonuses(unsigned char, unsigned char, int);
 int PlayerDbGetPlex(Object_8008044C *);
@@ -716,7 +716,7 @@ int PlyrObjsCreatePlayers(int owner, int mode) {
     ((AnimSkeleton_t **)init.mInit.mUnknown08)[1] = _PlyrObjs_apMirrorSkels[1];
     init.mInit.mUnknown10 = (int)_PlyrObjs_pSkel19;
     init.mInit.mUnknown14 = (int)_PlyrObjs_pSkel5;
-    fn_8015EE74();
+    PlaModelQueueBegin();
     unsigned int i, j;
     int hasName;
     for (i = 0; i < _PlyrObjs_uNumPlayers; ++i) {
@@ -734,18 +734,18 @@ int PlyrObjsCreatePlayers(int owner, int mode) {
       PlayerHeadIds_t ids;
       if (hasName) {
         PlayerLookGetHeadIds(i, name, &ids);
-        keys[i] = fn_8015F5BC(name);
+        keys[i] = PlaModelFindFace(name);
       } else {
         PlayerLookGetHeadIds(i, 0, &ids);
         keys[i] = 65535;
       }
       int c = PlayerLookGetAccessoryModel(i);
-      fn_8015F068(i, &ids);
-      fn_8015F124(i, a);
-      fn_8015F1D4(i, b);
-      fn_8015F298(i, c);
+      PlaModelQueueHair(i, &ids);
+      PlaModelQueueHat(i, a);
+      PlaModelQueueGlasses(i, b);
+      PlaModelQueueJewel(i, c);
     }
-    fn_8015EF10();
+    PlaModelQueueRead();
     for (i = 0; i < _PlyrObjs_uNumPlayers; ++i)
       for (j = i + 1; j < _PlyrObjs_uNumPlayers; ++j) {
         if (keys[i] > keys[j]) {
@@ -777,7 +777,7 @@ int PlyrObjsCreatePlayers(int owner, int mode) {
       int key;
       PlayerHeadIds_t ids;
       if (hasName) {
-        key = fn_8015F5BC(name);
+        key = PlaModelFindFace(name);
         if (key == 65535)
           PlayerLookGetHeadIds(init.mUnknown5A, 0, &ids);
         else
@@ -840,7 +840,7 @@ int PlyrObjsCreatePlayers(int owner, int mode) {
   return result;
 }
 void PlyrObjsSetHeadSkeletons() {
-  fn_8015F484(_PlyrObjs_pBodySkel, _PlyrObjs_apMirrorSkels, _PlyrObjs_pSkel19, _PlyrObjs_pSkel5);
+  PlaModelSetSkeletons(_PlyrObjs_pBodySkel, _PlyrObjs_apMirrorSkels, _PlyrObjs_pSkel19, _PlyrObjs_pSkel5);
 }
 void PlyrObjsResolveTeamIds(int value, int *out, int mode) {
   Object_8008044C object;
@@ -1033,7 +1033,7 @@ void PlyrObjsSetBodyType(int index, int value) {
   if (value == 7)
     value = 2;
   object->mUnknown1016 = value;
-  object->mUnknown1020 = fn_8015E440(0, value);
+  object->mUnknown1020 = PlaModelGetPart(0, value);
   fn_80234A14(&object->mBytes992[172], 1);
 }
 void PlyrObjsDrawShadows() {

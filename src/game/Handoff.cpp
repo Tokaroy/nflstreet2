@@ -80,7 +80,7 @@ void PlyrStateQueuePush(int a, State_80039F5C *pState, PlyrStateMsg_t *pMessage,
 void PlyrStateQueueReplaceHead(int a, State_80039F5C *pState, PlyrStateMsg_t *pMessage, PlyrInfo_t *p);
 void fn_8010AEC4(PlyrInfo_t *p);
 void Vec2Rotate(void *pOut, void *pIn, int angle);
-void fn_800D7A0C(PlyrInfo_t *p, int a);
+void PlyrBallHandSet(PlyrInfo_t *p, int a);
 int AssignPlayInfoGetSpotIndex(void);
 float AssignPlayInfoGetSpotX(void);
 int PlyrContactQueryPairRecords(Query_800CE770 *pQuery, Record_800CE608 *pA, Record_800CE608 *pB);
@@ -520,14 +520,14 @@ extern "C" void HandoffStartAnim(PlyrInfo_t *p, HandoffBlock_t *state, unsigned 
     }
     if (HandoffIsMirrored(p, state)) {
         if (state->mUnknown7 == 5 || state->mUnknown7 == 6)
-            fn_800D7A0C(p, 2);
+            PlyrBallHandSet(p, 2);
         else
-            fn_800D7A0C(p, 1);
+            PlyrBallHandSet(p, 1);
     } else {
         if (state->mUnknown7 == 5 || state->mUnknown7 == 6)
-            fn_800D7A0C(p, 1);
+            PlyrBallHandSet(p, 1);
         else
-            fn_800D7A0C(p, 2);
+            PlyrBallHandSet(p, 2);
     }
     AnimStStartState(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, animation, 1.0f, p);
     unsigned char count = AnimChanGetNumActiveByState(p->mpUnknown796, p->mpUnknown800, animation);

@@ -39,7 +39,7 @@
 #include "engine/vec.h"
 #include "game/PreSnapPhase.h"
 #include "game/State_803EB098.h"
-#include "game/State_800D7A4C.h"
+#include "game/PlyrPursuitState.h"
 #include "game/ScrmGetBallSpot.h"
 
 /* Player block at +336 as used by the functions of the state entry at
@@ -243,7 +243,7 @@ int PlyrIsIdleForCpu(PlyrInfo_t *p);
 }
 
 extern "C" {
-void fn_800D7A18(PlyrInfo_t *p);
+void PlyrBallHandKeepState(PlyrInfo_t *p);
 }
 
 extern "C" {
@@ -621,7 +621,7 @@ extern "C" int PlyrTackleCanReach(PlyrInfo_t *p);
 extern "C" void PlyrTackleStartMove(PlyrInfo_t *p, Block_800E7588 *pBlock);
 extern "C" int PlyrTackleCanStart(PlyrInfo_t *p);
 extern "C" int PlayerIsFreeOfBall(PlyrInfo_t *p);
-extern "C" void PlyrTackleAimAtCarrier(PlyrInfo_t *p, State_800D7A4C *state);
+extern "C" void PlyrTackleAimAtCarrier(PlyrInfo_t *p, PlyrPursuitState_t *state);
 extern "C" int PlyrTackleStart(PlyrInfo_t *p, int unused, int mode);
 extern "C" int PlyrTackleContest(PlyrInfo_t *p, PlyrInfo_t **ppLast);
 extern "C" int PlyrContactCanReact(PlyrInfo_t *p);
@@ -2198,7 +2198,7 @@ extern "C" int PlayerIsFreeOfBall(PlyrInfo_t *p) {
 }
 
 extern "C" {
-void PlyrTackleAimAtCarrier(PlyrInfo_t *p, State_800D7A4C *state)
+void PlyrTackleAimAtCarrier(PlyrInfo_t *p, PlyrPursuitState_t *state)
 {
     if (state->mUnknown5 != 3) return;
     Vec3_t point;
@@ -2343,7 +2343,7 @@ extern "C" int PlyrTackleEnter(PlyrInfo_t *p)
         pState->mUnknown18 = 1;
     }
     PlyrCtrlReadInput(p, &input);
-    PlyrTackleAimAtCarrier(p, (State_800D7A4C *)pState);
+    PlyrTackleAimAtCarrier(p, (PlyrPursuitState_t *)pState);
     pState->mUnknown4 = 0;
     if (mode == 4) {
         PlyrTackleStartMove(p, (Block_800E7588 *)pState);
@@ -2590,35 +2590,35 @@ extern "C" int PlyrTurnUpdate(PlyrInfo_t *p) {
     State_800E8BE8 *state = (State_800E8BE8 *)&p->mUnknown336;
     unsigned int flags = p->mFlags;
     p->mFlags = flags & ~0x40000;
-    if (p->mFlags & 0x4000)
+    // FAKEMATCH: bit 0x4000 tested through the sign of the word shifted left by 17, so cse neither folds the test onto the word loaded before the 0x40000 clear nor reuses the tested bit as the zero stored below; true for the same flags.
+    if ((int)(p->mFlags << 17) < 0)
         return 1;
     if (state->mUnknown8) {
         if (flags & 4) {
             p->mFlags &= ~4;
             state->mUnknown8 = 0;
-
-            p->mUnknown512.mUnknown0 = 0.0f;
+            p->mUnknown512.mUnknown4 = state->mUnknown0;
             p->mUnknown512.mUnknown14 = 3;
             p->mUnknown512.mUnknown8 = state->mUnknown0;
-            p->mUnknown512.mUnknown4 = state->mUnknown0;
+            p->mUnknown512.mUnknown0 = 0.0f;
         } else if (state->mUnknown9) {
+            p->mUnknown512.mUnknown4 = state->mUnknown0;
             p->mUnknown512.mUnknown14 = 6;
-            p->mUnknown512.mUnknown0 = 1.0f;
             p->mUnknown512.mUnknown8 = state->mUnknown0;
-            p->mUnknown512.mUnknown4 = state->mUnknown0;
+            p->mUnknown512.mUnknown0 = 1.0f;
         } else {
-            p->mUnknown512.mUnknown14 = 7;
-            p->mUnknown512.mUnknown0 = 1.0f;
-            p->mUnknown512.mUnknown8 = state->mUnknown0;
             p->mUnknown512.mUnknown4 = state->mUnknown0;
+            p->mUnknown512.mUnknown14 = 7;
+            p->mUnknown512.mUnknown8 = state->mUnknown0;
+            p->mUnknown512.mUnknown0 = 1.0f;
         }
     } else {
         if (p->mMotion.mFacing == state->mUnknown0)
             return 1;
-        p->mUnknown512.mUnknown14 = 3;
-        p->mUnknown512.mUnknown0 = 0.0f;
-        p->mUnknown512.mUnknown8 = state->mUnknown0;
         p->mUnknown512.mUnknown4 = state->mUnknown0;
+        p->mUnknown512.mUnknown14 = 3;
+        p->mUnknown512.mUnknown8 = state->mUnknown0;
+        p->mUnknown512.mUnknown0 = 0.0f;
     }
     return 0;
 }
@@ -3078,7 +3078,7 @@ extern "C" int CarrierMomentumEnter(PlyrInfo_t *p) {
         }
     }
     if (state->mUnknown20[0] == 1 || state->mUnknown20[1] == 1)
-        fn_800D7A18(p);
+        PlyrBallHandKeepState(p);
     return 0;
 }
 

@@ -653,7 +653,7 @@ void PlyrContactClearFoul(Object_800CE674 *p);
 }
 
 extern "C" {
-void fn_800D7A0C(PlyrInfo_t *p, int a);
+void PlyrBallHandSet(PlyrInfo_t *p, int a);
 }
 
 extern "C" {
@@ -2663,7 +2663,7 @@ float PlyrContactGetHitSpeed(Object_800CE674 *p);
 }
 
 extern "C" {
-void fn_800D7A18(PlyrInfo_t *p);
+void PlyrBallHandKeepState(PlyrInfo_t *p);
 }
 
 extern "C" {
@@ -18499,7 +18499,7 @@ extern "C" int fn_80112E8C(PlyrInfo_t *p)
     if (--state->mUnknown0 <= 0) {
         switch (state->mUnknown13) {
         case 0:
-            fn_800D7A0C(p, state->mUnknown4);
+            PlyrBallHandSet(p, state->mUnknown4);
             if (state->mUnknown12 == 23) {
                 state->mUnknown12 = 1;
             } else {
@@ -18516,7 +18516,7 @@ extern "C" int fn_80112E8C(PlyrInfo_t *p)
             break;
         }
     } else if (state->mUnknown13 == 1) {
-        fn_800D7A0C(p, state->mUnknown4);
+        PlyrBallHandSet(p, state->mUnknown4);
     }
     return result;
 }
@@ -18979,7 +18979,7 @@ extern "C" int PlyrHitImpactEnter(PlyrInfo_t *p)
     p->mUnknown512.mUnknown14 = 0;
     p->mFlags &= ~0x1005;
     if (state->mUnknown30 == 1) {
-        fn_800D7A18(p);
+        PlyrBallHandKeepState(p);
     }
     return 0;
 }

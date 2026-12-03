@@ -184,16 +184,16 @@ void PlyrSwing9Update(PlyrObj_t *pPlayer, PlyrSwing9_t *pBlock, int a);
 void PlyrSwing5Update(PlyrObj_t *pPlayer, PlyrSwing5_t *pBlock, int a);
 void ParticleTrailUpdateAfterimage(PlyrObj_t *pPlayer, float f);
 void FEPlyrLoadMarkDrawn(PlyrObj_t *pPlayer);
-void *fn_8015E2FC(int a, int b, int c);
-int fn_8015E440(int a, int b);
-void fn_8015E73C(int id);
-void fn_8015E908(int a);
-void fn_8015E9F4(int a, int *p);
-void fn_8015EB4C(int a, int b);
-void fn_8015EC74(int a, int b);
-void fn_8015ED9C(int a, int b);
-void fn_8015F3FC(int a);
-void fn_8015F82C(int id, PlyrObj_t *pPlayer, void (*pCallback)(PlyrObj_t *));
+void *PlaModelGetPartLod(int a, int b, int c);
+int PlaModelGetPart(int a, int b);
+void PlaModelLoadFace(int id);
+void PlaModelFreeFace(int a);
+void PlaModelSetHair(int a, int *p);
+void PlaModelSetHat(int a, int b);
+void PlaModelSetGlasses(int a, int b);
+void PlaModelSetJewel(int a, int b);
+void PlaModelResetFace(int a);
+void PlaModelLoadFaceAsync(int id, PlyrObj_t *pPlayer, void (*pCallback)(PlyrObj_t *));
 void PlyrModelAttachLod(void *a, void *b);
 void *PlaTexCacheGetArchive(void);
 ModelTexSlot_t *PlaTexCacheGetDescs(int player);
@@ -861,10 +861,10 @@ void PlyrHeadBuildModel(PlyrObj_t *pPlayer, int unused)
 
     memset(values, 0, sizeof(values));
     if (pPlayer->mUnknown992 == 0xFFFF) {
-        PlyrModelAttachLod(fn_8015E2FC(6, 0, 0), fn_8015E2FC(5, 0, 0));
-        PlyrModelAttachLod(fn_8015E2FC(6, 0, 1), fn_8015E2FC(5, 0, 1));
-        TMModelClone(fn_8015E2FC(4, 0, 0), fn_8015E2FC(6, 0, 0));
-        TMModelClone(fn_8015E2FC(4, 0, 1), fn_8015E2FC(6, 0, 1));
+        PlyrModelAttachLod(PlaModelGetPartLod(6, 0, 0), PlaModelGetPartLod(5, 0, 0));
+        PlyrModelAttachLod(PlaModelGetPartLod(6, 0, 1), PlaModelGetPartLod(5, 0, 1));
+        TMModelClone(PlaModelGetPartLod(4, 0, 0), PlaModelGetPartLod(6, 0, 0));
+        TMModelClone(PlaModelGetPartLod(4, 0, 1), PlaModelGetPartLod(6, 0, 1));
         for (i = 0; i < 53; i++) {
             values[i] = pPlayer->mUnknown4976.mValues[i] * 4096.0f;
         }
@@ -873,25 +873,25 @@ void PlyrHeadBuildModel(PlyrObj_t *pPlayer, int unused)
             values[6] = 0x1000;
         }
     } else {
-        fn_8015E73C(pPlayer->mUnknown992);
-        PlyrModelAttachLod(fn_8015E2FC(4, 0, 0), fn_8015E2FC(5, 0, 0));
-        PlyrModelAttachLod(fn_8015E2FC(4, 0, 1), fn_8015E2FC(5, 0, 1));
+        PlaModelLoadFace(pPlayer->mUnknown992);
+        PlyrModelAttachLod(PlaModelGetPartLod(4, 0, 0), PlaModelGetPartLod(5, 0, 0));
+        PlyrModelAttachLod(PlaModelGetPartLod(4, 0, 1), PlaModelGetPartLod(5, 0, 1));
         values[1] = 0x1000;
         values[pPlayer->mUnknown4972 + 2] = 0x1000;
         if (PlayerLookHidesHead(pPlayer->mUnknown4971)) {
             values[7] = 0x1000;
         }
     }
-    fn_802336C4(&pPlayer->mUnknown1024[0], fn_8015E2FC(6, 0, 0), _PlyrRender_uHeadModelSize);
-    fn_802336C4(&pPlayer->mUnknown1024[1], fn_8015E2FC(6, 0, 1), _PlyrRender_uHeadModelSize >> 1);
+    fn_802336C4(&pPlayer->mUnknown1024[0], PlaModelGetPartLod(6, 0, 0), _PlyrRender_uHeadModelSize);
+    fn_802336C4(&pPlayer->mUnknown1024[1], PlaModelGetPartLod(6, 0, 1), _PlyrRender_uHeadModelSize >> 1);
     if (pPlayer->mUnknown992 == 0xFFFF) {
         fn_80233760(&pPlayer->mUnknown1024[0], values, 53);
         fn_80233760(&pPlayer->mUnknown1024[1], values, 53);
     } else {
         a = pPlayer->mUnknown1024[0].mUnknown16.mUnknown28;
         b = pPlayer->mUnknown1024[1].mUnknown16.mUnknown28;
-        TMModelClone(&pPlayer->mUnknown1024[0].mUnknown16, fn_8015E2FC(4, 0, 0));
-        TMModelClone(&pPlayer->mUnknown1024[1].mUnknown16, fn_8015E2FC(4, 0, 1));
+        TMModelClone(&pPlayer->mUnknown1024[0].mUnknown16, PlaModelGetPartLod(4, 0, 0));
+        TMModelClone(&pPlayer->mUnknown1024[1].mUnknown16, PlaModelGetPartLod(4, 0, 1));
         pPlayer->mUnknown1024[0].mUnknown16.mUnknown28 = a;
         pPlayer->mUnknown1024[1].mUnknown16.mUnknown28 = b;
         fn_80233760(&pPlayer->mUnknown1024[0], values, 37);
@@ -900,24 +900,24 @@ void PlyrHeadBuildModel(PlyrObj_t *pPlayer, int unused)
     a = pPlayer->mUnknown1024[0].mUnknown16.mUnknown28;
     b = pPlayer->mUnknown1024[1].mUnknown16.mUnknown28;
     if (pPlayer->mUnknown992 != 0xFFFF) {
-        fn_8015E908(pPlayer->mUnknown4970);
+        PlaModelFreeFace(pPlayer->mUnknown4970);
     }
-    TMModelClone(&pPlayer->mUnknown1024[0].mUnknown16, fn_8015E2FC(5, 0, 0));
-    TMModelClone(&pPlayer->mUnknown1024[1].mUnknown16, fn_8015E2FC(5, 0, 1));
+    TMModelClone(&pPlayer->mUnknown1024[0].mUnknown16, PlaModelGetPartLod(5, 0, 0));
+    TMModelClone(&pPlayer->mUnknown1024[1].mUnknown16, PlaModelGetPartLod(5, 0, 1));
     pPlayer->mUnknown1024[0].mUnknown16.mUnknown28 = a;
     pPlayer->mUnknown1024[1].mUnknown16.mUnknown28 = b;
     TMModelRemapMaterials(&pPlayer->mUnknown1024[0].mUnknown16, _PlyrRender_aPartTables);
     TMModelRemapMaterials(&pPlayer->mUnknown1024[1].mUnknown16, _PlyrRender_aPartTables);
     PlyrRenderBindPartTable(0);
-    fn_8015F3FC(0);
+    PlaModelResetFace(0);
     if (_PlyrRender_BlendModel.mUnknown0 == 0) {
         TMModelClone(&_PlyrRender_BlendModel, &pPlayer->mUnknown1024[0].mUnknown16);
         TMModelAllocChannels(&_PlyrRender_BlendModel);
         TMBufferNew(_PlyrRender_aBlendBuffer, 0x7404, 0x20);
     }
-    fn_8015E9F4(pPlayer->mUnknown4970, &pPlayer->mUnknown996);
-    fn_8015EB4C(pPlayer->mUnknown4970, pPlayer->mUnknown1004);
-    fn_8015EC74(pPlayer->mUnknown4970, pPlayer->mUnknown1008);
+    PlaModelSetHair(pPlayer->mUnknown4970, &pPlayer->mUnknown996);
+    PlaModelSetHat(pPlayer->mUnknown4970, pPlayer->mUnknown1004);
+    PlaModelSetGlasses(pPlayer->mUnknown4970, pPlayer->mUnknown1008);
     PlyrRenderUnbindPartTable();
 }
 
@@ -1113,12 +1113,12 @@ void PlyrRenderInitPlayer(PlyrObj_t *pPlayer, Creation_8003D378 *pInit)
     LightTrackerReset(&pPlayer->mUnknown4960);
     pPlayer->mUnknown4976 = pInit->mUnknown5C;
     strncpy(pPlayer->mUnknown4184, pInit->mUnknown38, 31);
-    pPlayer->mUnknown1020 = fn_8015E440(0, pPlayer->mUnknown1016);
+    pPlayer->mUnknown1020 = PlaModelGetPart(0, pPlayer->mUnknown1016);
     pPlayer->mUnknown4060 = PlaTexCacheGetDescs(pInit->mUnknown5A);
-    pModel = (PlyrModelData_t *)fn_8015E2FC(0, pPlayer->mUnknown1016, 0);
+    pModel = (PlyrModelData_t *)PlaModelGetPartLod(0, pPlayer->mUnknown1016, 0);
     PlyrHeadBuildModel(pPlayer, pInit->mInit.mUnknown04);
     PlyrRenderBindPartTable(0);
-    fn_8015ED9C(pPlayer->mUnknown4970, pPlayer->mUnknown1012);
+    PlaModelSetJewel(pPlayer->mUnknown4970, pPlayer->mUnknown1012);
     PlyrRenderUnbindPartTable();
     pPlayer->mUnknown976 |= 0x10;
     PlyrRenderAddSlot(pPlayer);
@@ -1230,13 +1230,13 @@ void PlyrRenderDrawPlayer(PlyrObj_t *pPlayer)
         pPlayer->mUnknown976 &= ~0x10;
     }
     pSlot->mpUnknown0 = pPlayer;
-    pSlot->mpUnknown12 = fn_8015E2FC(0, pPlayer->mUnknown1016, lod);
-    pSlot->mpUnknown20 = fn_8015E2FC(3, pPlayer->mUnknown4970, lod);
-    pSlot->mpUnknown24 = fn_8015E2FC(7, pPlayer->mUnknown4970, lod);
-    pSlot->mpUnknown28 = fn_8015E2FC(8, pPlayer->mUnknown4970, lod);
-    pSlot->mpUnknown36[0] = fn_8015E2FC(1, pPlayer->mUnknown1016, 0);
-    pSlot->mpUnknown36[1] = fn_8015E2FC(2, pPlayer->mUnknown1016, 0);
-    pSlot->mpUnknown32 = fn_8015E2FC(9, pPlayer->mUnknown4970, 0);
+    pSlot->mpUnknown12 = PlaModelGetPartLod(0, pPlayer->mUnknown1016, lod);
+    pSlot->mpUnknown20 = PlaModelGetPartLod(3, pPlayer->mUnknown4970, lod);
+    pSlot->mpUnknown24 = PlaModelGetPartLod(7, pPlayer->mUnknown4970, lod);
+    pSlot->mpUnknown28 = PlaModelGetPartLod(8, pPlayer->mUnknown4970, lod);
+    pSlot->mpUnknown36[0] = PlaModelGetPartLod(1, pPlayer->mUnknown1016, 0);
+    pSlot->mpUnknown36[1] = PlaModelGetPartLod(2, pPlayer->mUnknown1016, 0);
+    pSlot->mpUnknown32 = PlaModelGetPartLod(9, pPlayer->mUnknown4970, 0);
     pSlot->mUnknown8 = lod;
     pSlot->mUnknown4 = flags;
     pSlot->mUnknown44 = (pPlayer->mUnknown20 >> 17) & 1;
@@ -1268,8 +1268,8 @@ void PlyrRenderDrawPlayer(PlyrObj_t *pPlayer)
                 count = 0;
             }
             pSlot->mUnknown8 = 1;
-            pSlot->mpUnknown12 = fn_8015E2FC(0, pPlayer->mUnknown1016, 1);
-            pSlot->mpUnknown20 = fn_8015E2FC(3, pPlayer->mUnknown4970, pSlot->mUnknown8);
+            pSlot->mpUnknown12 = PlaModelGetPartLod(0, pPlayer->mUnknown1016, 1);
+            pSlot->mpUnknown20 = PlaModelGetPartLod(3, pPlayer->mUnknown4970, pSlot->mUnknown8);
             PlyrRenderBindParts(pPlayer, pSlot);
             PlyrRenderDrawAfterimages(pPlayer, pSlot, count);
         }
@@ -1469,7 +1469,7 @@ void PlyrHeadSetModel(PlyrObj_t *pPlayer, int id, void (*pCallback)(PlyrObj_t *p
     _PlyrRender_bHeadModelReady = 0;
     _PlyrRender_pHeadModelPlayer = pPlayer;
     pPlayer->mUnknown992 = id;
-    fn_8015F82C(id, pPlayer, PlyrHeadOnModelLoaded);
+    PlaModelLoadFaceAsync(id, pPlayer, PlyrHeadOnModelLoaded);
 }
 
 static void _PlyrHeadSetModelNow(PlyrObj_t *pPlayer, int id)
@@ -1483,8 +1483,8 @@ static void _PlyrHeadSetModelNow(PlyrObj_t *pPlayer, int id)
         int b;
         int i;
 
-        PlyrModelAttachLod(fn_8015E2FC(6, 0, 0), fn_8015E2FC(5, 0, 0));
-        PlyrModelAttachLod(fn_8015E2FC(6, 0, 1), fn_8015E2FC(5, 0, 1));
+        PlyrModelAttachLod(PlaModelGetPartLod(6, 0, 0), PlaModelGetPartLod(5, 0, 0));
+        PlyrModelAttachLod(PlaModelGetPartLod(6, 0, 1), PlaModelGetPartLod(5, 0, 1));
         for (i = 0; i < 53; i++) {
             values[i] = pPlayer->mUnknown4976.mValues[i] * 4096.0f;
         }
@@ -1494,16 +1494,16 @@ static void _PlyrHeadSetModelNow(PlyrObj_t *pPlayer, int id)
         }
         a = pPlayer->mUnknown1024[0].mUnknown16.mUnknown28;
         b = pPlayer->mUnknown1024[1].mUnknown16.mUnknown28;
-        TMModelClone(&pPlayer->mUnknown1024[0].mUnknown16, fn_8015E2FC(6, pPlayer->mUnknown4970, 0));
-        TMModelClone(&pPlayer->mUnknown1024[1].mUnknown16, fn_8015E2FC(6, pPlayer->mUnknown4970, 1));
+        TMModelClone(&pPlayer->mUnknown1024[0].mUnknown16, PlaModelGetPartLod(6, pPlayer->mUnknown4970, 0));
+        TMModelClone(&pPlayer->mUnknown1024[1].mUnknown16, PlaModelGetPartLod(6, pPlayer->mUnknown4970, 1));
         pPlayer->mUnknown1024[0].mUnknown16.mUnknown28 = a;
         pPlayer->mUnknown1024[1].mUnknown16.mUnknown28 = b;
         fn_80233760(&pPlayer->mUnknown1024[0], values, 53);
         fn_80233760(&pPlayer->mUnknown1024[1], values, 53);
         a = pPlayer->mUnknown1024[0].mUnknown16.mUnknown28;
         b = pPlayer->mUnknown1024[1].mUnknown16.mUnknown28;
-        TMModelClone(&pPlayer->mUnknown1024[0].mUnknown16, fn_8015E2FC(5, 0, 0));
-        TMModelClone(&pPlayer->mUnknown1024[1].mUnknown16, fn_8015E2FC(5, 0, 1));
+        TMModelClone(&pPlayer->mUnknown1024[0].mUnknown16, PlaModelGetPartLod(5, 0, 0));
+        TMModelClone(&pPlayer->mUnknown1024[1].mUnknown16, PlaModelGetPartLod(5, 0, 1));
         pPlayer->mUnknown1024[0].mUnknown16.mUnknown28 = a;
         pPlayer->mUnknown1024[1].mUnknown16.mUnknown28 = b;
         TMModelRemapMaterials(&pPlayer->mUnknown1024[0].mUnknown16, _PlyrRender_aPartTables);
@@ -1511,12 +1511,12 @@ static void _PlyrHeadSetModelNow(PlyrObj_t *pPlayer, int id)
         PlyrRenderBindPartTable(0);
         PlyrRenderUnbindPartTable();
     } else {
-        PlyrModelAttachLod(fn_8015E2FC(4, 0, 0), fn_8015E2FC(5, 0, 0));
-        PlyrModelAttachLod(fn_8015E2FC(4, 0, 1), fn_8015E2FC(5, 0, 1));
+        PlyrModelAttachLod(PlaModelGetPartLod(4, 0, 0), PlaModelGetPartLod(5, 0, 0));
+        PlyrModelAttachLod(PlaModelGetPartLod(4, 0, 1), PlaModelGetPartLod(5, 0, 1));
         int a = pPlayer->mUnknown1024[0].mUnknown16.mUnknown28;
         int b = pPlayer->mUnknown1024[1].mUnknown16.mUnknown28;
-        TMModelClone(&pPlayer->mUnknown1024[0].mUnknown16, fn_8015E2FC(4, pPlayer->mUnknown4970, 0));
-        TMModelClone(&pPlayer->mUnknown1024[1].mUnknown16, fn_8015E2FC(4, pPlayer->mUnknown4970, 1));
+        TMModelClone(&pPlayer->mUnknown1024[0].mUnknown16, PlaModelGetPartLod(4, pPlayer->mUnknown4970, 0));
+        TMModelClone(&pPlayer->mUnknown1024[1].mUnknown16, PlaModelGetPartLod(4, pPlayer->mUnknown4970, 1));
         pPlayer->mUnknown1024[0].mUnknown16.mUnknown28 = a;
         pPlayer->mUnknown1024[1].mUnknown16.mUnknown28 = b;
         values[1] = 0x1000;
@@ -1526,15 +1526,15 @@ static void _PlyrHeadSetModelNow(PlyrObj_t *pPlayer, int id)
         }
         fn_80233760(&pPlayer->mUnknown1024[0], values, 37);
         fn_80233760(&pPlayer->mUnknown1024[1], values, 37);
-        fn_8015E908(pPlayer->mUnknown1016);
-        TMModelClone(&pPlayer->mUnknown1024[0].mUnknown16, fn_8015E2FC(5, 0, 0));
-        TMModelClone(&pPlayer->mUnknown1024[1].mUnknown16, fn_8015E2FC(5, 0, 1));
+        PlaModelFreeFace(pPlayer->mUnknown1016);
+        TMModelClone(&pPlayer->mUnknown1024[0].mUnknown16, PlaModelGetPartLod(5, 0, 0));
+        TMModelClone(&pPlayer->mUnknown1024[1].mUnknown16, PlaModelGetPartLod(5, 0, 1));
         pPlayer->mUnknown1024[0].mUnknown16.mUnknown28 = a;
         pPlayer->mUnknown1024[1].mUnknown16.mUnknown28 = b;
         TMModelRemapMaterials(&pPlayer->mUnknown1024[0].mUnknown16, _PlyrRender_aPartTables);
         TMModelRemapMaterials(&pPlayer->mUnknown1024[1].mUnknown16, _PlyrRender_aPartTables);
         PlyrRenderBindPartTable(0);
-        fn_8015F3FC(0);
+        PlaModelResetFace(0);
         PlyrRenderUnbindPartTable();
     }
 }
@@ -1554,8 +1554,8 @@ void PlyrHeadProcessModel(void)
         int b;
         int i;
 
-        PlyrModelAttachLod(fn_8015E2FC(6, 0, 0), fn_8015E2FC(5, 0, 0));
-        PlyrModelAttachLod(fn_8015E2FC(6, 0, 1), fn_8015E2FC(5, 0, 1));
+        PlyrModelAttachLod(PlaModelGetPartLod(6, 0, 0), PlaModelGetPartLod(5, 0, 0));
+        PlyrModelAttachLod(PlaModelGetPartLod(6, 0, 1), PlaModelGetPartLod(5, 0, 1));
         for (i = 0; i < 53; i++) {
             values[i] = pPlayer->mUnknown4976.mValues[i] * 4096.0f;
         }
@@ -1565,16 +1565,16 @@ void PlyrHeadProcessModel(void)
         }
         a = pPlayer->mUnknown1024[0].mUnknown16.mUnknown28;
         b = pPlayer->mUnknown1024[1].mUnknown16.mUnknown28;
-        TMModelClone(&pPlayer->mUnknown1024[0].mUnknown16, fn_8015E2FC(6, pPlayer->mUnknown4970, 0));
-        TMModelClone(&pPlayer->mUnknown1024[1].mUnknown16, fn_8015E2FC(6, pPlayer->mUnknown4970, 1));
+        TMModelClone(&pPlayer->mUnknown1024[0].mUnknown16, PlaModelGetPartLod(6, pPlayer->mUnknown4970, 0));
+        TMModelClone(&pPlayer->mUnknown1024[1].mUnknown16, PlaModelGetPartLod(6, pPlayer->mUnknown4970, 1));
         pPlayer->mUnknown1024[0].mUnknown16.mUnknown28 = a;
         pPlayer->mUnknown1024[1].mUnknown16.mUnknown28 = b;
         fn_80233760(&pPlayer->mUnknown1024[0], values, 53);
         fn_80233760(&pPlayer->mUnknown1024[1], values, 53);
         a = pPlayer->mUnknown1024[0].mUnknown16.mUnknown28;
         b = pPlayer->mUnknown1024[1].mUnknown16.mUnknown28;
-        TMModelClone(&pPlayer->mUnknown1024[0].mUnknown16, fn_8015E2FC(5, 0, 0));
-        TMModelClone(&pPlayer->mUnknown1024[1].mUnknown16, fn_8015E2FC(5, 0, 1));
+        TMModelClone(&pPlayer->mUnknown1024[0].mUnknown16, PlaModelGetPartLod(5, 0, 0));
+        TMModelClone(&pPlayer->mUnknown1024[1].mUnknown16, PlaModelGetPartLod(5, 0, 1));
         pPlayer->mUnknown1024[0].mUnknown16.mUnknown28 = a;
         pPlayer->mUnknown1024[1].mUnknown16.mUnknown28 = b;
         TMModelRemapMaterials(&pPlayer->mUnknown1024[0].mUnknown16, _PlyrRender_aPartTables);
@@ -1582,12 +1582,12 @@ void PlyrHeadProcessModel(void)
         PlyrRenderBindPartTable(0);
         PlyrRenderUnbindPartTable();
     } else {
-        PlyrModelAttachLod(fn_8015E2FC(4, 0, 0), fn_8015E2FC(5, 0, 0));
-        PlyrModelAttachLod(fn_8015E2FC(4, 0, 1), fn_8015E2FC(5, 0, 1));
+        PlyrModelAttachLod(PlaModelGetPartLod(4, 0, 0), PlaModelGetPartLod(5, 0, 0));
+        PlyrModelAttachLod(PlaModelGetPartLod(4, 0, 1), PlaModelGetPartLod(5, 0, 1));
         int a = pPlayer->mUnknown1024[0].mUnknown16.mUnknown28;
         int b = pPlayer->mUnknown1024[1].mUnknown16.mUnknown28;
-        TMModelClone(&pPlayer->mUnknown1024[0].mUnknown16, fn_8015E2FC(4, pPlayer->mUnknown4970, 0));
-        TMModelClone(&pPlayer->mUnknown1024[1].mUnknown16, fn_8015E2FC(4, pPlayer->mUnknown4970, 1));
+        TMModelClone(&pPlayer->mUnknown1024[0].mUnknown16, PlaModelGetPartLod(4, pPlayer->mUnknown4970, 0));
+        TMModelClone(&pPlayer->mUnknown1024[1].mUnknown16, PlaModelGetPartLod(4, pPlayer->mUnknown4970, 1));
         pPlayer->mUnknown1024[0].mUnknown16.mUnknown28 = a;
         pPlayer->mUnknown1024[1].mUnknown16.mUnknown28 = b;
         values[1] = 0x1000;
@@ -1597,15 +1597,15 @@ void PlyrHeadProcessModel(void)
         }
         fn_80233760(&pPlayer->mUnknown1024[0], values, 37);
         fn_80233760(&pPlayer->mUnknown1024[1], values, 37);
-        fn_8015E908(pPlayer->mUnknown1016);
-        TMModelClone(&pPlayer->mUnknown1024[0].mUnknown16, fn_8015E2FC(5, 0, 0));
-        TMModelClone(&pPlayer->mUnknown1024[1].mUnknown16, fn_8015E2FC(5, 0, 1));
+        PlaModelFreeFace(pPlayer->mUnknown1016);
+        TMModelClone(&pPlayer->mUnknown1024[0].mUnknown16, PlaModelGetPartLod(5, 0, 0));
+        TMModelClone(&pPlayer->mUnknown1024[1].mUnknown16, PlaModelGetPartLod(5, 0, 1));
         pPlayer->mUnknown1024[0].mUnknown16.mUnknown28 = a;
         pPlayer->mUnknown1024[1].mUnknown16.mUnknown28 = b;
         TMModelRemapMaterials(&pPlayer->mUnknown1024[0].mUnknown16, _PlyrRender_aPartTables);
         TMModelRemapMaterials(&pPlayer->mUnknown1024[1].mUnknown16, _PlyrRender_aPartTables);
         PlyrRenderBindPartTable(0);
-        fn_8015F3FC(0);
+        PlaModelResetFace(0);
         PlyrRenderUnbindPartTable();
     }
     _PlyrRender_pHeadModelCallback(pPlayer);

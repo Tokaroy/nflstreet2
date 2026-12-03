@@ -1715,7 +1715,7 @@ int FEPlyrPoseTransitionCallback(AnimFileStateAnimList_t *pTable, unsigned short
 }
 
 extern "C" {
-int fn_800D7E9C(AnimFileStateAnimList_t *pTable, unsigned short key, void *pRecord, AnimChannel_t *pEntries, PlyrInfo_t *p,
+int PlyrAnimTurnPhase(AnimFileStateAnimList_t *pTable, unsigned short key, void *pRecord, AnimChannel_t *pEntries, PlyrInfo_t *p,
               unsigned int phase);
 }
 
@@ -3542,7 +3542,7 @@ int PlayerActionAnimIsPitchArmed(PlyrInfo_t *);
 }
 
 extern "C" {
-void fn_800D7A0C(PlyrInfo_t *,int);
+void PlyrBallHandSet(PlyrInfo_t *,int);
 }
 
 extern "C" {
@@ -3619,7 +3619,7 @@ float CurveListEvaluate(float, CurveList_t *, int);
 }
 
 extern "C" {
-void fn_800D7A0C(PlyrInfo_t *p, int a);
+void PlyrBallHandSet(PlyrInfo_t *p, int a);
 }
 
 extern "C" {

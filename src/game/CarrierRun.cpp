@@ -599,8 +599,10 @@ extern "C" void CarrierRunAvoidPlayer(PlyrInfo_t *p, OptionRunControl_t *control
         angle = 0x400000;
     }
     MathSin(angle);
-    limit = 0.72f;
-    if (control->mUnknown40 < limit
+    float minSpeed = 0.72f;
+    float speed = control->mUnknown40;
+    if (angle != 0) angle++; // FAKEMATCH: dead increment (angle is not read again) keeps a block boundary so the threshold and speed get the target's f13/f0
+    if (speed < minSpeed
         || (MathAngleDiff(direction, motion->mFacing) <= 0xE38E2
             && ((other->mId >> 8) & 0xFF) == p->mIdBytes[2] && other->mId == p->mUnknown560.mUnknown44)) {
         control->mUnknown52 = 0;

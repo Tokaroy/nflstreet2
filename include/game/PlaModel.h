@@ -12,12 +12,12 @@ struct PlyrObj_t;
 typedef void (*PlaModelLoadCallback_t)(PlyrObj_t *pPlayer);
 
 extern "C" {
-Object_8023417C *fn_8015E2FC(int type, int index, int a);
+Object_8023417C *PlaModelGetPartLod(int type, int index, int a);
 void PlaModelInit(unsigned int players, int mode);
-void fn_8015E73C(int id);
-void fn_8015E908(int a);
-void fn_8015F3FC(int a);
-int fn_8015F5BC(const char *pName);
+void PlaModelLoadFace(int id);
+void PlaModelFreeFace(int a);
+void PlaModelResetFace(int a);
+int PlaModelFindFace(const char *pName);
 void PlaModelLoadHairAsync(int index, PlayerHeadIds_t *pIds, PlyrObj_t *pPlayer, PlaModelLoadCallback_t pCallback);
 void PlaModelLoadHatAsync(int index, int id, PlyrObj_t *pPlayer, PlaModelLoadCallback_t pCallback);
 void PlaModelLoadGlassesAsync(int index, int id, PlyrObj_t *pPlayer, PlaModelLoadCallback_t pCallback);
