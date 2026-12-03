@@ -43,7 +43,7 @@ struct FieldLineBounds_t {
 };
 
 extern "C" {
-unsigned char ReplayIsShowing(Type_803EA368 *p);
+unsigned char ReplayIsShowing(Replay_t *p);
 int PracticeIsActive(void);
 void *FieldGetStaticsArchive(void);
 int ScrmGetDown(void);

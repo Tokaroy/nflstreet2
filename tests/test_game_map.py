@@ -83,6 +83,17 @@ class GameMapTests(unittest.TestCase):
         self.assertEqual(sum(u['matched'] for u in mapped), 16)
         self.assertEqual(next(u for u in mapped if u.get('source'))['name'], 'src/real.c')
 
+    def test_fill_between_text_and_its_rodata_is_not_a_candidate(self):
+        self.write([('src/real.c', '0x1000', '0x1040')])
+        units = [{'source': 'src/real.c', 'sections': [
+            {'section': '.text', 'start': '0x1000', 'end': '0x101C', 'kind': 'code'},
+            {'section': '.rodata', 'start': '0x1020', 'end': '0x1030', 'kind': 'code'}]}]
+        self.assertEqual(game_map.load(self.root, [self.section], units)[0]['sections'],
+                         [{'start': '0x00001030', 'end': '0x00001040', 'kind': 'code'}])
+        units[0]['sections'][1]['start'] = '0x1028'
+        self.assertEqual(game_map.load(self.root, [self.section], units)[0]['sections'][0],
+                         {'start': '0x0000101C', 'end': '0x00001028', 'kind': 'code'})
+
     def test_report_consumes_mapping_without_an_inventory(self):
         from test_progress import ProgressBase
         fixture = ProgressBase()

@@ -82,7 +82,7 @@ double fabs(double);
 
 void ReplayStartAutoPlayback(void *p);
 void ReplayRequestExit(void *p);
-Record_8002E7C0 *ReplayShotListGetCurrent(ReplayShotList_t *pList);
+ReplayShot_t *ReplayShotListGetCurrent(ReplayShotList_t *pList);
 int ReplayShotListHasNext(ReplayShotList_t *pList);
 void ReplayShotListAdvance(void *p, ReplayShotList_t *pList);
 PlyrInfo_t *ReplayGetFocusPlayers(PlyrInfo_t **ppA, PlyrInfo_t **ppB);
@@ -112,8 +112,8 @@ void CamReplayInit(CamReplayCamera_t *pCamera);
 void CamReplayUninit(CamReplayCamera_t *pCamera);
 void CamReplayStart(CamReplayCamera_t *pCamera);
 void CamReplayUpdate(CamReplayCamera_t *pCamera);
-void CamReplayOrbitPos(Record_8002E7C0 *pRecord, float *pOrigin, float *pOut);
-void CamReplayGetTarget(CamReplayCamera_t *pCamera, Record_8002E7C0 *pRecord, float *pOut);
+void CamReplayOrbitPos(ReplayShot_t *pRecord, float *pOrigin, float *pOut);
+void CamReplayGetTarget(CamReplayCamera_t *pCamera, ReplayShot_t *pRecord, float *pOut);
 void CamReplayUpdateFov(CamReplayCamera_t *pCamera, int smooth);
 void CamReplayObjectCenter(PlyrInfo_t *pObject, float *pOut, float t);
 void CamReplaySetAngles(CamReplayCamera_t *pCamera, int *pAngles, int smooth);
@@ -303,7 +303,7 @@ extern "C" void CamReplayStart(CamReplayCamera_t *pCamera)
     pState->mUnknown20 = 0.0f;
     p = ReplayGetFocusPlayers(0, 0);
     if (pCamera->mUnknownA0 == 8) {
-        Record_8002E7C0 *pRecord = ReplayShotListGetCurrent(pList);
+        ReplayShot_t *pRecord = ReplayShotListGetCurrent(pList);
 
         pState->mUnknown00[0] = pRecord->mUnknown1C.mUnknown00[0];
         pState->mUnknown00[1] = pRecord->mUnknown1C.mUnknown00[1];
@@ -321,7 +321,7 @@ extern "C" void CamReplayStart(CamReplayCamera_t *pCamera)
 extern "C" void CamReplayUpdate(CamReplayCamera_t *pCamera)
 {
     int angles[3];
-    Timer_8002E7C0 timer;
+    ReplayShotTimer_t timer;
     float target[3];
     float out[3];
     float diff[3];
@@ -329,8 +329,8 @@ extern "C" void CamReplayUpdate(CamReplayCamera_t *pCamera)
     float dir4[3];
     float dir0[3];
     CamReplayState_t *pState = &pCamera->mUnknownF8;
-    Record_8002E7C0 *pRecord;
-    View_8002E7C0 *pView;
+    ReplayShot_t *pRecord;
+    ReplayShotView_t *pView;
     float *pFrom;
     float *pPoint;
     int mode;
@@ -539,9 +539,9 @@ extern "C" void CamReplayUpdate(CamReplayCamera_t *pCamera)
     pView->mUnknown0C[2] = out[2];
 }
 
-extern "C" void CamReplayOrbitPos(Record_8002E7C0 *pRecord, float *pOrigin, float *pOut)
+extern "C" void CamReplayOrbitPos(ReplayShot_t *pRecord, float *pOrigin, float *pOut)
 {
-    Timer_8002E7C0 timer = pRecord->mUnknown04;
+    ReplayShotTimer_t timer = pRecord->mUnknown04;
     float t = (float)timer.mUnknown10 / ((float)timer.mUnknown08 / (float)timer.mUnknown0C * 60.0f);
     float from[3];
     float to[3];
@@ -593,7 +593,7 @@ extern "C" void CamReplayOrbitPos(Record_8002E7C0 *pRecord, float *pOrigin, floa
     pOut[2] = v[2];
 }
 
-extern "C" void CamReplayGetTarget(CamReplayCamera_t *pCamera, Record_8002E7C0 *pRecord, float *pOut)
+extern "C" void CamReplayGetTarget(CamReplayCamera_t *pCamera, ReplayShot_t *pRecord, float *pOut)
 {
     CamReplayState_t *pState = &pCamera->mUnknownF8;
     PlyrInfo_t *pObject = ReplayGetFocusPlayers(0, 0);

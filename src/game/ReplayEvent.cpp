@@ -13,9 +13,9 @@ struct ReplayEventCode_t {
 };
 
 extern "C" {
-int ReplayIsRecording(Type_803EA368 *p);
-int ReplayGetLength(Type_803EA368 *p);
-int ReplayGetStartFrame(Type_803EA368 *p);
+int ReplayIsRecording(Replay_t *p);
+int ReplayGetLength(Replay_t *p);
+int ReplayGetStartFrame(Replay_t *p);
 int AssignIsPlayType11To18(void);
 int SyncTimeGetGameTime(void);
 }
@@ -25,7 +25,7 @@ int SyncTimeGetGameTime(void);
 // &p->mEvents[i].mPos, so the slot sum is formed before the field offset as in the target
 #define EVENT_POS(p, i) \
     ((Vec3_t *)((i) * sizeof(ReplayEvent_t) + (unsigned int)(p) + \
-                         (unsigned int)&((Type_803EA368 *)0)->mEvents[0].mPos))
+                         (unsigned int)&((Replay_t *)0)->mEvents[0].mPos))
 
 static ReplayEventCode_t _ReplayEvent_aCodeEvents[] = {
     { 0x02, 0x37, 0 },
@@ -50,7 +50,7 @@ static ReplayEventCode_t _ReplayEvent_aCodeEvents[] = {
 };
 
 extern "C" {
-unsigned int ReplayEventFind(Type_803EA368 *p, int id)
+unsigned int ReplayEventFind(Replay_t *p, int id)
 {
     unsigned int i;
 
@@ -62,7 +62,7 @@ unsigned int ReplayEventFind(Type_803EA368 *p, int id)
     return i;
 }
 
-void ReplayEventAdd(Type_803EA368 *p, int id, PlyrInfo_t *pObject, Vec3_t *pPos, int *pFacing)
+void ReplayEventAdd(Replay_t *p, int id, PlyrInfo_t *pObject, Vec3_t *pPos, int *pFacing)
 {
     Vec3_t zero = { 0 };
     unsigned int i;
@@ -102,7 +102,7 @@ void ReplayEventAdd(Type_803EA368 *p, int id, PlyrInfo_t *pObject, Vec3_t *pPos,
     }
 }
 
-int ReplayEventGetTime(Type_803EA368 *p, int id)
+int ReplayEventGetTime(Replay_t *p, int id)
 {
     int value = 0;
     unsigned int i = ReplayEventFind(p, id);
@@ -113,7 +113,7 @@ int ReplayEventGetTime(Type_803EA368 *p, int id)
     return value;
 }
 
-int ReplayEventGetPos(Type_803EA368 *p, int id, float *pOut)
+int ReplayEventGetPos(Replay_t *p, int id, float *pOut)
 {
     unsigned int i = ReplayEventFind(p, id);
 
@@ -128,7 +128,7 @@ int ReplayEventGetPos(Type_803EA368 *p, int id, float *pOut)
     return -1;
 }
 
-PlyrInfo_t *ReplayEventGetObject(Type_803EA368 *p, int id)
+PlyrInfo_t *ReplayEventGetObject(Replay_t *p, int id)
 {
     unsigned int i = ReplayEventFind(p, id);
 
@@ -138,7 +138,7 @@ PlyrInfo_t *ReplayEventGetObject(Type_803EA368 *p, int id)
     return 0;
 }
 
-void ReplayEventClearAll(Type_803EA368 *p)
+void ReplayEventClearAll(Replay_t *p)
 {
     unsigned int i;
 
@@ -147,12 +147,12 @@ void ReplayEventClearAll(Type_803EA368 *p)
     }
 }
 
-int ReplayEventExists(Type_803EA368 *p, int id)
+int ReplayEventExists(Replay_t *p, int id)
 {
     return ReplayEventFind(p, id) < 60;
 }
 
-int ReplayEventInWindow(Type_803EA368 *p, int id)
+int ReplayEventInWindow(Replay_t *p, int id)
 {
     int result = 0;
     int i;

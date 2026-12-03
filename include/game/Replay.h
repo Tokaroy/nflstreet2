@@ -33,7 +33,7 @@ struct ReplayGameState_t {
 };
 
 /* One entry of the five-entry table at +0x148C (filled by ReplaySetEventMark). */
-struct Pair_803EA368 {
+struct ReplayEventMark_t {
     int mUnknown0;
     int mUnknown4;
 };
@@ -50,7 +50,7 @@ struct ReplayEvent_t {
 
 /* The 0x14BC-byte replay object allocated by ReplayCreate; gpReplay
    points to it. */
-struct Type_803EA368 {
+struct Replay_t {
     ReplayGameState_t mUnknown000;
     ReplayGameState_t mUnknown6B8;
     int mUnknownD70;
@@ -70,12 +70,12 @@ struct Type_803EA368 {
     void *mUnknownDA8[20];
     char mPadDF8[4];
     ReplayEvent_t mEvents[60];
-    Pair_803EA368 mUnknown148C[5];
+    ReplayEventMark_t mUnknown148C[5];
     unsigned char mUnknown14B4;
     unsigned char mUnknown14B5;
     char mPad14B6[6];
 };
 
-extern Type_803EA368 *gpReplay;
+extern Replay_t *gpReplay;
 
 #endif

@@ -237,46 +237,46 @@ unsigned char ReplayDebugWindowIsOpen(void);
 void ReplayDebugWindowToggle(void);
 void ReplaySaveGameState(ReplayGameState_t *p);
 void ReplayRestoreGameState(ReplayGameState_t *p);
-int ReplayClear(Type_803EA368 *p);
-int ReplayStartRecording(Type_803EA368 *p);
-int ReplayStopRecording(Type_803EA368 *p);
-int ReplayRecordSkip(Type_803EA368 *p);
-void ReplayRecordUpdate(Type_803EA368 *p);
-int ReplayGetCameraMode(Type_803EA368 *p, int event, int a);
-void ReplayHandlePlayRequest(Type_803EA368 *p);
-void ReplayUpdateAutoPlay(Type_803EA368 *p);
-void ReplayUpdateUserPlay(Type_803EA368 *p);
-int ReplayEnterPlayback(Type_803EA368 *p, ReplayCamDesc_t *pDesc);
-int ReplayExitPlayback(Type_803EA368 *p);
-void ReplayRefreshFrame(Type_803EA368 *p);
-void ReplayStepBackward(Type_803EA368 *p, int delta);
-void ReplayStepForward(Type_803EA368 *p, int delta);
-void ReplayTakeControllerInput(Type_803EA368 *p);
-void ReplayReleaseControllerInput(Type_803EA368 *p);
+int ReplayClear(Replay_t *p);
+int ReplayStartRecording(Replay_t *p);
+int ReplayStopRecording(Replay_t *p);
+int ReplayRecordSkip(Replay_t *p);
+void ReplayRecordUpdate(Replay_t *p);
+int ReplayGetCameraMode(Replay_t *p, int event, int a);
+void ReplayHandlePlayRequest(Replay_t *p);
+void ReplayUpdateAutoPlay(Replay_t *p);
+void ReplayUpdateUserPlay(Replay_t *p);
+int ReplayEnterPlayback(Replay_t *p, ReplayCamDesc_t *pDesc);
+int ReplayExitPlayback(Replay_t *p);
+void ReplayRefreshFrame(Replay_t *p);
+void ReplayStepBackward(Replay_t *p, int delta);
+void ReplayStepForward(Replay_t *p, int delta);
+void ReplayTakeControllerInput(Replay_t *p);
+void ReplayReleaseControllerInput(Replay_t *p);
 void ReplayTriggerMarkEffect(int type);
-void ReplayStartRecordingStub(Type_803EA368 *p);
-int ReplaySeek(Type_803EA368 *p, int value);
-void ReplaySetSpeed(Type_803EA368 *p, int value);
-int ReplayGetStartFrame(Type_803EA368 *p);
-void ReplaySetPlayEnd(Type_803EA368 *p, int value);
-int ReplayGetLength(Type_803EA368 *p);
-void ReplaySetEndHere(Type_803EA368 *p);
+void ReplayStartRecordingStub(Replay_t *p);
+int ReplaySeek(Replay_t *p, int value);
+void ReplaySetSpeed(Replay_t *p, int value);
+int ReplayGetStartFrame(Replay_t *p);
+void ReplaySetPlayEnd(Replay_t *p, int value);
+int ReplayGetLength(Replay_t *p);
+void ReplaySetEndHere(Replay_t *p);
 void ReplayDirectorEnter(void);
 void ReplayDirectorExit(void);
 int ReplayDirectorIsActive(void);
-void ReplayDirectorHandleInput(Type_803EA368 *p, int a, unsigned int id, float value);
+void ReplayDirectorHandleInput(Replay_t *p, int a, unsigned int id, float value);
 void ReplayDirectorUpdateFocus(ReplayFocus_t *pFocus, ObjModel_t **ppTarget);
-void ReplayDirectorUpdate(Type_803EA368 *p);
+void ReplayDirectorUpdate(Replay_t *p);
 void ReplayShotListStartStub(void);
-void ReplaySetEventMark(Type_803EA368 *p, int id, int value, int index);
-void ReplayInitShotTimer(Type_803EA368 *p, Timer_8002E7C0 *pTimer);
-Record_8002E7C0 *ReplayShotListAdd(ReplayShotList_t *pList);
+void ReplaySetEventMark(Replay_t *p, int id, int value, int index);
+void ReplayInitShotTimer(Replay_t *p, ReplayShotTimer_t *pTimer);
+ReplayShot_t *ReplayShotListAdd(ReplayShotList_t *pList);
 float ReplayEventDeltaY(int a, int b);
 int ReplayTestConditions(ReplayCond_t *pCond);
-void ReplayBuildShotList(Type_803EA368 *p, ReplayShotList_t *pList);
-void ReplayStartShot(Type_803EA368 *p, Timer_8002E7C0 *pTimer);
+void ReplayBuildShotList(Replay_t *p, ReplayShotList_t *pList);
+void ReplayStartShot(Replay_t *p, ReplayShotTimer_t *pTimer);
 void ReplayShotListClear(ReplayShotList_t *pList);
-void ReplayShotListStart(Type_803EA368 *p, ReplayShotList_t *pList);
+void ReplayShotListStart(Replay_t *p, ReplayShotList_t *pList);
 int ReplayPickScript(int mode);
 void ReplayCamInit(GameCamera_t *pCamera, CameraDesc_t *pDesc);
 void ReplayCamUninit(GameCamera_t *pCamera);
@@ -301,15 +301,15 @@ int ReplayBufferNextFrame(void);
 void ReplayBufferWriteFrame(int index);
 void ReplayReadFrameStub(void);
 void ReplayBufferReset(void);
-void ReplayRecordFrame(Type_803EA368 *p);
-void ReplayBufferFinish(Type_803EA368 *p);
-void ReplayHideGameIcons(Type_803EA368 *p);
-void ReplayShowGameIcons(Type_803EA368 *p);
-void ReplayReadFrame(Type_803EA368 *p);
+void ReplayRecordFrame(Replay_t *p);
+void ReplayBufferFinish(Replay_t *p);
+void ReplayHideGameIcons(Replay_t *p);
+void ReplayShowGameIcons(Replay_t *p);
+void ReplayReadFrame(Replay_t *p);
 void ReplayChannelsShutdown(void);
 PlyrInfo_t *ReplayGetFocusPlayers(PlyrInfo_t **ppA, PlyrInfo_t **ppB);
 void ReplaySetBallIndex(int value);
-unsigned char ReplayIsBufferFull(Type_803EA368 *p);
+unsigned char ReplayIsBufferFull(Replay_t *p);
 void ReplayCamProcessStub(void);
 float ReplayGetFrameBlend(void);
 ReplayScriptConds_t *ReplayGetScriptTable(void);
@@ -324,7 +324,7 @@ static unsigned int _Replay_iPlayFrames = 0;
 static unsigned char _Replay_bSuspended = 0;
 static unsigned char _Replay_bSavedTrails = 0;
 static unsigned char _Replay_bStepped = 0;
-Type_803EA368 *gpReplay = 0;
+Replay_t *gpReplay = 0;
 static unsigned char _Replay_bDebugWindowOpen = 0;
 static int _Replay_iScript = -1;
 static unsigned char _Replay_bScriptOption = 0;
@@ -492,7 +492,7 @@ extern "C" void ReplayRestoreGameState(ReplayGameState_t *p)
     ScrmSetLineToGain(p->mUnknown6A0);
 }
 
-extern "C" int ReplayClear(Type_803EA368 *p)
+extern "C" int ReplayClear(Replay_t *p)
 {
     if (p->mUnknownD90 == 2) {
         ReplayEventClearAll(p);
@@ -502,7 +502,7 @@ extern "C" int ReplayClear(Type_803EA368 *p)
     return 0;
 }
 
-extern "C" int ReplayStartRecording(Type_803EA368 *p)
+extern "C" int ReplayStartRecording(Replay_t *p)
 {
     if (p->mUnknownD90 == 0) {
         ReplaySaveGameState(&p->mUnknown000);
@@ -516,7 +516,7 @@ extern "C" int ReplayStartRecording(Type_803EA368 *p)
     return 0;
 }
 
-extern "C" int ReplayStopRecording(Type_803EA368 *p)
+extern "C" int ReplayStopRecording(Replay_t *p)
 {
     if (p->mUnknownD90 == 1) {
         ReplayEventAdd(p, 0x34, 0, 0, 0);
@@ -528,12 +528,12 @@ extern "C" int ReplayStopRecording(Type_803EA368 *p)
     return 0;
 }
 
-extern "C" int ReplayRecordSkip(Type_803EA368 *p)
+extern "C" int ReplayRecordSkip(Replay_t *p)
 {
     return 0;
 }
 
-extern "C" void ReplayRecordUpdate(Type_803EA368 *p)
+extern "C" void ReplayRecordUpdate(Replay_t *p)
 {
     // FAKEMATCH: empty recording-state test (a compiled-out debug statement in form); jump1 drops its
     // branch but keeps the compare, which cse then reuses for the later D90 == 1 test (cr7 in the target)
@@ -549,7 +549,7 @@ extern "C" void ReplayRecordUpdate(Type_803EA368 *p)
     }
 }
 
-extern "C" int ReplayGetCameraMode(Type_803EA368 *p, int event, int a)
+extern "C" int ReplayGetCameraMode(Replay_t *p, int event, int a)
 {
     int result = 3;
 
@@ -567,7 +567,7 @@ extern "C" int ReplayGetCameraMode(Type_803EA368 *p, int event, int a)
     return result;
 }
 
-extern "C" void ReplayHandlePlayRequest(Type_803EA368 *p)
+extern "C" void ReplayHandlePlayRequest(Replay_t *p)
 {
     ReplayCamDesc_t args;
 
@@ -581,7 +581,7 @@ extern "C" void ReplayHandlePlayRequest(Type_803EA368 *p)
     }
 }
 
-extern "C" void ReplayUpdateAutoPlay(Type_803EA368 *p)
+extern "C" void ReplayUpdateAutoPlay(Replay_t *p)
 {
     unsigned int i;
 
@@ -632,7 +632,7 @@ extern "C" void ReplayUpdateAutoPlay(Type_803EA368 *p)
     }
 }
 
-extern "C" void ReplayUpdateUserPlay(Type_803EA368 *p)
+extern "C" void ReplayUpdateUserPlay(Replay_t *p)
 {
     unsigned short a;
     unsigned short b;
@@ -678,7 +678,7 @@ extern "C" void ReplayUpdateUserPlay(Type_803EA368 *p)
     }
 }
 
-extern "C" int ReplayEnterPlayback(Type_803EA368 *p, ReplayCamDesc_t *pDesc)
+extern "C" int ReplayEnterPlayback(Replay_t *p, ReplayCamDesc_t *pDesc)
 {
     int result = -1;
 
@@ -732,7 +732,7 @@ extern "C" int ReplayEnterPlayback(Type_803EA368 *p, ReplayCamDesc_t *pDesc)
     return result;
 }
 
-extern "C" int ReplayExitPlayback(Type_803EA368 *p)
+extern "C" int ReplayExitPlayback(Replay_t *p)
 {
     int result = -1;
     GameCamera_t *pCamera;
@@ -786,13 +786,13 @@ extern "C" int ReplayExitPlayback(Type_803EA368 *p)
     return result;
 }
 
-extern "C" void ReplayRefreshFrame(Type_803EA368 *p)
+extern "C" void ReplayRefreshFrame(Replay_t *p)
 {
     SyncTimeGetGameTime();
     ReplayReadFrame(p);
 }
 
-extern "C" void ReplayStepBackward(Type_803EA368 *p, int delta)
+extern "C" void ReplayStepBackward(Replay_t *p, int delta)
 {
     p->mUnknownD78 += delta;
     while (p->mUnknownD78 <= -60) {
@@ -807,7 +807,7 @@ extern "C" void ReplayStepBackward(Type_803EA368 *p, int delta)
     ReplayRefreshFrame(p);
 }
 
-extern "C" void ReplayStepForward(Type_803EA368 *p, int delta)
+extern "C" void ReplayStepForward(Replay_t *p, int delta)
 {
     p->mUnknownD78 += delta;
     while (p->mUnknownD78 >= 60) {
@@ -822,7 +822,7 @@ extern "C" void ReplayStepForward(Type_803EA368 *p, int delta)
     ReplayRefreshFrame(p);
 }
 
-extern "C" void ReplayTakeControllerInput(Type_803EA368 *p)
+extern "C" void ReplayTakeControllerInput(Replay_t *p)
 {
     PadInputSaveHandlers(p->mUnknownDA8);
     if (!InGameIsDemo() && p->mUnknownD8C != -1) {
@@ -834,7 +834,7 @@ extern "C" void ReplayTakeControllerInput(Type_803EA368 *p)
     }
 }
 
-extern "C" void ReplayReleaseControllerInput(Type_803EA368 *p)
+extern "C" void ReplayReleaseControllerInput(Replay_t *p)
 {
     PadInputRestoreHandlers(p->mUnknownDA8);
     PadInputResetSlot(-1);
@@ -865,12 +865,12 @@ extern "C" void ReplayTriggerMarkEffect(int type)
     }
 }
 
-extern "C" Type_803EA368 *ReplayCreate(void)
+extern "C" Replay_t *ReplayCreate(void)
 {
-    Type_803EA368 *p;
+    Replay_t *p;
 
-    p = (Type_803EA368 *)fn_801D2B7C(sizeof(Type_803EA368), 0, 0);
-    memset(p, 0, sizeof(Type_803EA368));
+    p = (Replay_t *)fn_801D2B7C(sizeof(Replay_t), 0, 0);
+    memset(p, 0, sizeof(Replay_t));
     p->mUnknownD7C = 0;
     p->mUnknownD70 = 0;
     p->mUnknownD78 = 0;
@@ -887,7 +887,7 @@ extern "C" Type_803EA368 *ReplayCreate(void)
     return p;
 }
 
-extern "C" void ReplayDestroy(Type_803EA368 *p)
+extern "C" void ReplayDestroy(Replay_t *p)
 {
     ReplayStopRecording(p);
     ReplayExitPlayback(p);
@@ -895,12 +895,12 @@ extern "C" void ReplayDestroy(Type_803EA368 *p)
     fn_801D2BD0(p);
 }
 
-extern "C" void ReplayStartRecordingStub(Type_803EA368 *p)
+extern "C" void ReplayStartRecordingStub(Replay_t *p)
 {
 }
 
 
-extern "C" int ReplayHandleCommand(Type_803EA368 *p, int msg, int value)
+extern "C" int ReplayHandleCommand(Replay_t *p, int msg, int value)
 {
     int result = -1;
 
@@ -933,7 +933,7 @@ extern "C" int ReplayHandleCommand(Type_803EA368 *p, int msg, int value)
     return result;
 }
 
-extern "C" int ReplayHandleControl(Type_803EA368 *p, int msg, int value)
+extern "C" int ReplayHandleControl(Replay_t *p, int msg, int value)
 {
     int result = -1;
 
@@ -986,7 +986,7 @@ extern "C" int ReplayHandleControl(Type_803EA368 *p, int msg, int value)
     return result;
 }
 
-extern "C" void ReplayHandleInput(Type_803EA368 *p, int a, unsigned int id, float value)
+extern "C" void ReplayHandleInput(Replay_t *p, int a, unsigned int id, float value)
 {
     if (a == 9) {
         MemCardUtilHandleEvent(9, id, value);
@@ -1099,7 +1099,7 @@ extern "C" void ReplayHandleInput(Type_803EA368 *p, int a, unsigned int id, floa
     }
 }
 
-extern "C" void ReplayUpdate(Type_803EA368 *p)
+extern "C" void ReplayUpdate(Replay_t *p)
 {
     int state = p->mUnknownD90;
 
@@ -1120,7 +1120,7 @@ extern "C" void ReplayUpdate(Type_803EA368 *p)
     p->mUnknownD94 &= 0x2811950;
 }
 
-extern "C" void ReplayStartAutoPlayback(Type_803EA368 *p)
+extern "C" void ReplayStartAutoPlayback(Replay_t *p)
 {
     ReplayCamDesc_t args;
 
@@ -1135,21 +1135,26 @@ extern "C" void ReplayStartAutoPlayback(Type_803EA368 *p)
 
 extern "C" unsigned char ReplayIsStepping(void) { return _Replay_bStepped; }
 
-extern "C" unsigned char ReplayIsShowing(Type_803EA368 *p)
+extern "C" unsigned char ReplayIsShowing(Replay_t *p)
 {
     unsigned char result = 0;
 
     if (p != 0) {
+        unsigned int flags;
+        unsigned int any;
+
         result = (p->mUnknownD90 == 4);
-        result |= (p->mUnknownD94 >> 7) & 1;
-        result |= (p->mUnknownD94 >> 11) & 1;
-        result |= (p->mUnknownD94 >> 22) & 1;
-        result |= (p->mUnknownD94 >> 23) & 1;
+        flags = p->mUnknownD94;
+        any = ((flags >> 22) & 1) | (((flags >> 11) & 1) | (((flags >> 7) & 1) | result));
+        // FAKEMATCH: flags is reused for the last bit, so combine cannot prove the OR fits a byte and keeps the unsigned char truncation (clrlwi).
+        flags = (flags >> 23) & 1;
+        flags |= any;
+        result = flags;
     }
     return result;
 }
 
-extern "C" int ReplayIsRecording(Type_803EA368 *p)
+extern "C" int ReplayIsRecording(Replay_t *p)
 {
     int result = 0;
 
@@ -1159,7 +1164,7 @@ extern "C" int ReplayIsRecording(Type_803EA368 *p)
     return result;
 }
 
-extern "C" int ReplayGetLength(Type_803EA368 *p)
+extern "C" int ReplayGetLength(Replay_t *p)
 {
     int result = 0;
 
@@ -1169,7 +1174,7 @@ extern "C" int ReplayGetLength(Type_803EA368 *p)
     return result;
 }
 
-extern "C" int ReplayGetPosition(Type_803EA368 *p)
+extern "C" int ReplayGetPosition(Replay_t *p)
 {
     int result = 0;
 
@@ -1179,23 +1184,23 @@ extern "C" int ReplayGetPosition(Type_803EA368 *p)
     return result;
 }
 
-extern "C" void ReplaySetSpeed(Type_803EA368 *p, int value)
+extern "C" void ReplaySetSpeed(Replay_t *p, int value)
 {
     p->mUnknownD88 = value;
     p->mUnknownD88 = CLAMP(p->mUnknownD88, -120, 120);
 }
 
-extern "C" int ReplayGetSpeed(Type_803EA368 *p) { return p->mUnknownD88; }
+extern "C" int ReplayGetSpeed(Replay_t *p) { return p->mUnknownD88; }
 
-extern "C" int ReplayGetStartFrame(Type_803EA368 *p) { return p->mUnknownD70; }
+extern "C" int ReplayGetStartFrame(Replay_t *p) { return p->mUnknownD70; }
 
-extern "C" void ReplaySetPlayEnd(Type_803EA368 *p, int value)
+extern "C" void ReplaySetPlayEnd(Replay_t *p, int value)
 {
     p->mUnknownD80 = p->mUnknownD74 + value;
     p->mUnknownD80 = CLAMP(p->mUnknownD80, p->mUnknownD70, p->mUnknownD7C);
 }
 
-extern "C" int ReplayRequestExit(Type_803EA368 *p)
+extern "C" int ReplayRequestExit(Replay_t *p)
 {
     if (_Replay_iPlayFrames > 29) {
         p->mUnknownD94 |= 0x200;
@@ -1203,7 +1208,7 @@ extern "C" int ReplayRequestExit(Type_803EA368 *p)
     return 0;
 }
 
-extern "C" int ReplaySeek(Type_803EA368 *p, int value)
+extern "C" int ReplaySeek(Replay_t *p, int value)
 {
     if (value < p->mUnknownD70) {
         value = p->mUnknownD70;
@@ -1217,14 +1222,14 @@ extern "C" int ReplaySeek(Type_803EA368 *p, int value)
     return 0;
 }
 
-extern "C" int ReplayIsHalted(Type_803EA368 *p)
+extern "C" int ReplayIsHalted(Replay_t *p)
 {
     // FAKEMATCH: compiled-out entry assert; its empty do-while keeps the +0xD94 load ahead of +0xD90
     REPLAY_ASSERT(p != 0);
     return ((p->mUnknownD94 >> 8) & 1) | (((p->mUnknownD94 >> 9) & 1) | (p->mUnknownD90 == 2));
 }
 
-extern "C" void ReplaySetEndHere(Type_803EA368 *p)
+extern "C" void ReplaySetEndHere(Replay_t *p)
 {
     if (p->mUnknownD74 - p->mUnknownD70 > 2) {
         p->mUnknownD80 = p->mUnknownD74;
@@ -1232,7 +1237,7 @@ extern "C" void ReplaySetEndHere(Type_803EA368 *p)
     }
 }
 
-extern "C" void ReplayStopAndClear(Type_803EA368 *p)
+extern "C" void ReplayStopAndClear(Replay_t *p)
 {
     ReplayHandleCommand(p, 3, 0);
     ReplayHandleCommand(p, 1, 0);
@@ -1241,7 +1246,7 @@ extern "C" void ReplayStopAndClear(Type_803EA368 *p)
 
 extern "C" unsigned char ReplayIsSuspended(void) { return _Replay_bSuspended; }
 
-extern "C" void ReplaySetHoldFlag(Type_803EA368 *p, unsigned char value) { p->mUnknown14B5 = value; }
+extern "C" void ReplaySetHoldFlag(Replay_t *p, unsigned char value) { p->mUnknown14B5 = value; }
 
 /* Debug-window callbacks for the highlighted player (Xbox 0x20830 and
    0x209F0, PS2 0x1B4F30). Nothing on GameCube installs them, so the linker
@@ -1328,21 +1333,21 @@ extern "C" void ReplayDirectorExit(void) {}
 
 extern "C" int ReplayDirectorIsActive(void) { return 0; }
 
-extern "C" void ReplayDirectorHandleInput(Type_803EA368 *p, int a, unsigned int id, float value) {}
+extern "C" void ReplayDirectorHandleInput(Replay_t *p, int a, unsigned int id, float value) {}
 
 extern "C" void ReplayDirectorUpdateFocus(ReplayFocus_t *p, ObjModel_t **ppTarget) {}
 
-extern "C" void ReplayDirectorUpdate(Type_803EA368 *p) {}
+extern "C" void ReplayDirectorUpdate(Replay_t *p) {}
 
 extern "C" void ReplayShotListStartStub(void) {}
 
-extern "C" void ReplaySetEventMark(Type_803EA368 *p, int id, int value, int index)
+extern "C" void ReplaySetEventMark(Replay_t *p, int id, int value, int index)
 {
     p->mUnknown148C[index].mUnknown0 = ReplayEventGetTime(p, id);
     p->mUnknown148C[index].mUnknown4 = value;
 }
 
-extern "C" void ReplayInitShotTimer(Type_803EA368 *p, Timer_8002E7C0 *pTimer)
+extern "C" void ReplayInitShotTimer(Replay_t *p, ReplayShotTimer_t *pTimer)
 {
     pTimer->mUnknown00 = ReplayGetStartFrame(p);
     pTimer->mUnknown08 = ReplayGetLength(p);
@@ -1355,13 +1360,13 @@ extern "C" void ReplayInitShotTimer(Type_803EA368 *p, Timer_8002E7C0 *pTimer)
     }
 }
 
-extern "C" Record_8002E7C0 *ReplayShotListAdd(ReplayShotList_t *pList)
+extern "C" ReplayShot_t *ReplayShotListAdd(ReplayShotList_t *pList)
 {
-    Record_8002E7C0 *pRecord = 0;
+    ReplayShot_t *pRecord = 0;
 
     if (pList->mUnknown57C <= 8) {
         pRecord = &pList->mUnknown000[pList->mUnknown57C++];
-        memset(pRecord, 0, sizeof(Record_8002E7C0));
+        memset(pRecord, 0, sizeof(ReplayShot_t));
     }
     return pRecord;
 }
@@ -1629,10 +1634,10 @@ extern "C" int ReplayTestConditions(ReplayCond_t *pCond)
     return ok;
 }
 
-extern "C" void ReplayBuildShotList(Type_803EA368 *p, ReplayShotList_t *pList)
+extern "C" void ReplayBuildShotList(Replay_t *p, ReplayShotList_t *pList)
 {
-    Record_8002E7C0 *pRecord = 0;
-    Timer_8002E7C0 *pTimer = 0;
+    ReplayShot_t *pRecord = 0;
+    ReplayShotTimer_t *pTimer = 0;
     int last = -1;
     int count = 0;
     ReplayCommand_t *pCmd;
@@ -1899,7 +1904,7 @@ extern "C" void ReplayBuildShotList(Type_803EA368 *p, ReplayShotList_t *pList)
     }
 }
 
-extern "C" void ReplayStartShot(Type_803EA368 *p, Timer_8002E7C0 *pTimer)
+extern "C" void ReplayStartShot(Replay_t *p, ReplayShotTimer_t *pTimer)
 {
     SndgReplayReset();
     ReplaySeek(p, pTimer->mUnknown00 - pTimer->mUnknown04);
@@ -1908,7 +1913,7 @@ extern "C" void ReplayStartShot(Type_803EA368 *p, Timer_8002E7C0 *pTimer)
     pTimer->mUnknown10 = 0;
 }
 
-extern "C" Record_8002E7C0 *ReplayShotListGetCurrent(ReplayShotList_t *pList)
+extern "C" ReplayShot_t *ReplayShotListGetCurrent(ReplayShotList_t *pList)
 {
     return &pList->mUnknown000[pList->mUnknown580];
 }
@@ -1918,10 +1923,10 @@ extern "C" int ReplayShotListHasNext(ReplayShotList_t *pList)
     return pList->mUnknown580 + 1 < pList->mUnknown57C;
 }
 
-extern "C" void ReplayShotListAdvance(Type_803EA368 *p, ReplayShotList_t *pList)
+extern "C" void ReplayShotListAdvance(Replay_t *p, ReplayShotList_t *pList)
 {
-    Record_8002E7C0 *pCur = &pList->mUnknown000[pList->mUnknown580];
-    Record_8002E7C0 *pNext = &pList->mUnknown000[pList->mUnknown580 + 1];
+    ReplayShot_t *pCur = &pList->mUnknown000[pList->mUnknown580];
+    ReplayShot_t *pNext = &pList->mUnknown000[pList->mUnknown580 + 1];
 
     if (pNext->mUnknown18 & 0x40) {
         pNext->mUnknown1C.mUnknown1C[0] = pCur->mUnknown1C.mUnknown0C[0];
@@ -1942,7 +1947,7 @@ extern "C" void ReplayShotListClear(ReplayShotList_t *pList)
     memset(pList, 0, sizeof(ReplayShotList_t));
 }
 
-extern "C" void ReplayShotListStart(Type_803EA368 *p, ReplayShotList_t *pList)
+extern "C" void ReplayShotListStart(Replay_t *p, ReplayShotList_t *pList)
 {
     BannerClear(7);
     if (pList->mUnknown584 & 1) {
@@ -2042,7 +2047,7 @@ extern "C" GameCamera_t *ReplayCamCreate(ReplayCamDesc_t *pDesc)
     }
     if (pDesc->mUnknown00 == 1) {
         ReplayShotList_t *pList = &pCamera->mUnknown128;
-        Type_803EA368 *p = gpReplay;
+        Replay_t *p = gpReplay;
 
         ReplayShotListClear(pList);
         ReplayBuildShotList(p, pList);
@@ -2599,7 +2604,7 @@ extern "C" void ReplayBufferWriteFrame(int index)
 }
 
 
-extern "C" void ReplayBufferGetFrames(Type_803EA368 *pGame, char **ppCur, char **ppNext, char **ppPrev, char **ppNext2,
+extern "C" void ReplayBufferGetFrames(Replay_t *pGame, char **ppCur, char **ppNext, char **ppPrev, char **ppNext2,
                             float *pT)
 {
     int ticks;
@@ -2736,7 +2741,7 @@ extern "C" void ReplayBufferReset(void)
     _Replay_bWrapped = _Replay_iFrameIndex = _Replay_iFirstFrame = 0;
 }
 
-extern "C" void ReplayRecordFrame(Type_803EA368 *pGame)
+extern "C" void ReplayRecordFrame(Replay_t *pGame)
 {
     if (((pGame->mUnknownD74 - pGame->mUnknownD70) & 1) == 0) {
         ReplayBufferWriteFrame(ReplayBufferNextFrame());
@@ -2747,7 +2752,7 @@ extern "C" void ReplayRecordFrame(Type_803EA368 *pGame)
     pGame->mUnknownD74++;
 }
 
-extern "C" void ReplayBufferFinish(Type_803EA368 *pGame)
+extern "C" void ReplayBufferFinish(Replay_t *pGame)
 {
     int count = _Replay_iFrameIndex - 1;
 
@@ -2767,7 +2772,7 @@ extern "C" void ReplayBufferFinish(Type_803EA368 *pGame)
     pGame->mUnknownD7C = pGame->mUnknownD70 + (count - 1) * 2;
 }
 
-extern "C" void ReplayHideGameIcons(Type_803EA368 *pGame)
+extern "C" void ReplayHideGameIcons(Replay_t *pGame)
 {
     _Replay_pFocusB = 0;
     _Replay_pFocusA = 0;
@@ -2775,7 +2780,7 @@ extern "C" void ReplayHideGameIcons(Type_803EA368 *pGame)
     PassIconObjSetEnabled(0);
 }
 
-extern "C" void ReplayShowGameIcons(Type_803EA368 *p)
+extern "C" void ReplayShowGameIcons(Replay_t *p)
 {
     if (GamePlayGetMode() == 4 || PauseIsOpen()) {
         PlyrStarSetShown(0, 0);
@@ -2785,7 +2790,7 @@ extern "C" void ReplayShowGameIcons(Type_803EA368 *p)
     PassIconObjSetEnabled(1);
 }
 
-extern "C" void ReplayReadFrame(Type_803EA368 *pGame)
+extern "C" void ReplayReadFrame(Replay_t *pGame)
 {
     char *pCur;
     char *pNext;
@@ -2893,7 +2898,7 @@ extern "C" void ReplaySetBallIndex(int value) { _Replay_iBallIndex = value; }
 
 extern "C" int ReplayGetBallIndex(void) { return _Replay_iBallIndex; }
 
-extern "C" unsigned char ReplayIsBufferFull(Type_803EA368 *pGame)
+extern "C" unsigned char ReplayIsBufferFull(Replay_t *pGame)
 {
     unsigned char result = _Replay_bWrapped;
 

@@ -46,7 +46,7 @@ void SndgSoundObjUpdateFromEvent(int type, AudmonEvent_t *pRecord);
 void SndgFadeOutChannelGroup(void);
 void SndgSpchSetPlayFlags(int flags);
 void SndgSituationReset(void);
-unsigned char ReplayIsShowing(Type_803EA368 *p);
+unsigned char ReplayIsShowing(Replay_t *p);
 int GamebreakerSceneIsRunning(void);
 int SndgMusicGetMode(void);
 int PlayAlignHasSlots(PlayBookPlay_t *pRecord);

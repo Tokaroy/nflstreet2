@@ -33,6 +33,7 @@ def load(root, sections, authoritative=()):
             candidates.append((start, end, row['subject'], owners[0]['kind']))
     blocked = [(int(e['start'], 16), int(e['end'], 16))
                for unit in authoritative for e in unit['sections']]
+    blocked += alignment_fill(authoritative)
     result = {}
     for section in sections:
         left = int(section['address'], 16)
@@ -58,3 +59,18 @@ def load(root, sections, authoritative=()):
             else:
                 extents.append({'start': f'0x{start:08X}', 'end': f'0x{end:08X}', 'kind': kind})
     return list(result.values())
+
+
+def alignment_fill(authoritative):
+    """The gap of fewer than 8 bytes between a linked unit's .text and its own read-only data
+    placed right after it (.rodata aligned by the compiler, filled by the linker in the same
+    object). It belongs to no other unit, so it is not a candidate range; it stays unmapped,
+    like other alignment fill."""
+    gaps = []
+    for unit in authoritative:
+        extents = sorted((int(e['start'], 16), int(e['end'], 16), e.get('section'))
+                         for e in unit['sections'] if e.get('kind') == 'code')
+        for (_, end, name), (start, _, follower) in zip(extents, extents[1:]):
+            if name == '.text' and follower not in (None, '.text') and 0 < start - end < 8:
+                gaps.append((end, start))
+    return gaps

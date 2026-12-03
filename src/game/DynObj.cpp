@@ -713,13 +713,11 @@ void BigObjAnimReplayBlend(BigObj_t *pObject, BigObjInst *pLinked, BitStream_t *
     if (pStream3) {
         BigObjAnimReadPose(&pose3, pStream3, count);
     }
-    if (!pStream2) {
-        if (!pStream3) {
-            AnimBlendPose(&pObject->mUnknown172, &pose1, 0, 0, t, 0);
-        } else {
-            AnimBlendPose(&pObject->mUnknown172, &pose1, 0, &pose3, t, 0);
-        }
-    } else if (!pStream3) {
+    if (!pStream2 && !pStream3) {
+        AnimBlendPose(&pObject->mUnknown172, &pose1, 0, 0, t, 0);
+    } else if (!pStream2 && pStream3) {
+        AnimBlendPose(&pObject->mUnknown172, &pose1, 0, &pose3, t, 0);
+    } else if (pStream2 && !pStream3) {
         AnimBlendPose(&pObject->mUnknown172, &pose1, &pose2, 0, t, 0);
     } else {
         AnimBlendPose(&pObject->mUnknown172, &pose1, &pose2, &pose3, t, 0);
@@ -2741,6 +2739,7 @@ void PhysAddBall(void)
 
 void PhysInit(void)
 {
+    RigidBody *pBody = 0;
     _Phys_iConstraintCount = 0;
     _Phys_iObjectCount = 0;
     _Phys_iBodyCount = 0;
@@ -2766,10 +2765,10 @@ void PhysInit(void)
     _Phys_aBodyOwners[_Phys_iBodyCount].mpObject = 0;
     _Phys_aBodyOwners[_Phys_iBodyCount].mKind = 0;
     _Phys_aBodyOwners[_Phys_iBodyCount].mType = _Phys_iBodyCount;
-    _Phys_aBodyOwners[_Phys_iBodyCount].mUnknown22 = -1;
     _Phys_aBodyOwners[_Phys_iBodyCount].mUnknown20 = -1;
+    _Phys_aBodyOwners[_Phys_iBodyCount].mUnknown22 = -1;
     _Phys_aBodyOwners[_Phys_iBodyCount].mUnknown2 = 1;
-    RigidBody *pBody = new (0) RigidBody(0.0f, (Vec3_801DE1E0 *)&inertia, 0.4f, pShapes, &_Phys_aBodyOwners[_Phys_iBodyCount]);
+    pBody = new (0) RigidBody(0.0f, (Vec3_801DE1E0 *)&inertia, 0.4f, pShapes, &_Phys_aBodyOwners[_Phys_iBodyCount]);
     position.mX = 0.0f;
     position.mY = 0.0f;
     position.mZ = -1.0f;

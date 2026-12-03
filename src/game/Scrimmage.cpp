@@ -54,7 +54,7 @@ extern float gPlyrMoveFwdSpeed;
 
 int ChallengeHasGoalType(Challenge_t *pRecord, int a, int b);
 int ChallengeIsActive(void);
-int ReplayHandleCommand(Type_803EA368 *p, int msg, int value);
+int ReplayHandleCommand(Replay_t *p, int msg, int value);
 void PlyrMgrStepStates(void);
 PlyrInfo_t *PlyrFindByRole(int team, int a, unsigned char n);
 PlyrInfo_t *PlyrFindNearest(Vec3_t *pPos, float *pOut, int team);

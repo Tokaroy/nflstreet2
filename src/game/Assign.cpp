@@ -1669,11 +1669,11 @@ extern "C" {
 void BallLaunchWithVelocity(Ball_t *pBall, Vec3_t *pVelocity, int mode, float spin, float rate);
 }
 
-struct Type_803EA368;
+struct Replay_t;
 
-extern Type_803EA368 *gpReplay;
+extern Replay_t *gpReplay;
 
-extern "C" void ReplayEventAdd(Type_803EA368 *p, int id, PlyrInfo_t *pObject, Vec3_t *pPos, int *pFacing);
+extern "C" void ReplayEventAdd(Replay_t *p, int id, PlyrInfo_t *pObject, Vec3_t *pPos, int *pFacing);
 
 extern "C" {
 void SpchIGSetPassTarget(int id);

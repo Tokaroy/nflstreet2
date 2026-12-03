@@ -600,7 +600,7 @@ extern "C" void PreGameIntroFillScenePlayers(int index, int value)
         _PreGame_pState->mpUnknown10[index].mSlots[i].mTeamWord = sides[i];
         _PreGame_pState->mpUnknown10[index].mSlots[i].mpObject = PreGameIntroPickPlayer(position, _PreGame_pState->mpUnknown10, index, i);
         PlayerDbSeekId(&reader, ((PlyrObj_t *)_PreGame_pState->mpUnknown10[index].mSlots[i].mpObject->mpUnknown4)->mUnknown4956, 0);
-        _PreGame_pState->mpUnknown10[index].mSlots[i].mpObject->mUnknown2912 = fn_80081E3C(&reader);
+        _PreGame_pState->mpUnknown10[index].mSlots[i].mpObject->mUnknown2912 = PlayerDbGetSkinTone(&reader);
         _PreGame_pState->mpUnknown10[index].mSlots[i].mpObject->mUnknown2920 = PlayerDbGetPybt(&reader);
     }
     PlayerCursorClose(&reader);

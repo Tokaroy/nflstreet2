@@ -81,7 +81,7 @@ int PlayerGearColorsRead(Object_8008044C *pObject, unsigned char *p)
     return found;
 }
 
-int fn_80081E3C(Object_8008044C *pObject)
+int PlayerDbGetSkinTone(Object_8008044C *pObject)
 {
     return DbCursorGetInt(pObject, 0x494B5350);
 }

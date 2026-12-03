@@ -61,7 +61,7 @@ struct PsysPoolItem_t {
 extern "C" {
 extern unsigned char gParticleAnimTexFlag;
 
-int ReplayIsRecording(Type_803EA368 *p);
+int ReplayIsRecording(Replay_t *p);
 void ReplayReadPacked3(void *pStream, float *pValues, int bits, float scale);
 void ReplayReadPacked4(void *pStream, float *pValues, int bits, float scale);
 void ReplayWritePacked3(void *pStream, float *pValues, int bits, float scale);

@@ -136,7 +136,7 @@ void PlaModelQueueJewel(int, int);
 void PlayerDbGetNickname(Object_8008044C *, char *, int);
 void PlayerLookLoadBonuses(unsigned char, unsigned char, int);
 int PlayerDbGetPlex(Object_8008044C *);
-int fn_80081E3C(Object_8008044C *);
+int PlayerDbGetSkinTone(Object_8008044C *);
 int PlayerDbGetFaceId(Object_8008044C *);
 int PlayerDbGetEyebrows(Object_8008044C *);
 PlyrNameTag_t *PlyrNameTagNew(int);
@@ -831,7 +831,7 @@ int PlyrObjsCreatePlayers(int owner, int mode) {
       if (hasName)
         PlaTexCacheSetFace(init.mUnknown5A, name, 0);
       else
-        PlaTexCacheSetCapFace(init.mUnknown5A, fn_80081E3C(&object) + 1,
+        PlaTexCacheSetCapFace(init.mUnknown5A, PlayerDbGetSkinTone(&object) + 1,
                               PlayerDbGetFaceId(&object), PlayerDbGetEyebrows(&object), 0);
     }
     PlayerCursorClose(&object);

@@ -33,7 +33,7 @@ void MemCardFilesStoreChecksum(int, int);
 int PortraitAllocSlot(int, int);
 int PlayerDbGetHairStyle(Object_8008044C *);
 int PlayerDbGetPlht(Object_8008044C *);
-int fn_80081E3C(Object_8008044C *);
+int PlayerDbGetSkinTone(Object_8008044C *);
 int PlayerDbGetFaceId(Object_8008044C *);
 int PlayerDbGetEyebrows(Object_8008044C *);
 int PlayerDbGetPlex(Object_8008044C *);
@@ -330,7 +330,7 @@ void CreateTeamCopyStylePlayers(int index, int team, int rumt)
         PlayerDbSeekId(&object, ids[i], 0);
         int value6E = PlayerDbGetHairStyle(&object);
         int value6C = PlayerDbGetPlht(&object);
-        int value72 = fn_80081E3C(&object);
+        int value72 = PlayerDbGetSkinTone(&object);
         int value73 = PlayerDbGetFaceId(&object);
         int value74 = PlayerDbGetEyebrows(&object);
         int value76 = PlayerDbGetPlex(&object);

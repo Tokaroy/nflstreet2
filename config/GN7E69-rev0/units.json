@@ -8036,19 +8036,13 @@
     },
     {
       "source": "src/game/Replay.cpp",
-      "profile": "game_cpp_holdouts",
-      "evidence": "evidence.tsv unit row 0x8002B8F8-0x80030D50 (src/game/Replay.cpp), its exact function extents and data rows; linked with holdouts (owner ruling of 2026-11-20), each holdout keeping its original bytes.",
+      "profile": "game_cpp",
+      "evidence": "evidence.tsv unit row 0x8002B8F8-0x80030D50 (src/game/Replay.cpp), its exact function extents and data rows; every function is exact and the whole file is linked.",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x8002B8F8",
-          "end": "0x8002D060"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x8002D0AC",
           "end": "0x80030D50"
         },
         {
@@ -8082,16 +8076,130 @@
           "end": "0x80306620"
         }
       ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "ReplayIsShowing",
-            "evidence": "evidence.tsv source-form 0x8002D060-0x8002D0AC"
-          }
-        ],
-        "evidence": "merge notes of the pull request that links the file (x1 wave tracking table)"
-      },
       "link_roots": {
+        "symbols": [
+          "ReplayCamInit",
+          "ReplayCamUninit",
+          "ReplayCamUpdate",
+          "ReplayDebugWindowOpen",
+          "ReplayDebugWindowClose",
+          "ReplayDebugWindowIsOpen",
+          "ReplayDebugWindowToggle",
+          "ReplaySaveGameState",
+          "ReplayRestoreGameState",
+          "ReplayClear",
+          "ReplayStartRecording",
+          "ReplaySetBallIndex",
+          "ReplayStartRecordingStub",
+          "ReplayStopRecording",
+          "ReplayBufferFinish",
+          "ReplayRecordSkip",
+          "ReplayRecordUpdate",
+          "ReplayRecordFrame",
+          "ReplayGetCameraMode",
+          "ReplayHandlePlayRequest",
+          "ReplayCamInitDesc",
+          "ReplayEnterPlayback",
+          "ReplayUpdateAutoPlay",
+          "ReplayTriggerMarkEffect",
+          "ReplayReadFrame",
+          "ReplayExitPlayback",
+          "ReplayStepForward",
+          "ReplayStepBackward",
+          "ReplayCamProcessAuto",
+          "ReplayUpdateUserPlay",
+          "ReplayDirectorUpdate",
+          "ReplayCamProcess",
+          "ReplayHideGameIcons",
+          "ReplayDirectorEnter",
+          "ReplayTakeControllerInput",
+          "ReplayCamStart",
+          "ReplayShowGameIcons",
+          "ReplayDirectorExit",
+          "ReplayReleaseControllerInput",
+          "ReplayCamDestroy",
+          "ReplayRefreshFrame",
+          "ReplayCreate",
+          "ReplayDestroy",
+          "ReplayChannelsShutdown",
+          "ReplayHandleCommand",
+          "ReplayBufferReset",
+          "ReplayHandleControl",
+          "ReplayHandleInput",
+          "ReplaySetEndHere",
+          "ReplayPickScript",
+          "ReplayShotListClear",
+          "ReplayBuildShotList",
+          "ReplayShotListStart",
+          "ReplayCamHandleMenuInput",
+          "ReplayDirectorIsActive",
+          "ReplayDirectorHandleInput",
+          "ReplayCamHandleInput",
+          "ReplayUpdate",
+          "ReplayIsBufferFull",
+          "ReplayStartAutoPlayback",
+          "ReplayIsStepping",
+          "ReplayIsShowing",
+          "ReplayIsRecording",
+          "ReplayGetLength",
+          "ReplayGetPosition",
+          "ReplaySetSpeed",
+          "ReplayGetSpeed",
+          "ReplayGetStartFrame",
+          "ReplaySetPlayEnd",
+          "ReplayRequestExit",
+          "ReplaySeek",
+          "ReplayIsHalted",
+          "ReplayStopAndClear",
+          "ReplayIsSuspended",
+          "ReplaySetHoldFlag",
+          "ReplayDirectorUpdateFocus",
+          "ReplayShotListStartStub",
+          "ReplaySetEventMark",
+          "ReplayInitShotTimer",
+          "ReplayShotListAdd",
+          "ReplayEventDeltaY",
+          "ReplayTestConditions",
+          "ReplayFindScript",
+          "ReplayStartShot",
+          "ReplayShotListGetCurrent",
+          "ReplayShotListHasNext",
+          "ReplayShotListAdvance",
+          "ReplayGetScriptTable",
+          "ReplayCamCreate",
+          "ReplayCamSetBallHighlight",
+          "ReplayCamUpdateFocus",
+          "ReplayGetFocusPlayers",
+          "ReplayGetFrameBlend",
+          "ReplayCamGetMoveOffset",
+          "ReplayCamFindNearestObject",
+          "ReplayCamSetFieldMargins",
+          "ReplayCamComputeMaxDistance",
+          "ReplayCamApplyDistance",
+          "ReplayCamZoom",
+          "ReplayCamMoveCursor",
+          "ReplayCamRotate",
+          "ReplayCamPitch",
+          "ReplayCamAdjustHeight",
+          "ReplayCamPush",
+          "ReplayCamProcessStub",
+          "ReplayCamIsActive",
+          "ReplayBufferNextFrame",
+          "ReplayBufferWriteFrame",
+          "ReplayBufferGetFrames",
+          "ReplayReadFrameStub",
+          "ReplayReadPacked2",
+          "ReplayReadPacked3",
+          "ReplayReadPacked4",
+          "ReplayWritePacked2",
+          "ReplayWritePacked3",
+          "ReplayWritePacked4",
+          "ReplayRegisterChannel",
+          "ReplayBufferInit",
+          "ReplayChannelsInit",
+          "ReplaySetFocusPlayers",
+          "ReplayGetBallIndex"
+        ],
         "discarded": [
           "PrintPlayerDebugLine",
           "PrintDebugHelpLine",
@@ -8099,7 +8207,7 @@
           "SetFocusHeight",
           "_StrippedReplayMovieStart"
         ],
-        "evidence": "evidence.tsv linker rows of the file-static functions of src/game/Replay.cpp that the target linker discarded (comparisons.json discarded); only their pools remain"
+        "evidence": "evidence.tsv linker rows 0x8028A9F0-0x8028AB28, 0x8028ABE4-0x8028ABE8 and 0x8028AC24-0x8028AC28: the target keeps every listed function (the 121 global functions of 0x8002B8F8-0x80030D50); the file-static functions PrintPlayerDebugLine, PrintDebugHelpLine, GetHighlightedObject, SetFocusHeight and _StrippedReplayMovieStart have no code in the target, while their pools remain in its .rodata."
       }
     },
     {
@@ -10150,18 +10258,12 @@
     {
       "source": "src/game/DynObj.cpp",
       "profile": "game_cpp_holdouts",
-      "evidence": "evidence.tsv unit row 0x8004A2F4-0x80051E14 (src/game/DynObj.cpp), the exact .rodata (0x8028D7A0-0x8028DD70, its pools and the three class vtables), .data (0x802CFBCC-0x802D4B14, the big-object name and function tables and the skeleton cache), .sdata (0x803EA4D0-0x803EA53C), .bss (0x803084B8-0x80309CB4), .sbss (0x803EC7D0-0x803EC7E8), .ctors and .dtors words, each data object with its data row; linked with holdouts (owner ruling of 2026-11-20): 115 of 121 functions exact, the holdouts keep the original bytes.",
+      "evidence": "evidence.tsv unit row 0x8004A2F4-0x80051E14 (src/game/DynObj.cpp), the exact .rodata (0x8028D7A0-0x8028DD70, its pools and the three class vtables), .data (0x802CFBCC-0x802D4B14, the big-object name and function tables and the skeleton cache), .sdata (0x803EA4D0-0x803EA53C), .bss (0x803084B8-0x80309CB4), .sbss (0x803EC7D0-0x803EC7E8), .ctors and .dtors words, each data object with its data row; linked with holdouts (owner ruling of 2026-11-20): 119 of 121 functions exact, the holdouts keep the original bytes.",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x8004A2F4",
-          "end": "0x8004ABF4"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x8004AD3C",
           "end": "0x8004F754"
         },
         {
@@ -10222,10 +10324,6 @@
       "holdouts": {
         "functions": [
           {
-            "function": "BigObjAnimReplayBlend",
-            "evidence": "evidence.tsv source-form 0x8004ABF4-0x8004AD3C"
-          },
-          {
             "function": "PhysLoadObject",
             "evidence": "evidence.tsv source-form 0x8004F754-0x8004FF8C"
           },
@@ -10234,7 +10332,7 @@
             "evidence": "evidence.tsv source-form 0x800504EC-0x800508A0"
           }
         ],
-        "evidence": "fd1a merge notes (swarm fd1 tracking table) and the fd1 fix round (PR #1394): src/game/DynObj.cpp holds out the 6 functions listed here, each with its HOLDOUT: source-form row in evidence.tsv (16 until round 3 lane 2, PR #1451, made BigObjHitStatic, DynObjChildSpawn, DynObjParseRender and PhysUpdatePlayers exact and linked them; 12 until wave p1 lane b made PhysPushPlayer exact and linked it; 11 until wave k1 lane c made BigObjHit and BigObjEmitParticles exact and linked them; 9 until wave m1 lane b made BigObjParseSwapEvent, PhysAddCapsule and PhysAddPlayers exact and linked them)."
+        "evidence": "fd1a merge notes (swarm fd1 tracking table) and the fd1 fix round (PR #1394): src/game/DynObj.cpp holds out the functions listed here, each with its HOLDOUT: source-form row in evidence.tsv (16 until round 3 lane 2, PR #1451, made BigObjHitStatic, DynObjChildSpawn, DynObjParseRender and PhysUpdatePlayers exact and linked them; 12 until wave p1 lane b made PhysPushPlayer exact and linked it; 11 until wave k1 lane c made BigObjHit and BigObjEmitParticles exact and linked them; 9 until wave m1 lane b made BigObjParseSwapEvent, PhysAddCapsule and PhysAddPlayers exact and linked them; 3 until the close lanes of 2026-12-02 made BigObjAnimReplayBlend exact and linked it)."
       }
     },
     {

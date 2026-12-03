@@ -147,7 +147,7 @@ void PlayerDbReadHairColors(Object_8008044C *pObject, unsigned char *p);
 void PlayerGearColorsOpen(void);
 void PlayerGearColorsClose(void);
 int PlayerGearColorsRead(Object_8008044C *pObject, unsigned char *p);
-int fn_80081E3C(Object_8008044C *pObject);
+int PlayerDbGetSkinTone(Object_8008044C *pObject);
 int PlayerDbGetPickedFlag(Object_8008044C *pObject, int a);
 int PlayerDbGetFaceId(Object_8008044C *pObject);
 int PlayerDbGetEyebrows(Object_8008044C *pObject);
@@ -662,7 +662,7 @@ extern "C" void PlayerLookLoad(int index, int unused, int id, unsigned char flag
     }
     pRecord = &_PlayerLook_aLooks[index];
     PlayerDbGetNickname(&_PlayerLook_sPlayerCursor, pRecord->mName, 31);
-    pRecord->mUnknown72 = fn_80081E3C(&_PlayerLook_sPlayerCursor) + 1;
+    pRecord->mUnknown72 = PlayerDbGetSkinTone(&_PlayerLook_sPlayerCursor) + 1;
     pRecord->mUnknown73 = PlayerDbGetFaceId(&_PlayerLook_sPlayerCursor);
     pRecord->mUnknown74 = PlayerDbGetEyebrows(&_PlayerLook_sPlayerCursor);
     pRecord->mUnknown6C = PlayerDbGetPlht(&_PlayerLook_sPlayerCursor);

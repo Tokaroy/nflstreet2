@@ -92,7 +92,7 @@ int PlayerDbGetPjen(Object_8008044C *pObject);
 void PlayerDbSetPjen(Object_8008044C *pObject, int value);
 int PlayerDbGetRating(Object_8008044C *pObject, int index);
 void PlayerDbSetRating(Object_8008044C *pObject, int index, int value);
-int fn_80081E3C(Object_8008044C *pObject);
+int PlayerDbGetSkinTone(Object_8008044C *pObject);
 void PlayerDbSetFirstName(Object_8008044C *pObject, char *pBuffer, int size);
 void PlayerDbSetLastName(Object_8008044C *pObject, char *pBuffer, int size);
 int PlayerDbGetFaceId(Object_8008044C *pObject);
@@ -695,7 +695,7 @@ static void _CreatePlayerQueuePortrait(int id)
     entryId = PlayerDbGetPortraitId(&object);
     value6E = PlayerDbGetHairStyle(&object);
     value6C = PlayerDbGetPlht(&object);
-    value72 = fn_80081E3C(&object);
+    value72 = PlayerDbGetSkinTone(&object);
     value73 = PlayerDbGetFaceId(&object);
     value74 = PlayerDbGetEyebrows(&object);
     value76 = PlayerDbGetPlex(&object);
@@ -1585,7 +1585,7 @@ void CreatePlayerSkinOptionList::Enter(int a, int *pCount, int *pOut)
 
     if (type == 3) {
         *pCount = 12;
-        *pOut = fn_80081E3C(EditMenuGetPlayerCursor());
+        *pOut = PlayerDbGetSkinTone(EditMenuGetPlayerCursor());
     } else {
         DbCursor cursor;
         PlayerGear_t info;
@@ -1622,8 +1622,8 @@ int CreatePlayerSkinOptionList::Leave(int a, int b, void **pOut)
         }
     } else {
         if (type == 3) {
-            PlayerLookSetSkin(0, fn_80081E3C(EditMenuGetPlayerCursor()) + 1);
-            PlayerLookSetSkin(1, fn_80081E3C(EditMenuGetPlayerCursor()) + 1);
+            PlayerLookSetSkin(0, PlayerDbGetSkinTone(EditMenuGetPlayerCursor()) + 1);
+            PlayerLookSetSkin(1, PlayerDbGetSkinTone(EditMenuGetPlayerCursor()) + 1);
             FEPlyrLoadRequestReload(FEPlyrGetBackIndex(), 15);
             FEPlyrRequestSwap();
         } else {

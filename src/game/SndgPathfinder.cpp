@@ -3023,7 +3023,7 @@ extern "C" void SndgReplayReset(void)
 
 extern "C" void SndgReplayUpdate(int unknown)
 {
-    Type_803EA368 *p = gpReplay;
+    Replay_t *p = gpReplay;
     int rate;
     unsigned int i;
 
