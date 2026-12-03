@@ -1,9 +1,9 @@
-#ifndef GAME_LOOKUP_8012078C_H
-#define GAME_LOOKUP_8012078C_H
+#ifndef GAME_ASSIGNPURSUETABLE_H
+#define GAME_ASSIGNPURSUETABLE_H
 
 /* Eight-byte entry of the third array: a distance and the player index it
    belongs to (AssignPursueFillDistances). */
-struct Entry_8011FBE0 {
+struct AssignPursueDist_t {
     float mUnknown0;
     unsigned char mUnknown4;
 };
@@ -11,10 +11,10 @@ struct Entry_8011FBE0 {
 /* 24-byte state allocated through SyncStateRegister under the id 'purs'
    (AssignPursueInit) and returned by AssignPursueGet. Its four arrays each hold
    mUnknown16 elements. */
-struct Lookup_8012078C {
+struct AssignPursueTable_t {
     unsigned char *mpUnknown0;
     unsigned char *mpUnknown4;
-    Entry_8011FBE0 *mpUnknown8;
+    AssignPursueDist_t *mpUnknown8;
     int *mpUnknown12;
     short mUnknown16;
     unsigned char mUnknown18;
@@ -23,6 +23,6 @@ struct Lookup_8012078C {
     char mUnknown21[3];
 };
 
-extern "C" Lookup_8012078C *AssignPursueGet(void);
+extern "C" AssignPursueTable_t *AssignPursueGet(void);
 
 #endif

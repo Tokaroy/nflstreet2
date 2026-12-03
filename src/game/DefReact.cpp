@@ -149,7 +149,7 @@ extern "C" void PlyrTurnAnimSetRateFromSpeed(PlyrInfo_t *p, AnimStStateData_t *p
     }
 }
 
-extern "C" int PlyrTurnAnimKeyMatches(Key_80110630 *pA, Key_80110630 *pB)
+extern "C" int PlyrTurnAnimKeyMatches(PlyrAnimKey_t *pA, PlyrAnimKey_t *pB)
 {
     int result = pA->mUnknown0 == pB->mUnknown0;
 
@@ -554,7 +554,7 @@ extern "C" int DefReactCanReact(PlyrInfo_t *p, PlyrInfo_t *pTarget, PlyrInfo_t *
                            int index)
 {
     int result = 1;
-    DefReactCounts_t *pPairs = fn_8011F50C();
+    DefReactCounts_t *pPairs = AssignPlayInfoGetDefReactCounts();
 
     if (_DefReact_apTestFuncs[index] != 0) {
         result = _DefReact_apTestFuncs[index](p, pTarget, pOther, &pPairs[index]);
@@ -732,7 +732,7 @@ extern "C" void DefReactFreeCounts(DefReactCounts_t *pPairs)
 extern "C" void DefReactOnOffenseMove(int kind, PlyrInfo_t *pTarget, PlyrInfo_t *pOther)
 {
     unsigned char i = 0;
-    DefReactCounts_t *pPairs = fn_8011F50C();
+    DefReactCounts_t *pPairs = AssignPlayInfoGetDefReactCounts();
     int team = ScrmGetDefenseTeam();
     unsigned char level;
     unsigned int count;
@@ -816,7 +816,7 @@ extern "C" int DefReactUpdate(PlyrInfo_t *p, int a, int b)
 
 extern "C" void DefReactResetCounts(void)
 {
-    DefReactCounts_t *pPairs = fn_8011F50C();
+    DefReactCounts_t *pPairs = AssignPlayInfoGetDefReactCounts();
     int i;
 
     for (i = 10; i >= 0; i--) {

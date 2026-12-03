@@ -42,7 +42,7 @@ extern "C" int PlayerActionAnimDirectionPhase(AnimFileStateAnimList_t *pTable, i
 
 extern "C" void PlayerActionAnimReleasePitch(PlyrInfo_t *p, Ball_t *pBall, Record_800DB074 *pRecord)
 {
-    Record_8011F518 *pRecord8011F518 = AssignPlayInfoGetPassRecord();
+    AssignPassRecord_t *pRecord8011F518 = AssignPlayInfoGetPassRecord();
     pRecord8011F518->mUnknown8 = pRecord->mUnknown16;
     PlyrInfo_t *pOther = PlyrRefGetPlayer(&pRecord->mUnknown12);
     if (pOther) {
@@ -68,7 +68,7 @@ extern "C" void PlayerActionAnimAdjustToss(PlyrInfo_t *p, Ball_t *pBall, Record_
     if (ball.mZ <= joint.mZ - 0.15f) {
         return;
     }
-    Record_8011F4F8 *pRequest = AssignPlayInfoGetBallRelease(BallGetIndex(pBall));
+    AssignBallRelease_t *pRequest = AssignPlayInfoGetBallRelease(BallGetIndex(pBall));
     if (pRequest->mUnknownB != 1) {
         return;
     }
@@ -187,7 +187,7 @@ extern "C" void PlayerActionAnimTossUpdate(Record_800DB074 *pRecord, PlyrInfo_t 
                 p->mFlags &= ~0x3000;
                 pRecord->mUnknown0 = 0;
             }
-        } else if (!fn_80106618(p)) {
+        } else if (!AssignIsBallHandActive(p)) {
             pRecord->mUnknown0 = 0;
         } else {
             Vec3_t pos;
@@ -220,7 +220,7 @@ extern "C" void PlayerActionAnimPitchUpdate(Record_800DB074 *pRecord, PlyrInfo_t
                     PlayerActionAnimReleasePitch(p, pBall, pRecord);
                     p->mFlags &= ~0x3000;
                     pRecord->mUnknown1 = 0;
-                } else if (!fn_80106618(p)) {
+                } else if (!AssignIsBallHandActive(p)) {
                     pRecord->mUnknown1 = 0;
                 }
                 if (AnimStGetCurrentState(p->mpUnknown792) == 234) {

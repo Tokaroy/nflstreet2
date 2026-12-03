@@ -205,7 +205,7 @@ struct Block_800C8330 {
 };
 
 /* Three bytes at +1008, compared field by field by AssignMoveKeyMatches. */
-struct Key_80110630 {
+struct PlyrAnimKey_t {
     unsigned char mUnknown0;
     unsigned char mUnknown1;
     unsigned char mUnknown2;
@@ -246,10 +246,10 @@ struct State_80039F5C {
 
 /* Object that +3092 points to; its layout is declared where it is read. */
 struct Object_800EA284;
-/* Block at player +1072 (Block_8011E240 +40), passed to AssignEngageResetScales. +52 is
-   a halfword counter (fn_8011E884, fn_8011E88C, AssignEngageSysTick); +40, +44 and +48
+/* Block at player +1072 (PlyrEngageBlock_t +40), passed to AssignEngageResetScales. +52 is
+   a halfword counter (AssignEngageSetShedDelay, AssignEngageIsShedDelayed, AssignEngageSysTick); +40, +44 and +48
    are reset to 1.0f by AssignEngageResetScales. The byte at +54 is player +1126. */
-struct Block_8011DBC8 {
+struct PlyrEngageScales_t {
     char mUnknown0[40];
     float mUnknown40;
     float mUnknown44;
@@ -265,7 +265,7 @@ struct Block_8011DBC8 {
    mUnknown1032-mUnknown1139 members; this view declares the bytes the
    block-relative code accesses and leaves the others opaque. +102 is the
    signed view of player +1134 (lha at 0x8011DB2C, extsh at 0x8011DB54). */
-struct Block_8011E240 {
+struct PlyrEngageBlock_t {
     int mUnknown0;
     int mUnknown4;
     int mUnknown8;
@@ -419,14 +419,14 @@ struct PlyrInfo_t {
     union {
         int mUnknown1008Word;
         struct {
-            Key_80110630 mUnknown1008;
+            PlyrAnimKey_t mUnknown1008;
             unsigned char mUnknown1011;
         };
     };
     unsigned char mUnknown1012[4];
     float mUnknown1016[2];
     float mUnknown1024[2];
-    /* The 108 bytes at +1032, read field by field and as Block_8011E240. */
+    /* The 108 bytes at +1032, read field by field and as PlyrEngageBlock_t. */
     union {
         struct {
             int mUnknown1032;
@@ -438,7 +438,7 @@ struct PlyrInfo_t {
             char mUnknown1056[8];
             short mUnknown1064;
             char mUnknown1066[6];
-            Block_8011DBC8 mUnknown1072;
+            PlyrEngageScales_t mUnknown1072;
             char mUnknown1128[6];
             unsigned short mUnknown1134;
             unsigned char mUnknown1136;
@@ -446,7 +446,7 @@ struct PlyrInfo_t {
             unsigned char mUnknown1138;
             unsigned char mUnknown1139;
         };
-        Block_8011E240 mBlock1032;
+        PlyrEngageBlock_t mBlock1032;
     };
     Target_800A3E84 mTarget;
     union {

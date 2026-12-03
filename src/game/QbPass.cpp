@@ -7,8 +7,8 @@
 #include <string.h>
 
 #include "engine/animchan.h"
-#include "game/Queue_800EFE0C.h"
-#include "game/Directions_8012430C.h"
+#include "game/PlyrStateQueueInfo.h"
+#include "game/AssignDirCosts.h"
 #include "game/ScrmGetBallSpot.h"
 #include "game/PlyrInfo.h"
 #include "game/PlyrStateMsg.h"
@@ -67,7 +67,7 @@ void PassIconObjSetEnabled(int);
 void PlyrCtrlFlagCarrierInput(PlyrInfo_t *);
 
 int PlyrTryQueueMsg62(PlyrInfo_t *, int, short);
-void AssignDirEvaluate(Directions_8012430C *, int, PlyrInfo_t *);
+void AssignDirEvaluate(AssignDirCosts_t *, int, PlyrInfo_t *);
 int MathAngleDiff(int, int);
 unsigned char QbPassRateReceiver(PlyrInfo_t *, PlyrInfo_t *, int *, int, unsigned char *, unsigned char *);
 int ScrmGetDown(void);
@@ -78,7 +78,7 @@ void Vec2FromAngle(Vec2_t *, int, float);
 void PlyrRunLegEncode(PlyrStateMsg_t *, void *, void *);
 void PlyrStateQueuePush(int, State_80039F5C *, PlyrStateMsg_t *, PlyrInfo_t *);
 void Vec2Sub(void *, void *, void *);
-int fn_80104688(PlyrInfo_t *);
+int AssignPassPickStyleMove(PlyrInfo_t *);
 void PlyrBallReleaseStart(PlyrInfo_t *, int, int, int, int);
 int QbPassHoldOrRun(PlyrInfo_t *, float *, float *, unsigned char *);
 void PlayerActionAnimSteerPassReady(PlyrInfo_t *, int, float);
@@ -96,7 +96,7 @@ int MathArcTan2(float, float);
 void SndgSpchSetPlayFlags(int);
 unsigned int GameSkillGetTeamLevel(int);
 PlyrInfo_t *AssignFindNearestFreeInLane(PlyrInfo_t *, int, float *, int, float, int, float);
-float fn_80124FE0(PlyrInfo_t *, int);
+float AssignDirGetLowestCost(PlyrInfo_t *, int);
 float AssignDirGetRankedCost(PlyrInfo_t *, int, int);
 float ScrmGetLineToGain(void);
 int ScrmGetTeamScore(int);
@@ -157,7 +157,7 @@ void QbPassScoreDirections(PlyrInfo_t *p, float *values)
 
 void QbPassCheckSpeech(PlyrInfo_t *p)
 {
-    float a = fn_80124FE0(p, 3);
+    float a = AssignDirGetLowestCost(p, 3);
     float b = AssignDirGetRankedCost(p, 3, 1);
     if (a > 7.0f || (!(a <= 5.0f) && !(b <= 5.0f)))
         SndgSpchSetPlayFlags(16);
@@ -350,7 +350,7 @@ int QbPassEnter(PlyrInfo_t *player) {
 int QbPassUpdate(PlyrInfo_t *player) {
     PlyrStateMsg_t message;
     int i;
-    Directions_8012430C values;
+    AssignDirCosts_t values;
     unsigned char indices[3];
     unsigned char action = 20;
     float *weights = 0;
@@ -553,7 +553,7 @@ int QbPassUpdate(PlyrInfo_t *player) {
                         Vec2Magnitude(&diff);
                         if (TutorialIsActive())
                             action = 5;
-                        PlyrBallReleaseStart(player, 0, selected->mIdBytes[1], action, fn_80104688(player));
+                        PlyrBallReleaseStart(player, 0, selected->mIdBytes[1], action, AssignPassPickStyleMove(player));
                         return 1;
                     }
                 } else if (QbPassHoldOrRun(player, weights, values.mCost, indices))

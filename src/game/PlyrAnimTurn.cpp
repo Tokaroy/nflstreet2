@@ -28,7 +28,7 @@ void OSReport(const char *pMsg, ...);
 unsigned char PlyrBallHandFromAnim(PlyrInfo_t *p, unsigned short id);
 void PlyrAnimTurnComputeStep(PlyrInfo_t *p, AnimStStateData_t *pBlock);
 void PlyrTackleAimAtCarrier(PlyrInfo_t *p, PlyrPursuitState_t *pState);
-int PlayerAnimTablePickRandomBest(AnimFileStateAnimList_t *pTable, Key_80110630 *pKey);
+int PlayerAnimTablePickRandomBest(AnimFileStateAnimList_t *pTable, PlyrAnimKey_t *pKey);
 int TurboTrySpend(PlyrInfo_t *p, int kind, int apply);
 float PlayerGetActionScale(int kind, PlyrInfo_t *p);
 void AnimMomentumInit(AnimMomentum_t *p, AnimMomentumActor_t *pOther, int entry);

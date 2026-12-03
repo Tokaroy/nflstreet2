@@ -16,7 +16,7 @@
 #include <math.h>
 #include "game/PlayBookGetPlay.h"
 #include "game/PlyrStateQueueFind.h"
-#include "game/State_803EB098.h"
+#include "game/AssignPlayInfo.h"
 #include "game/PlayArtState.h"
 #include "game/PlayArtPlayer.h"
 #include "game/DbQueryTable.h"
@@ -226,7 +226,7 @@ int ScrmGetOffenseTeam(void);
 unsigned int ScrmGetTeamPlayerCount(int);
 int ScrmGetActivePlayerCount(int);
 PlayBookFormation_t *PlayBookGetFormation(int);
-Record_8011F4E0 *AssignPlayInfoGetCover(void);
+AssignPlayCover_t *AssignPlayInfoGetCover(void);
 PlyrStateMsg_t *HotRtGetPlayerMessages(PlyrInfo_t *);
 void HotRtApplyMessages(PlyrInfo_t *, PlyrStateMsg_t *);
 void PlyrStateMirrorMessage(int, PlyrStateMsg_t *);
@@ -261,7 +261,7 @@ void PlayAlignIssueTeamRoutes(PlayBookFormation_t *object, PlayBookPlay_t *recor
 void PlayAlignIssuePlayerRoute(PlayBookPlay_t *record, PlyrInfo_t *p, int remap)
 {
     short count = 0;
-    Record_8011F4E0 *info = AssignPlayInfoGetCover();
+    AssignPlayCover_t *info = AssignPlayInfoGetCover();
     int kind = p->mUnknown2914;
     PlayBookPlay_t *play = record;
     if (info->mUnknown6 && (unsigned int)(kind - 17) <= 1) remap = !remap;

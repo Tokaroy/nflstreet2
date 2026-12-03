@@ -2,7 +2,7 @@
 #define GAME_OPTION_RUN_CONTROL_H
 
 #include "game/PlyrInfo.h"
-#include "game/Directions_8012430C.h"
+#include "game/AssignDirCosts.h"
 
 /* Eight bytes at +56 of OptionRunControl_t, passed to CarrierRunTryMoves as one
    block. */
@@ -18,7 +18,7 @@ struct OptionRunMove_t {
 
 struct OptionRunControl_t {
     int mUnknown0;
-    Directions_8012430C mValues;
+    AssignDirCosts_t mValues;
     float mUnknown36;
     float mUnknown40;
     int mUnknown44;

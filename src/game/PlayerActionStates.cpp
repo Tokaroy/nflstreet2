@@ -825,7 +825,7 @@ extern "C" void PlayerActionAlignDefender(PlyrInfo_t *p)
     FieldPoint_t marked;
     marked.mY = 0.0f;
     marked.mX = 0.0f;
-    Record_8011F4E0 *pTactics = AssignPlayInfoGetCover();
+    AssignPlayCover_t *pTactics = AssignPlayInfoGetCover();
     FieldPoint_t goal;
     goal = ScrmGetTeamSetupSpot(p->mIdBytes[2]);
     PlyrInfo_t *pLeft = 0, *pMarked = 0, *pSpecial = 0, *pRight = 0;
@@ -1071,7 +1071,7 @@ extern "C" void PlayerActionGetAlignSpot(PlyrInfo_t *p, FieldPoint_t *pOut, int 
                     if (!(pOut->mX <= -4.0f)) pOut->mY += 1.5f;
                 }
             } else {
-                fn_800FE03C(p, pOut);
+                AssignGetLineUpSpot(p, pOut);
             }
         }
     } else if (pBlock->mUnknown49 && DefCoverIsAlignHeld() && ScrmOffenseAnyPlaced()) {

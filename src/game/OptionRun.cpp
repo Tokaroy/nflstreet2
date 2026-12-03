@@ -29,19 +29,19 @@ void PlayerMoveBegin(PlyrInfo_t *p, int a, int b);
 void PlyrStateQueuePush(int a, State_80039F5C *pState, PlyrStateMsg_t *pMessage, PlyrInfo_t *p);
 int PitchIsTargetValid(PlyrInfo_t *p, PlyrInfo_t *pTarget, int kind);
 int PitchIsLaneClear(PlyrInfo_t *p, PlyrInfo_t *pTarget, int kind);
-int fn_801067D8(PlyrInfo_t *p);
+int AssignIsDefenseConeOpen(PlyrInfo_t *p);
 int PlyrTryQueueMsg62(PlyrInfo_t *p, int a, short b);
 void AssignEngageStart(PlyrInfo_t *p, PlyrInfo_t *pOther, int a, int b);
 void AssignEngageSetMode(PlyrInfo_t *p, int a);
 void AssignPlayInfoSetSpotIndex(int a);
 int AssignGapGetHeading(PlyrInfo_t *p, int angle);
-void AssignDirEvaluate(Directions_8012430C *pOut, int kind, PlyrInfo_t *p);
-unsigned char AssignDirGetBestOctant(Directions_8012430C *pValues, int angle);
+void AssignDirEvaluate(AssignDirCosts_t *pOut, int kind, PlyrInfo_t *p);
+unsigned char AssignDirGetBestOctant(AssignDirCosts_t *pValues, int angle);
 PlyrInfo_t *AssignFindNearestPlayer(PlyrInfo_t *p, int team, unsigned char a, unsigned char count, float *pOut, int b);
 PlyrInfo_t *AssignFindNearestInCone(PlyrInfo_t *p, int team, unsigned char a, unsigned char count, int angle, float *pOut, int b);
 int AssignIsLaneClear(PlyrInfo_t *p, PlyrInfo_t *pOther, PlyrInfo_t **pOut);
 float AssignDirGetTotalCost(PlyrInfo_t *p, int kind);
-int AssignDirGetBestHeading(Directions_8012430C *pValues);
+int AssignDirGetBestHeading(AssignDirCosts_t *pValues);
 void CamGameSetModeAll(int a);
 void PassIconsShow(int mode);
 PlayBookFormation_t *PlayBookGetFormation(int team);
@@ -118,7 +118,7 @@ extern "C" int OptionRunIsWide(PlyrInfo_t *p, int a, int b)
     return result;
 }
 
-extern "C" void OptionRunScoreDirections(PlyrInfo_t *p, int index, int side, Directions_8012430C *pValues)
+extern "C" void OptionRunScoreDirections(PlyrInfo_t *p, int index, int side, AssignDirCosts_t *pValues)
 {
     float *pA = 0;
     float *pB = 0;
@@ -280,7 +280,7 @@ extern "C" int OptionRunThrow(PlyrInfo_t *p, int kind, int arg)
     return result;
 }
 
-extern "C" void OptionRunSteerCarrier(PlyrInfo_t *p, Directions_8012430C *pValues, OptionRunControl_t *pControl)
+extern "C" void OptionRunSteerCarrier(PlyrInfo_t *p, AssignDirCosts_t *pValues, OptionRunControl_t *pControl)
 {
     int angle;
 
@@ -311,7 +311,7 @@ extern "C" void OptionRunSteerCarrier(PlyrInfo_t *p, Directions_8012430C *pValue
     CarrierRunTryMoves(p, 0, &pControl->mUnknown56);
 }
 
-extern "C" void OptionRunSteerTrailer(PlyrInfo_t *p, Directions_8012430C *pValues, OptionRunControl_t *pControl)
+extern "C" void OptionRunSteerTrailer(PlyrInfo_t *p, AssignDirCosts_t *pValues, OptionRunControl_t *pControl)
 {
     pControl->mUnknown44 = AssignDirGetBestOctant(pValues, -1) << 21;
     pControl->mUnknown40 = 0.72f;
@@ -472,7 +472,7 @@ extern "C" int OptionRunUpdate(PlyrInfo_t *p)
             OptionRunThrow(p, 10, 0);
             break;
         case 2:
-            if (OptionRunThrow(p, 9, fn_801067D8(p))) {
+            if (OptionRunThrow(p, 9, AssignIsDefenseConeOpen(p))) {
                 break;
             }
         case 0:

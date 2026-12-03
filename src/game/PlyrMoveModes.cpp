@@ -74,7 +74,7 @@ void PlyrMoveModeEngage(PlyrInfo_t *pObject)
     Motion_t *pMotion = &pObject->mMotion;
     PlyrInfo_t *pTarget = PlyrRefGetPlayer(&pObject->mUnknown1036);
     PlyrMoveCmd_t *pControl = &pObject->mUnknown528;
-    Block_8011E240 *pBlock = &pObject->mBlock1032;
+    PlyrEngageBlock_t *pBlock = &pObject->mBlock1032;
     FieldPoint_t delta;
     int angle;
     float distance;

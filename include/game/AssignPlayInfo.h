@@ -1,13 +1,13 @@
-#ifndef GAME_STATE_803EB098_H
-#define GAME_STATE_803EB098_H
+#ifndef GAME_ASSIGNPLAYINFO_H
+#define GAME_ASSIGNPLAYINFO_H
 
-#include "game/Record_8011F518.h"
-#include "game/Record_8011F4F8.h"
+#include "game/AssignPassRecord.h"
+#include "game/AssignBallRelease.h"
 
-/* Record at State_803EB098 +8, whose address AssignPlayInfoGetCover returns. The
+/* Record at AssignPlayInfo_t +8, whose address AssignPlayInfoGetCover returns. The
    48-byte span is the one AssignPlayInfoSyncCompare compares as a unit (li r5,48 at
    0x8011F008); inside it only the accessed fields are declared. */
-struct Record_8011F4E0 {
+struct AssignPlayCover_t {
     short mUnknown0;
     unsigned short mUnknown2;
     unsigned char mUnknown4;
@@ -26,18 +26,18 @@ struct Record_8011F4E0 {
 
 /* State allocated through SyncStateRegister under the id 'pinf' (AssignPlayInfoInit):
    576 bytes followed by mUnknown572 records of 32 bytes. */
-struct State_803EB098 {
+struct AssignPlayInfo_t {
     float mUnknown0;
     unsigned char mUnknown4;
     unsigned char mUnknown5;
     unsigned char mUnknown6[2];
-    Record_8011F4E0 mUnknown8;
+    AssignPlayCover_t mUnknown8;
     char mUnknown56[456];
-    Record_8011F518 mUnknown512;
+    AssignPassRecord_t mUnknown512;
     char mUnknown528[44];
     unsigned char mUnknown572;
     char mUnknown573[3];
-    Record_8011F4F8 mUnknown576[1];
+    AssignBallRelease_t mUnknown576[1];
 };
 
 #endif

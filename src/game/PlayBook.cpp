@@ -758,7 +758,7 @@ extern "C" {
 int MiniGameGetType(void);
 void PlayBookLoadCurrentPlay(int team);
 void AssignCoverReset(void);
-void fn_8011F3A8(void);
+void AssignPlayInfoInitSpot(void);
 void PlayRealignTeam(int team);
 int ScrmGetOffenseTeam(void);
 int ScrmGetDefenseTeam(void);
@@ -796,7 +796,7 @@ void PlayCallApplyPlay(int team, int value)
     if (value & 0x8000) {
         PlayBookLoadCurrentPlay(team);
         AssignCoverReset();
-        fn_8011F3A8();
+        AssignPlayInfoInitSpot();
         PlayRealignTeam(team);
         if (team == ScrmGetOffenseTeam())
             PlayMotionReset();
@@ -2254,13 +2254,13 @@ static unsigned char _PlayRoute_bTurn = 10;
 
 extern "C" {
 extern unsigned char gGameTextPlayArtShift;
-State_8011F4EC *fn_8011F4EC(void);
+State_8011F4EC *AssignPlayInfoGetDefCoverData(void);
 void Vec2FromAngle(FieldPoint_t *pOut, int angle, float magnitude);
 int MathArcTan2(float y, float x);
 
 void PlayBookGetZoneCenter(int zone, FieldPoint_t *pOut)
 {
-    Box_8009E674 *pBox = &fn_8011F4EC()->mUnknown18[zone];
+    Box_8009E674 *pBox = &AssignPlayInfoGetDefCoverData()->mUnknown18[zone];
 
     pOut->mX = (pBox->mUnknown8 + pBox->mUnknownC) * 0.5f - 0.5f;
     pOut->mY = (pBox->mUnknown0 + pBox->mUnknown4) * 0.5f;
@@ -2331,7 +2331,7 @@ void PlayBookRouteAddStep(unsigned char *pArgs, PlayRoute_t *pRoute)
 void PlayBookRouteAddZoneStep(unsigned char *pArgs, PlayRoute_t *pRoute)
 {
     PlayRouteCmd_t cmd;
-    Box_8009E674 *pBox = &fn_8011F4EC()->mUnknown18[pArgs[0]];
+    Box_8009E674 *pBox = &AssignPlayInfoGetDefCoverData()->mUnknown18[pArgs[0]];
     FieldPoint_t center;
 
     *(int *)&cmd = 0;

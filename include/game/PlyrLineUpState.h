@@ -16,12 +16,12 @@ struct PlyrLineUpState_t {
     unsigned char mUnknown53;
 };
 
-struct State_800FF7A8 {
+struct PlyrLinemanSetState_t {
     int mUnknown0;
     unsigned char mUnknown4;
 };
 
-struct State_800FFDFC {
+struct PlyrEscortState_t {
     unsigned char mUnknown0;
     char mUnknown1[3];
     float mUnknown4;

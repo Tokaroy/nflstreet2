@@ -1,9 +1,9 @@
-#ifndef GAME_BLOCK_803EB028_H
-#define GAME_BLOCK_803EB028_H
+#ifndef GAME_ASSIGNENGAGESYS_H
+#define GAME_ASSIGNENGAGESYS_H
 
 /* 92-byte state allocated through SyncStateRegister under the id 'blck'
    (AssignEngageSysInit). */
-struct Block_803EB028 {
+struct AssignEngageSys_t {
     int mUnknown0;
     char mUnknown4[80];
     unsigned int mUnknown84;

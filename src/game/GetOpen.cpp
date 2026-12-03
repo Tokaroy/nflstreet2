@@ -10,7 +10,7 @@
 #include "game/PlyrInfo.h"
 #include "game/AnimMomentumActor.h"
 #include "game/ScrmPlayResult.h"
-#include "game/Plan_80121264.h"
+#include "game/AssignGapPlan.h"
 #include "game/AnimFileStateAnimList.h"
 #include "game/AudmonEvent.h"
 #include "game/ReplayEvent.h"
@@ -47,7 +47,7 @@ float ScrmGetEndLineY(void);
 float PlyrMoveGetRatedSpeed(PlyrInfo_t *p, float a, float b);
 void Vec2FromAngle(FieldPoint_t *pOut, int angle, float length);
 void PlyrResetAnimKeys(PlyrInfo_t *p);
-int fn_80112928(PlyrInfo_t *p);
+int PlyrChaseBallTryStart(PlyrInfo_t *p);
 int ScrmGetOffenseTeam(void);
 int ScrmTestPlayFlag(int a);
 extern float gPlyrMoveFwdSpeed;
@@ -394,7 +394,7 @@ extern "C" int GetOpenUpdate(PlyrInfo_t *p)
     if (!(p->mFlags & 0x4000)) {
         if (--state->mUnknown28 < 0) {
             state->mUnknown28 = (int)((float)(int)((1.0f - (float)p->mRatings[3] * (1.0f / 255.0f)) * 5.0f) + 2.0f);
-            if (fn_80112928(p)) {
+            if (PlyrChaseBallTryStart(p)) {
                 return 1;
             }
         }
@@ -486,7 +486,7 @@ extern "C" int GetOpenUpdate(PlyrInfo_t *p)
                 p->mUnknown512.mUnknown0 = speed;
             }
         }
-    } else if (fn_80112928(p)) {
+    } else if (PlyrChaseBallTryStart(p)) {
         return 1;
     }
     return 0;

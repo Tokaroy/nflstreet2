@@ -17,7 +17,7 @@ extern "C" void DefCoverInterruptPlayer(PlyrInfo_t *p)
 extern "C" void DefCoverInitReceivers(void)
 {
     int team = ScrmGetOffenseTeam();
-    State_8011F4EC *p = fn_8011F4EC();
+    State_8011F4EC *p = AssignPlayInfoGetDefCoverData();
     unsigned char i;
 
     p->mUnknown198 = 3;
@@ -38,7 +38,7 @@ extern "C" void DefCoverFlipFormation(int flag)
     unsigned char team;
     PlayBookFormation_t *pObject;
 
-    fn_8011F4EC();
+    AssignPlayInfoGetDefCoverData();
     team = ScrmGetDefenseTeam();
     pObject = PlayBookGetFormation(team);
     pObject->mUnknown8.mUnknownF ^= 1;
@@ -130,7 +130,7 @@ extern "C" int DefCoverShouldSwitchMark(PlyrInfo_t *p, PlyrInfo_t *pOther)
 
 extern "C" void DefCoverPreSnapInit(void)
 {
-    State_8011F4EC *p = fn_8011F4EC();
+    State_8011F4EC *p = AssignPlayInfoGetDefCoverData();
 
     if (SyncRandGetRange(0, 100) < 75) {
         p->mUnknown1C5 = 1;
@@ -145,7 +145,7 @@ extern "C" void DefCoverPreSnapInit(void)
 
 extern "C" void DefCoverSetupFormation(int flag)
 {
-    State_8011F4EC *p = fn_8011F4EC();
+    State_8011F4EC *p = AssignPlayInfoGetDefCoverData();
     int team;
     PlayBookFormation_t *pObject;
     PlayBookFormation_t *pOther;
@@ -180,11 +180,11 @@ extern "C" void DefCoverSetupFormation(int flag)
 
 extern "C" void DefCoverRefreshStrongSide(void)
 {
-    State_8011F4EC *p = fn_8011F4EC();
+    State_8011F4EC *p = AssignPlayInfoGetDefCoverData();
     int team;
 
-    fn_800FAD2C();
-    fn_800FAECC(0);
+    AssignCoverInitSlots();
+    AssignCoverAssignSlots(0);
     team = ScrmGetDefenseTeam();
     if ((PlayBookGetFormation((unsigned char)team)->mUnknown8.mUnknown14 & 1) && (PlayBookGetPlay((unsigned char)team)->mUnknown18 & 1)
         && PlyrCtrlGetTeamPad(team) == 0xFF) {
@@ -204,7 +204,7 @@ extern "C" void DefCoverRefreshStrongSide(void)
 
 extern "C" void DefCoverStartPlay(void)
 {
-    State_8011F4EC *p = fn_8011F4EC();
+    State_8011F4EC *p = AssignPlayInfoGetDefCoverData();
 
     DefCoverInitReceivers();
     p->mUnknown1A2 = 0;
@@ -215,7 +215,7 @@ extern "C" void DefCoverStartPlay(void)
 
 extern "C" void DefCoverUpdate(void)
 {
-    State_8011F4EC *p = fn_8011F4EC();
+    State_8011F4EC *p = AssignPlayInfoGetDefCoverData();
 
     DefCoverSortReceivers();
     p->mUnknown14--;
@@ -249,7 +249,7 @@ extern "C" int DefCoverGetBallSituation(PlyrInfo_t *p)
                 pTarget = PlyrRefGetPlayer(&p->mUnknown1036);
                 if (pTarget != 0 && (pTarget->mUnknown1052 == 2 || pTarget->mUnknown1052 == 3)) {
                     unsigned int limit = GameSkillGetTargetReactFrames(p->mIdBytes[2]);
-                    Lookup_8012078C *pLookup = AssignPursueGet();
+                    AssignPursueTable_t *pLookup = AssignPursueGet();
 
                     if (pLookup->mpUnknown4[0] != p->mIdBytes[1] && pLookup->mpUnknown4[1] != p->mIdBytes[1]) {
                         int kind = pLookup->mpUnknown12[p->mIdBytes[1]];
@@ -356,7 +356,7 @@ extern "C" void DefCoverResetDefenders(void)
 
 extern "C" void DefCoverSortReceivers(void)
 {
-    State_8011F4EC *p = fn_8011F4EC();
+    State_8011F4EC *p = AssignPlayInfoGetDefCoverData();
     int team = ScrmGetOffenseTeam();
 
     if (AssignPlayHasSlots() == 1) {
@@ -389,7 +389,7 @@ extern "C" void DefCoverSortReceivers(void)
 
 extern "C" void DefCoverBuildZones(void)
 {
-    State_8011F4EC *p = fn_8011F4EC();
+    State_8011F4EC *p = AssignPlayInfoGetDefCoverData();
     Box_8009E674 *pBoxes;
     Vec3_t pos;
     FieldPoint_t ball;
@@ -446,19 +446,19 @@ extern "C" void DefCoverBuildZones(void)
 
 extern "C" int DefCoverGetMode(void)
 {
-    return fn_8011F4EC()->mUnknown0;
+    return AssignPlayInfoGetDefCoverData()->mUnknown0;
 }
 
 extern "C" int DefCoverGetStrongSide(void)
 {
-    return fn_8011F4EC()->mUnknown1A8;
+    return AssignPlayInfoGetDefCoverData()->mUnknown1A8;
 }
 
 /* Centre of zone box index of the play state; boxes 14-23 take their depth
    halfway between the box edge and the spot ScrmGetBallSpot returns. */
 extern "C" void DefCoverGetZoneCenter(PlyrInfo_t *p, int index, FieldPoint_t *pOut)
 {
-    State_8011F4EC *pState = fn_8011F4EC();
+    State_8011F4EC *pState = AssignPlayInfoGetDefCoverData();
     Box_8009E674 *pBox = &pState->mUnknown18[index];
 
     pOut->mX = (pBox->mUnknown8 + pBox->mUnknownC) * 0.5f;
@@ -475,9 +475,9 @@ extern "C" void DefCoverGetZoneCenter(PlyrInfo_t *p, int index, FieldPoint_t *pO
    at least 4 past ScrmGetBallSpot's depth. Returns the new count. */
 extern "C" unsigned char DefCoverFindZoneReceivers(PlyrInfo_t *p, unsigned int index)
 {
-    State_8011F4EC *pState = fn_8011F4EC();
+    State_8011F4EC *pState = AssignPlayInfoGetDefCoverData();
     float depth = ScrmGetBallSpot().mY;
-    Box_8009E674 *pBox = &fn_8011F4EC()->mUnknown18[index];
+    Box_8009E674 *pBox = &AssignPlayInfoGetDefCoverData()->mUnknown18[index];
     Box_8009E674 box;
     unsigned char i;
     int team;
@@ -523,7 +523,7 @@ extern "C" PlyrInfo_t *DefCoverGetZoneReceiverByDepth(unsigned int index, FieldP
     if (pOut != 0) {
         pOut->mX = pOut->mY = 0.0f;
     }
-    pState = fn_8011F4EC();
+    pState = AssignPlayInfoGetDefCoverData();
     if (index < pState->mUnknown1A3) {
         int team = ScrmGetOffenseTeam();
 
@@ -566,7 +566,7 @@ extern "C" PlyrInfo_t *DefCoverGetZoneReceiverByDepth(unsigned int index, FieldP
 
 extern "C" PlyrInfo_t *DefCoverGetZoneReceiverBySide(unsigned int index, int side, FieldPoint_t *pOut)
 {
-    State_8011F4EC *pState = fn_8011F4EC();
+    State_8011F4EC *pState = AssignPlayInfoGetDefCoverData();
     PlyrInfo_t *p;
     int team;
     int n;
@@ -621,7 +621,7 @@ extern "C" PlyrInfo_t *DefCoverGetZoneReceiverBySide(unsigned int index, int sid
 
 extern "C" int DefCoverIsZoneReceiver(PlyrInfo_t *p)
 {
-    State_8011F4EC *pState = fn_8011F4EC();
+    State_8011F4EC *pState = AssignPlayInfoGetDefCoverData();
     unsigned char id = p->mIdBytes[1];
     unsigned char i;
 
@@ -635,7 +635,7 @@ extern "C" int DefCoverIsZoneReceiver(PlyrInfo_t *p)
 
 extern "C" int DefCoverGetZoneSideline(int index)
 {
-    Entry_8011F4EC *pEntry = &fn_8011F4EC()->mUnknown18[index];
+    Entry_8011F4EC *pEntry = &AssignPlayInfoGetDefCoverData()->mUnknown18[index];
 
     if (pEntry->mUnknown8 != -ScrmGetSidelineX()) {
         return pEntry->mUnknownC == ScrmGetSidelineX();
@@ -844,7 +844,7 @@ extern "C" int DefCoverIsLinebackerMatchup(void)
 
 extern "C" int DefCoverIsAlignHeld(void)
 {
-    return fn_8011F4EC()->mUnknown10;
+    return AssignPlayInfoGetDefCoverData()->mUnknown10;
 }
 
 extern "C" int DefCoverFindSwitchReceiver(PlyrInfo_t *p, PlyrInfo_t **ppOut)
@@ -871,7 +871,7 @@ extern "C" int DefCoverFindSwitchReceiver(PlyrInfo_t *p, PlyrInfo_t **ppOut)
             if (PlyrStateQueueFind(0, pOther->mpState, 21, 0xFFFF) == 0xFFFF) {
                 continue;
             }
-            if (fn_800FB9D4(pOther)) {
+            if (AssignFindNearestCoverDefender(pOther)) {
                 continue;
             }
             index = PlyrStateQueueFind(0, p->mpState, 22, 0xFFFF);

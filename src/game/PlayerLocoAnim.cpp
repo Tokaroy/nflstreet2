@@ -45,7 +45,7 @@ int PlayerLocoSelectBlendSet(PlyrInfo_t *p, AnimStStateData_t *block, unsigned c
 void PlayerLocoSetCycleDuration(float value, AnimStStateData_t *block, LocoBlendSet_t *object, AnimChannel_t *entries);
 unsigned char PlyrBallHandFromAnim(PlyrInfo_t *p, unsigned short key);
 void PlyrHandSetPoseByKey(PlyrInfo_t *p, int a, int b, int c);
-int PlayerAnimTablePickRandomBest(AnimFileStateAnimList_t *table, Key_80110630 *key);
+int PlayerAnimTablePickRandomBest(AnimFileStateAnimList_t *table, PlyrAnimKey_t *key);
 int AnimChanIsMirrored(AnimChannel_t *entry);
 void AnimChanSetMirrored(AnimChannel_t *entry, int value);
 float MathInverse(float value);
@@ -425,7 +425,7 @@ struct LocoTurnBlock_t {
 
 /* True when the first two bytes of the key match those of the reference;
    0xFF in the key matches anything. */
-unsigned char PlayerLocoKeyMatches(Key_80110630 *pKey, Key_80110630 *pRef)
+unsigned char PlayerLocoKeyMatches(PlyrAnimKey_t *pKey, PlyrAnimKey_t *pRef)
 {
     unsigned char *pA = &pKey->mUnknown0;
     unsigned char *pB = &pRef->mUnknown0;

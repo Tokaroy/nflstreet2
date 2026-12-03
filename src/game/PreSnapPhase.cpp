@@ -479,7 +479,7 @@ extern "C" void PreSnapHandlePlayButton(int index, unsigned int msg, float value
             if (action != 0xFD) {
                 HotRtClearTeam(team);
             }
-            fn_8011F3A8();
+            AssignPlayInfoInitSpot();
         }
         PlyrRouteShowTeam(0, team);
         DefPredScoreGuess();
@@ -1261,7 +1261,7 @@ void PreSnapPhase::OnEnter(float dt)
     HotRtClearTeam(1);
     ScrmSpotReset();
     AssignControlledPlayers();
-    fn_8011F3A8();
+    AssignPlayInfoInitSpot();
     CallbackListAdd(PreSnapHandleInput);
     PadInputSaveHandlers(_PreSnap_pState->mUnknown48);
     ConSetChannelInfo(-1, 3, lbl_802ECD44);

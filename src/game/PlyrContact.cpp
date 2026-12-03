@@ -138,7 +138,7 @@ extern "C" int PlyrContactIsGamebreakerOffense(PlyrInfo_t *p)
 
 extern "C" int PlyrContactAdjustHitPower(PlyrInfo_t *p, PlyrInfo_t *pOther, int value)
 {
-    Block_8011E240 *pBlock;
+    PlyrEngageBlock_t *pBlock;
     FieldPoint_t delta;
     int angle;
     int reduction;
@@ -404,7 +404,7 @@ extern "C" int PlyrContactIsKnockable(PlyrInfo_t *p, int value)
             result = 0;
             break;
         case 16:
-            if (fn_80114DE0(p) != 0) {
+            if (PlyrHitImpactIsContested(p) != 0) {
                 break;
             }
             /* fall through */
@@ -920,7 +920,7 @@ extern "C" int PlyrContactTryAnim(PlyrInfo_t *p, PlyrInfo_t *pOther, int a, floa
     result = PlyrContactRunQuery(&query);
     if (result != 0) {
         p->mUnknown1219 = 1;
-        fn_80114D50(p, pOther);
+        PlyrHitImpactStartMash(p, pOther);
     }
     return result;
 }
@@ -1012,8 +1012,8 @@ extern "C" int PlyrContactIsTargetEngaged(PlyrInfo_t *p, PlyrInfo_t *pOther)
 
     if (pOther->mpUnknown4->mUnknown20 & 1) {
         if (pOther == BallGetCurrentHolder() || pOther->mpState->mId == 91 || pOther->mpState->mId == 25
-            || (pOther->mpState->mId == 15 && fn_801045BC(pOther) < fn_80104610(pOther))
-            || (pOther->mpState->mId == 27 && fn_8010CE2C(pOther))
+            || (pOther->mpState->mId == 15 && PlyrBallReleaseGetFramesSince(pOther) < PlyrBallReleaseGetRoughingFrames(pOther))
+            || (pOther->mpState->mId == 27 && PlyrTakeHandoffIsDone(pOther))
             || ((p->mFlags & 0x20000) && (unsigned short)p->mTarget.mMode <= 1 && p->mTarget.mRef == pOther->mId)) {
             return 1;
         }
@@ -1470,7 +1470,7 @@ extern "C" int PlyrContactStartEngage(PlyrInfo_t *p, unsigned short key, unsigne
     int result = 0;
 
     if (p->mpState->mId == 16) {
-        switch (fn_80114A30(p, a)) {
+        switch (PlyrHitImpactResolveMash(p, a)) {
         case 1:
             kind = 173;
             break;

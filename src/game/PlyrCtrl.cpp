@@ -180,7 +180,7 @@ extern "C" PlyrInfo_t *PlyrCtrlFindSwitchTarget(unsigned char team, Vec3_t *pPos
         PlyrInfo_t *pReceiver = BallGetTarget(BallGetCurrent());
 
         if (pReceiver != 0) {
-            pTarget = fn_800FB9D4(pReceiver);
+            pTarget = AssignFindNearestCoverDefender(pReceiver);
         }
     }
     if (pos.mY <= ScrmGetGoalLineY()) {
@@ -1014,7 +1014,7 @@ extern "C" int PlyrCtrlRunInput(PlyrInfo_t *p)
             p->mFlags |= 0x4000;
             return 0;
         }
-        if ((input.mUnknown92 & 4) && (PlyrTackleAiTry(p, 3) != 0 || fn_800F2C1C(p, 0) != 0)) {
+        if ((input.mUnknown92 & 4) && (PlyrTackleAiTry(p, 3) != 0 || PlyrSwatStart(p, 0) != 0)) {
             p->mFlags |= 0x4000;
             return 0;
         }
@@ -1060,7 +1060,7 @@ extern "C" int PlyrCtrlDefenseInput(PlyrInfo_t *p)
             dive = 1;
         }
         if (loose || !dive) {
-            if (BallStateGet(pBall, 0) == 4 && PlyrCtrlAllowsBallAction(p) != 0 && fn_801133FC(p, 1, 1) != 0) {
+            if (BallStateGet(pBall, 0) == 4 && PlyrCtrlAllowsBallAction(p) != 0 && PlyrCatchReachStart(p, 1, 1) != 0) {
                 p->mFlags |= 0x4000;
                 return 0;
             }
@@ -1100,7 +1100,7 @@ extern "C" int PlyrCtrlDefenseInput(PlyrInfo_t *p)
         if (pass) {
             int mode = (input.mUnknown96 & 1) ? (CatchCanUseLeadIn(p) ? 3 : 1) : ((input.mUnknown96 & 0x10) ? 3 : 1);
 
-            if (fn_801133FC(p, mode, 0) != 0) {
+            if (PlyrCatchReachStart(p, mode, 0) != 0) {
                 p->mFlags |= 0x4000;
                 return 0;
             }
@@ -1111,7 +1111,7 @@ extern "C" int PlyrCtrlDefenseInput(PlyrInfo_t *p)
                     Vec2Distance(&pCarrier->mMotion, &p->mMotion);
                 }
             }
-            if (fn_800F2C1C(p, 0) != 0) {
+            if (PlyrSwatStart(p, 0) != 0) {
                 p->mFlags |= 0x4000;
                 return 0;
             }
@@ -1122,7 +1122,7 @@ extern "C" int PlyrCtrlDefenseInput(PlyrInfo_t *p)
     }
     if ((input.mUnknown93 & 0x20)
         && (BallStateGet(pBall, 0) == 5 || MiniGameGetType() == 0 || MiniGameGetType() == 1 || MiniGameGetType() == 2)
-        && fn_80125510(p, 0) != 0) {
+        && PlyrShoveStart(p, 0) != 0) {
         p->mFlags |= 0x4000;
         return 0;
     }
@@ -1150,20 +1150,20 @@ extern "C" int PlyrCtrlOffenseInput(PlyrInfo_t *p)
         }
     }
     if ((input.mUnknown92 & 1)
-        && ((BallStateGet(pBall, 0) == 4 && PlyrCtrlAllowsBallAction(p) != 0 && fn_801133FC(p, 1, 1) != 0)
+        && ((BallStateGet(pBall, 0) == 4 && PlyrCtrlAllowsBallAction(p) != 0 && PlyrCatchReachStart(p, 1, 1) != 0)
             || PlyrTackleStart(p, 0, 0) != 0)) {
         goto handled;
     }
     if (input.mUnknown92 & 4) {
         if (BallStateGet(pBall, 0) != 4) {
-            if (fn_800F2C1C(p, 0) != 0) {
+            if (PlyrSwatStart(p, 0) != 0) {
                 p->mFlags |= 0x4000;
                 return 0;
             }
         } else {
             int mode = (input.mUnknown96 & 1) ? (CatchCanUseLeadIn(p) ? 3 : 1) : ((input.mUnknown96 & 0x10) ? 3 : 1);
 
-            if (fn_801133FC(p, mode, 0) != 0) {
+            if (PlyrCatchReachStart(p, mode, 0) != 0) {
                 goto handled;
             }
         }
@@ -1172,7 +1172,7 @@ extern "C" int PlyrCtrlOffenseInput(PlyrInfo_t *p)
         PlyrCtrlSwitchToBall(p->mUnknown8);
         return 0;
     }
-    if (PlyrCtrlOffenseExtraMove(p, &input) != 0 || ((input.mUnknown93 & 0x20) && fn_80125510(p, 0) != 0)) {
+    if (PlyrCtrlOffenseExtraMove(p, &input) != 0 || ((input.mUnknown93 & 0x20) && PlyrShoveStart(p, 0) != 0)) {
     handled:
         p->mFlags |= 0x4000;
         return 0;

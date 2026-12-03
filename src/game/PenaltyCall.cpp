@@ -343,7 +343,7 @@ extern "C" void PenaltyCallCheckPending(void)
     for (i = 0; i < _PenaltyCall_pState->mUnknown4.mUnknown5B; i++) {
         PlyrInfo_t *pObject = PlyrRefGetPlayer(&_PenaltyCall_pState->mUnknown4.mUnknown24[i].mUnknown8);
 
-        if (pObject != 0 && fn_8010A254(pObject, _PenaltyCall_pState->mUnknown4.mUnknown24[i].mUnknown0) != 0) {
+        if (pObject != 0 && AssignQueuePenaltyReaction(pObject, _PenaltyCall_pState->mUnknown4.mUnknown24[i].mUnknown0) != 0) {
             PenaltyCallNothing(_PenaltyCall_pState, i);
         }
     }

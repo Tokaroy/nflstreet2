@@ -17,13 +17,13 @@
 #include "game/Vec2Add.h"
 #include "game/PlyrStateMsg.h"
 #include "game/GameEventRecord.h"
-#include "game/Record_8011F518.h"
-#include "game/Record_8011F4F8.h"
+#include "game/AssignPassRecord.h"
+#include "game/AssignBallRelease.h"
 #include "game/ReplayEvent.h"
 #include "game/TDbCompilePerformOp.h"
 #include "game/SyncStateRegister.h"
 #include "game/ScrmPlayResult.h"
-#include "game/State_803EB098.h"
+#include "game/AssignPlayInfo.h"
 #include "game/AnimStCalls.h"
 #include <stdio.h>
 #include <string.h>
@@ -105,7 +105,7 @@ int PlayerMoveGetKind(PlyrInfo_t *p);
 void PlyrBallHandUpdate(PlyrInfo_t *p);
 int PlayerActionIsUserCatch(PlyrInfo_t *p);
 int PlayerActionIsCatchBlocked(PlyrInfo_t *p);
-void fn_801039D8(PlyrInfo_t *p);
+void PlyrBallReleaseThrowHit(PlyrInfo_t *p);
 int AssignEngageIsEngaged(PlyrInfo_t *p);
 PlyrInfo_t *AssignFindNearestPlayer(PlyrInfo_t *p, int team, unsigned char a, unsigned char count, float *pOut, int b);
 void *BallGetCurrent(void);
@@ -852,7 +852,7 @@ int PossTryCatch(void *pBall, PlyrInfo_t *p, unsigned int move)
 int PossTryReceivePitch(void *pBall, PlyrInfo_t *p)
 {
     int caught = 0;
-    Record_8011F518 *pPitch = AssignPlayInfoGetPassRecord();
+    AssignPassRecord_t *pPitch = AssignPlayInfoGetPassRecord();
 
     if (pBall == BallGetCurrent() && !ScrmIsNotReplay()) {
         PlyrInfo_t *pReceiver = BallGetTarget(pBall);
@@ -1105,12 +1105,12 @@ void PossTryFumble(PlyrInfo_t *p, PlyrInfo_t *pTackler)
             chance = chance > 95 ? 95 : chance;
         }
         if (forced || SyncRandGetRange(0, 100) < chance) {
-            Record_8011F4F8 *pRequest;
+            AssignBallRelease_t *pRequest;
 
             state = BallStateGetPrev(pBall, &unknown);
             pRequest = AssignPlayInfoGetBallRelease(BallGetIndex(pBall));
             if (handoff == 0 && (p->mFlags & 0x2000) && pRequest->mUnknownB) {
-                fn_801039D8(p);
+                PlyrBallReleaseThrowHit(p);
             } else if (handoff == 0) {
                 PossFumble(p);
             } else {
@@ -1316,7 +1316,7 @@ void PossGiveBall(PlyrInfo_t *p, void *pBall)
             resolved = 1;
         }
     } else {
-        Record_8011F518 *pPitch = AssignPlayInfoGetPassRecord();
+        AssignPassRecord_t *pPitch = AssignPlayInfoGetPassRecord();
         if (pPitch->mUnknown4 == 0xB || pPitch->mUnknown4 == 9 || stolen) {
             resolved = 1;
         }

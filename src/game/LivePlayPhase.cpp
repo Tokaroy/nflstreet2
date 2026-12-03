@@ -61,7 +61,7 @@ void LivePlayPhase::OnUpdate(float dt)
         HudCycleMashPrompt();
         CatchToggleParity();
         AssignPursueTick((unsigned int)dt);
-        fn_800FB314();
+        AssignCoverTickReassign();
         AssignCoverTickSortSlots();
         DefCoverUpdate();
         HandoffCamUpdate();

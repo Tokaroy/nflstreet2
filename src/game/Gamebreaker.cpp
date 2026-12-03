@@ -598,7 +598,7 @@ extern "C" void GamebreakerActivate(int team)
                 PlayRealignTeam(ScrmGetOffenseTeam());
                 PlayMotionReset();
                 HotRtClearTeam(ScrmGetOffenseTeam());
-                fn_8011F3A8();
+                AssignPlayInfoInitSpot();
                 PlyrRouteShowTeam(0, ScrmGetOffenseTeam());
                 DefPredScoreGuess();
                 for (side = 0; side <= 1; side++) {

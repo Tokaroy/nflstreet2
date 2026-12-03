@@ -15,12 +15,12 @@
 #include "game/Vec2Distance.h"
 #include "game/SyncRandGetRange.h"
 #include "game/AnimStCalls.h"
-#include "game/Lookup_8012078C.h"
+#include "game/AssignPursueTable.h"
 #include "game/PlyrStateMsg.h"
 #include <string.h>
 #include "game/PlyrCtrlGetTeamPad.h"
-#include "game/Record_8011F4F8.h"
-#include "game/Record_8011F518.h"
+#include "game/AssignBallRelease.h"
+#include "game/AssignPassRecord.h"
 
 #define MIN(a, b) ((a) > (b) ? (b) : (a))
 #define MAX(a, b) ((a) < (b) ? (b) : (a))
@@ -47,9 +47,9 @@ int PlayerActionAiConsiderDive(PlyrInfo_t *p);
 int PlyrContactSendPush(PlyrInfo_t *p, PlyrInfo_t *pOther);
 int PlyrTryQueueMsg62(PlyrInfo_t *p, int a, short b);
 int CarrierSpinGetFacing(PlyrInfo_t *p);
-int fn_80110C68(PlyrInfo_t *p);
+int CarrierSpinIsMoveTriggered(PlyrInfo_t *p);
 void AssignTrySendKnock(PlyrInfo_t *p);
-int fn_80112C04(PlyrInfo_t *p, Ball_t *pBall, int *pAngle, float *pValue);
+int AssignSteerToBallPath(PlyrInfo_t *p, Ball_t *pBall, int *pAngle, float *pValue);
 unsigned int AssignEngageSysGetFrames(void);
 int AssignIsPlayType11To18(void);
 int AssignPlayHasSlots(void);
@@ -101,12 +101,12 @@ float ScrmGetGoalLineY(void);
 int GameSkillGetTeamLevel(int team);
 int PursueGetTackleChance(PlyrInfo_t *p, PlyrInfo_t *other, Vec3_t pos, float distance, int *pOut);
 int PlyrTackleStart(PlyrInfo_t *p, int a, int b);
-int fn_8011E88C(PlyrInfo_t *p);
+int AssignEngageIsShedDelayed(PlyrInfo_t *p);
 int AssignIsPlayType11To18(void);
 unsigned int AssignPlayInfoGetSpotIndex(void);
 PlyrInfo_t *PursueGetTarget(void);
 int PlyrEngageTryShed(PlyrInfo_t *p, int mode);
-int fn_800F2C1C(PlyrInfo_t *p, int a);
+int PlyrSwatStart(PlyrInfo_t *p, int a);
 PlyrInfo_t *AssignFindNearestAhead(PlyrInfo_t *p, float *pOut, int angle, float length, float width, int facing);
 int AssignEngageIsEngaged(PlyrInfo_t *p);
 void AssignEngageEnd(PlyrInfo_t *p);
@@ -193,7 +193,7 @@ extern "C" int PursueShouldPlayBall(PlyrInfo_t *p)
     float playerDelta[2];
     Ball_t *ball = BallGetCurrent();
     if (BallStateGet(ball, &info) == 3) {
-        Record_8011F518 *record = AssignPlayInfoGetPassRecord();
+        AssignPassRecord_t *record = AssignPlayInfoGetPassRecord();
         if (record->mUnknown4 == 11 || record->mUnknown4 == 9) {
             PlyrInfo_t *other = PlyrRefGetPlayer(&record->mUnknown0);
             BallGetPosition(ball, &position);
@@ -234,7 +234,7 @@ extern "C" void PursueTryMoves(PlyrInfo_t *p, PlyrInfo_t *other, Vec3_t position
     int attempt = 0;
     if (ScrmIsNotReplay()) return;
     Motion_t *motion = &p->mMotion;
-    Block_8011E240 *block = &p->mBlock1032;
+    PlyrEngageBlock_t *block = &p->mBlock1032;
     float delta[2];
     Vec2Sub(delta, &position, &motion->mPos);
     int heading = MathArcTan2(delta[1], delta[0]);
@@ -270,7 +270,7 @@ extern "C" void PursueTryMoves(PlyrInfo_t *p, PlyrInfo_t *other, Vec3_t position
     PlyrInfo_t *reference;
     if (state->mUnknown13 <= 0) {
         state->mUnknown13 = PursueGetMoveDelay(p->mRatings);
-        if (block->mUnknown0 == 4 && !fn_8011E88C(p)) {
+        if (block->mUnknown0 == 4 && !AssignEngageIsShedDelayed(p)) {
             int odds = 35;
             if (!ScrmTestPlayFlag(0)) {
                 if (AssignIsPlayType11To18()) {
@@ -303,7 +303,7 @@ extern "C" void PursueTryMoves(PlyrInfo_t *p, PlyrInfo_t *other, Vec3_t position
     if (done) return;
     Ball_t *ball = BallGetCurrent();
     if (BallStateGet(ball, 0) == 4) {
-        Record_8011F4F8 *record = AssignPlayInfoGetBallRelease(BallGetIndex(ball));
+        AssignBallRelease_t *record = AssignPlayInfoGetBallRelease(BallGetIndex(ball));
         int ballAngle;
         if (other && (AnimStGetCurrentState(other->mpUnknown792) == 69 || AnimStGetCurrentState(other->mpUnknown792) == 178) &&
             (record->mUnknown1D <= 1 || record->mUnknown1D == 6 || record->mUnknown1D == 7)) {
@@ -325,7 +325,7 @@ extern "C" void PursueTryMoves(PlyrInfo_t *p, PlyrInfo_t *other, Vec3_t position
             if (MathAngleDiff(ballAngle, MathArcTan2(offset[1], offset[0])) > 0x78E38E) {
                 int facing = motion->mFacing;
                 if (MathAngleDiff(facing, MathArcTan2(offset[1], offset[0])) <= 0x3FFFFF &&
-                    !(Vec2Magnitude(offset) >= 6.0f) && SyncRandGetRange(0, 100) <= 49) fn_800F2C1C(p, 0);
+                    !(Vec2Magnitude(offset) >= 6.0f) && SyncRandGetRange(0, 100) <= 49) PlyrSwatStart(p, 0);
             }
         }
     } else if (block->mUnknown0 == 4 && other) {
@@ -451,7 +451,7 @@ extern "C" void PursueCloseOnTarget(PlyrInfo_t *p, PursueState_t *pState, float 
     }
 }
 
-extern "C" int PursueSteerKind0(PlyrInfo_t *p, PlyrInfo_t *pOther, PursueState_t *pState, Lookup_8012078C *pContext,
+extern "C" int PursueSteerKind0(PlyrInfo_t *p, PlyrInfo_t *pOther, PursueState_t *pState, AssignPursueTable_t *pContext,
                            int angle, Vec3_t pos, float distance, int angle2)
 {
     Motion_t *pMotion = &p->mMotion;
@@ -547,7 +547,7 @@ extern "C" void PursueSquareHeading(PlyrInfo_t *p, int *pAngle, Vec3_t pos, int 
     }
 }
 
-extern "C" int PursueSteerKind2(PlyrInfo_t *p, PlyrInfo_t *pOther, PursueState_t *pState, Lookup_8012078C *pContext,
+extern "C" int PursueSteerKind2(PlyrInfo_t *p, PlyrInfo_t *pOther, PursueState_t *pState, AssignPursueTable_t *pContext,
                            int angle, Vec3_t pos, float distance, int angle2)
 {
     int mode = MiniGameGetType();
@@ -591,7 +591,7 @@ extern "C" int PursueSteerKind2(PlyrInfo_t *p, PlyrInfo_t *pOther, PursueState_t
     return angle;
 }
 
-extern "C" int PursueSteerKind3(PlyrInfo_t *p, PlyrInfo_t *pOther, PursueState_t *pState, Lookup_8012078C *pContext,
+extern "C" int PursueSteerKind3(PlyrInfo_t *p, PlyrInfo_t *pOther, PursueState_t *pState, AssignPursueTable_t *pContext,
                            int angle, Vec3_t pos, float distance, int angle2)
 {
     Motion_t *pMotion = &p->mMotion;
@@ -631,7 +631,7 @@ extern "C" int PursueSteerKind3(PlyrInfo_t *p, PlyrInfo_t *pOther, PursueState_t
             pState->mUnknown16 = 1;
         }
         flag = 0;
-        if (pOther->mpState->mId == 35 && fn_80110C68(pOther) != 0) {
+        if (pOther->mpState->mId == 35 && CarrierSpinIsMoveTriggered(pOther) != 0) {
             flag = 1;
         }
         dy = pMotion->mPos.mY - pOther->mMotion.mPos.mY;
@@ -664,7 +664,7 @@ extern "C" int PursueSteerKind3(PlyrInfo_t *p, PlyrInfo_t *pOther, PursueState_t
     return angle;
 }
 
-extern "C" int PursueSteerKind4(PlyrInfo_t *p, PlyrInfo_t *pOther, PursueState_t *pState, Lookup_8012078C *pContext,
+extern "C" int PursueSteerKind4(PlyrInfo_t *p, PlyrInfo_t *pOther, PursueState_t *pState, AssignPursueTable_t *pContext,
                            int angle, Vec3_t pos, float distance, int angle2)
 {
     Motion_t *pMotion = &p->mMotion;
@@ -705,7 +705,7 @@ extern "C" int PursueSteerKind4(PlyrInfo_t *p, PlyrInfo_t *pOther, PursueState_t
     return angle;
 }
 
-extern "C" int PursueSteerKind6(PlyrInfo_t *p, PlyrInfo_t *pOther, PursueState_t *pState, Lookup_8012078C *pContext,
+extern "C" int PursueSteerKind6(PlyrInfo_t *p, PlyrInfo_t *pOther, PursueState_t *pState, AssignPursueTable_t *pContext,
                            int angle, Vec3_t pos, float distance, int angle2)
 {
     Motion_t *pMotion = &p->mMotion;
@@ -746,7 +746,7 @@ extern "C" int PursueSteerKind6(PlyrInfo_t *p, PlyrInfo_t *pOther, PursueState_t
     return angle;
 }
 
-extern "C" void PursueAdjustHeading(PlyrInfo_t *p, PursueState_t *pState, PlyrInfo_t *pOther, Lookup_8012078C *pContext,
+extern "C" void PursueAdjustHeading(PlyrInfo_t *p, PursueState_t *pState, PlyrInfo_t *pOther, AssignPursueTable_t *pContext,
                             int *pAngle, Vec3_t pos, float distance, int angle2)
 {
     Motion_t *pMotion = &p->mMotion;
@@ -908,7 +908,7 @@ extern "C" void PursueUpdateSpeed(PlyrInfo_t *p, PursueState_t *pState, PlyrInfo
     }
 }
 
-extern "C" void PursueChooseHeading(PlyrInfo_t *p, PursueState_t *pState, Lookup_8012078C *pContext, int angle,
+extern "C" void PursueChooseHeading(PlyrInfo_t *p, PursueState_t *pState, AssignPursueTable_t *pContext, int angle,
                             Vec3_t pos, float distance, int angle2)
 {
     PlyrInfo_t *pOther = PursueGetTarget();
@@ -922,7 +922,7 @@ extern "C" void PursueChooseHeading(PlyrInfo_t *p, PursueState_t *pState, Lookup
     case 1: {
         int newAngle;
         float value = pState->mUnknown0;
-        fn_80112C04(p, pBall, &newAngle, &value);
+        AssignSteerToBallPath(p, pBall, &newAngle, &value);
         pState->mUnknown8 = newAngle & 0xFFFFFF;
         pState->mUnknown0 = value;
         break;
@@ -1236,7 +1236,7 @@ extern "C" void PursueMatchTarget(PlyrInfo_t *p, PlyrInfo_t *pOther, Vec2_t *pVe
         unsigned char id = pOther->mpState->mId;
 
         if (id == 35) {
-            if (fn_80110C68(pOther) != 0) {
+            if (CarrierSpinIsMoveTriggered(pOther) != 0) {
                 *pAngle = CarrierSpinGetFacing(pOther);
             }
         } else if (id == 34) {
@@ -1280,7 +1280,7 @@ extern "C" int PursueUpdate(PlyrInfo_t *p)
     PursueState_t *pState;
     PlyrInfo_t *pOther;
     Ball_t *pBall;
-    Lookup_8012078C *pLookup;
+    AssignPursueTable_t *pLookup;
     PlyrStateMsg_t message;
     Vec3_t pos;
     Vec3_t velocity;

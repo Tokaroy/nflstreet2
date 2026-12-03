@@ -12,7 +12,7 @@
 #include "game/PlayBookTeam.h"
 #include <math.h>
 #include "engine/viewport.h"
-#include "game/Lookup_8012078C.h"
+#include "game/AssignPursueTable.h"
 
 struct CamPlayVec3_t { float mX,mY,mZ; };
 struct CamPlayAngles_t { int mX,mY,mZ; };

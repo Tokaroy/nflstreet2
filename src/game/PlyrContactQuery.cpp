@@ -7,7 +7,7 @@ extern "C" int _PlyrContactFilterKind0(PlyrInfo_t *p)
 
     switch (p->mpState->mId) {
     case 16:
-        if (fn_80114DE0(p) != 0) {
+        if (PlyrHitImpactIsContested(p) != 0) {
             result = 1;
         } else {
             result = (p->mFlags >> 19) & 1;
@@ -34,7 +34,7 @@ extern "C" int _PlyrContactFilterKind1(PlyrInfo_t *p)
 
     switch (p->mpState->mId) {
     case 16:
-        if (fn_80114DE0(p) != 0) {
+        if (PlyrHitImpactIsContested(p) != 0) {
             result = 1;
         } else {
             result = (p->mFlags >> 19) & 1;
@@ -125,10 +125,10 @@ extern "C" int _PlyrContactFilterKind3(PlyrInfo_t *p)
 
     switch (p->mpState->mId) {
     case 17:
-        result = fn_80113BCC(p);
+        result = PlyrHitStrikeHasOpponent(p);
         break;
     case 16:
-        if (fn_80114DE0(p) != 0) {
+        if (PlyrHitImpactIsContested(p) != 0) {
             result = 1;
         } else {
             result = (p->mFlags >> 19) & 1;
@@ -582,7 +582,7 @@ extern "C" void PlyrContactStartAttacker(Query_800CE770 *p, PlyrContactPlay_t *p
     int hadMessage = 0;
     int carrier = pA == BallGetCurrentHolder();
     if (pA->mpState->mId == 16) {
-        if (fn_80113BCC(pB) == 0) {
+        if (PlyrHitStrikeHasOpponent(pB) == 0) {
             PlyrHitImpactRelease(pA);
         } else {
             HudClearMashPlayers(pA->mId, pB->mId);
@@ -848,7 +848,7 @@ extern "C" int PlyrContactRunPairQuery(Query_800CE770 *p)
     PlyrContactPlay_t play;
     unsigned short index;
     int result = 0;
-    p->mUnknown57 = fn_80114DD8(p->mpUnknown0) == 1;
+    p->mUnknown57 = PlyrHitImpactGetBallHand(p->mpUnknown0) == 1;
     PlyrContactPlay_t *pFound = PlyrContactFindPlayInRange(p, &play, &index);
     if (pFound != 0) {
         result = 1;

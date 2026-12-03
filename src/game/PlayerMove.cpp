@@ -21,7 +21,7 @@ void PlyrOverlayAnimNotify(PlyrInfo_t *p, int a, int b);
 int GameSkillGetTeamLevel(int team);
 int TurboTrySpend(PlyrInfo_t *p, int a, int b);
 PlyrInfo_t *AssignFindNearestInCone(PlyrInfo_t *p, int team, unsigned char a, unsigned char count, int angle, float *pOut, int b);
-float fn_80124FE0(PlyrInfo_t *p, int kind);
+float AssignDirGetLowestCost(PlyrInfo_t *p, int kind);
 int MiniGameGetType(void);
 void TutorialSetMoveDone(int a, int b);
 int ScrmTestPlayFlag(int bit);
@@ -182,7 +182,7 @@ extern "C" int PlayerMoveTryStartRun(PlyrInfo_t *p)
                 if (enable) {
                     int state;
                     unsigned char value;
-                    float range = fn_80124FE0(p, 6);
+                    float range = AssignDirGetLowestCost(p, 6);
                     switch (p->mUnknown528.mUnknown15) {
                     case 21:
                         p->mUnknown528.mUnknown15--;

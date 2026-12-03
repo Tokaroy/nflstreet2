@@ -10,8 +10,8 @@
 #include "game/Challenge.h"
 #include "game/ScrmPlayResult.h"
 #include "game/Point2.h"
-#include "game/Record_8011F4F8.h"
-#include "game/Record_8011F518.h"
+#include "game/AssignBallRelease.h"
+#include "game/AssignPassRecord.h"
 #include "game/GameEventRecord.h"
 #include "game/ReplayEvent.h"
 #include "game/AudmonEvent.h"
@@ -84,14 +84,14 @@ void PlayerActionAnimResetSteerFrames(void);
 void HuddleGetSpot(FieldPoint_t *pOut, int *pFacing, PlyrInfo_t *p, int value);
 void PlyrStateQueueExitAndClear(int a, State_80039F5C *pQueue, PlyrInfo_t *pObject);
 void PlyrStateQueuePush(int a, State_80039F5C *pState, PlyrStateMsg_t *pMessage, PlyrInfo_t *p);
-void fn_800FAD2C(void);
-void fn_800FAECC(int a);
+void AssignCoverInitSlots(void);
+void AssignCoverAssignSlots(int a);
 void PlyrSnapToMovePoint(PlyrInfo_t *p);
 void AssignResetAnimInUse(void);
 void AssignZoneShiftReset(void);
 void AssignEngageSysReset(void);
 void AssignEngageSysStartPlay(void);
-void fn_8011F3A8(void);
+void AssignPlayInfoInitSpot(void);
 void AssignPlayInfoResetPitchCounts(void);
 void AssignPursueReset(void);
 void BallPrimeKickUp(Ball_t *pBall);
@@ -422,13 +422,13 @@ extern "C" void ScrmStartPlay(void)
     DivotRestartRecords();
     AudmonEventClear();
     GamePlaySetMode(3, 0.0f);
-    fn_8011F3A8();
+    AssignPlayInfoInitSpot();
     BallSetCurrentTarget(0);
     DefCoverStartPlay();
     AssignZoneShiftReset();
-    fn_800FAD2C();
+    AssignCoverInitSlots();
     PlayTrackUpdateSummary();
-    fn_800FAECC(1);
+    AssignCoverAssignSlots(1);
     PlayAlignIssueTeamRoutes(PlayBookGetFormation(team), PlayBookGetPlay(team), team, 0);
     PlayAlignIssueTeamRoutes(PlayBookGetFormation(other), PlayBookGetPlay(other), other, 0);
 

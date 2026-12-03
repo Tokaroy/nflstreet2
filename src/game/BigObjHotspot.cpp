@@ -14,7 +14,7 @@
 #include <string.h>
 #include "game/AnimStCalls.h"
 #include "game/PlyrCtrlGetTeamPad.h"
-#include "game/Record_8011F4F8.h"
+#include "game/AssignBallRelease.h"
 #include "game/Ball.h"
 #include "game/ScrmGetBallSpot.h"
 #include <string.h>

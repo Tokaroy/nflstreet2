@@ -1,10 +1,10 @@
-#ifndef GAME_RECORD_8011F4F8_H
-#define GAME_RECORD_8011F4F8_H
+#ifndef GAME_ASSIGNBALLRELEASE_H
+#define GAME_ASSIGNBALLRELEASE_H
 
 /* 32-byte record whose address AssignPlayInfoGetBallRelease returns for an index. Only the
    accessed fields are declared; the size of the whole array is not
    established. */
-struct Record_8011F4F8 {
+struct AssignBallRelease_t {
     float mUnknown0;
     float mUnknown4;
     short mUnknown8;
@@ -23,6 +23,6 @@ struct Record_8011F4F8 {
     char mUnknown1E[2];
 };
 
-extern "C" Record_8011F4F8 *AssignPlayInfoGetBallRelease(int index);
+extern "C" AssignBallRelease_t *AssignPlayInfoGetBallRelease(int index);
 
 #endif

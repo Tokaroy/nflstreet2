@@ -18,7 +18,7 @@
 
 extern "C" {
 int PlayerAnimTablePickBest(AnimFileStateAnimList_t *pTable, const unsigned char *pValues);
-int PlayerAnimTablePickRandomBest(AnimFileStateAnimList_t *pTable, Key_80110630 *pKey);
+int PlayerAnimTablePickRandomBest(AnimFileStateAnimList_t *pTable, PlyrAnimKey_t *pKey);
 int AnimChanIsMirrored(AnimChannel_t *pEntry);
 void AnimChanSetMirrored(AnimChannel_t *pEntry, int value);
 void AnimMomentumInit(AnimMomentum_t *p, AnimMomentumActor_t *pOther, int entry);
@@ -227,7 +227,7 @@ extern "C" void PlayerLocoSetCycleDuration(float value, AnimStStateData_t *pBloc
 
 extern "C" int PlayerLocoIsEngaged(PlyrInfo_t *p, int a)
 {
-    Block_8011E240 *pBlock = &p->mBlock1032;
+    PlyrEngageBlock_t *pBlock = &p->mBlock1032;
     int result = 0;
 
     if (pBlock->mUnknown20 != 0) {

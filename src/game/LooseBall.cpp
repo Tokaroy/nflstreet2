@@ -97,7 +97,7 @@ float ScrmGetSidelineX(void);
 float ScrmGetEndLineY(void);
 float ScrmGetDistanceToBounds(FieldPoint_t *pPos);
 PlyrInfo_t *AssignFindNearestInCone(PlyrInfo_t *p, int team, unsigned char a, unsigned char count, int angle, float *pOut, int b);
-int fn_8011EAC0(PlyrInfo_t *p, PlyrInfo_t *pOther);
+int AssignEngageTryShedPlayer(PlyrInfo_t *p, PlyrInfo_t *pOther);
 int AssignEngageIsFree(PlyrInfo_t *p);
 void AssignEngageRelease(PlyrInfo_t *p);
 int LooseBallStartAnim(PlyrInfo_t *p, int a, int b, int c);
@@ -116,12 +116,12 @@ extern "C" int LooseBallTryEngage(PlyrInfo_t *p, Ball_t *pBall) {
         PlyrInfo_t *pOther = AssignFindNearestInCone(p, p->mIdBytes[2] ^ 1, 0, ScrmGetTeamPlayerCount(p->mIdBytes[2] ^ 1),
                                               (int)(_LooseBall_fEngageAngle * 46603.37890625f), &distance, 1);
         if (pOther && distance < _LooseBall_fEngageRange)
-            result = fn_8011EAC0(p, pOther);
+            result = AssignEngageTryShedPlayer(p, pOther);
         if (!MiniGameGetType() && !result) {
             pOther = AssignFindNearestInCone(p, p->mIdBytes[2], 0, ScrmGetTeamPlayerCount(p->mIdBytes[2]),
                                  (int)(_LooseBall_fEngageAngle * 46603.37890625f), &distance, 1);
             if (pOther && distance < _LooseBall_fEngageRange)
-                result = fn_8011EAC0(p, pOther);
+                result = AssignEngageTryShedPlayer(p, pOther);
         }
     }
     return result;

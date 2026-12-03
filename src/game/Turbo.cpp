@@ -34,7 +34,7 @@ extern "C" int TurboIsNearSlotted(PlyrInfo_t *p)
 
 extern "C" PlyrInfo_t *TurboFindReceiverTarget(void)
 {
-    Record_8011F4EC *pRecord = fn_8011F4EC();
+    Record_8011F4EC *pRecord = AssignPlayInfoGetDefCoverData();
     PlyrInfo_t *pResult = 0;
     int team = ScrmGetOffenseTeam();
     unsigned char i;
@@ -48,7 +48,7 @@ extern "C" PlyrInfo_t *TurboFindReceiverTarget(void)
         p = PlyrGet(team, pRecord->mUnknown199[i]);
         found = TurboFind(p, &flag, 1);
         if (pRecord->mUnknown19C[i] != 0 && found && flag && !TurboIsNearSlotted(p)) {
-            pTarget = fn_800FB9D4(p);
+            pTarget = AssignFindNearestCoverDefender(p);
             if (pTarget == 0) {
                 pTarget = TurboFindClosestToPlayer(other, p, p, 0);
             }

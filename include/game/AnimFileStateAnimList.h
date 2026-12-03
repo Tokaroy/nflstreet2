@@ -15,7 +15,7 @@ struct AnimFileStateAnimInfo_t {
             unsigned char mUnknown6;
             unsigned char mUnknown7;
         };
-        Key_80110630 mKey;
+        PlyrAnimKey_t mKey;
         float mUnknown4Float;
     };
     union { char mUnknown8[4]; float mUnknown8Float; };

@@ -12,8 +12,8 @@
 #include "game/ScrmPlayResult.h"
 #include "game/Record_800DB60C.h"
 #include "game/GameEventRecord.h"
-#include "game/Record_8011F4F8.h"
-#include "game/Record_8011F518.h"
+#include "game/AssignBallRelease.h"
+#include "game/AssignPassRecord.h"
 #include "game/Ball.h"
 #include "game/SyncRandGetRange.h"
 #include "game/PlyrCtrlGetTeamPad.h"
@@ -43,7 +43,7 @@ int MathArcTan2(float y, float x);
 void Vec2Sub(void *pOut, void *pA, void *pB);
 void PitchReleaseBall(PlyrInfo_t *p, Ball_t *pBall);
 int PitchStartFromAction(PlyrInfo_t *p, int a);
-int fn_80106618(PlyrInfo_t *p);
+int AssignIsBallHandActive(PlyrInfo_t *p);
 int PitchIsReadyToRelease(PlyrInfo_t *p, Ball_t *pBall, float value);
 int PlyrBallReleasePerform(PlyrInfo_t *p);
 void PlyrRefSetPlayer(PlyrInfo_t *p, int *pRef);
@@ -409,7 +409,7 @@ extern unsigned int lbl_803EAD2C;
 extern int lbl_803EAD28;
 extern float lbl_803EAD30;
 
-#include "game/State_803EB098.h"
+#include "game/AssignPlayInfo.h"
 struct Block_800E1954 {
     unsigned char mUnknown0, mUnknown1;
     char mUnknown2[2];
@@ -428,14 +428,14 @@ struct Block_800E1954 {
 struct Record_800E2ABC { char mUnknown0[4]; unsigned char mUnknown4, mUnknown5, mUnknown6; };
 struct Record_80168EBC { char mUnknown0[48]; unsigned char mUnknown48; };
 extern "C" {
-Record_8011F4E0 *AssignPlayInfoGetCover(void);
+AssignPlayCover_t *AssignPlayInfoGetCover(void);
 Record_80168EBC *PlayBookGetTeam(int team);
 float ScrmGetSidelineX(void);
 float ScrmGetEndLineY(void);
 int DefCoverIsMatchupMan(PlyrInfo_t *p);
 int PlayMotionGetSelectedRef(void);
 int PlayMotionIsActive(void);
-void fn_800FE03C(PlyrInfo_t *p, FieldPoint_t *pOut);
+void AssignGetLineUpSpot(PlyrInfo_t *p, FieldPoint_t *pOut);
 int DefCoverIsAlignHeld(void);
 int ScrmOffenseAnyPlaced(void);
 void PlyrAlignGetCallTarget(PlyrInfo_t *p, FieldPoint_t *pOut);

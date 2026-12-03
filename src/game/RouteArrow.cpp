@@ -54,7 +54,7 @@ void RouteArrowShutdown(RouteArrow_t *p)
 
 #include "game/RouteArrow.h"
 #include "game/ScrmGetBallSpot.h"
-#include "game/State_803EB098.h"
+#include "game/AssignPlayInfo.h"
 #include "game/PlayBookGetPlay.h"
 #include "game/PlaySet.h"
 #include "game/ScrmGetTeamPlayerCount.h"
@@ -74,7 +74,7 @@ void RouteArrowShutdown(RouteArrow_t *);
 int ScrmIsFieldFlipped(void);
 int ScrmGetOffenseTeam(void);
 PlayBookFormation_t *PlayBookGetFormation(int);
-Record_8011F4E0 *AssignPlayInfoGetCover(void);
+AssignPlayCover_t *AssignPlayInfoGetCover(void);
 float AssignPlayInfoGetSpotX(void);
 int PlayAlignHasSlots(PlayBookPlay_t *pRecord);
 int AssignIsBlockBeforeRoute(void *);
@@ -593,7 +593,7 @@ void RouteArrowRegisterType(void)
 int RouteArrowGetBlockCommand(RouteArrow_t *p, unsigned char *pCommand)
 {
     PlyrInfo_t *pPlayer = p->mpPlayer;
-    Record_8011F4E0 *pInfo = AssignPlayInfoGetCover();
+    AssignPlayCover_t *pInfo = AssignPlayInfoGetCover();
     int code;
     if (pInfo->mUnknown4) {
         code = pInfo->mUnknown32[pPlayer->mIdBytes[1]];

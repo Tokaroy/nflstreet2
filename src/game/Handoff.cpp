@@ -78,7 +78,7 @@ void PlyrCtrlSwapTo(PlyrInfo_t *p, PlyrInfo_t *pOther);
 int PlyrCtrlNonCarrierSwitchInput(PlyrInfo_t *p);
 void PlyrStateQueuePush(int a, State_80039F5C *pState, PlyrStateMsg_t *pMessage, PlyrInfo_t *p);
 void PlyrStateQueueReplaceHead(int a, State_80039F5C *pState, PlyrStateMsg_t *pMessage, PlyrInfo_t *p);
-void fn_8010AEC4(PlyrInfo_t *p);
+void AssignSetPostPlayCarrier(PlyrInfo_t *p);
 void Vec2Rotate(void *pOut, void *pIn, int angle);
 void PlyrBallHandSet(PlyrInfo_t *p, int a);
 int AssignPlayInfoGetSpotIndex(void);
@@ -125,7 +125,7 @@ int HuddleMoveUpdate(PlyrInfo_t *p);
 int PlayerActionAnimIsPassReady(PlyrInfo_t *p);
 FieldPoint_t ScrmGetMarkerSpot(void);
 float ScrmGetGoalLineY(void);
-void fn_800FF598(HuddleBlock_t *pState, PlyrInfo_t *p, FieldPoint_t *pPoint, int value, float scale);
+void PlyrMoveToPointStart(HuddleBlock_t *pState, PlyrInfo_t *p, FieldPoint_t *pPoint, int value, float scale);
 int AssignIsPlayType11To18(void);
 PlayBookFormation_t *PlayBookGetFormation(int team);
 FieldPoint_t ScrmGetBallSpot(void);
@@ -302,7 +302,7 @@ extern "C" int TurnToPlayEnter(PlyrInfo_t *p) {
     TurnToPlayBlock_t *state = (TurnToPlayBlock_t *)&p->mUnknown336;
     int flag = p->mpState->mUnknown1 == 4 || p->mpState->mUnknown1 == 5;
     if (BallGetCurrentHolder() == p)
-        fn_8010AEC4(p);
+        AssignSetPostPlayCarrier(p);
     if (GamePlayGetMode() == 4) {
         state->mUnknown0 = p->mpState->mUnknown2;
         state->mUnknown4 = 1;
@@ -1128,7 +1128,7 @@ extern "C" void HuddleArrive(PlyrInfo_t *p, HuddleBlock_t *pState) {
 }
 
 extern "C" void HuddleSetSpot(HuddleBlock_t *pState, PlyrInfo_t *p, FieldPoint_t *pPoint, int value) {
-    fn_800FF598(pState, p, pPoint, value, 0.0f);
+    PlyrMoveToPointStart(pState, p, pPoint, value, 0.0f);
     pState->mUnknown0 = SyncRandGetRange(0, 40) + 20;
 }
 

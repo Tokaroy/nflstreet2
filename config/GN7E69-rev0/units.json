@@ -14140,24 +14140,18 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x800FAD10",
-          "end": "0x800FAD2C"
+          "end": "0x800FAECC"
         },
         {
           "section": ".text",
           "placement": ".text",
-          "start": "0x800FB768",
+          "start": "0x800FB314",
           "end": "0x800FBB70"
         },
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x800FBF74",
-          "end": "0x800FC7A0"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800FCA78",
           "end": "0x800FCE58"
         },
         {
@@ -14176,12 +14170,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x800FEDBC",
-          "end": "0x80100BF8"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x80100EA0",
           "end": "0x80101CB4"
         },
         {
@@ -14212,37 +14200,25 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x8010BF5C",
-          "end": "0x8010F43C"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x8010F654",
           "end": "0x801100E8"
         },
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x801101DC",
-          "end": "0x80113C20"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x80113E74",
           "end": "0x8011569C"
         },
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x801163B4",
-          "end": "0x80116410"
+          "end": "0x801167C4"
         },
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x80116880",
-          "end": "0x8011BAE0"
+          "end": "0x8011BCDC"
         },
         {
           "section": ".text",
@@ -14260,18 +14236,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x80121BE8",
-          "end": "0x801227DC"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x80123024",
-          "end": "0x8012510C"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x801251FC",
           "end": "0x80125F3C"
         },
         {
@@ -14314,7 +14278,7 @@
       "holdouts": {
         "functions": [
           {
-            "function": "fn_800F3344",
+            "function": "JumpBallChaseDecidePlayBall",
             "evidence": "evidence.tsv source-form 0x800F3344-0x800F3838"
           },
           {
@@ -14330,7 +14294,7 @@
             "evidence": "evidence.tsv source-form 0x800F8828-0x800F88E4"
           },
           {
-            "function": "fn_800FA098",
+            "function": "AssignBlockShouldShove",
             "evidence": "evidence.tsv source-form 0x800FA098-0x800FA0DC"
           },
           {
@@ -14338,27 +14302,15 @@
             "evidence": "evidence.tsv source-form 0x800FA300-0x800FAD10"
           },
           {
-            "function": "fn_800FAD2C",
-            "evidence": "evidence.tsv source-form 0x800FAD2C-0x800FAECC"
-          },
-          {
-            "function": "fn_800FAECC",
+            "function": "AssignCoverAssignSlots",
             "evidence": "evidence.tsv source-form 0x800FAECC-0x800FB314"
           },
           {
-            "function": "fn_800FB314",
-            "evidence": "evidence.tsv source-form 0x800FB314-0x800FB768"
-          },
-          {
-            "function": "fn_800FBB70",
+            "function": "AssignCoverRankReceivers",
             "evidence": "evidence.tsv source-form 0x800FBB70-0x800FBF74"
           },
           {
-            "function": "fn_800FC7A0",
-            "evidence": "evidence.tsv source-form 0x800FC7A0-0x800FCA78"
-          },
-          {
-            "function": "fn_800FCE58",
+            "function": "PlyrShiftGetFacing",
             "evidence": "evidence.tsv source-form 0x800FCE58-0x800FCFC0"
           },
           {
@@ -14366,19 +14318,15 @@
             "evidence": "evidence.tsv source-form 0x800FDAC8-0x800FDFD8"
           },
           {
-            "function": "fn_800FEB60",
+            "function": "AssignAvoidSteer",
             "evidence": "evidence.tsv source-form 0x800FEB60-0x800FEDBC"
-          },
-          {
-            "function": "AssignPassApplyError",
-            "evidence": "evidence.tsv source-form 0x80100BF8-0x80100EA0"
           },
           {
             "function": "PlyrBallReleaseEnter",
             "evidence": "evidence.tsv source-form 0x80101CB4-0x801021C0"
           },
           {
-            "function": "fn_80103F80",
+            "function": "AssignPassGetCatchPoint",
             "evidence": "evidence.tsv source-form 0x80103F80-0x80104328"
           },
           {
@@ -14386,43 +14334,27 @@
             "evidence": "evidence.tsv source-form 0x80104D98-0x801050DC"
           },
           {
-            "function": "fn_80109E48",
+            "function": "PlyrPostPlayStartAction",
             "evidence": "evidence.tsv source-form 0x80109E48-0x80109F34"
           },
           {
-            "function": "fn_8010BED4",
+            "function": "PlyrSpyEnter",
             "evidence": "evidence.tsv source-form 0x8010BED4-0x8010BF5C"
           },
           {
-            "function": "PlyrTrackTargetEnter",
-            "evidence": "evidence.tsv source-form 0x8010F43C-0x8010F654"
-          },
-          {
-            "function": "fn_801100E8",
+            "function": "CarrierSpinStartAnim",
             "evidence": "evidence.tsv source-form 0x801100E8-0x801101DC"
-          },
-          {
-            "function": "PlyrHitImpactEnter",
-            "evidence": "evidence.tsv source-form 0x80113C20-0x80113E74"
           },
           {
             "function": "AssignZoneComputeSpot",
             "evidence": "evidence.tsv source-form 0x8011569C-0x801163B4"
           },
           {
-            "function": "fn_80116410",
-            "evidence": "evidence.tsv source-form 0x80116410-0x801167C4"
-          },
-          {
             "function": "AssignZoneIsTargetCovered",
             "evidence": "evidence.tsv source-form 0x801167C4-0x80116880"
           },
           {
-            "function": "AssignEngageGetFocusPoint",
-            "evidence": "evidence.tsv source-form 0x8011BAE0-0x8011BCDC"
-          },
-          {
-            "function": "fn_8011BCDC",
+            "function": "AssignEngageWeighPassBlockTarget",
             "evidence": "evidence.tsv source-form 0x8011BCDC-0x8011C4E0"
           },
           {
@@ -14430,19 +14362,11 @@
             "evidence": "evidence.tsv source-form 0x8011E484-0x8011E7CC"
           },
           {
-            "function": "fn_80121918",
+            "function": "AssignGapIsReachable",
             "evidence": "evidence.tsv source-form 0x80121918-0x80121BE8"
-          },
-          {
-            "function": "AssignGapScore",
-            "evidence": "evidence.tsv source-form 0x801227DC-0x80123024"
-          },
-          {
-            "function": "AssignDirGetBestHeading",
-            "evidence": "evidence.tsv source-form 0x8012510C-0x801251FC"
           }
         ],
-        "evidence": "comparisons.json partials of src/game/Assign.cpp: the 41 functions whose compiled bytes differ from the target keep the original bytes; each names its HOLDOUT: source-form row (owner rulings of 2026-11-19 and 2026-11-20)."
+        "evidence": "comparisons.json partials of src/game/Assign.cpp: the 22 functions whose compiled bytes differ from the target keep the original bytes; each names its HOLDOUT: source-form row (owner rulings of 2026-11-19 and 2026-11-20)."
       },
       "link_roots": {
         "discarded": [

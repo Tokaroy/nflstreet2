@@ -38,7 +38,7 @@
 #include "game/AnimMomentumActor.h"
 #include "engine/vec.h"
 #include "game/PreSnapPhase.h"
-#include "game/State_803EB098.h"
+#include "game/AssignPlayInfo.h"
 #include "game/PlyrPursuitState.h"
 #include "game/ScrmGetBallSpot.h"
 
@@ -385,7 +385,7 @@ struct State_800E4264 {
 };
 
 extern "C" {
-int PlayerAnimTablePickRandomBest(AnimFileStateAnimList_t *pTable, Key_80110630 *pKey);
+int PlayerAnimTablePickRandomBest(AnimFileStateAnimList_t *pTable, PlyrAnimKey_t *pKey);
 }
 
 extern "C" {
@@ -446,11 +446,11 @@ struct Record_800E5EA4 {
 };
 
 extern "C" {
-Record_8011F4E0 *AssignPlayInfoGetCover(void);
+AssignPlayCover_t *AssignPlayInfoGetCover(void);
 }
 
 extern "C" {
-void fn_800FBB70(void);
+void AssignCoverRankReceivers(void);
 }
 
 extern "C" {
@@ -458,11 +458,11 @@ int DefCoverIsLinebackerMatchup(PlyrInfo_t *p);
 }
 
 extern "C" {
-PlyrInfo_t *fn_800FB844(PlyrInfo_t *p);
+PlyrInfo_t *AssignCoverGetManMatchup(PlyrInfo_t *p);
 }
 
 extern "C" {
-void fn_800FB824(PlyrInfo_t *p, PlyrInfo_t *pOther);
+void AssignCoverSetMatchup(PlyrInfo_t *p, PlyrInfo_t *pOther);
 }
 
 extern "C" {
@@ -852,7 +852,7 @@ extern "C" unsigned short AnimStGetCurrentState(void *p);
 
 extern "C" int PlyrAlignUpdate(PlyrInfo_t *p)
 {
-    Record_8011F4E0 *pRecord = AssignPlayInfoGetCover();
+    AssignPlayCover_t *pRecord = AssignPlayInfoGetCover();
     State_800E4494 *pState = (State_800E4494 *)&p->mUnknown336;
     FieldPoint_t target;
     int heading;
@@ -1204,7 +1204,7 @@ extern "C" {
 void PlyrAlignReset(PlyrInfo_t *p)
 {
     PlyrStateMsg_t *pMessage = 0;
-    Record_8011F4E0 *pInfo = AssignPlayInfoGetCover();
+    AssignPlayCover_t *pInfo = AssignPlayInfoGetCover();
     State_800E4494 *state = (State_800E4494 *)&p->mUnknown336;
     PlayerReleaseJointCtrls(p);
     state->mUnknown1 = 1;
@@ -1218,10 +1218,10 @@ void PlyrAlignReset(PlyrInfo_t *p)
     }
 
     if (pInfo->mUnknown5 == 0) {
-        fn_800FBB70();
+        AssignCoverRankReceivers();
     }
     // FAKEMATCH: one pointer local is reused for the formation record so its register is shared with the info record's (r28), as the target allocates them; logic unchanged.
-    pInfo = (Record_8011F4E0 *)PlayBookGetFormation(p->mIdBytes[2]);
+    pInfo = (AssignPlayCover_t *)PlayBookGetFormation(p->mIdBytes[2]);
     pMessage = HotRtGetPlayerMessages(p);
     if (pMessage == 0) {
         if (((PlayBookFormation_t *)pInfo)->mUnknown8.mUnknownF == 0) {
@@ -1242,9 +1242,9 @@ void PlyrAlignReset(PlyrInfo_t *p)
     case 22:
         if ((DefCoverIsMatchupMan(p) && state->mpUnknown36 == 0) ||
             (DefCoverIsLinebackerMatchup(p) && state->mpUnknown36 == 0)) {
-            PlyrInfo_t *pOther = fn_800FB844(p);
+            PlyrInfo_t *pOther = AssignCoverGetManMatchup(p);
             if (pOther) {
-                fn_800FB824(p, pOther);
+                AssignCoverSetMatchup(p, pOther);
                 state->mpUnknown36 = pOther;
             }
         } else {
@@ -1494,7 +1494,7 @@ int PlyrEngageAiWinsShed(PlyrInfo_t *p, PlyrInfo_t *pOther, Record_800E5EA4 *pA,
 
 extern "C" float AssignPlayInfoGetSpotX(void);
 
-extern "C" int PlyrEngagePickMove(PlyrInfo_t *p, PlyrInfo_t *pOther, Block_8011E240 *pBlock)
+extern "C" int PlyrEngagePickMove(PlyrInfo_t *p, PlyrInfo_t *pOther, PlyrEngageBlock_t *pBlock)
 {
     int heading = p->mUnknown512.mUnknown4;
     PlyrInfo_t *pCarrier = BallGetCurrentHolder();
@@ -1694,14 +1694,14 @@ int PlyrEngageGetInputDir(PlyrInfo_t *p)
 }
 
 extern "C" void AssignEngageAddScale(PlyrInfo_t *p, int which, float amount);
-extern "C" void fn_8011E884(PlyrInfo_t *p, int a);
+extern "C" void AssignEngageSetShedDelay(PlyrInfo_t *p, int a);
 extern "C" void StyleTrackerBeginDefensiveMove(PlyrInfo_t *p, int flag);
-extern "C" int fn_8011E88C(PlyrInfo_t *p);
+extern "C" int AssignEngageIsShedDelayed(PlyrInfo_t *p);
 extern "C" void GamebreakerOnEvent(int event, int team, PlyrInfo_t *p);
 
 extern "C" int PlyrEngageTryShed(PlyrInfo_t *p, int mode)
 {
-    Block_8011E240 *pBlock = &p->mBlock1032;
+    PlyrEngageBlock_t *pBlock = &p->mBlock1032;
     PlyrInfo_t *pOther = PlyrRefGetPlayer(&p->mUnknown1036);
     if (!PlyrEngageCanShed(p, pOther)) {
         return 0;
@@ -1771,8 +1771,8 @@ extern "C" int PlyrEngageTryShed(PlyrInfo_t *p, int mode)
         mode = PlyrEngagePickMove(p, pOther, pBlock);
     }
     if (pBlock->mUnknown0 == 4 || pBlock->mUnknown0 == 6) {
-        Block_8011E240 *pOtherBlock = &pOther->mBlock1032;
-        if (!done && !fn_8011E88C(p)) {
+        PlyrEngageBlock_t *pOtherBlock = &pOther->mBlock1032;
+        if (!done && !AssignEngageIsShedDelayed(p)) {
             int won = PlyrEngageAiWinsShed(p, pOther, (Record_800E5EA4 *)((char *)pBlock + 40),
                                   (Record_800E5EA4 *)&pOther->mUnknown1072, mode);
             done = PlyrEngageTryAnims(pOther, p, PlyrEngageGetMoveList(won, mode));
@@ -1791,11 +1791,11 @@ extern "C" int PlyrEngageTryShed(PlyrInfo_t *p, int mode)
                 AssignEngageAddScale(p, 2, push);
                 AssignEngageAddScale(pOther, 2, -push);
                 if (human) {
-                    fn_8011E884(p, 15);
-                    fn_8011E884(pOther, 15);
+                    AssignEngageSetShedDelay(p, 15);
+                    AssignEngageSetShedDelay(pOther, 15);
                 } else {
-                    fn_8011E884(p, 30);
-                    fn_8011E884(pOther, 30);
+                    AssignEngageSetShedDelay(p, 30);
+                    AssignEngageSetShedDelay(pOther, 30);
                 }
                 pOtherBlock->mUnknown94 = 1;
             } else {

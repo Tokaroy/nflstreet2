@@ -40,7 +40,7 @@ float PlayTrackGetPlayIdRate(void);
 float PlayTrackGetResult5Rate(void);
 int PlayerActionAiConsiderDive(PlyrInfo_t *p);
 int DefCoverGetBallSituation(PlyrInfo_t *p);
-int fn_800F2C1C(PlyrInfo_t *p, int a);
+int PlyrSwatStart(PlyrInfo_t *p, int a);
 int PlyrEngageTryShed(PlyrInfo_t *p, int a);
 }
 
@@ -85,7 +85,7 @@ extern "C" int DirectedRunUpdate(PlyrInfo_t *p)
 {
     DirectedRunState_t *state = (DirectedRunState_t *)&p->mUnknown336;
     FieldPoint_t ball;
-    Block_8011E240 *pBlock = &p->mBlock1032;
+    PlyrEngageBlock_t *pBlock = &p->mBlock1032;
     PlyrInfo_t *carrier;
     PlyrStateMsg_t message;
 
@@ -188,7 +188,7 @@ extern "C" int DirectedRunUpdate(PlyrInfo_t *p)
             int directionAngle = MathArcTan2(direction.mY, direction.mX);
             int deltaAngle = MathArcTan2(position.mY, position.mX);
             if (MathAngleDiff(directionAngle, deltaAngle) <= 0x155554
-                && SyncRandGetRange(0, 100) <= 4 && fn_800F2C1C(p, 0)) {
+                && SyncRandGetRange(0, 100) <= 4 && PlyrSwatStart(p, 0)) {
                 return 0;
             }
         }

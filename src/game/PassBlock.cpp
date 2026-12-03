@@ -474,7 +474,7 @@ int PassBlockUpdate(PlyrInfo_t *p)
     int apply = 0;
     PlyrInfo_t *ball = BallGetCurrentHolder();
     PassBlockControl_t *s = (PassBlockControl_t *)&p->mUnknown336;
-    Block_8011E240 *block = &p->mBlock1032;
+    PlyrEngageBlock_t *block = &p->mBlock1032;
     int result = 0;
     PlyrStateMsg_t message;
     if (p == ball) {
@@ -574,7 +574,7 @@ int PassBlockInput(PlyrInfo_t *p)
     if (AssignEngageIsFree(p))
         result = PlyrCtrlStateInput(p);
     else {
-        Block_8011E240 *block = &p->mBlock1032;
+        PlyrEngageBlock_t *block = &p->mBlock1032;
         if (p->mUnknown1032 == 4 || p->mUnknown1032 == 7) {
             PlyrCtrlInput_t input;
             PlyrCtrlReadInput(p, &input);

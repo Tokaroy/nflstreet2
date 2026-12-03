@@ -1,9 +1,9 @@
-#ifndef GAME_MOVE_8011AB38_H
-#define GAME_MOVE_8011AB38_H
+#ifndef GAME_ASSIGNBLOCKMOVE_H
+#define GAME_ASSIGNBLOCKMOVE_H
 
 /* One move of the list AssignEngagePickMoveTable returns from _Assign_apBlockMoves; AssignEngageUpdateMoves
    walks it until key 0xFFFF. */
-struct Move_8011AB38 {
+struct AssignBlockMove_t {
     int mKey;
     float mUnknown4;
     int mUnknown8;

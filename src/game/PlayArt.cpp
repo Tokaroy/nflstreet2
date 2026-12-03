@@ -18,7 +18,7 @@
 #include "game/PlaySet.h"
 #include "game/PlyrStateQueueFind.h"
 #include "game/PlyrStateMsg.h"
-#include "game/State_803EB098.h"
+#include "game/AssignPlayInfo.h"
 #include "game/DbQueryTable.h"
 #include "game/TDbCompilePerformOp.h"
 #include "game/QueryStatus.h"

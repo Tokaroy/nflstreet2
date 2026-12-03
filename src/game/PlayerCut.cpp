@@ -9,7 +9,7 @@
 #include "game/PlyrInfo.h"
 #include "game/AnimMomentumActor.h"
 #include "game/ScrmPlayResult.h"
-#include "game/Plan_80121264.h"
+#include "game/AssignGapPlan.h"
 #include "game/AnimFileStateAnimList.h"
 #include "engine/AnimStateAnimList.h"
 #include "game/AudmonEvent.h"
@@ -40,7 +40,7 @@ void Vec2Rotate(FieldPoint_t *pOut, FieldPoint_t *pIn, int angle);
 void PlyrResetAnimKeys(PlyrInfo_t *p);
 int PlyrCtrlRollWeakMove(PlyrInfo_t *p);
 int PlyrSurfaceRollSlip(PlyrInfo_t *p);
-int fn_80112928(PlyrInfo_t *p);
+int PlyrChaseBallTryStart(PlyrInfo_t *p);
 extern float gPlyrMoveFwdSpeed;
 
 void PlayerCutStartAnim(PlyrInfo_t *p);
@@ -243,7 +243,7 @@ extern "C" int PlayerCutUpdate(PlyrInfo_t *p)
     }
     if ((animation == 153 || animation == 239) && --state->mUnknown20 < 0) {
         state->mUnknown20 = (int)((int)((1.0f - p->mRatings[3] * (1.0f / 255.0f)) * 5.0f) + 2.0f);
-        if (fn_80112928(p)) {
+        if (PlyrChaseBallTryStart(p)) {
             return 0;
         }
     }

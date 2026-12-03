@@ -43,11 +43,11 @@ void PlyrRefSetPlayer(PlyrInfo_t *p, int *pRef);
 void PlyrTrackRelease(PlyrInfo_t *p, int *pRecord, int a);
 void PlyrTrackHeadOnJoint(PlyrInfo_t *p, int ref, int joint, int a, int b);
 int DefCoverIsBallInView(PlyrInfo_t *p, int angle);
-void fn_800F0BF8(PlyrInfo_t *p, int a, int angle);
+void PlyrStartMoveRequest(PlyrInfo_t *p, int a, int angle);
 int PlyrRunLegEnter(PlyrInfo_t *p);
 int PlyrRunLegUpdate(PlyrInfo_t *p);
 int PlyrTryQueueMsg62(PlyrInfo_t *p, int a, short b);
-int fn_80112928(PlyrInfo_t *p);
+int PlyrChaseBallTryStart(PlyrInfo_t *p);
 PlyrInfo_t *AssignFindNearestPlayer(PlyrInfo_t *p, int team, unsigned char a, unsigned char count, float *pOut, int b);
 PlyrInfo_t *AssignFindNearestInCone(PlyrInfo_t *p, int team, unsigned char a, unsigned char count, int angle, float *pOut, int b);
 int ScrmGetDefenseTeam(void);
@@ -242,7 +242,7 @@ extern "C" int RouteRunPostTurn(PlyrInfo_t *p, RouteRunBlock_t *pBlock)
     int result = 0;
 
     if (AnimStGetCurrentState(p->mpUnknown792) == 86) {
-        fn_800F0BF8(p, 4, pBlock->mUnknown16);
+        PlyrStartMoveRequest(p, 4, pBlock->mUnknown16);
         result = 1;
     }
     return result;
@@ -375,7 +375,7 @@ extern "C" int RouteRunUpdate(PlyrInfo_t *p)
     if (!result) {
         if (--pBlock->mUnknown28 < 0 || DefCoverIsBallInView(p, 0x2AAAAA)) {
             pBlock->mUnknown28 = (int)((int)((1.0f - p->mRatings[3] / 255.0f) * 5.0f) + 2.0f);
-            if (fn_80112928(p)) {
+            if (PlyrChaseBallTryStart(p)) {
                 result = 1;
             }
         }
