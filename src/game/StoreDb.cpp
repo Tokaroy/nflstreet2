@@ -78,9 +78,19 @@ static const signed char _StoreDb_aCategoryIndex[22] = {
 };
 static unsigned char _StoreDb_bOpen = 0;
 
-static inline unsigned long long MakeColumnKey(unsigned int table, unsigned int column)
+static inline unsigned long long _StoreMakeColumnKey(unsigned int table, unsigned int column)
 {
     return ((unsigned long long)table << 32) | column;
+}
+
+static inline void _StoreFilterSetCompare(DbFilter *pFilter, int op, int kind, unsigned int table, unsigned int column,
+                                          int valueKind, int value)
+{
+    pFilter->mUnknown32 = op;
+    pFilter->mUnknown0.mKind = kind;
+    pFilter->mUnknown0.mValue.mLong = ((long long)table << 32) | column;
+    pFilter->mUnknown16.mKind = valueKind;
+    pFilter->mUnknown16.mValue.mInt = value;
 }
 
 extern "C" {
@@ -138,7 +148,7 @@ int StoreGetItem(int index, int id, int byRow, int *pId, int *pPrice,
     }
     columns[column].SetEnd();
     if (byRow) {
-        priceFilter.SetUnknown32(6, MakeColumnKey(pDescriptor->mTable, pDescriptor->mPriceColumn), 2, 0x10004);
+        priceFilter.SetUnknown32(6, _StoreMakeColumnKey(pDescriptor->mTable, pDescriptor->mPriceColumn), 2, 0x10004);
         priceFilter.mUnknown16.mValue.mInt = 0;
         if (pDescriptor->mTable == 0x52414547) {
             pFilter = &both;
@@ -205,13 +215,10 @@ int StoreCountItems(int index)
     DbFilter both;
     DbFilter categoryFilter;
     unsigned short count;
-    // FAKEMATCH: the price filter is set up through an alias taken before the call; it only steers the base register
-    DbFilter *pPrice = &priceFilter;
     const StoreCategory_t *pDescriptor = StoreGetCategory(index);
     int result = 0;
-    pPrice->SetOperands(6, MakeColumnKey(pDescriptor->mTable, pDescriptor->mPriceColumn), 2, 0);
-    pPrice->mUnknown32 = 0x10004;
-    DbFilter *pFilter = pPrice;
+    _StoreFilterSetCompare(&priceFilter, 0x10004, 6, pDescriptor->mTable, pDescriptor->mPriceColumn, 2, 0);
+    DbFilter *pFilter = &priceFilter;
     if (pDescriptor->mTable == 0x52414547) {
         pFilter = &both;
         both.Set(11, &priceFilter, &categoryFilter);

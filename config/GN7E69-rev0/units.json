@@ -3635,19 +3635,13 @@
     },
     {
       "source": "src/game/StoreDb.cpp",
-      "profile": "game_cpp_holdouts",
-      "evidence": "evidence.tsv unit row 0x80086C10-0x80087BE4 (src/game/StoreDb.cpp), its function, name and data rows and the linker row of the discarded _StoreGetStringById; linked with holdouts (owner ruling of 2026-11-20), the three holdouts keeping their original bytes (seven before round 5 lane 1, 2026-11-27).",
+      "profile": "game_cpp",
+      "evidence": "evidence.tsv unit row 0x80086C10-0x80087BE4 (src/game/StoreDb.cpp), its function, name and data rows and the linker row of the discarded _StoreGetStringById; every function exact and linked (StoreCountItems, the last holdout, made exact in the single-holdout round of 2026-12-03).",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x80086C10",
-          "end": "0x80087128"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800872E8",
           "end": "0x80087BE4"
         },
         {
@@ -3669,16 +3663,31 @@
           "end": "0x803EA80C"
         }
       ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "StoreCountItems",
-            "evidence": "evidence.tsv source-form 0x80087128-0x800872E8"
-          }
-        ],
-        "evidence": "merge notes of the pull request that links the file (round 2 lane 3 holdout table)"
-      },
       "link_roots": {
+        "symbols": [
+          "StoreTeamAddPlayer",
+          "StoreGetCategory",
+          "StoreGetItem",
+          "StoreCountItems",
+          "StoreGetItemCount",
+          "StoreGetItemByRow",
+          "StoreIsItemLocked",
+          "StoreIsItemNew",
+          "StoreClearItemNew",
+          "StoreUnlockItem",
+          "StoreClose",
+          "StoreOpen",
+          "StoreTeamCreate",
+          "StoreTeamDelete",
+          "StoreGetRowItemId",
+          "StoreFindUnlockedRow",
+          "StoreIsRowItemNew",
+          "StoreClearRowItemNew",
+          "StoreGetUnlockedOrdinal",
+          "StoreCountUnlocked",
+          "StoreTattooLocationToKind",
+          "StoreGetTattooLocation"
+        ],
         "discarded": [
           "_StoreGetStringById"
         ],
