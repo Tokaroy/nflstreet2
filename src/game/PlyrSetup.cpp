@@ -2,7 +2,7 @@
 // animation handlers, database records and team models.
 
 
-extern "C" void CheatApplySettings(Settings_800B4448 *p)
+extern "C" void CheatApplySettings(PlyrDbRatings_t *p)
 {
     if (CheatFlagsIsSet(0x28) != 0) {
         p->mUnknown10 = 0xFF;
@@ -106,7 +106,7 @@ extern "C" void PlyrFetchDbRatings(QueryCursor cursor, int index, short *pRating
         "'KLBP' into \x82 and 'VOCP' into \x82 and 'TFDP' into \x82\n",
         &cursor, &values[0], &values[1], &values[2], &values[3], &values[4],
         &values[5], &values[6], &values[7], &values[8], &values[9]);
-    if (GameModeTypeGet() == 0) CheatApplySettings((Settings_800B4448 *)values);
+    if (GameModeTypeGet() == 0) CheatApplySettings((PlyrDbRatings_t *)values);
     short *pOtherRatings = (short *)pOut;
     for (unsigned short i = 0; i <= 9; i++) {
         int value = ((short)values[i] * 255) / 99;
@@ -244,7 +244,7 @@ extern "C" void PlyrAnimInstallGameHandlers(void)
     _PlyrAnim_apHandlers[214] = FEPlyrPoseTransitionCallback;
     _PlyrAnim_apHandlers[161] = PlayerActionAnimGenericPhase;
     _PlyrAnim_apHandlers[144] = PlyrTurnAnimHandler;
-    _PlyrAnim_apHandlers[10] = (Handler_800B4D7C)AnmsCastClipHandler;
+    _PlyrAnim_apHandlers[10] = (PlyrAnimHandler_t)AnmsCastClipHandler;
     _PlyrAnim_apHandlers[123] = PlayerActionAnimGenericPhase;
     _PlyrAnim_apHandlers[120] = PlayerActionAnimGenericPhase;
     _PlyrAnim_apHandlers[121] = PlayerActionAnimGenericPhase;
@@ -267,7 +267,7 @@ extern "C" void PlyrAnimInstallFrontEndHandlers(void)
     PlayerAnimStateFillDefaults(_PlyrAnim_apHandlers, 248);
     _PlyrAnim_apHandlers[82] = PlayerActionAnimIdlePhase;
     _PlyrAnim_apHandlers[74] = PlayerLocoCyclePhase;
-    _PlyrAnim_apHandlers[10] = (Handler_800B4D7C)AnmsCastClipHandler;
+    _PlyrAnim_apHandlers[10] = (PlyrAnimHandler_t)AnmsCastClipHandler;
     _PlyrAnim_apHandlers[214] = FEPlyrPoseTransitionCallback;
 }
 

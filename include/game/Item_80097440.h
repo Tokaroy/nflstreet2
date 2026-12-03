@@ -162,8 +162,6 @@ struct Box_8009E674 {
     float mUnknownC;
 };
 
-typedef Box_8009E674 Entry_8011F4EC;
-
 /* Object whose address AssignPlayInfoGetDefCoverData returns. Only the accessed bytes are
    declared; the size is not established. */
 struct State_8011F4EC {

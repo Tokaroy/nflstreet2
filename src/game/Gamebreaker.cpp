@@ -1668,6 +1668,7 @@ extern "C" void GamebreakerSceneAdjustSpot(FieldPoint_t *pOut)
     FieldPoint_t pos = ScrmGetBallSpot();
     float y = pos.mY;
     float d;
+    float near;
 
     if (!midRound || first) {
         pOut->mY = y;
@@ -1677,7 +1678,8 @@ extern "C" void GamebreakerSceneAdjustSpot(FieldPoint_t *pOut)
         return;
     }
     d = ScrmGetGoalLineY() - y;
-    switch (_GamebreakerScene_sState.mUnknown0) {
+    // FAKEMATCH: dead near = 3.5f in the switch index; the index is expanded after the case bodies, so 3.5f keeps its pool slot and the dispatch block holds the high half of its address that cases 4 and 3 share
+    switch (near = 3.5f, _GamebreakerScene_sState.mUnknown0) {
     case 5:
         if (d > 6.0f) {
             if (_GamebreakerScene_sState.mUnknown4 > 2) {
@@ -1695,6 +1697,8 @@ extern "C" void GamebreakerSceneAdjustSpot(FieldPoint_t *pOut)
         }
         break;
     case 3:
+        // FAKEMATCH: dead branch (first is no longer used) lengthens the 3.5f address's life so global allocation gives the scene-state pointer r11 first
+        if (pOut == 0) first++;
         if (d > 3.5f) {
             pOut->mY += d - 3.5f;
         }

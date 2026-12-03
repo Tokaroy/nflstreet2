@@ -301,7 +301,7 @@ struct PlyrTurn_t {
 
 /* Block at player +1140: the reference of the player being faced, the
    facing mode at +14, a flag at +16 and a value at +18. */
-struct Target_800A3E84 {
+struct DefReactState_t {
     int mRef;
     int mUnknown4;
     float mUnknown8;
@@ -448,7 +448,7 @@ struct PlyrInfo_t {
         };
         PlyrEngageBlock_t mBlock1032;
     };
-    Target_800A3E84 mTarget;
+    DefReactState_t mTarget;
     union {
         struct {
             Block_801718E8 mUnknown1160;

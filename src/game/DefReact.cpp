@@ -37,7 +37,7 @@ extern "C" int DefReactIsStateAllowed(PlyrInfo_t *p)
 
 // FAKEMATCH: the record is a parameter; the Xbox counterpart fills a static record that has no GameCube counterpart
 extern "C" {
-static Record_80296754 *_StrippedInitKeyRecord(Record_80296754 *pRecord, const unsigned char *pData)
+static StrippedKeyRecord_t *_StrippedInitKeyRecord(StrippedKeyRecord_t *pRecord, const unsigned char *pData)
 {
     pRecord->mpKeys2C = _PlyrOverlayAnim_pKeys;
     pRecord->mUnknownC = 0;
@@ -55,7 +55,7 @@ extern "C" int DefReactTryTurn(PlyrInfo_t *p, int angle, int unused)
     float distance = 0.0f;
     int result = 0;
 
-    Target_800A3E84 *pTarget = &p->mTarget;
+    DefReactState_t *pTarget = &p->mTarget;
     if (!(p->mFlags & 0x4000)) {
         PlyrInfo_t *pOther = PlyrRefGetPlayer(&pTarget->mRef);
         if (pOther)
@@ -100,7 +100,7 @@ extern "C" int DefReactTryTurn(PlyrInfo_t *p, int angle, int unused)
 
 extern "C" unsigned short PlyrTurnAnimSelectReact(AnimFileStateAnimList_t *table, PlyrInfo_t *p, AnimStStateData_t *block)
 {
-    Target_800A3E84 *pTarget = &p->mTarget;
+    DefReactState_t *pTarget = &p->mTarget;
     PlyrInfo_t *pOther = PlyrRefGetPlayer(&pTarget->mRef);
     if (pTarget->mMode == 2)
         p->mUnknown1008.mUnknown0 = 2;

@@ -617,7 +617,10 @@ extern "C" void PlyrCtrlCycle(int team, int index, int slot, int mode)
         tries = 7;
         pTeam = PlayBookGetFormation(team);
         if (index != 0xFF) {
-            if (mode != 2 && mode != 3) {
+            if (mode == 2 || mode == 3) {
+                // FAKEMATCH: dead store (pOther is set again before any use); its arm keeps a used label before the step call until the last jump pass, which keeps the mr r3,r28 argument copy
+                pOther = 0;
+            } else {
                 index = PlyrCtrlStepOrder(pTeam, index, mode);
             }
             AudmonEventPostArgs(16, 0, team, 0, 0);

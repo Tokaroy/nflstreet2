@@ -50,7 +50,7 @@
 #include "game/Query_800CE770.h"
 #include "game/ReplayShotList.h"
 #include "game/GameEventRecord.h"
-#include "game/Settings_800B4448.h"
+#include "game/PlyrDbRatings.h"
 #include "game/PlayCallState.h"
 #include "game/PlayMotionState.h"
 #include "game/AnimFileStateAnimList.h"
@@ -199,7 +199,7 @@ extern StadiumState_t _Stadium_sState;
 
 struct SortListItem_t;
 
-typedef int (*Handler_800B4D7C)(AnimFileStateAnimList_t *pTable, unsigned short key, void *pRecord,
+typedef int (*PlyrAnimHandler_t)(AnimFileStateAnimList_t *pTable, unsigned short key, void *pRecord,
                                 AnimChannel_t *pEntries, PlyrInfo_t *p, unsigned int phase);
 
 /* 8-byte records of the three 50-entry lists at 0x8030FF40. */
@@ -232,7 +232,7 @@ extern unsigned char _GameTip_abShown[15];
 extern unsigned char _GameTip_abTriggered[15];
 extern PlyrIKJointSource_t _PlyrIK_aJoints[32];
 extern PenaltyState_t _PenaltyCall_sSaved;
-extern Handler_800B4D7C _PlyrAnim_apHandlers[248];
+extern PlyrAnimHandler_t _PlyrAnim_apHandlers[248];
 extern SortListEntry_t _SortList_aEntries[3][50];
 extern StateAnimList_t _PlyrAnim_aContactLists[10];
 extern PlyrInfo_t *_PlyrContact_apTacklers[7];
@@ -924,10 +924,6 @@ extern float gPlyrMoveFwdSpeed;
 extern "C" {
 extern int (*_DefReact_apSteerFuncs[11])(PlyrInfo_t *p, PlyrInfo_t *pTarget, int *pState);
 }
-
-typedef State_8011F4EC Record_8011F4EC;
-
-typedef State_8011F4EC Block_8011F4EC;
 
 extern "C" {
 int PlyrObjsGetCount(void);
@@ -1810,7 +1806,7 @@ int CarrierSpinAnimCallback(AnimFileStateAnimList_t *pTable, unsigned short key,
 }
 
 extern "C" {
-extern Handler_800B4D7C _PlyrAnim_apHandlers[248];
+extern PlyrAnimHandler_t _PlyrAnim_apHandlers[248];
 }
 
 /* Four-byte entry of the stream read by PracticeUpdateVoiceEvents. */
@@ -2689,8 +2685,6 @@ struct PlyrContactSet_t {
     PlyrContactEntry_t mEntries[1];
 };
 
-typedef Block_800C9D6C Table_800CA8EC;
-
 struct PlyrContactPlay_t {
     union {
         struct {
@@ -3081,18 +3075,18 @@ int ConSetChannelInfo(int a, int b, void *p);
 }
 
 extern "C" {
-extern char lbl_802ED3FC[];
+extern char gPreSnapPredictConEntries[];
 }
 
 extern "C" {
-extern char lbl_802ECD44[];
+extern char gPreSnapConEntries[];
 }
 
 extern "C" void ScrmStartPlay(void);
 
 extern "C" void HudHidePressPrompt(int team);
 
-extern "C" char lbl_802ECF88[];
+extern "C" char gPreSnapLookConEntries[];
 
 extern "C" void HudShowPressPrompt(int team);
 
@@ -3110,7 +3104,7 @@ extern "C" void HudShowEvent31(int index);
 
 extern "C" void HudHideEvent3D(int index);
 
-extern "C" char lbl_802ED104[];
+extern "C" char gPreSnapAudibleConEntries[];
 
 extern "C" void Vec3ClosestPointOnSegment(void *, void *, void *, void *, float *, float *);
 
@@ -4234,7 +4228,7 @@ extern float _DefReact_fTurnMaxAngle;
 
 struct AnimFrameKeys_t;
 
-struct Record_80296754 {
+struct StrippedKeyRecord_t {
     short mUnknown0;
     char pad2[6];
     float mUnknown8;
@@ -7134,7 +7128,7 @@ extern "C" void PlayCallRestartHuddleScene(void);
 
 extern "C" void PlayCallClearTeamPicked(void);
 
-extern "C" void CheatApplySettings(Settings_800B4448 *p);
+extern "C" void CheatApplySettings(PlyrDbRatings_t *p);
 
 extern "C" void PlyrWriteRatings(BitStream_t *pStream);
 
@@ -7484,7 +7478,7 @@ extern "C" void PreSnapEndPassIconView(void);
 
 extern "C" void PreSnapEndStickView(int team);
 
-extern "C" int PreSnapHandleStick(Stick_800BD608 *pStick, int team);
+extern "C" int PreSnapHandleStick(PreSnapStick_t *pStick, int team);
 
 extern "C" void PreSnapUpdateSlot(int index, int kind);
 
@@ -7872,7 +7866,7 @@ extern "C" void TurboUpdateMeters(void);
 
 extern "C" int TurboTrySpend(PlyrInfo_t *p, int kind, int apply);
 
-extern "C" Table_800CA8EC *TurboGetBlock(void);
+extern "C" Block_800C9D6C *TurboGetBlock(void);
 
 extern "C" void TurboUpdatePlayerState(PlyrInfo_t *p);
 
@@ -8329,7 +8323,7 @@ unsigned char _GameTip_abShown[15];
 unsigned char _GameTip_abTriggered[15];
 PlyrIKJointSource_t _PlyrIK_aJoints[32];
 PenaltyState_t _PenaltyCall_sSaved;
-Handler_800B4D7C _PlyrAnim_apHandlers[248];
+PlyrAnimHandler_t _PlyrAnim_apHandlers[248];
 SortListEntry_t _SortList_aEntries[3][50];
 StateAnimList_t _PlyrAnim_aContactLists[10];
 PlyrInfo_t *_PlyrContact_apTacklers[7];

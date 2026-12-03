@@ -225,15 +225,18 @@ extern "C" void PreGameIntroShowPlayers(void)
 {
     unsigned int count;
     unsigned short i;
+    ObjModel_t *pModel;
 
     if (!PracticeIsActive()) {
         count = ScrmGetTeamPlayerCount(0);
         for (i = 0; i < count; i++) {
-            PlyrGet(0, i)->mpUnknown4->mUnknown20 |= 1;
+            pModel = PlyrGet(0, i)->mpUnknown4;
+            pModel->mUnknown20 |= 1;
         }
         count = ScrmGetTeamPlayerCount(1);
         for (i = 0; i < count; i++) {
-            PlyrGet(1, i)->mpUnknown4->mUnknown20 |= 1;
+            pModel = PlyrGet(1, i)->mpUnknown4;
+            pModel->mUnknown20 |= 1;
         }
     }
 }

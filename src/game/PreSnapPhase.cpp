@@ -94,7 +94,7 @@ extern "C" void PreSnapEndStickView(int team)
     }
 }
 
-extern "C" int PreSnapHandleStick(Stick_800BD608 *pStick, int team)
+extern "C" int PreSnapHandleStick(PreSnapStick_t *pStick, int team)
 {
     GameCamera_t *pCamera = CamGameGetCamera(5);
     int result = 0;
@@ -288,7 +288,7 @@ extern "C" void PreSnapHandleButton(int index, unsigned int msg, float value)
         if (ScrmAllowsAudibles() != 0 && ReplayIsShowing(gpReplay) == 0 && PracticeIsActive() == 0 &&
             GamebreakerSceneIsQueued() == 0 && involved && (side != other || !twoPlayer)) {
             _PreSnap_pState->mSlots[side].mUnknown0 = 1;
-            ConSetChannelInfo(index, 3, lbl_802ED104);
+            ConSetChannelInfo(index, 3, gPreSnapAudibleConEntries);
             HudShowEvent31(side);
         }
         break;
@@ -448,7 +448,7 @@ extern "C" void PreSnapHandlePlayButton(int index, unsigned int msg, float value
         } else if (action == 0xFC) {
             if (ScrmAllowsPrediction() != 0) {
                 _PreSnap_pState->mSlots[team].mUnknown0 = 3;
-                ConSetChannelInfo(index, 3, lbl_802ED3FC);
+                ConSetChannelInfo(index, 3, gPreSnapPredictConEntries);
                 HudHideEvent31(team);
                 HudShowEvent3D(team);
                 _PreSnap_bPlayButtonPressed = 0;
@@ -505,7 +505,7 @@ extern "C" void PreSnapHandlePlayButton(int index, unsigned int msg, float value
     }
     if (done) {
         _PreSnap_pState->mSlots[team].mUnknown0 = 2;
-        ConSetChannelInfo(index, 3, lbl_802ECD44);
+        ConSetChannelInfo(index, 3, gPreSnapConEntries);
         HudHideEvent31(team);
         if (team == away) {
             _PreSnap_pState->mUnknownAC = InGameGetFrameCount();
@@ -649,6 +649,9 @@ int PreSnapPhase::CanSnap()
 extern "C" void PreSnapEnterLookMode(int a, int index)
 {
     int state = _PreSnap_pState->mSlots[index].mUnknown0;
+    // FAKEMATCH: a flag that is always 1 (as a stripped debug switch would be); set before the calls, it is
+    // rematerialised as li r0,1 for the target's compare before the second team's prompt
+    int hide = 1;
 
     if (state == 4) {
         return;
@@ -658,11 +661,11 @@ extern "C" void PreSnapEnterLookMode(int a, int index)
     }
     _PreSnap_pState->mSlots[index].mUnknown0 = 4;
     _PreSnap_pState->mSlots[index].mUnknown8 = 30;
-    ConSetChannelInfo(a, 3, lbl_802ECF88);
+    ConSetChannelInfo(a, 3, gPreSnapLookConEntries);
     if (GamebreakerIsEarned(0) && !GamebreakerIsActive(0)) {
         HudHidePressPrompt(0);
     }
-    if (GamebreakerIsEarned(1) && !GamebreakerIsActive(1)) {
+    if (GamebreakerIsEarned(1) && !GamebreakerIsActive(1) && hide == 1) {
         HudHidePressPrompt(1);
     }
     PreSnapBeginStickView(index, 0);
@@ -760,7 +763,7 @@ extern "C" void PreSnapExitLookMode(int a, int index)
             HudShowPressPrompt(1);
         }
     }
-    ConSetChannelInfo(a, 3, lbl_802ECD44);
+    ConSetChannelInfo(a, 3, gPreSnapConEntries);
     PreSnapEndStickView(index);
 }
 
@@ -817,7 +820,7 @@ extern "C" void PreSnapUpdateLesson(unsigned char index)
     }
     case 6:
         if (_PreSnap_pState->mSlots[index].mUnknown8-- <= 0) {
-            ConSetChannelInfo(PlyrCtrlGetTeamPad(index), 3, lbl_802ECD44);
+            ConSetChannelInfo(PlyrCtrlGetTeamPad(index), 3, gPreSnapConEntries);
             _PreSnap_pState->mSlots[index].mUnknown0 = _PreSnap_pState->mSlots[index].mUnknown4;
             _PreSnap_pState->mUnknownC6 = 1;
             PlyrStarSetShown(1, 1);
@@ -1264,7 +1267,7 @@ void PreSnapPhase::OnEnter(float dt)
     AssignPlayInfoInitSpot();
     CallbackListAdd(PreSnapHandleInput);
     PadInputSaveHandlers(_PreSnap_pState->mUnknown48);
-    ConSetChannelInfo(-1, 3, lbl_802ECD44);
+    ConSetChannelInfo(-1, 3, gPreSnapConEntries);
     for (i = 0; i <= 1; i++) {
         PreSnapSlot_t *pSlot = &_PreSnap_pState->mSlots[i];
 
@@ -1481,7 +1484,7 @@ extern "C" void PreSnapCloseMenus(void *p)
                 break;
             }
         }
-        ConSetChannelInfo(-1, 3, lbl_802ECD44);
+        ConSetChannelInfo(-1, 3, gPreSnapConEntries);
     }
 }
 
@@ -1560,11 +1563,11 @@ extern "C" void PreSnapHandlePredictButton(int a, unsigned int kind, float value
         HudHideEvent3D(team);
         if (kind == 108) {
             _PreSnap_pState->mSlots[team].mUnknown0 = 1;
-            ConSetChannelInfo(a, 3, lbl_802ED104);
+            ConSetChannelInfo(a, 3, gPreSnapAudibleConEntries);
             HudShowEvent31(team);
         } else {
             _PreSnap_pState->mSlots[team].mUnknown0 = 2;
-            ConSetChannelInfo(a, 3, lbl_802ECD44);
+            ConSetChannelInfo(a, 3, gPreSnapConEntries);
             _PreSnap_pState->mUnknownAC = InGameGetFrameCount();
             _PreSnap_pState->mUnknownAB = 1;
         }

@@ -49,11 +49,16 @@ extern "C" int PassLaneRateReceiver(PlyrInfo_t *p, int kind, unsigned char *pLev
                 }
                 if (!(pCarrier->mFlags & 0x4000)) {
                     FieldPoint_t offset;
-                    float accuracy = pCarrier->mRatings[6] * 0.003921569f;
-                    float spread;
+                    float spread = pCarrier->mRatings[6] * 0.003921569f;
+                    float accuracy = spread;
 
                     // FAKEMATCH: compiled-out range assert on the rating fraction; its 0.0f enters the pool before 1.0f
                     PASSLANE_ASSERT_RANGE(accuracy, 0.0f, 1.0f);
+                    // FAKEMATCH: dead store (spread is overwritten below); it ends the copy's equivalence so the
+                    // subtraction reads the accuracy copy as in the target
+                    if (accuracy != 0.0f) {
+                        spread = 0.0f;
+                    }
                     spread = (1.0f - accuracy) * 20.0f;
                     if (spread != 0.0f) {
                         spread *= SyncRandGetFloat(0);
@@ -129,13 +134,17 @@ extern "C" int PassLaneRateReceiver(PlyrInfo_t *p, int kind, unsigned char *pLev
                                 }
                             }
                             if (result != 2 && defenderGap < carrierDistance) {
+                                // FAKEMATCH: one variable, zeroed first, carries the lane height and then the
+                                // distance; set twice in the loop, its 0.0f load stays before the call as in the target
+                                float distSqr = 0.0f;
                                 int diff = MathAngleDiff(carrierAngle, leadAngle);
                                 Vec3_t lane;
 
                                 lane.mX = target.mX;
                                 lane.mY = target.mY;
-                                lane.mZ = 0.0f;
-                                if (Vec3DistanceSqrToSegment(&pCarrier->mMotion.mPos, &lane, &pDefender->mMotion.mPos) < 5.0f) {
+                                lane.mZ = distSqr;
+                                distSqr = Vec3DistanceSqrToSegment(&pCarrier->mMotion.mPos, &lane, &pDefender->mMotion.mPos);
+                                if (distSqr < 5.0f) {
                                     if (diff <= 0xAAAA9) {
                                         if (kind > 5
                                             || DefCoverIsBallInView(pDefender, GameSkillGetVisionAngle(pDefender->mIdBytes[2], 0))) {
@@ -279,7 +288,7 @@ extern "C" void PassLaneUpdateReceivers(void)
 extern "C" unsigned char PassLaneGetReceiverRating(State_80039F5C *pState, unsigned char *pA, unsigned char *pB)
 {
     unsigned char result = 2;
-    Block_8011F4EC *pBlock = AssignPlayInfoGetDefCoverData();
+    State_8011F4EC *pBlock = AssignPlayInfoGetDefCoverData();
     unsigned char i;
     int id = pState->mUnknown1;
 
@@ -484,7 +493,7 @@ extern "C" float PassLaneSolveTarget(FieldPoint_t *pOut, PlyrInfo_t *pPasser, Pl
 
 extern "C" void PassLaneResetReceivers(void)
 {
-    Block_8011F4EC *pBlock = AssignPlayInfoGetDefCoverData();
+    State_8011F4EC *pBlock = AssignPlayInfoGetDefCoverData();
     unsigned char i;
 
     pBlock->mUnknown1C4 = 0;

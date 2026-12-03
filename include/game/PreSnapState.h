@@ -2,7 +2,7 @@
 #define GAME_PRESNAPSTATE_H
 
 /* Read by PreSnapHandleStick through a pointer to +12 of PreSnapSlot_t. */
-struct Stick_800BD608 {
+struct PreSnapStick_t {
     float mX;
     float mY;
     unsigned char mUnknown8;
@@ -23,7 +23,7 @@ struct PreSnapSlot_t {
             unsigned char mUnknown14;
             unsigned char mUnknown15[3];
         };
-        Stick_800BD608 mStick;
+        PreSnapStick_t mStick;
     };
     unsigned char mUnknown18;
     unsigned char mUnknown19;

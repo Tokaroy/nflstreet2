@@ -561,6 +561,22 @@
       "address": "0x801CDE98",
       "evidence": "evidence.tsv function/name and holdout rows at 0x801CDE98. Font.c calls the original-byte FontLLUploadPalettes provider."
     },
+    "gPreSnapConEntries": {
+      "address": "0x802ECD44",
+      "evidence": "evidence.tsv data and name rows for 0x802ECD44: a pre-snap controller-entry table that src/game/PreSnapPhase.cpp installs with ConSetChannelInfo; unlinked .data whose owning file is not identified, original bytes."
+    },
+    "gPreSnapLookConEntries": {
+      "address": "0x802ECF88",
+      "evidence": "evidence.tsv data and name rows for 0x802ECF88: a pre-snap controller-entry table that src/game/PreSnapPhase.cpp installs with ConSetChannelInfo; unlinked .data whose owning file is not identified, original bytes."
+    },
+    "gPreSnapAudibleConEntries": {
+      "address": "0x802ED104",
+      "evidence": "evidence.tsv data and name rows for 0x802ED104: a pre-snap controller-entry table that src/game/PreSnapPhase.cpp installs with ConSetChannelInfo; unlinked .data whose owning file is not identified, original bytes."
+    },
+    "gPreSnapPredictConEntries": {
+      "address": "0x802ED3FC",
+      "evidence": "evidence.tsv data and name rows for 0x802ED3FC: a pre-snap controller-entry table that src/game/PreSnapPhase.cpp installs with ConSetChannelInfo; unlinked .data whose owning file is not identified, original bytes."
+    },
     "gModelObjEyePos": {
       "address": "0x802FB458",
       "evidence": "evidence.tsv data and name rows for 0x802FB458: the eye-position vector modelobj.c writes and llmodelobj.c reads; unlinked .data whose owner is open, original bytes."
@@ -13121,24 +13137,12 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x8009D1AC",
-          "end": "0x800A0134"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800A0230",
           "end": "0x800A46D8"
         },
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x800A4790",
-          "end": "0x800A9D84"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800A9F4C",
           "end": "0x800B1AAC"
         },
         {
@@ -13151,36 +13155,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x800B4D7C",
-          "end": "0x800B6868"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800B6988",
-          "end": "0x800BB5DC"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800BB694",
-          "end": "0x800BE808"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800BE8E4",
-          "end": "0x800C0910"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800C1180",
-          "end": "0x800C9FC0"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800CA14C",
           "end": "0x800CF84C"
         },
         {
@@ -13273,16 +13247,8 @@
             "evidence": "evidence.tsv source-form 0x8009D0AC-0x8009D1AC"
           },
           {
-            "function": "DefPredGetRatingScale",
-            "evidence": "evidence.tsv source-form 0x800A0134-0x800A0230"
-          },
-          {
             "function": "DefReactGetInterceptAngle",
             "evidence": "evidence.tsv source-form 0x800A46D8-0x800A4790"
-          },
-          {
-            "function": "GamebreakerSceneAdjustSpot",
-            "evidence": "evidence.tsv source-form 0x800A9D84-0x800A9F4C"
           },
           {
             "function": "_PenaltyCallPromptUpdate",
@@ -13291,29 +13257,9 @@
           {
             "function": "PlyrAnimInstallGameHandlers",
             "evidence": "evidence.tsv source-form 0x800B4A88-0x800B4D7C"
-          },
-          {
-            "function": "PlyrCtrlCycle",
-            "evidence": "evidence.tsv source-form 0x800B6868-0x800B6988"
-          },
-          {
-            "function": "PreGameIntroShowPlayers",
-            "evidence": "evidence.tsv source-form 0x800BB5DC-0x800BB694"
-          },
-          {
-            "function": "PreSnapEnterLookMode",
-            "evidence": "evidence.tsv source-form 0x800BE808-0x800BE8E4"
-          },
-          {
-            "function": "PassLaneRateReceiver",
-            "evidence": "evidence.tsv source-form 0x800C0910-0x800C1180"
-          },
-          {
-            "function": "TurboResetForPlay",
-            "evidence": "evidence.tsv source-form 0x800C9FC0-0x800CA14C"
           }
         ],
-        "evidence": "comparisons.json partials of src/game/GamePhase.cpp: the 21 functions whose compiled bytes differ from the target keep the original bytes; each names its HOLDOUT: source-form row (owner rulings of 2026-11-19 and 2026-11-20)."
+        "evidence": "comparisons.json partials of src/game/GamePhase.cpp: the 14 functions whose compiled bytes differ from the target keep the original bytes; each names its HOLDOUT: source-form row (owner rulings of 2026-11-19 and 2026-11-20)."
       },
       "link_roots": {
         "discarded": [

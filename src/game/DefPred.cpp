@@ -635,7 +635,7 @@ extern "C" int DefCoverIsZoneReceiver(PlyrInfo_t *p)
 
 extern "C" int DefCoverGetZoneSideline(int index)
 {
-    Entry_8011F4EC *pEntry = &AssignPlayInfoGetDefCoverData()->mUnknown18[index];
+    Box_8009E674 *pEntry = &AssignPlayInfoGetDefCoverData()->mUnknown18[index];
 
     if (pEntry->mUnknown8 != -ScrmGetSidelineX()) {
         return pEntry->mUnknownC == ScrmGetSidelineX();
@@ -1183,8 +1183,10 @@ extern "C" float DefPredGetRatingScale(int team,int unused,int index)
     unsigned int kind=DefPredGetResult();
     if(team==ScrmGetDefenseTeam()) {
         switch(kind) {
+        case 0:result=1.0f;break;
         case 1:result=_DefPred_afRatingScale1[index];break;
         case 2:result=_DefPred_afRatingScale2[index];break;
+        case 3:result=1.0f;break;
         case 4:result=_DefPred_afRatingScale4[index];break;
         case 5:result=_DefPred_afRatingScale5[index];break;
         case 6:result=_DefPred_afRatingScale6[index];break;
