@@ -10,7 +10,7 @@ int SNDBANK_play(int bank, int patch, SndPlayOpts_t *opts)
     if (SNDBANKI_valid(bank) < 0) {
         return -8;
     }
-    hdr = lbl_803A6C24.m1D0[bank].m0;
+    hdr = sndgs.m1D0[bank].m0;
     if (patch < 0 || patch >= hdr->m6) {
         return -8;
     }

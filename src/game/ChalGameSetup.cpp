@@ -6,7 +6,7 @@
 // its players into the game database.
 #include "game/Challenge.h"
 #include "game/DbCursor.h"
-#include "game/Object_8008044C.h"
+#include "game/PlayerCursor.h"
 #include "game/GameOptions.h"
 #include "game/TDbCompilePerformOp.h"
 
@@ -21,8 +21,8 @@ int TDbTblFindUnusedId(int handle, int *pTable);
 int TDbTblDestroy(int handle, int table);
 int DbFindUnusedTeamIds(int handle, int table, int *pIds, unsigned short *pCount);
 int DbFindUnusedPlayerIds(int handle, int table, int *pIds, unsigned short *pCount);
-int PlayerDbGetRating(Object_8008044C *pObject, int index);
-void PlayerDbSetRating(Object_8008044C *pObject, int index, int value);
+int PlayerDbGetRating(PlayerCursor *pObject, int index);
+void PlayerDbSetRating(PlayerCursor *pObject, int index, int value);
 int TeamDbCreate(int type, int logo, const char *pName);
 void TeamDbCreatePlayers(int a, int *pIds, int *pCounts, int count, int *pOut, int total);
 void TeamDbSetPlayersTgti(int id);
@@ -91,8 +91,8 @@ int ChalGameCopyTeam(int sourceTeam)
 
 void ChalGameScaleTeamRatings(int team)
 {
-    Object_8008044C cursor;
-    Desc_8008044C desc;
+    PlayerCursor cursor;
+    PlayerCursorQuery desc;
     desc.mUnknown4 = 1;
     desc.mUnknown8 = team;
     PlayerCursorOpen(&cursor, &desc, 0x54415453);

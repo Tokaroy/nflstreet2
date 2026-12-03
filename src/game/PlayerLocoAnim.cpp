@@ -40,7 +40,7 @@ void Vec2Rotate(FieldPoint_t *pOut, FieldPoint_t *pIn, int angle);
 FieldPoint_t ScrmGetTeamSetupSpot(int team);
 void PlyrGetJointLocal(PlyrInfo_t *p, int joint, Vec3_t *out, int *scratch);
 int CharSkelGetJointByName(void *p, const char *name);
-int PlayerLocoGetBlendIndex(PlyrInfo_t *p, Object_801BBD5C *object);
+int PlayerLocoGetBlendIndex(PlyrInfo_t *p, AnimFileStateData_t *object);
 int PlayerLocoSelectBlendSet(PlyrInfo_t *p, AnimStStateData_t *block, unsigned char *value);
 void PlayerLocoSetCycleDuration(float value, AnimStStateData_t *block, LocoBlendSet_t *object, AnimChannel_t *entries);
 unsigned char PlyrBallHandFromAnim(PlyrInfo_t *p, unsigned short key);
@@ -602,7 +602,7 @@ void PlayerLocoTrimBlendEntries(FEPlyrModel_t *record, AnimChannel_t *entries, i
     }
 }
 
-int PlayerLocoFindSampleIndex(Object_801BBD5C *pObject, float value)
+int PlayerLocoFindSampleIndex(AnimFileStateData_t *pObject, float value)
 {
     int index = 0;
     while (index < (int)(pObject->mCount - 2)) {

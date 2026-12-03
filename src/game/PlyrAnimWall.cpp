@@ -2,7 +2,7 @@
 // contact animation lists.
 
 
-extern "C" int PlyrAnimPathHitsWall(PlyrInfo_t *p, int skip, unsigned short key, int index, Command_800CEE74 *pRecord,
+extern "C" int PlyrAnimPathHitsWall(PlyrInfo_t *p, int skip, unsigned short key, int index, PlyrContactCommand_t *pRecord,
                            Vec3_t *pPoint, int angle)
 {
     int result = 0;
@@ -80,7 +80,7 @@ extern "C" void PlayerActionAnimStartStateAlign(PlyrInfo_t *p, Block_800DE3B0 *p
         if (key & 0x8000) {
             pBlock->mUnknown1F = 1;
         }
-        pBlock->mUnknownC.mUnknown4 = pBlock->mUnknownC.mUnknown0 = 0.0f;
+        pBlock->mUnknownC.mY = pBlock->mUnknownC.mX = 0.0f;
         PlayerActionAnimBuildAlignCommand(p, pBlock, AnimStGetCurrentState(p->mpUnknown792), 0, 0, pRecord);
     }
 }
@@ -146,7 +146,7 @@ extern "C" int PlyrAnimPairAlignHandler(AnimFileStateAnimList_t *pTable, unsigne
     return 0;
 }
 
-extern "C" int PlyrAnimPickWallAnim(PlyrInfo_t *p, Command_800CEE74 *pCommand, int *pValue, int *pB)
+extern "C" int PlyrAnimPickWallAnim(PlyrInfo_t *p, PlyrContactCommand_t *pCommand, int *pValue, int *pB)
 {
     Vec3_t point;
     Vec3_t a;

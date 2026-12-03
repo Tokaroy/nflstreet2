@@ -51,11 +51,11 @@ int iSNDdetunetolinear(int value)
 
 void iSNDcalcpitch(int index)
 {
-    Record_803A6DF0 *record;
+    CHANPUB *record;
     int value;
     signed char key;
 
-    record = &lbl_803A6C24.m1CC[index];
+    record = &sndgs.m1CC[index];
     if (record->m8A == 0) {
         value = record->m88;
         if (record->m86 != 0) {

@@ -26,7 +26,7 @@ void PlayerMoveUpdateRun(PlyrInfo_t *p);
 void PlayerMoveGetRunMode(PlyrInfo_t *p, unsigned char *pOut);
 int PlayerMoveTryStartRun(PlyrInfo_t *p);
 void PlayerMoveBegin(PlyrInfo_t *p, int a, int b);
-void PlyrStateQueuePush(int a, State_80039F5C *pState, PlyrStateMsg_t *pMessage, PlyrInfo_t *p);
+void PlyrStateQueuePush(int a, PlyrStateQueueEntry_t *pState, PlyrStateMsg_t *pMessage, PlyrInfo_t *p);
 int PitchIsTargetValid(PlyrInfo_t *p, PlyrInfo_t *pTarget, int kind);
 int PitchIsLaneClear(PlyrInfo_t *p, PlyrInfo_t *pTarget, int kind);
 int AssignIsDefenseConeOpen(PlyrInfo_t *p);
@@ -81,7 +81,7 @@ extern "C" int OptionRunCanPitchTo(PlyrInfo_t *p, Vec3_t *pPos, PlyrInfo_t *pOth
 
 extern "C" int OptionRunHasQueuedRun(PlyrInfo_t *p)
 {
-    State_80039F5C *pState = p->mpState;
+    PlyrStateQueueEntry_t *pState = p->mpState;
     int result = 0;
 
     if (BallFindHeldBy(p) != 0 && pState[1].mId == 18) {

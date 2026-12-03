@@ -226,7 +226,7 @@ extern "C" int PassLaneRateReceiver(PlyrInfo_t *p, int kind, unsigned char *pLev
 
 extern "C" int PlyrGetZoneIndex(PlyrInfo_t *p)
 {
-    State_80039F5C *pState = p->mpState;
+    PlyrStateQueueEntry_t *pState = p->mpState;
     signed char result = 0;
 
     switch (pState->mId) {
@@ -242,7 +242,7 @@ extern "C" int PlyrGetZoneIndex(PlyrInfo_t *p)
 
 extern "C" void PassLaneUpdateReceivers(void)
 {
-    State_8011F4EC *pState = AssignPlayInfoGetDefCoverData();
+    DefCoverData_t *pState = AssignPlayInfoGetDefCoverData();
 
     if (ScrmIsNotReplay() == 0) {
         PlyrInfo_t *pCarrier = BallGetCurrentHolder();
@@ -285,10 +285,10 @@ extern "C" void PassLaneUpdateReceivers(void)
     }
 }
 
-extern "C" unsigned char PassLaneGetReceiverRating(State_80039F5C *pState, unsigned char *pA, unsigned char *pB)
+extern "C" unsigned char PassLaneGetReceiverRating(PlyrStateQueueEntry_t *pState, unsigned char *pA, unsigned char *pB)
 {
     unsigned char result = 2;
-    State_8011F4EC *pBlock = AssignPlayInfoGetDefCoverData();
+    DefCoverData_t *pBlock = AssignPlayInfoGetDefCoverData();
     unsigned char i;
     int id = pState->mUnknown1;
 
@@ -335,8 +335,8 @@ extern "C" float PassLaneSolveTarget(FieldPoint_t *pOut, PlyrInfo_t *pPasser, Pl
     unsigned char i = 0;
 
     do {
-        State_80039F5C *pState = &pReceiver->mpState[i];
-        State_80039F5C *pNext = &pReceiver->mpState[i + 1];
+        PlyrStateQueueEntry_t *pState = &pReceiver->mpState[i];
+        PlyrStateQueueEntry_t *pNext = &pReceiver->mpState[i + 1];
 
         switch (pState->mId) {
         case 3:
@@ -493,7 +493,7 @@ extern "C" float PassLaneSolveTarget(FieldPoint_t *pOut, PlyrInfo_t *pPasser, Pl
 
 extern "C" void PassLaneResetReceivers(void)
 {
-    State_8011F4EC *pBlock = AssignPlayInfoGetDefCoverData();
+    DefCoverData_t *pBlock = AssignPlayInfoGetDefCoverData();
     unsigned char i;
 
     pBlock->mUnknown1C4 = 0;

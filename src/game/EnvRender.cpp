@@ -17,8 +17,8 @@ struct EnvObj {
     int mUnknown14;
     char mUnknown18[8];
     int mUnknown20;
-    Object_80235588 mUnknown24[9];
-    Object_80235588 mUnknown6E4[10];
+    ModelObj_t mUnknown24[9];
+    ModelObj_t mUnknown6E4[10];
     char mUnknownE64[0x30];
 };
 
@@ -48,19 +48,19 @@ void MatPush(void);
 void MatPop(void);
 void MatTranslate(void *p);
 void TMRenderReset(void);
-void ModelObjSetFlags(Object_80235588 *p, int flags);
-void ModelObjSetSwapStateFromFlags(Object_80235588 *p, int flags);
-void ModelObjSetSwapState(Object_80235588 *p, int a);
-void ModelObjInit(Object_80235588 *p, int a);
-void ModelObjReset(Object_80235588 *p);
-void ModelObjSetModel(Object_80235588 *p, int handle);
-void ModelObjStoreMatrix(Object_80235588 *p, int handle);
-void ModelObjDraw(Object_80235588 *p, int handle);
-void ModelObjSetTextures(Object_80235588 *p, void *pElement, int a);
-void ModelObjSetParamNop(Object_80235588 *p, int a);
-void ModelObjSetAmbientColor(Object_80235588 *p, int a, float b, float c, float d, float e);
-void ModelObjSetFlagsNop(Object_80235588 *p, int a);
-void ModelObjSetDepthOffset(Object_80235588 *p, float a);
+void ModelObjSetFlags(ModelObj_t *p, int flags);
+void ModelObjSetSwapStateFromFlags(ModelObj_t *p, int flags);
+void ModelObjSetSwapState(ModelObj_t *p, int a);
+void ModelObjInit(ModelObj_t *p, int a);
+void ModelObjReset(ModelObj_t *p);
+void ModelObjSetModel(ModelObj_t *p, int handle);
+void ModelObjStoreMatrix(ModelObj_t *p, int handle);
+void ModelObjDraw(ModelObj_t *p, int handle);
+void ModelObjSetTextures(ModelObj_t *p, void *pElement, int a);
+void ModelObjSetParamNop(ModelObj_t *p, int a);
+void ModelObjSetAmbientColor(ModelObj_t *p, int a, float b, float c, float d, float e);
+void ModelObjSetFlagsNop(ModelObj_t *p, int a);
+void ModelObjSetDepthOffset(ModelObj_t *p, float a);
 void ModelObjSetEyePos(Vec3_t *p);
 void LLFogSetViewport(Viewport_t *p);
 void LLFogSetType(int a);
@@ -89,7 +89,7 @@ static float _EnvRender_fLayer3Value = 0.0001f;
 extern "C" {
 void EnvSkyInit(EnvSkyObj_t *pInstance)
 {
-    Object_80235588 *pLayer = &pInstance->mUnknown48;
+    ModelObj_t *pLayer = &pInstance->mUnknown48;
     int handle = pInstance->mUnknown14;
     char *pElement = pInstance->mUnknown18;
 

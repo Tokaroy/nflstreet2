@@ -170,7 +170,7 @@ typedef struct TDbEvent_801F8A54 {
 } TDbEvent_801F8A54;
 
 TDbDefault_803E944C _tDbDefaultDbStack[50];
-TDbHandler_8020A660 _tDbQryCallbackNames[15];
+TDbQryCallbackName_t _tDbQryCallbackNames[15];
 TDbMemPool_t _tDbGlobalExprPool;
 TDbMemPool_t _tDbQryMem;
 TDbMemPool_t _tDbQrySearchMem;
@@ -207,7 +207,7 @@ extern int _TDbQryCreateTbl(TDbDb_801F88F0 *pDb, int tbl, TDbQry_801F89B8 *pQry,
 extern int _TDbQryUpdateWithHandler(int a, TDbQryBuf_801F9858 *pQry, int d, int e, int f, TDbResult_801F9718 *pRes);
 extern int _TDbQryColStats(int a, int b, int c, int d, int e, int f, int g, TDbResult_801F9718 *pRes);
 extern int _TDbTblResolveColRef(TDbTbl_801F88F0 *pTbl, int col);
-extern int _TDbTblInsertRow(TDbTbl_801F88F0 *pTbl, TDbCol_801F9718 *pCols, TDbResult_801F9718 *pRes);
+extern int _TDbTblInsertRow(TDbTbl_801F88F0 *pTbl, TDbColLiteral_t *pCols, TDbResult_801F9718 *pRes);
 extern int _TDbTblRowCopyTrig(TDbTbl_801F88F0 *pSrc, TDbTbl_801F88F0 *pDst, TDbResult_801F9718 *pRes);
 extern int _TDbQryPrepSearch(int a, int b, int c, TDbQryBuf_801F9858 *pQry);
 extern void _TDbQryPrepFree(TDbQryBuf_801F9858 *pQry);
@@ -809,12 +809,12 @@ int TDbTblDestroy(int db, int tbl)
     return err;
 }
 
-int TDbInsertRow(int db, int tbl, TDbCol_801F9718 *pCols, TDbResult_801F9718 *pRes, int cb)
+int TDbInsertRow(int db, int tbl, TDbColLiteral_t *pCols, TDbResult_801F9718 *pRes, int cb)
 {
     TDbResult_801F9718 res;
     TDbDb_801F88F0 *pDb;
     TDbTbl_801F88F0 *pTbl;
-    TDbCol_801F9718 *pCol;
+    TDbColLiteral_t *pCol;
     int err;
 
     if (pRes == 0) {
@@ -825,9 +825,9 @@ int TDbInsertRow(int db, int tbl, TDbCol_801F9718 *pCols, TDbResult_801F9718 *pR
     }
     err = _TDbTblFindDbTable(db, tbl, &pDb, &pTbl);
     if (err == 0) {
-        for (pCol = pCols; pCol->mCol != -1; pCol++) {
-            pCol->mIdx = _TDbTblResolveColRef(pTbl, pCol->mCol);
-            if (pCol->mIdx == 0xFF) {
+        for (pCol = pCols; pCol->mId != -1; pCol++) {
+            pCol->mColumn = _TDbTblResolveColRef(pTbl, pCol->mId);
+            if (pCol->mColumn == 0xFF) {
                 return 9;
             }
         }
@@ -1398,7 +1398,7 @@ int TDbQryCreateTbl(int db, int tbl, int ref, int a, int b)
     return err;
 }
 
-int TDbRegisterHandler(TDbHandlerFn_8020A660 pFn, int key)
+int TDbRegisterHandler(TDbQryCallbackFn_t pFn, int key)
 {
     unsigned int i;
     int err;

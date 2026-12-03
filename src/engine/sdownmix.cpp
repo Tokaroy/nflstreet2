@@ -3,19 +3,22 @@
 
 #include "engine/sndsys.h"
 
+namespace Snd {
+extern const unsigned char gAzimuthFoldDownLut[][6][6];
+}
+
 extern "C" {
 
-extern const unsigned char lbl_802C1F68[][6][6];
 
-void SetDefaultAzimuths(Record_803A6DF0 *p)
+void SetDefaultAzimuths(CHANPUB *p)
 {
-    const unsigned char *table = lbl_802C1F68[lbl_803A772C][p->m23 - 1];
-    Record_803A6DF0 *record;
+    const unsigned char *table = Snd::gAzimuthFoldDownLut[Snd::gFoldDownTarget][p->m23 - 1];
+    CHANPUB *record;
     int i;
 
     for (i = 0; i < p->m23; i++) {
         // FAKEMATCH: the record-pointer local is needed for the target code; indexing the array in the store differs
-        record = &lbl_803A6C24.m1CC[p->m4[i]];
+        record = &sndgs.m1CC[p->m4[i]];
         record->m1C = table[i] << 8;
     }
 }

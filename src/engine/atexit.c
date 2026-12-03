@@ -1,7 +1,7 @@
 /* Registers process-exit callbacks in the runtime reentrancy state. */
 
 #include "engine/atexit.h"
-#include "engine/Reent_802622DC.h"
+#include "engine/reent.h"
 #include <stddef.h>
 
 extern void *malloc (size_t size);

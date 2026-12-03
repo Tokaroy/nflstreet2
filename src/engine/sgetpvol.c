@@ -1,6 +1,6 @@
 /* Reads the programmed volume for a sound handle. */
 
-#include "engine/cu_802714A8.h"
+#include "engine/sndgs.h"
 #include "engine/sndvoice.h"
 
 extern "C" {
@@ -14,7 +14,7 @@ int SNDCTRL_getprogvol(int handle)
         return -8;
     }
 
-    float level = lbl_803A6C24.m1CC[handle].m38 * 127.0f;
+    float level = sndgs.m1CC[handle].m38 * 127.0f;
     if (!(level < 0.0f)) {
         volume = (int)(level + 0.5f);
     } else {

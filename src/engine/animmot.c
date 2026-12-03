@@ -37,8 +37,8 @@ int abs(int x);
 
 void QuatFromEulerYZX(AnimMotQuat_t *pOut, int x, int y, int z);
 void QuatSlerp(AnimMotQuat_t *pOut, AnimMotQuat_t *pA, AnimMotQuat_t *pB, float t);
-void QuatToEulerYZX(Triple_801BCA74 *pOut, AnimMotQuat_t *pQuat);
-void Orient3Lerp(Triple_801BCA74 *pOut, Triple_801BCA74 *pA, Triple_801BCA74 *pB, float t);
+void QuatToEulerYZX(Orient3_t *pOut, AnimMotQuat_t *pQuat);
+void Orient3Lerp(Orient3_t *pOut, Orient3_t *pA, Orient3_t *pB, float t);
 
 unsigned short _AnimMotGetStateIndex(int state, AnimFileFormat_t *pFile, AnimStSlot_t *pSlot)
 {
@@ -47,7 +47,7 @@ unsigned short _AnimMotGetStateIndex(int state, AnimFileFormat_t *pFile, AnimStS
     return 0xFFFF;
 }
 
-void _AnimMotBlendOrient(Triple_801BCA74 *pOut, Triple_801BCA74 *pA, Triple_801BCA74 *pB, float t)
+void _AnimMotBlendOrient(Orient3_t *pOut, Orient3_t *pA, Orient3_t *pB, float t)
 {
     AnimMotQuat_t b;
     AnimMotQuat_t a;

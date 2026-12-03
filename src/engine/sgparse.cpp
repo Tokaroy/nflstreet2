@@ -62,6 +62,6 @@ extern "C" void SNDI_patchtohdrgen(void *unused, unsigned char *patch, SndSample
     attr->m8 = 4;
     attr->m7 = 3;
     for (i = 0; i < format->mChannels; i++) {
-        attr->mC[i] = lbl_803A6C24.m1D8[format->mChannels - 1][i];
+        attr->mC[i] = sndgs.m1D8[format->mChannels - 1][i];
     }
 }

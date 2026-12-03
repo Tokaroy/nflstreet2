@@ -30,13 +30,13 @@ void SNDDRV_freenextframe(void)
 
 void SNDDRV_mixvoicefree(int value)
 {
-    SNDVOICEI_free(value + lbl_803A6C24.m1C.m12);
+    SNDVOICEI_free(value + sndgs.m1C.m12);
 }
 
 void SNDDRV_callbackdropvoice(AXVPB *vpb)
 {
-    Record_803A6DF0 *records = lbl_803A6C24.m1CC;
-    Record_803A6DF0 *record = &records[vpb->userContext];
+    CHANPUB *records = sndgs.m1CC;
+    CHANPUB *record = &records[vpb->userContext];
     int index;
     int i;
 
@@ -62,7 +62,7 @@ void SNDDRV_callbackdropvoice(AXVPB *vpb)
 
 int SNDDRV_allocateaxvoice(int index)
 {
-    Record_803A6DF0 *record = &lbl_803A6C24.m1CC[index];
+    CHANPUB *record = &sndgs.m1CC[index];
     float pitch = record->m48 * (float)record->m5F;
     unsigned short volume = (int)(record->m48 * (*record->m64 * 32767.0f));
     int i;
@@ -106,7 +106,7 @@ int SNDDRV_allocateaxvoice(int index)
                         snddrv.m0[record->m4[j]].m25 = 1;
                         snddrv.m0[record->m4[j]].m3C = 0;
                     }
-                    if (lbl_803A6C24.m1CC[record->m4[j]].m6D != 0) {
+                    if (sndgs.m1CC[record->m4[j]].m6D != 0) {
                         SNDVOICEI_free(record->m4[j]);
                     }
                 }
@@ -121,7 +121,7 @@ void SNDDRV_freeaxvoice(int channel, int mode)
 {
     Channel_803A8D60 *state = &snddrv.m0[channel];
     AXVPB *vpb = state->m3C;
-    Record_803A6DF0 *record = &lbl_803A6C24.m1CC[channel];
+    CHANPUB *record = &sndgs.m1CC[channel];
 
     SNDDRV_DSPMixerReleaseChannel(vpb);
     state->m18 = -1;
@@ -191,7 +191,7 @@ int SNDDRV_dmapost(u32 priority, u32 source, u32 dest, u32 length, int slot)
         snddrv.m9E30[index].m28 = source;
         snddrv.m9E30[index].m2C = dest;
         snddrv.m9E30[index].m30 = OSRoundUp32B(length);
-        snddrv.m9E30[index].m34 = lbl_803A6C24.m170;
+        snddrv.m9E30[index].m34 = sndgs.m170;
     } else {
         index = slot;
         owner = snddrv.m9E30[index].m0;
@@ -225,7 +225,7 @@ void SNDDRV_audiocallback(void **buffers, void *unused)
     int j;
 
     if (snddrv.mC048 != 0) {
-        for (i = 0; i < lbl_8030002C; i++) {
+        for (i = 0; i < Snd::gMaxFxBuses; i++) {
             if (sndmix.m14[i] != 0) {
                 float *dst = MIX_getwetbuffer(i);
                 int *src = (int *)buffers[0];
@@ -236,7 +236,7 @@ void SNDDRV_audiocallback(void **buffers, void *unused)
                 }
             }
         }
-        if (lbl_803A6C24.m1C.m23 <= 3) {
+        if (sndgs.m1C.m23 <= 3) {
             SNDI_memcpy(buffers[1], snddrv.mC068[0], 640);
             SNDI_memcpy(buffers[0], snddrv.mC068[1], 640);
         } else {
@@ -257,13 +257,13 @@ void SNDDRV_initmixer(void)
     int i;
 
     SNDSYS_linkmaincpumixer();
-    setup.m8 = lbl_803A6C24.m1C.mE;
-    if (lbl_803A6C24.m1C.m23 != 1) {
-        setup.m9 = lbl_803A6C24.m1C.m23;
+    setup.m8 = sndgs.m1C.mE;
+    if (sndgs.m1C.m23 != 1) {
+        setup.m9 = sndgs.m1C.m23;
     } else {
         setup.m9 = 2;
     }
-    setup.m0 = lbl_803A6C24.m1C.mA;
+    setup.m0 = sndgs.m1C.mA;
     setup.m4 = SNDDRV_mixvoicefree;
     setup.mA = 0;
     MIXinitfn(&setup);
@@ -284,14 +284,14 @@ void SNDDRV_restoremixer(void)
 
     snddrv.mC048 = 0;
     SNDSYS_entercritical();
-    for (i = 0; i < lbl_803A6C24.m1C.m23; i++) {
+    for (i = 0; i < sndgs.m1C.m23; i++) {
         SNDMEMI_free(snddrv.mC050[i]);
     }
     SNDSYS_leavecritical();
     MIXrestorefn();
 }
 
-void SNDDRV_fillbufwithpackets(int index, Stream_802743A0 *stream, Record_803A6DF0 *record)
+void SNDDRV_fillbufwithpackets(int index, SNDDRVPKTCHAN *stream, CHANPUB *record)
 {
     unsigned char *source[6];
     int length;
@@ -349,8 +349,8 @@ void *SNDDRV_thread(void *arg)
 
     for (;;) {
         Snd::gMutexLockFn();
-        if (lbl_803A6C24.m220 != 0) {
-            lbl_803A6C24.m220();
+        if (sndgs.m220 != 0) {
+            sndgs.m220();
         }
         if (snddrv.mC048 != 0) {
             MIXaudioslicefn(snddrv.mC068, 160);
@@ -367,8 +367,8 @@ void *SNDDRV_thread(void *arg)
             }
             SNDSYSI_variabletimerservice();
         }
-        if (lbl_803A6C24.m224 != 0) {
-            lbl_803A6C24.m224();
+        if (sndgs.m224 != 0) {
+            sndgs.m224();
         }
         Snd::gMutexUnlockFn();
         OSSleepThread(&snddrv.m1DE0);
@@ -379,59 +379,59 @@ int SNDPLATFORM_outputcaps(void)
 {
     u32 base;
 
-    lbl_803A6C24.m6 = 32;
-    lbl_803A6C24.m0 = 32000;
-    lbl_803A6C24.m2 = 32000;
-    lbl_803A6C24.m4 = 1;
-    lbl_803A6C24.m5 = 4;
-    lbl_803A6C24.mA = 48;
-    lbl_803A6C24.mC = 2;
-    lbl_803A6C24.mE = 544;
-    lbl_803A6C24.m10 = 36;
-    lbl_803A6C24.m1C.mA = 32000;
-    lbl_803A6C24.m1C.mE = 8;
-    lbl_803A6C24.m1C.m12 = 48;
-    lbl_803A6C24.m1C.m21 = 1;
-    lbl_803A6C24.m1C.m22 = 8;
-    lbl_803A6C24.m1C.m23 = 2;
-    lbl_803A6C24.m1C.m25 = 1;
-    lbl_803A6C24.m1C.m28 = 2;
-    lbl_803A6C24.m1C.m2A[0] = 544;
-    lbl_803A6C24.m1C.m2A[1] = 36;
+    sndgs.m6 = 32;
+    sndgs.m0 = 32000;
+    sndgs.m2 = 32000;
+    sndgs.m4 = 1;
+    sndgs.m5 = 4;
+    sndgs.mA = 48;
+    sndgs.mC = 2;
+    sndgs.mE = 544;
+    sndgs.m10 = 36;
+    sndgs.m1C.mA = 32000;
+    sndgs.m1C.mE = 8;
+    sndgs.m1C.m12 = 48;
+    sndgs.m1C.m21 = 1;
+    sndgs.m1C.m22 = 8;
+    sndgs.m1C.m23 = 2;
+    sndgs.m1C.m25 = 1;
+    sndgs.m1C.m28 = 2;
+    sndgs.m1C.m2A[0] = 544;
+    sndgs.m1C.m2A[1] = 36;
     base = ARGetBaseAddress() + 256;
-    lbl_803A6C24.m1C.m38 = base;
-    lbl_803A6C24.m1C.m3C = 0x800000 - base;
+    sndgs.m1C.m38 = base;
+    sndgs.m1C.m3C = 0x800000 - base;
     return 0;
 }
 
 int SNDPLATFORM_outputset(void)
 {
-    Params_803A6C40 params = lbl_803A6C24.m1C;
+    Params_803A6C40 params = sndgs.m1C;
 
-    if (lbl_803A6C24.m168 != 0) {
-        lbl_803A6C24.m1C = lbl_803A6C24.mCC;
+    if (sndgs.m168 != 0) {
+        sndgs.m1C = sndgs.mCC;
     }
     params.mA = 32000;
-    if (params.m23 < lbl_803A6C24.m4) {
-        params.m23 = lbl_803A6C24.m4;
+    if (params.m23 < sndgs.m4) {
+        params.m23 = sndgs.m4;
     }
-    if (params.m23 > lbl_803A6C24.m5) {
-        params.m23 = lbl_803A6C24.m5;
+    if (params.m23 > sndgs.m5) {
+        params.m23 = sndgs.m5;
     }
-    if (params.mE > lbl_803A6C24.m6) {
-        params.mE = lbl_803A6C24.m6;
+    if (params.mE > sndgs.m6) {
+        params.mE = sndgs.m6;
     }
-    if (params.m12 > lbl_803A6C24.mA) {
-        params.m12 = lbl_803A6C24.mA;
+    if (params.m12 > sndgs.mA) {
+        params.m12 = sndgs.mA;
     }
     if (params.m22 > 32) {
         params.m22 = 32;
     }
-    if (lbl_803A6C24.m168 != 0) {
+    if (sndgs.m168 != 0) {
         return 0;
     }
-    lbl_803A6C24.m16C = params.mE + params.m12;
-    lbl_803A6C24.m1C = params;
+    sndgs.m16C = params.mE + params.m12;
+    sndgs.m1C = params;
     return 0;
 }
 
@@ -446,15 +446,15 @@ int SNDPLATFORM_init(int mode)
     float rate;
     int i;
 
-    SNDDRV_DSPMixerInit(lbl_803A6C24.m1C.m23);
-    Snd::gVariableTimerPeriod = lbl_803A6C24.m1C.m14;
+    SNDDRV_DSPMixerInit(sndgs.m1C.m23);
+    Snd::gVariableTimerPeriod = sndgs.m1C.m14;
     if (Snd::gVariableTimerPeriod == -1.0f) {
         Snd::gVariableTimerPeriod = 20.0f;
     }
     rate = _SndClampF(Snd::gVariableTimerPeriod, 10.0f, 100.0f);
     Snd::gVariableTimerPeriod = rate;
     snddrv.m1400 = 10.0f / rate;
-    if (lbl_803A6C24.m1C.m21 != 0 && araminited == 0) {
+    if (sndgs.m1C.m21 != 0 && araminited == 0) {
         ARInit(0, 0);
         ARQInit();
         araminited = 1;
@@ -463,17 +463,17 @@ int SNDPLATFORM_init(int mode)
         snddrv.m9E30[i].m0 = -1;
     }
     if (mode == 0) {
-        if (lbl_803A6C24.mB8 == 0 || lbl_803A6C24.mBC == 0) {
+        if (sndgs.mB8 == 0 || sndgs.mBC == 0) {
             unsigned int count;
 
-            if (lbl_803A6C24.m1C.m22 > lbl_803A6C24.m1C.m12) {
-                count = lbl_803A6C24.m1C.m12;
+            if (sndgs.m1C.m22 > sndgs.m1C.m12) {
+                count = sndgs.m1C.m12;
             } else {
-                count = lbl_803A6C24.m1C.m22;
+                count = sndgs.m1C.m22;
             }
             count += 2;
-            SNDARAM_init(lbl_803A6C24.m1C.m8 + count);
-            SNDARAM_setpool(lbl_803A6C24.m1C.m38, lbl_803A6C24.m1C.m3C);
+            SNDARAM_init(sndgs.m1C.m8 + count);
+            SNDARAM_setpool(sndgs.m1C.m38, sndgs.m1C.m3C);
         }
         snddrv.m1404 = SNDPLATFORM_memalloc(0, 1280);
         snddrv.m1408 = (u32)snddrv.m1404 >> 1;
@@ -485,9 +485,9 @@ int SNDPLATFORM_init(int mode)
     AIInit(0);
     AXInit();
     AXSetCompressor(0);
-    if (lbl_803A6C24.m1C.m23 > 2) {
+    if (sndgs.m1C.m23 > 2) {
         AXSetMode(2);
-        lbl_803A6C24.m1C.m23 = 4;
+        sndgs.m1C.m23 = 4;
     } else {
         AXSetMode(0);
     }
@@ -501,8 +501,8 @@ int SNDPLATFORM_init(int mode)
         channel->m1C = -1;
         channel->m3C = 0;
     }
-    for (i = 0; i < lbl_803A6C24.m1C.m28; i++) {
-        if ((lbl_803A6C24.m1C.m2A[i] & 4) && snddrv.mC048 == 0) {
+    for (i = 0; i < sndgs.m1C.m28; i++) {
+        if ((sndgs.m1C.m2A[i] & 4) && snddrv.mC048 == 0) {
             SNDDRV_initmixer();
             break;
         }
@@ -513,7 +513,7 @@ int SNDPLATFORM_init(int mode)
     OSInitThreadQueue(&snddrv.m1DE0);
     OSResumeThread(&snddrv.m1AC8);
     AXRegisterAuxACallback(SNDDRV_audiocallback, 0);
-    lbl_803A6C24.m168 = 1;
+    sndgs.m168 = 1;
     return 0;
 }
 
@@ -526,7 +526,7 @@ int SNDPLATFORM_restore(int flag)
     if (flag == 0) {
         SNDARAM_restore();
     }
-    while (lbl_803A6C24.m169 != 0) {
+    while (sndgs.m169 != 0) {
         SNDSYS_leavecritical();
     }
     OSCancelThread(&snddrv.m1AC8);
@@ -542,10 +542,10 @@ void iSNDserve(void)
     int i;
     int j;
     Channel_803A8D60 *channel;
-    Record_803A6DF0 *record;
+    CHANPUB *record;
 
-    for (i = 0; i < lbl_803A6C24.m1C.m22; i++) {
-        Stream_802743A0 *stream = snddrv.m1410[i];
+    for (i = 0; i < sndgs.m1C.m22; i++) {
+        SNDDRVPKTCHAN *stream = snddrv.m1410[i];
         AXVPB *vpb;
         int half;
 
@@ -553,7 +553,7 @@ void iSNDserve(void)
             continue;
         }
         channel = &snddrv.m0[stream->m2598];
-        record = &lbl_803A6C24.m1CC[stream->m2598];
+        record = &sndgs.m1CC[stream->m2598];
         if (!(stream->m259A & 0x80)) {
             stream->m259A--;
             if (stream->m259A & 0x80) {
@@ -603,16 +603,16 @@ void iSNDserve(void)
         }
     }
     SNDPKTPLAYI_flushcallbackdata();
-    for (i = 0; i < lbl_803A6C24.m1C.m12; i++) {
+    for (i = 0; i < sndgs.m1C.m12; i++) {
         AXVPB *vpb;
 
         channel = &snddrv.m0[i];
-        record = &lbl_803A6C24.m1CC[i];
+        record = &sndgs.m1CC[i];
         vpb = channel->m3C;
         // FAKEMATCH: volatile read of m24 keeps the target's second load of the byte for the == 1 test
         if (vpb != 0 && channel->m24 != 0 && vpb->pb.state == 0 && channel->m18 >= 0 &&
             *(volatile unsigned char *)&channel->m24 == 1) {
-            for (j = 0; j < lbl_803A6C24.m1CC[i].m23; j++) {
+            for (j = 0; j < sndgs.m1CC[i].m23; j++) {
                 if (snddrv.m0[record->m4[j]].m24 != 0) {
                     SNDDRV_freeaxvoice(record->m4[j], 0);
                     snddrv.m0[record->m4[j]].m24 = 0;
@@ -628,25 +628,25 @@ void SNDPLATFORM_getvoicerange(u32 flags, int *a, int *b)
 {
     if (flags & 0x200) {
         *a = 0;
-        *b = lbl_803A6C24.m1C.m12;
+        *b = sndgs.m1C.m12;
     } else if (flags & 4) {
-        *a = lbl_803A6C24.m1C.m12;
-        *b = lbl_803A6C24.m16C;
+        *a = sndgs.m1C.m12;
+        *b = sndgs.m16C;
     }
 }
 
 int SNDPLATFORM_asyncresolvetimbre(SNDIPATCHHEADER *p, int value, int *base)
 {
     if (*base == 0) {
-        *base = p->m68;
+        *base = p->mChannelOffsets[0];
     }
-    *p->m64 = value + (p->m68 - *base);
+    *p->m64 = value + (p->mChannelOffsets[0] - *base);
     return 0;
 }
 
-int SNDPLATFORM_playtimbre(Header_80273DF8 *header, int base, int index, int a, int b, int c)
+int SNDPLATFORM_playtimbre(SNDIPATCHHEADER *header, int base, int index, int a, int b, int c)
 {
-    Record_803A6DF0 *record = &lbl_803A6C24.m1CC[index];
+    CHANPUB *record = &sndgs.m1CC[index];
     Channel_803A8D60 *channel = &snddrv.m0[index];
     AXPBADDR addr;
     AXPBADPCM adpcm;
@@ -665,7 +665,7 @@ int SNDPLATFORM_playtimbre(Header_80273DF8 *header, int base, int index, int a, 
         if (header->m60 >= 0) {
             addr.loopFlag = 1;
             loopEnd = header->m60;
-            loopStart = header->m5C;
+            loopStart = header->mLoopStart;
         } else {
             addr.loopFlag = 0;
             if (record->m22 == 18) {
@@ -708,12 +708,12 @@ int SNDPLATFORM_playtimbre(Header_80273DF8 *header, int base, int index, int a, 
             u32 endAddress;
 
             if (record->m22 == 18) {
-                SNDI_memcpy(&adpcm, header->mC8[i], 32);
-                adpcm.pred_scale = header->mC8[i][32];
+                SNDI_memcpy(&adpcm, header->mAdpcmCoefficients[i], 32);
+                adpcm.pred_scale = header->mAdpcmCoefficients[i][32];
                 if (header->m60 > 0) {
-                    loop.loop_pred_scale = header->mE0[i]->m4;
-                    loop.loop_yn1 = header->mE0[i]->m0;
-                    loop.loop_yn2 = header->mE0[i]->m2;
+                    loop.loop_pred_scale = header->mAdpcmLoopState[i]->m4;
+                    loop.loop_yn1 = header->mAdpcmLoopState[i]->m0;
+                    loop.loop_yn2 = header->mAdpcmLoopState[i]->m2;
                 }
             }
             start = offset + size * i;
@@ -751,20 +751,20 @@ int SNDPLATFORM_playtimbre(Header_80273DF8 *header, int base, int index, int a, 
         }
     } else {
         for (i = 0; i < record->m23; i++) {
-            MIX_playinit(record->m4[i] - lbl_803A6C24.m1C.m12, header->m13, 1, base + header->m68[i],
-                        base + header->m68[0] + header->m80[i], header->m98[i], record->m23, record->m14, header->m5C,
+            MIX_playinit(record->m4[i] - sndgs.m1C.m12, header->m13, 1, base + header->mChannelOffsets[i],
+                        base + header->mChannelOffsets[0] + header->mChannelRelativeOffsets[i], header->mChannelDataBlocks[i], record->m23, record->m14, header->mLoopStart,
                         header->m60, 0, 0, header->m2, i);
             SndHalSetPan(record->m4[i]);
         }
         SNDPLATFORM_setpitch(record->m4[0]);
-        for (i = 0; i < lbl_8030002C; i++) {
+        for (i = 0; i < Snd::gMaxFxBuses; i++) {
             SNDPLATFORM_setfxlevel(record->m4[0], i);
         }
         SNDPLATFORM_timemult(record->m4[0], a);
         SNDPLATFORM_lowpass(record->m4[0], b);
         SNDPLATFORM_highpass(record->m4[0], c);
         for (i = 0; i < record->m23; i++) {
-            MIX_play(record->m4[i] - lbl_803A6C24.m1C.m12);
+            MIX_play(record->m4[i] - sndgs.m1C.m12);
         }
     }
     return 0;
@@ -772,10 +772,10 @@ int SNDPLATFORM_playtimbre(Header_80273DF8 *header, int base, int index, int a, 
 
 int SNDDRV_getmastervoice(int index)
 {
-    Record_803A6DF0 *record;
+    CHANPUB *record;
 
-    index += lbl_803A6C24.m1C.m12;
-    record = &lbl_803A6C24.m1CC[index];
+    index += sndgs.m1C.m12;
+    record = &sndgs.m1CC[index];
     if (record->m28 == -1) {
         return index;
     }
@@ -784,11 +784,11 @@ int SNDDRV_getmastervoice(int index)
 
 int SNDDRV_getsamplechan(int index)
 {
-    Record_803A6DF0 *records = lbl_803A6C24.m1CC;
-    Record_803A6DF0 *record;
+    CHANPUB *records = sndgs.m1CC;
+    CHANPUB *record;
     int i;
 
-    index += lbl_803A6C24.m1C.m12;
+    index += sndgs.m1C.m12;
     record = &records[index];
     if (record->m28 == -1) {
         return 0;
@@ -804,14 +804,14 @@ int SNDDRV_getsamplechan(int index)
 
 int SNDPLATFORM_packetoverhead(void)
 {
-    return sizeof(Stream_802743A0);
+    return sizeof(SNDDRVPKTCHAN);
 }
 
-int SNDPLATFORM_packetplaycreate(int index, Stream_802743A0 *stream)
+int SNDPLATFORM_packetplaycreate(int index, SNDDRVPKTCHAN *stream)
 {
     int i;
 
-    memset(stream, 0, sizeof(Stream_802743A0));
+    memset(stream, 0, sizeof(SNDDRVPKTCHAN));
     stream->m259C[0] = (unsigned char *)SNDPLATFORM_memalloc(0, 0x4800);
     if (stream->m259C[0] == 0) {
         return -9;
@@ -827,7 +827,7 @@ int SNDPLATFORM_packetplaycreate(int index, Stream_802743A0 *stream)
 
 int SNDPLATFORM_packetplay(int stream, int index, int a, int b, int c, SndPacketFormat_t *info, SndPacketAttr_t *p)
 {
-    Record_803A6DF0 *record = &lbl_803A6C24.m1CC[index];
+    CHANPUB *record = &sndgs.m1CC[index];
     Channel_803A8D60 *channel = &snddrv.m0[index];
     int i;
 
@@ -837,7 +837,7 @@ int SNDPLATFORM_packetplay(int stream, int index, int a, int b, int c, SndPacket
     record->m23 = info->m2;
     if (record->m24 & 4) {
         for (i = 0; i < record->m23; i++) {
-            MIXplayinitfn(record->m4[i] - lbl_803A6C24.m1C.m12, record->m22, 0, 0, 0, p->m18[i], record->m23, 0, -1,
+            MIXplayinitfn(record->m4[i] - sndgs.m1C.m12, record->m22, 0, 0, 0, p->m18[i], record->m23, 0, -1,
                          -1, 0, 0, p->m7, i);
         }
         SNDPLATFORM_setpitch(record->m4[0]);
@@ -849,10 +849,10 @@ int SNDPLATFORM_packetplay(int stream, int index, int a, int b, int c, SndPacket
         SNDPLATFORM_lowpass(record->m4[0], b);
         SNDPLATFORM_highpass(record->m4[0], c);
         for (i = 0; i < record->m23; i++) {
-            MIXplayfn(record->m4[i] - lbl_803A6C24.m1C.m12);
+            MIXplayfn(record->m4[i] - sndgs.m1C.m12);
         }
     } else {
-        Stream_802743A0 *block = snddrv.m1410[stream];
+        SNDDRVPKTCHAN *block = snddrv.m1410[stream];
 
         for (i = 0; i < 6; i++) {
             block->m25B8[i] = 0;
@@ -882,7 +882,7 @@ int SNDPLATFORM_packetplay(int stream, int index, int a, int b, int c, SndPacket
 
 int SNDPLATFORM_packetplaydestroy(int index)
 {
-    Stream_802743A0 *stream = snddrv.m1410[index];
+    SNDDRVPKTCHAN *stream = snddrv.m1410[index];
     int i;
 
     SNDPLATFORM_memfree(0, stream->m259C[0]);
@@ -900,7 +900,7 @@ int SNDPLATFORM_outputlatency(void)
 
 void SndHalSetVol(int index)
 {
-    Record_803A6DF0 *record = &lbl_803A6C24.m1CC[index];
+    CHANPUB *record = &sndgs.m1CC[index];
     Channel_803A8D60 *channel = &snddrv.m0[index];
     float volume;
     int count;
@@ -911,20 +911,20 @@ void SndHalSetVol(int index)
         SNDDRV_DSPMixerSetVol(snddrv.m0[index].m3C, (int)(volume * 258.0f));
     } else {
         volume = record->m48 * (float)record->m5F * (1.0f / 127.0f);
-        if (lbl_803A6C24.m1C.m23 == 1) {
+        if (sndgs.m1C.m23 == 1) {
             count = 2;
         } else {
-            count = lbl_803A6C24.m1C.m23;
+            count = sndgs.m1C.m23;
         }
         for (i = 0; i < count; i++) {
-            SNDMIX_setdrygain(index - lbl_803A6C24.m1C.m12, i, volume * channel->m0[i]);
+            SNDMIX_setdrygain(index - sndgs.m1C.m12, i, volume * channel->m0[i]);
         }
     }
 }
 
 void SndHalSetDry(int index)
 {
-    Record_803A6DF0 *record = &lbl_803A6C24.m1CC[index];
+    CHANPUB *record = &sndgs.m1CC[index];
 
     if ((record->m24 & 0x200) || (record->m24 & 4)) {
         SndHalSetVol(index);
@@ -933,15 +933,15 @@ void SndHalSetDry(int index)
 
 void SndHalSetPan(int index)
 {
-    Record_803A6DF0 *record = &lbl_803A6C24.m1CC[index];
+    CHANPUB *record = &sndgs.m1CC[index];
     Channel_803A8D60 *channel = &snddrv.m0[index];
     int i;
 
     if (record->m4E != 0) {
-        for (i = 0; i < lbl_803A7728; i++) {
+        for (i = 0; i < Snd::gTotalOutputChannels; i++) {
             channel->m0[i] = 0.0f;
         }
-    } else if (lbl_803A772C == 0) {
+    } else if (Snd::gFoldDownTarget == 0) {
         channel->m0[0] = 0.70710683f;
         channel->m0[1] = 0.70710683f;
         channel->m0[2] = 0.0f;
@@ -951,7 +951,7 @@ void SndHalSetPan(int index)
     } else {
         SNDI_aztospkrvol(record->m1C, channel->m0);
     }
-    if ((record->m24 & 4) && lbl_803A6C24.m1C.m23 > 2 && record->m4E == 0) {
+    if ((record->m24 & 4) && sndgs.m1C.m23 > 2 && record->m4E == 0) {
         int pan = record->m1C >> 8;
 
         channel->m0[0] = (unsigned int)SNDDRV_dolbypl2balances[pan][1] * (1.0f / 32767.0f);
@@ -969,14 +969,14 @@ void SndHalSetPan(int index)
 
 int SNDPLATFORM_setpitch(int index)
 {
-    Record_803A6DF0 *record = &lbl_803A6C24.m1CC[index];
+    CHANPUB *record = &sndgs.m1CC[index];
     unsigned int pitch;
     int i;
 
     if (record->m24 & 0x200) {
         float ratio;
 
-        pitch = (record->m20 << 12) / lbl_803A6C24.m1C.mA;
+        pitch = (record->m20 << 12) / sndgs.m1C.mA;
         pitch = pitch * record->m8E >> 12;
         ratio = pitch * (1.0f / 4096.0f);
         for (i = 0; i < record->m23; i++) {
@@ -988,10 +988,10 @@ int SNDPLATFORM_setpitch(int index)
             AXSetVoiceSrcRatio(vpb, ratio);
         }
     } else {
-        pitch = (record->m20 << 15) / lbl_803A6C24.m1C.mA;
+        pitch = (record->m20 << 15) / sndgs.m1C.mA;
         pitch = pitch * record->m8E >> 11;
         for (i = 0; i < record->m23; i++) {
-            MIXsetpitchfn(record->m4[i] - lbl_803A6C24.m1C.m12, pitch);
+            MIXsetpitchfn(record->m4[i] - sndgs.m1C.m12, pitch);
         }
     }
     return 0;
@@ -999,12 +999,12 @@ int SNDPLATFORM_setpitch(int index)
 
 int SNDPLATFORM_timemult(int index, int value)
 {
-    Record_803A6DF0 *record = &lbl_803A6C24.m1CC[index];
+    CHANPUB *record = &sndgs.m1CC[index];
     int i;
 
     if (record->m24 & 4) {
         for (i = 0; i < record->m23; i++) {
-            MIX_settimemult(record->m4[i] - lbl_803A6C24.m1C.m12, value);
+            MIX_settimemult(record->m4[i] - sndgs.m1C.m12, value);
         }
     }
     return 0;
@@ -1012,33 +1012,33 @@ int SNDPLATFORM_timemult(int index, int value)
 
 void SNDPLATFORM_lowpass(int index, int value)
 {
-    Record_803A6DF0 *record = &lbl_803A6C24.m1CC[index];
+    CHANPUB *record = &sndgs.m1CC[index];
     int i;
 
     if (record->m24 & 4) {
-        float cutoff = (float)value * (1.0f / ((float)lbl_803A6C24.m1C.mA * 0.5f));
+        float cutoff = (float)value * (1.0f / ((float)sndgs.m1C.mA * 0.5f));
 
         for (i = 0; i < record->m23; i++) {
-            MIX_setlowpass(record->m4[i] - lbl_803A6C24.m1C.m12, cutoff);
+            MIX_setlowpass(record->m4[i] - sndgs.m1C.m12, cutoff);
         }
     }
 }
 
 void SNDPLATFORM_highpass(int index, int value)
 {
-    Record_803A6DF0 *record = &lbl_803A6C24.m1CC[index];
+    CHANPUB *record = &sndgs.m1CC[index];
     int i;
 
     if (record->m24 & 4) {
         for (i = 0; i < record->m23; i++) {
-            MIX_sethighpass(record->m4[i] - lbl_803A6C24.m1C.m12, value);
+            MIX_sethighpass(record->m4[i] - sndgs.m1C.m12, value);
         }
     }
 }
 
 int SNDPLATFORM_getcurframe(int index)
 {
-    Record_803A6DF0 *record = &lbl_803A6C24.m1CC[index];
+    CHANPUB *record = &sndgs.m1CC[index];
     Channel_803A8D60 *channel = &snddrv.m0[index];
     AXVPB *vpb;
     u32 position;
@@ -1054,12 +1054,12 @@ int SNDPLATFORM_getcurframe(int index)
         }
         return position - channel->m18;
     }
-    return MIX_getframe(index - lbl_803A6C24.m1C.m12);
+    return MIX_getframe(index - sndgs.m1C.m12);
 }
 
 int SNDPLATFORM_stop(int index)
 {
-    Record_803A6DF0 *record = &lbl_803A6C24.m1CC[index];
+    CHANPUB *record = &sndgs.m1CC[index];
     Channel_803A8D60 *channel = &snddrv.m0[index];
     int i;
 
@@ -1080,7 +1080,7 @@ int SNDPLATFORM_stop(int index)
         }
     } else {
         for (i = 0; i < record->m23; i++) {
-            MIXstopfn(record->m4[i] - lbl_803A6C24.m1C.m12);
+            MIXstopfn(record->m4[i] - sndgs.m1C.m12);
             SNDVOICEI_free(record->m4[i]);
         }
     }
@@ -1089,12 +1089,12 @@ int SNDPLATFORM_stop(int index)
 
 int SNDPLATFORM_filteradd(int index, Desc_80276798 *desc)
 {
-    Record_803A6DF0 *record = &lbl_803A6C24.m1CC[index];
+    CHANPUB *record = &sndgs.m1CC[index];
     int i;
 
     if (record->m24 & 4) {
         for (i = 0; i < record->m23; i++) {
-            MIX_filteradd(record->m4[i] - lbl_803A6C24.m1C.m12, i, desc);
+            MIX_filteradd(record->m4[i] - sndgs.m1C.m12, i, desc);
         }
         return 0;
     }
@@ -1104,18 +1104,18 @@ int SNDPLATFORM_filteradd(int index, Desc_80276798 *desc)
 void *SNDPLATFORM_memalloc(int unused, int size)
 {
     size = OSRoundUp32B(size);
-    if (lbl_803A6C24.mB8 != 0) {
-        return lbl_803A6C24.mB8(size);
+    if (sndgs.mB8 != 0) {
+        return sndgs.mB8(size);
     }
     return SNDARAM_alloc(size);
 }
 
 int SNDPLATFORM_memfree(int unused, void *p)
 {
-    if (lbl_803A6C24.mBC == 0) {
+    if (sndgs.mBC == 0) {
         SNDARAM_free(p);
     } else {
-        lbl_803A6C24.mBC(p);
+        sndgs.mBC(p);
     }
     return 0;
 }
@@ -1123,10 +1123,10 @@ int SNDPLATFORM_memfree(int unused, void *p)
 int SNDPLATFORM_memlimits(u32 start, u32 end)
 {
     if (start == (u32)-1) {
-        start = lbl_803A6C24.m1C.m38;
+        start = sndgs.m1C.m38;
     }
     if (end == (u32)-1) {
-        end = lbl_803A6C24.m1C.m38 + lbl_803A6C24.m1C.m3C;
+        end = sndgs.m1C.m38 + sndgs.m1C.m3C;
     }
     SNDARAM_setpool(start, end - start);
     return 0;
@@ -1145,7 +1145,7 @@ int SNDPLATFORM_downloadcomplete(int key)
 
     for (i = 0; i < 64; i++) {
         if (snddrv.m9E30[i].m0 != -1 && snddrv.m9E30[i].m0 == key) {
-            if (lbl_803A6C24.m170 - snddrv.m9E30[i].m34 > 200) {
+            if (sndgs.m170 - snddrv.m9E30[i].m34 > 200) {
                 OSRestoreInterrupts(enabled);
                 SNDDRV_restoredma(key);
             } else {

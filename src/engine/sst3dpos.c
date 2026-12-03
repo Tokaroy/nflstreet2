@@ -4,11 +4,14 @@
 
 #include "engine/sndstrm.h"
 
+namespace Snd {
+extern const unsigned char gAzimuthFoldDownLut[][6][6];
+extern unsigned char gAzimuthSpacingsLut[][6];
+extern int gFoldDownTarget;
+}
+
 extern "C" {
 
-extern const unsigned char lbl_802C1F68[][6][6];
-extern unsigned char lbl_802C1FF8[][6];
-extern int lbl_803A772C;
 
 /* Rounds to the nearest integer, halves away from zero. */
 // FAKEMATCH: file-static rounding helper as in sstrstat.c; written in place, the pan and loop registers swap
@@ -23,8 +26,8 @@ static inline int SNDSTRMI_round(float t)
 int SNDSTRM_setazimuth(int stream, int speaker, float azimuth)
 {
     SndStreamChannel_t *channel;
-    Record_803A6DF0 *record;
-    Record_803A6DF0 *dst;
+    CHANPUB *record;
+    CHANPUB *dst;
     unsigned short pan;
     float angle;
     int voice;
@@ -66,32 +69,32 @@ int SNDSTRM_setazimuth(int stream, int speaker, float azimuth)
     }
     voice = SNDVOICEI_get(channel->mVoice);
     if (voice >= 0) {
-        record = &lbl_803A6C24.m1CC[voice];
+        record = &sndgs.m1CC[voice];
         if (speaker == -1) {
             if (azimuth == -1000000.0f) {
-                const unsigned char *pans = lbl_802C1F68[lbl_803A772C][record->m23 - 1];
+                const unsigned char *pans = Snd::gAzimuthFoldDownLut[Snd::gFoldDownTarget][record->m23 - 1];
 
                 for (i = 0; i < record->m23; i++) {
                     index = record->m4[i];
-                    lbl_803A6C24.m1CC[index].m1C = pans[i] << 8;
+                    sndgs.m1CC[index].m1C = pans[i] << 8;
                     SndHalSetPan(index);
                 }
             } else {
-                const unsigned char *pans = lbl_802C1FF8[channel->mFormat.mChannels - 1];
+                const unsigned char *pans = Snd::gAzimuthSpacingsLut[channel->mFormat.mChannels - 1];
 
                 for (i = 0; i < record->m23; i++) {
                     index = record->m4[i];
-                    lbl_803A6C24.m1CC[index].m1C = pan + (pans[i] << 8);
+                    sndgs.m1CC[index].m1C = pan + (pans[i] << 8);
                     SndHalSetPan(index);
                 }
             }
         } else {
             slot = SNDSTRMIspeakerchannel[record->m23 - 1][speaker];
             index = record->m4[slot];
-            dst = &lbl_803A6C24.m1CC[index];
+            dst = &sndgs.m1CC[index];
             if (slot != -128) {
                 if (azimuth == -1000000.0f) {
-                    const unsigned char *pans = lbl_802C1F68[lbl_803A772C][record->m23 - 1];
+                    const unsigned char *pans = Snd::gAzimuthFoldDownLut[Snd::gFoldDownTarget][record->m23 - 1];
 
                     dst->m1C = pans[slot] << 8;
                 } else {

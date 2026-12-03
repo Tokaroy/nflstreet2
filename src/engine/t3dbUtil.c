@@ -3,7 +3,7 @@
 
 #include "engine/t3db.h"
 
-void TDbUtilFillTableColRefsForTableColLits(TDbLitRef_t *pLits, unsigned long long *pOut)
+void TDbUtilFillTableColRefsForTableColLits(TDbColLiteral_t *pLits, unsigned long long *pOut)
 {
     unsigned char i = 0;
 

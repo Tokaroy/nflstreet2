@@ -82,7 +82,7 @@ int SNDMIXI_volramp(SndMixVoice_t *record)
     int i;
 
     if (record->m40->m0(record->m40, 16, (float *)sndmix.mB0[0], (float *)sndmix.mB0[1], 0) <= 0) {
-        for (i = 0; i < lbl_8030002C; i++) {
+        for (i = 0; i < Snd::gMaxFxBuses; i++) {
             record->m34[i] = record->m38[i];
         }
         for (i = 0; i < sndmix.m0.m9; i++) {
@@ -91,7 +91,7 @@ int SNDMIXI_volramp(SndMixVoice_t *record)
         return 0;
     }
     record->m3C = ((float *)sndmix.mB0[1])[15];
-    for (i = 0; i < lbl_8030002C; i++) {
+    for (i = 0; i < Snd::gMaxFxBuses; i++) {
         if (sndmix.m14[i] != 0) {
             if (record->m34[i] != record->m38[i]) {
                 MIXI_interpolatemix((float *)sndmix.mB0[1], sndfx.m0[i], record->m34[i], record->m38[i]);
@@ -132,7 +132,7 @@ void MIX_create(Setup_80272EC4 *setup)
     sndmix.m0 = *setup;
     SNDSYS_entercritical();
     MIX_createFxglobals();
-    for (i = 0; i < lbl_8030002C; i++) {
+    for (i = 0; i < Snd::gMaxFxBuses; i++) {
         sndmix.m14[i] = 0;
     }
     for (i = 0; i < 2; i++) {
@@ -157,17 +157,17 @@ void MIX_create(Setup_80272EC4 *setup)
         float *p;
 
         sndmix.m1DC = (SndMixVoice_t *)SNDMEMI_allocz(
-            sndmix.m0.m8 * sizeof(SndMixVoice_t) + lbl_8030002C * sizeof(float) * sndmix.m0.m8 +
-            lbl_8030002C * sizeof(float) * sndmix.m0.m8);
+            sndmix.m0.m8 * sizeof(SndMixVoice_t) + Snd::gMaxFxBuses * sizeof(float) * sndmix.m0.m8 +
+            Snd::gMaxFxBuses * sizeof(float) * sndmix.m0.m8);
         memset(sndmix.m1DC, 0,
-               sndmix.m0.m8 * sizeof(SndMixVoice_t) + lbl_8030002C * sizeof(float) * sndmix.m0.m8 +
-            lbl_8030002C * sizeof(float) * sndmix.m0.m8);
+               sndmix.m0.m8 * sizeof(SndMixVoice_t) + Snd::gMaxFxBuses * sizeof(float) * sndmix.m0.m8 +
+            Snd::gMaxFxBuses * sizeof(float) * sndmix.m0.m8);
         p = (float *)&sndmix.m1DC[sndmix.m0.m8];
         for (i = 0; i < sndmix.m0.m8; i++) {
             sndmix.m1DC[i].m34 = p;
-            p += lbl_8030002C;
+            p += Snd::gMaxFxBuses;
             sndmix.m1DC[i].m38 = p;
-            p += lbl_8030002C;
+            p += Snd::gMaxFxBuses;
         }
     }
     SNDSYS_leavecritical();
@@ -264,7 +264,7 @@ void MIX_playinit(int index, int type, int mode, int a, int b, void *data, int c
         params.mC = d;
         params.m10 = e;
         params.m14 = f;
-        params.m20 = lbl_803A6C24.m16F;
+        params.m20 = sndgs.m16F;
         params.m1C = index;
         record->m48->m4 = 0;
         record->m48->m18 = 240;
@@ -294,7 +294,7 @@ void MIX_play(int index)
 
     record->m1 = 0;
     record->m3C = 0.0f;
-    for (i = 0; i < lbl_8030002C; i++) {
+    for (i = 0; i < Snd::gMaxFxBuses; i++) {
         record->m34[i] = record->m38[i];
     }
     for (i = 0; i < sndmix.m0.m9; i++) {
@@ -315,7 +315,7 @@ void MIX_stop(int index)
     Node_80279D90 *next;
     int i;
 
-    for (i = 0; i < lbl_8030002C; i++) {
+    for (i = 0; i < Snd::gMaxFxBuses; i++) {
         sndmix.m100[i] += record->m34[i] * record->m3C;
     }
     for (i = 0; i < sndmix.m0.m9; i++) {
@@ -353,7 +353,7 @@ void MIX_audioslice(void **outputs, int count)
     int i;
     int j;
 
-    for (j = 0; j < lbl_8030002C; j++) {
+    for (j = 0; j < Snd::gMaxFxBuses; j++) {
         if (sndmix.m14[j] != 0 && sndmix.m100[j] != 0.0f) {
             MIXI_interpolateto0(&sndmix.m100[j], sndfx.m0[j]);
         }
@@ -387,7 +387,7 @@ void MIX_audioslice(void **outputs, int count)
                                               record->m1C[j]);
                         }
                     }
-                    for (j = 0; j < lbl_8030002C; j++) {
+                    for (j = 0; j < Snd::gMaxFxBuses; j++) {
                         if (sndmix.m14[j] != 0 && record->m38[j] != 0.0f) {
                             sndmix.m1E0(n, (float *)sndmix.mB0[1], sndfx.m0[j] + done, record->m38[j]);
                             sndfx.m4 = 0;
@@ -408,7 +408,7 @@ void MIX_audioslice(void **outputs, int count)
             sndmix.m104[j]->m0(sndmix.m104[j], count, (float *)sndmix.mD0[j], (float *)outputs[j], 0);
         }
     }
-    if (lbl_803A6C24.m234 != 0) {
+    if (sndgs.m234 != 0) {
         MIXoutputfn(outputs, count);
     }
 }

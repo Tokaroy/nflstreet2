@@ -1,7 +1,7 @@
 #ifndef ENGINE_MBTOWC_R_H
 #define ENGINE_MBTOWC_R_H
 
-#include "engine/Reent_802622DC.h"
+#include "engine/reent.h"
 #include <stddef.h>
 
 typedef unsigned short RuntimeWideChar_t;
@@ -10,7 +10,7 @@ typedef unsigned short RuntimeWideChar_t;
 extern "C" {
 #endif
 
-int _mbtowc_r(Reent_802622DC *r, RuntimeWideChar_t *pwc, const char *s, size_t n, int *state);
+int _mbtowc_r(_reent *r, RuntimeWideChar_t *pwc, const char *s, size_t n, int *state);
 
 #ifdef __cplusplus
 }

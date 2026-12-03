@@ -4,7 +4,7 @@
    walks. */
 
 #include "game/DbCursor.h"
-#include "game/Object_8008044C.h"
+#include "game/PlayerCursor.h"
 #include "game/PlayerCreateRecord.h"
 #include "game/DbQuery.h"
 #include "game/DbSortKey.h"
@@ -178,17 +178,17 @@ extern "C" int PlayerRecordCreate(int source, int value, int reset, int start)
 
 /* The query cursor identities are distinct in adjacent source. These
    wrappers use the common query entry point with this caller's object. */
-extern "C" void PlayerCursorOpenAll(Object_8008044C *p, void *arg, int flags)
+extern "C" void PlayerCursorOpenAll(PlayerCursor *p, void *arg, int flags)
 {
     DbCursorOpen(reinterpret_cast<DbCursor *>(p), 0x59414C50, 0x44494750, arg, 0, flags);
 }
-extern "C" void PlayerCursorOpenByTeam(Object_8008044C *p, void *arg, int selector, int flags)
+extern "C" void PlayerCursorOpenByTeam(PlayerCursor *p, void *arg, int selector, int flags)
 {
     DbFilter node;
     node.Set(6, 0x59414C5044494754LL, 3, selector);
     DbCursorOpen(reinterpret_cast<DbCursor *>(p), 0x59414C50, 0x44494750, arg, &node, flags);
 }
-extern "C" void PlayerCursorOpenByPlig(Object_8008044C *p, void *arg, int flags)
+extern "C" void PlayerCursorOpenByPlig(PlayerCursor *p, void *arg, int flags)
 {
     DbFilter node;
     // FAKEMATCH: the operand value is held in a local, as the selector parameter of the sibling wrappers is
@@ -196,13 +196,13 @@ extern "C" void PlayerCursorOpenByPlig(Object_8008044C *p, void *arg, int flags)
     node.Set(6, 0x59414C5047494C50LL, 3, selector);
     DbCursorOpen(reinterpret_cast<DbCursor *>(p), 0x59414C50, 0x44494750, arg, &node, flags);
 }
-extern "C" void PlayerCursorOpenByPrty(Object_8008044C *p, void *arg, int selector, int flags)
+extern "C" void PlayerCursorOpenByPrty(PlayerCursor *p, void *arg, int selector, int flags)
 {
     DbFilter node;
     node.Set(6, 0x59414C5059545250LL, 3, selector);
     DbCursorOpen(reinterpret_cast<DbCursor *>(p), 0x59414C50, 0x44494750, arg, &node, flags);
 }
-extern "C" void PlayerCursorOpenByTeamAndId(Object_8008044C *p, void *arg, int selector, int value, int flags)
+extern "C" void PlayerCursorOpenByTeamAndId(PlayerCursor *p, void *arg, int selector, int value, int flags)
 {
     DbFilter root, left, right;
     root.Set(11, &left, &right);
@@ -280,15 +280,15 @@ done:
     if (created) DbFileTblDestroy(0x54415453, from);
 }
 
-extern "C" void PlayerCursorOpenDefault(Object_8008044C *p, Desc_8008044C *desc)
+extern "C" void PlayerCursorOpenDefault(PlayerCursor *p, PlayerCursorQuery *desc)
 {
     int tag = TDbTblDefaultDbGet();
     PlayerCursorOpen(p, desc, tag);
 }
-extern "C" void PlayerCursorOpen(Object_8008044C *p, Desc_8008044C *desc, int tag)
+extern "C" void PlayerCursorOpen(PlayerCursor *p, PlayerCursorQuery *desc, int tag)
 {
     void *arg = 0;
-    Desc_8008044C local;
+    PlayerCursorQuery local;
     if (desc) {
         local.mUnknown0 = desc->mUnknown0;
         local.mUnknown4 = desc->mUnknown4;
@@ -309,7 +309,7 @@ extern "C" void PlayerCursorOpen(Object_8008044C *p, Desc_8008044C *desc, int ta
     case 4: PlayerCursorOpenByTeamAndId(p, arg, local.mUnknown8, local.mUnknown12, tag); break;
     }
 }
-extern "C" void PlayerCursorClose(Object_8008044C *p)
+extern "C" void PlayerCursorClose(PlayerCursor *p)
 {
     DbCursorClose(reinterpret_cast<DbCursor *>(p));
 }

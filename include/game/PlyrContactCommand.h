@@ -1,12 +1,12 @@
-#ifndef GAME_COMMAND_800CEE74_H
-#define GAME_COMMAND_800CEE74_H
+#ifndef GAME_PLYRCONTACTCOMMAND_H
+#define GAME_PLYRCONTACTCOMMAND_H
 
 #include "game/PlyrInfo.h"
 #include "game/ScrmPlayResult.h"
 
 struct AnimFileStateAnimList_t;
 
-struct Anchor_800CE804 {
+struct PlyrContactAnchor_t {
     int mAngle;
     FieldPoint_t mPoint;
     unsigned char mUnknown12;
@@ -14,7 +14,7 @@ struct Anchor_800CE804 {
 };
 
 /* Command filled by PlyrContactCommandInit and passed to PlyrAnimPickWallAnim. */
-struct Command_800CEE74 {
+struct PlyrContactCommand_t {
     union {
         struct {
             char mUnknown0[62];
@@ -36,7 +36,7 @@ struct Command_800CEE74 {
                     unsigned char mUnknown56;
                     char mUnknown57[3];
                 };
-                struct { Anchor_800CE804 mAnchor28; Anchor_800CE804 mAnchor44; };
+                struct { PlyrContactAnchor_t mAnchor28; PlyrContactAnchor_t mAnchor44; };
             };
             unsigned short mUnknown60;
             unsigned char mUnknown62Value;
@@ -48,9 +48,9 @@ struct Command_800CEE74 {
 /* Parameter lists follow register use at the call sites only. */
 extern "C" {
 void PlyrAnimStartStateWithArgs(PlyrInfo_t *p, int a, int index, int value, int flag);
-int PlyrAnimPickWallAnim(PlyrInfo_t *p, Command_800CEE74 *pCommand, int *pValue, int *pB);
-void PlyrContactCommandSetAnchor(Command_800CEE74 *pCommand, AnimFileStateAnimList_t *pTable, int index);
-void PlyrContactCommandInit(Command_800CEE74 *pCommand, PlyrInfo_t *p, PlyrInfo_t *pOther, void *pData, int a, int b, int flag);
+int PlyrAnimPickWallAnim(PlyrInfo_t *p, PlyrContactCommand_t *pCommand, int *pValue, int *pB);
+void PlyrContactCommandSetAnchor(PlyrContactCommand_t *pCommand, AnimFileStateAnimList_t *pTable, int index);
+void PlyrContactCommandInit(PlyrContactCommand_t *pCommand, PlyrInfo_t *p, PlyrInfo_t *pOther, void *pData, int a, int b, int flag);
 }
 
 #endif

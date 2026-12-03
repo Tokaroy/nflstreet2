@@ -23,8 +23,8 @@ void SNDBANKI_userdatacallback(SNDIPATCHHEADER *patch, int event)
         message.mEvent = event;
         message.mPayload = patch->mUserDataPayloads[patch->mUserDataCount];
         message.mPayloadSize = patch->mUserDataSizes[patch->mUserDataCount];
-        for (i = 0; i < lbl_803A6C24.mBankUserDataCallbackCount; i++) {
-            lbl_803A6C24.mBankUserDataCallbacks[i](&message);
+        for (i = 0; i < sndgs.mBankUserDataCallbackCount; i++) {
+            sndgs.mBankUserDataCallbacks[i](&message);
         }
     }
 }
@@ -32,10 +32,10 @@ void SNDBANKI_userdatacallback(SNDIPATCHHEADER *patch, int event)
 /* Register the bank, copy its samples to ARAM and resolve its patches. */
 int SNDbankadd(int *handle, BankVer_t *bank)
 {
-    lbl_803A6C24.m1C0 = SNDbankremove;
+    sndgs.m1C0 = SNDbankremove;
     int index = SNDBANKI_alloc();
     *handle = index;
-    SndBankSlot_t &slot = lbl_803A6C24.m1D0[index];
+    SndBankSlot_t &slot = sndgs.m1D0[index];
     slot.m0 = bank;
     slot.m8 = 1;
     slot.m4 = 0;

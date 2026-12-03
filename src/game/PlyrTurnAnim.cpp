@@ -569,8 +569,8 @@ extern "C" int PlyrTurnAnimHandler(AnimFileStateAnimList_t *pTable, unsigned sho
                     remaining = AnimSeqGetOpcodeTime(pRecord->mUnknown4C.mpUnknown0, 0xC004) * (1.0f / pTurn->mScale)
                                 - pRecord->mUnknown4C.mUnknown8;
                     pTurn->mUnknown10 = frames;
-                    origin.mX = pRecord->mUnknown24.mUnknown0;
-                    origin.mY = pRecord->mUnknown24.mUnknown4;
+                    origin.mX = pRecord->mUnknown24.mX;
+                    origin.mY = pRecord->mUnknown24.mY;
                     step.mX = pTurn->mpInfo->mUnknown20Float;
                     step.mY = pTurn->mpInfo->mUnknown24;
                     PlyrTurnAnimGetStep(&end, &origin, &step, AnimChanIsMirrored(pRecord),

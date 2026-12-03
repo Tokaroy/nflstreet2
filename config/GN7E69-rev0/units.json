@@ -892,6 +892,42 @@
     "_LLModel_iTwoPassShader": {
       "address": "0x803ED024",
       "evidence": "evidence.tsv data row for 0x803ED024 (_LLModel_iTwoPassShader, data of src/engine/llmodel.c that keeps its original bytes; the file references it through an extern)."
+    },
+    "_3Snd.gMaxFxBuses": {
+      "address": "0x8030002C",
+      "evidence": "evidence.tsv data and related name rows at 0x8030002C (_3Snd.gMaxFxBuses, Snd::gMaxFxBuses): linked-only original bytes that the sound files reference by name."
+    },
+    "_3Snd.gMasterVol": {
+      "address": "0x80300028",
+      "evidence": "evidence.tsv data and related name rows at 0x80300028 (_3Snd.gMasterVol, Snd::gMasterVol): linked-only original bytes that the sound files reference by name."
+    },
+    "_3Snd.gFoldDownTarget": {
+      "address": "0x803A772C",
+      "evidence": "evidence.tsv data and related name rows at 0x803A772C (_3Snd.gFoldDownTarget, Snd::gFoldDownTarget): linked-only original bytes that the sound files reference by name."
+    },
+    "_3Snd.gAzimuthFoldDownLut": {
+      "address": "0x802C1F68",
+      "evidence": "evidence.tsv data and related name rows at 0x802C1F68 (_3Snd.gAzimuthFoldDownLut, Snd::gAzimuthFoldDownLut): linked-only original bytes that the sound files reference by name."
+    },
+    "_3Snd.gAzimuthSpacingsLut": {
+      "address": "0x802C1FF8",
+      "evidence": "evidence.tsv data and related name rows at 0x802C1FF8 (_3Snd.gAzimuthSpacingsLut, Snd::gAzimuthSpacingsLut): linked-only original bytes that the sound files reference by name."
+    },
+    "_3Snd.gTotalOutputChannels": {
+      "address": "0x803A7728",
+      "evidence": "evidence.tsv data and related name rows at 0x803A7728 (_3Snd.gTotalOutputChannels, Snd::gTotalOutputChannels): linked-only original bytes that the sound files reference by name."
+    },
+    "_3Snd.gSpeakerPositions": {
+      "address": "0x803A7714",
+      "evidence": "evidence.tsv data and related name rows at 0x803A7714 (_3Snd.gSpeakerPositions, Snd::gSpeakerPositions): linked-only original bytes that the sound files reference by name."
+    },
+    "sndgs": {
+      "address": "0x803A6C24",
+      "evidence": "evidence.tsv data and related name rows at 0x803A6C24 (sndgs): the sound library global state, linked-only original bytes (.bss) that the sound files reference by name."
+    },
+    "gPlyrMoveMinSpeedFrac": {
+      "address": "0x803ED6CC",
+      "evidence": "evidence.tsv data and name rows at 0x803ED6CC (gPlyrMoveMinSpeedFrac): the 0.62 float that DefPred.cpp, Assign.cpp and GamePhase.cpp read, linked-only original bytes."
     }
   },
   "units": [

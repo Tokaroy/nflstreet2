@@ -11,18 +11,18 @@ typedef struct TDbHuffNode_t {
 /* Defined in the T3DB query and index sources. */
 void _TDbDataSetBitData(unsigned int *pData, unsigned int bitOffset, unsigned int bitCount, unsigned int *pValue);
 int _TDbIndexZap(TDbIndex_t *pIndex);
-int _TDbQryUpdateQIdxsFromLits(TDbStmt_80205754 *pStmt, TDbLitRef_t *pLits, unsigned int *pMask);
+int _TDbQryUpdateQIdxsFromLits(TDbQData_t *pStmt, TDbColLiteral_t *pLits, unsigned int *pMask);
 int _TDbQryCheckQIdxUsage(TDbTable_t *pTable, unsigned char column, TDbQIdx_t *pQIdx);
 int _TDbQryRebuildQIdx(TDbQIdx_t *pQIdx, TDbIdxNode_t **ppCur);
-int _TDbQrySetInUse(TDbStmt_80205754 *pStmt);
-void _TDbQryClearInUse(TDbStmt_80205754 *pStmt);
-int _TDbQryPrepSimple(TDbStmt_80205754 *pStmt, TDbIdxColumnDef_t *pCols, int create);
+int _TDbQrySetInUse(TDbQData_t *pStmt);
+void _TDbQryClearInUse(TDbQData_t *pStmt);
+int _TDbQryPrepSimple(TDbQData_t *pStmt, TDbIdxColumnDef_t *pCols, int create);
 
-int _TDbQryFillFromColLits(TDbStmt_80205754 *pStmt, TDbLitRef_t *pLits, unsigned int *pMask);
+int _TDbQryFillFromColLits(TDbQData_t *pStmt, TDbColLiteral_t *pLits, unsigned int *pMask);
 void _TDbQryClearModFlags(void);
 void _TDbQryCallTriggers(void);
 void _TDbTblCallInsertTriggers(TDbTable_t *pTable, int row);
-void _TDbTblGetFullRow(TDbTable_t *pTable, int row, TDbLitRef_t *pValues);
+void _TDbTblGetFullRow(TDbTable_t *pTable, int row, TDbColLiteral_t *pValues);
 void _TDbBlobGetData(TDbTable_t *pTable, TDbColumn_t *pColumn, void *pRow, unsigned char *pOut);
 void _TDbDataSetPtrData(unsigned char *pRow, unsigned int bitOffset, unsigned int bitCount, void *pSrc, unsigned int len);
 void _TDbDataGetPtrData(unsigned char *pRow, unsigned int bitOffset, unsigned int bitCount, unsigned char *pDst,
@@ -31,7 +31,7 @@ int TDbExtMemAllocTemp(void *pHeap, int size, void *ppMem);
 int TDbExtMemRealloc(void *pHeap, void *pOld, int oldSize, int newSize, void *ppMem);
 
 static inline void _TDbTblReadColumn(TDbTable_t *pTable, TDbColumn_t *pColumn, unsigned char *pRow,
-                                          TDbLitRef_t *pValue)
+                                          TDbColLiteral_t *pValue)
 {
     int type = pColumn->mType;
 
@@ -45,7 +45,7 @@ static inline void _TDbTblReadColumn(TDbTable_t *pTable, TDbColumn_t *pColumn, u
     }
 }
 
-static inline void _TDbTblWriteColumn(TDbColumn_t *pColumn, unsigned char *pRow, TDbLitRef_t *pValue)
+static inline void _TDbTblWriteColumn(TDbColumn_t *pColumn, unsigned char *pRow, TDbColLiteral_t *pValue)
 {
     int type = pColumn->mType;
 

@@ -3,7 +3,7 @@
    (SndgMusic.cpp) shows for the playing song. */
 #include "game/DbCursor.h"
 #include "game/DbSortKey.h"
-#include "game/Query_8008352C.h"
+#include "game/PlaylistQuery.h"
 
 static DbSortKey _EATraxDb_aSortKeys[2] = {
     {0x58544145, 0x58494E53, 0, 0},
@@ -14,7 +14,7 @@ extern "C" {
 
 void EATraxDbOpen(DbCursor *pCursor)
 {
-    Query_8008352C query;
+    PlaylistQuery query;
 
     query.mUnknown0 = 0;
     query.mUnknown4 = 0;

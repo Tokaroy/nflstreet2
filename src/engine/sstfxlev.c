@@ -10,7 +10,7 @@ int SNDSTRM_fxlevel(int stream, int bus, int level)
     SndStreamChannel_t *channel;
     int voice;
     int i;
-    Record_803A6DF0 *dst;
+    CHANPUB *dst;
 
     channel = SNDSTRMI_getstreamptr(stream);
     if (channel == 0) {
@@ -20,7 +20,7 @@ int SNDSTRM_fxlevel(int stream, int bus, int level)
     voice = SNDVOICEI_get(channel->mVoice);
     if (voice >= 0) {
         for (i = 0; i < channel->mFormat.mChannels; i++) {
-            dst = lbl_803A6C24.m1CC + lbl_803A6C24.m1CC[voice].m4[i];
+            dst = sndgs.m1CC + sndgs.m1CC[voice].m4[i];
             dst->m64[bus] = channel->mpFxLevels[bus];
         }
         SNDfxlevel(channel->mVoice, bus, level);

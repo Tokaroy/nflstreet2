@@ -338,7 +338,7 @@ void PreSnapSetPhase(PreSnapPhase *pObject);
 void GameRestart(void);
 void GameRestartClearFlag(void);
 void GameInfoSetTeamScore(int a, int b);
-void PlyrStateQueueExitAndClear(int a, State_80039F5C *pQueue, PlyrInfo_t *pObject);
+void PlyrStateQueueExitAndClear(int a, PlyrStateQueueEntry_t *pQueue, PlyrInfo_t *pObject);
 void AssignEngageSysReset(void);
 void BallPrimeKickUp(Ball_t *pBall);
 void BallRestAtAngles(Ball_t *pBall, int *pAngles);

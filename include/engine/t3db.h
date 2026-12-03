@@ -4,6 +4,7 @@
 #include "engine/TDbCreate.h"
 #include "engine/t3db_index.h"
 #include "engine/t3db_mem.h"
+#include "engine/t3db_cols.h"
 
 #define TDB_COLUMN_ROW 0xFE
 
@@ -132,7 +133,7 @@ typedef struct TDbIndex_t {
     TDbIdxTree_t mTree;
 } TDbIndex_t;
 
-typedef struct TDbStmt_80205754 {
+typedef struct TDbQData_t {
     unsigned int mTableCount;
     TDbExpr_t *mWhere;
     TDbTable_t *mTables[10];
@@ -143,20 +144,13 @@ typedef struct TDbStmt_80205754 {
     unsigned int mJoinTables[10];
     unsigned short mRows[10];
     unsigned int mJoinType[10];
-} TDbStmt_80205754;
+} TDbQData_t;
 
-typedef struct TDbSQLTableRef_801FDC18 {
+typedef struct TDbSQLTableRef_t {
     unsigned int mId;
     unsigned int mJoinType;
     TDbExpr_t *mExpr;
-} TDbSQLTableRef_801FDC18;
-
-typedef struct TDbLitRef_t {
-    unsigned int mUnknown0;
-    unsigned int mTableId;
-    int mId;
-    unsigned int mColumn;
-} TDbLitRef_t;
+} TDbSQLTableRef_t;
 
 typedef union TDbStatValue_t {
     int i;
@@ -173,7 +167,7 @@ typedef struct TDbColStats_t {
 } TDbColStats_t;
 
 typedef struct TDbQIdx_t {
-    TDbStmt_80205754 *mStmt;
+    TDbQData_t *mStmt;
     unsigned int mCount;
     TDbMemPool_t mPool;
     TDbMemPool_t mKeyPool;
@@ -195,11 +189,11 @@ typedef struct TDbQuery_t {
     unsigned int mState;
 } TDbQuery_t;
 
-typedef struct TDbResult_8020AD1C {
+typedef struct TDbResult_t {
     unsigned short mCount;
     int mErr;
     int mUnknown08;
-} TDbResult_8020AD1C;
+} TDbResult_t;
 
 typedef union TDbTokenValue_t {
     int i;
@@ -309,7 +303,7 @@ int _TDbExprFindTableCol(TDbExpr_t *pExpr, unsigned long long column);
 void _TDbQryQIdxRowDelete(TDbTable_t *pTable, int row);
 void _TDbQryQueryDeleteFix(TDbTable_t *pTable, int row);
 void _TDbQryQueryDeleteFixEx(TDbIndex_t *pIndex, TDbIdxNode_t *pOld, TDbIdxNode_t *pNew);
-unsigned int _TDbQryScoreIndexComplex(TDbIndex_t *pIndex, TDbStmt_80205754 *pStmt, unsigned int table, int column,
+unsigned int _TDbQryScoreIndexComplex(TDbIndex_t *pIndex, TDbQData_t *pStmt, unsigned int table, int column,
                          TDbExpr_t *pExpr);
 unsigned int _TDbQryScoreIndex(TDbIndex_t *pIndex, TDbExpr_t *pExpr, TDbIdxColumnDef_t *pCols,
                          TDbExpr_t **ppSeek);
@@ -317,10 +311,10 @@ int _TDbQryCreateTIdx(TDbTable_t *pTable, TDbIdxColumnDef_t *pCols, TDbExpr_t *p
                 TDbIndex_t **ppIndex);
 void _TDbQryCreateQIdxKey(TDbQIdx_t *pQIdx, TDbIdxNode_t **ppNode);
 void _TDbQryFreeQIdx(TDbQIdx_t *pQIdx);
-int _TDbQrySyncStart(TDbStmt_80205754 *pStmt, unsigned int t);
-int _TDbQrySyncSkip(TDbStmt_80205754 *pStmt, unsigned int t);
-void _TDbQryPrepFree(TDbStmt_80205754 *pStmt);
-int _TDbQryPrepComplex(TDbStmt_80205754 *pStmt);
+int _TDbQrySyncStart(TDbQData_t *pStmt, unsigned int t);
+int _TDbQrySyncSkip(TDbQData_t *pStmt, unsigned int t);
+void _TDbQryPrepFree(TDbQData_t *pStmt);
+int _TDbQryPrepComplex(TDbQData_t *pStmt);
 unsigned char _TDbTblResolveColRef(TDbTable_t *pTable, int id);
 int TDbExtMemAlloc(void *pHeap, int size, void *ppMem);
 void TDbExtMemFree(void *pHeap, void *pMem, int size);
@@ -362,7 +356,7 @@ static inline unsigned char _TDbRowIsDeleted(TDbTable_t *pTable, unsigned int ro
     return 1;
 }
 
-static inline unsigned int _TDbStmtFindTable(TDbStmt_80205754 *pStmt, TDbTable_t *pTable)
+static inline unsigned int _TDbStmtFindTable(TDbQData_t *pStmt, TDbTable_t *pTable)
 {
     unsigned int i;
 

@@ -11,7 +11,7 @@ int SNDpitchmult(int handle, int pitch)
     if (index >= 0) {
         cursor = -1;
         while (iSNDpatchkey(index, &cursor) != 0) {
-            Record_803A6DF0 *rec = &lbl_803A6C24.m1CC[cursor];
+            CHANPUB *rec = &sndgs.m1CC[cursor];
 
             if (rec->m8C == pitch) {
                 return 0;

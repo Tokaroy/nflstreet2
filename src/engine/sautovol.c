@@ -11,8 +11,8 @@ int SNDautovol(int handle, int time, int vol)
     int index;
     int i;
     float target;
-    Record_803A6DF0 *rec;
-    Record_803A6DF0 *sub;
+    CHANPUB *rec;
+    CHANPUB *sub;
 
     voice = SNDVOICEI_get(handle);
     if (voice >= 0) {
@@ -22,9 +22,9 @@ int SNDautovol(int handle, int time, int vol)
         }
         index = -1;
         while (iSNDpatchkey(voice, &index)) {
-            rec = &lbl_803A6C24.m1CC[index];
+            rec = &sndgs.m1CC[index];
             for (i = 0; i < rec->m23; i++) {
-                sub = &lbl_803A6C24.m1CC[rec->m4[i]];
+                sub = &sndgs.m1CC[rec->m4[i]];
                 sub->m34 = target;
                 sub->m30 = (target - sub->m38) / time;
             }

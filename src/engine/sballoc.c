@@ -7,8 +7,8 @@ int SNDBANKI_alloc(void)
 {
     int i;
 
-    for (i = 0; i < lbl_803A6C24.m1C.m8; i++) {
-        if (lbl_803A6C24.m1D0[i].m0 == 0) {
+    for (i = 0; i < sndgs.m1C.m8; i++) {
+        if (sndgs.m1D0[i].m0 == 0) {
             return i;
         }
     }

@@ -93,7 +93,7 @@ extern "C" void PlyrContactSetEngaged(PlyrInfo_t *p, PlyrInfo_t *pOther)
     TurboTrySpend(pOther, 9, 1);
 }
 
-extern "C" void PlyrContactQueryPutFirst(Query_800CE770 *pQuery, PlyrInfo_t *pTarget)
+extern "C" void PlyrContactQueryPutFirst(PlyrContactQuery_t *pQuery, PlyrInfo_t *pTarget)
 {
     unsigned char i;
     PlyrInfo_t *pTemp;
@@ -356,7 +356,7 @@ static inline int _ContactPlayKindNot8(void)
 
 extern "C" int PlyrContactIsKnockable(PlyrInfo_t *p, int value)
 {
-    State_80039F5C *pState = p->mpState;
+    PlyrStateQueueEntry_t *pState = p->mpState;
     int result = 1;
     Vec3_t pos;
     void *pKind;
@@ -440,7 +440,7 @@ extern "C" int PlyrContactIsKnockable(PlyrInfo_t *p, int value)
 
 extern "C" int PlyrContactCanHit(PlyrInfo_t *p, PlyrInfo_t *pOther)
 {
-    State_80039F5C *pState = p->mpState;
+    PlyrStateQueueEntry_t *pState = p->mpState;
     int result = 1;
     PlyrInfo_t *pBlocker = 0;
 
@@ -747,7 +747,7 @@ extern "C" int PlyrContactIsCompatible(PlyrContactDodgeInfo_t *pSource, int valu
 
 extern "C" int PlyrContactTryReaction(PlyrInfo_t *p, PlyrInfo_t *pOther, int type)
 {
-    Query_800CE770 query;
+    PlyrContactQuery_t query;
     int result = 0;
     int kind = AnimStGetCurrentState(p->mpUnknown792);
 
@@ -787,7 +787,7 @@ extern "C" int PlyrContactTryReaction(PlyrInfo_t *p, PlyrInfo_t *pOther, int typ
 
 extern "C" int PlyrContactTryWallHit(PlyrInfo_t *p, PlyrInfo_t *pOther, int)
 {
-    Query_800CE770 query;
+    PlyrContactQuery_t query;
     int result = 0;
 
     if (AnimStGetCurrentState(p->mpUnknown792) != 196 && LevelGetData()->mUnknown136 != 0
@@ -812,7 +812,7 @@ extern "C" int PlyrContactTryWallHit(PlyrInfo_t *p, PlyrInfo_t *pOther, int)
 
 extern "C" int PlyrContactTryWallBreak(PlyrInfo_t *p, PlyrInfo_t *pOther, int)
 {
-    Query_800CE770 query;
+    PlyrContactQuery_t query;
     int result = 0;
 
     if (AnimStGetCurrentState(p->mpUnknown792) != 196 && LevelGetData()->mUnknown136 != 0
@@ -844,7 +844,7 @@ extern "C" int PlyrContactTryTackleAnim(PlyrInfo_t *p, PlyrInfo_t *pOther, int t
     int count = 0;
     int otherBlocking = 0;
     int special = 0;
-    Query_800CE770 query;
+    PlyrContactQuery_t query;
     int kinds[5];
     unsigned int i;
 
@@ -906,7 +906,7 @@ extern "C" int PlyrContactTryTackleAnim(PlyrInfo_t *p, PlyrInfo_t *pOther, int t
 
 extern "C" int PlyrContactTryAnim(PlyrInfo_t *p, PlyrInfo_t *pOther, int a, float value, int b)
 {
-    Query_800CE770 query;
+    PlyrContactQuery_t query;
     int result = 0;
 
     PlyrContactQueryInit(&query);
@@ -927,7 +927,7 @@ extern "C" int PlyrContactTryAnim(PlyrInfo_t *p, PlyrInfo_t *pOther, int a, floa
 
 extern "C" int PlyrContactTryBreakTackle(PlyrInfo_t *p, PlyrInfo_t *pOther, int a, float value, int b, unsigned int c)
 {
-    Query_800CE770 query;
+    PlyrContactQuery_t query;
     int types[5];
     int count = 0;
     int result = 0;
@@ -1464,7 +1464,7 @@ extern "C" void PlyrContactCollectTacklers(void)
 
 extern "C" int PlyrContactStartEngage(PlyrInfo_t *p, unsigned short key, unsigned char a)
 {
-    Query_800CE770 query;
+    PlyrContactQuery_t query;
     PlyrInfo_t *pOther;
     short kind;
     int result = 0;

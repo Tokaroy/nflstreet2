@@ -32,7 +32,7 @@ static const struct RuntimeLocaleConv_t lconv = {
     255, 255, 255, 255, 255, 255, 255, 255
 };
 
-char *_setlocale_r(Reent_802622DC *p, int category, const char *locale)
+char *_setlocale_r(_reent *p, int category, const char *locale)
 {
     static char lc_ctype[8] = "C";
     static char last_lc_ctype[8] = "C";

@@ -10,7 +10,7 @@ int SND3dpos(int id, int offset, int value)
     int handle;
     int index;
     int clamped;
-    Record_803A6DF0 *record;
+    CHANPUB *record;
 
     if (value < -0x4000) {
         clamped = -0x4000;
@@ -23,13 +23,13 @@ int SND3dpos(int id, int offset, int value)
     if (handle >= 0) {
         index = -1;
         while (iSNDpatchkey(handle, &index)) {
-            record = &lbl_803A6C24.m1CC[index];
+            record = &sndgs.m1CC[index];
             if (record->m23 == 1) {
                 record->m1E = clamped;
                 // FAKEMATCH: two-step sum (one store in the target) for the add operand order
                 record->m1C = record->m4C + offset;
                 record->m1C += record->m50[0];
-                if (lbl_803A772C == 0) {
+                if (Snd::gFoldDownTarget == 0) {
                     record->m1C = 0;
                 }
                 SndHalSetPan(index);

@@ -11,13 +11,13 @@ int SNDCTRL_drylevel(int handle, int level)
     if (index >= 0) {
         cursor = -1;
         while (iSNDpatchkey(index, &cursor) != 0) {
-            Record_803A6DF0 *rec = &lbl_803A6C24.m1CC[cursor];
+            CHANPUB *rec = &sndgs.m1CC[cursor];
             int i;
 
             for (i = 0; i < rec->m23; i++) {
                 short voice = rec->m4[i];
 
-                lbl_803A6C24.m1CC[voice].m5F = level;
+                sndgs.m1CC[voice].m5F = level;
                 SndHalSetDry(voice);
             }
         }

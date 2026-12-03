@@ -11,8 +11,8 @@ int SNDI_validrendermode(int *modeCursor, const SNDIPATCHHEADER *header)
     int mode;
     int caps;
 
-    for (mode = *modeCursor; mode < lbl_803A6C24.m1C.m28; mode = ++(*modeCursor)) {
-        result = lbl_803A6C24.m1C.m2A[mode] & 0x70C;
+    for (mode = *modeCursor; mode < sndgs.m1C.m28; mode = ++(*modeCursor)) {
+        result = sndgs.m1C.m2A[mode] & 0x70C;
         if (header->m18 & 0x70C) {
             result &= header->m18;
             if (result == 0) {
@@ -22,7 +22,7 @@ int SNDI_validrendermode(int *modeCursor, const SNDIPATCHHEADER *header)
                 continue;
             }
         }
-        caps = lbl_803A6C24.m1C.m2A[*modeCursor] & 0x60;
+        caps = sndgs.m1C.m2A[*modeCursor] & 0x60;
         if (header->m18 & 0x60) {
             caps &= header->m18;
             result |= caps;

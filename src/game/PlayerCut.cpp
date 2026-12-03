@@ -31,7 +31,7 @@
 
 extern "C" {
 void DefReactOnOffenseMove(int a, void *pA, void *pB);
-void PlyrStateQueuePush(int a, State_80039F5C *pState, PlyrStateMsg_t *pMessage, PlyrInfo_t *p);
+void PlyrStateQueuePush(int a, PlyrStateQueueEntry_t *pState, PlyrStateMsg_t *pMessage, PlyrInfo_t *p);
 float AnimSeqGetOpcodeTime(void *p, int key);
 float AnimSeqGetTimeToOpcode(AnimSeq_t *p, int key);
 int MathAngleDiff(int a, int b);
@@ -277,7 +277,7 @@ extern "C" int PlayerCutGetStartHeading(PlyrInfo_t *p)
 extern "C" int PlayerCutGetRunHeading(PlyrInfo_t *p)
 {
     int angle = 0;
-    State_80039F5C *pState = p->mpState;
+    PlyrStateQueueEntry_t *pState = p->mpState;
     int other = 0;
 
     switch (pState->mUnknown2) {
@@ -385,7 +385,7 @@ extern "C" void PlayerCutGetEndPoint(PlyrInfo_t *p, FieldPoint_t *pOut)
 
 extern "C" float PlayerCutGetRunSpeed(PlyrInfo_t *p, float value)
 {
-    State_80039F5C *state = p->mpState;
+    PlyrStateQueueEntry_t *state = p->mpState;
     int limit = PlayerCutGetAnimLength(state->mUnknown2);
     float fraction = 1.0f - (unsigned int)PlayerCutGetTimeLeft(p) / (float)(unsigned int)limit;
     float speed;

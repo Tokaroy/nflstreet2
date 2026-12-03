@@ -3,8 +3,8 @@
    the card is busy). */
 
 #include "game/GameOptions.h"
-#include "game/Callees_801D57E0.h"
-#include "game/Callees_8002A138.h"
+#include "engine/memcardmgr.h"
+#include "game/MemCardFiles.h"
 #include "game/MemCardUI.h"
 #include "game/FMCAPPORT.h"
 

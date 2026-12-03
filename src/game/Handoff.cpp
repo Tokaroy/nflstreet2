@@ -7,13 +7,13 @@
    there. */
 
 #include "engine/animchan.h"
-#include "game/Command_800CEE74.h"
+#include "game/PlyrContactCommand.h"
 #include "game/AnimStStateData.h"
 #include "game/PlyrCtrlInput.h"
 #include "game/PlyrStateMsg.h"
 #include "game/PlyrInfo.h"
 #include "game/ScrmPlayResult.h"
-#include "game/Query_800CE770.h"
+#include "game/PlyrContactQuery.h"
 #include "game/GameEventRecord.h"
 #include "game/AudmonEvent.h"
 #include "game/Ball.h"
@@ -31,7 +31,7 @@
 #include "game/AnimStCalls.h"
 #include "game/PlyrCtrlGetTeamPad.h"
 #include "game/AnimChanStartAnim.h"
-#include "game/Record_800CE608.h"
+#include "game/PlyrContactRecord.h"
 
 /* Player block at +336 in the turn-to-play state. */
 struct TurnToPlayBlock_t {
@@ -76,15 +76,15 @@ void PlyrRefSetPlayer(PlyrInfo_t *p, int *pRef);
 PlyrInfo_t *PlyrCtrlGetPadPlayer(int index);
 void PlyrCtrlSwapTo(PlyrInfo_t *p, PlyrInfo_t *pOther);
 int PlyrCtrlNonCarrierSwitchInput(PlyrInfo_t *p);
-void PlyrStateQueuePush(int a, State_80039F5C *pState, PlyrStateMsg_t *pMessage, PlyrInfo_t *p);
-void PlyrStateQueueReplaceHead(int a, State_80039F5C *pState, PlyrStateMsg_t *pMessage, PlyrInfo_t *p);
+void PlyrStateQueuePush(int a, PlyrStateQueueEntry_t *pState, PlyrStateMsg_t *pMessage, PlyrInfo_t *p);
+void PlyrStateQueueReplaceHead(int a, PlyrStateQueueEntry_t *pState, PlyrStateMsg_t *pMessage, PlyrInfo_t *p);
 void AssignSetPostPlayCarrier(PlyrInfo_t *p);
 void Vec2Rotate(void *pOut, void *pIn, int angle);
 void PlyrBallHandSet(PlyrInfo_t *p, int a);
 int AssignPlayInfoGetSpotIndex(void);
 float AssignPlayInfoGetSpotX(void);
-int PlyrContactQueryPairRecords(Query_800CE770 *pQuery, Record_800CE608 *pA, Record_800CE608 *pB);
-void PlyrContactApplyRecord(PlyrInfo_t *p, Record_800CE608 *pRecord);
+int PlyrContactQueryPairRecords(PlyrContactQuery_t *pQuery, PlyrContactRecord_t *pA, PlyrContactRecord_t *pB);
+void PlyrContactApplyRecord(PlyrInfo_t *p, PlyrContactRecord_t *pRecord);
 void PlyrCollideAddExempt(PlyrInfo_t *p, PlyrInfo_t *pOther);
 void Vec2FromAngle(FieldPoint_t *pOut, int angle, float length);
 void AssignEngageStart(PlyrInfo_t *p, PlyrInfo_t *pOther, int a, int b);
@@ -579,9 +579,9 @@ extern "C" int HandoffTryPairAnim(PlyrInfo_t *p, PlyrInfo_t *pOther, HandoffBloc
             else
                 speed = 0.85f;
         }
-        Query_800CE770 query;
-        Record_800CE608 a;
-        Record_800CE608 b;
+        PlyrContactQuery_t query;
+        PlyrContactRecord_t a;
+        PlyrContactRecord_t b;
         PlyrContactQueryInit(&query);
         query.mUnknown52 = id;
         query.mUnknown36 = angle;

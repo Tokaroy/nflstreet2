@@ -4,7 +4,7 @@
    gear record; unique items are taken from the teammate who wore them. */
 
 #include "game/DbCursor.h"
-#include "game/Object_8008044C.h"
+#include "game/PlayerCursor.h"
 #include "game/GearDb.h"
 #include "game/FEPlyrLoad.h"
 #include "game/EditMenu.h"
@@ -60,10 +60,10 @@ void GearLockClose(DbCursor *pObject);
 void GearLockGetFlags(DbCursor *pObject, int key, unsigned char *pA, unsigned char *pB);
 void GearLockClearNew(DbCursor *pObject, int id);
 int GearHasNew(int type, int a, int b);
-int PlayerDbGetId(Object_8008044C *pObject);
-int PlayerDbGetPortraitId(Object_8008044C *pObject);
+int PlayerDbGetId(PlayerCursor *pObject);
+int PlayerDbGetPortraitId(PlayerCursor *pObject);
 DbCursor *EditMenuGetTeamCursor(void);
-Object_8008044C *EditMenuGetPlayerCursor(void);
+PlayerCursor *EditMenuGetPlayerCursor(void);
 void EditMenuSetHeading(const char *pText);
 void EditMenuSetItemName(const char *pText);
 void EditMenuSetName(char *pText);

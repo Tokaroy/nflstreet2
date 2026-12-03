@@ -196,7 +196,7 @@ extern "C" int PenaltyCallTryFlag(PenaltyState_t *p, float value)
     unsigned char order;
 
     if (PenaltyResolveEvents(pState->mUnknown0, count, &order) != -1 && order <= 1) {
-        Entry_800B206C *pEntry = &pState->mUnknown0[count - 1];
+        PenaltyEvent_t *pEntry = &pState->mUnknown0[count - 1];
         PlyrInfo_t *pPlayer = PlyrRefGetPlayer(&pEntry->mUnknown4);
         int kind = pEntry->mUnknown0;
         unsigned int flags = PenaltyGetKindFlags(kind);
@@ -223,7 +223,7 @@ extern "C" int PenaltyCallTryFlag(PenaltyState_t *p, float value)
     return result;
 }
 
-extern "C" void _PenaltyCallFillFoul(Entry_800B206C *p, PlyrInfo_t *pA, int kind, PlyrInfo_t *pB)
+extern "C" void _PenaltyCallFillFoul(PenaltyEvent_t *p, PlyrInfo_t *pA, int kind, PlyrInfo_t *pB)
 {
     p->mUnknown0 = kind;
     PlyrRefSetPlayer(pA, &p->mUnknown4);

@@ -626,7 +626,7 @@ extern "C" int PlayerActionAnimSetTurnAngle(PlyrInfo_t *p, Record_800DC584 *pRec
     return result;
 }
 
-extern "C" float PlayerActionAnimGetSignedSpeed(Object_801BBD5C *pObject, PlyrInfo_t *p)
+extern "C" float PlayerActionAnimGetSignedSpeed(AnimFileStateData_t *pObject, PlyrInfo_t *p)
 {
     float value = p->mMotion.mUnknown28;
     if (MathAngleDiff((p->mMotion.mUnknown32 - p->mMotion.mFacing) & 0xFFFFFF, pObject->mUnknown20) > 0x400000) {
@@ -635,12 +635,12 @@ extern "C" float PlayerActionAnimGetSignedSpeed(Object_801BBD5C *pObject, PlyrIn
     return value;
 }
 
-extern "C" int PlayerActionAnimFindSpeedSample(Object_801BBD5C *pObject, PlyrInfo_t *p)
+extern "C" int PlayerActionAnimFindSpeedSample(AnimFileStateData_t *pObject, PlyrInfo_t *p)
 {
     return PlayerLocoFindSampleIndex(pObject, PlayerActionAnimGetSignedSpeed(pObject, p));
 }
 
-extern "C" float PlayerActionAnimUpdateSpeedBlend(Object_801BBD5C *pObject, PlyrInfo_t *p, int index, void *pA, int b)
+extern "C" float PlayerActionAnimUpdateSpeedBlend(AnimFileStateData_t *pObject, PlyrInfo_t *p, int index, void *pA, int b)
 {
     return PlayerLocoUpdateBlendWeights(index, pA, pObject, b, PlayerActionAnimGetSignedSpeed(pObject, p));
 }
@@ -704,7 +704,7 @@ extern "C" int PlayerActionAnimTurnPhase(AnimFileStateAnimList_t *pTable, unsign
             AnimChanSwitchAnim(pA, pEntries, pRecord->mUnknown0, pTable->mEntries[index].mUnknown0, pTable->mEntries[index].mUnknown2, key, p);
             AnimWgtSet(&pEntries[pRecord->mUnknown0].mUnknown30, 0.0f, 0.0f, 0, 0);
             AnimWgtSetLinear(&pEntries[pRecord->mUnknown0].mUnknown30, -1.0f, 1.0f, 12);
-            pEntries[pRecord->mUnknown0].mUnknown24.mUnknown4 = -pEntries[pRecord->mUnknown0].mUnknown24.mUnknown4;
+            pEntries[pRecord->mUnknown0].mUnknown24.mY = -pEntries[pRecord->mUnknown0].mUnknown24.mY;
             pEntries[pRecord->mUnknown0].mUnknown4C.mUnknown1E = value;
             p->mUnknown528.mUnknown0 -= p->mUnknown528.mUnknown0 * 0.2f;
             float speed = p->mUnknown528.mUnknown0;
@@ -758,7 +758,7 @@ extern "C" int PlayerActionAnimTurnPhase(AnimFileStateAnimList_t *pTable, unsign
 extern "C" int PlayerActionAnimSpeedBlendPhase(AnimFileStateAnimList_t *pTable, unsigned short key, void *pA, AnimChannel_t *pEntries, PlyrInfo_t *p, unsigned int mode)
 {
     Record_800DCC14 *pRecord = (Record_800DCC14 *)AnimStGetStateData(p->mpUnknown792, key);
-    Object_801BBD5C *pObject;
+    AnimFileStateData_t *pObject;
     int index;
     switch (mode) {
     case 0: {
@@ -1373,22 +1373,22 @@ extern "C" int PlayerActionAnimIsFlaggedKey(unsigned int id)
 
 extern "C" void PlayerActionAnimSetupAlign(Block_800DE3B0 *pBlock, PlyrInfo_t *p, Command_800DE3B0 *pCommand)
 {
-    int desired = MathArcTan2(pCommand->mUnknown0.mUnknown4, pCommand->mUnknown0.mUnknown0) & 0xFFFFFF;
+    int desired = MathArcTan2(pCommand->mUnknown0.mY, pCommand->mUnknown0.mX) & 0xFFFFFF;
     State_800DE3B0 *pState = (State_800DE3B0 *)p->mUnknown1160.mUnknown12;
     int original = pState->mUnknown0 & 0xFFFFFF;
-    Pair_802270A4 old = pState->mUnknown4;
+    Vec2_t old = pState->mUnknown4;
     pBlock->mUnknown3E = _Max<signed char>((int)(lbl_803EAD20 * pCommand->mUnknown18), 1);
     pBlock->mUnknown38 = (original - desired) & 0xFFFFFF;
     if (pBlock->mUnknown38 > 0x800000) {
         pBlock->mUnknown38 -= 0x1000000;
     }
     pState->mUnknown1C = (pBlock->mUnknown38 + p->mMotion.mFacing) & 0xFFFFFF;
-    pState->mUnknown14.mUnknown0 = p->mMotion.mPos.mX;
-    pState->mUnknown14.mUnknown4 = p->mMotion.mPos.mY;
+    pState->mUnknown14.mX = p->mMotion.mPos.mX;
+    pState->mUnknown14.mY = p->mMotion.mPos.mY;
     pBlock->mUnknown38 /= pBlock->mUnknown3E;
     pBlock->mUnknown3F = (int)(pCommand->mUnknown18 - (float)pBlock->mUnknown3E);
-    pBlock->mUnknown4.mUnknown0 = pCommand->mUnknownC.mUnknown0;
-    pBlock->mUnknown4.mUnknown4 = pCommand->mUnknownC.mUnknown4;
+    pBlock->mUnknown4.mX = pCommand->mUnknownC.mX;
+    pBlock->mUnknown4.mY = pCommand->mUnknownC.mY;
     if (pState->mUnknown12 == 1) {
         Vec2Sub(&pBlock->mUnknownC, &pBlock->mUnknown4, &p->mMotion);
         pBlock->mUnknown14 = desired;
@@ -1461,7 +1461,7 @@ extern "C" void PlayerActionAnimFindAlignTarget(PlyrInfo_t *p, Block_800DE3B0 *p
                 }
             }
         }
-        pBlock->mUnknownC.mUnknown4 = pBlock->mUnknownC.mUnknown0 = 0.0f;
+        pBlock->mUnknownC.mY = pBlock->mUnknownC.mX = 0.0f;
         PlyrContactNodeToWorld(pChosen, &pBlock->mUnknown4, &pBlock->mUnknown14, pOther, pBlock->mUnknown1F);
         pBlock->mUnknown0 = 0.0f;
     } else {
@@ -1476,7 +1476,7 @@ extern "C" void PlayerActionAnimFindAlignTarget(PlyrInfo_t *p, Block_800DE3B0 *p
             if (p->mUnknown1128[4] & 2) pBlock->mUnknown1F = 1;
             break;
         }
-        Pair_802270A4 point;
+        Vec2_t point;
         int angle;
         pBlock->mUnknown1C = 0;
         PlyrContactNodeToWorld(pFallback, &point, &angle, p, pBlock->mUnknown1F);
@@ -1494,13 +1494,13 @@ extern "C" void PlayerActionAnimBlendAlign(PlyrInfo_t *p, Block_800DE3B0 *pBlock
         pBlock->mUnknown0 = 1.0f;
         pEntry->mUnknownC = pBlock->mUnknown14;
     }
-    Pair_802270A4 delta;
+    Vec2_t delta;
     Vec2Rotate(&delta, p->mUnknown552, -pEntry->mUnknownC);
     Vec2Add(&pBlock->mUnknownC, &delta, &pBlock->mUnknownC);
     Vec2Rotate(&delta, &pBlock->mUnknownC, pBlock->mUnknown14);
     Vec2Add(&delta, &delta, &pBlock->mUnknown4);
-    pMotion->mPos.mX = (delta.mUnknown0 - pMotion->mPos.mX) * pBlock->mUnknown0 + pMotion->mPos.mX;
-    pMotion->mPos.mY = (delta.mUnknown4 - pMotion->mPos.mY) * pBlock->mUnknown0 + pMotion->mPos.mY;
+    pMotion->mPos.mX = (delta.mX - pMotion->mPos.mX) * pBlock->mUnknown0 + pMotion->mPos.mX;
+    pMotion->mPos.mY = (delta.mY - pMotion->mPos.mY) * pBlock->mUnknown0 + pMotion->mPos.mY;
     int desired = (pBlock->mUnknown14 + pEntry->mUnknown1C) & 0xFFFFFF;
     int angle = (int)((float)MathAngleDiff(desired, pMotion->mFacing) * pBlock->mUnknown0);
     if (((pMotion->mFacing - desired) & 0xFFFFFF) <= 0x7FFFFF) {
@@ -1516,7 +1516,7 @@ extern "C" void PlayerActionAnimBuildAlignCommand(PlyrInfo_t *p, Block_800DE3B0 
 {
     int active = AnimStGetCurrentState(p->mpUnknown792);
     unsigned char table[3048];
-    union { Command_800CEE74 command; Command_800DE3B0 view; } command;
+    union { PlyrContactCommand_t command; Command_800DE3B0 view; } command;
     switch (active) {
     case 181: case 186:
         AnimFileGetStateAnimList(1, key, (AnimFileStateAnimList_t *)table);
@@ -1547,13 +1547,13 @@ extern "C" void PlayerActionAnimUpdatePairAlign(PlyrInfo_t *p, Block_800DE3B0 *p
     } else {
         index = 0xFFFF;
     }
-    Pair_802270A4 point = ((State_800DE3B0 *)p->mUnknown1160.mUnknown12)->mUnknown4;
+    Vec2_t point = ((State_800DE3B0 *)p->mUnknown1160.mUnknown12)->mUnknown4;
     if (index != 0xFFFF) {
         pOtherEntry = &pOther->mpUnknown800[index];
         pOtherBlock = AnimStGetStateData(pOther->mpUnknown792, pBlock->mUnknown18);
     }
     if (pBlock->mUnknown3E > 0) {
-        Pair_802270A4 rotated;
+        Vec2_t rotated;
         FieldPoint_t delta;
         --pBlock->mUnknown3E;
         if (pState->mUnknown12 == 1) {
@@ -1580,7 +1580,7 @@ extern "C" void PlayerActionAnimUpdatePairAlign(PlyrInfo_t *p, Block_800DE3B0 *p
         p->mpUnknown800[pBlock->mUnknown1D].mUnknownC = (pEntry->mUnknownC + pBlock->mUnknown38) & 0xFFFFFF;
         if (index != 0xFFFF) {
             FieldPoint_t delta;
-            Pair_802270A4 rotated;
+            Vec2_t rotated;
             FieldPoint_t offset;
             Vec2Sub(&delta, &pOther->mMotion, &p->mMotion);
             Vec2Rotate(&rotated, &delta, pBlock->mUnknown38);
@@ -1595,7 +1595,7 @@ extern "C" void PlayerActionAnimUpdatePairAlign(PlyrInfo_t *p, Block_800DE3B0 *p
     } else if (pBlock->mUnknown3E == 0) {
         --pBlock->mUnknown3E;
         if (pState->mUnknown12 == 1) {
-            Pair_802270A4 rotated;
+            Vec2_t rotated;
             FieldPoint_t delta;
             Vec2Rotate(&rotated, (char *)pEntry + 36, pState->mUnknown1C);
             Vec2Sub(&delta, &p->mMotion, &pState->mUnknown14);
@@ -1605,8 +1605,8 @@ extern "C" void PlayerActionAnimUpdatePairAlign(PlyrInfo_t *p, Block_800DE3B0 *p
         } else {
             Vec2Sub(&pBlock->mUnknownC, &point, &pBlock->mUnknown4);
         }
-        pBlock->mUnknownC.mUnknown0 /= (float)pBlock->mUnknown3F;
-        pBlock->mUnknownC.mUnknown4 /= (float)pBlock->mUnknown3F;
+        pBlock->mUnknownC.mX /= (float)pBlock->mUnknown3F;
+        pBlock->mUnknownC.mY /= (float)pBlock->mUnknown3F;
     }
     if (pBlock->mUnknown3E < 0 && pBlock->mUnknown3F > 0) {
         --pBlock->mUnknown3F;
@@ -1620,9 +1620,9 @@ extern "C" void PlayerActionAnimUpdatePairAlign(PlyrInfo_t *p, Block_800DE3B0 *p
     if (pBlock->mUnknown3F == 0) {
         --pBlock->mUnknown3F;
         Vec3_t position;
-        position.mX = pBlock->mUnknown4.mUnknown0;
-        position.mY = pBlock->mUnknown4.mUnknown4;
-        position.mZ = pBlock->mUnknownC.mUnknown0;
+        position.mX = pBlock->mUnknown4.mX;
+        position.mY = pBlock->mUnknown4.mY;
+        position.mZ = pBlock->mUnknownC.mX;
         if (ScrmIsFieldFlipped()) {
             position.mX = -position.mX;
             position.mY = -position.mY;
@@ -1710,8 +1710,8 @@ extern "C" int PlayerActionAnimGenericPhase(AnimFileStateAnimList_t *pTable, uns
             if (orientation != pBlock->mUnknown1E) {
                 pBlock->mUnknown1E = orientation;
                 if (pBlock->mUnknown1C) {
-                    pBlock->mUnknown4.mUnknown0 = -pBlock->mUnknown4.mUnknown0;
-                    pBlock->mUnknown4.mUnknown4 = -pBlock->mUnknown4.mUnknown4;
+                    pBlock->mUnknown4.mX = -pBlock->mUnknown4.mX;
+                    pBlock->mUnknown4.mY = -pBlock->mUnknown4.mY;
                     pBlock->mUnknown14 = (pBlock->mUnknown14 + 0x800000) & 0xFFFFFF;
                 } else if (key == 181 || key == 186) PlayerActionAnimMirrorAlign(p, (AnimStStateData_t *)pBlock);
             }

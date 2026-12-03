@@ -255,7 +255,7 @@ void QuatToEuler(QuatEulerAngles_t *pOut, float *pRot)
     pOut->mUnknown8 = MathArcTan2(sinZ, cosZ);
 }
 
-void QuatToEulerYZX(Triple_801BCA74 *pOut, Quat_t *q)
+void QuatToEulerYZX(Orient3_t *pOut, Quat_t *q)
 {
     float x = q->x;
     float y = q->y;

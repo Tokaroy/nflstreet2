@@ -6,6 +6,10 @@
 /* Release-style assertion form for the vacant-slot branch. */
 #define SND_ASSERT(e) do { } while (0)
 
+namespace Snd {
+extern float gMasterVol;
+}
+
 extern "C" {
 
 SndPacketPlayers_t sndpps;
@@ -17,9 +21,8 @@ void SNDI_checkplayopts(SndPlayOpts_t *opts);
 void iSNDcalcpitch(int index);
 int SNDPLATFORM_packetplay(int stream, int index, int a, int b, int c, SndPacketFormat_t *info, SndPacketAttr_t *p);
 void SNDVOICEI_free(int value);
-extern float lbl_80300028;
 int SNDVOICEI_alloc(int count, int priority, int *handle, int rate, int format);
-void SetDefaultAzimuths(Record_803A6DF0 *p);
+void SetDefaultAzimuths(CHANPUB *p);
 int SNDPKTPLAYI_gethighchannel(int index, int count);
 
 int SNDPKTPLAYI_gethighchannel(int index, int count)
@@ -28,8 +31,8 @@ int SNDPKTPLAYI_gethighchannel(int index, int count)
     int value = -1;
     int result = -1;
     for (i = 0; i < count; i++) {
-        if (lbl_803A6C24.m1CC[index].m4[i] > value) {
-            value = lbl_803A6C24.m1CC[index].m4[i];
+        if (sndgs.m1CC[index].m4[i] > value) {
+            value = sndgs.m1CC[index].m4[i];
             result = i;
         }
     }
@@ -54,7 +57,7 @@ int SNDPKTPLAY_create(SndPacketReleaseFn_t release, SndPacketFramesDoneFn_t call
     int i = 0;
 
     SNDSYS_entercritical();
-    for (i = 0; i < lbl_803A6C24.m1C.m22; i++) {
+    for (i = 0; i < sndgs.m1C.m22; i++) {
         if (sndpps.mPlayers[i] == 0) {
             goto found;
         }
@@ -64,7 +67,7 @@ int SNDPKTPLAY_create(SndPacketReleaseFn_t release, SndPacketFramesDoneFn_t call
 found:
     // FAKEMATCH: compiled-out assert; its empty do-while keeps the slot search apart from the voice setup
     SND_ASSERT(size >= (unsigned int)SNDPKTPLAY_overhead(8));
-    if (SNDPLATFORM_packetplaycreate(i, (Stream_802743A0 *)memory) < 0) {
+    if (SNDPLATFORM_packetplaycreate(i, (SNDDRVPKTCHAN *)memory) < 0) {
         SNDSYS_leavecritical();
         return -6;
     }
@@ -86,8 +89,8 @@ found:
 int SNDPKTPLAY_start(int index, SndPacketFormat_t *info, SndPacketAttr_t *params, SndPlayOpts_t *opts)
 {
     SndPacketPlayer_t *stream;
-    Record_803A6DF0 *record;
-    Record_803A6DF0 *channel;
+    CHANPUB *record;
+    CHANPUB *channel;
     SNDIPATCHHEADER header;
     int rate;
     int format;
@@ -133,7 +136,7 @@ int SNDPKTPLAY_start(int index, SndPacketFormat_t *info, SndPacketAttr_t *params
         }
         stream->mVoiceHandle = handle;
         stream->mHighChannel = SNDPKTPLAYI_gethighchannel(voice, info->m2);
-        record = &lbl_803A6C24.m1CC[voice];
+        record = &sndgs.m1CC[voice];
         record->m18 = -1;
         // FAKEMATCH: dead increments of result (overwritten by SNDPLATFORM_packetplay below) after the first two
         // record stores; flow deletes them, the branch boundaries they leave give the target's register choice
@@ -162,8 +165,8 @@ int SNDPKTPLAY_start(int index, SndPacketFormat_t *info, SndPacketAttr_t *params
         record->m80 = 0;
         record->m38 = (signed char)opts->m0 * (1.0f / 127.0f);
         for (i = 0; i < info->m2; i++) {
-            record->m50[i] = params->mC[i] - lbl_803A6C24.m1D8[info->m2 - 1][i];
-            channel = &lbl_803A6C24.m1CC[record->m4[i]];
+            record->m50[i] = params->mC[i] - sndgs.m1D8[info->m2 - 1][i];
+            channel = &sndgs.m1CC[record->m4[i]];
             // FAKEMATCH: search-found store order (see the comment at the format copy)
             channel->m24 = render;
             channel->m5F = opts->m4;
@@ -176,7 +179,7 @@ int SNDPKTPLAY_start(int index, SndPacketFormat_t *info, SndPacketAttr_t *params
             channel->m44 = 0x7FFFFFFF;
             channel->m5E = 0;
             channel->m5D = 0;
-            channel->m48 = channel->m38 * lbl_80300028;
+            channel->m48 = channel->m38 * Snd::gMasterVol;
             channel->m3C = 0;
             channel->m70 = 0;
             channel->m7C = 0;
@@ -191,7 +194,7 @@ int SNDPKTPLAY_start(int index, SndPacketFormat_t *info, SndPacketAttr_t *params
             record->m1E = opts->mA;
         }
         for (i = 0; i < info->m2; ++i) {
-            unsigned short *outputAzimuth = &lbl_803A6C24.m1CC[record->m4[i]].m1C;
+            unsigned short *outputAzimuth = &sndgs.m1CC[record->m4[i]].m1C;
             *outputAzimuth += record->m50[i];
         }
         record->m8A = 0;
@@ -201,7 +204,7 @@ int SNDPKTPLAY_start(int index, SndPacketFormat_t *info, SndPacketAttr_t *params
             break;
         }
         for (i = 0; i < count; i++) {
-            SNDVOICEI_free(lbl_803A6C24.m1CC[voice].m4[i]);
+            SNDVOICEI_free(sndgs.m1CC[voice].m4[i]);
         }
         stream->mVoiceHandle = result;
     }

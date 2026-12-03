@@ -41,7 +41,7 @@ void PlayerMoveUpdateRun(PlyrInfo_t *p);
 void PlayerMoveGetRunMode(PlyrInfo_t *p, unsigned char *pOut);
 int PlayerMoveTryStartRun(PlyrInfo_t *p);
 int CatchUpAdjustMoveTimer(PlyrInfo_t *p, int value);
-void PlyrStateQueuePush(int a, State_80039F5C *pState, PlyrStateMsg_t *pMessage, PlyrInfo_t *p);
+void PlyrStateQueuePush(int a, PlyrStateQueueEntry_t *pState, PlyrStateMsg_t *pMessage, PlyrInfo_t *p);
 void PlyrRunLegEncode(PlyrStateMsg_t *, void *, void *);
 int PlyrTryQueueMsg62(PlyrInfo_t *p, int a, short b);
 void CarrierTightropeStart(PlyrInfo_t *p);

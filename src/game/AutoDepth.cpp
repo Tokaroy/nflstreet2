@@ -4,7 +4,7 @@
 #include "game/GameModeType.h"
 #include "game/SyncRandGetRange.h"
 #include "game/AutoDepth.h"
-#include "game/Object_8008044C.h"
+#include "game/PlayerCursor.h"
 #include "engine/MemAlloc.h"
 
 extern "C" {
@@ -155,7 +155,7 @@ void AutoDepthPickBest(AutoDepthPlayer_t *unused, int count, int *excluded, int 
 void AutoDepthBuild(int value, int *list, AutoDepthPlayer_t **pRecords)
 {
     DbCursor first;
-    Object_8008044C second;
+    PlayerCursor second;
     int values[10];
     AutoDepthPlayer_t **records;
     if (!pRecords) {

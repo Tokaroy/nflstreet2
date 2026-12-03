@@ -1,8 +1,8 @@
-#ifndef GAME_RECORD_800CE608_H
-#define GAME_RECORD_800CE608_H
+#ifndef GAME_PLYRCONTACTRECORD_H
+#define GAME_PLYRCONTACTRECORD_H
 
 /* 16-byte record PlyrContactQueryPairRecords fills and PlyrContactApplyRecord applies. */
-struct Record_800CE608 {
+struct PlyrContactRecord_t {
     int mUnknown0;
     float mUnknown4;
     unsigned short mUnknown8;

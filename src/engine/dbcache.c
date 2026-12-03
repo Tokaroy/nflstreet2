@@ -21,7 +21,7 @@
 #include "engine/llmodel.h"
 #include "game/TDbCompilePerformOp.h"
 #include "engine/texfile.h"
-#include "game/Object_80235588.h"
+#include "engine/modelobj.h"
 #include "game/QueryStatus.h"
 
 #include "engine/DbUserEntry.h"
@@ -308,12 +308,12 @@ extern int TDbTblRowCopyTrig(int db, int tbl, int dstDb, int dstTbl, void *pRes,
 extern int TDbIdxExists(int db, int tbl, int idx);
 extern int TDbIdxCreate(int db, int tbl, int idx, DbCacheIdxCol_t *pCols, TDbExpr_t *pWhere, int b);
 extern int TDbIdxDestroy(int db, int tbl, int idx);
-extern int _TDbQrySelect(int db, TDbSQLTableRef_801FDC18 *pTables, TDbExpr_t *pWhere, void *pOrder, int *pCursor,
+extern int _TDbQrySelect(int db, TDbSQLTableRef_t *pTables, TDbExpr_t *pWhere, void *pOrder, int *pCursor,
                          void *pResult);
 extern int TDbQryCreateTbl(int db, int tbl, int cursor, unsigned long long *pKeys, void *pResult);
 extern int TDbQryDestroy(int cursor);
-extern int TDbQryDeleteRow(int db, TDbSQLTableRef_801FDC18 *pTables, TDbExpr_t *pWhere, void *pResult, int cb);
-extern int TDbQryUpdateWithHandler(int db, TDbSQLTableRef_801FDC18 *pTables, TDbExpr_t *pWhere, int tag,
+extern int TDbQryDeleteRow(int db, TDbSQLTableRef_t *pTables, TDbExpr_t *pWhere, void *pResult, int cb);
+extern int TDbQryUpdateWithHandler(int db, TDbSQLTableRef_t *pTables, TDbExpr_t *pWhere, int tag,
                                    struct CacheRec_8022F8A8 *pRecs, int id, void *pRes, int cb);
 extern int TDbTblInfoGetFixedRows(int db, int tbl, unsigned char *pFlag, unsigned short *pValue);
 extern int TDbTblInfoGetMaxRows(int db, int tbl, unsigned short *pOut);
@@ -691,12 +691,12 @@ void ModelTexCopyPalette(ModelTexSet_t *pSprite, int index, void *pData, unsigne
 void ModelObjEnvMapSwapState(Owner_80235328 *pOwner, int key);
 void ModelObjSetLightParamsNop(void *p);
 void ModelObjSetLightColorsNop(void *p);
-void ModelObjSetTextureFlagsNop(Object_80235588 *p, int flags);
-void ModelObjSetFlags(Object_80235588 *p, int flags);
-void ModelObjClearFlags(Object_80235588 *p, int flags);
-void ModelObjSetSwapStateFromFlags(Object_80235588 *p, int flags);
-void ModelObjSetSwapState(Object_80235588 *p, int mode);
-void ModelObjInit(Object_80235588 *p, int a);
+void ModelObjSetTextureFlagsNop(ModelObj_t *p, int flags);
+void ModelObjSetFlags(ModelObj_t *p, int flags);
+void ModelObjClearFlags(ModelObj_t *p, int flags);
+void ModelObjSetSwapStateFromFlags(ModelObj_t *p, int flags);
+void ModelObjSetSwapState(ModelObj_t *p, int mode);
+void ModelObjInit(ModelObj_t *p, int a);
 
 unsigned short DbCacheNewId(void)
 {
@@ -938,7 +938,7 @@ static inline void _DbCacheSetColEnd(TDbColInfo_801F9AB8 *pCol)
     pCol->mUnk4 = -1;
 }
 
-static inline void _DbCacheSetTable(TDbSQLTableRef_801FDC18 *pRef, unsigned int id, unsigned int join,
+static inline void _DbCacheSetTable(TDbSQLTableRef_t *pRef, unsigned int id, unsigned int join,
                                     TDbExpr_t *pExpr)
 {
     pRef->mExpr = pExpr;
@@ -988,7 +988,7 @@ int DbCacheCreateScratchTable(int key, unsigned short index, int db, int *pTable
 {
     TDbColInfo_801F9AB8 aCols[254];
     unsigned long long aKeys[254];
-    TDbSQLTableRef_801FDC18 aTables[3];
+    TDbSQLTableRef_t aTables[3];
     TDbExpr_t where;
     TDbExpr_t join;
     TDbExpr_t match;
@@ -1089,7 +1089,7 @@ int DbCacheCopyRows(unsigned short id, int key, int value, int db, int mode, uns
                 unsigned int colMask)
 {
     int aNew[3];
-    TDbSQLTableRef_801FDC18 aTables[2];
+    TDbSQLTableRef_t aTables[2];
     DbCacheIdxCol_t aCols[2];
     TDbExpr_t where;
     int aCreated[3];
@@ -1303,7 +1303,7 @@ int DbCacheCopy(int a, int b, int c, int key, int e, int f)
 
 int DbCacheDeleteRows(int key, int db, unsigned int tableMask)
 {
-    TDbSQLTableRef_801FDC18 aTables[3];
+    TDbSQLTableRef_t aTables[3];
     TDbExpr_t where;
     TDbExpr_t match;
     TDbExpr_t join;

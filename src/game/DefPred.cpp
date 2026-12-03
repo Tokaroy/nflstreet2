@@ -17,7 +17,7 @@ extern "C" void DefCoverInterruptPlayer(PlyrInfo_t *p)
 extern "C" void DefCoverInitReceivers(void)
 {
     int team = ScrmGetOffenseTeam();
-    State_8011F4EC *p = AssignPlayInfoGetDefCoverData();
+    DefCoverData_t *p = AssignPlayInfoGetDefCoverData();
     unsigned char i;
 
     p->mUnknown198 = 3;
@@ -47,7 +47,7 @@ extern "C" void DefCoverFlipFormation(int flag)
     }
 }
 
-extern "C" int DefCoverComputeStrongSide(State_8011F4EC *p)
+extern "C" int DefCoverComputeStrongSide(DefCoverData_t *p)
 {
     int result = 0;
     int team = ScrmGetOffenseTeam();
@@ -88,7 +88,7 @@ extern "C" int DefCoverComputeStrongSide(State_8011F4EC *p)
     return result;
 }
 
-extern "C" void DefCoverClearState(State_8011F4EC *p)
+extern "C" void DefCoverClearState(DefCoverData_t *p)
 {
     unsigned int i;
 
@@ -130,7 +130,7 @@ extern "C" int DefCoverShouldSwitchMark(PlyrInfo_t *p, PlyrInfo_t *pOther)
 
 extern "C" void DefCoverPreSnapInit(void)
 {
-    State_8011F4EC *p = AssignPlayInfoGetDefCoverData();
+    DefCoverData_t *p = AssignPlayInfoGetDefCoverData();
 
     if (SyncRandGetRange(0, 100) < 75) {
         p->mUnknown1C5 = 1;
@@ -145,7 +145,7 @@ extern "C" void DefCoverPreSnapInit(void)
 
 extern "C" void DefCoverSetupFormation(int flag)
 {
-    State_8011F4EC *p = AssignPlayInfoGetDefCoverData();
+    DefCoverData_t *p = AssignPlayInfoGetDefCoverData();
     int team;
     PlayBookFormation_t *pObject;
     PlayBookFormation_t *pOther;
@@ -180,7 +180,7 @@ extern "C" void DefCoverSetupFormation(int flag)
 
 extern "C" void DefCoverRefreshStrongSide(void)
 {
-    State_8011F4EC *p = AssignPlayInfoGetDefCoverData();
+    DefCoverData_t *p = AssignPlayInfoGetDefCoverData();
     int team;
 
     AssignCoverInitSlots();
@@ -204,7 +204,7 @@ extern "C" void DefCoverRefreshStrongSide(void)
 
 extern "C" void DefCoverStartPlay(void)
 {
-    State_8011F4EC *p = AssignPlayInfoGetDefCoverData();
+    DefCoverData_t *p = AssignPlayInfoGetDefCoverData();
 
     DefCoverInitReceivers();
     p->mUnknown1A2 = 0;
@@ -215,7 +215,7 @@ extern "C" void DefCoverStartPlay(void)
 
 extern "C" void DefCoverUpdate(void)
 {
-    State_8011F4EC *p = AssignPlayInfoGetDefCoverData();
+    DefCoverData_t *p = AssignPlayInfoGetDefCoverData();
 
     DefCoverSortReceivers();
     p->mUnknown14--;
@@ -356,7 +356,7 @@ extern "C" void DefCoverResetDefenders(void)
 
 extern "C" void DefCoverSortReceivers(void)
 {
-    State_8011F4EC *p = AssignPlayInfoGetDefCoverData();
+    DefCoverData_t *p = AssignPlayInfoGetDefCoverData();
     int team = ScrmGetOffenseTeam();
 
     if (AssignPlayHasSlots() == 1) {
@@ -389,8 +389,8 @@ extern "C" void DefCoverSortReceivers(void)
 
 extern "C" void DefCoverBuildZones(void)
 {
-    State_8011F4EC *p = AssignPlayInfoGetDefCoverData();
-    Box_8009E674 *pBoxes;
+    DefCoverData_t *p = AssignPlayInfoGetDefCoverData();
+    DefCoverZone_t *pBoxes;
     Vec3_t pos;
     FieldPoint_t ball;
     float offset;
@@ -458,8 +458,8 @@ extern "C" int DefCoverGetStrongSide(void)
    halfway between the box edge and the spot ScrmGetBallSpot returns. */
 extern "C" void DefCoverGetZoneCenter(PlyrInfo_t *p, int index, FieldPoint_t *pOut)
 {
-    State_8011F4EC *pState = AssignPlayInfoGetDefCoverData();
-    Box_8009E674 *pBox = &pState->mUnknown18[index];
+    DefCoverData_t *pState = AssignPlayInfoGetDefCoverData();
+    DefCoverZone_t *pBox = &pState->mUnknown18[index];
 
     pOut->mX = (pBox->mUnknown8 + pBox->mUnknownC) * 0.5f;
     if (index >= 14 && index <= 23) {
@@ -475,10 +475,10 @@ extern "C" void DefCoverGetZoneCenter(PlyrInfo_t *p, int index, FieldPoint_t *pO
    at least 4 past ScrmGetBallSpot's depth. Returns the new count. */
 extern "C" unsigned char DefCoverFindZoneReceivers(PlyrInfo_t *p, unsigned int index)
 {
-    State_8011F4EC *pState = AssignPlayInfoGetDefCoverData();
+    DefCoverData_t *pState = AssignPlayInfoGetDefCoverData();
     float depth = ScrmGetBallSpot().mY;
-    Box_8009E674 *pBox = &AssignPlayInfoGetDefCoverData()->mUnknown18[index];
-    Box_8009E674 box;
+    DefCoverZone_t *pBox = &AssignPlayInfoGetDefCoverData()->mUnknown18[index];
+    DefCoverZone_t box;
     unsigned char i;
     int team;
 
@@ -517,7 +517,7 @@ extern "C" unsigned char DefCoverFindZoneReceivers(PlyrInfo_t *p, unsigned int i
    it by depth (mode 1), and that player's spot through pOut. */
 extern "C" PlyrInfo_t *DefCoverGetZoneReceiverByDepth(unsigned int index, FieldPoint_t *pOut)
 {
-    State_8011F4EC *pState;
+    DefCoverData_t *pState;
     PlyrInfo_t *p;
 
     if (pOut != 0) {
@@ -566,7 +566,7 @@ extern "C" PlyrInfo_t *DefCoverGetZoneReceiverByDepth(unsigned int index, FieldP
 
 extern "C" PlyrInfo_t *DefCoverGetZoneReceiverBySide(unsigned int index, int side, FieldPoint_t *pOut)
 {
-    State_8011F4EC *pState = AssignPlayInfoGetDefCoverData();
+    DefCoverData_t *pState = AssignPlayInfoGetDefCoverData();
     PlyrInfo_t *p;
     int team;
     int n;
@@ -621,7 +621,7 @@ extern "C" PlyrInfo_t *DefCoverGetZoneReceiverBySide(unsigned int index, int sid
 
 extern "C" int DefCoverIsZoneReceiver(PlyrInfo_t *p)
 {
-    State_8011F4EC *pState = AssignPlayInfoGetDefCoverData();
+    DefCoverData_t *pState = AssignPlayInfoGetDefCoverData();
     unsigned char id = p->mIdBytes[1];
     unsigned char i;
 
@@ -635,7 +635,7 @@ extern "C" int DefCoverIsZoneReceiver(PlyrInfo_t *p)
 
 extern "C" int DefCoverGetZoneSideline(int index)
 {
-    Box_8009E674 *pEntry = &AssignPlayInfoGetDefCoverData()->mUnknown18[index];
+    DefCoverZone_t *pEntry = &AssignPlayInfoGetDefCoverData()->mUnknown18[index];
 
     if (pEntry->mUnknown8 != -ScrmGetSidelineX()) {
         return pEntry->mUnknownC == ScrmGetSidelineX();
@@ -671,14 +671,14 @@ extern "C" int DefCoverIsPlayingBall(PlyrInfo_t *p)
     return 0;
 }
 
-extern "C" float DefCoverGetInterceptTime(Vec3_t *p, Pair_802270A4 *pVelocity,
+extern "C" float DefCoverGetInterceptTime(Vec3_t *p, Vec2_t *pVelocity,
                               Vec3_t *pOther, float speed)
 {
     Vec3_t delta;
     Vec3Sub(&delta, pOther, p);
     float distance = Vec2Magnitude(&delta);
     float velocity = Vec2Magnitude(pVelocity);
-    int angle = MathArcTan2(pVelocity->mUnknown4, pVelocity->mUnknown0);
+    int angle = MathArcTan2(pVelocity->mY, pVelocity->mX);
     angle = angle - MathArcTan2(delta.mY, delta.mX);
     float sine = MathSin(angle);
     int correction = MathArcSin(velocity * sine / speed);
@@ -891,7 +891,7 @@ extern "C" int DefCoverFindSwitchReceiver(PlyrInfo_t *p, PlyrInfo_t **ppOut)
    PlayerCutGetRunHeading and the move kind picks the scale; without it distance is
    forced to 30 and the move kind picks a fixed angle (or p's motion
    +32 heading). In other states the step follows that heading with a
-   length from rating 4, lbl_803ED6CC and gPlyrMoveFwdSpeed, times distance. */
+   length from rating 4, gPlyrMoveMinSpeedFrac and gPlyrMoveFwdSpeed, times distance. */
 extern "C" void DefCoverPredictSpot(PlyrInfo_t *p, FieldPoint_t *pOut, unsigned int distance, int predict)
 {
     if (p != 0) {
@@ -960,7 +960,7 @@ extern "C" void DefCoverPredictSpot(PlyrInfo_t *p, FieldPoint_t *pOut, unsigned 
                 }
                 length = PlayerCutGetRunSpeed(p, scale) * (float)distance;
             } else {
-                float base = lbl_803ED6CC;
+                float base = gPlyrMoveMinSpeedFrac;
 
                 angle = p->mMotion.mUnknown32;
                 length = gPlyrMoveFwdSpeed * ((1.0f - base) * (p->mRatings[4] / 255.0f) + base) * (float)distance;

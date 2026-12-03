@@ -8,7 +8,7 @@
 #include "game/MiniGameC.h"
 #include "game/FELoop.h"
 #include "game/DbCursor.h"
-#include "game/Object_8008044C.h"
+#include "game/PlayerCursor.h"
 #include "game/DepthChart.h"
 #include "game/AutoDepth.h"
 #include "game/GameInfo.h"
@@ -82,7 +82,7 @@ void DepthChartScreenGetSpot(unsigned char a, int b, int c, int *pList0, int *pL
 float StoryEventsGetRatingScale(void);
 StevRow_t *StoryEventsGetCurrentEvent(void);
 void StoryEventsBuildPickupTables(int *pA, int *pB);
-void StoryEventsCallTeamSetupStub(int a, int *pList, int count, Object_8008044C *pObject);
+void StoryEventsCallTeamSetupStub(int a, int *pList, int count, PlayerCursor *pObject);
 void StoryTournamentSetTeamPlayers(int team, int *pDigp);
 int DbCursorGetValue(DbCursor *pObject, int key);
 void PortDbOpenSides(DbCursor *pObject);
@@ -97,14 +97,14 @@ int PlayerQueryOpen(int *pId, int *pPos, int *pValue, int a, int b, int c, int m
 void PlayerQueryFetch(int which);
 void PlayerQuerySetRow(int row, int which);
 void PlayerQueryClose(int which);
-void PlayerDbSetTeamIndex(Object_8008044C *pObject, int value);
-void PlayerDbGetFirstName(Object_8008044C *pObject, char *pBuffer, int size);
-void PlayerDbGetShortName(Object_8008044C *pObject, char *pBuffer, int size);
-int PlayerDbGetPrty(Object_8008044C *pObject);
-int PlayerDbGetPortraitId(Object_8008044C *pObject);
-int PlayerDbGetWeight(Object_8008044C *pObject);
-int PlayerDbGetRating(Object_8008044C *pObject, int index);
-void PlayerDbSetRating(Object_8008044C *pObject, int index, int value);
+void PlayerDbSetTeamIndex(PlayerCursor *pObject, int value);
+void PlayerDbGetFirstName(PlayerCursor *pObject, char *pBuffer, int size);
+void PlayerDbGetShortName(PlayerCursor *pObject, char *pBuffer, int size);
+int PlayerDbGetPrty(PlayerCursor *pObject);
+int PlayerDbGetPortraitId(PlayerCursor *pObject);
+int PlayerDbGetWeight(PlayerCursor *pObject);
+int PlayerDbGetRating(PlayerCursor *pObject, int index);
+void PlayerDbSetRating(PlayerCursor *pObject, int index, int value);
 int PlayerPoolGetCount(int index);
 int PlayerGetUnlockedCount(int count, unsigned int *pOut);
 int PlayerIsLocked(int id, int value);
@@ -175,7 +175,7 @@ unsigned char _MsgTeamPick_bClosed = 1;
 int _MsgTeamPick_aiDepthValue[2];
 int _MsgTeamPick_iHoldingTeam;
 
-Object_8008044C _MsgTeamPick_PlayerCursor;
+PlayerCursor _MsgTeamPick_PlayerCursor;
 DbCursor _MsgTeamPick_TeamCursor;
 unsigned short _MsgTeamPick_ausGroupStart[7];
 int _MsgTeamPick_aiSavedTeam[8];

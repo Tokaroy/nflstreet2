@@ -7,7 +7,7 @@
 
 int SNDPLATFORM_setfxlevel(int index, int slot)
 {
-    Record_803A6DF0 *pRec = &lbl_803A6C24.m1CC[index];
+    CHANPUB *pRec = &sndgs.m1CC[index];
     float level;
     int i;
 
@@ -25,7 +25,7 @@ int SNDPLATFORM_setfxlevel(int index, int slot)
             if (i == 5) {
                 level = 0.0f;
             }
-            SNDMIX_setwetgain(pRec->m4[i] - lbl_803A6C24.m1C.m12, slot, level);
+            SNDMIX_setwetgain(pRec->m4[i] - sndgs.m1C.m12, slot, level);
         }
     } else {
         return -15;

@@ -2,15 +2,15 @@
    model. */
 
 #include "game/DbCursor.h"
-#include "game/Object_8008044C.h"
+#include "game/PlayerCursor.h"
 
 extern "C" {
-int PlayerDbGetId(Object_8008044C *pObject);
+int PlayerDbGetId(PlayerCursor *pObject);
 }
 
 static int _PlayerDb_aHairColorColumns[2] = { 0x31414850, 0x43484650 };
 
-extern "C" void PlayerDbReadHairColors(Object_8008044C *pObject, unsigned char *p)
+extern "C" void PlayerDbReadHairColors(PlayerCursor *pObject, unsigned char *p)
 {
     DbColumnValue columns[3];
     int i;

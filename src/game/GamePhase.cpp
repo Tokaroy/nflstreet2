@@ -10,14 +10,14 @@
 #include "game/StepSeq.h"
 #include "game/StadiumState.h"
 #include "game/PlayResultState.h"
-#include "game/Command_800CEE74.h"
+#include "game/PlyrContactCommand.h"
 #include "game/LevelWallInfo.h"
 #include "game/LevelData.h"
 #include "game/PlyrCollide.h"
 #include "game/Object_800EA284.h"
 #include "game/ScrmPlayResult.h"
 #include "game/Vec2Distance.h"
-#include "game/Block_800C9D6C.h"
+#include "game/TurboState.h"
 #include "game/AnimStStateData.h"
 #include "game/GamePlayState.h"
 #include "game/GamebreakerTeamState.h"
@@ -34,7 +34,7 @@
 #include "game/GameCamera.h"
 #include "game/CamInterp.h"
 #include "game/MiniGameC.h"
-#include "game/Entry_800B206C.h"
+#include "game/PenaltyEvent.h"
 #include "game/PenaltyState.h"
 #include "game/Entry_80219044.h"
 #include "game/QuarterEndPhase.h"
@@ -46,8 +46,8 @@
 #include "game/PlyrInfo.h"
 #include "game/PlyrObj.h"
 #include "game/BigObj.h"
-#include "game/Object_8008044C.h"
-#include "game/Query_800CE770.h"
+#include "game/PlayerCursor.h"
+#include "game/PlyrContactQuery.h"
 #include "game/ReplayShotList.h"
 #include "game/GameEventRecord.h"
 #include "game/PlyrDbRatings.h"
@@ -110,7 +110,7 @@
 #include "game/PlyrOverlayAnim.h"
 #include "game/PlyrSlot.h"
 #include "engine/viewport.h"
-#include "game/Record_800CE608.h"
+#include "game/PlyrContactRecord.h"
 #include "game/AnimStCalls.h"
 #include "game/AnimFileFormat.h"
 #include "engine/animfileconfig.h"
@@ -352,7 +352,7 @@ void Vec2Sub(void *pOut, void *pA, void *pB);
 }
 
 extern "C" {
-void PlyrStateQueuePush(int a, State_80039F5C *pState, PlyrStateMsg_t *pMessage, PlyrInfo_t *p);
+void PlyrStateQueuePush(int a, PlyrStateQueueEntry_t *pState, PlyrStateMsg_t *pMessage, PlyrInfo_t *p);
 }
 
 extern "C" {
@@ -766,7 +766,7 @@ extern "C" void AnimFileCopyBigFileInfo(AnmsSeqBank_t *pActor, AnmsSeqBank_t *pS
 
 extern "C" unsigned short AnimFileLoadSeqVirtualAsync(int id, void *pData, int size, AnmsSeqBank_t *pActor, int flag);
 
-extern "C" void PlyrStateQueueClear(int a, State_80039F5C *pQueue);
+extern "C" void PlyrStateQueueClear(int a, PlyrStateQueueEntry_t *pQueue);
 
 extern "C" void PlyrStarSetShown(int a, int b);
 
@@ -790,9 +790,9 @@ extern "C" int BigObjAnimRestart(BigObjInst *pBall, int a, int b, int c, unsigne
 
 extern "C" void BallStateChange(Ball_t *pBall, int a, int b);
 
-extern "C" int PlyrStateQueueCallHandler(int a, State_80039F5C *pQueue, int which, int value, PlyrInfo_t *p);
+extern "C" int PlyrStateQueueCallHandler(int a, PlyrStateQueueEntry_t *pQueue, int which, int value, PlyrInfo_t *p);
 
-extern "C" void PlyrStateQueueRemove(int a, State_80039F5C *pQueue, int id);
+extern "C" void PlyrStateQueueRemove(int a, PlyrStateQueueEntry_t *pQueue, int id);
 
 /* 32-byte records of the .data table read by AnmsLoadBank ("Gamebreaker",
    "Post Game", ...). */
@@ -1082,7 +1082,7 @@ int MathAngleDiff(int a, int b);
 }
 
 extern "C" {
-State_8011F4EC *AssignPlayInfoGetDefCoverData(void);
+DefCoverData_t *AssignPlayInfoGetDefCoverData(void);
 }
 
 extern "C" {
@@ -1134,7 +1134,7 @@ extern float _PlyrSurface_afDefaultSlip[14][2];
 }
 
 extern "C" {
-extern Block_800C9D6C *_Turbo_pState;
+extern TurboState_t *_Turbo_pState;
 }
 
 extern "C" {
@@ -1392,7 +1392,7 @@ PlyrInfo_t *PlyrObjsFindPlayer(ObjModel_t *object);
 }
 
 extern "C" {
-void PlyrStateQueueExitAndClear(int a, State_80039F5C *pQueue, PlyrInfo_t *pObject);
+void PlyrStateQueueExitAndClear(int a, PlyrStateQueueEntry_t *pQueue, PlyrInfo_t *pObject);
 }
 
 extern "C" unsigned int _Gamebreaker_aSceneIds[][7];
@@ -1622,7 +1622,7 @@ extern PenaltyState_t _PenaltyCall_sSaved;
 }
 
 extern "C" {
-int PenaltyResolveEvents(Entry_800B206C *events, int count, unsigned char *result);
+int PenaltyResolveEvents(PenaltyEvent_t *events, int count, unsigned char *result);
 }
 
 extern "C" {
@@ -1862,7 +1862,7 @@ extern PracticeState_t *_Practice_pState;
 }
 
 extern "C" {
-void PlyrStateQueueClear(int a, State_80039F5C *pQueue);
+void PlyrStateQueueClear(int a, PlyrStateQueueEntry_t *pQueue);
 }
 
 /* Effect slot returned by PlyrStarGetPulse (laid out as in src/game/PlyrStars.cpp). */
@@ -2026,7 +2026,7 @@ extern "C" {
 extern PreGameIntroScene_t _PreGameIntro_aScenes[];
 }
 
-extern "C" int PlayerDbGetSkinTone(Object_8008044C *pObject);
+extern "C" int PlayerDbGetSkinTone(PlayerCursor *pObject);
 
 /* 8-byte block allocated under the id 'gskl' by GameSkillInit. */
 struct GameSkillState_t {
@@ -2556,7 +2556,7 @@ extern "C" {
 extern int _PlyrIK_iLimitsPerSet;
 }
 
-extern "C" void PlyrStateQueueReplaceHead(int, State_80039F5C *, PlyrStateMsg_t *, PlyrInfo_t *);
+extern "C" void PlyrStateQueueReplaceHead(int, PlyrStateQueueEntry_t *, PlyrStateMsg_t *, PlyrInfo_t *);
 
 extern "C" {
 unsigned int ClockRuleTestFlags(unsigned int mask);
@@ -2785,7 +2785,7 @@ void PlayerActionAnimResetSteerFrames(void);
 }
 
 extern "C" {
-int PlyrStateQueueCallHandler(int a, State_80039F5C *pQueue, int which, int value, PlyrInfo_t *p);
+int PlyrStateQueueCallHandler(int a, PlyrStateQueueEntry_t *pQueue, int which, int value, PlyrInfo_t *p);
 }
 
 extern "C" {
@@ -3175,11 +3175,11 @@ extern int _PlyrContact_aiPendingMsgs[4];
 }
 
 extern "C" {
-void PlyrStateQueueForceHead(int,State_80039F5C *,PlyrStateMsg_t *,PlyrInfo_t *);
+void PlyrStateQueueForceHead(int,PlyrStateQueueEntry_t *,PlyrStateMsg_t *,PlyrInfo_t *);
 }
 
 extern "C" {
-void PlyrStateQueueReplaceHead(int,State_80039F5C *,PlyrStateMsg_t *,PlyrInfo_t *);
+void PlyrStateQueueReplaceHead(int,PlyrStateQueueEntry_t *,PlyrStateMsg_t *,PlyrInfo_t *);
 }
 
 extern "C" {
@@ -3200,7 +3200,7 @@ AnimFileStateAnimList_t *AnimStGetStateAnimList(unsigned short,unsigned short);
 }
 
 extern "C" {
-Object_801BBD5C *AnimFileGetStateData(unsigned short,unsigned short);
+AnimFileStateData_t *AnimFileGetStateData(unsigned short,unsigned short);
 }
 
 extern "C" {
@@ -3874,7 +3874,7 @@ extern "C" {
 extern FieldPoint_t _DefCover_aDeepZoneSpans[10];
 }
 
-extern "C" State_8011F4EC *AssignPlayInfoGetDefCoverData(void);
+extern "C" DefCoverData_t *AssignPlayInfoGetDefCoverData(void);
 
 extern float _DefPred_fEarlyEngageFrames;
 
@@ -3896,7 +3896,7 @@ extern "C" {
 float PlayerCutGetRunSpeed(PlyrInfo_t *p, float scale);
 }
 
-extern float lbl_803ED6CC;
+extern float gPlyrMoveMinSpeedFrac;
 
 extern float gPlyrMoveFwdSpeed;
 
@@ -6030,9 +6030,9 @@ extern "C" void DefCoverInitReceivers(void);
 
 extern "C" void DefCoverFlipFormation(int flag);
 
-extern "C" int DefCoverComputeStrongSide(State_8011F4EC *p);
+extern "C" int DefCoverComputeStrongSide(DefCoverData_t *p);
 
-extern "C" void DefCoverClearState(State_8011F4EC *p);
+extern "C" void DefCoverClearState(DefCoverData_t *p);
 
 extern "C" int DefCoverShouldSwitchMark(PlyrInfo_t *p, PlyrInfo_t *pOther);
 
@@ -6076,7 +6076,7 @@ extern "C" int DefCoverIsBallInView(PlyrInfo_t *p, int angle);
 
 extern "C" int DefCoverIsPlayingBall(PlyrInfo_t *p);
 
-extern "C" float DefCoverGetInterceptTime(Vec3_t *p, Pair_802270A4 *pVelocity, Vec3_t *pOther, float speed);
+extern "C" float DefCoverGetInterceptTime(Vec3_t *p, Vec2_t *pVelocity, Vec3_t *pOther, float speed);
 
 extern "C" int DefCoverRollPlayBall(PlyrInfo_t *p);
 
@@ -6998,7 +6998,7 @@ extern "C" int PenaltyCallEnforce(PenaltySyncData_t *pState, unsigned int count,
 
 extern "C" int PenaltyCallTryFlag(PenaltyState_t *p, float value);
 
-extern "C" void _PenaltyCallFillFoul(Entry_800B206C *p, PlyrInfo_t *pA, int kind, PlyrInfo_t *pB);
+extern "C" void _PenaltyCallFillFoul(PenaltyEvent_t *p, PlyrInfo_t *pA, int kind, PlyrInfo_t *pB);
 
 extern "C" void PenaltyCallAddFoul(PenaltyState_t *p, PlyrInfo_t *pA, int kind, PlyrInfo_t *pB);
 
@@ -7576,7 +7576,7 @@ extern "C" int PlyrGetZoneIndex(PlyrInfo_t *p);
 
 extern "C" void PassLaneUpdateReceivers(void);
 
-extern "C" unsigned char PassLaneGetReceiverRating(State_80039F5C *pState, unsigned char *pA, unsigned char *pB);
+extern "C" unsigned char PassLaneGetReceiverRating(PlyrStateQueueEntry_t *pState, unsigned char *pA, unsigned char *pB);
 
 extern "C" float PassLaneSolveTarget(FieldPoint_t *pOut, PlyrInfo_t *pPasser, PlyrInfo_t *pReceiver, int ticks, FieldPoint_t *pLead, float *pSpeed, int *pAngle, FieldPoint_t *pAim);
 
@@ -7630,7 +7630,7 @@ extern "C" void GameBreakUpdate(float value);
 
 extern "C" void GameBreakExit(void);
 
-extern "C" int PlyrAnimPathHitsWall(PlyrInfo_t *p, int skip, unsigned short key, int index, Command_800CEE74 *pRecord, Vec3_t *pPoint, int angle);
+extern "C" int PlyrAnimPathHitsWall(PlyrInfo_t *p, int skip, unsigned short key, int index, PlyrContactCommand_t *pRecord, Vec3_t *pPoint, int angle);
 
 extern "C" void PlayerActionAnimStartStateAlign(PlyrInfo_t *p, Block_800DE3B0 *pBlock, int key);
 
@@ -7638,7 +7638,7 @@ extern "C" void PlyrAnimStartStateWithArgs(PlyrInfo_t *p, int a, int index, int 
 
 extern "C" int PlyrAnimPairAlignHandler(AnimFileStateAnimList_t *pTable, unsigned short key, void *pA, AnimChannel_t *pEntries, PlyrInfo_t *p, unsigned int mode);
 
-extern "C" int PlyrAnimPickWallAnim(PlyrInfo_t *p, Command_800CEE74 *pCommand, int *pValue, int *pB);
+extern "C" int PlyrAnimPickWallAnim(PlyrInfo_t *p, PlyrContactCommand_t *pCommand, int *pValue, int *pB);
 
 extern "C" int PlyrIsIdleForCpu(PlyrInfo_t *p);
 
@@ -7702,7 +7702,7 @@ extern "C" int PlyrContactTestEvenHit(PlyrInfo_t *p, PlyrInfo_t *pOther, int rol
 
 extern "C" void PlyrContactSetEngaged(PlyrInfo_t *p, PlyrInfo_t *pOther);
 
-extern "C" void PlyrContactQueryPutFirst(Query_800CE770 *pQuery, PlyrInfo_t *pTarget);
+extern "C" void PlyrContactQueryPutFirst(PlyrContactQuery_t *pQuery, PlyrInfo_t *pTarget);
 
 extern "C" int PlyrContactScaleByRating(PlyrInfo_t *p, PlyrInfo_t *pOther, int value, int useModifier);
 
@@ -7866,7 +7866,7 @@ extern "C" void TurboUpdateMeters(void);
 
 extern "C" int TurboTrySpend(PlyrInfo_t *p, int kind, int apply);
 
-extern "C" Block_800C9D6C *TurboGetBlock(void);
+extern "C" TurboState_t *TurboGetBlock(void);
 
 extern "C" void TurboUpdatePlayerState(PlyrInfo_t *p);
 
@@ -7938,7 +7938,7 @@ extern "C" int _PlyrContactFilterKind2(PlyrInfo_t *p);
 
 extern "C" int _PlyrContactFilterKind3(PlyrInfo_t *p);
 
-extern "C" int PlyrContactQueryFilter(Query_800CE770 *pGroup, int index);
+extern "C" int PlyrContactQueryFilter(PlyrContactQuery_t *pGroup, int index);
 
 extern "C" void PlyrContactPlayGetEntry(PlyrContactSet_t *pSet, PlyrContactEntry_t **pOut, int kind, int index);
 
@@ -7946,53 +7946,53 @@ extern "C" void PlyrContactPlayFindEntry(PlyrContactSet_t *pSet, PlyrContactEntr
 
 extern "C" int PlyrContactPlayCountEntries(PlyrContactSet_t *pSet, int kind);
 
-extern "C" int PlyrContactPlayTestAngle(Query_800CE770 *pGroup, PlyrContactPlay_t *pPlay);
+extern "C" int PlyrContactPlayTestAngle(PlyrContactQuery_t *pGroup, PlyrContactPlay_t *pPlay);
 
-extern "C" int PlyrContactPlayTestDistance(Query_800CE770 *p, PlyrContactPlay_t *pPlay);
+extern "C" int PlyrContactPlayTestDistance(PlyrContactQuery_t *p, PlyrContactPlay_t *pPlay);
 
-extern "C" int PlyrContactPlayTestNodes(Query_800CE770 *pGroup, PlyrContactPlay_t *pPlay);
+extern "C" int PlyrContactPlayTestNodes(PlyrContactQuery_t *pGroup, PlyrContactPlay_t *pPlay);
 
-extern "C" int PlyrContactPlayHitsWall(Query_800CE770 *p, Command_800CEE74 *pRecord, Vec3_t *pPoint, int angle);
+extern "C" int PlyrContactPlayHitsWall(PlyrContactQuery_t *p, PlyrContactCommand_t *pRecord, Vec3_t *pPoint, int angle);
 
-extern "C" int PlyrContactPlayPlaceAtWall(Query_800CE770 *p, PlyrContactPlay_t *pPlay, int key);
+extern "C" int PlyrContactPlayPlaceAtWall(PlyrContactQuery_t *p, PlyrContactPlay_t *pPlay, int key);
 
 extern "C" int PlyrContactIsOutsideSpan(FieldPoint_t *pA, FieldPoint_t *pB, FieldPoint_t *pC);
 
-extern "C" int PlyrContactPlayIsValid(Query_800CE770 *pGroup, PlyrContactPlay_t *pPlay, int a);
+extern "C" int PlyrContactPlayIsValid(PlyrContactQuery_t *pGroup, PlyrContactPlay_t *pPlay, int a);
 
 extern "C" int PlyrContactIsShallowPath(int mode, PlyrInfo_t *p);
 
 extern "C" int PlyrContactRatePath(int mode, PlyrInfo_t *p);
 
-extern "C" PlyrContactPlay_t *PlyrContactFindPlay(Query_800CE770 *p, PlyrContactPlay_t *pOut, unsigned short *pKey);
+extern "C" PlyrContactPlay_t *PlyrContactFindPlay(PlyrContactQuery_t *p, PlyrContactPlay_t *pOut, unsigned short *pKey);
 
-extern "C" PlyrContactPlay_t *PlyrContactFindPlayInRange(Query_800CE770 *p, PlyrContactPlay_t *pOut, unsigned short *pIndex);
+extern "C" PlyrContactPlay_t *PlyrContactFindPlayInRange(PlyrContactQuery_t *p, PlyrContactPlay_t *pOut, unsigned short *pIndex);
 
-extern "C" void PlyrContactStartAttacker(Query_800CE770 *p, PlyrContactPlay_t *pPlay, unsigned int index);
+extern "C" void PlyrContactStartAttacker(PlyrContactQuery_t *p, PlyrContactPlay_t *pPlay, unsigned int index);
 
-extern "C" void PlyrContactStartTargets(Query_800CE770 *p, PlyrContactPlay_t *pPlay, unsigned int index);
+extern "C" void PlyrContactStartTargets(PlyrContactQuery_t *p, PlyrContactPlay_t *pPlay, unsigned int index);
 
-extern "C" void PlyrContactStartPlay(Query_800CE770 *p, PlyrContactPlay_t *pPlay, int index);
+extern "C" void PlyrContactStartPlay(PlyrContactQuery_t *p, PlyrContactPlay_t *pPlay, int index);
 
-extern "C" void PlyrContactStartPair(Query_800CE770 *p, PlyrContactPlay_t *pPlay, int index);
+extern "C" void PlyrContactStartPair(PlyrContactQuery_t *p, PlyrContactPlay_t *pPlay, int index);
 
-extern "C" void PlyrContactStartTriple(Query_800CE770 *p, PlyrContactPlay_t *pPlay, unsigned int index);
+extern "C" void PlyrContactStartTriple(PlyrContactQuery_t *p, PlyrContactPlay_t *pPlay, unsigned int index);
 
-extern "C" void PlyrContactBuildPairRecords(Query_800CE770 *p, PlyrContactPlay_t *pPlay, Record_800CE608 *pA, Record_800CE608 *pB, int index);
+extern "C" void PlyrContactBuildPairRecords(PlyrContactQuery_t *p, PlyrContactPlay_t *pPlay, PlyrContactRecord_t *pA, PlyrContactRecord_t *pB, int index);
 
-extern "C" void PlyrContactSetGroupMirror(Query_800CE770 *p);
+extern "C" void PlyrContactSetGroupMirror(PlyrContactQuery_t *p);
 
-extern "C" int PlyrContactRunQuery(Query_800CE770 *p);
+extern "C" int PlyrContactRunQuery(PlyrContactQuery_t *p);
 
-extern "C" int PlyrContactRunPairQuery(Query_800CE770 *p);
+extern "C" int PlyrContactRunPairQuery(PlyrContactQuery_t *p);
 
-extern "C" int PlyrContactRunEngageQuery(Query_800CE770 *p);
+extern "C" int PlyrContactRunEngageQuery(PlyrContactQuery_t *p);
 
-extern "C" int PlyrContactRunTripleQuery(Query_800CE770 *p);
+extern "C" int PlyrContactRunTripleQuery(PlyrContactQuery_t *p);
 
-extern "C" int PlyrContactQueryPairRecords(Query_800CE770 *p, Record_800CE608 *pA, Record_800CE608 *pB);
+extern "C" int PlyrContactQueryPairRecords(PlyrContactQuery_t *p, PlyrContactRecord_t *pA, PlyrContactRecord_t *pB);
 
-extern "C" void PlyrContactApplyRecord(PlyrInfo_t *p, Record_800CE608 *pRecord);
+extern "C" void PlyrContactApplyRecord(PlyrInfo_t *p, PlyrContactRecord_t *pRecord);
 
 extern "C" void PlyrContactClearHit(Object_800CE674 *p);
 
@@ -8002,17 +8002,17 @@ extern "C" int PlyrContactGetHitIndex(Object_800CE674 *p);
 
 extern "C" float PlyrContactGetHitSpeed(Object_800CE674 *p);
 
-extern "C" void PlyrContactQueryInit(Query_800CE770 *p);
+extern "C" void PlyrContactQueryInit(PlyrContactQuery_t *p);
 
-extern "C" void PlyrContactCommandSetAnchor(Command_800CEE74 *p, AnimFileStateAnimList_t *pTable, int index);
+extern "C" void PlyrContactCommandSetAnchor(PlyrContactCommand_t *p, AnimFileStateAnimList_t *pTable, int index);
 
-extern "C" int PlyrContactCommandHitWall(Query_800CE770 *p, Command_800CEE74 *pRecord, Vec3_t *pOut, int *pAngle);
+extern "C" int PlyrContactCommandHitWall(PlyrContactQuery_t *p, PlyrContactCommand_t *pRecord, Vec3_t *pOut, int *pAngle);
 
 extern "C" void PlyrContactNodeToWorld(PlyrContactEntry_t *p, FieldPoint_t *pPoint, int *pAngle, PlyrInfo_t *pPlayer, int mirror);
 
-extern "C" void PlyrContactCommandInit(Command_800CEE74 *pOut, PlyrInfo_t *pA, PlyrInfo_t *pB, void *pData, int angle, int key, int mirror);
+extern "C" void PlyrContactCommandInit(PlyrContactCommand_t *pOut, PlyrInfo_t *pA, PlyrInfo_t *pB, void *pData, int angle, int key, int mirror);
 
-extern "C" void PlyrContactGetAnimEnd(unsigned short key, int index, Command_800CEE74 *pRecord, PlyrInfo_t *pPlayer, Vec3_t *pPoint, int angle, Vec3_t *pOut, int *pAngle, unsigned char *pValue);
+extern "C" void PlyrContactGetAnimEnd(unsigned short key, int index, PlyrContactCommand_t *pRecord, PlyrInfo_t *pPlayer, Vec3_t *pPoint, int angle, Vec3_t *pOut, int *pAngle, unsigned char *pValue);
 
 extern "C" int PlyrContactGetWallKind(PlyrInfo_t *p);
 
@@ -8593,7 +8593,7 @@ float _Turbo_fAheadBonus = 4.0f;
 float _Turbo_fSlottedBonus = 25.0f;
 float _Turbo_fFlaggedPenalty = 900.0f;
 float _Turbo_fStatePenalty = 16.0f;
-Block_800C9D6C *_Turbo_pState = 0;
+TurboState_t *_Turbo_pState = 0;
 unsigned char _Turbo_uRumbleOnTime = 0xA;
 unsigned char _Turbo_uRumbleOffTime = 0xA;
 AnimFileStateAnimList_t *_PlyrTurnAnim_pTable = 0;

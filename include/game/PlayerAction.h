@@ -114,7 +114,7 @@ int MathAngleDiff(int a, int b);
 #include "game/PlyrInfo.h"
 #include "game/PlayerActionAnimShiftPartner.h"
 #include "game/Object_800EA284.h"
-#include "game/Object_801BBD5C.h"
+#include "game/AnimFileStateData.h"
 #include "game/AnimStStateData.h"
 #include "game/InGame.h"
 #include "game/PlyrStateMsg.h"
@@ -241,8 +241,8 @@ typedef Record_800EA284 Block_800E11C0;
 extern "C" {
 void PlayerActionAnimStartVariant(AnimFileStateAnimList_t *pTable, PlyrInfo_t *p, unsigned short key, void *pA, void *pB,
                  PlyrInfo_t *pOther, Record_800DDCE4 *pRecord, int mask);
-int PlayerLocoFindSampleIndex(Object_801BBD5C *pObject, float value);
-float PlayerLocoUpdateBlendWeights(int index, void *pA, Object_801BBD5C *pObject, int b, float value);
+int PlayerLocoFindSampleIndex(AnimFileStateData_t *pObject, float value);
+float PlayerLocoUpdateBlendWeights(int index, void *pA, AnimFileStateData_t *pObject, int b, float value);
 void CatchResetHeightBoost(PlyrInfo_t *p);
 int CelebrationBlockIsActive(int a);
 float CelebrationBlockGetTimeLeft(int a);
@@ -258,8 +258,8 @@ void PlayerActionDropBallStart(PlyrInfo_t *p, Block_800E0230 *pBlock);
 void PlayerActionDropBallLetGo(PlyrInfo_t *p, Block_800E0230 *pBlock);
 void PlayerActionDropBallWait(PlyrInfo_t *p, Block_800E0230 *pBlock);
 int PlyrTackleContest(PlyrInfo_t *p, int *pValue);
-void PlyrStateQueuePush(int a, State_80039F5C *pState, PlyrStateMsg_t *pMessage, PlyrInfo_t *p);
-void PlyrStateQueueReplaceHead(int a, State_80039F5C *pState, PlyrStateMsg_t *pMessage, PlyrInfo_t *p);
+void PlyrStateQueuePush(int a, PlyrStateQueueEntry_t *pState, PlyrStateMsg_t *pMessage, PlyrInfo_t *p);
+void PlyrStateQueueReplaceHead(int a, PlyrStateQueueEntry_t *pState, PlyrStateMsg_t *pMessage, PlyrInfo_t *p);
 unsigned int AssignEngageSysGetFrames(void);
 int AssignGetPursuitHeading(Motion_t *pA, Motion_t *pB, float *pC, float e, float f, int d, float g);
 int MiniGameGetType(void);
@@ -311,7 +311,7 @@ struct Info_800DDF34 {
 };
 struct Block_800DE3B0 {
     float mUnknown0;
-    Pair_802270A4 mUnknown4, mUnknownC;
+    Vec2_t mUnknown4, mUnknownC;
     int mUnknown14;
     int mUnknown18;
     unsigned char mUnknown1C, mUnknown1D, mUnknown1E, mUnknown1F;
@@ -321,19 +321,19 @@ struct Block_800DE3B0 {
     signed char mUnknown3E, mUnknown3F;
 };
 struct Command_800DE3B0 {
-    Pair_802270A4 mUnknown0;
+    Vec2_t mUnknown0;
     char mUnknown8[4];
-    Pair_802270A4 mUnknownC;
+    Vec2_t mUnknownC;
     char mUnknown14[4];
     float mUnknown18;
 };
 struct State_800DE3B0 {
     int mUnknown0;
-    Pair_802270A4 mUnknown4;
+    Vec2_t mUnknown4;
     char mUnknownC[6];
     unsigned char mUnknown12;
     char mUnknown13[1];
-    Pair_802270A4 mUnknown14;
+    Vec2_t mUnknown14;
     int mUnknown1C;
 };
 extern "C" {
@@ -357,7 +357,7 @@ struct Record_800DCC14 {
     signed char mUnknown16;
 };
 extern "C" {
-Object_801BBD5C *AnimFileGetStateData(unsigned short key, unsigned short id);
+AnimFileStateData_t *AnimFileGetStateData(unsigned short key, unsigned short id);
 int AnimChanStartCopy(void *pA, AnimChannel_t *pEntries, AnimChannel_t *pEntry);
 void AnimChanSwitchAnim(void *pA, AnimChannel_t *pEntries, int index, unsigned short a, int b, unsigned short key, PlyrInfo_t *p);
 void PlayerLocoStartBlendPair(LocoBlendSet_t *pObject, AnimStStateData_t *pBlock, PlyrInfo_t *p, int a, int index, int key, FEPlyrModel_t *pA, AnimChannel_t *pEntries);
@@ -444,7 +444,7 @@ void PlyrAlignAvoidTeammates(PlyrInfo_t *p, FieldPoint_t *pPoint);
 int PlayerPathIsLaneClear(PlyrInfo_t *p, FieldPoint_t *pPoint);
 }
 
-#include "game/Command_800CEE74.h"
+#include "game/PlyrContactCommand.h"
 struct Entry_800DE51C { unsigned short mUnknown0; unsigned char mUnknown2; char mUnknown3[17]; };
 #include "game/Frame_800DF7CC.h"
 struct Attachment_800DF7CC { Vec3_t mPos; QuatEulerAngles_t mAngles; int mFrame; };
@@ -476,7 +476,7 @@ extern float gFrameTimeScale;
 struct Table_800DE51C { char mUnknown0[4]; unsigned short mCount; char mUnknown6[2]; Entry_800DE51C mEntries[1]; };
 extern "C" {
 AnimFileStateAnimList_t *AnimStGetStateAnimList(unsigned short, unsigned short);
-void PlyrContactNodeToWorld(Entry_800DE51C *, Pair_802270A4 *, int *, PlyrInfo_t *, int);
+void PlyrContactNodeToWorld(Entry_800DE51C *, Vec2_t *, int *, PlyrInfo_t *, int);
 void AnimMomentumInit(AnimMomentum_t *, PlyrInfo_t *, int);
 void AnimMomentumUpdate(AnimMomentum_t *, PlyrInfo_t *);
 void AnimMomentumUpdateLinked(AnimMomentum_t *, PlyrInfo_t *);
@@ -497,9 +497,9 @@ extern "C" void PlayAlignGetSetName(int);
 extern "C" float Vec2Magnitude(void *);
 
 extern "C" int PlayerActionAnimSetTurnAngle(PlyrInfo_t *p, Record_800DC584 *pRecord);
-extern "C" float PlayerActionAnimGetSignedSpeed(Object_801BBD5C *pObject, PlyrInfo_t *p);
-extern "C" int PlayerActionAnimFindSpeedSample(Object_801BBD5C *pObject, PlyrInfo_t *p);
-extern "C" float PlayerActionAnimUpdateSpeedBlend(Object_801BBD5C *pObject, PlyrInfo_t *p, int index, void *pA, int b);
+extern "C" float PlayerActionAnimGetSignedSpeed(AnimFileStateData_t *pObject, PlyrInfo_t *p);
+extern "C" int PlayerActionAnimFindSpeedSample(AnimFileStateData_t *pObject, PlyrInfo_t *p);
+extern "C" float PlayerActionAnimUpdateSpeedBlend(AnimFileStateData_t *pObject, PlyrInfo_t *p, int index, void *pA, int b);
 extern "C" int PlayerActionAnimTurnPhase(AnimFileStateAnimList_t *pTable, unsigned short key, void *pA, AnimChannel_t *pEntries, PlyrInfo_t *p, unsigned int mode);
 extern "C" int PlayerActionAnimSpeedBlendPhase(AnimFileStateAnimList_t *pTable, unsigned short key, void *pA, AnimChannel_t *pEntries, PlyrInfo_t *p, unsigned int mode);
 extern "C" int PlayerActionAnimScoreReaction(PlyrInfo_t *p, unsigned char *pInfo);

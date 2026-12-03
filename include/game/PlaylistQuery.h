@@ -1,8 +1,8 @@
-#ifndef GAME_QUERY_8008352C_H
-#define GAME_QUERY_8008352C_H
+#ifndef GAME_PLAYLISTQUERY_H
+#define GAME_PLAYLISTQUERY_H
 
 /* Optional query copied by PlaylistDbOpen when non-null. */
-struct Query_8008352C {
+struct PlaylistQuery {
     int mUnknown0;
     int mUnknown4;
     int mUnknown8;

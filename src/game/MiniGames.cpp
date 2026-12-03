@@ -27,7 +27,7 @@
 #include "game/PostPlayPhase.h"
 #include "game/PreSnapPhase.h"
 #include "game/ScrmRuleSet.h"
-#include "game/Object_8008044C.h"
+#include "game/PlayerCursor.h"
 #include "game/GameOptions.h"
 #include "game/PlyrStateQueueFind.h"
 #include "game/UISLoadScreen.h"
@@ -772,7 +772,7 @@ void MemCopy(void *pDst, const void *pSrc, int size);
 extern int _MiniGame_iState;
 extern int _MiniGame_iType;
 extern MiniGameC *_MiniGame_apModes[];
-void PlyrStateQueueClear(int a, State_80039F5C *pQueue);
+void PlyrStateQueueClear(int a, PlyrStateQueueEntry_t *pQueue);
 void PlyrSwapStateData(PlyrInfo_t *pA, PlyrInfo_t *pB);
 void MiniGameReloadPlayer(PlyrInfo_t *p);
 void PlyrCtrlSetPadTeam(int index, unsigned char team);
@@ -863,8 +863,8 @@ void PostPlaySetPhase(PostPlayPhase *pObject);
 void GameEndSetPhase(GameEndPhase *pObject);
 void ScrmSetRuleSet(ScrmRuleSet *pObject);
 unsigned char DepthChartGetEntry(int group, int index, int *pValue);
-int PlayerDbSeekOriginalId(Object_8008044C *pObject, int a, int *pResult);
-int PlayerDbGetId(Object_8008044C *pObject);
+int PlayerDbSeekOriginalId(PlayerCursor *pObject, int a, int *pResult);
+int PlayerDbGetId(PlayerCursor *pObject);
 PlyrInfo_t *PlyrFindById(int id);
 void MiniGameDepthEnsureOffense(const int *pValues, int *pOrder, unsigned int count);
 void MiniGameDepthEnsureStarters(const int *pValues, int *pOrder, unsigned int count);
@@ -891,7 +891,7 @@ void MiniGameCrushCarrierAddStat(MiniGameC *p, PlyrInfo_t *pPlayer, int kind, in
 void HudShowPlayerPopup(PlyrInfo_t *p, int team, const char *pText, int value, int d);
 int sprintf(char *pBuffer, const char *pFormat, ...);
 void HudSetScoreTableRow(int slot, const char *pText0, const char *pText1, const char *pText2, int key);
-void PlyrStateQueueExitAndClear(int a, State_80039F5C *pQueue, PlyrInfo_t *pPlayer);
+void PlyrStateQueueExitAndClear(int a, PlyrStateQueueEntry_t *pQueue, PlyrInfo_t *pPlayer);
 void PlyrClearPendingMsg(PlyrInfo_t *pPlayer, int value);
 void Vec2FromAngle(float *pOut, int angle, float length);
 float ScrmGetSidelineX(void);
@@ -920,8 +920,8 @@ void PauseUnblock(void);
 extern int _MiniGame_iCrushCarrierTime;
 void HudShowCallout(const char *pText);
 void ParticleTrailStartAfterimage(ObjModel_t *p);
-void PlyrStateQueueRemove(int a, State_80039F5C *pQueue, int id);
-void PlyrStateQueueInsertAt(int a, State_80039F5C *pQueue, PlyrStateMsg_t *pMessage, PlyrInfo_t *p,
+void PlyrStateQueueRemove(int a, PlyrStateQueueEntry_t *pQueue, int id);
+void PlyrStateQueueInsertAt(int a, PlyrStateQueueEntry_t *pQueue, PlyrStateMsg_t *pMessage, PlyrInfo_t *p,
                  unsigned char position);
 void AssignPursueReset(void);
 void PlyrRefSetPlayer(PlyrInfo_t *p, int *pRef);
@@ -1030,7 +1030,7 @@ extern "C" {
 void PlyrSwapStateData(PlyrInfo_t *pA, PlyrInfo_t *pB)
 {
     PlyrStateMsg_t message;
-    State_80039F5C queue[10];
+    PlyrStateQueueEntry_t queue[10];
     unsigned char state[88];
     unsigned char block1244[12];
     unsigned char block1256[1240];
@@ -2169,8 +2169,8 @@ void MiniGame2MinuteC::Start()
     }
     id = 0;
     for (i = 0; i < 2; i++) {
-        Object_8008044C cursor;
-        Desc_8008044C desc;
+        PlayerCursor cursor;
+        PlayerCursorQuery desc;
         desc.mUnknown0 = 0;
         desc.mUnknown4 = 1;
         desc.mUnknown12 = 0;
@@ -2906,7 +2906,7 @@ extern "C" {
 void MiniGame4On4GetTeamStats(MiniGameC *p, int team, Stats_8005CAE4 *pStats)
 {
     int ids[4];
-    Object_8008044C cursor;
+    PlayerCursor cursor;
     int id = 0;
     int handle = GameInfoGetTeamId(team);
     int value = 0;

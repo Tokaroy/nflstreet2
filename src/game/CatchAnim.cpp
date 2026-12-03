@@ -1049,7 +1049,7 @@ extern "C" int CatchFindAnim(PlyrInfo_t *p, Ball_t *pBall, int a, int mode, floa
 extern "C" int CatchFindLeadInAnim(PlyrInfo_t *p, Ball_t *pBall, float range, Block_800997F4 *pBlock, int a,
                            float *b, unsigned char c, int *pOutA, int *pOutB)
 {
-    Command_800CEE74 command;
+    PlyrContactCommand_t command;
     unsigned char order[3] = { 1, 2, 3 };
     Vec3_t end;
     unsigned char key;
@@ -1174,7 +1174,7 @@ extern "C" void CatchFindReachAnim(PlyrInfo_t *p, Ball_t *pBall, int a, int mode
 
 extern "C" int CatchFindLeadInReachAnim(PlyrInfo_t *p, Ball_t *pBall, unsigned char b, int *pOutA, int *pOutB)
 {
-    Command_800CEE74 command;
+    PlyrContactCommand_t command;
     unsigned char order[3] = { 1, 2, 3 };
     Vec3_t end;
     unsigned char key;

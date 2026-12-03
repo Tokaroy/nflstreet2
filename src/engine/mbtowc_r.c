@@ -61,7 +61,7 @@ static JisAction_t _Mbtowc_aJisAction[JIS_S_NUM][JIS_C_NUM] = {
 };
 
 /* JIS shift sequences update conversion state retained between input characters. */
-int _mbtowc_r(Reent_802622DC *r, RuntimeWideChar_t *pwc, const char *s, size_t n, int *state)
+int _mbtowc_r(_reent *r, RuntimeWideChar_t *pwc, const char *s, size_t n, int *state)
 {
   RuntimeWideChar_t dummy;
   unsigned char *t = (unsigned char *)s;

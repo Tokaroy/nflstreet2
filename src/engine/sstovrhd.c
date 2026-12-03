@@ -9,7 +9,7 @@ int SNDSTRM_overheadtap(int requests, int channels)
 {
     int size;
 
-    size = lbl_8030002C * sizeof(float) + sizeof(SndStreamChannel_t);
+    size = Snd::gMaxFxBuses * sizeof(float) + sizeof(SndStreamChannel_t);
     size += requests * sizeof(SndStreamRequest_t);
     size += SNDPKTPLAY_overhead(channels);
     return size;

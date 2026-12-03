@@ -3,17 +3,17 @@
    committing and cancelling). */
 #include "game/MiniGameC.h"
 #include "game/FELoop.h"
-#include "game/Object_8008044C.h"
+#include "game/PlayerCursor.h"
 #include "game/DepthChart.h"
 #include "game/AutoDepth.h"
 #include "game/DepthChartSide.h"
 #include <string.h>
 
 extern "C" {
-int PlayerDbGetId(Object_8008044C *pObject);
-int PlayerDbSeekOriginalId(Object_8008044C *pObject, int a, int *pResult);
-int PlayerDbGetPortraitId(Object_8008044C *pObject);
-int PlayerDbGetBoostedRating(Object_8008044C *pObject, int a);
+int PlayerDbGetId(PlayerCursor *pObject);
+int PlayerDbSeekOriginalId(PlayerCursor *pObject, int a, int *pResult);
+int PlayerDbGetPortraitId(PlayerCursor *pObject);
+int PlayerDbGetBoostedRating(PlayerCursor *pObject, int a);
 int FormationGetByIndex(int a, int b);
 int *FormationLineupFetchUser(int a, int b);
 int FormationLineupSwapAllUser(int a, int b, int c, int d);
@@ -28,7 +28,7 @@ int GameTextGetHomeTeam(void);
 int DbThcdSetSlotPlayer(int tag, int a, int b, int c);
 }
 
-static Object_8008044C _DepthChart_sPlayerCursor;
+static PlayerCursor _DepthChart_sPlayerCursor;
 static int _DepthChart_aWorking[2][14];
 static int _DepthChart_aCommitted[2][14];
 static int _DepthChart_aSpotSlot[2][7];
@@ -261,7 +261,7 @@ void DepthChartLoad(int reset)
 {
     _DepthChart_bOpen = 1;
     if (FELoopIsMainFEActive()) {
-        Desc_8008044C desc;
+        PlayerCursorQuery desc;
         int *p;
 
         desc.mUnknown0 = 1;
@@ -280,8 +280,8 @@ void DepthChartLoad(int reset)
     } else {
         PlayerCursorOpenDefault(&_DepthChart_sPlayerCursor, 0);
         if (_DepthChart_bNeedsLoad) {
-            Object_8008044C cursor;
-            Desc_8008044C desc;
+            PlayerCursor cursor;
+            PlayerCursorQuery desc;
             int ids[2];
             unsigned char group;
             int i;

@@ -7,7 +7,7 @@
 #include "game/MiniGameC.h"
 #include "game/FELoop.h"
 #include "game/DbCursor.h"
-#include "game/Object_8008044C.h"
+#include "game/PlayerCursor.h"
 #include "game/Challenge.h"
 #include "engine/dbmanager.h"
 #include "game/DepthChart.h"
@@ -157,12 +157,12 @@ void RecordsSetSharedRanks(int a);
 void TeamLockOpen(DbCursor *pObject, int db);
 void TeamLockClose(DbCursor *pObject);
 int TeamLockIsHidden(DbCursor *pObject, int id);
-int PlayerDbGetId(Object_8008044C *pObject);
-void PlayerDbGetShortName(Object_8008044C *pObject, char *pBuffer, int size);
-void PlayerDbGetFullName(Object_8008044C *pObject, char *pBuffer, int size);
-int PlayerDbGetPortraitId(Object_8008044C *pObject);
-int PlayerDbGetWeight(Object_8008044C *pObject);
-int PlayerDbGetBoostedRating(Object_8008044C *pObject, int index);
+int PlayerDbGetId(PlayerCursor *pObject);
+void PlayerDbGetShortName(PlayerCursor *pObject, char *pBuffer, int size);
+void PlayerDbGetFullName(PlayerCursor *pObject, char *pBuffer, int size);
+int PlayerDbGetPortraitId(PlayerCursor *pObject);
+int PlayerDbGetWeight(PlayerCursor *pObject);
+int PlayerDbGetBoostedRating(PlayerCursor *pObject, int index);
 void PlayerRecordLoadTeam(int a, int b);
 void TeamDbOpenQuery(DbCursor *pObject, TeamQuery *pQuery);
 int TeamDbGetId(DbCursor *pObject);
@@ -353,7 +353,7 @@ int **_MsgTeamSelect_ppWindow;
 int _MsgTeamSelect_aiRosterCount[2];
 
 DbCursor _MsgTeamSelect_aTeamCursor[2];
-Object_8008044C _MsgTeamSelect_aPlayerDb[2];
+PlayerCursor _MsgTeamSelect_aPlayerDb[2];
 MsgTeamSelectRoster_t _MsgTeamSelect_aRoster[2];
 MsgTeamSelectScroll_t _MsgTeamSelect_aScroll[2];
 MsgTeamSelectDepth_t _MsgTeamSelect_aDepthSpots[2];
@@ -1751,7 +1751,7 @@ void MsgTeamSelectBrowsePlayer(int side, int direction, int *pId, char *pName, i
                 break;
             }
         }
-        Object_8008044C *pObject = &_MsgTeamSelect_aPlayerDb[side];
+        PlayerCursor *pObject = &_MsgTeamSelect_aPlayerDb[side];
         *pId = _MsgTeamSelect_aRoster[side].mEntries[found].mId;
         pPosition[0] = _MsgTeamSelect_aiBrowseRow[side] + 1;
         pPosition[1] = _MsgTeamSelect_aiRosterCount[side];
@@ -1794,8 +1794,8 @@ void MsgTeamSelectBrowsePlayer(int side, int direction, int *pId, char *pName, i
 
 void MsgTeamSelectUnloadPortraits(int side)
 {
-    Object_8008044C list;
-    Desc_8008044C desc;
+    PlayerCursor list;
+    PlayerCursorQuery desc;
 
     if (_MsgTeamSelect_aiTeam[side] != -1) {
         void *pList = UIGLibraryGetGlobal(1);
@@ -1813,8 +1813,8 @@ void MsgTeamSelectUnloadPortraits(int side)
 
 void MsgTeamSelectLoadPortraits(int side)
 {
-    Object_8008044C list;
-    Desc_8008044C desc;
+    PlayerCursor list;
+    PlayerCursorQuery desc;
     void *pList = UIGLibraryGetGlobal(1);
 
     desc.mUnknown4 = 1;
@@ -1839,8 +1839,8 @@ void MsgTeamSelectGetPlayerName(int side, char *pBuffer, int size, int full)
 
 void MsgTeamSelectOpenRoster(unsigned char side)
 {
-    Desc_8008044C desc;
-    Object_8008044C *pObject = &_MsgTeamSelect_aPlayerDb[side];
+    PlayerCursorQuery desc;
+    PlayerCursor *pObject = &_MsgTeamSelect_aPlayerDb[side];
 
     if (pObject->mUnknown0 != 0) {
         PlayerCursorClose(pObject);
@@ -2902,7 +2902,7 @@ void MsgTeamSelectExit(void)
     if (_MsgTeamSelect_aPlayerDb[0].mUnknown0) {
         PlayerCursorClose(&_MsgTeamSelect_aPlayerDb[0]);
     }
-    Object_8008044C *pPlayer = &_MsgTeamSelect_aPlayerDb[1];
+    PlayerCursor *pPlayer = &_MsgTeamSelect_aPlayerDb[1];
     if (pPlayer->mUnknown0) {
         PlayerCursorClose(pPlayer);
     }

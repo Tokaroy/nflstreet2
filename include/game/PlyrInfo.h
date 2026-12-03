@@ -237,7 +237,7 @@ struct PlayerMove_t {
 /* One entry of the player's message queue (ten 4-byte entries laid out like
    PlyrStateMsg_t). mpState (+784) points to the first entry, which holds
    the current state; bytes are named by offset. */
-struct State_80039F5C {
+struct PlyrStateQueueEntry_t {
     unsigned char mId;
     unsigned char mUnknown1;
     unsigned char mUnknown2;
@@ -407,7 +407,7 @@ struct PlyrInfo_t {
         unsigned short mUnknown778Unsigned;
     };
     LevelSurface_t *mpUnknown780;
-    State_80039F5C *mpState;
+    PlyrStateQueueEntry_t *mpState;
     char mUnknown788[4];
     void *mpUnknown792;
     AnimHeader_t *mpUnknown796;
@@ -492,7 +492,7 @@ struct PlyrInfo_t {
     char mUnknown3044[4];
     /* Message queue that mpState points to; passed to PlyrStateQueueAppend and
        PlyrStateQueueSet. */
-    State_80039F5C mQueue[10];
+    PlyrStateQueueEntry_t mQueue[10];
     unsigned char mUnknown3088;
     char mUnknown3089[1];
     unsigned short mUnknown3090;

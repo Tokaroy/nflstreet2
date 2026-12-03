@@ -9,12 +9,12 @@ struct PlyrStateMsg_t {
 };
 
 struct PlyrInfo_t;
-struct State_80039F5C;
+struct PlyrStateQueueEntry_t;
 
 extern "C" {
-void PlyrStateQueueInsertNext(int a, State_80039F5C *pState, PlyrStateMsg_t *pMessage, PlyrInfo_t *p);
-void PlyrStateQueueAppend(int a, State_80039F5C *pState, PlyrStateMsg_t *pMessage, PlyrInfo_t *p);
-void PlyrStateQueueSet(int a, State_80039F5C *pState, PlyrStateMsg_t *pMessage, PlyrInfo_t *p);
+void PlyrStateQueueInsertNext(int a, PlyrStateQueueEntry_t *pState, PlyrStateMsg_t *pMessage, PlyrInfo_t *p);
+void PlyrStateQueueAppend(int a, PlyrStateQueueEntry_t *pState, PlyrStateMsg_t *pMessage, PlyrInfo_t *p);
+void PlyrStateQueueSet(int a, PlyrStateQueueEntry_t *pState, PlyrStateMsg_t *pMessage, PlyrInfo_t *p);
 }
 
 #endif

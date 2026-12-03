@@ -8,8 +8,8 @@
 #include <stdio.h>
 #include <string.h>
 
-#include "game/Callees_801D57E0.h"
-#include "game/Callees_8002A138.h"
+#include "engine/memcardmgr.h"
+#include "game/MemCardFiles.h"
 #include "game/PlayerSave.h"
 #include "game/MemCardCallbacks.h"
 #include "engine/MemAlloc.h"

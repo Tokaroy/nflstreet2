@@ -12,7 +12,7 @@
 #include <string.h>
 #include "game/PlyrCtrlGetTeamPad.h"
 #include "game/AssignEngageSys.h"
-#include "game/Command_800CEE74.h"
+#include "game/PlyrContactCommand.h"
 #include "game/PlyrCtrlInput.h"
 #include "game/AssignPursueTable.h"
 #include "game/PlyrStateMsg.h"
@@ -24,7 +24,7 @@
 #include "game/PlayBookTeam.h"
 #include "game/AssignPlayInfo.h"
 #include "game/AudmonEvent.h"
-#include "game/Query_800CE770.h"
+#include "game/PlyrContactQuery.h"
 #include "game/AnimFileStateAnimList.h"
 #include "engine/AnimStateAnimList.h"
 #include "game/Ball.h"
@@ -50,7 +50,7 @@
 #include "game/GamePhase.h"
 #include "game/GameEndPhase.h"
 #include "game/AssignBlockMove.h"
-#include "game/Record_800CE608.h"
+#include "game/PlyrContactRecord.h"
 #include "game/MiniGameC.h"
 
 /* Compiled-out assert of the release build. */
@@ -953,7 +953,7 @@ int PlyrSurfaceTrySlip(PlyrInfo_t *p);
 }
 
 extern "C" {
-int PlyrContactRunEngageQuery(Query_800CE770 *pQuery);
+int PlyrContactRunEngageQuery(PlyrContactQuery_t *pQuery);
 }
 
 extern "C" {
@@ -3004,7 +3004,7 @@ extern const char gUpTorsoJointName[];
 }
 
 extern "C" {
-int PlyrContactRunEngageQuery(Query_800CE770 *p);
+int PlyrContactRunEngageQuery(PlyrContactQuery_t *p);
 }
 
 extern "C" {
@@ -3203,11 +3203,11 @@ struct AssignEngageMoveStrengths_t {
 };
 
 extern "C" {
-int PlyrContactQueryPairRecords(Query_800CE770 *pQuery, Record_800CE608 *pA, Record_800CE608 *pB);
+int PlyrContactQueryPairRecords(PlyrContactQuery_t *pQuery, PlyrContactRecord_t *pA, PlyrContactRecord_t *pB);
 }
 
 extern "C" {
-void PlyrContactApplyRecord(PlyrInfo_t *p, Record_800CE608 *pRecord);
+void PlyrContactApplyRecord(PlyrInfo_t *p, PlyrContactRecord_t *pRecord);
 }
 
 extern "C" {
@@ -3219,7 +3219,7 @@ struct AssignEngageMoveState_t {
     int mUnknown0;
     int mUnknown4;
     char mUnknown8[16];
-    Record_800CE608 mUnknown24;
+    PlyrContactRecord_t mUnknown24;
     float mUnknown40;
     char mUnknown44[12];
     int mUnknown56;
@@ -3381,7 +3381,7 @@ extern "C" int ScrmGetActivePlayerCount(int team);
 extern "C" void PlayerCutGetEndPoint(PlyrInfo_t *p, FieldPoint_t *pOut);
 extern "C" PlyrInfo_t *PlyrFindNearest(Vec3_t *pPos, float *pOut, int team);
 extern "C" int GamebreakerGetPassFlag(int team);
-extern "C" const float lbl_803ED6CC;
+extern "C" const float gPlyrMoveMinSpeedFrac;
 extern "C" int DefCoverIsBallInView(PlyrInfo_t *p, int angle);
 extern "C" int PlyrTurnAnimBegin(PlyrInfo_t *p, int index, FieldPoint_t target, int angle, int beyond);
 extern "C" int BallStateGet(Ball_t *p, int *pArg);
@@ -3391,12 +3391,12 @@ extern "C" int DefCoverRollAnticipate(PlyrInfo_t *p, PlyrInfo_t *pOther);
 extern "C" void DefCoverGetZoneCenter(PlyrInfo_t *p, int index, FieldPoint_t *pOut);
 
 /* Forward declarations of the functions this file defines, in address order. */
-extern "C" void PlyrStateQueuePop(int a, State_80039F5C *pQueue);
-extern "C" void PlyrStateQueueEnterHead(int a, State_80039F5C *pQueue, PlyrInfo_t *p);
-extern "C" void PlyrStateQueuePush(int a, State_80039F5C *pQueue, PlyrStateMsg_t *pMessage, PlyrInfo_t *p);
-extern "C" void PlyrStateQueueRemove(int a, State_80039F5C *pQueue, int id);
-extern "C" void PlyrStateQueueSet(int a, State_80039F5C *pQueue, PlyrStateMsg_t *pMessage, PlyrInfo_t *p);
-extern "C" void PlyrStateQueueReplaceHead(int a, State_80039F5C *pQueue, PlyrStateMsg_t *pMessage, PlyrInfo_t *p);
+extern "C" void PlyrStateQueuePop(int a, PlyrStateQueueEntry_t *pQueue);
+extern "C" void PlyrStateQueueEnterHead(int a, PlyrStateQueueEntry_t *pQueue, PlyrInfo_t *p);
+extern "C" void PlyrStateQueuePush(int a, PlyrStateQueueEntry_t *pQueue, PlyrStateMsg_t *pMessage, PlyrInfo_t *p);
+extern "C" void PlyrStateQueueRemove(int a, PlyrStateQueueEntry_t *pQueue, int id);
+extern "C" void PlyrStateQueueSet(int a, PlyrStateQueueEntry_t *pQueue, PlyrStateMsg_t *pMessage, PlyrInfo_t *p);
+extern "C" void PlyrStateQueueReplaceHead(int a, PlyrStateQueueEntry_t *pQueue, PlyrStateMsg_t *pMessage, PlyrInfo_t *p);
 extern "C" void PlyrStartMovePlayAnim(PlyrInfo_t *p, PlyrStartMoveState_t *pBlock);
 extern "C" int PlyrStartMoveCanStart(PlyrInfo_t *p);
 extern "C" int AssignInputMaskHeld(PlyrCtrlInput_t *pBlock, unsigned int *pMasks, int index);
@@ -3631,7 +3631,7 @@ extern "C" void AssignEngageRelease(PlyrInfo_t *p);
 extern "C" void AssignEngageSysSetFocus(PlyrInfo_t *p);
 extern "C" int AssignEngageIsEarlyInsideSpot(void);
 extern "C" int AssignEngageIsEngaged(PlyrInfo_t *p);
-extern "C" int AssignIsBlockBeforeRoute(State_80039F5C *pState);
+extern "C" int AssignIsBlockBeforeRoute(PlyrStateQueueEntry_t *pState);
 extern "C" int AssignEngageTryShedPlayer(PlyrInfo_t *p, PlyrInfo_t *pOther);
 extern "C" unsigned char AssignEngagePickHitSideKind(PlyrInfo_t *p, PlyrInfo_t *pCarrier);
 extern "C" int AssignPlayInfoSyncCompare(void *p, void *q);
@@ -3710,7 +3710,7 @@ extern "C" int PlyrChaseCarrierTryTackle(PlyrInfo_t *p, PlyrChaseCarrierState_t 
 extern "C" int PlyrChaseCarrierEnter(PlyrInfo_t *p);
 extern "C" int PlyrChaseCarrierUpdate(PlyrInfo_t *p);
 
-extern "C" void PlyrStateQueuePop(int a, State_80039F5C *pQueue) {
+extern "C" void PlyrStateQueuePop(int a, PlyrStateQueueEntry_t *pQueue) {
     PlyrStateMsg_t *pEntries = (PlyrStateMsg_t *)pQueue;
 
     memmove(pEntries, pEntries + 1, (_Assign_apStateQueues[a]->mCount - 1) * 4);
@@ -3965,7 +3965,7 @@ int _Assign_iNumStateQueues;
 unsigned char *_Assign_pZoneShift;
 }
 
-extern "C" void PlyrStateQueueEnterHead(int a, State_80039F5C *pQueue, PlyrInfo_t *p) {
+extern "C" void PlyrStateQueueEnterHead(int a, PlyrStateQueueEntry_t *pQueue, PlyrInfo_t *p) {
     p->mUnknown3088 = 0;
     if (_Assign_apStateQueues[a]->mpHandlers[pQueue->mId].mpUnknown0(p) == 1 && p->mUnknown3088 == 0) {
         PlyrStateQueuePop(a, pQueue);
@@ -3996,7 +3996,7 @@ extern "C" void PlyrStateQueueRegister(int a, PlyrStateQueueInfo_t *pQueue) {
     _Assign_apStateQueues[a] = pQueue;
 }
 
-extern "C" void PlyrStateQueueClear(int a, State_80039F5C *pQueue) {
+extern "C" void PlyrStateQueueClear(int a, PlyrStateQueueEntry_t *pQueue) {
     PlyrStateMsg_t *pEntries = (PlyrStateMsg_t *)pQueue;
 
     for (int i = 0; i < _Assign_apStateQueues[a]->mCount; i++) {
@@ -4004,7 +4004,7 @@ extern "C" void PlyrStateQueueClear(int a, State_80039F5C *pQueue) {
     }
 }
 
-extern "C" void PlyrStateQueueExitAndClear(int a, State_80039F5C *pQueue, PlyrInfo_t *p) {
+extern "C" void PlyrStateQueueExitAndClear(int a, PlyrStateQueueEntry_t *pQueue, PlyrInfo_t *p) {
     PlyrStateMsg_t *pEntries = (PlyrStateMsg_t *)pQueue;
 
     _Assign_apStateQueues[a]->mpHandlers[pQueue->mId].mpUnknown4(p);
@@ -4013,7 +4013,7 @@ extern "C" void PlyrStateQueueExitAndClear(int a, State_80039F5C *pQueue, PlyrIn
     }
 }
 
-extern "C" void PlyrStateQueueFlush(int a, State_80039F5C *pQueue, PlyrInfo_t *p) {
+extern "C" void PlyrStateQueueFlush(int a, PlyrStateQueueEntry_t *pQueue, PlyrInfo_t *p) {
     PlyrStateMsg_t *pEntries = (PlyrStateMsg_t *)pQueue;
 
     if (_Assign_apStateQueues[a]->mpHandlers[pQueue->mId].mpUnknown4(p) == 1) {
@@ -4024,7 +4024,7 @@ extern "C" void PlyrStateQueueFlush(int a, State_80039F5C *pQueue, PlyrInfo_t *p
     }
 }
 
-extern "C" void PlyrStateQueueUpdate(int a, State_80039F5C *pQueue, PlyrInfo_t *p, int flag) {
+extern "C" void PlyrStateQueueUpdate(int a, PlyrStateQueueEntry_t *pQueue, PlyrInfo_t *p, int flag) {
     int id = pQueue->mId;
     int done = 0;
 
@@ -4053,7 +4053,7 @@ extern "C" void PlyrStateQueueUpdate(int a, State_80039F5C *pQueue, PlyrInfo_t *
     }
 }
 
-extern "C" void PlyrStateQueuePush(int a, State_80039F5C *pQueue, PlyrStateMsg_t *pMessage, PlyrInfo_t *p) {
+extern "C" void PlyrStateQueuePush(int a, PlyrStateQueueEntry_t *pQueue, PlyrStateMsg_t *pMessage, PlyrInfo_t *p) {
     PlyrStateMsg_t *pEntries = (PlyrStateMsg_t *)pQueue;
 
     if (_Assign_apStateQueues[a]->mpHandlers[pQueue->mId].mpUnknown4(p) == 1) {
@@ -4071,7 +4071,7 @@ extern "C" void PlyrStateQueuePush(int a, State_80039F5C *pQueue, PlyrStateMsg_t
     }
 }
 
-extern "C" void PlyrStateQueueInsertNext(int a, State_80039F5C *pQueue, PlyrStateMsg_t *pMessage, PlyrInfo_t *p) {
+extern "C" void PlyrStateQueueInsertNext(int a, PlyrStateQueueEntry_t *pQueue, PlyrStateMsg_t *pMessage, PlyrInfo_t *p) {
     PlyrStateMsg_t *pEntries = (PlyrStateMsg_t *)pQueue;
 
     if (pEntries[0].mId != 0) {
@@ -4087,7 +4087,7 @@ extern "C" void PlyrStateQueueInsertNext(int a, State_80039F5C *pQueue, PlyrStat
     }
 }
 
-extern "C" void PlyrStateQueueInsertAt(int a, State_80039F5C *pQueue, PlyrStateMsg_t *pMessage, PlyrInfo_t *p, int position) {
+extern "C" void PlyrStateQueueInsertAt(int a, PlyrStateQueueEntry_t *pQueue, PlyrStateMsg_t *pMessage, PlyrInfo_t *p, int position) {
     PlyrStateMsg_t *pEntries = (PlyrStateMsg_t *)pQueue;
     PlyrStateQueueInfo_t *pInfo = _Assign_apStateQueues[a];
 
@@ -4113,7 +4113,7 @@ extern "C" void PlyrStateQueueInsertAt(int a, State_80039F5C *pQueue, PlyrStateM
     }
 }
 
-extern "C" void PlyrStateQueueAppend(int a, State_80039F5C *pQueue, PlyrStateMsg_t *pMessage, PlyrInfo_t *p) {
+extern "C" void PlyrStateQueueAppend(int a, PlyrStateQueueEntry_t *pQueue, PlyrStateMsg_t *pMessage, PlyrInfo_t *p) {
     PlyrStateMsg_t *pEntries = (PlyrStateMsg_t *)pQueue;
 
     if (pEntries[0].mId != 0) {
@@ -4132,7 +4132,7 @@ extern "C" void PlyrStateQueueAppend(int a, State_80039F5C *pQueue, PlyrStateMsg
     }
 }
 
-extern "C" void PlyrStateQueueRemove(int a, State_80039F5C *pQueue, int id) {
+extern "C" void PlyrStateQueueRemove(int a, PlyrStateQueueEntry_t *pQueue, int id) {
     PlyrStateMsg_t *pEntries = (PlyrStateMsg_t *)pQueue;
     int count = _Assign_apStateQueues[a]->mCount;
 
@@ -4145,7 +4145,7 @@ extern "C" void PlyrStateQueueRemove(int a, State_80039F5C *pQueue, int id) {
     }
 }
 
-extern "C" void PlyrStateQueueSet(int a, State_80039F5C *pQueue, PlyrStateMsg_t *pMessage, PlyrInfo_t *p) {
+extern "C" void PlyrStateQueueSet(int a, PlyrStateQueueEntry_t *pQueue, PlyrStateMsg_t *pMessage, PlyrInfo_t *p) {
     PlyrStateMsg_t *pEntries = (PlyrStateMsg_t *)pQueue;
 
     if (_Assign_apStateQueues[a]->mpHandlers[pQueue->mId].mpUnknown4(p) == 1) {
@@ -4158,7 +4158,7 @@ extern "C" void PlyrStateQueueSet(int a, State_80039F5C *pQueue, PlyrStateMsg_t 
     }
 }
 
-extern "C" void PlyrStateQueueReplaceHead(int a, State_80039F5C *pQueue, PlyrStateMsg_t *pMessage, PlyrInfo_t *p) {
+extern "C" void PlyrStateQueueReplaceHead(int a, PlyrStateQueueEntry_t *pQueue, PlyrStateMsg_t *pMessage, PlyrInfo_t *p) {
     PlyrStateMsg_t *pEntries = (PlyrStateMsg_t *)pQueue;
 
     if (_Assign_apStateQueues[a]->mpHandlers[pQueue->mId].mpUnknown4(p) == 1) {
@@ -4169,7 +4169,7 @@ extern "C" void PlyrStateQueueReplaceHead(int a, State_80039F5C *pQueue, PlyrSta
     }
 }
 
-extern "C" void PlyrStateQueueForceHead(int a, State_80039F5C *pQueue, PlyrStateMsg_t *pMessage, PlyrInfo_t *p) {
+extern "C" void PlyrStateQueueForceHead(int a, PlyrStateQueueEntry_t *pQueue, PlyrStateMsg_t *pMessage, PlyrInfo_t *p) {
     PlyrStateMsg_t *pEntries = (PlyrStateMsg_t *)pQueue;
 
     _Assign_apStateQueues[a]->mpHandlers[pQueue->mId].mpUnknown4(p);
@@ -4199,7 +4199,7 @@ extern "C" int PlyrStateQueueFind(int a, void *pRecord, int id, int value) {
     return result;
 }
 
-extern "C" int PlyrStateQueueCallHandler(int a, State_80039F5C *pQueue, int which, int value, PlyrInfo_t *p) {
+extern "C" int PlyrStateQueueCallHandler(int a, PlyrStateQueueEntry_t *pQueue, int which, int value, PlyrInfo_t *p) {
     int result = 0;
 
     switch (which) {
@@ -4763,7 +4763,7 @@ extern "C" void AssignBlockEngageBegin(PlyrInfo_t *p) {
 
 extern "C" void CarrierJukeBeginMove(PlyrInfo_t *p) {
     PlyrStartMoveState_t *pBlock = (PlyrStartMoveState_t *)&p->mUnknown336;
-    Command_800CEE74 command;
+    PlyrContactCommand_t command;
     int value;
     int unused;
     int flag;
@@ -5159,7 +5159,7 @@ extern "C" int PlyrSwatTryEngage(PlyrInfo_t *p) {
         PlyrInfo_t *pTarget = PlyrRefGetPlayer(&p->mUnknown1036);
 
         if (pTarget != 0) {
-            Query_800CE770 query;
+            PlyrContactQuery_t query;
 
             PlyrContactQueryInit(&query);
             query.mUnknown36 = 0xE38E3;
@@ -5460,9 +5460,9 @@ extern "C" void JumpBallChaseDecidePlayBall(PlyrInfo_t *p, PlyrInfo_t *pOther, J
         ballTime = Vec2Magnitude(&delta) / Vec2Magnitude(&velocity);
         Vec2Sub(&delta, &start, &pOther->mMotion.mPos);
         otherTime = Vec2Magnitude(&delta)
-            / (gPlyrMoveFwdSpeed * ((1.0f - lbl_803ED6CC) * (pOther->mRatings[4] / 255.0f) + lbl_803ED6CC));
+            / (gPlyrMoveFwdSpeed * ((1.0f - gPlyrMoveMinSpeedFrac) * (pOther->mRatings[4] / 255.0f) + gPlyrMoveMinSpeedFrac));
         Vec2Sub(&delta, &start, &p->mMotion.mPos);
-        time = Vec2Magnitude(&delta) / (gPlyrMoveFwdSpeed * ((1.0f - lbl_803ED6CC) * (p->mRatings[4] / 255.0f) + lbl_803ED6CC));
+        time = Vec2Magnitude(&delta) / (gPlyrMoveFwdSpeed * ((1.0f - gPlyrMoveMinSpeedFrac) * (p->mRatings[4] / 255.0f) + gPlyrMoveMinSpeedFrac));
         Vec2Sub(&delta, &pOther->mMotion.mPos, &p->mMotion.mPos);
         distance = Vec2Magnitude(&delta);
         Vec2Sub(&apart, &p->mMotion.mPos, &pOther->mMotion.mPos);
@@ -5476,7 +5476,7 @@ extern "C" void JumpBallChaseDecidePlayBall(PlyrInfo_t *p, PlyrInfo_t *pOther, J
                 ballTime = Vec2Magnitude(&delta) / Vec2Magnitude(&velocity);
                 Vec2Sub(&delta, &pPass->mUnknown4, &p->mMotion.mPos);
                 time = Vec2Magnitude(&delta)
-                    / (gPlyrMoveFwdSpeed * ((1.0f - lbl_803ED6CC) * (p->mRatings[4] / 255.0f) + lbl_803ED6CC));
+                    / (gPlyrMoveFwdSpeed * ((1.0f - gPlyrMoveMinSpeedFrac) * (p->mRatings[4] / 255.0f) + gPlyrMoveMinSpeedFrac));
             }
         }
         switch (pBlock->mUnknown20) {
@@ -5771,12 +5771,12 @@ extern "C" void JumpBallChaseComputeSteer(PlyrInfo_t *p, PlyrInfo_t *pOther, Fie
     Vec2Sub(&toBall, pTarget, &pPoints->mUnknown16);
     ballTime = Vec2Magnitude(&toBall) / Vec2Magnitude(&pPoints->mUnknown28);
     time = Vec2Magnitude(&toAim)
-         / (gPlyrMoveFwdSpeed * ((1.0f - lbl_803ED6CC) * (p->mRatings[4] / 255.0f) + lbl_803ED6CC));
+         / (gPlyrMoveFwdSpeed * ((1.0f - gPlyrMoveMinSpeedFrac) * (p->mRatings[4] / 255.0f) + gPlyrMoveMinSpeedFrac));
     if (pOther != 0) {
         Vec2Sub(&toOther, pTarget, &pOther->mMotion.mPos);
         Vec2Sub(&apart, &pOther->mMotion.mPos, &p->mMotion.mPos);
         otherTime = Vec2Magnitude(&toOther)
-                  / (gPlyrMoveFwdSpeed * ((1.0f - lbl_803ED6CC) * (pOther->mRatings[4] / 255.0f) + lbl_803ED6CC));
+                  / (gPlyrMoveFwdSpeed * ((1.0f - gPlyrMoveMinSpeedFrac) * (pOther->mRatings[4] / 255.0f) + gPlyrMoveMinSpeedFrac));
     } else {
         toOther.mY = 0.0f;
         toOther.mX = 0.0f;
@@ -5789,7 +5789,7 @@ extern "C" void JumpBallChaseComputeSteer(PlyrInfo_t *p, PlyrInfo_t *pOther, Fie
         ballTime = pPass->mUnknown16 - pPass->mUnknown0;
         Vec2Sub(&passDelta, &pPass->mUnknown4, &p->mMotion.mPos);
         time = Vec2Magnitude(&passDelta)
-             / (gPlyrMoveFwdSpeed * ((1.0f - lbl_803ED6CC) * (p->mRatings[4] / 255.0f) + lbl_803ED6CC));
+             / (gPlyrMoveFwdSpeed * ((1.0f - gPlyrMoveMinSpeedFrac) * (p->mRatings[4] / 255.0f) + gPlyrMoveMinSpeedFrac));
     }
     if (pBlock->mUnknown49 == 1) {
         if (time < otherTime && Vec2Magnitude(&apart) < 2.0f && Vec2Magnitude(&toAim) < Vec2Magnitude(&toOther)) {
@@ -6946,7 +6946,7 @@ extern "C" void AssignSteerNonLateralTarget(PlyrInfo_t *p, PlyrInfo_t *pOther, V
             pBlock->mUnknown8 = direction;
             pBlock->mUnknown4 = direction;
             speed = pOther->mMotion.mUnknown28
-                / (gPlyrMoveFwdSpeed * ((1.0f - lbl_803ED6CC) * (p->mRatings[4] / 255.0f) + lbl_803ED6CC));
+                / (gPlyrMoveFwdSpeed * ((1.0f - gPlyrMoveMinSpeedFrac) * (p->mRatings[4] / 255.0f) + gPlyrMoveMinSpeedFrac));
             // FAKEMATCH: dead store; flat takes both toSpot fields before mX is zeroed, so sched1 interleaves the copy with the speed math as the target does (see evidence.tsv).
             flat.mX = toSpot.mX;
             flat.mY = toSpot.mY;
@@ -7044,7 +7044,7 @@ extern "C" void AssignSteerFollowLateralTarget(PlyrInfo_t *p, PlyrInfo_t *pOther
             pBlock->mUnknown8 = direction;
             pBlock->mUnknown4 = direction;
             speed = pOther->mMotion.mUnknown28
-                / (gPlyrMoveFwdSpeed * ((1.0f - lbl_803ED6CC) * (p->mRatings[4] / 255.0f) + lbl_803ED6CC));
+                / (gPlyrMoveFwdSpeed * ((1.0f - gPlyrMoveMinSpeedFrac) * (p->mRatings[4] / 255.0f) + gPlyrMoveMinSpeedFrac));
             // FAKEMATCH: flat.mY = toSpot.mY compiles away (the target has no trace of it); it stays only because it changes sched1's order of the copy and the speed math (see evidence.tsv).
             flat.mX = toSpot.mX;
             flat.mY = toSpot.mY;
@@ -7730,7 +7730,7 @@ extern "C" PlyrInfo_t *AssignCoverFindDeepReceiver(PlyrInfo_t *p) {
                     if (pMate->mpState[slot].mId == 22) {
                         ref = pMate->mUnknown336;
                     } else {
-                        State_80039F5C *pState = &pOther->mpState[slot];
+                        PlyrStateQueueEntry_t *pState = &pOther->mpState[slot];
 
                         if (pState->mUnknown1 >= 1 && pState->mUnknown1 <= 5) {
                             PlyrGet(p->mIdBytes[2] ^ 1, pRecord->mUnknown8[pState->mUnknown1 - 1]);
@@ -9593,7 +9593,7 @@ extern "C" void PlyrRunLegEncode(PlyrStateMsg_t *pMessage, Vec3_t *pFrom, FieldP
     pMessage->mUnknown1[1] = MathArcTan2(delta.mY, delta.mX) >> 17;
 }
 
-extern "C" void PlyrRunLegMirrorMessage(State_80039F5C *pState)
+extern "C" void PlyrRunLegMirrorMessage(PlyrStateQueueEntry_t *pState)
 {
     pState->mUnknown2 = ((0x800000 - (pState->mUnknown2 << 17)) & 0xFFFFFF) >> 17;
 }
@@ -10516,7 +10516,7 @@ extern "C" void PlyrEscortStopLook(PlyrInfo_t *p, PlyrEscortState_t *pState)
 extern "C" {
 void PlyrEscortGetOffset(PlyrInfo_t *p, float *out)
 {
-    State_80039F5C *state = p->mpState;
+    PlyrStateQueueEntry_t *state = p->mpState;
 
     out[0] = (float)(signed char)state->mUnknown1 * 0.0625f;
     out[1] = (float)(signed char)state->mUnknown2 * 0.0625f;
@@ -10540,7 +10540,7 @@ void PlyrEscortGetOffset(PlyrInfo_t *p, float *out)
 extern "C" {
 int PlyrEscortCanContinue(PlyrInfo_t *p, PlyrInfo_t *other)
 {
-    State_80039F5C *state = other->mpState;
+    PlyrStateQueueEntry_t *state = other->mpState;
     int result = 1;
 
     switch (state->mId) {
@@ -10709,7 +10709,7 @@ extern "C" int PlyrEscortExit(PlyrInfo_t *p)
     return 1;
 }
 
-extern "C" void PlyrEscortMirrorMessage(State_80039F5C *pState)
+extern "C" void PlyrEscortMirrorMessage(PlyrStateQueueEntry_t *pState)
 {
     pState->mUnknown1 = -pState->mUnknown1;
 }
@@ -10828,8 +10828,8 @@ int AssignPassPredictReceiver(Ball_t *ball, PlyrInfo_t *p, float value, Vec3_t *
     Vec3_t pos;
     Vec3_t velocity = *(Vec3_t *)&p->mMotion.mUnknown40;
     Vec3_t ballPos;
-    State_80039F5C *queue = p->mpState;
-    State_80039F5C *state;
+    PlyrStateQueueEntry_t *queue = p->mpState;
+    PlyrStateQueueEntry_t *state;
     Motion_t *motion = &p->mMotion;
     int angle = motion->mUnknown32;
     float speed = motion->mUnknown28;
@@ -10928,7 +10928,7 @@ void AssignPassGetTargetPoint(Ball_t *ball, PlyrInfo_t *p, PlyrInfo_t *other, fl
         Vec3_t velocity = *(Vec3_t *)&motion->mUnknown40;
         Vec3_t pos = motion->mPos;
         float speed = motion->mUnknown28;
-        State_80039F5C *state = other->mpState;
+        PlyrStateQueueEntry_t *state = other->mpState;
 
         switch (state->mId) {
         case 52:
@@ -11403,7 +11403,7 @@ extern "C" int PlyrBallReleaseStartAnim(PlyrInfo_t *p)
     int flag = p->mUnknown776 == 1;
     unsigned char saved = p->mUnknown1008.mUnknown0;
     PlyrBallReleaseAnimView_t *pState = (PlyrBallReleaseAnimView_t *)&p->mUnknown336;
-    Command_800CEE74 command;
+    PlyrContactCommand_t command;
     int value;
     int b;
     int index;
@@ -12237,7 +12237,7 @@ extern "C" int AssignIsPassTarget(PlyrInfo_t *p)
     PlyrInfo_t *pOther = BallGetCurrentHolder();
 
     if (pOther != 0) {
-        State_80039F5C *pState = pOther->mpState;
+        PlyrStateQueueEntry_t *pState = pOther->mpState;
 
         if (pState->mId == 15 && pState->mUnknown1 != 4) {
             result = pState->mUnknown2 == p->mIdBytes[1];
@@ -12348,9 +12348,9 @@ extern "C" void AssignPassGetCatchPoint(Ball_t *pBall, Vec3_t pos, Vec3_t veloci
 
 extern "C" void AssignRouteProjectQueue(PlyrInfo_t *p, unsigned int count, int *pTime, Vec3_t *pPos, int *pAngle)
 {
-    State_80039F5C *pQueue = p->mpState;
+    PlyrStateQueueEntry_t *pQueue = p->mpState;
     float speed = PlyrMoveGetRatedSpeed(p, 1.0f, 1.0f);
-    State_80039F5C *pEntry;
+    PlyrStateQueueEntry_t *pEntry;
     FieldPoint_t offset;
     unsigned char i;
 
@@ -12386,7 +12386,7 @@ extern "C" void AssignRouteProjectQueue(PlyrInfo_t *p, unsigned int count, int *
     for (i = 1; i <= count; i++) {
         pEntry = &pQueue[i];
         if (pEntry->mId == 20) {
-            State_80039F5C *pPrev = &pQueue[i - 1];
+            PlyrStateQueueEntry_t *pPrev = &pQueue[i - 1];
             int kind = pEntry->mUnknown2;
             int type = pEntry->mUnknown1;
 
@@ -12543,7 +12543,7 @@ extern "C" void AssignNudgeUpfield(Vec3_t *p) {
 }
 
 extern "C" void AssignGetLeadVelocity(PlyrInfo_t *p, Vec3_t *pOut) {
-    State_80039F5C *pState = p->mpState;
+    PlyrStateQueueEntry_t *pState = p->mpState;
     float speed;
 
     switch (pState->mId) {
@@ -12551,7 +12551,7 @@ extern "C" void AssignGetLeadVelocity(PlyrInfo_t *p, Vec3_t *pOut) {
     case 90:
         speed = pState->mUnknown3[0] / 255.0f;
         speed *= gPlyrMoveFwdSpeed;
-        speed *= (1.0f - lbl_803ED6CC) * 0.75000006f + lbl_803ED6CC;
+        speed *= (1.0f - gPlyrMoveMinSpeedFrac) * 0.75000006f + gPlyrMoveMinSpeedFrac;
         Vec2FromAngle((FieldPoint_t *)pOut, (pState->mUnknown2 << 17) & 0xFFFFFF, speed);
         Vec3Add(pOut, pOut, &p->mMotion.mUnknown40);
         Vec3Scale(pOut, pOut, 0.5f);
@@ -13385,9 +13385,9 @@ extern "C" void AssignBlockUpdatePassCoverage(PlyrInfo_t *p, PlyrPlayBallPassCov
     if (pOther != 0) {
         Vec2Sub(&delta, &start, &pOther->mMotion.mPos);
         otherTime = Vec2Magnitude(&delta)
-            / (gPlyrMoveFwdSpeed * ((1.0f - lbl_803ED6CC) * (pOther->mRatings[4] / 255.0f) + lbl_803ED6CC));
+            / (gPlyrMoveFwdSpeed * ((1.0f - gPlyrMoveMinSpeedFrac) * (pOther->mRatings[4] / 255.0f) + gPlyrMoveMinSpeedFrac));
         Vec2Sub(&delta, &start, &p->mMotion.mPos);
-        time = Vec2Magnitude(&delta) / (gPlyrMoveFwdSpeed * ((1.0f - lbl_803ED6CC) * (p->mRatings[4] / 255.0f) + lbl_803ED6CC));
+        time = Vec2Magnitude(&delta) / (gPlyrMoveFwdSpeed * ((1.0f - gPlyrMoveMinSpeedFrac) * (p->mRatings[4] / 255.0f) + gPlyrMoveMinSpeedFrac));
         Vec2Sub(&delta, &pOther->mMotion.mPos, &p->mMotion.mPos);
         distance = Vec2Magnitude(&delta);
         Vec2Sub(&apart, &p->mMotion.mPos, &pOther->mMotion.mPos);
@@ -13401,7 +13401,7 @@ extern "C" void AssignBlockUpdatePassCoverage(PlyrInfo_t *p, PlyrPlayBallPassCov
                 ballTime = Vec2Magnitude(&delta) / Vec2Magnitude(&velocity);
                 Vec2Sub(&delta, &pPass->mUnknown4, &p->mMotion.mPos);
                 time = Vec2Magnitude(&delta)
-                    / (gPlyrMoveFwdSpeed * ((1.0f - lbl_803ED6CC) * (p->mRatings[4] / 255.0f) + lbl_803ED6CC));
+                    / (gPlyrMoveFwdSpeed * ((1.0f - gPlyrMoveMinSpeedFrac) * (p->mRatings[4] / 255.0f) + gPlyrMoveMinSpeedFrac));
             }
         }
         switch (pBlock->mUnknown20) {
@@ -13845,7 +13845,7 @@ extern "C" void PlyrPlayBallGetCatchSpot(PlyrInfo_t *p, PlyrInfo_t *pOther, Fiel
             pBlock->mUnknown61 = 1;
         } else if (pResult->mUnknown32 < 10.0f && pOther->mpState->mId != 28 && pResult->mUnknown36 < 5.0f) {
             float time = DefCoverGetInterceptTime(&pOther->mMotion.mPos, &pOther->mMotion.mUnknown40, &p->mMotion.mPos,
-                                     gPlyrMoveFwdSpeed * (lbl_803ED6CC + (1.0f - lbl_803ED6CC) * (p->mRatings[4] / 255.0f))) -
+                                     gPlyrMoveFwdSpeed * (gPlyrMoveMinSpeedFrac + (1.0f - gPlyrMoveMinSpeedFrac) * (p->mRatings[4] / 255.0f))) -
                          0.25f;
 
             if (time < 0.1f) {
@@ -13898,12 +13898,12 @@ extern "C" void PlyrPlayBallSteerToSpot(PlyrInfo_t *p, PlyrInfo_t *pOther, Field
     Vec2Sub(&ballToSpot, pA, &pInfo->mUnknown16);
     ballTime = Vec2Magnitude(&ballToSpot) / Vec2Magnitude(&pInfo->mUnknown28);
     myTime = Vec2Magnitude(&toTarget) /
-             (gPlyrMoveFwdSpeed * (lbl_803ED6CC + (1.0f - lbl_803ED6CC) * (p->mRatings[4] / 255.0f)));
+             (gPlyrMoveFwdSpeed * (gPlyrMoveMinSpeedFrac + (1.0f - gPlyrMoveMinSpeedFrac) * (p->mRatings[4] / 255.0f)));
     if (pOther != 0) {
         Vec2Sub(&otherToSpot, pA, &pOther->mMotion.mPos);
         Vec2Sub(&meToOther, &pOther->mMotion.mPos, &p->mMotion.mPos);
         otherTime = Vec2Magnitude(&otherToSpot) /
-                    (gPlyrMoveFwdSpeed * (lbl_803ED6CC + (1.0f - lbl_803ED6CC) * (pOther->mRatings[4] / 255.0f)));
+                    (gPlyrMoveFwdSpeed * (gPlyrMoveMinSpeedFrac + (1.0f - gPlyrMoveMinSpeedFrac) * (pOther->mRatings[4] / 255.0f)));
     } else {
         otherToSpot.mX = otherToSpot.mY = 0.0f;
         meToOther.mX = meToOther.mY = 0.0f;
@@ -13915,7 +13915,7 @@ extern "C" void PlyrPlayBallSteerToSpot(PlyrInfo_t *p, PlyrInfo_t *pOther, Field
         ballTime = (float)(pPass->mUnknown16 - pPass->mUnknown0);
         Vec2Sub(&toPass, &pPass->mUnknown4, &p->mMotion.mPos);
         myTime = Vec2Magnitude(&toPass) /
-                 (gPlyrMoveFwdSpeed * (lbl_803ED6CC + (1.0f - lbl_803ED6CC) * (p->mRatings[4] / 255.0f)));
+                 (gPlyrMoveFwdSpeed * (gPlyrMoveMinSpeedFrac + (1.0f - gPlyrMoveMinSpeedFrac) * (p->mRatings[4] / 255.0f)));
     }
     switch (pBlock->mUnknown49) {
     case 1:
@@ -16078,7 +16078,7 @@ extern "C" void PlyrTakeSnapStartCatch(PlyrInfo_t *p, PlyrTakeSnapCatchView_t *p
 }
 
 extern "C" void PlyrTakeSnapSetup(PlyrInfo_t *p) {
-    State_80039F5C *pState = p->mpState;
+    PlyrStateQueueEntry_t *pState = p->mpState;
     PlyrTakeSnapBlock_t *pBlock = (PlyrTakeSnapBlock_t *)&p->mUnknown336;
     int close = 0;
     int flip = 0;
@@ -17082,7 +17082,7 @@ extern "C" int PlyrFaceAnimInput(PlyrInfo_t *p)
 
 extern "C" int PlyrStateSetFlagEnter(PlyrInfo_t *p)
 {
-    State_80039F5C *pState = p->mpState;
+    PlyrStateQueueEntry_t *pState = p->mpState;
 
     if (pState->mUnknown2) {
         p->mFlags |= 1 << pState->mUnknown1;
@@ -17745,7 +17745,7 @@ extern "C" void AssignTrySendKnock(PlyrInfo_t *p)
 extern "C" int PlyrStumbleEnter(PlyrInfo_t *p)
 {
     PlyrStumbleState_t *pState;
-    State_80039F5C *pMessage;
+    PlyrStateQueueEntry_t *pMessage;
 
     p->mUnknown9[0] = 1;
     StyleTrackerOnCarrierActionFive(p);
@@ -18229,7 +18229,7 @@ extern "C" int PlyrChaseBallUpdate(PlyrInfo_t *p)
             float ratio;
             float distance;
 
-            speed = gPlyrMoveFwdSpeed * (lbl_803ED6CC + (1.0f - lbl_803ED6CC) * (p->mRatings[4] / 255.0f));
+            speed = gPlyrMoveFwdSpeed * (gPlyrMoveMinSpeedFrac + (1.0f - gPlyrMoveMinSpeedFrac) * (p->mRatings[4] / 255.0f));
             Vec3Sub(&ball, &ball, &from);
             if (Vec2Magnitude(&velocity) != 0.0f) {
                 ratio = Vec2Magnitude(&ball) / Vec2Magnitude(&velocity);
@@ -18690,7 +18690,7 @@ extern "C" int PlyrPointToMateEnter(PlyrInfo_t *p)
 
 extern "C" int PlyrPointToMateUpdate(PlyrInfo_t *p)
 {
-    State_80039F5C *pState = p->mpState;
+    PlyrStateQueueEntry_t *pState = p->mpState;
     PlyrInfo_t *pOther = PlyrGet(p->mIdBytes[2], pState->mUnknown1);
     unsigned int bit = 1 << pState->mUnknown2;
 
@@ -18707,7 +18707,7 @@ extern "C" int PlyrHitStrikeEnter(PlyrInfo_t *p)
 {
     PlyrHitStrikeState_t *state = (PlyrHitStrikeState_t *)&p->mUnknown336;
     PlyrInfo_t *pOther;
-    State_80039F5C *pState;
+    PlyrStateQueueEntry_t *pState;
 
     if (p->mpState->mUnknown3[0] == 255) {
         return 1;
@@ -18867,7 +18867,7 @@ extern "C" int PlyrHitImpactEnter(PlyrInfo_t *p)
     unsigned short key;
     PlyrInfo_t *pOther;
     Ball_t *pBall;
-    State_80039F5C *pState;
+    PlyrStateQueueEntry_t *pState;
 
     p->mUnknown9[0] = 1;
     if (PlayerMoveGetKind(p) != 0 && PlayerMoveGetKind(p) != 4 && AnimStGetCurrentState(p->mpUnknown792) != 227) {
@@ -20472,7 +20472,7 @@ extern "C" PlyrInfo_t *AssignZoneFindOpenSidelineReceiver(int index)
 
             for (; j < count; j++) {
                 PlyrInfo_t *pDefender = PlyrGet(ScrmGetDefenseTeam(), j);
-                State_80039F5C *pState = pDefender->mpState;
+                PlyrStateQueueEntry_t *pState = pDefender->mpState;
 
                 if (pState->mId == 40) {
                     DefCoverFindZoneReceivers(pDefender, pState->mUnknown1);
@@ -20518,7 +20518,7 @@ extern "C" PlyrInfo_t *AssignZoneFindOpenDeepReceiver(void)
 
             for (; j < count; j++) {
                 PlyrInfo_t *pDefender = PlyrGet(ScrmGetDefenseTeam(), j);
-                State_80039F5C *pState = pDefender->mpState;
+                PlyrStateQueueEntry_t *pState = pDefender->mpState;
 
                 if (pState->mId == 40) {
                     DefCoverFindZoneReceivers(pDefender, pState->mUnknown1);
@@ -20998,7 +20998,7 @@ extern "C" void AssignEngageUpdateContact(void)
 extern "C" int AssignEngageTryShed(PlyrInfo_t *p, AssignEngageFocus_t *pPair)
 {
     AssignEngageShedView_t *pBlock = (AssignEngageShedView_t *)&p->mBlock1032;
-    Query_800CE770 query;
+    PlyrContactQuery_t query;
     PlyrInfo_t *pOther;
     AssignEngageShedView_t *pOtherBlock;
     unsigned int count;
@@ -21101,7 +21101,7 @@ done:
 
 extern "C" void AssignEngageTryWinBlock(void)
 {
-    Query_800CE770 query;
+    PlyrContactQuery_t query;
     Vec3_t ball;
 
     if (AssignIsPlayType21() || ScrmGetPlayTurnovers() || ScrmIsNotReplay()) return;
@@ -21222,7 +21222,7 @@ extern "C" void AssignEngageTryShedAll(void)
 
 extern "C" void AssignEngageTryStartContact(void)
 {
-    Query_800CE770 query;
+    PlyrContactQuery_t query;
     int moves[4];
     AssignEngageFocus_t pair;
 
@@ -21369,7 +21369,7 @@ extern "C" void AssignEngageTryDoubleTeam(void)
             TurboTrySpend(pB, 8, 0);
             if (AssignEngageCanBlock(p, pB) && Vec2DistanceSqr(&p->mMotion.mPos, &pB->mMotion.mPos) < 25.0f
                 && AssignIsPathClear(p, 0, &pB->mMotion.mPos, 0, 0.0f, 0.5f, 0, pA)) {
-                Query_800CE770 query;
+                PlyrContactQuery_t query;
                 int done;
 
                 PlyrContactQueryInit(&query);
@@ -21585,7 +21585,7 @@ extern "C" int AssignEngageTrySpecialMove(PlyrInfo_t *p, PlyrInfo_t *pOther)
     AssignEngageMoveStrengths_t *pOtherBlock = (AssignEngageMoveStrengths_t *)&pOther->mUnknown1072;
     int pass = 0;
     int result = 0;
-    Query_800CE770 query;
+    PlyrContactQuery_t query;
 
     if (GamebreakerIsPlayer(ScrmGetDefenseTeam(), pOther)) {
         return 0;
@@ -21728,9 +21728,9 @@ extern "C" void AssignEngageUpdateMoves(void)
         if (pState->mUnknown0 == 4 || pState->mUnknown0 == 7) {
             PlyrInfo_t *pOther = PlyrRefGetPlayer(&pState->mUnknown4);
             AssignEngageMoveState_t *pOtherState = (AssignEngageMoveState_t *)&pOther->mUnknown1032;
-            Query_800CE770 query;
-            Record_800CE608 result;
-            Record_800CE608 otherResult;
+            PlyrContactQuery_t query;
+            PlyrContactRecord_t result;
+            PlyrContactRecord_t otherResult;
 
             if (pState->mUnknown94) {
                 pState->mUnknown94 = 0;
@@ -21865,7 +21865,7 @@ extern "C" int AssignEngageIsDefenderEligible(AssignEngageEligibleView_t *pEntry
     pMotion = &pEntry->mpUnknown60->mMotion;
     origin = ScrmGetBallSpot();
     if (AssignPlayHasSlots() && !ScrmTestPlayFlag(0) && !ScrmTestPlayFlag(13)) {
-        State_80039F5C *pState;
+        PlyrStateQueueEntry_t *pState;
         unsigned int id;
 
         if (pEntry->mUnknown76 == 1) {
@@ -23467,7 +23467,7 @@ int AssignEngageIsEngaged(PlyrInfo_t *p)
 }
 
 extern "C" {
-int AssignIsBlockBeforeRoute(State_80039F5C *pState)
+int AssignIsBlockBeforeRoute(PlyrStateQueueEntry_t *pState)
 {
     unsigned int c = 0xFFFF;
     int result = 0;
@@ -23569,7 +23569,7 @@ int AssignEngageTryBlindBlock(PlyrInfo_t *p, PlyrInfo_t *pOther)
             angle = MathArcTan2(toBall.mY, toBall.mX);
             if (MathAngleDiff(pOther->mUnknown512.mUnknown4, angle) > 0x400000 || !AssignPlayHasSlots() ||
                 (pCarrier->mFlags & 0x8000)) {
-                Query_800CE770 query;
+                PlyrContactQuery_t query;
 
                 PlyrContactQueryInit(&query);
                 query.mUnknown52 = 161;

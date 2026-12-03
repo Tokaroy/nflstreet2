@@ -4,7 +4,7 @@
 /* T3DB fixed-size item pools (t3db_mem.c) and the t3db.c globals other T3DB files share: the four
    pools TDbInit creates and the query handler table TDbRegisterHandler fills. */
 
-struct TDbLitRef_t;
+struct TDbColLiteral_t;
 
 typedef struct TDbMemBlock_t {
     struct TDbMemBlock_t *mNext;
@@ -22,20 +22,20 @@ typedef struct TDbMemPool_t {
     unsigned short mGrowCount;
 } TDbMemPool_t;
 
-typedef void (*TDbHandlerFn_8020A660)(struct TDbLitRef_t *pLits, int user, unsigned char *pbEmit);
+typedef void (*TDbQryCallbackFn_t)(struct TDbColLiteral_t *pLits, int user, unsigned char *pbEmit);
 
 /* One _tDbQryCallbackNames entry: the handler and the key _TDbQryUpdateWithHandler looks it up by. */
-typedef struct TDbHandler_8020A660 {
-    TDbHandlerFn_8020A660 mpFn;
+typedef struct TDbQryCallbackName_t {
+    TDbQryCallbackFn_t mpFn;
     int mKey;
-} TDbHandler_8020A660;
+} TDbQryCallbackName_t;
 
 int _TDbMemPoolInit(TDbMemPool_t *pPool, void *pHeap, unsigned int itemSize, unsigned short count,
                 unsigned short growCount);
 int _TDbMemPoolDeinit(TDbMemPool_t *pPool);
 
 /* Defined in t3db.c. */
-extern TDbHandler_8020A660 _tDbQryCallbackNames[15];
+extern TDbQryCallbackName_t _tDbQryCallbackNames[15];
 extern TDbMemPool_t _tDbGlobalExprPool;
 extern TDbMemPool_t _tDbQryMem;
 extern TDbMemPool_t _tDbQrySearchMem;

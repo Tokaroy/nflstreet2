@@ -6,7 +6,7 @@ int SNDPROFILE_outputlatency(void)
 {
     int latency;
 
-    if (lbl_803A6C24.m168 != 0) {
+    if (sndgs.m168 != 0) {
         latency = SNDPLATFORM_outputlatency();
     } else {
         latency = 0;

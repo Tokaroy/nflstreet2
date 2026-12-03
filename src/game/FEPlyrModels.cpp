@@ -7,7 +7,7 @@
 #include "engine/viewport.h"
 #include "game/PlyrObj.h"
 #include "game/FEPlyrModel.h"
-#include "game/Object_8008044C.h"
+#include "game/PlayerCursor.h"
 #include "game/FEPlyrLoad.h"
 #include "game/GameOptions.h"
 #include "game/UISProcessHint.h"
@@ -80,8 +80,8 @@ int FieldGetStaticsArchive(void);
 void PlyrBallHandSet(FEPlyrModel_t *pRecord, int a);
 void PlyrStateQueueInit(int a);
 void PlyrStateQueueShutdown(void);
-struct State_80039F5C;
-void PlyrStateQueueUpdate(int a, State_80039F5C *pQueue, FEPlyrModel_t *pRecord, int c);
+struct PlyrStateQueueEntry_t;
+void PlyrStateQueueUpdate(int a, PlyrStateQueueEntry_t *pQueue, FEPlyrModel_t *pRecord, int c);
 void PlaTexCacheUpdate(void);
 void PlyrMoveCmdClear(void *pObject);
 void UISGameSetDrawMode(int a);
@@ -112,7 +112,7 @@ void Vec3RotateZYX(float *pOut, float *pIn, int a, int b, int c);
 void ModelLodBalance(int a);
 }
 
-static Object_8008044C _FEPlyr_PlayerCursor;
+static PlayerCursor _FEPlyr_PlayerCursor;
 /* Matrix built by VptPerspective and passed to MatSetSlot. */
 static float _FEPlyr_Projection[4][4];
 static FEPlyrModel_t _FEPlyr_aModels[14];
@@ -194,7 +194,7 @@ static void _FEPlyrUpdateAnims(FEPlyrModel_t *pRecord, float step)
     PlyrObj_t *pObject = pRecord->mUnknown4;
     int result;
 
-    PlyrStateQueueUpdate(0, (State_80039F5C *)pRecord->mUnknown3048, pRecord, 0);
+    PlyrStateQueueUpdate(0, (PlyrStateQueueEntry_t *)pRecord->mUnknown3048, pRecord, 0);
     if (pObject->mUnknown20 & 0x10) {
         AnimStProcess(pRecord->mUnknown3604, &pRecord->mUnknown3096, pRecord->mUnknown3108, pRecord, step);
         AnimChanProcess(&pRecord->mUnknown3096, pRecord->mUnknown3108, step, pRecord);

@@ -3,7 +3,7 @@
 #include "engine/voicequery.h"
 #include "engine/sndvoice.h"
 #include "engine/sndstrm.h"
-#include "engine/cu_802714A8.h"
+#include "engine/sndgs.h"
 
 int AudioVoiceForwardData(int key, int value, void *data, int offset)
 {
@@ -17,14 +17,14 @@ int AudioVoiceGetMaxMetric(int id)
     int best;
     int value;
     int metric;
-    Record_803A6DF0 *record;
+    CHANPUB *record;
 
     handle = SNDVOICEI_get(id);
     best = -7;
     if (handle >= 0) {
         index = -1;
         while (iSNDpatchkey(handle, &index)) {
-            record = &lbl_803A6C24.m1CC[index];
+            record = &sndgs.m1CC[index];
             if (record->m18 > 0) {
                 value = -7;
             } else {

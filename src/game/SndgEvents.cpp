@@ -4,7 +4,7 @@
 
 #include "game/PlayBookGetPlay.h"
 #include "game/SndgPathfinder.h"
-#include "game/Block_800C9D6C.h"
+#include "game/TurboState.h"
 #include "game/PlyrObj.h"
 #include "game/LevelSurface.h"
 #include "game/ScrmGetBallSpot.h"
@@ -206,7 +206,7 @@ void SndgEventProcess(AudmonEvent_t *p)
         break;
     }
     case 97: {
-        Block_800C9D6C *table = TurboGetBlock();
+        TurboState_t *table = TurboGetBlock();
         value = 0;
         unsigned char index = 0;
         unsigned int side = ((unsigned int)p->mUnknown0 >> 8) & 255;

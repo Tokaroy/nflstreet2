@@ -8,7 +8,7 @@
 #include "game/DbTableCursor.h"
 #include "game/FchrCursor.h"
 #include "game/DbCursor.h"
-#include "game/Object_8008044C.h"
+#include "game/PlayerCursor.h"
 #include "game/GearDb.h"
 #include "game/TDbCompilePerformOp.h"
 #include "game/SyncRandGetRange.h"
@@ -23,7 +23,7 @@ int PlayerRecordCreate(int a, int b, int mode, int c);
 void PlayerRecordCopyTeam(int a, int b, int mode);
 int PlayerQueryOpen(int *pId, int *pPos, int *pValue, int a, int b, int c, int mode);
 void PlayerQueryClose(int which);
-int PlayerDbGetId(Object_8008044C *pObject);
+int PlayerDbGetId(PlayerCursor *pObject);
 void SndgMusicPumpFrame(int a);
 int UserProfileGetSelected(unsigned char index);
 int toupper(int c);
@@ -34,7 +34,7 @@ int DbFileTblDestroy(int a, int tag);
 int DbUserGetId(int index);
 int DbUserGetDb(int handle);
 
-int PlayerDbGetFaceId(Object_8008044C *pObject);
+int PlayerDbGetFaceId(PlayerCursor *pObject);
 int PlayerGetUnlockedCount(int count, unsigned int *pOut);
 int PlayerGetUnlockRosterCount(void);
 
@@ -60,7 +60,7 @@ void PlayerGearColorsClose(void)
     DbCursorClose(&_PlayerCreateDb_sGearColorCursor);
 }
 
-int PlayerGearColorsRead(Object_8008044C *pObject, unsigned char *p)
+int PlayerGearColorsRead(PlayerCursor *pObject, unsigned char *p)
 {
     int found = 0;
 
@@ -81,17 +81,17 @@ int PlayerGearColorsRead(Object_8008044C *pObject, unsigned char *p)
     return found;
 }
 
-int PlayerDbGetSkinTone(Object_8008044C *pObject)
+int PlayerDbGetSkinTone(PlayerCursor *pObject)
 {
     return DbCursorGetInt(pObject, 0x494B5350);
 }
 
-void PlayerDbSetFirstName(Object_8008044C *pObject, char *pBuffer, int size)
+void PlayerDbSetFirstName(PlayerCursor *pObject, char *pBuffer, int size)
 {
     DbCursorSetString(pObject, 0x414E4650, pBuffer, size);
 }
 
-void PlayerDbSetLastName(Object_8008044C *pObject, char *pBuffer, int size)
+void PlayerDbSetLastName(PlayerCursor *pObject, char *pBuffer, int size)
 {
     DbCursorSetString(pObject, 0x414E4C50, pBuffer, size);
 }
@@ -113,7 +113,7 @@ unsigned int PlayerRatingsScore(int category, int *pValues)
     return DbYalpGetOverallRating(category, values, 0);
 }
 
-void PlayerDbSetPickedFlag(Object_8008044C *pObject, unsigned char side, int a)
+void PlayerDbSetPickedFlag(PlayerCursor *pObject, unsigned char side, int a)
 {
     unsigned int flags = DbCursorGetInt(pObject, 0x47494C50);
 
@@ -133,7 +133,7 @@ void PlayerDbSetPickedFlag(Object_8008044C *pObject, unsigned char side, int a)
     DbCursorSetInt(pObject, 0x47494C50, flags);
 }
 
-int PlayerDbGetPickedFlag(Object_8008044C *pObject, int a)
+int PlayerDbGetPickedFlag(PlayerCursor *pObject, int a)
 {
     if (a != 0) {
         return (DbCursorGetInt(pObject, 0x47494C50) >> 1) & 1;
@@ -141,7 +141,7 @@ int PlayerDbGetPickedFlag(Object_8008044C *pObject, int a)
     return DbCursorGetInt(pObject, 0x47494C50) & 1;
 }
 
-int PlayerDbFindNextPicked(Object_8008044C *pObject, int a, int b, int *pResult, int *pPosition)
+int PlayerDbFindNextPicked(PlayerCursor *pObject, int a, int b, int *pResult, int *pPosition)
 {
     DbCursor *pCursor = (DbCursor *)pObject;
     int first;
@@ -182,7 +182,7 @@ int PlayerDbFindNextPicked(Object_8008044C *pObject, int a, int b, int *pResult,
     return found;
 }
 
-void PlayerDbGetFaceFeatures(Object_8008044C *pObject, FaceFeatures_t *pBlock)
+void PlayerDbGetFaceFeatures(PlayerCursor *pObject, FaceFeatures_t *pBlock)
 {
     FchrCursor cursor;
 
@@ -200,17 +200,17 @@ void PlayerDbGetFaceFeatures(Object_8008044C *pObject, FaceFeatures_t *pBlock)
     pBlock->mUnknown0[9] = DbCursorGetInt(pObject, 0x54425950);
 }
 
-int PlayerDbGetFaceId(Object_8008044C *pObject)
+int PlayerDbGetFaceId(PlayerCursor *pObject)
 {
     return DbCursorGetInt(pObject, 0x48464650);
 }
 
-void PlayerDbSetFaceId(Object_8008044C *pObject, int value)
+void PlayerDbSetFaceId(PlayerCursor *pObject, int value)
 {
     DbCursorSetInt(pObject, 0x48464650, value);
 }
 
-int PlayerDbGetEyebrows(Object_8008044C *pObject)
+int PlayerDbGetEyebrows(PlayerCursor *pObject)
 {
     int value = DbCursorGetInt(pObject, 0x42454650);
 
@@ -220,12 +220,12 @@ int PlayerDbGetEyebrows(Object_8008044C *pObject)
     return value;
 }
 
-void PlayerDbSetEyebrows(Object_8008044C *pObject, int value)
+void PlayerDbSetEyebrows(PlayerCursor *pObject, int value)
 {
     DbCursorSetInt(pObject, 0x42454650, value);
 }
 
-void PlayerDbSetFaceFeatures(Object_8008044C *pObject, FaceFeatures_t *pBlock)
+void PlayerDbSetFaceFeatures(PlayerCursor *pObject, FaceFeatures_t *pBlock)
 {
     DbCursorSetInt(pObject, 0x57424650, pBlock->mUnknown0[1]);
     DbCursorSetInt(pObject, 0x41454650, pBlock->mUnknown0[2] - 8);
@@ -255,8 +255,8 @@ int PlayerPoolGetCount(int index)
     case 2:
         return 42;
     case 3: {
-        Object_8008044C cursor;
-        Desc_8008044C desc;
+        PlayerCursor cursor;
+        PlayerCursorQuery desc;
 
         desc.mUnknown4 = 3;
         desc.mUnknown8 = 1;
@@ -357,8 +357,8 @@ int PlayerIsLocked(int id, unsigned int value)
 
 int PlayerGetUnlockRosterCount(void)
 {
-    Object_8008044C cursor;
-    Desc_8008044C desc;
+    PlayerCursor cursor;
+    PlayerCursorQuery desc;
     int count;
 
     desc.mUnknown4 = 1;

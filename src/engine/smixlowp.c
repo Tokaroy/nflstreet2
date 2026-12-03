@@ -18,7 +18,7 @@ void MIX_setlowpass(int index, float cutoff)
             SFILTER_add(&record->m40, record->m54);
         }
 
-        int sampleRate = lbl_803A6C24.m1C.mA;
+        int sampleRate = sndgs.m1C.mA;
         float scaledCutoff = cutoff * (float)sampleRate;
         params[1] = sampleRate << 8;
         // FAKEMATCH: negating the comparison makes subtraction the branch target.

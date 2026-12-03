@@ -4,13 +4,13 @@
 
 int SNDBANKI_valid(int bank)
 {
-    if (bank < 0 || bank >= lbl_803A6C24.m1C.m8) {
+    if (bank < 0 || bank >= sndgs.m1C.m8) {
         return -8;
     }
-    if (lbl_803A6C24.m1D0[bank].m0 == 0) {
+    if (sndgs.m1D0[bank].m0 == 0) {
         return -8;
     }
-    if (lbl_803A6C24.m1D0[bank].m8 != 0) {
+    if (sndgs.m1D0[bank].m8 != 0) {
         return -18;
     }
     return 0;

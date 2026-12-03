@@ -14,7 +14,8 @@
 #include "engine/rand.h"
 #include "engine/MemAlloc.h"
 #include "game/SyncStateRegister.h"
-#include "game/Object_80235588.h"
+#include "engine/modelobj.h"
+#include "engine/tmgeometry.h"
 #include "engine/list.h"
 #include "engine/llmemory.h"
 #include "engine/dslist.h"
@@ -59,12 +60,12 @@ extern int LLFogEnable(int enable);
 static int _ModelObj_bRenderEnabled = 1;
 typedef struct Owner_80235328 Owner_80235328;
 void ModelObjEnvMapSwapState(Owner_80235328 *pOwner, int key);
-void ModelObjSetTextureFlagsNop(Object_80235588 *p, int flags);
-void ModelObjSetFlags(Object_80235588 *p, int flags);
-void ModelObjClearFlags(Object_80235588 *p, int flags);
-void ModelObjRender(Object_80235588 *p, int handle, int lightMask);
+void ModelObjSetTextureFlagsNop(ModelObj_t *p, int flags);
+void ModelObjSetFlags(ModelObj_t *p, int flags);
+void ModelObjClearFlags(ModelObj_t *p, int flags);
+void ModelObjRender(ModelObj_t *p, int handle, int lightMask);
 
-void ModelObjReset(Object_80235588 *p)
+void ModelObjReset(ModelObj_t *p)
 {
     if (p->mpUnknown88 != 0) {
         TMMaterialListFree(p->mUnknown92);
@@ -73,7 +74,7 @@ void ModelObjReset(Object_80235588 *p)
     TMModelReset(&p->mUnknown100);
 }
 
-void ModelObjSetModel(Object_80235588 *p, void *pData)
+void ModelObjSetModel(ModelObj_t *p, void *pData)
 {
     if (p->mpUnknown84 != pData) {
         p->mpUnknown84 = pData;
@@ -84,10 +85,10 @@ void ModelObjSetModel(Object_80235588 *p, void *pData)
         ModelObjClearFlags(p, 0x8000);
         ModelObjClearFlags(p, 0x10000);
         if (p->mUnknown100.mpUnknown8 != 0) {
-            if (p->mUnknown100.mpUnknown8->mUnknown16 & 2) {
+            if (p->mUnknown100.mpUnknown8->mFlags & 2) {
                 ModelObjSetFlags(p, 0x8000);
             }
-            if (p->mUnknown100.mpUnknown8->mUnknown16 & 4) {
+            if (p->mUnknown100.mpUnknown8->mFlags & 4) {
                 ModelObjSetFlags(p, 0x10000);
             }
             TMClipResetExtent(p->mUnknown152);
@@ -96,28 +97,28 @@ void ModelObjSetModel(Object_80235588 *p, void *pData)
     }
 }
 
-void ModelObjSetShader(Object_80235588 *p, const char *pName)
+void ModelObjSetShader(ModelObj_t *p, const char *pName)
 {
     p->mUnknown184 = TMShaderLibGetShader(pName);
 }
 
-void ModelObjStoreMatrix(Object_80235588 *p, int handle)
+void ModelObjStoreMatrix(ModelObj_t *p, int handle)
 {
     MatStore(p->mUnknown8[0]);
 }
 
-void ModelObjDraw(Object_80235588 *p, int handle)
+void ModelObjDraw(ModelObj_t *p, int handle)
 {
     ModelObjRender(p, handle, 1);
 }
 
 /* Whether the model is drawn with fog turned off (flag bit 0 clear). */
-static inline int _ModelObjFogOff(Object_80235588 *p)
+static inline int _ModelObjFogOff(ModelObj_t *p)
 {
     return !(p->mUnknown0 & 1);
 }
 
-void ModelObjRender(Object_80235588 *p, int handle, int lightMask)
+void ModelObjRender(ModelObj_t *p, int handle, int lightMask)
 {
     int fog = 0;
     GXBool zUpdate = 1;
@@ -214,7 +215,7 @@ void ModelObjRender(Object_80235588 *p, int handle, int lightMask)
     }
 }
 
-void ModelObjSetTextures(Object_80235588 *p, ModelObjTextureElement_t *pElement, int a)
+void ModelObjSetTextures(ModelObj_t *p, ModelObjTextureElement_t *pElement, int a)
 {
     ModelObjMaterialDefs_t *pMaterialDefs;
 
@@ -240,22 +241,22 @@ void ModelObjSetTextures(Object_80235588 *p, ModelObjTextureElement_t *pElement,
     }
 }
 
-void ModelObjSetTexturesDefault(Object_80235588 *p, ModelObjTextureElement_t *pElement)
+void ModelObjSetTexturesDefault(ModelObj_t *p, ModelObjTextureElement_t *pElement)
 {
     ModelObjSetTextures(p, pElement, 0);
 }
 
-void ModelObjSetParamNop(Object_80235588 *p, int a)
+void ModelObjSetParamNop(ModelObj_t *p, int a)
 {
 }
 
-void ModelObjSetFixedDepth(int a, Object_80235588 *p, float value)
+void ModelObjSetFixedDepth(int a, ModelObj_t *p, float value)
 {
     ModelObjSetFlags(p, 0x80000);
     p->mUnknown72 = value;
 }
 
-void ModelObjSetAmbientColor(Object_80235588 *p, int unused, float r, float g, float b, float a)
+void ModelObjSetAmbientColor(ModelObj_t *p, int unused, float r, float g, float b, float a)
 {
     p->mUnknown76[0] = (unsigned char)(r * 255.0f);
     p->mUnknown76[1] = (unsigned char)(g * 255.0f);
@@ -265,11 +266,11 @@ void ModelObjSetAmbientColor(Object_80235588 *p, int unused, float r, float g, f
     p->mUnknown0 |= 0x20000;
 }
 
-void ModelObjSetFlagsNop(Object_80235588 *p, int a)
+void ModelObjSetFlagsNop(ModelObj_t *p, int a)
 {
 }
 
-void ModelObjSetDepthOffset(Object_80235588 *p, float value)
+void ModelObjSetDepthOffset(ModelObj_t *p, float value)
 {
     if (!(value <= 0.0f)) {
         ModelObjSetFlags(p, 0x40000);
@@ -279,7 +280,7 @@ void ModelObjSetDepthOffset(Object_80235588 *p, float value)
     }
 }
 
-void ModelObjSetModeNop(Object_80235588 *p, int a)
+void ModelObjSetModeNop(ModelObj_t *p, int a)
 {
 }
 

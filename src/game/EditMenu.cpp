@@ -7,7 +7,7 @@
 #include "game/FELoop.h"
 #include "game/FMCAPPORT.h"
 #include "game/DbCursor.h"
-#include "game/Object_8008044C.h"
+#include "game/PlayerCursor.h"
 #include "game/PaletteColor.h"
 #include "game/EditMenu.h"
 #include <string.h>
@@ -84,10 +84,10 @@ int GearDbSeekTypeId(DbCursor *pCursor, int a, int b, int *pResult);
 void GearDbGetName(DbCursor *pCursor, char *pBuffer, int size);
 int GearDbGetSlotType(int a);
 int GearDbReadBoosts(DbCursor *pCursor, short *pOut);
-void PlayerDbGetShortName(Object_8008044C *pObject, char *pBuffer, int size);
-void PlayerDbGetFullName(Object_8008044C *pObject, char *pBuffer, int size);
-void PlayerAddGearRatings(Object_8008044C *pObject, PlayerGear_t *pInfo, int *pValues);
-void PlayerGetGearBonuses(Object_8008044C *pObject, short *pValues);
+void PlayerDbGetShortName(PlayerCursor *pObject, char *pBuffer, int size);
+void PlayerDbGetFullName(PlayerCursor *pObject, char *pBuffer, int size);
+void PlayerAddGearRatings(PlayerCursor *pObject, PlayerGear_t *pInfo, int *pValues);
+void PlayerGetGearBonuses(PlayerCursor *pObject, short *pValues);
 void PlayerRecordSaveTeam(int a, int b);
 void PlayerRecordLoadTeam(int a, int b);
 int StoreTeamCreate(void);
@@ -163,7 +163,7 @@ static int _EditMenu_aRatingSlots[10] = {6, 4, 7, 0, 3, 2, 1, 5, 8, 9};
 static char _EditMenu_szOwnerText[28] = "";
 
 extern DbCursor gEditMenuTeamCursor;
-extern Object_8008044C gEditMenuPlayerCursor;
+extern PlayerCursor gEditMenuPlayerCursor;
 static EditMenuState_t _EditMenu_State;
 static EditMenuStackEntry_t _EditMenu_aScreenStack[8];
 static char _EditMenu_szOwnerName[28];
@@ -183,7 +183,7 @@ extern "C" {
 void EditMenuReloadTeam(void);
 void EditMenuGetColorIndices(unsigned char *pOut);
 DbCursor *EditMenuGetTeamCursor(void);
-Object_8008044C *EditMenuGetPlayerCursor(void);
+PlayerCursor *EditMenuGetPlayerCursor(void);
 void EditMenuSetItemName(const char *pText);
 void EditMenuSetName(char *pText);
 void EditMenuSetPosition(int a);
@@ -450,7 +450,7 @@ void EditMenuStart(int a)
 
 void EditMenuReloadTeam(void)
 {
-    Desc_8008044C desc;
+    PlayerCursorQuery desc;
     int status;
 
     PlayerCursorClose(&gEditMenuPlayerCursor);
@@ -1015,7 +1015,7 @@ DbCursor *EditMenuGetTeamCursor(void)
     return &gEditMenuTeamCursor;
 }
 
-Object_8008044C *EditMenuGetPlayerCursor(void)
+PlayerCursor *EditMenuGetPlayerCursor(void)
 {
     return &gEditMenuPlayerCursor;
 }
@@ -1238,7 +1238,7 @@ int EditMenuGetTeam(void)
 
 void EditMenuBegin(int mode, int value)
 {
-    Desc_8008044C desc;
+    PlayerCursorQuery desc;
     int status;
 
     _EditMenu_iMode = mode;
@@ -1619,7 +1619,7 @@ int EditMenuHandleMessage(unsigned int id, MenuArg_t *pArgs, int unused, MenuArg
 }
 
 DbCursor gEditMenuTeamCursor;
-Object_8008044C gEditMenuPlayerCursor;
+PlayerCursor gEditMenuPlayerCursor;
 MenuItemEditor gEditMenuDefaultEditor;
 
 static inline EditTopMenu *_EditMenuGetTopMenu()

@@ -8,11 +8,11 @@ int SNDBANK_patchinfo(int bank, int patch, SndSampleFormat_t *format, SndSampleA
     void *p;
     int i;
 
-    if (SNDBANKI_valid(bank) < 0 || (p = SNDBANKI_getppatch(lbl_803A6C24.m1D0[bank].m0, patch)) == 0) {
+    if (SNDBANKI_valid(bank) < 0 || (p = SNDBANKI_getppatch(sndgs.m1D0[bank].m0, patch)) == 0) {
         return -8;
     }
     SNDSYS_entercritical();
-    SNDI_patchtohdr(lbl_803A6C24.m1D0[bank].m0, (unsigned char *)p, format, attr, (SndSampleDesc_t *)desc, 0);
+    SNDI_patchtohdr(sndgs.m1D0[bank].m0, (unsigned char *)p, format, attr, (SndSampleDesc_t *)desc, 0);
     for (i = 0; i < format->mChannels; i++) {
         if (attr->m18[i] != 0) {
             SNDMEMI_free(attr->m18[i]);

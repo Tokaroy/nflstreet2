@@ -1,12 +1,12 @@
-#ifndef GAME_QUERY_800CE770_H
-#define GAME_QUERY_800CE770_H
+#ifndef GAME_PLYRCONTACTQUERY_H
+#define GAME_PLYRCONTACTQUERY_H
 
 struct PlyrInfo_t;
 
 /* 64-byte stack block that PlyrContactQueryInit prepares before it is passed to
    PlyrContactRunQuery or PlyrContactRunTripleQuery. Only the members the reconstructed callers
    access are declared; the rest stays opaque. */
-struct Query_800CE770 {
+struct PlyrContactQuery_t {
     PlyrInfo_t *mpUnknown0;
     union {
         PlyrInfo_t *mpUnknown4;
@@ -34,9 +34,9 @@ struct Query_800CE770 {
 
 /* Parameter lists follow register use at the call sites only. */
 extern "C" {
-void PlyrContactQueryInit(Query_800CE770 *pQuery);
-int PlyrContactRunQuery(Query_800CE770 *pQuery);
-int PlyrContactRunTripleQuery(Query_800CE770 *pQuery);
+void PlyrContactQueryInit(PlyrContactQuery_t *pQuery);
+int PlyrContactRunQuery(PlyrContactQuery_t *pQuery);
+int PlyrContactRunTripleQuery(PlyrContactQuery_t *pQuery);
 }
 
 #endif

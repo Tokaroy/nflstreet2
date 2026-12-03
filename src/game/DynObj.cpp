@@ -9,12 +9,12 @@
 #include "engine/physworld.h"
 #include "engine/physcollide.h"
 #include "engine/animchan.h"
-#include "game/Object_8008044C.h"
+#include "game/PlayerCursor.h"
 #include "engine/llmodel.h"
 #include "game/BigObjDesc.h"
 #include "game/ParticleSys.h"
 #include "game/DynObjRender.h"
-#include "game/Object_80235588.h"
+#include "engine/modelobj.h"
 #include "engine/llquat.h"
 #include <math.h>
 #include <string.h>
@@ -1577,7 +1577,7 @@ struct DynObjModelCache_t {
 
 struct DynObjModelInstance_t {
     DynObjModelCache_t *mpCache;
-    Object_80235588 mRender;
+    ModelObj_t mRender;
 };
 
 extern "C" {
@@ -1892,7 +1892,7 @@ int DynObjDrawModel(DynObj *p, int mode)
         if (p->mFlagF0) DynObjSetAnimPalFrame(p, (int)((BigObjInst *)p->mpUnknown1D8)->mUnknown200.mStep);
         if (((BigObjInst *)p->mpUnknown1D8)->mUnknown224 == 1) DynObjScrollUVs(p, &((BigObjInst *)p->mpUnknown1D8)->mUnknown224);
         int index = VptGetMatrixStack();
-        Object_80235588 *pRender = &pInstance->mRender;
+        ModelObj_t *pRender = &pInstance->mRender;
         MatSetStack(index); MatPush();
         MatTranslate(&p->mUnknown4); MatRotQuat(&p->mUnknown18); MatRotX(0x400000);
         ModelObjSetAmbientColor(pRender, context, 0.5f, 0.5f, 0.5f, 0.51f);
@@ -1933,7 +1933,7 @@ void DynObjLoadModel(void *pData, int handle, BigObj_t *pObject)
         ModelObjRelocateModelRes(pInstance->mpCache->mHandle);
         ModelTexLoad(pInstance->mpCache->mHandle, pInstance->mpCache->mUnknown260, "Objects", 3);
     }
-    Object_80235588 *pRender = &pInstance->mRender;
+    ModelObj_t *pRender = &pInstance->mRender;
     ModelObjInit(pRender, 6);
     ModelObjSetModel(pRender, pInstance->mpCache->mHandle);
     ModelObjSetTexturesDefault(pRender, pInstance->mpCache->mUnknown260);
@@ -2653,7 +2653,7 @@ void PhysAddPlayers(void)
     Quat_t rotation;
     Vec3_t position = {0.0f, 0.0f, 3.0f};
     unsigned int team = 0;
-    Object_8008044C query;
+    PlayerCursor query;
     PlayerCursorOpenDefault(&query, 0);
     for (; team < 2; team++) {
         for (unsigned int index = 0; index < 7; index++) {

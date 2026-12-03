@@ -4,13 +4,16 @@
 
 #include "engine/sndbank.h"
 
+namespace Snd {
+extern const unsigned char gAzimuthFoldDownLut[][6][6];
+}
+
 extern "C" {
 
 int randrange(int range);
 int SNDover(int handle);
 int SNDVOICEI_alloc(int count, int priority, int *handle, int rate, int format);
 int SNDI_pantoazimuth(int pan);
-extern const unsigned char lbl_802C1F68[][6][6];
 
 unsigned char SNDBANKI_findfreekey(void)
 {
@@ -21,8 +24,8 @@ retry:
     if (++freekey == 0) {
         ++freekey;
     }
-    for (i = 0; i < lbl_803A6C24.m16C; i++) {
-        Record_803A6DF0 *v = &lbl_803A6C24.m1CC[i];
+    for (i = 0; i < sndgs.m16C; i++) {
+        CHANPUB *v = &sndgs.m1CC[i];
 
         if (v->m6D != 0 && v->m26 == freekey) {
             goto retry;
@@ -34,8 +37,8 @@ retry:
 int SNDBANKI_playtimbre(int bank_index, int patch_index, BankVer_t *bank, SndPlayOpts_t *opts, SNDIPATCHHEADER *tag,
                         int key, int velocity, int detune)
 {
-    Record_803A6DF0 *rec;
-    Record_803A6DF0 *ch;
+    CHANPUB *rec;
+    CHANPUB *ch;
     const unsigned char *table;
     float level;
     int rate;
@@ -62,7 +65,7 @@ int SNDBANKI_playtimbre(int bank_index, int patch_index, BankVer_t *bank, SndPla
         if (voice < 0) {
             continue;
         }
-        rec = &lbl_803A6C24.m1CC[voice];
+        rec = &sndgs.m1CC[voice];
         azimuth = tag->m11;
         if (tag->m12 != 0) {
             azimuth += randrange(tag->m12);
@@ -128,9 +131,9 @@ int SNDBANKI_playtimbre(int bank_index, int patch_index, BankVer_t *bank, SndPla
         rec->m23 = tag->m3;
         level = (signed char)opts->m0 * (1.0f / 127.0f);
         for (i = 0; i < tag->m3; i++) {
-            rec->m50[i] = tag->mBC[i] - lbl_803A6C24.m1D8[tag->m3 - 1][i];
+            rec->m50[i] = tag->mBC[i] - sndgs.m1D8[tag->m3 - 1][i];
             index = rec->m4[i];
-            ch = &lbl_803A6C24.m1CC[index];
+            ch = &sndgs.m1CC[index];
             ch->m24 = render;
             ch->m2B = volume;
             ch->m5F = opts->m4;
@@ -159,23 +162,23 @@ int SNDBANKI_playtimbre(int bank_index, int patch_index, BankVer_t *bank, SndPla
             rec->m1C += rec->m50[0];
             rec->m1E = opts->mA;
         } else {
-            table = lbl_802C1F68[lbl_803A772C][tag->m3 - 1];
+            table = Snd::gAzimuthFoldDownLut[Snd::gFoldDownTarget][tag->m3 - 1];
             for (i = 0; i < tag->m3; i++) {
-                Record_803A6DF0 *dst = &lbl_803A6C24.m1CC[rec->m4[i]];
+                CHANPUB *dst = &sndgs.m1CC[rec->m4[i]];
                 dst->m1C = table[i] << 8;
                 dst->m1C += rec->m50[i];
                 dst->m1E = 0;
             }
         }
         rec->m60 = send;
-        for (i = 0; i < lbl_8030002C; i++) {
+        for (i = 0; i < Snd::gMaxFxBuses; i++) {
             rec->m64[i] = send * (1.0f / 127.0f);
         }
-        if (SNDPLATFORM_playtimbre((Header_80273DF8 *)tag, (int)bank, voice, opts->mE, opts->m14, opts->m16) >= 0) {
+        if (SNDPLATFORM_playtimbre(tag, (int)bank, voice, opts->mE, opts->m14, opts->m16) >= 0) {
             break;
         }
         for (i = 0; i < tag->m3; i++) {
-            SNDVOICEI_free(lbl_803A6C24.m1CC[voice].m4[i]);
+            SNDVOICEI_free(sndgs.m1CC[voice].m4[i]);
         }
         result = -9;
     }
@@ -186,7 +189,7 @@ int SNDBANKI_playpatch(BankVer_t *bank, void *patch, int bank_index, int patch_i
 {
     SNDIPATCHHEADER tag;
     int handles[12];
-    Record_803A6DF0 *v = 0;
+    CHANPUB *v = 0;
     int count = 0;
     int started = 0;
     int random = 0;
@@ -240,7 +243,7 @@ int SNDBANKI_playpatch(BankVer_t *bank, void *patch, int bank_index, int patch_i
     if (count == 1) {
         index = SNDVOICEI_get(handles[0]);
         if (index >= 0) {
-            v = &lbl_803A6C24.m1CC[index];
+            v = &sndgs.m1CC[index];
             v->m26 = 0;
             v->m27 = 0;
         }
@@ -248,7 +251,7 @@ int SNDBANKI_playpatch(BankVer_t *bank, void *patch, int bank_index, int patch_i
         for (i = 0; i < count; i++) {
             index = SNDVOICEI_get(handles[i]);
             if (index >= 0) {
-                v = &lbl_803A6C24.m1CC[index];
+                v = &sndgs.m1CC[index];
                 v->m26 = group;
                 v->m27 = 0;
             }

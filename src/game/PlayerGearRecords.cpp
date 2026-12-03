@@ -1,5 +1,5 @@
 /* Reads and writes a player's gear columns and look bytes through the database cursor. */
-#include "game/Object_8008044C.h"
+#include "game/PlayerCursor.h"
 #include "game/DbCursor.h"
 #include "game/DbQuery.h"
 
@@ -12,7 +12,7 @@ static int _PlayerGear_aColumnTags[14] = {
     0x54434A50, 0x44454D50
 };
 
-extern "C" int PlayerDbReadGear(Object_8008044C *object, PlayerGear_t *info)
+extern "C" int PlayerDbReadGear(PlayerCursor *object, PlayerGear_t *info)
 {
     DbColumnValue columns[15];
     DbColumnValue *list = columns;
@@ -38,7 +38,7 @@ extern "C" int PlayerDbReadGear(Object_8008044C *object, PlayerGear_t *info)
     return result;
 }
 
-static inline void _PlayerGearWriteColumns(Object_8008044C *object, DbColumnValue *list)
+static inline void _PlayerGearWriteColumns(PlayerCursor *object, DbColumnValue *list)
 {
     DbExpression expression;
     DbQueryResult result;
@@ -54,7 +54,7 @@ static inline void _PlayerGearWriteColumns(Object_8008044C *object, DbColumnValu
     TDbQrySetFirstRow(object->mUnknown4, tables, &expression, list, &result, 0);
 }
 
-extern "C" void PlayerDbWriteGear(Object_8008044C *object, PlayerGear_t *info)
+extern "C" void PlayerDbWriteGear(PlayerCursor *object, PlayerGear_t *info)
 {
     DbColumnValue columns[15];
     for (int i = 0; i < 14; ++i) {

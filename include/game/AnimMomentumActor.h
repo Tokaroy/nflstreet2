@@ -11,11 +11,11 @@ struct AnimMomentumActor_t {
     char mUnknown10[320];
     int mUnknown150;
     char mUnknown154[84];
-    Pair_802270A4 mUnknown1A8;
+    Vec2_t mUnknown1A8;
     char mUnknown1B0[20];
     float mUnknown1C4;
     char mUnknown1C8[8];
-    Pair_802270A4 mUnknown1D0;
+    Vec2_t mUnknown1D0;
     char mUnknown1D8[308];
     void *mpUnknown30C;
     char mUnknown310[8];

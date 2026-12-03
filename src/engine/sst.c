@@ -57,12 +57,15 @@ void SNDSTRMI_service(void);
 
 void iSNDserveraddclient(void (*client)(void));
 
+namespace Snd {
+extern const unsigned char gAzimuthFoldDownLut[][6][6];
+extern unsigned char gAzimuthSpacingsLut[][6];
+}
+
 extern "C" {
 void *STREAM_create(int numRequests, int a, int b, void *memory, int size);
 int STREAM_buffersize(void *tap);
 int SNDSTRM_setgreedylevel(int stream, int level);
-extern const unsigned char lbl_802C1F68[][6][6];
-extern unsigned char lbl_802C1FF8[][6];
 int SNDPKTPLAY_start(int index, void *format, void *attr, void *opts);
 int SNDCTRL_filteradd(int handle, void *desc);
 int STREAM_state(void *tap);
@@ -122,28 +125,28 @@ void SNDSTRMI_startstream(SndStreamChannel_t *channel)
     voice = SNDVOICEI_get(channel->mVoice);
     for (i = 0; i < channel->mFormat.mChannels; i++) {
         int j = 0;
-        int index = lbl_803A6C24.m1CC[voice].m4[i];
+        int index = sndgs.m1CC[voice].m4[i];
         SndStreamSpeaker_t *speaker =
             &channel->mSpeakers[SNDSTRMIchannelspeaker[channel->mFormat.mChannels - 1][i]];
-        Record_803A6DF0 *dst = &lbl_803A6C24.m1CC[index];
+        CHANPUB *dst = &sndgs.m1CC[index];
         float vol;
 
-        for (; j < lbl_8030002C; j++) {
+        for (; j < Snd::gMaxFxBuses; j++) {
             dst->m64[j] = channel->mpFxLevels[j];
             SNDfxlevel(channel->mVoice, j, (int)(dst->m64[j] * 127.0f));
         }
         vol = speaker->mVolume;
         dst->m38 = vol;
-        dst->m48 = vol * lbl_80300028;
+        dst->m48 = vol * Snd::gMasterVol;
         SndHalSetVol(index);
     }
     if (channel->mPanned == 0) {
-        const unsigned char *pans = lbl_802C1F68[lbl_803A772C][channel->mFormat.mChannels - 1];
-        const unsigned char *offsets = lbl_802C1FF8[channel->mFormat.mChannels - 1];
+        const unsigned char *pans = Snd::gAzimuthFoldDownLut[Snd::gFoldDownTarget][channel->mFormat.mChannels - 1];
+        const unsigned char *offsets = Snd::gAzimuthSpacingsLut[channel->mFormat.mChannels - 1];
 
         for (i = 0; i < channel->mFormat.mChannels; i++) {
-            int index = lbl_803A6C24.m1CC[voice].m4[i];
-            Record_803A6DF0 *dst = &lbl_803A6C24.m1CC[index];
+            int index = sndgs.m1CC[voice].m4[i];
+            CHANPUB *dst = &sndgs.m1CC[index];
             SndStreamSpeaker_t *speaker =
                 &channel->mSpeakers[SNDSTRMIchannelspeaker[channel->mFormat.mChannels - 1][i]];
             int pan;
@@ -194,7 +197,7 @@ int SNDSTRMI_destroyall(void)
 {
     int i;
 
-    for (i = 0; i < lbl_803A6C24.m1C.m22; i++) {
+    for (i = 0; i < sndgs.m1C.m22; i++) {
         SNDSTRM_destroy(i);
     }
     return 0;
@@ -202,7 +205,7 @@ int SNDSTRMI_destroyall(void)
 
 SndStreamChannel_t *SNDSTRMI_getstreamptr(int index)
 {
-    if (index >= lbl_803A6C24.m1C.m22 || index < 0) {
+    if (index >= sndgs.m1C.m22 || index < 0) {
         return 0;
     }
     return sndss[index];
@@ -293,8 +296,8 @@ int SNDSTRMI_parseheader(int stream, SndStreamChunk_t *chunk)
         channel->mQueueAttr.mDataBlocks[i] = 0;
         channel->mQueueAttr.mDataBlockSizes[i] = 0;
         i++;
-        for (j = 0; j < lbl_803A6C24.mBankUserDataCallbackCount; j++) {
-            lbl_803A6C24.mBankUserDataCallbacks[j](&message);
+        for (j = 0; j < sndgs.mBankUserDataCallbackCount; j++) {
+            sndgs.mBankUserDataCallbacks[j](&message);
         }
     }
     STREAM_release(channel->mpTap, chunk);
@@ -409,7 +412,7 @@ void SNDSTRMI_service(void)
     int more;
 
     SNDSYS_entercritical();
-    for (stream = 0; stream < lbl_803A6C24.m1C.m22; stream++) {
+    for (stream = 0; stream < sndgs.m1C.m22; stream++) {
         channel = sndss[stream];
         if (channel == 0 || channel->mRequests.mCount == 0) {
             continue;
@@ -452,7 +455,7 @@ int SNDSTRMI_numcreated(void)
     int count = 0;
     int i;
 
-    for (i = 0; i < lbl_803A6C24.m1C.m22; i++) {
+    for (i = 0; i < sndgs.m1C.m22; i++) {
         if (sndss[i] != 0) {
             count++;
         }
@@ -477,7 +480,7 @@ int SNDSTRMI_create(void *opts, int numRequests, int numPackets, void *memory, i
     int remaining;
 
     SNDSYS_entercritical();
-    for (; i < lbl_803A6C24.m1C.m22; i++) {
+    for (; i < sndgs.m1C.m22; i++) {
         if (sndss[i] == 0) {
             goto found;
         }
@@ -488,9 +491,9 @@ int SNDSTRMI_create(void *opts, int numRequests, int numPackets, void *memory, i
 found:
     channel = (SndStreamChannel_t *)memory;
     fxlevels = (float *)(channel + 1);
-    memory = (unsigned char *)memory + sizeof(SndStreamChannel_t) + lbl_8030002C * sizeof(float);
+    memory = (unsigned char *)memory + sizeof(SndStreamChannel_t) + Snd::gMaxFxBuses * sizeof(float);
     remaining = size - sizeof(SndStreamChannel_t);
-    size = remaining - lbl_8030002C * sizeof(float);
+    size = remaining - Snd::gMaxFxBuses * sizeof(float);
     id = i;
     memset(channel, 0, sizeof(SndStreamChannel_t));
     requests = (SndStreamRequest_t *)memory;
@@ -530,7 +533,7 @@ found:
     channel->mVoice = -1;
     *(SndPlayOpts_t *)channel->unk_0xEC = *(SndPlayOpts_t *)opts;
     channel->mpFxLevels = fxlevels;
-    for (i = 0; i < lbl_8030002C; i++) {
+    for (i = 0; i < Snd::gMaxFxBuses; i++) {
         channel->mpFxLevels[i] = (signed char)((SndPlayOpts_t *)channel->unk_0xEC)->m5 * (1.0f / 127.0f);
     }
     vol = (signed char)((SndPlayOpts_t *)opts)->m0 * (1.0f / 127.0f);
@@ -545,7 +548,7 @@ found:
     channel->mPanned = 1;
     if (SNDSTRMI_numcreated() == 0) {
         iSNDserveraddclient(SNDSTRMI_service);
-        lbl_803A6C24.m1C8 = (void (*)(void))SNDSTRMI_destroyall;
+        sndgs.m1C8 = (void (*)(void))SNDSTRMI_destroyall;
     }
     sndss[id] = channel;
     if (shared == 0) {
@@ -617,7 +620,7 @@ int SNDSTRM_destroy(int stream)
     Snd::StreamRemoveFaders(channel);
     if (SNDSTRMI_numcreated() == 1) {
         iSNDserverremoveclient(SNDSTRMI_service);
-        lbl_803A6C24.m1C8 = 0;
+        sndgs.m1C8 = 0;
     }
     SNDPKTPLAY_destroy(channel->mBuffer);
     tap = channel->mpTap;

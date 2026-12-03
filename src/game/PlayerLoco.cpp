@@ -8,7 +8,7 @@
 #include "game/PlyrInfo.h"
 #include "game/AnimMomentumActor.h"
 #include "game/LocoBlendSet.h"
-#include "game/Object_801BBD5C.h"
+#include "game/AnimFileStateData.h"
 #include "game/AnimFileStateAnimList.h"
 #include "game/Ball.h"
 #include "game/AnimChanStartAnim.h"
@@ -25,11 +25,11 @@ void AnimMomentumInit(AnimMomentum_t *p, AnimMomentumActor_t *pOther, int entry)
 void AnimMomentumUpdate(AnimMomentum_t *p, AnimMomentumActor_t *pOther);
 void PlyrHandSetPoseByKey(PlyrInfo_t *p, int a, int b, int c);
 int PreSnapIsReady(void *p);
-int PlayerLocoFindSampleIndex(Object_801BBD5C *pObject, float value);
+int PlayerLocoFindSampleIndex(AnimFileStateData_t *pObject, float value);
 float PlayerLocoUpdateBlendWeights(int index, AnimStStateData_t *pBlock, LocoBlendSet_t *pObject, AnimChannel_t *pEntries,
                   float value);
 int PlayerActionAnimIsPassReady(PlyrInfo_t *p);
-Object_801BBD5C *AnimFileGetStateData(unsigned short a, unsigned short b);
+AnimFileStateData_t *AnimFileGetStateData(unsigned short a, unsigned short b);
 void AnimSeqSetDuration(AnimSeq_t *p, float value);
 int MathArcTan2(float y, float x);
 int MathAngleDiff(int a, int b);
@@ -162,7 +162,7 @@ extern "C" int PlayerLocoSelectBlendSet(PlyrInfo_t *p, AnimStStateData_t *pBlock
 {
     unsigned char id = 0;
     int changed = 0;
-    Object_801BBD5C *pObject = 0;
+    AnimFileStateData_t *pObject = 0;
     float t = p->mMotion.mUnknown28;
 
     if (t == 0.0f) {
@@ -170,14 +170,14 @@ extern "C" int PlayerLocoSelectBlendSet(PlyrInfo_t *p, AnimStStateData_t *pBlock
         id = pBlock->mUnknown20.mUnknown17;
         *pKind = 6;
     } else if (p->mMotion.mUnknown52 < 0.0f) {
-        Object_801BBD5C *pCandidate = pBlock->mpUnknown14;
+        AnimFileStateData_t *pCandidate = pBlock->mpUnknown14;
         if (t >= pCandidate->mUnknown12 && t <= pCandidate->mUnknown16) {
             pObject = pCandidate;
             id = pBlock->mUnknown38;
             *pKind = 6;
         }
     } else if (p->mMotion.mUnknown52 == 0.0f && p->mUnknown528.mUnknown14 == 10) {
-        Object_801BBD5C *pCandidate = pBlock->mpUnknown18;
+        AnimFileStateData_t *pCandidate = pBlock->mpUnknown18;
         if (t >= pCandidate->mUnknown12 && t <= pCandidate->mUnknown16) {
             pObject = pCandidate;
             id = pBlock->mUnknown39;
@@ -203,7 +203,7 @@ extern "C" int PlayerLocoSelectBlendSet(PlyrInfo_t *p, AnimStStateData_t *pBlock
     return changed;
 }
 
-extern "C" int PlayerLocoGetBlendIndex(PlyrInfo_t *p, Object_801BBD5C *pObject)
+extern "C" int PlayerLocoGetBlendIndex(PlyrInfo_t *p, AnimFileStateData_t *pObject)
 {
     float value = p->mMotion.mUnknown28;
 
@@ -245,9 +245,9 @@ extern "C" int PlayerLocoIsEngaged(PlyrInfo_t *p, int a)
                 } else {
                     PlyrInfo_t *pOther = PlyrRefGetPlayer(&pBlock->mUnknown4);
                     if (pOther) {
-                        Pair_802270A4 delta;
+                        Vec2_t delta;
                         Vec2Sub(&delta, &pOther->mMotion, &p->mMotion);
-                        if (MathAngleDiff(MathArcTan2(delta.mUnknown4, delta.mUnknown0), p->mMotion.mFacing) <= 0x1FFFFF
+                        if (MathAngleDiff(MathArcTan2(delta.mY, delta.mX), p->mMotion.mFacing) <= 0x1FFFFF
                             && Vec2Magnitude(&delta) < 4.5f) {
                             result = 1;
                         }

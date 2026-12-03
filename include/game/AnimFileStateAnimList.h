@@ -1,7 +1,7 @@
 #ifndef GAME_ANIMFILESTATEANIMLIST_H
 #define GAME_ANIMFILESTATEANIMLIST_H
 
-#include "game/Object_801BBD5C.h"
+#include "game/AnimFileStateData.h"
 #include "game/PlyrInfo.h"
 
 /* Record an entry of AnimFileStateAnimList_t points to. Only the accessed bytes are

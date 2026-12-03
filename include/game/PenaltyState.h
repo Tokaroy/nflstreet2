@@ -1,13 +1,13 @@
 #ifndef GAME_PENALTYSTATE_H
 #define GAME_PENALTYSTATE_H
 
-#include "game/Entry_800B206C.h"
+#include "game/PenaltyEvent.h"
 
 /* The 96 bytes after the first word of PenaltyState_t, compared by
    _PenaltyCallCompare. */
 struct PenaltySyncData_t {
-    Entry_800B206C mUnknown0[1];
-    Entry_800B206C mUnknown24[1];
+    PenaltyEvent_t mUnknown0[1];
+    PenaltyEvent_t mUnknown24[1];
     float mUnknown48;
     short mUnknown4C;
     unsigned char mUnknown4E[12];

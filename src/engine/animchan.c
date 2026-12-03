@@ -95,8 +95,8 @@ int AnimChanStartAnimPerState(AnimHeader_t *pList, AnimChannel_t *pChannels, int
             pChannels[index].mUnknownA = stateRef;
         pChannels[index].mUnknownC = pList->mUnknown8;
         pChannels[index].mUnknown1C = 0;
-        pChannels[index].mUnknown24.mUnknown4 = 0.0f;
-        pChannels[index].mUnknown24.mUnknown0 = 0.0f;
+        pChannels[index].mUnknown24.mY = 0.0f;
+        pChannels[index].mUnknown24.mX = 0.0f;
         pChannels[index].mUnknown2C = 1.0f;
         pChannels[index].mUnknown20 = 0x01000000;
         pChannels[index].mUnknown48 = 0.0f;

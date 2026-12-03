@@ -561,7 +561,7 @@ extern "C" void PreGameIntroUpdatePlayback(void)
 extern "C" void PreGameIntroFillScenePlayers(int index, int value)
 {
     int sides[4];
-    Object_8008044C reader;
+    PlayerCursor reader;
     AnmsSeqBank_t *pActor = AnmsGetScript(value, _PreGame_pState->mUnknown14);
     unsigned int i;
 

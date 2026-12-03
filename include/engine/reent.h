@@ -1,5 +1,5 @@
-#ifndef ENGINE_REENT_802622DC_H
-#define ENGINE_REENT_802622DC_H
+#ifndef ENGINE_REENT_H
+#define ENGINE_REENT_H
 
 /* C library reentrancy state: the standard streams, locale name, random seed and exit
    registrations that vprintf.c, atexit.c, vfprintf.c and mbtowc_r.c reach through the
@@ -23,7 +23,7 @@ typedef struct RuntimeExitBlock_t
   void (*mCallbacks[32]) (void);
 } RuntimeExitBlock_t;
 
-typedef struct Reent_802622DC
+typedef struct _reent
 {
   int mUnknown0;
   RuntimeFile_t *mStdin;
@@ -39,8 +39,8 @@ typedef struct Reent_802622DC
   RuntimeExitBlock_t mEmbeddedExitBlock;
   char mUnknown1D4[16];
   RuntimeFile_t mFiles[3];
-} Reent_802622DC;
+} _reent;
 
-extern Reent_802622DC *_impure_ptr;
+extern _reent *_impure_ptr;
 
 #endif

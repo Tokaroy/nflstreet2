@@ -10,7 +10,7 @@
 #include "game/StoryEvents.h"
 #include "game/MiniGameC.h"
 #include "game/PlyrInfo.h"
-#include "game/Object_8008044C.h"
+#include "game/PlayerCursor.h"
 #include "game/DepthChart.h"
 #include "game/AutoDepth.h"
 #include "game/StevTable.h"
@@ -94,10 +94,10 @@ void PortDbSetControlledPlayer(int pad, int id);
 void SndgMusicWaitForStart(int frames);
 void GameInfoSet(int index, int value);
 int GameInfoGet(int index);
-int PlayerDbGetPrty(Object_8008044C *pObject);
-int PlayerDbGetPbpo(Object_8008044C *pObject);
-unsigned int PlayerDbGetRating(Object_8008044C *pObject, int index);
-void PlayerDbSetRating(Object_8008044C *pObject, int index, int value);
+int PlayerDbGetPrty(PlayerCursor *pObject);
+int PlayerDbGetPbpo(PlayerCursor *pObject);
+unsigned int PlayerDbGetRating(PlayerCursor *pObject, int index);
+void PlayerDbSetRating(PlayerCursor *pObject, int index, int value);
 void TeamDbSetPlayersTgti(int id);
 int TeamDbCreate(int type, int logo, const char *pName);
 void TeamDbCreatePlayers(int a, int *pIds, int *pCounts, int count, int *pOut, int total);
@@ -168,7 +168,7 @@ int MsgGameGetSetupState(void);
 int ScrmGetWinner(void);
 }
 
-Object_8008044C _StoryEvents_PlayerCursor;
+PlayerCursor _StoryEvents_PlayerCursor;
 DbCursor _StoryEvents_UserStats;
 StevRow_t _StoryEvents_EventRow;
 extern MiniGameSettings_t gMiniGameJumpBall;
@@ -183,7 +183,7 @@ int _StoryEvents_iResumeState = 2;
 int _StoryEvents_iResumeScreen = 4;
 int _StoryEvents_bFirstEventDone = 0;
 StevRow_t *_StoryEvents_pEvent = 0;
-Object_8008044C *_StoryEvents_pPlayerCursor = 0;
+PlayerCursor *_StoryEvents_pPlayerCursor = 0;
 DbCursor *_StoryEvents_pUserStats = 0;
 float _StoryEvents_fRatingScale = 0.0f;
 int _StoryEvents_iPlayerTable = -1;
@@ -207,7 +207,7 @@ int *StoryEventsGetLineup(int index);
 void StoryEventsSetRewardPenalty(int value);
 int StoryEventsIsNewStory(void);
 float StoryEventsGetRatingScale(void);
-void StoryEventsScalePlayerRatings(Object_8008044C *pObject, int id, float scale);
+void StoryEventsScalePlayerRatings(PlayerCursor *pObject, int id, float scale);
 int StoryEventsPlaceSpecialPlayers(StevRow_t *pRow, int *pList);
 void StoryEventsSetLineup(int index, int *pList);
 
@@ -474,7 +474,7 @@ void StoryEventsCopyIds(int *pDest, int *pSource, int count)
     memcpy(pDest, pSource, count * 4);
 }
 
-void StoryEventsTeamSetupStub(int group, int *pIds, int count, Object_8008044C *pObject, int a)
+void StoryEventsTeamSetupStub(int group, int *pIds, int count, PlayerCursor *pObject, int a)
 {
 }
 
@@ -1246,7 +1246,7 @@ float StoryEventsGetRatingScale(void)
     return scale;
 }
 
-void StoryEventsScalePlayerRatings(Object_8008044C *pObject, int id, float scale)
+void StoryEventsScalePlayerRatings(PlayerCursor *pObject, int id, float scale)
 {
     int found = PlayerDbSeekId(pObject, id, 0);
     int type = PlayerDbGetPrty(pObject);
@@ -1456,7 +1456,7 @@ void StoryEventsBuildPickupTables(int *pFirst, int *pSecond)
         ids[n++] = pFirst[i];
     }
     {
-        Object_8008044C object;
+        PlayerCursor object;
         int found = 0;
         PlayerCursorOpen(&object, 0, 0x54415453);
         for (i = 0; i <= 12; i++) {
@@ -1485,13 +1485,13 @@ void StoryEventsBuildPickupTables(int *pFirst, int *pSecond)
         }
         DbCursorOpen(&cursor, _StoryEvents_iPlayerTable, 0x44494750, 0, 0, 0x54415453);
         for (i = 1; i <= 6; i++) {
-            if (PlayerDbSeekId((Object_8008044C *)&cursor, pSecond[i], 0)) {
-                PlayerDbSetPickedFlag((Object_8008044C *)&cursor, secondSide, 1);
+            if (PlayerDbSeekId((PlayerCursor *)&cursor, pSecond[i], 0)) {
+                PlayerDbSetPickedFlag((PlayerCursor *)&cursor, secondSide, 1);
             }
         }
         for (i = 0; i <= 6; i++) {
-            if (PlayerDbSeekId((Object_8008044C *)&cursor, pFirst[i], 0)) {
-                PlayerDbSetPickedFlag((Object_8008044C *)&cursor, firstSide, 1);
+            if (PlayerDbSeekId((PlayerCursor *)&cursor, pFirst[i], 0)) {
+                PlayerDbSetPickedFlag((PlayerCursor *)&cursor, firstSide, 1);
             }
         }
         DbCursorClose(&cursor);
@@ -1586,7 +1586,7 @@ int StoryEventsIsWonPickupEvent(void)
     return 0;
 }
 
-void StoryEventsCallTeamSetupStub(int group, int *pIds, int count, Object_8008044C *pObject)
+void StoryEventsCallTeamSetupStub(int group, int *pIds, int count, PlayerCursor *pObject)
 {
     StoryEventsTeamSetupStub(group, pIds, count, pObject, 0);
 }

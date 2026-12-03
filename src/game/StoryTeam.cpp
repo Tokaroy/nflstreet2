@@ -5,7 +5,7 @@
    deletes its players. */
 #include "game/FaceFeatures.h"
 #include "game/FMCAPPORT.h"
-#include "game/Object_8008044C.h"
+#include "game/PlayerCursor.h"
 #include "engine/dbmanager.h"
 #include "game/DbQueryTable.h"
 #include "game/StoryTeam.h"
@@ -197,7 +197,7 @@ int UserProfileGetSelected(unsigned char index);
 int StoryTestIndexedFlag(int index, int n);
 int TDbTblGetCount(int handle, int table, DbFilter *pFilter, unsigned short *pCount);
 int DbCursorGetValue(DbCursor *pObject, int key);
-void PlayerDbSetRating(Object_8008044C *pObject, int index, int value);
+void PlayerDbSetRating(PlayerCursor *pObject, int index, int value);
 int DbUserGetCurrent(void);
 int DbUserFindIndex(int a);
 void StorySetNew(int index, int value);
@@ -207,19 +207,19 @@ void PlayerNamesOpen(void);
 void PlayerNamesClose(void);
 int PlayerCreateStory(int a, int b);
 int DbUtilRandomRange(unsigned int low, unsigned int high);
-int PlayerDbGetHairStyle(Object_8008044C *pObject);
-int PlayerDbGetPlht(Object_8008044C *pObject);
-int PlayerDbGetSkinTone(Object_8008044C *pObject);
-int PlayerDbGetFaceId(Object_8008044C *pObject);
-int PlayerDbGetEyebrows(Object_8008044C *pObject);
-int PlayerDbGetPlex(Object_8008044C *pObject);
-int PlayerDbGetHairColor(Object_8008044C *pObject);
-int PlayerDbGetFacialHairColor(Object_8008044C *pObject);
+int PlayerDbGetHairStyle(PlayerCursor *pObject);
+int PlayerDbGetPlht(PlayerCursor *pObject);
+int PlayerDbGetSkinTone(PlayerCursor *pObject);
+int PlayerDbGetFaceId(PlayerCursor *pObject);
+int PlayerDbGetEyebrows(PlayerCursor *pObject);
+int PlayerDbGetPlex(PlayerCursor *pObject);
+int PlayerDbGetHairColor(PlayerCursor *pObject);
+int PlayerDbGetFacialHairColor(PlayerCursor *pObject);
 void PlaModelGetHairStyleModels(int a, int b, int c, int *pResult);
 int PlaTexCacheGetCapFaceId(int a);
 void PlaTexCacheGetHairTexture(int a, int *pId, int *pPalette);
 
-void StoryPlayerSetDefaults(Object_8008044C *pObject)
+void StoryPlayerSetDefaults(PlayerCursor *pObject)
 {
     for (int i = 0; i < 10; i++) {
         PlayerDbSetRating(pObject, _StoryTeam_aDefaultAttrs[i], 1);
@@ -234,7 +234,7 @@ extern char File_TemplateStr[];
 
 void StoryPlayerResetById(int id)
 {
-    Object_8008044C object;
+    PlayerCursor object;
     PlayerCursorOpen(&object, 0, 0x54415453);
     if (PlayerDbSeekId(&object, id, 0)) StoryPlayerSetDefaults(&object);
     PlayerCursorClose(&object);
@@ -286,7 +286,7 @@ void StoryTeamCreatePlayer(int index, int value)
     TDbCompilePerformOp(0, "use 'TATS' update 'YALP' set 'YTRP' = \x85 where 'DIGP' = \x85\n", 1, id);
     TDbCompilePerformOp(0, "use 'TATS' update 'YALP' set 'PXSP' = \x85 where 'DIGP' = \x85\n", 7, id);
 
-    Object_8008044C object;
+    PlayerCursor object;
     FaceFeatures_t block;
     FMCAPPORTValues values;
     FMCAPPORTText text60;
@@ -347,7 +347,7 @@ void CopyRdrcPlayersToTeam(int index, int team, int rumt)
         TDbCompilePerformOp(&result, "use 'TATS' update \x8c set 'DIGT' = \x82 and 'DIGP' = \x85\n", table, team, ids[i]);
         TDbCompilePerformOp(&result, "use 'TATS' insert into 'YALP' * select * from \x8c\n", table);
         TDbCompilePerformOp(0, "use 'TATS' update 'YALP' set 'PXSP' = \x85 where 'DIGP' = \x85\n", i, ids[i]);
-        Object_8008044C object;
+        PlayerCursor object;
         FaceFeatures_t block;
         FMCAPPORTValues values;
         FMCAPPORTText text60, text20;

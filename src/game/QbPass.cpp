@@ -76,7 +76,7 @@ int TutorialIsActive(void);
 float ScrmGetGoalLineY(void);
 void Vec2FromAngle(Vec2_t *, int, float);
 void PlyrRunLegEncode(PlyrStateMsg_t *, void *, void *);
-void PlyrStateQueuePush(int, State_80039F5C *, PlyrStateMsg_t *, PlyrInfo_t *);
+void PlyrStateQueuePush(int, PlyrStateQueueEntry_t *, PlyrStateMsg_t *, PlyrInfo_t *);
 void Vec2Sub(void *, void *, void *);
 int AssignPassPickStyleMove(PlyrInfo_t *);
 void PlyrBallReleaseStart(PlyrInfo_t *, int, int, int, int);

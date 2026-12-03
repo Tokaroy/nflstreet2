@@ -17,7 +17,7 @@ typedef struct BankVer_t {
     int m14[1];
 } BankVer_t;
 
-/* One entry of the bank table lbl_803A6C24.m1D0. */
+/* One entry of the bank table sndgs.m1D0. */
 typedef struct SndBankSlot_t {
     BankVer_t *m0;
     int m4;
@@ -25,7 +25,7 @@ typedef struct SndBankSlot_t {
     unsigned char unk_0x9[3];
 } SndBankSlot_t;
 
-/* One envelope stage of a voice record (Record_803A6DF0 +0x70): its length in ticks and target level. */
+/* One envelope stage of a voice record (CHANPUB +0x70): its length in ticks and target level. */
 typedef struct SndEnvStage_t {
     int m0;
     int m4;

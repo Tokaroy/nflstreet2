@@ -16,7 +16,7 @@ static SndBankAsyncMem_t sndbams;
 
 void SNDBANKI_asyncloadmemresolve(void)
 {
-    SndBankSlot_t *slot = &lbl_803A6C24.m1D0[sndbams.m2];
+    SndBankSlot_t *slot = &sndgs.m1D0[sndbams.m2];
     BankVer_t *bank = slot->m0;
     int count;
     int i;
@@ -40,7 +40,7 @@ void SNDBANKI_asyncloadmem100hz(void)
     SndBankAsyncMem_t *state = &sndbams;
 
     if (SNDPLATFORM_downloadcomplete(state->m4) != 0 || state->m4 <= 0) {
-        SndBankSlot_t *slot = &lbl_803A6C24.m1D0[state->m2];
+        SndBankSlot_t *slot = &sndgs.m1D0[state->m2];
         BankVer_t *bank = slot->m0;
         int size;
 
@@ -63,11 +63,11 @@ int SNDBANK_asyncloadmem(int *handle, BankVer_t *bank)
     int result = 0;
     SndBankSlot_t *slot;
 
-    lbl_803A6C24.m1C0 = SNDbankremove;
+    sndgs.m1C0 = SNDbankremove;
     SNDSYS_entercritical();
     *handle = SNDBANKI_alloc();
     sndbams.m2 = *handle;
-    slot = &lbl_803A6C24.m1D0[*handle];
+    slot = &sndgs.m1D0[*handle];
     slot->m0 = bank;
     slot->m4 = 0;
     if (bank->mC != 0) {

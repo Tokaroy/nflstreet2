@@ -3,7 +3,7 @@
    with the player's bonus added, kept within 1-99. */
 
 #include "game/DbCursor.h"
-#include "game/Object_8008044C.h"
+#include "game/PlayerCursor.h"
 
 extern "C" {
 void PlayerGearSumBonuses(PlayerGear_t *pInfo, short *pValues);
@@ -13,12 +13,12 @@ static int _PlayerDb_aRatingColumns[10] = {
     0x4B415450, 0x53535050, 0x4B4C4250, 0x564F4350, 0x54464450,
 };
 
-int PlayerDbGetRating(Object_8008044C *pObject, int index)
+int PlayerDbGetRating(PlayerCursor *pObject, int index)
 {
     return DbCursorGetInt(pObject, _PlayerDb_aRatingColumns[index]);
 }
 
-int PlayerDbGetBoostedRating(Object_8008044C *pObject, int index)
+int PlayerDbGetBoostedRating(PlayerCursor *pObject, int index)
 {
     unsigned int value = PlayerDbGetRating(pObject, index);
     short values[10];
@@ -30,12 +30,12 @@ int PlayerDbGetBoostedRating(Object_8008044C *pObject, int index)
     return value == 0 ? 1 : (value > 99 ? 99 : value);
 }
 
-void PlayerDbSetRating(Object_8008044C *pObject, int index, int value)
+void PlayerDbSetRating(PlayerCursor *pObject, int index, int value)
 {
     DbCursorSetInt(pObject, _PlayerDb_aRatingColumns[index], value);
 }
 
-void PlayerDbReadRatings(Object_8008044C *pObject, int *pValues)
+void PlayerDbReadRatings(PlayerCursor *pObject, int *pValues)
 {
     DbColumnValue columns[11];
     DbColumnValue *pColumns = columns;

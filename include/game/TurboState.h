@@ -1,8 +1,8 @@
-#ifndef GAME_BLOCK_800C9D6C_H
-#define GAME_BLOCK_800C9D6C_H
+#ifndef GAME_TURBOSTATE_H
+#define GAME_TURBOSTATE_H
 
-/* One of the five 24-byte entries per team of Block_800C9D6C. */
-struct Entry_800C9D6C {
+/* One of the five 24-byte entries per team of TurboState_t. */
+struct TurboSlot_t {
     int mRef;
     unsigned int mUnknown4;
     int mUnknown8;
@@ -14,15 +14,15 @@ struct Entry_800C9D6C {
 };
 
 /* Allocated through SyncStateRegister under the id 'turb' (TurboInit). */
-struct Block_800C9D6C {
+struct TurboState_t {
     int mRefs[3];
     unsigned int mCounts[2];
-    Entry_800C9D6C mEntries[2][5];
+    TurboSlot_t mEntries[2][5];
     unsigned char mUnknown104;
     unsigned char mUnknown105;
 };
 
 
-extern "C" Block_800C9D6C *TurboGetBlock(void);
+extern "C" TurboState_t *TurboGetBlock(void);
 
 #endif

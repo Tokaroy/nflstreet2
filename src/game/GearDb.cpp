@@ -8,7 +8,7 @@
 #include "game/TDbCompilePerformOp.h"
 #include "game/DbTableCursorInline.h"
 #include "game/DbCursor.h"
-#include "game/Object_8008044C.h"
+#include "game/PlayerCursor.h"
 #include "game/GearDb.h"
 #include "game/DbSortKey.h"
 
@@ -270,7 +270,7 @@ void GearDbUpgradeItem(int id)
             CreateTeamPlayerCursorOpen(&teams, index);
             if (DbCursorFirst(&teams)) {
                 do {
-                    PlayerDbReadGear((Object_8008044C *)&teams, &record);
+                    PlayerDbReadGear((PlayerCursor *)&teams, &record);
                     for (j = 0; j < 14; j++) {
                         int type = GearDbGetSlotType(j);
 
@@ -280,7 +280,7 @@ void GearDbUpgradeItem(int id)
                             }
                         }
                     }
-                    PlayerDbWriteGear((Object_8008044C *)&teams, &record);
+                    PlayerDbWriteGear((PlayerCursor *)&teams, &record);
                 } while (DbCursorNext(&teams));
             }
             CreateTeamPlayerCursorClose(&teams);

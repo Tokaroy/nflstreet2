@@ -14,7 +14,7 @@
 
 #include "engine/slinklst.h"
 
-#include "engine/cu_802714A8.h"
+#include "engine/sndgs.h"
 #include "engine/sndvoice.h"
 #include "engine/mtdecf.h"
 #include "engine/eaxadecf.h"
@@ -251,11 +251,14 @@ typedef struct Decoder_8027BA6C {
     unsigned char m38;
 } Decoder_8027BA6C;
 
+namespace Snd {
+extern int gFoldDownTarget;
+}
+
 extern "C" {
 
 extern SndPacketPlayers_t sndpps;
 extern unsigned char sndcents[];
-extern int lbl_803A772C;
 
 void *SNDMEMI_allocz(int size);
 void SNDMEMI_free(void *p);

@@ -5,7 +5,7 @@
 #include "game/State_800E4494.h"
 #include "game/StyleTracker.h"
 #include "engine/animchan.h"
-#include "game/Command_800CEE74.h"
+#include "game/PlyrContactCommand.h"
 #include "game/AnimStStateData.h"
 #include "game/PlyrCtrlInput.h"
 #include "game/LevelData.h"
@@ -13,7 +13,7 @@
 #include "game/PlyrInfo.h"
 #include "game/Object_800EA284.h"
 #include "game/ScrmPlayResult.h"
-#include "game/Query_800CE770.h"
+#include "game/PlyrContactQuery.h"
 #include "game/GameEventRecord.h"
 #include "game/Record_800DB60C.h"
 #include "game/AudmonEvent.h"
@@ -34,7 +34,7 @@
 #include "game/PlyrCtrlGetTeamPad.h"
 #include "game/AnimChanStartAnim.h"
 #include "game/AnimFileStateAnimList.h"
-#include "game/Record_800CE608.h"
+#include "game/PlyrContactRecord.h"
 #include "game/AnimMomentumActor.h"
 #include "engine/vec.h"
 #include "game/PreSnapPhase.h"
@@ -129,11 +129,11 @@ void PlyrStateQueueExitAndClear(int a, void *p, PlyrInfo_t *pObject);
 }
 
 extern "C" {
-void PlyrStateQueuePush(int a, State_80039F5C *pState, PlyrStateMsg_t *pMessage, PlyrInfo_t *p);
+void PlyrStateQueuePush(int a, PlyrStateQueueEntry_t *pState, PlyrStateMsg_t *pMessage, PlyrInfo_t *p);
 }
 
 extern "C" {
-void PlyrStateQueueReplaceHead(int a, State_80039F5C *pState, PlyrStateMsg_t *pMessage, PlyrInfo_t *p);
+void PlyrStateQueueReplaceHead(int a, PlyrStateQueueEntry_t *pState, PlyrStateMsg_t *pMessage, PlyrInfo_t *p);
 }
 
 extern "C" {
@@ -155,7 +155,7 @@ void AssignEngageSetMode(PlyrInfo_t *p, int a);
 }
 
 extern "C" {
-int AssignIsBlockBeforeRoute(State_80039F5C *pState);
+int AssignIsBlockBeforeRoute(PlyrStateQueueEntry_t *pState);
 }
 
 extern "C" {
@@ -530,7 +530,7 @@ PlyrInfo_t *AssignFindNearestInCone(PlyrInfo_t *p, int team, unsigned char a, un
 extern "C" float Vec2Magnitude(void *p);
 
 extern "C" {
-void PlyrStateQueuePush(int a, State_80039F5C *pState, PlyrStateMsg_t *message, PlyrInfo_t *p);
+void PlyrStateQueuePush(int a, PlyrStateQueueEntry_t *pState, PlyrStateMsg_t *message, PlyrInfo_t *p);
 }
 
 /* Player block at +336 as used by PlyrTackleEnter and PlyrTackleUpdate. */
@@ -1322,7 +1322,7 @@ extern "C" int PlyrEngageTryAnims(PlyrInfo_t *pOther, PlyrInfo_t *p, int *pList)
     int result = 0;
 
     if (BallFindHeldBy(pOther) == 0) {
-        Query_800CE770 query;
+        PlyrContactQuery_t query;
 
         PlyrContactQueryInit(&query);
         query.mpUnknown0 = pOther;
@@ -2093,7 +2093,7 @@ extern "C" void PlyrTackleStartAnim(PlyrInfo_t *p, Block_800E7588 *pBlock)
 
 extern "C" void PlyrTackleStartMove(PlyrInfo_t *p, Block_800E7588 *pBlock) {
     unsigned char saved = p->mUnknown1008.mUnknown0;
-    Command_800CEE74 command;
+    PlyrContactCommand_t command;
     int value;
     int unused;
     int flag;
@@ -3052,7 +3052,7 @@ extern "C" int CarrierMomentumEnter(PlyrInfo_t *p) {
     state->mUnknown16 = 0;
     PlayerActionAnimPitchInit(state->mUnknown20, p, ScrmGetTackler(), state->mUnknown4);
     PlyrResetAnimKeys(p);
-    State_80039F5C *pState = p->mpState;
+    PlyrStateQueueEntry_t *pState = p->mpState;
     if ((pState->mUnknown3[0] >> 4) > 1) {
         p->mUnknown1008.mUnknown0 = pState->mUnknown1;
         p->mUnknown1008.mUnknown1 = pState->mUnknown2;
@@ -3309,7 +3309,7 @@ extern "C" void PlyrContactHitWall(PlyrInfo_t *p) {
         }
     }
     int flag = p->mUnknown776 == 1;
-    Command_800CEE74 command;
+    PlyrContactCommand_t command;
     PlyrStateMsg_t message;
     int id;
     int kind;

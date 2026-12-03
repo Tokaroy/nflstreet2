@@ -10,7 +10,7 @@
 #include "game/FMCAPPORT.h"
 #include "game/PlyrObj.h"
 #include "game/DbCursor.h"
-#include "game/Object_8008044C.h"
+#include "game/PlayerCursor.h"
 #include "game/PlayerLook.h"
 #include "game/FEPlyrLoad.h"
 #include "game/EditMenu.h"
@@ -61,44 +61,44 @@ void HairListOpen(DbCursor *pObject);
 void HairListClose(DbCursor *pObject);
 void HairListGetName(DbCursor *pObject, char *pBuffer, int size);
 int HairListGetId(DbCursor *pObject);
-int PlayerDbGetId(Object_8008044C *pObject);
-int PlayerDbGetOriginalId(Object_8008044C *pObject);
-void PlayerDbGetFirstName(Object_8008044C *pObject, char *pBuffer, int size);
-void PlayerDbGetNickname(Object_8008044C *pObject, char *pBuffer, int size);
-int PlayerDbHasPlil(Object_8008044C *pObject);
-int PlayerDbGetPortraitId(Object_8008044C *pObject);
-int PlayerDbGetPlex(Object_8008044C *pObject);
-int PlayerDbGetPlht(Object_8008044C *pObject);
-int PlayerDbGetHairStyle(Object_8008044C *pObject);
-void PlayerDbSetPbpo(Object_8008044C *pObject, int value);
+int PlayerDbGetId(PlayerCursor *pObject);
+int PlayerDbGetOriginalId(PlayerCursor *pObject);
+void PlayerDbGetFirstName(PlayerCursor *pObject, char *pBuffer, int size);
+void PlayerDbGetNickname(PlayerCursor *pObject, char *pBuffer, int size);
+int PlayerDbHasPlil(PlayerCursor *pObject);
+int PlayerDbGetPortraitId(PlayerCursor *pObject);
+int PlayerDbGetPlex(PlayerCursor *pObject);
+int PlayerDbGetPlht(PlayerCursor *pObject);
+int PlayerDbGetHairStyle(PlayerCursor *pObject);
+void PlayerDbSetPbpo(PlayerCursor *pObject, int value);
 int PlayerDbGetPpsn(void *pObject);
 int PlayerDbGetSgt(void *pObject, int index);
 void PlayerDbSetPpsn(void *pObject, int value);
 void PlayerDbSetSgt(void *pObject, int index, int value);
-void PlayerDbSetHairStyle(Object_8008044C *pObject, int value);
-void PlayerDbSetPybt(Object_8008044C *pObject, int value);
-void PlayerDbSetSkinTone(Object_8008044C *pObject, int value);
-void PlayerDbSetPlex(Object_8008044C *pObject, int value);
-void PlayerDbSetHairColor(Object_8008044C *pObject, int value);
-int PlayerDbGetHairColor(Object_8008044C *pObject);
-void PlayerDbSetFacialHairColor(Object_8008044C *pObject, int value);
-int PlayerDbGetFacialHairColor(Object_8008044C *pObject);
-void PlayerDbSetWeight(Object_8008044C *pObject, int value);
-int PlayerDbGetWeight(Object_8008044C *pObject);
-void PlayerDbSetHeight(Object_8008044C *pObject, int value);
-int PlayerDbGetPhan(Object_8008044C *pObject);
-void PlayerDbSetPhan(Object_8008044C *pObject, int value);
-int PlayerDbGetPjen(Object_8008044C *pObject);
-void PlayerDbSetPjen(Object_8008044C *pObject, int value);
-int PlayerDbGetRating(Object_8008044C *pObject, int index);
-void PlayerDbSetRating(Object_8008044C *pObject, int index, int value);
-int PlayerDbGetSkinTone(Object_8008044C *pObject);
-void PlayerDbSetFirstName(Object_8008044C *pObject, char *pBuffer, int size);
-void PlayerDbSetLastName(Object_8008044C *pObject, char *pBuffer, int size);
-int PlayerDbGetFaceId(Object_8008044C *pObject);
-void PlayerDbSetFaceId(Object_8008044C *pObject, int value);
-int PlayerDbGetEyebrows(Object_8008044C *pObject);
-void PlayerDbSetEyebrows(Object_8008044C *pObject, int value);
+void PlayerDbSetHairStyle(PlayerCursor *pObject, int value);
+void PlayerDbSetPybt(PlayerCursor *pObject, int value);
+void PlayerDbSetSkinTone(PlayerCursor *pObject, int value);
+void PlayerDbSetPlex(PlayerCursor *pObject, int value);
+void PlayerDbSetHairColor(PlayerCursor *pObject, int value);
+int PlayerDbGetHairColor(PlayerCursor *pObject);
+void PlayerDbSetFacialHairColor(PlayerCursor *pObject, int value);
+int PlayerDbGetFacialHairColor(PlayerCursor *pObject);
+void PlayerDbSetWeight(PlayerCursor *pObject, int value);
+int PlayerDbGetWeight(PlayerCursor *pObject);
+void PlayerDbSetHeight(PlayerCursor *pObject, int value);
+int PlayerDbGetPhan(PlayerCursor *pObject);
+void PlayerDbSetPhan(PlayerCursor *pObject, int value);
+int PlayerDbGetPjen(PlayerCursor *pObject);
+void PlayerDbSetPjen(PlayerCursor *pObject, int value);
+int PlayerDbGetRating(PlayerCursor *pObject, int index);
+void PlayerDbSetRating(PlayerCursor *pObject, int index, int value);
+int PlayerDbGetSkinTone(PlayerCursor *pObject);
+void PlayerDbSetFirstName(PlayerCursor *pObject, char *pBuffer, int size);
+void PlayerDbSetLastName(PlayerCursor *pObject, char *pBuffer, int size);
+int PlayerDbGetFaceId(PlayerCursor *pObject);
+void PlayerDbSetFaceId(PlayerCursor *pObject, int value);
+int PlayerDbGetEyebrows(PlayerCursor *pObject);
+void PlayerDbSetEyebrows(PlayerCursor *pObject, int value);
 int StoreFindUnlockedRow(int table, DbCursor *pObject, int index, int *pResult);
 int StoreIsRowItemNew(int table, DbCursor *pObject);
 void StoreClearRowItemNew(int table, DbCursor *pObject);
@@ -111,7 +111,7 @@ int PlaTexCacheGetCapFaceId(int a);
 void PlaTexCacheGetHairTexture(int a, int *pId, int *pPalette);
 void FEMiscSetHelpText(const char *pText);
 DbCursor *EditMenuGetTeamCursor(void);
-Object_8008044C *EditMenuGetPlayerCursor(void);
+PlayerCursor *EditMenuGetPlayerCursor(void);
 void EditMenuSetHeading(const char *pText);
 void EditMenuSetItemName(const char *pText);
 void EditMenuSetName(char *pText);
@@ -670,7 +670,7 @@ static unsigned int _CreatePlayerFindValue(int value, int *pTable, unsigned int 
 
 static void _CreatePlayerQueuePortrait(int id)
 {
-    Object_8008044C object;
+    PlayerCursor object;
     FaceFeatures_t block;
     FMCAPPORTValues values;
     FMCAPPORTText text60;

@@ -3,7 +3,7 @@
    plays out the other games, and answers the bracket screen's messages. */
 
 #include "game/DbCursor.h"
-#include "game/Object_8008044C.h"
+#include "game/PlayerCursor.h"
 #include "game/EditMenu.h"
 #include "game/DepthChart.h"
 #include "game/StevTable.h"
@@ -93,7 +93,7 @@ int DbUserGetDb(int a);
 int DbUserGetCurrent(void);
 }
 
-Object_8008044C _StoryTournament_PlayerDb;
+PlayerCursor _StoryTournament_PlayerDb;
 DbCursor _StoryTournament_UserStats;
 DbCursor _StoryTournament_TeamCursor;
 StevRow_t _StoryTournament_EventRow;
@@ -101,7 +101,7 @@ StoryTournamentMatch_t _StoryTournament_Match;
 
 static unsigned char _StoryTournament_bEntered = 0;
 static StevRow_t *_StoryTournament_pEvent = 0;
-static Object_8008044C *_StoryTournament_pPlayerDb = 0;
+static PlayerCursor *_StoryTournament_pPlayerDb = 0;
 static DbCursor *_StoryTournament_pUserStats = 0;
 static StoryTournamentState_t _StoryTournament_State = {0, -1, 0, 0};
 
@@ -431,7 +431,7 @@ void StoryTournamentSetOptions(int value14, int value1)
     }
 }
 
-void StoryTournamentPlaceDrafted(int a, int *pList, int count, Object_8008044C *pObject)
+void StoryTournamentPlaceDrafted(int a, int *pList, int count, PlayerCursor *pObject)
 {
     int *pSlots = 0;
     int list;

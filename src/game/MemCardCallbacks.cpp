@@ -2,7 +2,7 @@
    comment, the save icon image from icons.dat, and the files and blocks a new save of each type
    needs. */
 #include <string.h>
-#include "game/Callees_801D57E0.h"
+#include "engine/memcardmgr.h"
 #include <string.h>
 #include "game/ResLoad.h"
 #include "engine/texfile.h"

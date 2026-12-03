@@ -518,7 +518,7 @@ void SNDDRV_DSPMixerUpdate(void)
                 if ((vpb->pb.mix.vDeltaAuxAS = (voice->m4A - voice->m48) / 320) != 0) {
                     mixerCtrl |= 0x100;
                 }
-                if (lbl_803A6C24.m1C.m23 == 4) {
+                if (sndgs.m1C.m23 == 4) {
                     mixerCtrl |= 0x4000;
                 }
                 vpb->pb.mixerCtrl = mixerCtrl;

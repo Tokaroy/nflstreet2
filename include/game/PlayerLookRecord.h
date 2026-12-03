@@ -2,7 +2,7 @@
 #define GAME_PLAYERLOOKRECORD_H
 
 #include "game/FaceFeatures.h"
-#include "game/Object_8008044C.h"
+#include "game/PlayerCursor.h"
 
 /* Element of _PlayerLook_aLooks (14 records of 0xC0 bytes). */
 struct PlayerLook_t {

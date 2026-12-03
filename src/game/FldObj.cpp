@@ -3,7 +3,7 @@
 #include "engine/viewport.h"
 #include "game/ResLoad.h"
 #include "engine/tmtexlib.h"
-#include "game/Object_80235588.h"
+#include "engine/modelobj.h"
 
 struct FldObjLayerTex_t {
     char mUnknown0[0x30];
@@ -17,7 +17,7 @@ struct FldObj_t {
     char mUnknown10[4];
     void *mpUnknown14;
     int mUnknown18[5];
-    Object_80235588 mUnknown2C[6];
+    ModelObj_t mUnknown2C[6];
     int mUnknown4AC[5];
     FldObjLayerTex_t mUnknown4C0[5];
 };
@@ -140,7 +140,7 @@ void FldObjRelease(FldObj_t *pObject)
 
 void FldObjDrawLayer(FldObj_t *pObject, int index, void *pPos, float scale)
 {
-    Object_80235588 *pSub = &pObject->mUnknown2C[index];
+    ModelObj_t *pSub = &pObject->mUnknown2C[index];
     int handle;
 
     if (pObject->mUnknown4AC[index] != 0 && _FldObj_aLayers[index].mUnknown19 != 0) {
@@ -163,7 +163,7 @@ void FldObjDrawLayer(FldObj_t *pObject, int index, void *pPos, float scale)
 
 void FldObjDrawShadowPass(FldObj_t *pObject, float scale, void *pPos)
 {
-    Object_80235588 *pSub = &pObject->mUnknown2C[5];
+    ModelObj_t *pSub = &pObject->mUnknown2C[5];
     int handle;
 
     if (pObject->mUnknown4AC[4] != 0 && _FldObj_aLayers[4].mUnknown19 != 0) {

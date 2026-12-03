@@ -14,15 +14,15 @@ typedef int (*DbOccpQueryFunc)(const char *pWhere, int b, unsigned long long ord
 extern int TDbTblFindUnusedId(int db, int *pTable);
 extern int TDbRegisterHandler(void *pCallback, int tag);
 extern int TDbUnregisterHandler(int tag);
-extern int TDbQryUpdateWithHandler(int db, TDbSQLTableRef_801FDC18 *pTables, TDbExpr_t *pWhere, int tag,
-                                   TDbCol_801F9718 *pCols, int id, void *pRes, int cb);
-extern int TDbQryUpdateExpr(int db, TDbSQLTableRef_801FDC18 *pTables, TDbExpr_t *pWhere,
+extern int TDbQryUpdateWithHandler(int db, TDbSQLTableRef_t *pTables, TDbExpr_t *pWhere, int tag,
+                                   TDbColLiteral_t *pCols, int id, void *pRes, int cb);
+extern int TDbQryUpdateExpr(int db, TDbSQLTableRef_t *pTables, TDbExpr_t *pWhere,
                             unsigned long long *pKeys, TDbExpr_t *pTerms, void *pRes, int cb);
 extern float floorf(float x);
 
 int DbOccpModuleInit(int db);
 void DbOccpModuleShutdown(void);
-void DbOccpUpdateHandler(TDbCol_801F9718 *pCols, int mode, unsigned char *pDone);
+void DbOccpUpdateHandler(TDbColLiteral_t *pCols, int mode, unsigned char *pDone);
 float DbOccpPasserRating(int att, int yds, int comp, int td, int ints);
 
 int _DbOccp_iHandlerTag = 0;
@@ -44,21 +44,21 @@ static inline unsigned long long _DbOccpKey(unsigned int table, unsigned int col
     return ((unsigned long long)table << 32) | col;
 }
 
-static inline void _DbOccpSetCol(TDbCol_801F9718 *pCol, int table, int col)
+static inline void _DbOccpSetCol(TDbColLiteral_t *pCol, int table, int col)
 {
-    pCol->mCol = col;
-    pCol->mUnk4 = table;
-    pCol->mUnk0 = 0;
+    pCol->mId = col;
+    pCol->mTableId = table;
+    pCol->mUnknown0 = 0;
 }
 
-static inline void _DbOccpSetColEnd(TDbCol_801F9718 *pCol)
+static inline void _DbOccpSetColEnd(TDbColLiteral_t *pCol)
 {
-    pCol->mCol = -1;
-    pCol->mUnk4 = -1;
-    pCol->mUnk0 = 0;
+    pCol->mId = -1;
+    pCol->mTableId = -1;
+    pCol->mUnknown0 = 0;
 }
 
-static inline void _DbOccpSetTable(TDbSQLTableRef_801FDC18 *pRef, unsigned int id, unsigned int join,
+static inline void _DbOccpSetTable(TDbSQLTableRef_t *pRef, unsigned int id, unsigned int join,
                                    TDbExpr_t *pExpr)
 {
     pRef->mExpr = pExpr;
@@ -143,7 +143,7 @@ void DbOccpModuleShutdown(void)
     _DbOccp_iHandlerTag = 0;
 }
 
-void DbOccpUpdateHandler(TDbCol_801F9718 *pCols, int mode, unsigned char *pDone)
+void DbOccpUpdateHandler(TDbColLiteral_t *pCols, int mode, unsigned char *pDone)
 {
     if (pCols == 0) {
         if (pDone != 0) {
@@ -151,16 +151,16 @@ void DbOccpUpdateHandler(TDbCol_801F9718 *pCols, int mode, unsigned char *pDone)
         }
         return;
     }
-    pCols[5].mUnk0 = DbOccpPasserRating(pCols[0].mUnk0, pCols[1].mUnk0, pCols[2].mUnk0, pCols[3].mUnk0, pCols[4].mUnk0) * 10.0f;
+    pCols[5].mUnknown0 = DbOccpPasserRating(pCols[0].mUnknown0, pCols[1].mUnknown0, pCols[2].mUnknown0, pCols[3].mUnknown0, pCols[4].mUnknown0) * 10.0f;
     if (mode == 2) {
-        pCols[6].mUnk0 = pCols[2].mUnk0 * 100 / pCols[0].mUnk0;
-        pCols[7].mUnk0 = (float)pCols[1].mUnk0 / (float)pCols[0].mUnk0 * 10.0f;
+        pCols[6].mUnknown0 = pCols[2].mUnknown0 * 100 / pCols[0].mUnknown0;
+        pCols[7].mUnknown0 = (float)pCols[1].mUnknown0 / (float)pCols[0].mUnknown0 * 10.0f;
     }
     *pDone = 1;
 }
 
 /* Discarded: the handler of the second statistics table, never registered. */
-static void _DbOccpUpdateTeamHandler(TDbCol_801F9718 *pCols, int mode, unsigned char *pDone)
+static void _DbOccpUpdateTeamHandler(TDbColLiteral_t *pCols, int mode, unsigned char *pDone)
 {
     int att;
     int plays;
@@ -172,21 +172,21 @@ static void _DbOccpUpdateTeamHandler(TDbCol_801F9718 *pCols, int mode, unsigned 
         return;
     }
     if (mode == 0) {
-        plays = pCols[1].mUnk0;
-        att = pCols[0].mUnk0;
-        pCols[20].mUnk0 = att + plays;
-        pCols[21].mUnk0 = pCols[3].mUnk0 ? (int)((float)pCols[2].mUnk0 / pCols[3].mUnk0 * 10.0f) : 0;
-        pCols[22].mUnk0 = pCols[5].mUnk0 ? (int)((float)pCols[4].mUnk0 / pCols[5].mUnk0 * 10.0f) : 0;
-        pCols[23].mUnk0 = att ? pCols[6].mUnk0 * 100 / att : 0;
-        pCols[24].mUnk0 = pCols[6].mUnk0 ? (int)((float)pCols[7].mUnk0 / pCols[6].mUnk0 * 10.0f) : 0;
-        pCols[25].mUnk0 = plays ? (int)((float)pCols[8].mUnk0 / plays * 10.0f) : 0;
-        pCols[26].mUnk0 = pCols[11].mUnk0
-                              ? (int)((float)(pCols[10].mUnk0 + pCols[9].mUnk0) / pCols[11].mUnk0 * 100.0f)
+        plays = pCols[1].mUnknown0;
+        att = pCols[0].mUnknown0;
+        pCols[20].mUnknown0 = att + plays;
+        pCols[21].mUnknown0 = pCols[3].mUnknown0 ? (int)((float)pCols[2].mUnknown0 / pCols[3].mUnknown0 * 10.0f) : 0;
+        pCols[22].mUnknown0 = pCols[5].mUnknown0 ? (int)((float)pCols[4].mUnknown0 / pCols[5].mUnknown0 * 10.0f) : 0;
+        pCols[23].mUnknown0 = att ? pCols[6].mUnknown0 * 100 / att : 0;
+        pCols[24].mUnknown0 = pCols[6].mUnknown0 ? (int)((float)pCols[7].mUnknown0 / pCols[6].mUnknown0 * 10.0f) : 0;
+        pCols[25].mUnknown0 = plays ? (int)((float)pCols[8].mUnknown0 / plays * 10.0f) : 0;
+        pCols[26].mUnknown0 = pCols[11].mUnknown0
+                              ? (int)((float)(pCols[10].mUnknown0 + pCols[9].mUnknown0) / pCols[11].mUnknown0 * 100.0f)
                               : 0;
-        pCols[27].mUnk0 = pCols[13].mUnk0 ? pCols[12].mUnk0 * 100 / pCols[13].mUnk0 : 0;
-        pCols[28].mUnk0 = pCols[15].mUnk0 ? pCols[114].mUnk0 * 100 / pCols[15].mUnk0 : 0;
-        pCols[29].mUnk0 = pCols[17].mUnk0 ? pCols[16].mUnk0 * 100 / pCols[17].mUnk0 : 0;
-        pCols[30].mUnk0 = pCols[18].mUnk0 - pCols[19].mUnk0;
+        pCols[27].mUnknown0 = pCols[13].mUnknown0 ? pCols[12].mUnknown0 * 100 / pCols[13].mUnknown0 : 0;
+        pCols[28].mUnknown0 = pCols[15].mUnknown0 ? pCols[114].mUnknown0 * 100 / pCols[15].mUnknown0 : 0;
+        pCols[29].mUnknown0 = pCols[17].mUnknown0 ? pCols[16].mUnknown0 * 100 / pCols[17].mUnknown0 : 0;
+        pCols[30].mUnknown0 = pCols[18].mUnknown0 - pCols[19].mUnknown0;
     }
     *pDone = 1;
 }
@@ -208,8 +208,8 @@ static inline void _DbOccpSetSubFloatP(TDbExpr_t *pExpr, int op, TDbExpr_t *pSub
 
 int DbOccpQueryPassing(const char *pWhere, int b, unsigned long long orderKey, int orderDir, struct QueryCursor *pCursor)
 {
-    TDbCol_801F9718 aCols[11];
-    TDbSQLTableRef_801FDC18 aTables[2];
+    TDbColLiteral_t aCols[11];
+    TDbSQLTableRef_t aTables[2];
     int table;
     int err;
 
@@ -252,7 +252,7 @@ int DbOccpQueryRushing(const char *pWhere, int b, unsigned long long orderKey, i
     TDbExpr_t aTerms[2];
     TDbExpr_t scale;
     TDbExpr_t ratio;
-    TDbSQLTableRef_801FDC18 aTables[2];
+    TDbSQLTableRef_t aTables[2];
     int table;
     int err;
 
@@ -292,7 +292,7 @@ int DbOccpQueryReceiving(const char *pWhere, int b, unsigned long long orderKey,
     TDbExpr_t ratio0;
     TDbExpr_t scale1;
     TDbExpr_t ratio1;
-    TDbSQLTableRef_801FDC18 aTables[2];
+    TDbSQLTableRef_t aTables[2];
     int table;
     int err;
 
@@ -356,7 +356,7 @@ int DbOccpQueryDefense(const char *pWhere, int b, unsigned long long orderKey, i
     TDbExpr_t aTerms[2];
     TDbExpr_t scale;
     TDbExpr_t ratio;
-    TDbSQLTableRef_801FDC18 aTables[2];
+    TDbSQLTableRef_t aTables[2];
     int table;
     int err;
 
@@ -398,7 +398,7 @@ int DbOccpQueryKicking(const char *pWhere, int b, unsigned long long orderKey, i
     TDbExpr_t aTerms[2];
     TDbExpr_t made0;
     TDbExpr_t made1;
-    TDbSQLTableRef_801FDC18 aTables[2];
+    TDbSQLTableRef_t aTables[2];
     int table;
     int err;
 
@@ -443,7 +443,7 @@ int DbOccpQueryPunting(const char *pWhere, int b, unsigned long long orderKey, i
     TDbExpr_t ratio0;
     TDbExpr_t scale1;
     TDbExpr_t ratio1;
-    TDbSQLTableRef_801FDC18 aTables[2];
+    TDbSQLTableRef_t aTables[2];
     int table;
     int err;
 
@@ -487,7 +487,7 @@ int DbOccpQueryReturns(const char *pWhere, int b, unsigned long long orderKey, i
     TDbExpr_t ratio0;
     TDbExpr_t scale1;
     TDbExpr_t ratio1;
-    TDbSQLTableRef_801FDC18 aTables[2];
+    TDbSQLTableRef_t aTables[2];
     int table;
     int err;
 

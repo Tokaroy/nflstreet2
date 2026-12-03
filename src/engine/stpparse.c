@@ -168,52 +168,52 @@ int SNDI_parsetimbre(char **cursor, SNDIPATCHHEADER *header)
     header->m1E = patchValues[0x23];
     header->m0 = patchValues[0x24];
     header->mUnknown1F = patchValues[0x25];
-    header->mUnknown2 = sampleValues[0x80 - 0x80];
+    header->m2 = sampleValues[0x80 - 0x80];
     header->m13 = sampleValues[0xA0 - 0x80];
     header->m56 = sampleValues[0x84 - 0x80];
     header->m58 = sampleValues[0x85 - 0x80];
     header->mLoopStart = sampleValues[0x86 - 0x80];
     header->m60 = sampleValues[0x87 - 0x80];
     header->m18 = sampleValues[0x8C - 0x80];
-    header->m64 = (int *)samplePayloads[0x8A - 0x80];
-    header->m68 = sampleValues[0x88 - 0x80];
+    header->m64 = (unsigned int *)samplePayloads[0x8A - 0x80];
+    header->mChannelOffsets[0] = sampleValues[0x88 - 0x80];
     azimuths[0] = sampleValues[0x9C - 0x80];
-    header->mOtherChannelOffsets[0] = sampleValues[0x89 - 0x80];
+    header->mChannelOffsets[1] = sampleValues[0x89 - 0x80];
     azimuths[1] = sampleValues[0x9D - 0x80];
     header->m3 = sampleValues[0x82 - 0x80];
-    header->mOtherChannelOffsets[1] = sampleValues[0x94 - 0x80];
+    header->mChannelOffsets[2] = sampleValues[0x94 - 0x80];
     azimuths[2] = sampleValues[0x9E - 0x80];
-    header->mOtherChannelOffsets[2] = sampleValues[0x95 - 0x80];
+    header->mChannelOffsets[3] = sampleValues[0x95 - 0x80];
     azimuths[3] = sampleValues[0x9F - 0x80];
-    header->mOtherChannelOffsets[3] = sampleValues[0xA2 - 0x80];
+    header->mChannelOffsets[4] = sampleValues[0xA2 - 0x80];
     azimuths[4] = sampleValues[0xA6 - 0x80];
-    header->mOtherChannelOffsets[4] = sampleValues[0xA3 - 0x80];
+    header->mChannelOffsets[5] = sampleValues[0xA3 - 0x80];
     azimuths[5] = sampleValues[0xA7 - 0x80];
     header->mAdpcmCoefficients[0] = samplePayloads[0x8F - 0x80];
     header->mAdpcmCoefficients[1] = samplePayloads[0x90 - 0x80];
-    header->mAdpcmLoopState[0] = (Loop_80273DF8 *)samplePayloads[0x8D - 0x80];
-    header->mAdpcmLoopState[1] = (Loop_80273DF8 *)samplePayloads[0x8E - 0x80];
+    header->mAdpcmLoopState[0] = (SndAdpcmLoop_t *)samplePayloads[0x8D - 0x80];
+    header->mAdpcmLoopState[1] = (SndAdpcmLoop_t *)samplePayloads[0x8E - 0x80];
     if (header->m3 > 2) {
         header->mAdpcmCoefficients[2] = samplePayloads[0x91 - 0x80];
-        header->mAdpcmLoopState[2] = (Loop_80273DF8 *)samplePayloads[0x8B - 0x80];
+        header->mAdpcmLoopState[2] = (SndAdpcmLoop_t *)samplePayloads[0x8B - 0x80];
     }
     if (header->m3 > 3) {
         header->mAdpcmCoefficients[3] = samplePayloads[0xAB - 0x80];
-        header->mAdpcmLoopState[3] = (Loop_80273DF8 *)samplePayloads[0xA8 - 0x80];
+        header->mAdpcmLoopState[3] = (SndAdpcmLoop_t *)samplePayloads[0xA8 - 0x80];
     }
     if (header->m3 > 4) {
         header->mAdpcmCoefficients[4] = samplePayloads[0xAC - 0x80];
-        header->mAdpcmLoopState[4] = (Loop_80273DF8 *)samplePayloads[0xA9 - 0x80];
+        header->mAdpcmLoopState[4] = (SndAdpcmLoop_t *)samplePayloads[0xA9 - 0x80];
     }
     if (header->m3 > 5) {
         header->mAdpcmCoefficients[5] = samplePayloads[0xAD - 0x80];
-        header->mAdpcmLoopState[5] = (Loop_80273DF8 *)samplePayloads[0xAA - 0x80];
+        header->mAdpcmLoopState[5] = (SndAdpcmLoop_t *)samplePayloads[0xAA - 0x80];
     }
     for (i = 0; i < header->m3; i++) {
-        if (lbl_803A772C == 1 && header->m3 == 2) {
+        if (Snd::gFoldDownTarget == 1 && header->m3 == 2) {
             azimuths[i] = 0;
         }
-        header->mBC[i] = lbl_803A6C24.m1D8[header->m3 - 1][i] + azimuths[i];
+        header->mBC[i] = sndgs.m1D8[header->m3 - 1][i] + azimuths[i];
     }
     *cursor = (char *)tag.m0;
     return more;

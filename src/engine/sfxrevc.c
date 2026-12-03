@@ -83,15 +83,15 @@ float *MIX_getwetbuffer(int index)
 
 void MIX_createFxglobals(void)
 {
-    int size = lbl_8030002C * sizeof(float *) + lbl_8030002C * sizeof(int) + lbl_8030002C * sizeof(float);
+    int size = Snd::gMaxFxBuses * sizeof(float *) + Snd::gMaxFxBuses * sizeof(int) + Snd::gMaxFxBuses * sizeof(float);
     float **buffer = (float **)SNDMEMI_allocz(size);
 
     sndfx.m0 = buffer;
-    sndmix.m14 = (int *)(buffer + lbl_8030002C);
-    sndmix.m100 = (float *)(sndmix.m14 + lbl_8030002C);
+    sndmix.m14 = (int *)(buffer + Snd::gMaxFxBuses);
+    sndmix.m100 = (float *)(sndmix.m14 + Snd::gMaxFxBuses);
     memset(buffer, 0, size);
-    fxBusesLinkList = (Node_803B4E20 **)SNDMEMI_allocz(lbl_8030002C * 4);
-    memset(fxBusesLinkList, 0, lbl_8030002C * 4);
+    fxBusesLinkList = (Node_803B4E20 **)SNDMEMI_allocz(Snd::gMaxFxBuses * 4);
+    memset(fxBusesLinkList, 0, Snd::gMaxFxBuses * 4);
     fxGlobalsCreated = 1;
 }
 
@@ -101,7 +101,7 @@ void MIX_destroyFxglobals(void)
 
     if (fxGlobalsCreated != 0) {
         SNDMEMI_free(sndfx.m0);
-        for (i = 0; i < lbl_8030002C; i++) {
+        for (i = 0; i < Snd::gMaxFxBuses; i++) {
             if (fxBusesLinkList[i] != 0) {
                 Node_803B4E20 *node = fxBusesLinkList[i];
 

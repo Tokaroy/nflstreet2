@@ -4,7 +4,7 @@
 /* The sound system options (ssysinit.c): the first 0xCC bytes of the sound state 0x803A6C24,
    read and written whole by SNDSYS_getopts and SNDSYS_setopts. */
 
-#include "engine/cu_802714A8.h"
+#include "engine/sndgs.h"
 
 /* The callbacks of the options (+0xB8): the allocator, the release function, the abort handler and
    the two function-profiler hooks (set by ssys.cpp). */

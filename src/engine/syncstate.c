@@ -16,7 +16,7 @@
 #include "engine/rand.h"
 #include "engine/MemAlloc.h"
 #include "game/SyncStateRegister.h"
-#include "game/Object_80235588.h"
+#include "engine/modelobj.h"
 #include "engine/list.h"
 #include "engine/llmemory.h"
 #include "engine/dslist.h"

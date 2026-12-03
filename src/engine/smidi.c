@@ -373,7 +373,7 @@ int SNDmidiinit(void)
         s->mState = 0;
     }
     SNDSYS_add100hzclient(SNDI_midiserver);
-    lbl_803A6C24.m1C4 = (void (*)(void))SNDmidirestore;
+    sndgs.m1C4 = (void (*)(void))SNDmidirestore;
     SNDSYS_leavecritical();
     return 0;
 }
@@ -383,7 +383,7 @@ int SNDmidirestore(void)
     SNDSYS_entercritical();
     SNDmidistopall();
     SNDSYS_remove100hzclient(SNDI_midiserver);
-    lbl_803A6C24.m1C4 = 0;
+    sndgs.m1C4 = 0;
     SNDSYS_leavecritical();
     return 0;
 }

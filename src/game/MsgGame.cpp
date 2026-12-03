@@ -5,7 +5,7 @@
 #include "game/FELoop.h"
 #include "game/InGame.h"
 #include "game/DbCursor.h"
-#include "game/Object_8008044C.h"
+#include "game/PlayerCursor.h"
 #include "game/EditMenu.h"
 #include "game/GameInfo.h"
 #include "game/MsgGame.h"
@@ -79,7 +79,7 @@ int GameModeTypeIsSpecial(void);
 void TeamDbOpenQuery(DbCursor *pObject, int a);
 int TeamDbGetType(DbCursor *pObject);
 int TeamDbGetTmur(DbCursor *pObject);
-int PlayerDbGetPortraitId(Object_8008044C *pObject);
+int PlayerDbGetPortraitId(PlayerCursor *pObject);
 void MsgMainMenuGoTo(int a);
 int MsgMainMenuAssignPads(void);
 void MsgPlayerSelectStart(int a, int b, int c);
@@ -692,7 +692,7 @@ void MsgGameGetPlayerStatus(int id, int *pStatus, int *pTeam)
 
 int MsgGameGetPlayerPortrait(int id)
 {
-    Object_8008044C cursor;
+    PlayerCursor cursor;
     int result = 0;
 
     if (FELoopIsMainFEActive()) {

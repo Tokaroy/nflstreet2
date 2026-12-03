@@ -8,7 +8,7 @@
 #include "game/DbCursor.h"
 #include "game/PlyrObj.h"
 #include "game/PlayerObjInit.h"
-#include "game/Object_8008044C.h"
+#include "game/PlayerCursor.h"
 #include "game/PlayerLookRecord.h"
 #include "game/GearDb.h"
 #include "game/PlayerLook.h"
@@ -135,22 +135,22 @@ void GearDbClose(DbCursor *pObject);
 int GearDbSeekTypeId(DbCursor *pCursor, int a, int b, int *pResult);
 int GearDbGetSlotType(int index);
 int GameInfoGet(int index);
-int PlayerDbGetTeamIndex(Object_8008044C *pObject);
-void PlayerDbGetNickname(Object_8008044C *pObject, char *pBuffer, int size);
-int PlayerDbGetPrty(Object_8008044C *pObject);
-int PlayerDbGetPlex(Object_8008044C *pObject);
-int PlayerDbGetPlht(Object_8008044C *pObject);
-int PlayerDbGetHairStyle(Object_8008044C *pObject);
-int PlayerDbGetPjen(Object_8008044C *pObject);
-void PlayerGearGetScaledBonuses(Object_8008044C *pObject, short *pValues);
-void PlayerDbReadHairColors(Object_8008044C *pObject, unsigned char *p);
+int PlayerDbGetTeamIndex(PlayerCursor *pObject);
+void PlayerDbGetNickname(PlayerCursor *pObject, char *pBuffer, int size);
+int PlayerDbGetPrty(PlayerCursor *pObject);
+int PlayerDbGetPlex(PlayerCursor *pObject);
+int PlayerDbGetPlht(PlayerCursor *pObject);
+int PlayerDbGetHairStyle(PlayerCursor *pObject);
+int PlayerDbGetPjen(PlayerCursor *pObject);
+void PlayerGearGetScaledBonuses(PlayerCursor *pObject, short *pValues);
+void PlayerDbReadHairColors(PlayerCursor *pObject, unsigned char *p);
 void PlayerGearColorsOpen(void);
 void PlayerGearColorsClose(void);
-int PlayerGearColorsRead(Object_8008044C *pObject, unsigned char *p);
-int PlayerDbGetSkinTone(Object_8008044C *pObject);
-int PlayerDbGetPickedFlag(Object_8008044C *pObject, int a);
-int PlayerDbGetFaceId(Object_8008044C *pObject);
-int PlayerDbGetEyebrows(Object_8008044C *pObject);
+int PlayerGearColorsRead(PlayerCursor *pObject, unsigned char *p);
+int PlayerDbGetSkinTone(PlayerCursor *pObject);
+int PlayerDbGetPickedFlag(PlayerCursor *pObject, int a);
+int PlayerDbGetFaceId(PlayerCursor *pObject);
+int PlayerDbGetEyebrows(PlayerCursor *pObject);
 void TeamDbGetColors(DbCursor *pObject, void *pBuffer);
 void ParticleTrailReset(ParticleTrailSet_t *pObject);
 void PlayerHeadGetHairModels(const char *pName, int b, int c, int d, PlayerHeadIds_t *pIds);
@@ -173,7 +173,7 @@ int ObjDelType(int a);
 void ObjSetListObjFunc(int handle, int a, int b, int (*pCallback)(PlyrObj_t *, int));
 }
 
-static Object_8008044C _PlayerLook_sPlayerCursor;
+static PlayerCursor _PlayerLook_sPlayerCursor;
 static DbCursor _PlayerLook_sGearCursor;
 static PlayerLook_t _PlayerLook_aLooks[14];
 static PlayerLookBonuses_t _PlayerLook_aBonuses[14];
@@ -723,7 +723,7 @@ extern "C" void PlayerLookSetLogo(int index, int value)
 
 extern "C" void PlayerLookLoadBonuses(int index, int unused, int id)
 {
-    Object_8008044C cursor;
+    PlayerCursor cursor;
     int i;
 
     PlayerCursorOpenDefault(&cursor, 0);
@@ -885,8 +885,8 @@ extern "C" void PlayerLookLoadForPlayer(unsigned int mode, int index, int unused
         DbCursor cursor;
 
         DbCursorOpen(&cursor, 0x59414C50, 0x44494750, 0, 0, 0x54415453);
-        if (PlayerDbSeekId((Object_8008044C *)&cursor, id, 0)) {
-            flag = PlayerDbGetPickedFlag((Object_8008044C *)&cursor, 1) == 0;
+        if (PlayerDbSeekId((PlayerCursor *)&cursor, id, 0)) {
+            flag = PlayerDbGetPickedFlag((PlayerCursor *)&cursor, 1) == 0;
         }
         DbCursorClose(&cursor);
     } else if ((FELoopIsMainFEActive() && (EditMenuIsOpen() || StoryPlayerScreenIsActive())) || !MiniGameGetType()) {

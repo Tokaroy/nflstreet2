@@ -34,7 +34,7 @@ extern "C" int TurboIsNearSlotted(PlyrInfo_t *p)
 
 extern "C" PlyrInfo_t *TurboFindReceiverTarget(void)
 {
-    State_8011F4EC *pRecord = AssignPlayInfoGetDefCoverData();
+    DefCoverData_t *pRecord = AssignPlayInfoGetDefCoverData();
     PlyrInfo_t *pResult = 0;
     int team = ScrmGetOffenseTeam();
     unsigned char i;
@@ -208,8 +208,8 @@ extern "C" int TurboFind(PlyrInfo_t *p, unsigned char *pOut, int second)
 
 extern "C" int _TurboCompare(void *p, void *q)
 {
-    Block_800C9D6C *pBlock = (Block_800C9D6C *)p;
-    Block_800C9D6C *pOther = (Block_800C9D6C *)q;
+    TurboState_t *pBlock = (TurboState_t *)p;
+    TurboState_t *pOther = (TurboState_t *)q;
     int result = 0;
     unsigned char i;
     unsigned char team;
@@ -232,26 +232,26 @@ extern "C" int _TurboCompare(void *p, void *q)
             }
         }
     } else {
-        result = Crc32Update(pBlock, sizeof(Block_800C9D6C), 0);
+        result = Crc32Update(pBlock, sizeof(TurboState_t), 0);
     }
     return result;
 }
 
 extern "C" int _TurboSave(void *p, void *pBuffer)
 {
-    *(Block_800C9D6C *)pBuffer = *(Block_800C9D6C *)p;
+    *(TurboState_t *)pBuffer = *(TurboState_t *)p;
     return 1;
 }
 
 extern "C" int _TurboLoad(void *p, void *pBuffer)
 {
-    *(Block_800C9D6C *)p = *(Block_800C9D6C *)pBuffer;
+    *(TurboState_t *)p = *(TurboState_t *)pBuffer;
     return 1;
 }
 
 extern "C" int _TurboGetSize(void *p)
 {
-    return sizeof(Block_800C9D6C);
+    return sizeof(TurboState_t);
 }
 
 extern "C" unsigned int TurboGetKindValue(PlyrInfo_t *p, int kind)
@@ -517,13 +517,13 @@ extern "C" float TurboGetMeterFraction(int team, int index)
 
 extern "C" void TurboInit(unsigned char a, unsigned char b)
 {
-    void *pHandle = SyncStateRegister(0, (void **)&_Turbo_pState, sizeof(Block_800C9D6C), 0, 0x74757262);
-    Block_800C9D6C *pBlock;
+    void *pHandle = SyncStateRegister(0, (void **)&_Turbo_pState, sizeof(TurboState_t), 0, 0x74757262);
+    TurboState_t *pBlock;
     unsigned char i;
 
     SyncStateSetCallbacks(pHandle, 0, 0, 0, _TurboCompare);
     SyncStateSetSaveCallbacks(pHandle, _TurboSave, _TurboGetSize, _TurboLoad);
-    pBlock = (Block_800C9D6C *)SyncStateGetData(pHandle);
+    pBlock = (TurboState_t *)SyncStateGetData(pHandle);
     pBlock->mCounts[0] = a;
     pBlock->mCounts[1] = b;
     pBlock->mUnknown104 = 0;
@@ -818,7 +818,7 @@ extern "C" int TurboTrySpend(PlyrInfo_t *p, int kind, int apply)
     return found;
 }
 
-extern "C" Block_800C9D6C *TurboGetBlock(void)
+extern "C" TurboState_t *TurboGetBlock(void)
 {
     return _Turbo_pState;
 }

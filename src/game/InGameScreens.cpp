@@ -13,7 +13,7 @@
 #include "game/GameClockGetTimerValue.h"
 #include "game/MiniGameC.h"
 #include "game/StyleTracker.h"
-#include "game/Object_8008044C.h"
+#include "game/PlayerCursor.h"
 #include "game/DbCursor.h"
 #include "game/PlyrInfo.h"
 #include "game/EditMenu.h"
@@ -2004,7 +2004,7 @@ struct Stats_8005A7EC {
 };
 struct Weight_8005A8D0 {int mTag;int mColumn;float mWeight;};
 struct Category_8005AB04 {char mName[20];unsigned char mEnabled;unsigned int mCount;int mIndices[2];};
-Object_8008044C _InGameScreens_LeaderCursor;
+PlayerCursor _InGameScreens_LeaderCursor;
 static Stats_8005A7EC _InGameScreens_aLeaderStats[2];
 static const Weight_8005A8D0 _InGameScreens_aLeaderStatWeights[12] = {
     {0x464F4750, 0x64746167, 6.0f}, {0x464F4750, 0x64747567, 6.0f}, {0x464F4750, 0x64746367, 6.0f},
@@ -2047,8 +2047,8 @@ int ScrmAllowsPrediction(void);
 int HotRtIsCalled(int team);
 int InGameIsDemo(void);
 PlyrInfo_t *PlyrFindById(int id);
-int PlayerDbFindNextPicked(Object_8008044C *pObject,int a,int b,int *pResult,int *pPosition);
-void PlayerDbGetFirstName(Object_8008044C *pObject,char *pText,int size);
+int PlayerDbFindNextPicked(PlayerCursor *pObject,int a,int b,int *pResult,int *pPosition);
+void PlayerDbGetFirstName(PlayerCursor *pObject,char *pText,int size);
 void ScrmSetOffenseTeam(int enabled);
 void ScrmSetSnapOffense(int enabled);
 void GameRestartClearFlag(void);
@@ -2379,7 +2379,7 @@ void InGameLeaderGetName(int team,int *pId,char *pFirst,int firstSize,char *pLas
 void InGameLeaderClose(void) {PlayerCursorClose(&_InGameScreens_LeaderCursor);}
 void InGameLeaderOpen(int team)
 {
-    Desc_8008044C desc;
+    PlayerCursorQuery desc;
     desc.mUnknown4=1; desc.mUnknown8=team;
     PlayerCursorOpen(&_InGameScreens_LeaderCursor,&desc,0x454D4147);
     _InGameScreens_aLeaderStats[team].mUnknown4=0; _InGameScreens_aLeaderStats[team].mUnknown0=-3.4028234663852886e38f;

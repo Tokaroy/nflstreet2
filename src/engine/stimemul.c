@@ -20,7 +20,7 @@ int SNDCTRL_timemult(int handle, int mult)
     if (voice >= 0) {
         index = -1;
         while (iSNDpatchkey(voice, &index)) {
-            lbl_803A6C24.m1CC[index].m6E = mult;
+            sndgs.m1CC[index].m6E = mult;
             SNDPLATFORM_timemult(index, mult);
         }
     }

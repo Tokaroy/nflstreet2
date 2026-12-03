@@ -5,7 +5,7 @@
    low-pass value and sends the current song's three text fields to the user interface. */
 #include "engine/pathfinder.h"
 #include "game/DbCursor.h"
-#include "game/Query_8008352C.h"
+#include "game/PlaylistQuery.h"
 #include "game/SndgPathfinder.h"
 #include "engine/MemAlloc.h"
 #include <string.h>
@@ -82,7 +82,7 @@ void EATraxDbFindSong(DbCursor *p, int id, int *pResult);
 void EATraxDbGetArtist(DbCursor *p, char *pBuffer, int size);
 void EATraxDbGetTitle(DbCursor *p, char *pBuffer, int size);
 void EATraxDbGetAlbum(DbCursor *p, char *pBuffer, int size);
-void PlaylistDbOpen(DbCursor *p, Query_8008352C *pQuery);
+void PlaylistDbOpen(DbCursor *p, PlaylistQuery *pQuery);
 void PlaylistDbRemoveStationEntries(DbCursor *p);
 void PlaylistDbClose(DbCursor *p);
 int PlaylistDbFindEntry(DbCursor *p, int a, int b, int c);
@@ -379,7 +379,7 @@ void SndgMusicSelectNextSong(void)
 {
     if (!_SndgMusic_pState->mUnknown126) {
         DbCursor cursor;
-        Query_8008352C query;
+        PlaylistQuery query;
         query.mUnknown4 = 0;
         query.mUnknown8 = 0;
         query.mUnknown0 = 1;

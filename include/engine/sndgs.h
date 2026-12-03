@@ -1,5 +1,5 @@
-#ifndef ENGINE_CU_802714A8_H
-#define ENGINE_CU_802714A8_H
+#ifndef ENGINE_SNDGS_H
+#define ENGINE_SNDGS_H
 
 #include "engine/saramman.h"
 
@@ -78,60 +78,7 @@ typedef struct SndPacketAttr_t {
     void *m18[8];
 } SndPacketAttr_t;
 
-typedef struct Record_803A6DF0 {
-    int m0;
-    short m4[8];
-    int m14;
-    int m18;
-    unsigned short m1C;
-    short m1E;
-    unsigned short m20;
-    unsigned char m22;
-    unsigned char m23;
-    unsigned short m24;
-    unsigned char m26;
-    unsigned char m27;
-    short m28;
-    unsigned char m2A;
-    unsigned char m2B;
-    unsigned char mUnknown2C[4];
-    float m30;
-    float m34;
-    float m38;
-    int m3C;
-    int m40;
-    int m44;
-    float m48;
-    unsigned short m4C;
-    unsigned char m4E;
-    unsigned char mUnknown4F;
-    unsigned short m50[6];
-    signed char m5C;
-    signed char m5D;
-    signed char m5E;
-    signed char m5F;
-    unsigned char m60;
-    unsigned char mUnknown61[3];
-    float *m64;
-    signed char m68;
-    unsigned char m69;
-    unsigned char m6A;
-    unsigned char m6B;
-    unsigned char m6C;
-    unsigned char m6D;
-    unsigned short m6E;
-    struct SndEnvStage_t *m70;
-    int m74;
-    signed char *m78;
-    int m7C;
-    signed char *m80;
-    short m84;
-    short m86;
-    short m88;
-    unsigned short m8A;
-    unsigned short m8C;
-    unsigned short m8E;
-} Record_803A6DF0;
+#include "engine/chanpub.h"
 
 typedef struct SndGlobalState_t {
     unsigned short m0;
@@ -168,7 +115,7 @@ typedef struct SndGlobalState_t {
     int (*m1C0)(int bank);
     void (*m1C4)(void);
     void (*m1C8)(void);
-    Record_803A6DF0 *m1CC;
+    CHANPUB *m1CC;
     struct SndBankSlot_t *m1D0;
     struct SndMemPool_t *m1D4;
     short m1D8[6][6];
@@ -317,7 +264,7 @@ extern "C" {
 extern void *(*lbl_803B53E4)(int size);
 extern void (*lbl_803B53E8)(void *p);
 extern int (*lbl_80301000)(void *dst, void *src, int size);
-extern SndGlobalState_t lbl_803A6C24;
+extern SndGlobalState_t sndgs;
 extern SndSoftwareMixerState_t sndmix;
 
 int SNDI_memcpy(void *dst, void *src, int size);

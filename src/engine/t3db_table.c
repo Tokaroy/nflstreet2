@@ -78,7 +78,7 @@ void _TDbTblCallInsertTriggers(TDbTable_t *pTable, int record)
     for (k = 0; k <= 3; k++) {
         if (pTable->mCallbacks[k] != 0) {
             if (!bDecoded) {
-                TDbLitRef_t *pValue = pTable->mUnknown10;
+                TDbColLiteral_t *pValue = pTable->mUnknown10;
                 unsigned char i = 0;
 
                 do {
@@ -98,7 +98,7 @@ void _TDbTblCallInsertTriggers(TDbTable_t *pTable, int record)
     }
 }
 
-void _TDbTblGetFullRow(TDbTable_t *pTable, int record, TDbLitRef_t *pValue)
+void _TDbTblGetFullRow(TDbTable_t *pTable, int record, TDbColLiteral_t *pValue)
 {
     unsigned char *pRecord = pTable->mRows + record * pTable->mRowSize;
     unsigned char i = 0;
@@ -288,7 +288,7 @@ int _TDbTblDestroy(TDbTable_t *pTable)
         _TDbIndexDestroy(pTable->mIndexes);
     }
     if (pTable->mUnknown10 != 0) {
-        unsigned int size = (pTable->mColumnCount + 1) * sizeof(TDbLitRef_t);
+        unsigned int size = (pTable->mColumnCount + 1) * sizeof(TDbColLiteral_t);
         unsigned char i = 0;
 
         do {
@@ -319,13 +319,13 @@ int _TDbTblDestroy(TDbTable_t *pTable)
     return 0;
 }
 
-int _TDbTblInsertRow(TDbTable_t *pTable, TDbLitRef_t *pValues, TDbResult_8020AD1C *pResult)
+int _TDbTblInsertRow(TDbTable_t *pTable, TDbColLiteral_t *pValues, TDbResult_t *pResult)
 {
     int err = 0;
     unsigned int record = 0;
     int bReused = 0;
     unsigned char *pRecord;
-    TDbLitRef_t *pValue;
+    TDbColLiteral_t *pValue;
     TDbIndex_t *pIndex;
 
     if (pTable->mFlags & 0x60) {
@@ -436,7 +436,7 @@ void _TDbTblDeleteSingleRow(TDbTable_t *pTable, int record)
     pRecord = pTable->mRows + pTable->mRowSize * record;
     i = 0;
     if (k <= 3) {
-        TDbLitRef_t *pValue = pTable->mUnknownC;
+        TDbColLiteral_t *pValue = pTable->mUnknownC;
 
         do {
             _TDbTblReadColumn(pTable, &pTable->mColumns[i], pRecord, pValue);
@@ -515,7 +515,7 @@ int _TDbTblRowTruncate(TDbTable_t *pTable)
     return 0;
 }
 
-int _TDbTblRowCopyTrig(TDbTable_t *pSrc, TDbTable_t *pDst, TDbResult_8020AD1C *pResult)
+int _TDbTblRowCopyTrig(TDbTable_t *pSrc, TDbTable_t *pDst, TDbResult_t *pResult)
 {
     int err = 0;
     unsigned int record = 0;
@@ -604,8 +604,8 @@ int _TDbTblRowCopyTrig(TDbTable_t *pSrc, TDbTable_t *pDst, TDbResult_8020AD1C *p
                 continue;
             }
             pData = pBuf;
-            _TDbTblReadColumn(pSrc, &pSrc->mColumns[map[i]], pSrc->mRows + pSrc->mRowSize * rec, (TDbLitRef_t *)&pData);
-            _TDbTblWriteColumn(&pDst->mColumns[i], pDst->mRows + pDst->mRowSize * record, (TDbLitRef_t *)&pData);
+            _TDbTblReadColumn(pSrc, &pSrc->mColumns[map[i]], pSrc->mRows + pSrc->mRowSize * rec, (TDbColLiteral_t *)&pData);
+            _TDbTblWriteColumn(&pDst->mColumns[i], pDst->mRows + pDst->mRowSize * record, (TDbColLiteral_t *)&pData);
         }
         {
             TDbIndex_t *pIndex;

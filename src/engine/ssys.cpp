@@ -121,7 +121,7 @@ int System::SetOutputMode(OutputMode mode)
     if (!capable) {
         return -5;
     }
-    if (lbl_803A6C24.m168 == 0) {
+    if (sndgs.m168 == 0) {
         outputmode = mode;
     } else {
         gOutputModeNext.mMode = mode;
@@ -137,7 +137,7 @@ int System::SetVoices(Device device, int count)
     _SndSysGetOpts(&opts);
     switch (device) {
     case DEVICE_MAIN:
-        if (lbl_803A6C24.m168 == 0) {
+        if (sndgs.m168 == 0) {
             opts.mParams.mE = count;
         } else {
             gVoicesNext[device].mCount = count;
@@ -145,7 +145,7 @@ int System::SetVoices(Device device, int count)
         }
         break;
     case DEVICE_ARAM:
-        if (lbl_803A6C24.m168 == 0) {
+        if (sndgs.m168 == 0) {
             opts.mParams.m12 = count;
         } else {
             gVoicesNext[device].mCount = count;
@@ -155,7 +155,7 @@ int System::SetVoices(Device device, int count)
     default:
         return -5;
     }
-    if (lbl_803A6C24.m168 == 0) {
+    if (sndgs.m168 == 0) {
         _SndSysSetOpts(&opts);
     }
     return 0;
@@ -196,8 +196,8 @@ int System::Init(int arg)
         gOutputSampleRateNext[i].mPending = 0;
     }
     gOutputModeNext.mPending = 0;
-    lbl_803A6C24.m231 = 0;
-    lbl_803A6C24.m234 = 0;
+    sndgs.m231 = 0;
+    sndgs.m234 = 0;
     SNDPLATFORM_ModeSetUp(&opts, outputmode);
     _SndSysSetOpts(&opts);
     SNDSYSI_init(pheap, heapsize, arg);
@@ -206,7 +206,7 @@ int System::Init(int arg)
 
 bool System::IsInited(void)
 {
-    return lbl_803A6C24.m168 == 1;
+    return sndgs.m168 == 1;
 }
 
 int System::Restore(void)

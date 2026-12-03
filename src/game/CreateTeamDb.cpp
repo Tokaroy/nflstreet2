@@ -10,9 +10,9 @@
 #include <string.h>
 #include "game/DbUserSetCurrent.h"
 #include "game/DbCursor.h"
-#include "game/Query_8008352C.h"
+#include "game/PlaylistQuery.h"
 #include "game/DbQueryTable.h"
-#include "game/Object_8008044C.h"
+#include "game/PlayerCursor.h"
 #include "game/FaceFeatures.h"
 #include "game/FMCAPPORT.h"
 
@@ -31,14 +31,14 @@ int DbFindUnusedPlayerIds(int, int, int *, unsigned short *);
 int MemCardFilesNeedsSave(int, int);
 void MemCardFilesStoreChecksum(int, int);
 int PortraitAllocSlot(int, int);
-int PlayerDbGetHairStyle(Object_8008044C *);
-int PlayerDbGetPlht(Object_8008044C *);
-int PlayerDbGetSkinTone(Object_8008044C *);
-int PlayerDbGetFaceId(Object_8008044C *);
-int PlayerDbGetEyebrows(Object_8008044C *);
-int PlayerDbGetPlex(Object_8008044C *);
-int PlayerDbGetHairColor(Object_8008044C *);
-int PlayerDbGetFacialHairColor(Object_8008044C *);
+int PlayerDbGetHairStyle(PlayerCursor *);
+int PlayerDbGetPlht(PlayerCursor *);
+int PlayerDbGetSkinTone(PlayerCursor *);
+int PlayerDbGetFaceId(PlayerCursor *);
+int PlayerDbGetEyebrows(PlayerCursor *);
+int PlayerDbGetPlex(PlayerCursor *);
+int PlayerDbGetHairColor(PlayerCursor *);
+int PlayerDbGetFacialHairColor(PlayerCursor *);
 void PlaModelGetHairStyleModels(int, int, int, int *);
 void PlaTexCacheGetHairTexture(int, int *, int *);
 int PlaTexCacheGetCapFaceId(int);
@@ -110,7 +110,7 @@ void CreateTeamCalcRatings(int index, int *pOffense, int *pDefense, int *pOveral
             float offense;
             float defense;
             float overall;
-            PlayerGetGearRatings((Object_8008044C *)&cursor, ratings);
+            PlayerGetGearRatings((PlayerCursor *)&cursor, ratings);
             CreateTeamCalcPlayerRatings(ratings, &offense, &defense, &overall);
             offenseTotal += offense;
             defenseTotal += defense;
@@ -321,7 +321,7 @@ void CreateTeamCopyStylePlayers(int index, int team, int rumt)
         TDbCompilePerformOp(&result, "use 'TATS' update \x8c set 'DIGT' = \x82 and 'DIGP' = \x85\n", table, team, ids[i]);
         TDbCompilePerformOp(&result, "use 'TATS' insert into 'YALP' * select * from \x8c\n", table);
         TDbCompilePerformOp(0, "use 'TATS' update 'YALP' set 'PXSP' = \x85 where 'DIGP' = \x85\n", i, ids[i]);
-        Object_8008044C object;
+        PlayerCursor object;
         FaceFeatures_t block;
         FMCAPPORTValues values;
         FMCAPPORTText text60, text20;

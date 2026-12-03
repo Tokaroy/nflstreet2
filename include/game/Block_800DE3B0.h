@@ -22,7 +22,7 @@ struct Table_800DE51C {
 
 struct Block_800DE3B0 {
     float mUnknown0;
-    Pair_802270A4 mUnknown4, mUnknownC;
+    Vec2_t mUnknown4, mUnknownC;
     int mUnknown14;
     int mUnknown18;
     unsigned char mUnknown1C, mUnknown1D, mUnknown1E, mUnknown1F;

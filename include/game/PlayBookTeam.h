@@ -2,11 +2,7 @@
 #define GAME_PLAYBOOKTEAM_H
 
 #include "game/PlayBookDb.h"
-
-struct Vec2_t {
-    float mX;
-    float mY;
-};
+#include "engine/Vec2.h"
 
 /* One 0xF04-byte state block; PlayBookSelectAudible, PlayBookSaveSelection, PlayBookRestoreSelection and
    PlayBookSetSelection copy it whole. */

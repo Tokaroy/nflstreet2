@@ -7,6 +7,10 @@
 #include "engine/sndaems_state.h"
 #include "engine/csis.h"
 
+namespace Snd {
+extern float gMasterVol;
+}
+
 extern "C" {
 
 typedef struct CounterState_t {
@@ -127,7 +131,6 @@ typedef int (*SndAemsUpdateFn_t)(void *state);
 extern SndAemsBankSetter_t playerinterfacefn[12];
 extern SndAemsOptSetter_t SNDAEMSoptfn[12];
 extern int SNDvol(int handle, int value);
-extern float lbl_80300028;
 void SNDAEMSI_bankvol(int voice, int value);
 
 /* An envelope module's state: the offset of its gate input word, the last gate value, the current
@@ -1032,7 +1035,7 @@ void SNDAEMSI_bankpitchmult(int voice, int value)
         value = 0;
     else if (value > max)
         value = max;
-    lbl_803A6C24.m1CC[voice].m8E = value;
+    sndgs.m1CC[voice].m8E = value;
     SNDPLATFORM_setpitch(voice);
 }
 
@@ -1042,13 +1045,13 @@ void SNDAEMSI_banktimemult(int voice, int value)
         value = 8192;
     else if (value < 2048)
         value = 2048;
-    lbl_803A6C24.m1CC[voice].m6E = value;
+    sndgs.m1CC[voice].m6E = value;
     SNDPLATFORM_timemult(voice, value);
 }
 
 void SNDAEMSI_bankvol(int voice, int value)
 {
-    Record_803A6DF0 *v = &lbl_803A6C24.m1CC[voice];
+    CHANPUB *v = &sndgs.m1CC[voice];
     int clamped;
     int i;
 
@@ -1059,10 +1062,10 @@ void SNDAEMSI_bankvol(int voice, int value)
     else
         clamped = value;
     v->m38 = (float)clamped * (1.0f / 32767.0f);
-    v->m48 = v->m38 * lbl_80300028;
+    v->m48 = v->m38 * Snd::gMasterVol;
     for (i = 0; i < v->m23; i++) {
         int index = v->m4[i];
-        Record_803A6DF0 *sub = &lbl_803A6C24.m1CC[index];
+        CHANPUB *sub = &sndgs.m1CC[index];
 
         sub->m38 = v->m38;
         sub->m48 = v->m48;
@@ -1072,7 +1075,7 @@ void SNDAEMSI_bankvol(int voice, int value)
 
 void SNDAEMSI_bankazimuth(int voice, int value)
 {
-    Record_803A6DF0 *v = &lbl_803A6C24.m1CC[voice];
+    CHANPUB *v = &sndgs.m1CC[voice];
 
     if (v->m23 == 1) {
         v->m1C = value;
@@ -1090,8 +1093,8 @@ void SNDAEMSI_bankfxwet0(int voice, int value)
         clamped = 32767;
     else
         clamped = value;
-    lbl_803A6C24.m1CC[voice].m60 = clamped >> 8;
-    *lbl_803A6C24.m1CC[voice].m64 = (float)(signed char)lbl_803A6C24.m1CC[voice].m60 * (1.0f / 127.0f);
+    sndgs.m1CC[voice].m60 = clamped >> 8;
+    *sndgs.m1CC[voice].m64 = (float)(signed char)sndgs.m1CC[voice].m60 * (1.0f / 127.0f);
     SNDPLATFORM_setfxlevel(voice, 0);
 }
 
@@ -1119,7 +1122,7 @@ void SNDAEMSI_bankhighpass(int voice, int value)
 
 void SNDAEMSI_bankdrylevel(int voice, int value)
 {
-    Record_803A6DF0 *v = &lbl_803A6C24.m1CC[voice];
+    CHANPUB *v = &sndgs.m1CC[voice];
     int clamped;
     int i;
 
@@ -1132,7 +1135,7 @@ void SNDAEMSI_bankdrylevel(int voice, int value)
     value = clamped >> 8;
     for (i = 0; i < v->m23; i++) {
         int index = v->m4[i];
-        lbl_803A6C24.m1CC[index].m5F = value;
+        sndgs.m1CC[index].m5F = value;
         SndHalSetDry(index);
     }
 }
@@ -1312,7 +1315,7 @@ int SNDAEMSI_playerupdatebank(PlayerState_t *p)
         input++;
     }
     if (p->mPlaying != 0) {
-        Record_803A6DF0 *v = &lbl_803A6C24.m1CC[voice];
+        CHANPUB *v = &sndgs.m1CC[voice];
         float msPerFrame = 1000.0f / (float)v->m20;
         int frame = SNDPLATFORM_getcurframe(voice);
         float ms = (float)frame * msPerFrame;
@@ -1751,7 +1754,7 @@ void SNDAEMSI_resolvemodulebank(AemsModuleBank_t *bank, AemsFixupHeader_t *fixup
     AemsCsisFixups_t *csis;
     AemsClass_t *c;
 
-    lbl_803A6C24.m1B4[0] = SNDAEMSI_restore;
+    sndgs.m1B4[0] = SNDAEMSI_restore;
     SNDSYS_entercritical();
     first = AEMS_MODULE_BANKS == 0;
     {

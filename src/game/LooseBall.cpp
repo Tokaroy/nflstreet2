@@ -78,7 +78,7 @@ int MathArcTan2(float y, float x);
 int MathAngleDiff(int a, int b);
 void CatchResetSearch(void *p);
 int PlyrCtrlDefenseInput(PlyrInfo_t *p);
-void PlyrStateQueuePush(int a, State_80039F5C *pState, PlyrStateMsg_t *pMessage, PlyrInfo_t *p);
+void PlyrStateQueuePush(int a, PlyrStateQueueEntry_t *pState, PlyrStateMsg_t *pMessage, PlyrInfo_t *p);
 void Vec2Rotate(void *pOut, void *pIn, int angle);
 void Vec3ScaleAcc(void *pOut, void *pV, float scale);
 int DefCoverIsBallInView(PlyrInfo_t *p, int angle);

@@ -1,7 +1,8 @@
-#ifndef GAME_CALLEES_801D57E0_H
-#define GAME_CALLEES_801D57E0_H
+#ifndef ENGINE_MEMCARDMGR_H
+#define ENGINE_MEMCARDMGR_H
 
-/* Functions in 0x801D57E0-0x801D6DE0 called from several game units. */
+/* Memory-card manager (src/engine/memcardmgr.c) and the card format call of src/engine/memorycard.c,
+   as the game's memory-card screens call them. */
 extern "C" {
 int MemCFormatPort(int, char *, int);
 void MemCardMgrEnablePolling(int);

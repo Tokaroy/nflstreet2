@@ -11,8 +11,8 @@ int SNDbankheadercopy(void *dst, int bank)
     if (size < 0) {
         result = size;
     } else {
-        memmove(dst, lbl_803A6C24.m1D0[bank].m0, size);
-        lbl_803A6C24.m1D0[bank].m0 = (BankVer_t *)dst;
+        memmove(dst, sndgs.m1D0[bank].m0, size);
+        sndgs.m1D0[bank].m0 = (BankVer_t *)dst;
     }
     return result;
 }

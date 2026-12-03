@@ -5,7 +5,7 @@
    channel and request records and the stream, voice and system calls they make. */
 
 #include "engine/slinklst.h"
-#include "engine/cu_802714A8.h"
+#include "engine/sndgs.h"
 #include "engine/sndvoice.h"
 #include "engine/sndsample.h"
 
@@ -90,11 +90,14 @@ typedef struct SndStreamStatus_t {
 } SndStreamStatus_t;
 
 #ifdef __cplusplus
+namespace Snd {
+extern int gMaxFxBuses;
+extern float gMasterVol;
+}
+
 extern "C" {
 #endif
 
-extern int lbl_8030002C;
-extern float lbl_80300028;
 extern const signed char SNDSTRMIspeakerchannel[6][6];
 
 int SNDSTRM_setvol(int stream, int speaker, float vol);

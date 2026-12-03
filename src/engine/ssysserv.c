@@ -5,19 +5,19 @@
 
 void iSNDserveraddclient(void (*client)(void))
 {
-    lbl_803A6C24.m18C[lbl_803A6C24.m16B] = client;
-    lbl_803A6C24.m16B++;
+    sndgs.m18C[sndgs.m16B] = client;
+    sndgs.m16B++;
 }
 
 void iSNDserverremoveclient(void (*client)(void))
 {
     int i;
 
-    for (i = 0; i < lbl_803A6C24.m16B; i++) {
-        if (lbl_803A6C24.m18C[i] == client) {
-            lbl_803A6C24.m16B--;
-            for (; i < lbl_803A6C24.m16B; i++) {
-                lbl_803A6C24.m18C[i] = lbl_803A6C24.m18C[i + 1];
+    for (i = 0; i < sndgs.m16B; i++) {
+        if (sndgs.m18C[i] == client) {
+            sndgs.m16B--;
+            for (; i < sndgs.m16B; i++) {
+                sndgs.m18C[i] = sndgs.m18C[i + 1];
             }
             return;
         }
@@ -30,9 +30,9 @@ void SNDSYS_service(void)
 {
     int i;
 
-    if (lbl_803A6C24.m168 != 0) {
-        for (i = 0; i < lbl_803A6C24.m16B; i++) {
-            lbl_803A6C24.m18C[i]();
+    if (sndgs.m168 != 0) {
+        for (i = 0; i < sndgs.m16B; i++) {
+            sndgs.m18C[i]();
         }
     }
 }

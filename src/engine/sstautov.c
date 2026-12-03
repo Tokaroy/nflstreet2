@@ -11,8 +11,8 @@ namespace Snd {
 void StreamFader(void *context)
 {
     SndStreamSpeaker_t *sp;
-    Record_803A6DF0 *record;
-    Record_803A6DF0 *dst;
+    CHANPUB *record;
+    CHANPUB *dst;
     int voice;
     int slot;
     int index;
@@ -37,16 +37,16 @@ void StreamFader(void *context)
     const volatile SndStreamChannel_t *channel = (SndStreamChannel_t *)((char *)sp - offset);
     voice = SNDVOICEI_get(channel->mVoice);
     if (voice >= 0) {
-        record = &lbl_803A6C24.m1CC[voice];
+        record = &sndgs.m1CC[voice];
         slot = SNDSTRMIspeakerchannel[record->m23 - 1][sp->mIndex];
         if (slot != -128) {
             index = record->m4[slot];
-            dst = &lbl_803A6C24.m1CC[index];
+            dst = &sndgs.m1CC[index];
             vol = sp->mVolume;
             dst->m38 = vol;
-            dst->m48 = vol * lbl_80300028;
+            dst->m48 = vol * Snd::gMasterVol;
             SndHalSetVol(index);
-            for (i = 0; i < lbl_8030002C; i++) {
+            for (i = 0; i < Snd::gMaxFxBuses; i++) {
                 SNDPLATFORM_setfxlevel(voice, i);
             }
         }

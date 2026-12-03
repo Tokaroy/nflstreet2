@@ -106,9 +106,9 @@ extern "C" unsigned short PlyrTurnAnimSelectReact(AnimFileStateAnimList_t *table
         p->mUnknown1008.mUnknown0 = 2;
     else
         p->mUnknown1008.mUnknown0 = 1;
-    Pair_802270A4 delta;
+    Vec2_t delta;
     Vec2Sub(&delta, &pOther->mMotion, &p->mMotion);
-    int heading = MathArcTan2(delta.mUnknown4, delta.mUnknown0) & 0xFFFFFF;
+    int heading = MathArcTan2(delta.mY, delta.mX) & 0xFFFFFF;
     int facing = p->mMotion.mUnknown32 & 0xFFFFFF;
     if (MathAngleDiff(heading, facing) <= (int)(_DefReact_fFacingTargetAngle * 46603.38f)) {
         p->mUnknown1008.mUnknown1 = 1;

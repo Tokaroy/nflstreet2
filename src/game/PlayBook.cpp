@@ -2254,13 +2254,13 @@ static unsigned char _PlayRoute_bTurn = 10;
 
 extern "C" {
 extern unsigned char gGameTextPlayArtShift;
-State_8011F4EC *AssignPlayInfoGetDefCoverData(void);
+DefCoverData_t *AssignPlayInfoGetDefCoverData(void);
 void Vec2FromAngle(FieldPoint_t *pOut, int angle, float magnitude);
 int MathArcTan2(float y, float x);
 
 void PlayBookGetZoneCenter(int zone, FieldPoint_t *pOut)
 {
-    Box_8009E674 *pBox = &AssignPlayInfoGetDefCoverData()->mUnknown18[zone];
+    DefCoverZone_t *pBox = &AssignPlayInfoGetDefCoverData()->mUnknown18[zone];
 
     pOut->mX = (pBox->mUnknown8 + pBox->mUnknownC) * 0.5f - 0.5f;
     pOut->mY = (pBox->mUnknown0 + pBox->mUnknown4) * 0.5f;
@@ -2331,7 +2331,7 @@ void PlayBookRouteAddStep(unsigned char *pArgs, PlayRoute_t *pRoute)
 void PlayBookRouteAddZoneStep(unsigned char *pArgs, PlayRoute_t *pRoute)
 {
     PlayRouteCmd_t cmd;
-    Box_8009E674 *pBox = &AssignPlayInfoGetDefCoverData()->mUnknown18[pArgs[0]];
+    DefCoverZone_t *pBox = &AssignPlayInfoGetDefCoverData()->mUnknown18[pArgs[0]];
     FieldPoint_t center;
 
     *(int *)&cmd = 0;

@@ -6,7 +6,7 @@
 #include <dolphin/os/OSCache.h>
 #include "engine/tmlib.h"
 #include "engine/vec.h"
-#include "game/Object_80235588.h"
+#include "engine/modelobj.h"
 
 extern float gModelObjEyePos[3];
 
@@ -150,21 +150,21 @@ void ModelObjSetLightColorsNop(void *p)
 {
 }
 
-void ModelObjSetTextureFlagsNop(Object_80235588 *p, int flags)
+void ModelObjSetTextureFlagsNop(ModelObj_t *p, int flags)
 {
 }
 
-void ModelObjSetFlags(Object_80235588 *p, int flags)
+void ModelObjSetFlags(ModelObj_t *p, int flags)
 {
     p->mUnknown0 |= flags;
 }
 
-void ModelObjClearFlags(Object_80235588 *p, int flags)
+void ModelObjClearFlags(ModelObj_t *p, int flags)
 {
     p->mUnknown0 &= ~flags;
 }
 
-void ModelObjSetSwapStateFromFlags(Object_80235588 *p, int flags)
+void ModelObjSetSwapStateFromFlags(ModelObj_t *p, int flags)
 {
     int old = p->mUnknown4;
 
@@ -206,7 +206,7 @@ void ModelObjSetSwapStateFromFlags(Object_80235588 *p, int flags)
     }
 }
 
-void ModelObjSetSwapState(Object_80235588 *p, int mode)
+void ModelObjSetSwapState(ModelObj_t *p, int mode)
 {
     int old = p->mUnknown4;
 
@@ -221,7 +221,7 @@ void ModelObjSetSwapState(Object_80235588 *p, int mode)
     }
 }
 
-void ModelObjInit(Object_80235588 *p, int a)
+void ModelObjInit(ModelObj_t *p, int a)
 {
     p->mUnknown0 = 0x4000;
     p->mUnknown4 = -1;

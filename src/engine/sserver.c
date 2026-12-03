@@ -38,13 +38,13 @@ void SNDSYSI_100hzserver(void)
 {
     int i;
 
-    lbl_803A6C24.m170++;
+    sndgs.m170++;
     iSNDserve();
-    for (i = 0; i < lbl_803A6C24.m16A; i++) {
-        lbl_803A6C24.m174[i]();
+    for (i = 0; i < sndgs.m16A; i++) {
+        sndgs.m174[i]();
     }
-    for (i = 0; i < lbl_803A6C24.m16C; i++) {
-        Record_803A6DF0 *voice = &lbl_803A6C24.m1CC[i];
+    for (i = 0; i < sndgs.m16C; i++) {
+        CHANPUB *voice = &sndgs.m1CC[i];
         int changed;
 
         if (voice->m6D != 1) {
@@ -126,11 +126,11 @@ void DefaultMutexUnlockFn(void)
 void SNDSYS_entercritical(void)
 {
     Snd::gMutexLockFn();
-    lbl_803A6C24.m169++;
+    sndgs.m169++;
 }
 
 void SNDSYS_leavecritical(void)
 {
-    lbl_803A6C24.m169--;
+    sndgs.m169--;
     Snd::gMutexUnlockFn();
 }

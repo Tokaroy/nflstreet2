@@ -6,7 +6,7 @@
    state: its start, each frame, its end and its button input. */
 
 #include "engine/animchan.h"
-#include "game/Command_800CEE74.h"
+#include "game/PlyrContactCommand.h"
 #include "game/LevelData.h"
 #include "game/Record_800DB60C.h"
 #include "game/StyleTracker.h"
@@ -38,8 +38,8 @@ void PlayerActionAnimPitchInit(void *pBlock, PlyrInfo_t *p, PlyrInfo_t *pOther, 
 void PlayerActionAnimPitchUpdate(void *pBlock, PlyrInfo_t *p);
 void CarrierMoveStartWallAnim(PlyrInfo_t *p);
 void CarrierMoveStartAnim(PlyrInfo_t *p);
-void PlyrStateQueuePush(int a, State_80039F5C *pState, PlyrStateMsg_t *pMessage, PlyrInfo_t *p);
-void PlyrStateQueueReplaceHead(int a, State_80039F5C *pState, PlyrStateMsg_t *pMessage, PlyrInfo_t *p);
+void PlyrStateQueuePush(int a, PlyrStateQueueEntry_t *pState, PlyrStateMsg_t *pMessage, PlyrInfo_t *p);
+void PlyrStateQueueReplaceHead(int a, PlyrStateQueueEntry_t *pState, PlyrStateMsg_t *pMessage, PlyrInfo_t *p);
 float AssignDirGetTotalCostVs(PlyrInfo_t *p, PlyrInfo_t *a, int b);
 int AnimStStartState(void *a, void *b, void *c, unsigned short d, float f, void *e);
 void PlyrResetAnimKeys(PlyrInfo_t *p);
@@ -75,7 +75,7 @@ extern "C" void CarrierMoveStartWallAnim(PlyrInfo_t *p) {
         kind = 230;
     }
     flag = p->mUnknown776 == 1;
-    Command_800CEE74 command;
+    PlyrContactCommand_t command;
     int value;
     int unused;
     PlyrContactCommandInit(&command, p, 0, 0, 0, kind, flag);

@@ -4,7 +4,7 @@
    changes are written to the team when the screen closes. */
 
 #include "game/DbCursor.h"
-#include "game/Object_8008044C.h"
+#include "game/PlayerCursor.h"
 #include "game/EditMenu.h"
 #include <string.h>
 #include "game/TDbCompilePerformOp.h"
@@ -31,14 +31,14 @@ void StoryEventsFreeTables(void);
 int StoryEventsGetPlayerTable(void);
 int StoryEventsGetTeamTable(void);
 int ChalGetTournamentWon();
-int PlayerDbGetId(Object_8008044C *pObject);
-int PlayerDbGetOriginalId(Object_8008044C *pObject);
-int PlayerDbSeekOriginalId(Object_8008044C *pObject, int a, int *pResult);
-void PlayerDbGetShortName(Object_8008044C *pObject, char *pBuffer, int size);
-void PlayerDbGetFullName(Object_8008044C *pObject, char *pBuffer, int size);
-int PlayerDbGetPortraitId(Object_8008044C *pObject);
-int PlayerDbGetWeight(Object_8008044C *pObject);
-int PlayerDbGetBoostedRating(Object_8008044C *pObject, int a);
+int PlayerDbGetId(PlayerCursor *pObject);
+int PlayerDbGetOriginalId(PlayerCursor *pObject);
+int PlayerDbSeekOriginalId(PlayerCursor *pObject, int a, int *pResult);
+void PlayerDbGetShortName(PlayerCursor *pObject, char *pBuffer, int size);
+void PlayerDbGetFullName(PlayerCursor *pObject, char *pBuffer, int size);
+int PlayerDbGetPortraitId(PlayerCursor *pObject);
+int PlayerDbGetWeight(PlayerCursor *pObject);
+int PlayerDbGetBoostedRating(PlayerCursor *pObject, int a);
 int TeamDbGetColor1(DbCursor *pObject);
 int TeamDbGetColor2(DbCursor *pObject);
 int TeamDbGetColor3(DbCursor *pObject);
@@ -75,9 +75,9 @@ static int _MsgPlayerPickup_aTeamSort[20] = { 0x59414C50, 0x4F504250, 0, 0, 0x59
                                 0x59414C50, 0x414E4650, 0, 0, 0x59414C50, 0x44494750, 0, 0,
                                 -1,         -1,         3, 0 };
 
-static Object_8008044C _MsgPlayerPickup_PoolCursor;
-static Object_8008044C _MsgPlayerPickup_TeamCursor;
-static Object_8008044C _MsgPlayerPickup_RosterCursor;
+static PlayerCursor _MsgPlayerPickup_PoolCursor;
+static PlayerCursor _MsgPlayerPickup_TeamCursor;
+static PlayerCursor _MsgPlayerPickup_RosterCursor;
 
 static int _MsgPlayerPickup_iDropPlayer = 0x7FFF;
 static int _MsgPlayerPickup_iAddPlayer = 0x7FFF;
@@ -88,7 +88,7 @@ static int _MsgPlayerPickup_iListCount;
 static int _MsgPlayerPickup_iListRow;
 static int _MsgPlayerPickup_iShownPlayer;
 static unsigned char _MsgPlayerPickup_bTeamFull;
-static Object_8008044C *_MsgPlayerPickup_pList;
+static PlayerCursor *_MsgPlayerPickup_pList;
 static int _MsgPlayerPickup_iTeam;
 static signed char _MsgPlayerPickup_cProfile;
 static int _MsgPlayerPickup_iCopyTeam;
@@ -169,7 +169,7 @@ void MsgPlayerPickupCopyTeam(int db)
 {
     DbCursor cursor;
     QueryResult result;
-    Desc_8008044C desc;
+    PlayerCursorQuery desc;
     int ids[13] = { -1 };
     unsigned short count = 13;
     unsigned short teamCount = 1;
@@ -365,7 +365,7 @@ unsigned char MsgPlayerPickupInit(void)
         _MsgPlayerPickup_bCopyMode = 1;
         MsgPlayerPickupCopyTeam(_MsgPlayerPickup_cProfile);
     } else {
-        Desc_8008044C desc;
+        PlayerCursorQuery desc;
         DbFilter node;
         DbFilter left;
         DbFilter right;

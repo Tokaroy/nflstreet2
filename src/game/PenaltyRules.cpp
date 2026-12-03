@@ -2,7 +2,7 @@
    interference, face mask and roughing rolls scaled by the penalty frequency settings) and
    enforcing it from the penalty kind table: marching off 5, 10 or 15 yards with the
    half-the-distance rule, picking the next down, the new line to gain and the team in possession. */
-#include "game/Entry_800B206C.h"
+#include "game/PenaltyEvent.h"
 #include "game/ScrmGetBallSpot.h"
 #include "game/PlyrInfo.h"
 #include "game/Point2.h"
@@ -89,7 +89,7 @@ void PenaltyCallReportFoul(PlyrInfo_t *, int, PlyrInfo_t *, float);
 int GameClockGetPeriod(void);
 void ClockRuleSetFlags(unsigned int);
 void SortArray(int, void *, int, int,
-                 int (*)(Entry_800B206C *, Entry_800B206C *), int, int, int);
+                 int (*)(PenaltyEvent_t *, PenaltyEvent_t *), int, int, int);
 int PenaltyIsPlayingBall(PlyrInfo_t *, PlyrInfo_t *, void *);
 void PenaltyCallInterference(int, PlyrInfo_t *, PlyrInfo_t *);
 extern const char *gPossJointNames[];
@@ -195,7 +195,7 @@ void PenaltyResolveOutcome(PenaltySituation_t *in, PenaltyOutcome_t *out, float 
     out->mUnknown10 = type;
 }
 
-int PenaltyResolvePair(Entry_800B206C *events, int, unsigned char *result) {
+int PenaltyResolvePair(PenaltyEvent_t *events, int, unsigned char *result) {
   int handled = 0;
   *result = 0;
   int team = events[0].mUnknown4Bytes[2], other = events[1].mUnknown4Bytes[2];
@@ -212,7 +212,7 @@ int PenaltyResolvePair(Entry_800B206C *events, int, unsigned char *result) {
     } else if (a == 5 && b == 15) {
       handled = 1;
       *result = 1;
-      Entry_800B206C temp = events[0];
+      PenaltyEvent_t temp = events[0];
       events[0] = events[1];
       events[1] = temp;
     }
@@ -222,15 +222,15 @@ int PenaltyResolvePair(Entry_800B206C *events, int, unsigned char *result) {
   }
   return handled;
 }
-int PenaltyResolvePairOther(Entry_800B206C *, int, unsigned char *result) {
+int PenaltyResolvePairOther(PenaltyEvent_t *, int, unsigned char *result) {
   *result = 0;
   return -1;
 }
-int PenaltyResolvePairKind1First(Entry_800B206C *, int, unsigned char *result) {
+int PenaltyResolvePairKind1First(PenaltyEvent_t *, int, unsigned char *result) {
   *result = 0;
   return -1;
 }
-int PenaltyCompareEvents(Entry_800B206C *a, Entry_800B206C *b) {
+int PenaltyCompareEvents(PenaltyEvent_t *a, PenaltyEvent_t *b) {
   return a->mUnknown14 - b->mUnknown14;
 }
 float PenaltyMarchOff(float value, float amount, int direction) {
@@ -836,7 +836,7 @@ int PenaltyNextDown(int value) {
   }
   return 1;
 }
-int PenaltyResolveEvents(Entry_800B206C *events, unsigned char count, unsigned char *result) {
+int PenaltyResolveEvents(PenaltyEvent_t *events, unsigned char count, unsigned char *result) {
   int ret;
   *result = 0;
   switch (count) {

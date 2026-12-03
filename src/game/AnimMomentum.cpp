@@ -19,8 +19,8 @@ int ScrmIsFieldFlipped(void);
 int ScrmIsNotReplay(void);
 float AnimSeqGetOpcodeTime(void *p, int key);
 float AnimSeqGetTime(AnimSeq_t *p);
-void Vec2Scale(Pair_802270A4 *p, Pair_802270A4 *pOther, float value);
-void Vec2ScaleLength(Pair_802270A4 *p, Pair_802270A4 *pOther, float value);
+void Vec2Scale(Vec2_t *p, Vec2_t *pOther, float value);
+void Vec2ScaleLength(Vec2_t *p, Vec2_t *pOther, float value);
 }
 
 static float _AnimMomentum_fMaxWindow;
@@ -50,8 +50,8 @@ extern "C" void AnimMomentumUpdate(AnimMomentum_t *p, AnimMomentumActor_t *pOthe
             float time = AnimSeqGetTime(pBlock);
             float value = time / pBlock->mUnknown4;
             if (!p->mUnknown14) {
-                p->mUnknown0.mUnknown0 = pOther->mUnknown1D0.mUnknown0;
-                p->mUnknown0.mUnknown4 = pOther->mUnknown1D0.mUnknown4;
+                p->mUnknown0.mX = pOther->mUnknown1D0.mX;
+                p->mUnknown0.mY = pOther->mUnknown1D0.mY;
                 float a = PlyrSurfaceGetMomentum(pOther);
                 p->mUnknown10 = a;
                 Vec2Scale(&p->mUnknown0, &p->mUnknown0, a);
@@ -91,11 +91,11 @@ extern "C" void AnimMomentumUpdate(AnimMomentum_t *p, AnimMomentumActor_t *pOthe
                 }
                 int otherFlag = ScrmIsFieldFlipped();
                 if (p->mUnknown15 != otherFlag) {
-                    p->mUnknown0.mUnknown0 = -p->mUnknown0.mUnknown0;
-                    p->mUnknown0.mUnknown4 = -p->mUnknown0.mUnknown4;
+                    p->mUnknown0.mX = -p->mUnknown0.mX;
+                    p->mUnknown0.mY = -p->mUnknown0.mY;
                     p->mUnknown15 = ScrmIsFieldFlipped();
                 }
-                Pair_802270A4 other;
+                Vec2_t other;
                 Vec2Scale(&other, &p->mUnknown0, 1.0f - alpha);
                 Vec2Add(&pOther->mUnknown1A8, &pOther->mUnknown1A8, &other);
                 Vec2Scale(&p->mUnknown0, &p->mUnknown0, 0.85f);
@@ -129,8 +129,8 @@ extern "C" void AnimMomentumUpdateLinked(AnimMomentum_t *p, AnimMomentumActor_t 
         float time = AnimSeqGetTime(pBlock);
         float value = time / pBlock->mUnknown4;
         if (!p->mUnknown14) {
-            p->mUnknown0.mUnknown0 = pOther->mUnknown1D0.mUnknown0;
-            p->mUnknown0.mUnknown4 = pOther->mUnknown1D0.mUnknown4;
+            p->mUnknown0.mX = pOther->mUnknown1D0.mX;
+            p->mUnknown0.mY = pOther->mUnknown1D0.mY;
             float a = PlyrSurfaceGetMomentum(pOther);
             p->mUnknown10 = a;
             Vec2Scale(&p->mUnknown0, &p->mUnknown0, a);
@@ -176,18 +176,18 @@ extern "C" void AnimMomentumUpdateLinked(AnimMomentum_t *p, AnimMomentumActor_t 
             }
             int otherFlag = ScrmIsFieldFlipped();
             if (p->mUnknown15 != otherFlag) {
-                p->mUnknown0.mUnknown0 = -p->mUnknown0.mUnknown0;
-                p->mUnknown0.mUnknown4 = -p->mUnknown0.mUnknown4;
+                p->mUnknown0.mX = -p->mUnknown0.mX;
+                p->mUnknown0.mY = -p->mUnknown0.mY;
                 p->mUnknown15 = ScrmIsFieldFlipped();
             }
-            Pair_802270A4 other;
+            Vec2_t other;
             Vec2Scale(&other, &p->mUnknown0, 1.0f - alpha);
             Vec2Add(&pOther->mUnknown1A8, &pOther->mUnknown1A8, &other);
             Vec2Scale(&p->mUnknown0, &p->mUnknown0, 0.85f);
             if ((pOther->mUnknownC & 8) && !ScrmIsNotReplay()) {
                 Vec2Add(&pThird->mMotion.mPos, &pThird->mMotion.mPos, &other);
-                pState->mUnknown0.mUnknown0 = p->mUnknown0.mUnknown0;
-                pState->mUnknown0.mUnknown4 = p->mUnknown0.mUnknown4;
+                pState->mUnknown0.mX = p->mUnknown0.mX;
+                pState->mUnknown0.mY = p->mUnknown0.mY;
             }
         }
         if ((pOther->mUnknownC & 8) && BallGetCurrentHolder() == pOther && !ScrmIsNotReplay()) {

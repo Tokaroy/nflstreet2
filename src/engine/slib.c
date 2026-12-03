@@ -1,12 +1,12 @@
 /* Recalculates a voice's volume from its programmed level, envelope, curves and master volume. */
 
-#include "engine/cu_802714A8.h"
+#include "engine/sndgs.h"
 #include "engine/sndstrm.h"
 #include "engine/sndvoice.h"
 
 extern "C" void iSNDcalcvol(int index)
 {
-    Record_803A6DF0 *voice = &lbl_803A6C24.m1CC[index];
+    CHANPUB *voice = &sndgs.m1CC[index];
     voice->m48 = (float)(signed char)voice->m2B * voice->m38 * (float)(voice->m40 >> 16)
                * (1.0f / (127.0f * 127.0f));
 
@@ -26,5 +26,5 @@ extern "C" void iSNDcalcvol(int index)
         voice->m48 = (float)((const signed char *)voice->m74)[entry];
     }
 
-    voice->m48 *= lbl_80300028;
+    voice->m48 *= Snd::gMasterVol;
 }

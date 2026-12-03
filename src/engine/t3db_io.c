@@ -15,7 +15,7 @@ typedef struct TDbIOFileHdr_t {
 
 extern TDbTable_t *_TDbTblFindTable(TDbDatabase_t *pDb, int id);
 extern int _TDbTblDestroy(TDbTable_t *pTable);
-extern int _TDbQryDeleteRow(int dbId, TDbStmt_80205754 *pStmt, TDbResult_8020AD1C *pResult);
+extern int _TDbQryDeleteRow(int dbId, TDbQData_t *pStmt, TDbResult_t *pResult);
 int _TDbIOReadExprNode(TDbExpr_t *pExpr, TDbIOStream_t *pStream, int release);
 
 unsigned int crc32_table[256] = { 0 };
@@ -834,8 +834,8 @@ int _TDbIOLoadDatabase(TDbDatabase_t *pDb, int *pTableIds, void *pName,
                             }
                         case 3:
                             if (pTable != 0) {
-                                TDbResult_8020AD1C result;
-                                TDbStmt_80205754 stmt;
+                                TDbResult_t result;
+                                TDbQData_t stmt;
 
                                 stmt.mTableCount = 1;
                                 stmt.mWhere = 0;

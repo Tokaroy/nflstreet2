@@ -1,10 +1,10 @@
-#ifndef GAME_ENTRY_800B206C_H
-#define GAME_ENTRY_800B206C_H
+#ifndef GAME_PENALTYEVENT_H
+#define GAME_PENALTYEVENT_H
 
 /* 36-byte entry filled by _PenaltyCallFillFoul. Two arrays of them sit at +4 and +40
    of the block that 0x803EAB20 points to; PenaltyResolveEvents sorts two of them and
    PenaltyResolvePair swaps them. */
-struct Entry_800B206C {
+struct PenaltyEvent_t {
     int mUnknown0;
     /* Reference word written through PlyrRefSetPlayer, also read by byte. */
     union {

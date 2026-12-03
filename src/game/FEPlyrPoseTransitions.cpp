@@ -1,8 +1,8 @@
 /* Selects and queues pose animations for the front-end player models. */
 
 #include "game/FEPlyrModel.h"
-#include "game/Object_8008044C.h"
-#include "game/Object_801BBD5C.h"
+#include "game/PlayerCursor.h"
+#include "game/AnimFileStateData.h"
 #include "game/AnimChanStartAnim.h"
 #include "game/SyncRandGetRange.h"
 #include "game/AnimFileStateAnimList.h"
@@ -22,8 +22,8 @@ struct FEPlyrQueuedPose_t {
 extern "C" {
 void FEPlyrSetPose(int index, unsigned int value);
 unsigned char PlayerLocoGetRunCategory(unsigned short index);
-Object_8008044C *EditMenuGetPlayerCursor(void);
-Object_801BBD5C *AnimFileGetStateData(unsigned short a, unsigned short b);
+PlayerCursor *EditMenuGetPlayerCursor(void);
+AnimFileStateData_t *AnimFileGetStateData(unsigned short a, unsigned short b);
 int FEPlyrIsPresetPose(unsigned int value);
 }
 
@@ -45,7 +45,7 @@ int FEPlyrFindRunPose(FEPlyrModel_t *pRecord, AnimFileStateAnimList_t *pTable, u
     unsigned char values[4];
     int best = -1;
     unsigned short id;
-    Object_801BBD5C *pObject;
+    AnimFileStateData_t *pObject;
 
     AnimFileGetStateAnimList(((FEPlyrPoseFileView_t *)pRecord->mUnknown796)->mAnimFileId, 74, pTable);
     memset(values, 255, sizeof(values));

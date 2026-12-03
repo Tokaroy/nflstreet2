@@ -58,7 +58,7 @@
 #include "engine/dummy.h"
 #include "engine/mbtowc_r.h"
 #include "engine/math_support.h"
-#include "engine/Reent_802622DC.h"
+#include "engine/reent.h"
 #include "engine/vfiprintf.h"
 #include <stddef.h>
 #include <string.h>

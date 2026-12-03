@@ -3,9 +3,9 @@
 // start card operations and hand the results back to the screen scripts.
 #include "game/GameOptions.h"
 #include "game/FELoop.h"
-#include "game/Callees_801D57E0.h"
+#include "engine/memcardmgr.h"
 #include "game/MemCardUI.h"
-#include "game/Callees_8002A138.h"
+#include "game/MemCardFiles.h"
 #include "game/TextRecord.h"
 #include "game/MemCardMsg.h"
 #include "game/UISGameMsg.h"

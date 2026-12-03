@@ -154,8 +154,8 @@ struct GameClockState_t {
 };
 
 /* One of the 24 four-float boxes DefCoverBuildZones lays out at +0x18 of
-   State_8011F4EC. */
-struct Box_8009E674 {
+   DefCoverData_t. */
+struct DefCoverZone_t {
     float mUnknown0;
     float mUnknown4;
     float mUnknown8;
@@ -164,7 +164,7 @@ struct Box_8009E674 {
 
 /* Object whose address AssignPlayInfoGetDefCoverData returns. Only the accessed bytes are
    declared; the size is not established. */
-struct State_8011F4EC {
+struct DefCoverData_t {
     int mUnknown0;
     int mUnknown4[2];
     int mUnknownC;
@@ -173,7 +173,7 @@ struct State_8011F4EC {
     unsigned char mUnknown12[2];
     unsigned short mUnknown14;
     unsigned char mUnknown16[2];
-    Box_8009E674 mUnknown18[24];
+    DefCoverZone_t mUnknown18[24];
     unsigned char mUnknown198;
     unsigned char mUnknown199[3];
     unsigned char mUnknown19C[3];

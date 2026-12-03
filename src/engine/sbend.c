@@ -8,13 +8,13 @@ extern "C" {
 int SNDpitchbend(int handle, int value)
 {
     int index;
-    Record_803A6DF0 *record;
+    CHANPUB *record;
 
     handle = SNDVOICEI_get(handle);
     if (handle >= 0) {
         index = -1;
         while (iSNDpatchkey(handle, &index)) {
-            record = &lbl_803A6C24.m1CC[index];
+            record = &sndgs.m1CC[index];
             if (record->m68 == value || record->m86 == 0) {
                 return 0;
             }

@@ -13,19 +13,19 @@ int SNDvol(int id, int value)
     int changed;
     int i;
     int voice;
-    Record_803A6DF0 *pRecord;
-    Record_803A6DF0 *pVoice;
+    CHANPUB *pRecord;
+    CHANPUB *pVoice;
 
     handle = SNDVOICEI_get(id);
     if (handle >= 0) {
         level = (float)value * (1.0f / 127.0f);
         index = -1;
         while (iSNDpatchkey(handle, &index)) {
-            pRecord = &lbl_803A6C24.m1CC[index];
+            pRecord = &sndgs.m1CC[index];
             changed = 0;
             for (i = 0; i < pRecord->m23; i++) {
                 voice = pRecord->m4[i];
-                pVoice = &lbl_803A6C24.m1CC[voice];
+                pVoice = &sndgs.m1CC[voice];
                 pVoice->m30 = 0.0f;
                 if (pVoice->m38 != level) {
                     pVoice->m38 = level;
@@ -36,7 +36,7 @@ int SNDvol(int id, int value)
             }
             if (changed) {
                 if (pRecord->m24 & 4) {
-                    for (i = 0; i < lbl_8030002C; i++) {
+                    for (i = 0; i < Snd::gMaxFxBuses; i++) {
                         SNDPLATFORM_setfxlevel(handle, i);
                     }
                 } else {

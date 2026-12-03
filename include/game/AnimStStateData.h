@@ -2,10 +2,10 @@
 #define GAME_ANIMSTSTATEDATA_H
 
 #include "game/AnimMomentumActor.h"
-#include "game/Object_801BBD5C.h"
+#include "game/AnimFileStateData.h"
 
 struct AnimMomentum_t {
-    Pair_802270A4 mUnknown0;
+    Vec2_t mUnknown0;
     union {
         float mUnknown8;
         unsigned char mUnknown8Bytes[2];
@@ -53,10 +53,10 @@ struct AnimStStateData_t {
             char mUnknown18[4];
         };
         struct {
-            Object_801BBD5C *mpUnknownC;
-            Object_801BBD5C *mpUnknown10;
-            Object_801BBD5C *mpUnknown14;
-            Object_801BBD5C *mpUnknown18;
+            AnimFileStateData_t *mpUnknownC;
+            AnimFileStateData_t *mpUnknown10;
+            AnimFileStateData_t *mpUnknown14;
+            AnimFileStateData_t *mpUnknown18;
         };
         struct {
             int mUnknownCWord;

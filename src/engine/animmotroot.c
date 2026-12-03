@@ -9,8 +9,8 @@ typedef struct Entry_801BCA74 {
     unsigned char mUnknown8;
     unsigned char mUnknown9;
     unsigned char mUnknownA[2];
-    Triple_801BCA74 mUnknownC;
-    Pair_802270A4 mUnknown18;
+    Orient3_t mUnknownC;
+    Vec2_t mUnknown18;
     unsigned char mUnknown20[12];
 } Entry_801BCA74;
 
@@ -27,7 +27,7 @@ int AnimMotBlendRootAngle(AnimHeader_t *pObject, AnimChannel_t *pRecords, Anim_8
     float total = 0.0f;
     int found = 0;
     int value = 0;
-    Triple_801BCA74 target;
+    Orient3_t target;
     int i;
 
     for (i = 0; i < pAnim->mUnknown0; i++) {
@@ -36,7 +36,7 @@ int AnimMotBlendRootAngle(AnimHeader_t *pObject, AnimChannel_t *pRecords, Anim_8
 
         if (i + 1 < pAnim->mUnknown0 && pAnim->mUnknown4[i + 1].mUnknown9 == index) {
             if (!(pRecords[index].mUnknown4C.mUnknown1E & 0x10)) {
-                Triple_801BCA74 *pNext = &pAnim->mUnknown4[i + 1].mUnknownC;
+                Orient3_t *pNext = &pAnim->mUnknown4[i + 1].mUnknownC;
 
                 target.mUnknown0 = pNext->mUnknown0;
                 target.mUnknown4 = pNext->mUnknown4;
@@ -49,7 +49,7 @@ int AnimMotBlendRootAngle(AnimHeader_t *pObject, AnimChannel_t *pRecords, Anim_8
             _AnimMotBlendOrient(&pRecords[index].mUnknown10, &pEntry->mUnknownC, &target, pRecords[index].mUnknown4C.mUnknown14);
             i++;
         } else {
-            Triple_801BCA74 *pDst;
+            Orient3_t *pDst;
 
             // FAKEMATCH: the first word is stored through pRecords[index] and the other two through
             // pDst; one uniform copy form gives the base+offset add order instead of offset+base.
@@ -97,36 +97,36 @@ int AnimMotBlendRootAngle(AnimHeader_t *pObject, AnimChannel_t *pRecords, Anim_8
     return found;
 }
 
-void Vec2Scale(Pair_802270A4 *pOut, Pair_802270A4 *pIn, float scale);
-void Vec2Rotate(Pair_802270A4 *pOut, Pair_802270A4 *pIn, int angle);
-void Vec2Add(Pair_802270A4 *pOut, Pair_802270A4 *pA, Pair_802270A4 *pB);
-void Vec2Sub(Pair_802270A4 *pOut, Pair_802270A4 *pA, Pair_802270A4 *pB);
-void Vec2Lerp(Pair_802270A4 *pOut, Pair_802270A4 *pA, Pair_802270A4 *pB, float t);
+void Vec2Scale(Vec2_t *pOut, Vec2_t *pIn, float scale);
+void Vec2Rotate(Vec2_t *pOut, Vec2_t *pIn, int angle);
+void Vec2Add(Vec2_t *pOut, Vec2_t *pA, Vec2_t *pB);
+void Vec2Sub(Vec2_t *pOut, Vec2_t *pA, Vec2_t *pB);
+void Vec2Lerp(Vec2_t *pOut, Vec2_t *pA, Vec2_t *pB, float t);
 
 // FAKEMATCH: the channel-offset reset and the running blend go through these two inline helpers;
 // their parameter copies keep the 0.0f reload and the &sum/&delta addresses in the target's registers.
-static inline void _AnimMotVec2Zero(Pair_802270A4 *pVec)
+static inline void _AnimMotVec2Zero(Vec2_t *pVec)
 {
-    pVec->mUnknown4 = 0.0f;
-    pVec->mUnknown0 = 0.0f;
+    pVec->mY = 0.0f;
+    pVec->mX = 0.0f;
 }
 
-static inline void _AnimMotBlendSum(Pair_802270A4 *pSum, Pair_802270A4 *pDelta, float weight)
+static inline void _AnimMotBlendSum(Vec2_t *pSum, Vec2_t *pDelta, float weight)
 {
     Vec2Lerp(pSum, pDelta, pSum, weight);
 }
 
-int AnimMotBlendRootOffset(AnimHeader_t *pObject, AnimChannel_t *pRecords, Anim_801BCA74 *pAnim, Pair_802270A4 *pOut, int key, int all)
+int AnimMotBlendRootOffset(AnimHeader_t *pObject, AnimChannel_t *pRecords, Anim_801BCA74 *pAnim, Vec2_t *pOut, int key, int all)
 {
-    Pair_802270A4 sum;
-    Pair_802270A4 offset;
-    Pair_802270A4 delta;
+    Vec2_t sum;
+    Vec2_t offset;
+    Vec2_t delta;
     float total;
     int found = 0;
     int i;
 
-    sum.mUnknown4 = 0.0f;
-    sum.mUnknown0 = 0.0f;
+    sum.mY = 0.0f;
+    sum.mX = 0.0f;
     total = 0.0f;
     for (i = 0; i < pAnim->mUnknown0; i++) {
         Entry_801BCA74 *pEntry = &pAnim->mUnknown4[i];
@@ -155,8 +155,8 @@ int AnimMotBlendRootOffset(AnimHeader_t *pObject, AnimChannel_t *pRecords, Anim_
                     }
                     i++;
                 } else {
-                    offset.mUnknown0 = pEntry->mUnknown18.mUnknown0;
-                    offset.mUnknown4 = pEntry->mUnknown18.mUnknown4;
+                    offset.mX = pEntry->mUnknown18.mX;
+                    offset.mY = pEntry->mUnknown18.mY;
                 }
                 Vec2Sub(&delta, &offset, &pRecords[index].mUnknown24);
                 Vec2Add(&pRecords[index].mUnknown24, &pRecords[index].mUnknown24, &delta);
@@ -168,8 +168,8 @@ int AnimMotBlendRootOffset(AnimHeader_t *pObject, AnimChannel_t *pRecords, Anim_
         }
     }
     if (found) {
-        pOut->mUnknown4 = sum.mUnknown4;
-        pOut->mUnknown0 = sum.mUnknown0;
+        pOut->mY = sum.mY;
+        pOut->mX = sum.mX;
     }
     return found;
 }

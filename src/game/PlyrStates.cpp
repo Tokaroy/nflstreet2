@@ -101,8 +101,8 @@ int PlyrEngageTryShed(PlyrInfo_t *, int);
 int AssignEngageTryBlindBlock(PlyrInfo_t *, PlyrInfo_t *);
 float Vec2Distance(void *, void *);
 int PlyrTackleStart(PlyrInfo_t *, int, int);
-int PlyrStateQueueRemove(int, State_80039F5C *, int);
-void PlyrStateQueueReplaceHead(int, State_80039F5C *, PlyrStateMsg_t *, PlyrInfo_t *);
+int PlyrStateQueueRemove(int, PlyrStateQueueEntry_t *, int);
+void PlyrStateQueueReplaceHead(int, PlyrStateQueueEntry_t *, PlyrStateMsg_t *, PlyrInfo_t *);
 int MathArcTan2(float, float);
 int PlyrCtrlTryShedBlock(PlyrCtrlInput_t *, Ball_t *, PlyrInfo_t *, PlyrInfo_t *);
 int PlyrCtrlSwitchInput(PlyrInfo_t *);
@@ -147,7 +147,7 @@ void PlyrEngageShortenMessages(PlyrInfo_t *p, unsigned int count)
 int PlyrEngageEnter(PlyrInfo_t *p)
 {
     p->mUnknown9[0] = 1;
-    State_80039F5C *m = p->mpState;
+    PlyrStateQueueEntry_t *m = p->mpState;
     PlyrModeState_t *s = (PlyrModeState_t *)&p->mUnknown336;
     AnimStStartState(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800,
                (m->mUnknown1 << 8) | m->mUnknown2, 1.0f, p);

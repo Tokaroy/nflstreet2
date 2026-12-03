@@ -12,7 +12,7 @@ int SNDbankremove(int bank)
     int more;
 
     if (bank == -1) {
-        for (i = 0; i < lbl_803A6C24.m1C.m8; i++) {
+        for (i = 0; i < sndgs.m1C.m8; i++) {
             SNDbankremove(i);
         }
         return 0;
@@ -21,10 +21,10 @@ int SNDbankremove(int bank)
         return -8;
     }
     SNDSYS_entercritical();
-    hdr = lbl_803A6C24.m1D0[bank].m0;
-    for (i = 0; i < lbl_803A6C24.m16C; i++) {
+    hdr = sndgs.m1D0[bank].m0;
+    for (i = 0; i < sndgs.m16C; i++) {
         // FAKEMATCH: the record-pointer local keeps the target's add order (array base first, index offset second)
-        Record_803A6DF0 *rec = &lbl_803A6C24.m1CC[i];
+        CHANPUB *rec = &sndgs.m1CC[i];
 
         if (rec->m4[7] == bank) {
             SNDstop(rec->m0);
@@ -40,11 +40,11 @@ int SNDbankremove(int bank)
             } while (more != 0);
         }
     }
-    if (lbl_803A6C24.m1D0[bank].m4 != 0) {
-        SNDPLATFORM_memfree(8, (void *)lbl_803A6C24.m1D0[bank].m4);
+    if (sndgs.m1D0[bank].m4 != 0) {
+        SNDPLATFORM_memfree(8, (void *)sndgs.m1D0[bank].m4);
     }
-    lbl_803A6C24.m1D0[bank].m0 = 0;
-    lbl_803A6C24.m1D0[bank].m8 = 0;
+    sndgs.m1D0[bank].m0 = 0;
+    sndgs.m1D0[bank].m8 = 0;
     SNDSYS_leavecritical();
     return 0;
 }

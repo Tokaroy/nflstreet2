@@ -7,7 +7,7 @@
 int _TDbQryCheckQIdxUsage(TDbTable_t *pTable, unsigned char column, TDbQIdx_t *pQIdx);
 int _TDbQryRebuildQIdx(TDbQIdx_t *pQIdx, TDbIdxNode_t **ppCur);
 
-int _TDbQryUpdateQIdxsFromLits(TDbStmt_80205754 *pStmt, TDbLitRef_t *pLits, unsigned int *pMask)
+int _TDbQryUpdateQIdxsFromLits(TDbQData_t *pStmt, TDbColLiteral_t *pLits, unsigned int *pMask)
 {
     TDbQuery_t *pQuery;
     unsigned int i;
@@ -120,7 +120,7 @@ int _TDbQryRebuildQIdx(TDbQIdx_t *pQIdx, TDbIdxNode_t **ppCur)
     return err;
 }
 
-int _TDbQrySetInUse(TDbStmt_80205754 *pStmt)
+int _TDbQrySetInUse(TDbQData_t *pStmt)
 {
     unsigned int i;
 
@@ -138,7 +138,7 @@ int _TDbQrySetInUse(TDbStmt_80205754 *pStmt)
     return 0;
 }
 
-void _TDbQryClearInUse(TDbStmt_80205754 *pStmt)
+void _TDbQryClearInUse(TDbQData_t *pStmt)
 {
     unsigned int i;
 
@@ -189,7 +189,7 @@ int _TDbQryCompareIndexExpr(TDbExpr_t *pA, TDbExpr_t *pB);
 extern unsigned int _tDbstrEmptyString;
 static int _TDbQry_aSwappedOps[6] = { 0x10004, 0x10005, 0x10003, 0x10001, 0x10002, 0x10006 };
 
-int _TDbQryPrepComplexFilter(TDbStmt_80205754 *pStmt, TDbExpr_t *pSrc, TDbExpr_t **ppDst, int top)
+int _TDbQryPrepComplexFilter(TDbQData_t *pStmt, TDbExpr_t *pSrc, TDbExpr_t **ppDst, int top)
 {
     int err;
     int leftTrue;
@@ -449,7 +449,7 @@ void _TDbQryQueryDeleteFixEx(TDbIndex_t *pIndex, TDbIdxNode_t *pOld, TDbIdxNode_
     }
 }
 
-unsigned int _TDbQryScoreIndexComplex(TDbIndex_t *pIndex, TDbStmt_80205754 *pStmt, unsigned int table, int column,
+unsigned int _TDbQryScoreIndexComplex(TDbIndex_t *pIndex, TDbQData_t *pStmt, unsigned int table, int column,
                          TDbExpr_t *pExpr)
 {
     int score = -1;
@@ -653,7 +653,7 @@ void _TDbQryFreeQIdx(TDbQIdx_t *pQIdx)
     TDbExtMemFree(pHeap, pQIdx, pQIdx->mTree.mPartCount * sizeof(TDbIdxPart_t) + 0x4C);
 }
 
-int _TDbQryCreateQIdx(TDbStmt_80205754 *pStmt, TDbIdxColumnDef_t *pCols, TDbQIdx_t **ppQIdx)
+int _TDbQryCreateQIdx(TDbQData_t *pStmt, TDbIdxColumnDef_t *pCols, TDbQIdx_t **ppQIdx)
 {
     TDbIdxColumnDef_t rowDef[2] = {{0, TDB_COLUMN_ROW, 0, 0}, {-1, -1, 3, 0}};
     TDbDatabase_t *pDb;
@@ -827,7 +827,7 @@ extern unsigned char _TDbQryFindJoinColumn(TDbExpr_t *pExpr, unsigned int table,
 extern void _TDbTblDeleteSingleRow(TDbTable_t *pTable, int row);
 extern void _TDbQryCallTriggers(void);
 
-int _TDbQrySyncStart(TDbStmt_80205754 *pStmt, unsigned int t)
+int _TDbQrySyncStart(TDbQData_t *pStmt, unsigned int t)
 {
     int err = 0;
     unsigned int key;
@@ -926,7 +926,7 @@ int _TDbQrySyncStart(TDbStmt_80205754 *pStmt, unsigned int t)
     return err;
 }
 
-int _TDbQrySyncSkip(TDbStmt_80205754 *pStmt, unsigned int t)
+int _TDbQrySyncSkip(TDbQData_t *pStmt, unsigned int t)
 {
     int err = 0x17;
     TDbValue_t value;
@@ -979,7 +979,7 @@ int _TDbQrySyncSkip(TDbStmt_80205754 *pStmt, unsigned int t)
     return err;
 }
 
-int _TDbQryPrepSearch(void *pDb, TDbSQLTableRef_801FDC18 *pRefs, TDbExpr_t *pWhere, TDbStmt_80205754 *pStmt)
+int _TDbQryPrepSearch(void *pDb, TDbSQLTableRef_t *pRefs, TDbExpr_t *pWhere, TDbQData_t *pStmt)
 {
     int err = 0;
     unsigned int count;
@@ -1045,7 +1045,7 @@ int _TDbQryPrepSearch(void *pDb, TDbSQLTableRef_801FDC18 *pRefs, TDbExpr_t *pWhe
     return err;
 }
 
-void _TDbQryPrepFree(TDbStmt_80205754 *pStmt)
+void _TDbQryPrepFree(TDbQData_t *pStmt)
 {
     unsigned int i;
 
@@ -1059,7 +1059,7 @@ void _TDbQryPrepFree(TDbStmt_80205754 *pStmt)
     }
 }
 
-int _TDbQryPrepSimple(TDbStmt_80205754 *pStmt, TDbIdxColumnDef_t *pCols, int create)
+int _TDbQryPrepSimple(TDbQData_t *pStmt, TDbIdxColumnDef_t *pCols, int create)
 {
     int err = 0;
     int exact = 0;
@@ -1146,7 +1146,7 @@ int _TDbQryPrepSimple(TDbStmt_80205754 *pStmt, TDbIdxColumnDef_t *pCols, int cre
     return err;
 }
 
-int _TDbQryPrepComplex(TDbStmt_80205754 *pStmt)
+int _TDbQryPrepComplex(TDbQData_t *pStmt)
 {
     unsigned int t;
     unsigned int best;
@@ -1197,7 +1197,7 @@ int _TDbQryPrepComplex(TDbStmt_80205754 *pStmt)
     return 0;
 }
 
-int _TDbQryDeleteRow(int dbId, TDbStmt_80205754 *pStmt, TDbResult_8020AD1C *pResult)
+int _TDbQryDeleteRow(int dbId, TDbQData_t *pStmt, TDbResult_t *pResult)
 {
     int err = 0;
     TDbValue_t value;
@@ -1263,12 +1263,12 @@ int _TDbQryDeleteRow(int dbId, TDbStmt_80205754 *pStmt, TDbResult_8020AD1C *pRes
 
 
 
-int _TDbQryCreate(void *pDb, TDbSQLTableRef_801FDC18 *pRefs, TDbExpr_t *pWhere, TDbIdxColumnDef_t *pCols,
-                int arg, TDbResult_8020AD1C *pResult)
+int _TDbQryCreate(void *pDb, TDbSQLTableRef_t *pRefs, TDbExpr_t *pWhere, TDbIdxColumnDef_t *pCols,
+                int arg, TDbResult_t *pResult)
 {
     TDbValue_t value;
     TDbQuery_t *pQuery;
-    TDbStmt_80205754 *pStmt;
+    TDbQData_t *pStmt;
     TDbIdxNode_t *pNode;
     int err;
 
@@ -1435,13 +1435,13 @@ static inline int _TDbQryPrevRow(TDbTable_t *pTable, unsigned short *pRow)
     return 0x14;
 }
 
-int _TDbQryRetrieve(TDbQuery_t *pQuery, unsigned int mode, int count, TDbLitRef_t *pLits)
+int _TDbQryRetrieve(TDbQuery_t *pQuery, unsigned int mode, int count, TDbColLiteral_t *pLits)
 {
     TDbTable_t *pTable;
     TDbIndex_t *pIndex;
     TDbIdxNode_t *pNode;
     TDbQIdx_t *pQIdx;
-    TDbLitRef_t *pLit;
+    TDbColLiteral_t *pLit;
     unsigned short row;
     unsigned int column;
     unsigned int i;
@@ -1706,9 +1706,9 @@ static inline void _TDbQrySetField(TDbColumn_t *pColumn, unsigned char *pRow, un
 }
 
 int _TDbQryCreateTbl(TDbDatabase_t *pDb, int tableId, TDbQuery_t *pQuery, unsigned long long *pSpec,
-                TDbResult_8020AD1C *pResult)
+                TDbResult_t *pResult)
 {
-    TDbResult_8020AD1C result;
+    TDbResult_t result;
     unsigned short count;
     TDbColumn_t *pCols;
     unsigned int value;
@@ -1735,7 +1735,7 @@ int _TDbQryCreateTbl(TDbDatabase_t *pDb, int tableId, TDbQuery_t *pQuery, unsign
     if (pResult == 0) {
         pResult = &result;
     }
-    memset(pResult, 0, sizeof(TDbResult_8020AD1C));
+    memset(pResult, 0, sizeof(TDbResult_t));
     for (n = 0; pSpec[n] != (unsigned long long)-1; n++) {
     }
     if (n == 0) {
@@ -1942,7 +1942,7 @@ int _TDbQryCreateTbl(TDbDatabase_t *pDb, int tableId, TDbQuery_t *pQuery, unsign
     return pResult->mErr;
 }
 
-int _TDbQryPrepColLits(TDbStmt_80205754 *pStmt, TDbLitRef_t *pLit)
+int _TDbQryPrepColLits(TDbQData_t *pStmt, TDbColLiteral_t *pLit)
 {
     for (; pLit->mId != -1; pLit++) {
         unsigned int j;
@@ -1973,14 +1973,14 @@ int _TDbQryPrepColLits(TDbStmt_80205754 *pStmt, TDbLitRef_t *pLit)
 TDbIdxNode_t *_TDbIndexRowFindNode(TDbIndex_t *pIndex, int row);
 int _TDbIndexRowUpdated(TDbIndex_t *pIndex, TDbIdxNode_t *pNode, unsigned short row);
 
-int _TDbQryFillFromColLits(TDbStmt_80205754 *pStmt, TDbLitRef_t *pLits, unsigned int *pMask)
+int _TDbQryFillFromColLits(TDbQData_t *pStmt, TDbColLiteral_t *pLits, unsigned int *pMask)
 {
     TDbIdxNode_t *nodes[30];
     unsigned char state[10];
     unsigned int value;
     unsigned int n;
     TDbIndex_t *pIndex;
-    TDbLitRef_t *pLit;
+    TDbColLiteral_t *pLit;
     unsigned int changed;
     unsigned int t;
     unsigned int k;
@@ -2009,7 +2009,7 @@ int _TDbQryFillFromColLits(TDbStmt_80205754 *pStmt, TDbLitRef_t *pLits, unsigned
 
                     if (pTable->mColumns[pLit->mColumn].mType > 1) {
                         _TDbTblReadColumn(pTable, &pTable->mColumns[pLit->mColumn], pRow,
-                                               (TDbLitRef_t *)&value);
+                                               (TDbColLiteral_t *)&value);
                         if (value == pLit->mUnknown0) {
                             continue;
                         }
@@ -2053,7 +2053,7 @@ int _TDbQryFillFromColLits(TDbStmt_80205754 *pStmt, TDbLitRef_t *pLits, unsigned
     return changed != 0;
 }
 
-void _TDbQryFillToColLits(TDbStmt_80205754 *pStmt, TDbLitRef_t *pLit)
+void _TDbQryFillToColLits(TDbQData_t *pStmt, TDbColLiteral_t *pLit)
 {
     for (; pLit->mId != -1; pLit++) {
         unsigned int j;
@@ -2131,13 +2131,13 @@ void _TDbQryCallTriggers(void)
     }
 }
 
-int _TDbQryUpdateWithHandler(int unused, TDbStmt_80205754 *pStmt, int key, TDbLitRef_t *pLits, int user, TDbResult_8020AD1C *pResult)
+int _TDbQryUpdateWithHandler(int unused, TDbQData_t *pStmt, int key, TDbColLiteral_t *pLits, int user, TDbResult_t *pResult)
 {
     unsigned char saved[0x100];
     TDbValue_t value;
     unsigned int mask[8];
     unsigned char bEmit;
-    TDbHandlerFn_8020A660 pFn = 0; // FAKEMATCH: dead initializer (pFn is always set before use) that gives the target register allocation
+    TDbQryCallbackFn_t pFn = 0; // FAKEMATCH: dead initializer (pFn is always set before use) that gives the target register allocation
     unsigned int i;
     int bSaved;
     int err;
@@ -2206,8 +2206,8 @@ int _TDbQryUpdateWithHandler(int unused, TDbStmt_80205754 *pStmt, int key, TDbLi
 
 int _TDbTblRowGrow(TDbTable_t *pTable, int count);
 
-int _TDbQryRowCopyTrig(int unused, TDbStmt_80205754 *pStmt, TDbLitRef_t *pLits, TDbTable_t *pTable,
-                TDbResult_8020AD1C *pResult)
+int _TDbQryRowCopyTrig(int unused, TDbQData_t *pStmt, TDbColLiteral_t *pLits, TDbTable_t *pTable,
+                TDbResult_t *pResult)
 {
     unsigned char map[0x100];
     TDbValue_t value;
@@ -2309,7 +2309,7 @@ int _TDbQryRowCopyTrig(int unused, TDbStmt_80205754 *pStmt, TDbLitRef_t *pLits, 
     return err;
 }
 
-int _TDbQrySetRow(int unused, TDbStmt_80205754 *pStmt, TDbLitRef_t *pLits, int bFirstOnly, TDbResult_8020AD1C *pResult)
+int _TDbQrySetRow(int unused, TDbQData_t *pStmt, TDbColLiteral_t *pLits, int bFirstOnly, TDbResult_t *pResult)
 {
     unsigned int mask[8];
     TDbValue_t value;
@@ -2352,11 +2352,11 @@ int _TDbQrySetRow(int unused, TDbStmt_80205754 *pStmt, TDbLitRef_t *pLits, int b
     return err;
 }
 
-int _TDbQryUpdateExpr(int unused, TDbStmt_80205754 *pStmt, unsigned long long *pKeys, TDbExpr_t **ppExprs,
-                TDbResult_8020AD1C *pResult)
+int _TDbQryUpdateExpr(int unused, TDbQData_t *pStmt, unsigned long long *pKeys, TDbExpr_t **ppExprs,
+                TDbResult_t *pResult)
 {
     TDbValue_t value;
-    TDbLitRef_t lits[33];
+    TDbColLiteral_t lits[33];
     unsigned int mask[8];
     unsigned int count = 0;
     unsigned int i;
@@ -2406,11 +2406,11 @@ int _TDbQryUpdateExpr(int unused, TDbStmt_80205754 *pStmt, unsigned long long *p
 }
 
 
-int _TDbQryColStats(void *pDb, TDbSQLTableRef_801FDC18 *pRefs, TDbExpr_t *pWhere, int unused,
-                unsigned long long column, TDbColStats_t *pStats, TDbResult_8020AD1C *pResult)
+int _TDbQryColStats(void *pDb, TDbSQLTableRef_t *pRefs, TDbExpr_t *pWhere, int unused,
+                unsigned long long column, TDbColStats_t *pStats, TDbResult_t *pResult)
 {
     TDbValue_t result;
-    TDbStmt_80205754 stmt;
+    TDbQData_t stmt;
     TDbStatValue_t value;
     TDbColumn_t *pColumn = 0;
     unsigned int t = 0;

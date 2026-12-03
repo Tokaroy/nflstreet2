@@ -4,9 +4,9 @@
 
 void SNDSYS_add100hzclient(void (*client)(void))
 {
-    if (lbl_803A6C24.m168 != 0) {
-        lbl_803A6C24.m174[lbl_803A6C24.m16A] = client;
-        lbl_803A6C24.m16A++;
+    if (sndgs.m168 != 0) {
+        sndgs.m174[sndgs.m16A] = client;
+        sndgs.m16A++;
     }
 }
 
@@ -14,13 +14,13 @@ void SNDSYS_remove100hzclient(void (*client)(void))
 {
     int i;
 
-    if (lbl_803A6C24.m168 != 0) {
+    if (sndgs.m168 != 0) {
         SNDSYS_entercritical();
-        for (i = 0; i < lbl_803A6C24.m16A; i++) {
-            if (lbl_803A6C24.m174[i] == client) {
-                lbl_803A6C24.m16A--;
-                for (; i < lbl_803A6C24.m16A; i++) {
-                    lbl_803A6C24.m174[i] = lbl_803A6C24.m174[i + 1];
+        for (i = 0; i < sndgs.m16A; i++) {
+            if (sndgs.m174[i] == client) {
+                sndgs.m16A--;
+                for (; i < sndgs.m16A; i++) {
+                    sndgs.m174[i] = sndgs.m174[i + 1];
                 }
                 break;
             }

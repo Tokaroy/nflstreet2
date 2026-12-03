@@ -4,5 +4,5 @@
 
 int SNDbankheadersize(int bank)
 {
-    return lbl_803A6C24.m1D0[bank].m0->m8;
+    return sndgs.m1D0[bank].m0->m8;
 }

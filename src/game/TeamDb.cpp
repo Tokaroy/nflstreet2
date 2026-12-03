@@ -7,8 +7,8 @@
 
 #include "game/DbCursor.h"
 #include "game/DbFilterColumn.h"
-#include "game/Query_8008352C.h"
-#include "game/Object_8008044C.h"
+#include "game/PlaylistQuery.h"
+#include "game/PlayerCursor.h"
 #include "game/AutoDepth.h"
 #include "game/DepthChartSide.h"
 #include "engine/MemAlloc.h"
@@ -73,9 +73,9 @@ unsigned int PlaylistDbGetFreeKey(DbCursor *pObject)
     return i;
 }
 
-void PlaylistDbOpen(DbCursor *pObject, Query_8008352C *pQuery)
+void PlaylistDbOpen(DbCursor *pObject, PlaylistQuery *pQuery)
 {
-    Query_8008352C query;
+    PlaylistQuery query;
     void *pColumns = 0;
 
     if (pQuery) {
@@ -664,7 +664,7 @@ void TeamDbLoadSideWithCopies(int team, int *pList, int side, int count)
 {
     DepthChartSide_t record;
     DbCursor query;
-    Object_8008044C cursor;
+    PlayerCursor cursor;
     int i;
 
     PlyrObjsSetTeamIds(side, pList);
@@ -697,7 +697,7 @@ void TeamDbLoadSide(int team, int *pList, int side, int count)
 {
     DepthChartSide_t record;
     DbCursor query;
-    Object_8008044C cursor;
+    PlayerCursor cursor;
     int i;
 
     PlyrObjsSetTeamIds(side, pList);

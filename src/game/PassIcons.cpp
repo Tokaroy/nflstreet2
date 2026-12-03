@@ -8,7 +8,7 @@
 
 extern "C" {
 void *PassIconStateGetFlags(int value);
-int AssignIsBlockBeforeRoute(State_80039F5C *pState);
+int AssignIsBlockBeforeRoute(PlyrStateQueueEntry_t *pState);
 int AssignIsPlayType14(void);
 int PlayBookGetReceiver(int team, int index, unsigned char *pOut);
 int ScrmGetOffenseTeam(void);

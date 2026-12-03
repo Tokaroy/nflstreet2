@@ -1,7 +1,7 @@
 #ifndef ENGINE_VFIPRINTF_H
 #define ENGINE_VFIPRINTF_H
 
-#include "engine/Reent_802622DC.h"
+#include "engine/reent.h"
 #include <stdarg.h>
 
 struct RuntimeLocaleConv_t {

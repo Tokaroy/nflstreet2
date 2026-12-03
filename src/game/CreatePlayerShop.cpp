@@ -6,7 +6,7 @@
 
 #include <string.h>
 #include "game/DbCursor.h"
-#include "game/Object_8008044C.h"
+#include "game/PlayerCursor.h"
 #include "game/FEPlyrLoad.h"
 #include "game/UISProcessHint.h"
 #include "game/EditMenu.h"
@@ -233,8 +233,8 @@ int GearDbFindIdByGbst(int a, const char *pName);
 int GearDbGetTypeSlot(int index);
 void HairListOpen(DbCursor *pObject);
 void HairListClose(DbCursor *pObject);
-int PlayerDbGetId(Object_8008044C *pObject);
-int PlayerDbGetHairStyle(Object_8008044C *pObject);
+int PlayerDbGetId(PlayerCursor *pObject);
+int PlayerDbGetHairStyle(PlayerCursor *pObject);
 int StoreGetItemCount(int a);
 int StoreGetItemByRow(int a, int id, int *pOut1, int *pOut2, char *pBuffer, int size);
 int StoreIsItemLocked(int a, int b);
@@ -244,7 +244,7 @@ int StoreOpen(void);
 int StoreGetTattooLocation(int index);
 unsigned int UserInfoGetPoints(int a);
 void UserInfoSpendPoints(int a, int b);
-Object_8008044C *EditMenuGetPlayerCursor(void);
+PlayerCursor *EditMenuGetPlayerCursor(void);
 void EditMenuSetHeading(const char *pText);
 void EditMenuSetItemName(const char *pText);
 void EditMenuSetName(char *pText);

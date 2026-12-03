@@ -11,11 +11,11 @@ int SNDrelease(int handle)
     if (index >= 0) {
         cursor = -1;
         while (iSNDpatchkey(index, &cursor) != 0) {
-            Record_803A6DF0 *rec = &lbl_803A6C24.m1CC[cursor];
+            CHANPUB *rec = &sndgs.m1CC[cursor];
             int i;
 
             for (i = 0; i < rec->m23; i++) {
-                Record_803A6DF0 *voice = &lbl_803A6C24.m1CC[rec->m4[i]];
+                CHANPUB *voice = &sndgs.m1CC[rec->m4[i]];
 
                 if (voice->m5E < 0) {
                     if (voice->m0 >= 0) {

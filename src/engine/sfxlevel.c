@@ -10,7 +10,7 @@ extern "C" int SNDfxlevel(int handle, int bus, int level)
     if (voice >= 0) {
         index = -1;
         while (iSNDpatchkey(voice, &index)) {
-            lbl_803A6C24.m1CC[index].m64[bus] = (float)level * (1.0f / 127.0f);
+            sndgs.m1CC[index].m64[bus] = (float)level * (1.0f / 127.0f);
             SNDPLATFORM_setfxlevel(index, bus);
         }
     }

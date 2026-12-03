@@ -29,8 +29,8 @@ static inline void _SNDSTRM_setspeakervol(SndStreamSpeaker_t *sp, float vol)
 int SNDSTRM_setvol(int stream, int speaker, float vol)
 {
     SndStreamChannel_t *channel;
-    Record_803A6DF0 *record;
-    Record_803A6DF0 *dst;
+    CHANPUB *record;
+    CHANPUB *dst;
     int voice;
     int slot;
     int index;
@@ -51,37 +51,37 @@ int SNDSTRM_setvol(int stream, int speaker, float vol)
     voice = SNDVOICEI_get(channel->mVoice);
     if (voice >= 0) {
         if (speaker == -1) {
-            record = &lbl_803A6C24.m1CC[voice];
+            record = &sndgs.m1CC[voice];
             changed = 0;
             for (i = 0; i < record->m23; i++) {
                 index = record->m4[i];
-                dst = lbl_803A6C24.m1CC + index;
+                dst = sndgs.m1CC + index;
                 if (dst->m38 != vol) {
                     changed = 1;
                     dst->m38 = vol;
-                    dst->m48 = vol * lbl_80300028;
+                    dst->m48 = vol * Snd::gMasterVol;
                     SndHalSetVol(index);
                 }
             }
             if (changed) {
-                for (i = 0; i < lbl_8030002C; i++) {
+                for (i = 0; i < Snd::gMaxFxBuses; i++) {
                     SNDPLATFORM_setfxlevel(voice, i);
                 }
             }
         } else {
             // FAKEMATCH: a second record pointer for the single-slot path keeps it apart from the all-slot one in register allocation
-            Record_803A6DF0 *rec = &lbl_803A6C24.m1CC[voice];
+            CHANPUB *rec = &sndgs.m1CC[voice];
 
             slot = SNDSTRMIspeakerchannel[rec->m23 - 1][speaker];
             if (slot != -128) {
                 index = rec->m4[slot];
-                dst = &lbl_803A6C24.m1CC[index];
+                dst = &sndgs.m1CC[index];
                 dst->m30 = 0.0f;
                 if (dst->m38 != vol) {
                     dst->m38 = vol;
-                    dst->m48 = vol * lbl_80300028;
+                    dst->m48 = vol * Snd::gMasterVol;
                     SndHalSetVol(index);
-                    for (i = 0; i < lbl_8030002C; i++) {
+                    for (i = 0; i < Snd::gMaxFxBuses; i++) {
                         SNDPLATFORM_setfxlevel(voice, i);
                     }
                 }

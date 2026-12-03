@@ -4,14 +4,14 @@
 #include <string.h>
 
 #include "game/DbCursor.h"
-#include "game/Object_8008044C.h"
+#include "game/PlayerCursor.h"
 #include "game/DbQueryTable.h"
 
 extern "C" {
 int GearDbGetSlotType(int index);
 int TDbQryGetSingleRow(int handle, DbQueryTable *pTables, DbFilter *pFilter,
                        DbColumnValue *pColumns);
-void PlayerDbReadRatings(Object_8008044C *pObject, int *pValues);
+void PlayerDbReadRatings(PlayerCursor *pObject, int *pValues);
 void PlayerGearSumBonuses(PlayerGear_t *pInfo, short *pValues);
 
 static DbColumnValue _PlayerGearRatings_aBonusColumns[11] = {
@@ -35,7 +35,7 @@ static inline void _PlayerGearRatingsSetFilter(DbFilter &filter, int operation,
     filter.mUnknown16.mValue.mInt = value;
 }
 
-void PlayerGearGetScaledBonuses(Object_8008044C *pObject, short *pValues)
+void PlayerGearGetScaledBonuses(PlayerCursor *pObject, short *pValues)
 {
     PlayerGear_t info;
     int i;
@@ -85,7 +85,7 @@ void PlayerGearSumBonuses(PlayerGear_t *pInfo, short *pValues)
     }
 }
 
-void PlayerAddGearRatings(Object_8008044C *pObject, PlayerGear_t *pInfo, int *pValues)
+void PlayerAddGearRatings(PlayerCursor *pObject, PlayerGear_t *pInfo, int *pValues)
 {
     short sums[10];
     int i;
@@ -98,7 +98,7 @@ void PlayerAddGearRatings(Object_8008044C *pObject, PlayerGear_t *pInfo, int *pV
     }
 }
 
-void PlayerGetGearBonuses(Object_8008044C *pObject, short *pValues)
+void PlayerGetGearBonuses(PlayerCursor *pObject, short *pValues)
 {
     PlayerGear_t info;
 
@@ -106,7 +106,7 @@ void PlayerGetGearBonuses(Object_8008044C *pObject, short *pValues)
     PlayerGearSumBonuses(&info, pValues);
 }
 
-void PlayerGetGearRatings(Object_8008044C *pObject, int *pValues)
+void PlayerGetGearRatings(PlayerCursor *pObject, int *pValues)
 {
     PlayerGear_t info;
 

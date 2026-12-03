@@ -13,7 +13,7 @@
 #include <dolphin/os.h>
 #include <string.h>
 
-#include "engine/cu_802714A8.h"
+#include "engine/sndgs.h"
 #include "engine/sndvoice.h"
 
 class CMpegBase {
@@ -153,7 +153,7 @@ struct Transfer_803B2B90 {
     unsigned char mUnknown38[8];
 };
 
-struct Stream_802743A0 {
+struct SNDDRVPKTCHAN {
     unsigned char m0[6][1600];
     unsigned char *m2580[6];
     signed char m2598;
@@ -175,7 +175,7 @@ struct SndDrvState_t {
     void *m1404;
     u32 m1408;
     u32 m140C;
-    Stream_802743A0 *m1410[32];
+    SNDDRVPKTCHAN *m1410[32];
     unsigned char mUnknown1490[0x10];
     unsigned char m14A0[0x620];
     unsigned char *m1AC0;
@@ -200,7 +200,7 @@ struct SndDrvState_t {
 
 struct SNDIPATCHHEADER {
     short m0;
-    unsigned char mUnknown2;
+    signed char m2;
     signed char m3;
     unsigned short m4;
     short m6;
@@ -236,18 +236,17 @@ struct SNDIPATCHHEADER {
     unsigned int mUserDataSizes[4];
     unsigned short m54;
     unsigned short m56;
-    int m58;
+    unsigned int m58;
     unsigned int mLoopStart;
     int m60;
-    int *m64;
-    int m68;
-    int mOtherChannelOffsets[5];
+    unsigned int *m64;
+    int mChannelOffsets[6];
     int mChannelRelativeOffsets[6];
     unsigned char *mChannelDataBlocks[6];
     unsigned short mChannelDataBlockSizes[6];
     unsigned short mBC[6];
     unsigned char *mAdpcmCoefficients[6];
-    struct Loop_80273DF8 *mAdpcmLoopState[6];
+    struct SndAdpcmLoop_t *mAdpcmLoopState[6];
     char *mTimbreStart;
     unsigned char unk_0xFC[4];
 };
@@ -256,30 +255,10 @@ struct Node_803B4E20 {
     Node_803B4E20 *m0;
 };
 
-struct Loop_80273DF8 {
+struct SndAdpcmLoop_t {
     unsigned short m0;
     unsigned short m2;
     unsigned char m4;
-};
-
-struct Header_80273DF8 {
-    unsigned char mUnknown0[2];
-    signed char m2;
-    signed char m3;
-    unsigned char mUnknown4[0xF];
-    unsigned char m13;
-    unsigned char mUnknown14[0x42];
-    unsigned short m56;
-    u32 m58;
-    u32 m5C;
-    int m60;
-    u32 *m64;
-    int m68[6];
-    int m80[6];
-    void *m98[6];
-    unsigned char mUnknownB0[0x18];
-    unsigned char *mC8[6];
-    Loop_80273DF8 *mE0[6];
 };
 
 struct Params_80279D0C {
@@ -289,6 +268,12 @@ struct Params_80279D0C {
 
 namespace Snd {
 extern int MPEGuse_MMX;
+}
+
+namespace Snd {
+extern int gMaxFxBuses;
+extern unsigned char gTotalOutputChannels;
+extern int gFoldDownTarget;
 }
 
 extern "C" {
@@ -305,7 +290,6 @@ extern void (*MIXplayinitfn)(int index, int a, int b, int c, int d, void *p, int
 extern void (*MIXplayfn)(int index);
 extern void (*MIXstopfn)(int index);
 extern void (*MIXsetpitchfn)(int index, int value);
-extern int lbl_8030002C;
 extern Node_803B4E20 **fxBusesLinkList;
 /* The effect bus state of sfxrevc.c (8 bytes): the per-bus wet buffers and a word the
    mixer clears after mixing a voice into a bus. */
@@ -315,8 +299,6 @@ typedef struct SndFx_t {
 } SndFx_t;
 
 extern SndFx_t sndfx;
-extern unsigned char lbl_803A7728;
-extern int lbl_803A772C;
 
 void SNDSYSI_variabletimerservice(void);
 void SNDSYSI_100hzserver(void);
@@ -370,12 +352,12 @@ void SNDDRV_restoremixer(void);
 int SNDPLATFORM_outputcaps(void);
 int SNDPLATFORM_outputset(void);
 int SNDPLATFORM_restore(int flag);
-void SNDDRV_fillbufwithpackets(int index, Stream_802743A0 *stream, Record_803A6DF0 *record);
+void SNDDRV_fillbufwithpackets(int index, SNDDRVPKTCHAN *stream, CHANPUB *record);
 void iSNDserve(void);
 void SNDPLATFORM_getvoicerange(u32 flags, int *a, int *b);
-int SNDPLATFORM_playtimbre(Header_80273DF8 *header, int base, int index, int a, int b, int c);
+int SNDPLATFORM_playtimbre(SNDIPATCHHEADER *header, int base, int index, int a, int b, int c);
 int SNDPLATFORM_asyncresolvetimbre(SNDIPATCHHEADER *p, int value, int *base);
-int SNDPLATFORM_packetplaycreate(int index, Stream_802743A0 *stream);
+int SNDPLATFORM_packetplaycreate(int index, SNDDRVPKTCHAN *stream);
 int SNDPLATFORM_outputlatency(void);
 int SNDPLATFORM_timemult(int index, int value);
 int SNDPLATFORM_packetplay(int stream, int index, int a, int b, int c, SndPacketFormat_t *info, SndPacketAttr_t *p);

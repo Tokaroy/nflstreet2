@@ -3,16 +3,13 @@
 
 /* Animation channel types shared by the engine animation library and the game. */
 
-typedef struct Pair_802270A4 {
-    float mUnknown0;
-    float mUnknown4;
-} Pair_802270A4;
+#include "engine/Vec2.h"
 
-typedef struct Triple_801BCA74 {
+typedef struct Orient3_t {
     int mUnknown0;
     int mUnknown4;
     int mUnknown8;
-} Triple_801BCA74;
+} Orient3_t;
 
 /* Channel list header: +0 selects the initial channel state, +2 the object
    type, +4 the channel count; +8 is the shared angle base. */
@@ -98,10 +95,10 @@ typedef struct AnimChannel_t {
     unsigned short mUnknown8;
     unsigned short mUnknownA;
     int mUnknownC;
-    Triple_801BCA74 mUnknown10;
+    Orient3_t mUnknown10;
     int mUnknown1C;
     int mUnknown20;
-    Pair_802270A4 mUnknown24;
+    Vec2_t mUnknown24;
     float mUnknown2C;
     AnimWgt_t mUnknown30;
     float mUnknown48;

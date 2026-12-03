@@ -10,7 +10,7 @@
 #include "game/GameModules.h"
 #include "game/PlyrInfo.h"
 #include "game/PlyrObj.h"
-#include "game/Object_8008044C.h"
+#include "game/PlayerCursor.h"
 #include "game/Point2.h"
 #include "game/bitstream.h"
 #include "game/PlayerLook.h"
@@ -92,8 +92,8 @@ void PlyrIKInit(void *, int, int, int);
 void PlyrIKCreateChain(int, AnimSkeleton_t *, const char *, const char *, int);
 void PlaModelSetSkeletons(AnimSkeleton_t *, AnimSkeleton_t **, AnimSkeleton_t *,
                  AnimSkeleton_t *);
-int PlayerDbSeekOriginalId(Object_8008044C *, int, int *);
-int PlayerDbGetId(Object_8008044C *);
+int PlayerDbSeekOriginalId(PlayerCursor *, int, int *);
+int PlayerDbGetId(PlayerCursor *);
 void PlyrObjsShadowAdd();
 void PlyrObjsTrailAdd();
 void PlyrObjsShadowDelete();
@@ -127,18 +127,18 @@ int SysGetLastError();
 void *MemAllocMem(int, int, int);
 void PlaModelQueueBegin();
 void PlaModelQueueRead();
-int PlayerDbGetNameKey(Object_8008044C *, char *, int);
+int PlayerDbGetNameKey(PlayerCursor *, char *, int);
 int PlaModelFindFace(const char *);
 void PlaModelQueueHair(int, PlayerHeadIds_t *);
 void PlaModelQueueHat(int, int);
 void PlaModelQueueGlasses(int, int);
 void PlaModelQueueJewel(int, int);
-void PlayerDbGetNickname(Object_8008044C *, char *, int);
+void PlayerDbGetNickname(PlayerCursor *, char *, int);
 void PlayerLookLoadBonuses(unsigned char, unsigned char, int);
-int PlayerDbGetPlex(Object_8008044C *);
-int PlayerDbGetSkinTone(Object_8008044C *);
-int PlayerDbGetFaceId(Object_8008044C *);
-int PlayerDbGetEyebrows(Object_8008044C *);
+int PlayerDbGetPlex(PlayerCursor *);
+int PlayerDbGetSkinTone(PlayerCursor *);
+int PlayerDbGetFaceId(PlayerCursor *);
+int PlayerDbGetEyebrows(PlayerCursor *);
 PlyrNameTag_t *PlyrNameTagNew(int);
 void PlyrNameTagSetText(PlyrNameTag_t *, const char *);
 void PlaTexCacheSetFace(int, const char *, int);
@@ -700,7 +700,7 @@ static inline void PlyrObjsCopyHeadIds(PlayerHeadIds_t *pDest, const PlayerHeadI
 int PlyrObjsCreatePlayers(int owner, int mode) {
   // FAKEMATCH: dead initializer; result is set from SysGetLastError before any read
   int result = 0;
-  Object_8008044C object;
+  PlayerCursor object;
   ResTrackPause();
   _PlyrObjs_ppPlayers = (PlyrObj_t **)MemAllocMem(_PlyrObjs_uNumPlayers * 4, 0, 0);
   result = SysGetLastError();
@@ -843,8 +843,8 @@ void PlyrObjsSetHeadSkeletons() {
   PlaModelSetSkeletons(_PlyrObjs_pBodySkel, _PlyrObjs_apMirrorSkels, _PlyrObjs_pSkel19, _PlyrObjs_pSkel5);
 }
 void PlyrObjsResolveTeamIds(int value, int *out, int mode) {
-  Object_8008044C object;
-  Desc_8008044C desc;
+  PlayerCursor object;
+  PlayerCursorQuery desc;
   unsigned int i;
   if (!mode) {
     desc.mUnknown4 = 1;

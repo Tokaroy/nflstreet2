@@ -8,8 +8,8 @@ extern "C" {
 
 int SNDsetoutputchannels(int count)
 {
-    if (lbl_803A6C24.m168 == 0) {
-        lbl_8030002C = count;
+    if (sndgs.m168 == 0) {
+        Snd::gMaxFxBuses = count;
     }
     return 0;
 }

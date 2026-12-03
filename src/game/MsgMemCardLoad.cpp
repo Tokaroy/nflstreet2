@@ -2,7 +2,7 @@
    ("GN7E-69"), names each file (a profile name, or "Options" for the options
    file) and hands the chosen file on to be loaded. */
 
-#include "game/Callees_801D57E0.h"
+#include "engine/memcardmgr.h"
 #include "game/MemCardUI.h"
 #include "game/MsgGame.h"
 #include "game/TextRecord.h"

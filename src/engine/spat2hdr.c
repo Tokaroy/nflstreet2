@@ -117,10 +117,10 @@ void SNDI_patchtohdr(BankVer_t *bank, unsigned char *patch, SndSampleFormat_t *f
 
     attr->m8 = flags;
     for (channel = format->mChannels - 1; channel >= 0; channel--) {
-        if (lbl_803A772C == 1 && format->mChannels == 2) {
+        if (Snd::gFoldDownTarget == 1 && format->mChannels == 2) {
             attr->mC[channel] = 0;
         }
-        attr->mC[channel] = lbl_803A6C24.m1D8[format->mChannels - 1][channel] + attr->mC[channel];
+        attr->mC[channel] = sndgs.m1D8[format->mChannels - 1][channel] + attr->mC[channel];
         if ((attr->m8 & 4) || attr->m8 == 0) {
             desc->mChannelData[channel] = (unsigned int)bank + desc->mChannelData[channel];
         }
