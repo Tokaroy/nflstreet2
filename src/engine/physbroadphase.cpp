@@ -351,12 +351,25 @@ void BroadPhase::InsertEndpoint(int axis, unsigned short endpoint)
     float currentValue;
 
     if (current == BROADPHASE_NONE) {
+        // FAKEMATCH: an empty do-while(0) keeps cse from storing the constant 0xFFFF for the compared head register
+        do {
+        } while (0);
         mAxisHead[axis] = endpoint;
         pEndpoint->mNext = current;
         pEndpoint->mPrev = current;
     } else {
+        // FAKEMATCH: the append case sits before the search loop and is reached by goto, so cse does not
+        // replace the stored next with the constant it was compared with
+        goto search;
+    append:
+        pEndpoint->mPrev = current;
+        pEndpoint->mNext = next;
+        mpEndpoints[current].mNext = endpoint;
+        return;
+    search:
         for (;;) {
-            pCurrent = &mpEndpoints[current];
+            // FAKEMATCH: integer address arithmetic puts the scaled index first in the add, as the target's add/lhzx do
+            pCurrent = (BroadPhaseEndpoint *)(current * sizeof(BroadPhaseEndpoint) + (size_t)mpEndpoints);
             next = pCurrent->mNext;
             currentValue = mpObjects[pCurrent->mObject].mpBox->mCorner[pCurrent->mIsMax][axis];
             if ((isMin && value == currentValue) || value < currentValue) {
@@ -371,10 +384,7 @@ void BroadPhase::InsertEndpoint(int axis, unsigned short endpoint)
                 return;
             }
             if (next == BROADPHASE_NONE) {
-                pEndpoint->mNext = next;
-                pEndpoint->mPrev = current;
-                mpEndpoints[current].mNext = endpoint;
-                return;
+                goto append;
             }
             current = next;
         }

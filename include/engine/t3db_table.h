@@ -12,8 +12,8 @@ typedef struct TDbHuffNode_t {
 void _TDbDataSetBitData(unsigned int *pData, unsigned int bitOffset, unsigned int bitCount, unsigned int *pValue);
 int _TDbIndexZap(TDbIndex_t *pIndex);
 int _TDbQryUpdateQIdxsFromLits(TDbStmt_80205754 *pStmt, TDbLitRef_t *pLits, unsigned int *pMask);
-int _TDbQryCheckQIdxUsage(TDbTable_t *pTable, unsigned char column, TDbQIdx_80205880 *pQIdx);
-int _TDbQryRebuildQIdx(TDbQIdx_80205880 *pQIdx, TDbIdxNode_t **ppCur);
+int _TDbQryCheckQIdxUsage(TDbTable_t *pTable, unsigned char column, TDbQIdx_t *pQIdx);
+int _TDbQryRebuildQIdx(TDbQIdx_t *pQIdx, TDbIdxNode_t **ppCur);
 int _TDbQrySetInUse(TDbStmt_80205754 *pStmt);
 void _TDbQryClearInUse(TDbStmt_80205754 *pStmt);
 int _TDbQryPrepSimple(TDbStmt_80205754 *pStmt, TDbIdxColumnDef_t *pCols, int create);
@@ -30,7 +30,7 @@ void _TDbDataGetPtrData(unsigned char *pRow, unsigned int bitOffset, unsigned in
 int TDbExtMemAllocTemp(void *pHeap, int size, void *ppMem);
 int TDbExtMemRealloc(void *pHeap, void *pOld, int oldSize, int newSize, void *ppMem);
 
-static inline void TDbReadColumn_8020A3A0(TDbTable_t *pTable, TDbColumn_t *pColumn, unsigned char *pRow,
+static inline void _TDbTblReadColumn(TDbTable_t *pTable, TDbColumn_t *pColumn, unsigned char *pRow,
                                           TDbLitRef_t *pValue)
 {
     int type = pColumn->mType;
@@ -45,7 +45,7 @@ static inline void TDbReadColumn_8020A3A0(TDbTable_t *pTable, TDbColumn_t *pColu
     }
 }
 
-static inline void TDbWriteColumn_8020BFA4(TDbColumn_t *pColumn, unsigned char *pRow, TDbLitRef_t *pValue)
+static inline void _TDbTblWriteColumn(TDbColumn_t *pColumn, unsigned char *pRow, TDbLitRef_t *pValue)
 {
     int type = pColumn->mType;
 

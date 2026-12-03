@@ -201,14 +201,17 @@ const unsigned char *_XmlSkipElement(const unsigned char *p)
         }
     } else {
         int depth = 1;
+        int zero = 0;
 
-        for (p++; *p != 0 && depth > 0;) {
+        for (p++; depth > 0 && *p != 0;) {
             if (*p == '<') {
                 if (p[1] != '/') {
                     depth++;
                 } else {
                     depth--;
                 }
+                // FAKEMATCH: adding the zero local (known 0 only to global cprop) keeps GCSE PRE from hoisting the depth > 0 latch test into the tag scan; logic unchanged.
+                depth += zero;
                 for (++p; *p != 0; ++p) {
                     if (*p == '>' || *p == '/')
                         break;

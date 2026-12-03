@@ -22240,14 +22240,14 @@
     },
     {
       "source": "src/engine/rescache.c",
-      "profile": "engine_c_holdouts",
-      "evidence": "evidence.tsv unit row 0x801F2E54-0x801F3308 and native initialized data rows; five exact functions link with one documented holdout (ResCacheWrite; ResCacheOpen exact since wave g1, 2026-12-01).",
+      "profile": "engine_c",
+      "evidence": "evidence.tsv unit row 0x801F2E54-0x801F3308 and native initialized data rows; all six functions are exact and link (ResCacheOpen exact since wave g1, 2026-12-01; ResCacheWrite exact in the single-holdout round of 2026-12-03, FAKEMATCH source-form rows).",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x801F2E54",
-          "end": "0x801F318C"
+          "end": "0x801F3308"
         },
         {
           "section": ".rodata",
@@ -22261,16 +22261,7 @@
           "start": "0x803EBDE0",
           "end": "0x803EBDE8"
         }
-      ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "ResCacheWrite",
-            "evidence": "evidence.tsv source-form 0x801F318C-0x801F3308"
-          }
-        ],
-        "evidence": "PR #1401 merge notes; the original instruction range of the remaining holdout stays linked and its source is registered for comparison."
-      }
+      ]
     },
     {
       "source": "src/dolphin/vm/VM.c",
@@ -25562,19 +25553,13 @@
     },
     {
       "source": "src/engine/xmlread.c",
-      "profile": "engine_c_holdouts",
-      "evidence": "evidence.tsv unit row 0x8021625C-0x802176E8 (src/engine/xmlread.c), its compiler rows and the data rows of its data sections; linked with holdouts (owner ruling of 2026-11-20, config README Holdouts): the non-exact function _XmlSkipElement keeps the original bytes and stays a registered partial in comparisons.json.",
+      "profile": "engine_c",
+      "evidence": "evidence.tsv unit row 0x8021625C-0x802176E8 (src/engine/xmlread.c), its compiler rows and the data rows of its data sections; all twelve functions exact and linked (_XmlSkipElement exact in the single-holdout round of 2026-12-03, its source-form FAKEMATCH row at 0x802166F0).",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x8021625C",
-          "end": "0x802166F0"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x80216860",
           "end": "0x802176E8"
         },
         {
@@ -25589,16 +25574,7 @@
           "start": "0x802F9E98",
           "end": "0x802F9F98"
         }
-      ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "_XmlSkipElement",
-            "evidence": "evidence.tsv source-form 0x802166F0-0x80216860"
-          }
-        ],
-        "evidence": "merge notes of the x1 wave (lane x1d) holdouts table; each HOLDOUT: row lists the forms tried and the RTL-dump finding."
-      }
+      ]
     },
     {
       "source": "src/engine/snddrv.c",
@@ -28388,19 +28364,13 @@
     },
     {
       "source": "src/engine/PJoyDrvr.c",
-      "profile": "engine_c_fastmath_holdouts",
-      "evidence": "evidence.tsv unit row of src/engine/PJoyDrvr.c (0x801E1D44-0x801E274C) and the data rows of its whole data sections (its .bss _PerJoy_aiMotorCommand and its COMMON _PerJoy_aPadStatus through the storage map); linked with holdouts (owner ruling of 2026-11-20): 5 of 6 functions exact, the 1 holdout keeps the original bytes.",
+      "profile": "engine_c_fastmath",
+      "evidence": "evidence.tsv unit row of src/engine/PJoyDrvr.c (0x801E1D44-0x801E274C) and the data rows of its whole data sections (its .bss _PerJoy_aiMotorCommand and its COMMON _PerJoy_aPadStatus through the storage map); all six functions exact and linked (_PerJoyDriverPoll exact in the single-holdout round of 2026-12-03, FAKEMATCH source-form row).",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x801E1D44",
-          "end": "0x801E1E50"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x801E25DC",
           "end": "0x801E274C"
         },
         {
@@ -28416,15 +28386,6 @@
           "end": "0x8039ADF4"
         }
       ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "_PerJoyDriverPoll",
-            "evidence": "evidence.tsv source-form 0x801E1E50-0x801E25DC"
-          }
-        ],
-        "evidence": "lane-6 round-2 merge notes (PR #1442 holdouts table): src/engine/PJoyDrvr.c holds out _PerJoyDriverPoll."
-      },
       "storage": [
         {
           "symbol": "_PerJoy_aPadStatus",
@@ -28738,19 +28699,13 @@
     },
     {
       "source": "src/engine/physbroadphase.cpp",
-      "profile": "game_cpp_holdouts",
-      "evidence": "evidence.tsv unit row 0x801E9F70-0x801EADD8 (src/engine/physbroadphase.cpp), its compiler, type, function and name rows and the exact data row of its whole .rodata, the BroadPhase vtable 0x802B1708-0x802B1720; linked with holdouts (owner ruling of 2026-11-20): 21 of 22 functions exact, the holdout BroadPhase::InsertEndpoint keeps the original bytes.",
+      "profile": "game_cpp",
+      "evidence": "evidence.tsv unit row 0x801E9F70-0x801EADD8 (src/engine/physbroadphase.cpp), its compiler, type, function and name rows and the exact data row of its whole .rodata, the BroadPhase vtable 0x802B1708-0x802B1720; all 22 functions exact and linked (BroadPhase::InsertEndpoint exact in the single-holdout round of 2026-12-03, FAKEMATCH source-form row).",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x801E9F70",
-          "end": "0x801EAB60"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x801EAC98",
           "end": "0x801EADD8"
         },
         {
@@ -28759,16 +28714,7 @@
           "start": "0x802B1708",
           "end": "0x802B1720"
         }
-      ],
-      "holdouts": {
-        "functions": [
-          {
-            "function": "InsertEndpoint__10BroadPhaseiUs",
-            "evidence": "evidence.tsv source-form 0x801EAB60-0x801EAC98"
-          }
-        ],
-        "evidence": "round-3 lane-6 merge notes (PR #1452 holdouts table) and the lane-2 holdout PR: src/engine/physbroadphase.cpp holds out BroadPhase::InsertEndpoint (BroadPhase::GetOverlapIndex is exact and linked)."
-      }
+      ]
     },
     {
       "source": "src/engine/pathnode.c",

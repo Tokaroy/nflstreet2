@@ -159,7 +159,10 @@ void ResCacheWrite(ResFile_t *pFile, int index, int offset, void *pData, int siz
                     FileWriteAsync(pFile->mCacheHandle, pBuffer, size, 100, _ResCacheWriteCallback, result.pWrite) == 0) {
                     MemFree(result.pWrite);
                     MemFree(pBuffer);
-                    pFile->pCache[index] = 0;
+                    /* FAKEMATCH: do-while(0) raises the cached sync flag's allocation priority to the target's r26. */
+                    do {
+                        pFile->pCache[index] = 0;
+                    } while (0);
                 }
             } else {
                 MemFree(pBuffer);
@@ -168,7 +171,10 @@ void ResCacheWrite(ResFile_t *pFile, int index, int offset, void *pData, int siz
                 pFile->pCache[index] = result.seekResult;
             }
         } else {
-            pFile->pCache[index] = 0;
+            /* FAKEMATCH: do-while(0) raises the copied buffer's allocation priority to the target's r30. */
+            do {
+                pFile->pCache[index] = 0;
+            } while (0);
         }
     }
 }

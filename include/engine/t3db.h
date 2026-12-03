@@ -158,14 +158,28 @@ typedef struct TDbLitRef_t {
     unsigned int mColumn;
 } TDbLitRef_t;
 
-typedef struct TDbQIdx_80205880 {
+typedef union TDbStatValue_t {
+    int i;
+    unsigned int u;
+    float f;
+    char *s;
+} TDbStatValue_t;
+
+typedef struct TDbColStats_t {
+    unsigned int mCount;
+    TDbStatValue_t mMax;
+    TDbStatValue_t mMin;
+    TDbStatValue_t mSum;
+} TDbColStats_t;
+
+typedef struct TDbQIdx_t {
     TDbStmt_80205754 *mStmt;
     unsigned int mCount;
     TDbMemPool_t mPool;
     TDbMemPool_t mKeyPool;
     unsigned char mDirty;
     TDbIdxTree_t mTree;
-} TDbQIdx_80205880;
+} TDbQIdx_t;
 
 typedef struct TDbQuery_t {
     TDbDatabase_t *mDb;
@@ -175,7 +189,7 @@ typedef struct TDbQuery_t {
     union {
         TDbTable_t *mTable;
         TDbIndex_t *mIndex;
-        TDbQIdx_80205880 *mQIdx;
+        TDbQIdx_t *mQIdx;
     } mSource;
     TDbIdxNode_t *mCur;
     unsigned int mState;
@@ -301,8 +315,8 @@ unsigned int _TDbQryScoreIndex(TDbIndex_t *pIndex, TDbExpr_t *pExpr, TDbIdxColum
                          TDbExpr_t **ppSeek);
 int _TDbQryCreateTIdx(TDbTable_t *pTable, TDbIdxColumnDef_t *pCols, TDbExpr_t *pFilter,
                 TDbIndex_t **ppIndex);
-void _TDbQryCreateQIdxKey(TDbQIdx_80205880 *pQIdx, TDbIdxNode_t **ppNode);
-void _TDbQryFreeQIdx(TDbQIdx_80205880 *pQIdx);
+void _TDbQryCreateQIdxKey(TDbQIdx_t *pQIdx, TDbIdxNode_t **ppNode);
+void _TDbQryFreeQIdx(TDbQIdx_t *pQIdx);
 int _TDbQrySyncStart(TDbStmt_80205754 *pStmt, unsigned int t);
 int _TDbQrySyncSkip(TDbStmt_80205754 *pStmt, unsigned int t);
 void _TDbQryPrepFree(TDbStmt_80205754 *pStmt);
@@ -348,7 +362,7 @@ static inline unsigned char _TDbRowIsDeleted(TDbTable_t *pTable, unsigned int ro
     return 1;
 }
 
-static inline unsigned int TDbStmtTableSlot_80205C44(TDbStmt_80205754 *pStmt, TDbTable_t *pTable)
+static inline unsigned int _TDbStmtFindTable(TDbStmt_80205754 *pStmt, TDbTable_t *pTable)
 {
     unsigned int i;
 

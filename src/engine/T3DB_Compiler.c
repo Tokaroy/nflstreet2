@@ -5,27 +5,20 @@
 #include "engine/t3db.h"
 #include "game/TDbCompilePerformOp.h"
 
-typedef struct TDbSQLPool_801FC9D4 {
+typedef struct TDbSQLPool_t {
     unsigned int mItemSize;
     unsigned int mCount;
     unsigned int mUsed;
     void *mItems;
-} TDbSQLPool_801FC9D4;
+} TDbSQLPool_t;
 
-typedef struct TDbSQLVar_801FD47C {
+typedef struct TDbSQLVar_t {
     unsigned int mValue;
     unsigned int mType;
     unsigned int mSize;
-} TDbSQLVar_801FD47C;
+} TDbSQLVar_t;
 
-typedef struct TDbSQLAggregate_8020071C {
-    unsigned int mCount;
-    unsigned int mMax;
-    unsigned int mMin;
-    unsigned int mSum;
-} TDbSQLAggregate_8020071C;
-
-typedef struct TDbParseInfo_801FC9D4 {
+typedef struct TDbParseInfo_t {
     va_list mArgs;
     unsigned int mUnknownC;
     unsigned int mState;
@@ -34,16 +27,16 @@ typedef struct TDbParseInfo_801FC9D4 {
     unsigned int mUnknown1C;
     unsigned int mColRefCount;
     TDbLitRef_t *mColRefs;
-    TDbSQLVar_801FD47C *mVars;
+    TDbSQLVar_t *mVars;
     unsigned int mTableRefCount;
     TDbSQLTableRef_801FDC18 *mTableRefs;
     TDbExpr_t *mWhere;
     unsigned int mExprCount;
     TDbExpr_t *mExprs;
     TDbLexer_t mLexer;
-} TDbParseInfo_801FC9D4;
+} TDbParseInfo_t;
 
-static TDbSQLPool_801FC9D4 __T3DB_Compiler_SQLStack[5];
+static TDbSQLPool_t __T3DB_Compiler_SQLStack[5];
 
 extern int TDbInsertRow(int db, unsigned int tableId, TDbLitRef_t *pColRefs, struct QueryResult *pResult,
                        int a);
@@ -68,18 +61,18 @@ extern int TDbQrySetRow(int db, TDbSQLTableRef_801FDC18 *pTableRefs, TDbExpr_t *
                        TDbLitRef_t *pColRefs, struct QueryResult *pResult, int a);
 extern int TDbQryCreateTbl(int db, int b, int cursor, void *pRow, struct QueryResult *pResult);
 extern int TDbQryColStats(int db, TDbSQLTableRef_801FDC18 *pTableRefs, TDbExpr_t *pWhere,
-                       unsigned long long column, TDbSQLAggregate_8020071C *pAgg, struct QueryResult *pResult);
+                       unsigned long long column, TDbColStats_t *pAgg, struct QueryResult *pResult);
 extern void TDbUtilFillTableColRefsForTableColLits(TDbLitRef_t *pLits, unsigned long long *pOut);
 
-void TDBInitParseInfo(TDbParseInfo_801FC9D4 *pInfo);
-int _T3DBParse_Equivalent(TDbParseInfo_801FC9D4 *pInfo, TDbLexer_t *pLexer, int result, TDbExpr_t **ppExpr);
-void _T3DBFillPartialTableColRefs(TDbParseInfo_801FC9D4 *pInfo);
-void _T3DBParse_Start(TDbParseInfo_801FC9D4 *pInfo, TDbLexer_t *pLexer, int result, struct QueryResult *pResult);
-int _T3DBParse_OrderBy(TDbParseInfo_801FC9D4 *pInfo, TDbLexer_t *pLexer, int result, TDbIdxColumnDef_t *pOrder,
+void TDBInitParseInfo(TDbParseInfo_t *pInfo);
+int _T3DBParse_Equivalent(TDbParseInfo_t *pInfo, TDbLexer_t *pLexer, int result, TDbExpr_t **ppExpr);
+void _T3DBFillPartialTableColRefs(TDbParseInfo_t *pInfo);
+void _T3DBParse_Start(TDbParseInfo_t *pInfo, TDbLexer_t *pLexer, int result, struct QueryResult *pResult);
+int _T3DBParse_OrderBy(TDbParseInfo_t *pInfo, TDbLexer_t *pLexer, int result, TDbIdxColumnDef_t *pOrder,
                 int count);
-void _T3DBExec_Aggregate(int db, TDbParseInfo_801FC9D4 *pInfo, struct QueryResult *pResult);
+void _T3DBExec_Aggregate(int db, TDbParseInfo_t *pInfo, struct QueryResult *pResult);
 
-static inline int TDbSQLPoolInit_801FC9D4(TDbSQLPool_801FC9D4 *pPool, unsigned int itemSize, unsigned int count)
+static inline int _T3DBPoolInit(TDbSQLPool_t *pPool, unsigned int itemSize, unsigned int count)
 {
     int err;
 
@@ -95,46 +88,46 @@ static inline int TDbSQLPoolInit_801FC9D4(TDbSQLPool_801FC9D4 *pPool, unsigned i
     return 3;
 }
 
-static inline void TDbSQLPoolFree_801FCD04(TDbSQLPool_801FC9D4 *pPool)
+static inline void _T3DBPoolFree(TDbSQLPool_t *pPool)
 {
     if (pPool->mCount != 0 && pPool->mItemSize != 0) {
         TDbExtMemFree(_tDbGlobalMemoryHeapID, pPool->mItems, pPool->mItemSize * pPool->mCount);
     }
 }
 
-static inline void *TDbSQLPoolCur_801FD0E0(TDbSQLPool_801FC9D4 *pPool)
+static inline void *_T3DBPoolPeek(TDbSQLPool_t *pPool)
 {
     return (unsigned char *)pPool->mItems + pPool->mUsed * pPool->mItemSize;
 }
 
-static inline void *TDbSQLPoolGet_801FCE10(TDbSQLPool_801FC9D4 *pPool)
+static inline void *_T3DBPoolTake(TDbSQLPool_t *pPool)
 {
     return (unsigned char *)pPool->mItems + pPool->mUsed++ * pPool->mItemSize;
 }
 
-static inline void TDbSQLPoolAdd_801FD0E0(TDbSQLPool_801FC9D4 *pPool, unsigned int count)
+static inline void _T3DBPoolReserve(TDbSQLPool_t *pPool, unsigned int count)
 {
     pPool->mUsed += count;
 }
 
-static inline void TDbSQLPoolPut_801FCE10(TDbSQLPool_801FC9D4 *pPool, unsigned int count)
+static inline void _T3DBPoolRelease(TDbSQLPool_t *pPool, unsigned int count)
 {
     pPool->mUsed -= count;
 }
 
-static inline void TDbParseInfoRelease_801FCE10(TDbParseInfo_801FC9D4 *pInfo)
+static inline void _T3DBReleaseParseInfo(TDbParseInfo_t *pInfo)
 {
     pInfo->mState = 0;
-    TDbSQLPoolPut_801FCE10(&__T3DB_Compiler_SQLStack[1], pInfo->mColRefCount);
+    _T3DBPoolRelease(&__T3DB_Compiler_SQLStack[1], pInfo->mColRefCount);
     if (pInfo->mVars != 0) {
-        TDbSQLPoolPut_801FCE10(&__T3DB_Compiler_SQLStack[2], pInfo->mColRefCount);
+        _T3DBPoolRelease(&__T3DB_Compiler_SQLStack[2], pInfo->mColRefCount);
     }
-    TDbSQLPoolPut_801FCE10(&__T3DB_Compiler_SQLStack[3], pInfo->mTableRefCount);
-    TDbSQLPoolPut_801FCE10(&__T3DB_Compiler_SQLStack[4], pInfo->mExprCount);
-    TDbSQLPoolPut_801FCE10(&__T3DB_Compiler_SQLStack[0], 1);
+    _T3DBPoolRelease(&__T3DB_Compiler_SQLStack[3], pInfo->mTableRefCount);
+    _T3DBPoolRelease(&__T3DB_Compiler_SQLStack[4], pInfo->mExprCount);
+    _T3DBPoolRelease(&__T3DB_Compiler_SQLStack[0], 1);
 }
 
-static inline void TDbLexNext_801FD3C0(TDbLexer_t *pLexer)
+static inline void _T3DBLexAdvance(TDbLexer_t *pLexer)
 {
     TDbToken_t *pNext = &pLexer->mTokens[1];
 
@@ -148,15 +141,15 @@ int TDbSQLInit(int parseCount, int colRefCount, int countC, int tableRefCount, i
 {
     int err;
 
-    err = TDbSQLPoolInit_801FC9D4(&__T3DB_Compiler_SQLStack[2], 0xC, countC);
+    err = _T3DBPoolInit(&__T3DB_Compiler_SQLStack[2], 0xC, countC);
     if (err == 0) {
-        err = TDbSQLPoolInit_801FC9D4(&__T3DB_Compiler_SQLStack[1], sizeof(TDbLitRef_t), colRefCount);
+        err = _T3DBPoolInit(&__T3DB_Compiler_SQLStack[1], sizeof(TDbLitRef_t), colRefCount);
         if (err == 0) {
-            err = TDbSQLPoolInit_801FC9D4(&__T3DB_Compiler_SQLStack[4], 0x28, countE);
+            err = _T3DBPoolInit(&__T3DB_Compiler_SQLStack[4], 0x28, countE);
             if (err == 0) {
-                err = TDbSQLPoolInit_801FC9D4(&__T3DB_Compiler_SQLStack[3], 0xC, tableRefCount);
+                err = _T3DBPoolInit(&__T3DB_Compiler_SQLStack[3], 0xC, tableRefCount);
                 if (err == 0) {
-                    err = TDbSQLPoolInit_801FC9D4(&__T3DB_Compiler_SQLStack[0], sizeof(TDbParseInfo_801FC9D4), parseCount);
+                    err = _T3DBPoolInit(&__T3DB_Compiler_SQLStack[0], sizeof(TDbParseInfo_t), parseCount);
                 }
             }
         }
@@ -166,20 +159,20 @@ int TDbSQLInit(int parseCount, int colRefCount, int countC, int tableRefCount, i
 
 void TDbSQLShutdown(void)
 {
-    TDbSQLPoolFree_801FCD04(&__T3DB_Compiler_SQLStack[2]);
-    TDbSQLPoolFree_801FCD04(&__T3DB_Compiler_SQLStack[1]);
-    TDbSQLPoolFree_801FCD04(&__T3DB_Compiler_SQLStack[4]);
-    TDbSQLPoolFree_801FCD04(&__T3DB_Compiler_SQLStack[3]);
-    TDbSQLPoolFree_801FCD04(&__T3DB_Compiler_SQLStack[0]);
+    _T3DBPoolFree(&__T3DB_Compiler_SQLStack[2]);
+    _T3DBPoolFree(&__T3DB_Compiler_SQLStack[1]);
+    _T3DBPoolFree(&__T3DB_Compiler_SQLStack[4]);
+    _T3DBPoolFree(&__T3DB_Compiler_SQLStack[3]);
+    _T3DBPoolFree(&__T3DB_Compiler_SQLStack[0]);
 }
 
 int TDbCompilePerformOp(void *pResult, const char *pQuery, ...)
 {
     struct QueryResult local;
-    TDbParseInfo_801FC9D4 *pInfo;
+    TDbParseInfo_t *pInfo;
     TDbLexer_t *pLexer;
 
-    pInfo = TDbSQLPoolGet_801FCE10(&__T3DB_Compiler_SQLStack[0]);
+    pInfo = _T3DBPoolTake(&__T3DB_Compiler_SQLStack[0]);
     pLexer = &pInfo->mLexer;
     TDBInitParseInfo(pInfo);
     if (pResult == 0) {
@@ -195,21 +188,21 @@ int TDbCompilePerformOp(void *pResult, const char *pQuery, ...)
     va_start(pInfo->mArgs, pQuery);
     _T3DBParse_Start(pInfo, pLexer, -1, pResult);
     if (pInfo->mState != 2) {
-        TDbParseInfoRelease_801FCE10(pInfo);
+        _T3DBReleaseParseInfo(pInfo);
     }
     return ((struct QueryResult *)pResult)->mUnknown4;
 }
 
 int TDbSQLDestroyCursor(struct QueryCursor *pCursor)
 {
-    TDbParseInfo_801FC9D4 *pInfo;
+    TDbParseInfo_t *pInfo;
     unsigned int n;
     unsigned int i;
 
     if (pCursor->mUnknown12 != 0) {
-        ((TDbParseInfo_801FC9D4 *)pCursor->mUnknown12)->mState = 10;
+        ((TDbParseInfo_t *)pCursor->mUnknown12)->mState = 10;
         n = __T3DB_Compiler_SQLStack[0].mUsed;
-        pInfo = (TDbParseInfo_801FC9D4 *)((unsigned char *)__T3DB_Compiler_SQLStack[0].mItems + n * __T3DB_Compiler_SQLStack[0].mItemSize);
+        pInfo = (TDbParseInfo_t *)((unsigned char *)__T3DB_Compiler_SQLStack[0].mItems + n * __T3DB_Compiler_SQLStack[0].mItemSize);
         i = n;
         if (i-- != 0) {
             do {
@@ -217,7 +210,7 @@ int TDbSQLDestroyCursor(struct QueryCursor *pCursor)
                 if (pInfo->mState != 10) {
                     break;
                 }
-                TDbParseInfoRelease_801FCE10(pInfo);
+                _T3DBReleaseParseInfo(pInfo);
             } while (i-- != 0);
         }
     }
@@ -225,7 +218,7 @@ int TDbSQLDestroyCursor(struct QueryCursor *pCursor)
     return TDbQryDestroy(pCursor->mUnknown0);
 }
 
-void TDBInitParseInfo(TDbParseInfo_801FC9D4 *pInfo)
+void TDBInitParseInfo(TDbParseInfo_t *pInfo)
 {
     pInfo->mColRefCount = 0;
     pInfo->mUnknown18 = -1;
@@ -241,7 +234,7 @@ void TDBInitParseInfo(TDbParseInfo_801FC9D4 *pInfo)
     pInfo->mVars = 0;
 }
 
-void _T3DBEnumColumnLiterals(int db, TDbParseInfo_801FC9D4 *pInfo, unsigned char *pData, int size)
+void _T3DBEnumColumnLiterals(int db, TDbParseInfo_t *pInfo, unsigned char *pData, int size)
 {
     TDbColumn_t columns[0xFE];
     unsigned int count;
@@ -253,7 +246,7 @@ void _T3DBEnumColumnLiterals(int db, TDbParseInfo_801FC9D4 *pInfo, unsigned char
     if (pInfo->mTableRefCount == 2) {
         TDbTblColEnum(db, pInfo->mTableRefs->mId, columns, &count);
         columns[count].mUnknown8 = -1;
-        pInfo->mColRefs = TDbSQLPoolCur_801FD0E0(&__T3DB_Compiler_SQLStack[1]);
+        pInfo->mColRefs = _T3DBPoolPeek(&__T3DB_Compiler_SQLStack[1]);
         pRef = pInfo->mColRefs;
         for (pColumn = columns; pColumn->mUnknown8 != -1; pColumn++, pRef++) {
             pRef->mId = pColumn->mUnknown8;
@@ -264,14 +257,14 @@ void _T3DBEnumColumnLiterals(int db, TDbParseInfo_801FC9D4 *pInfo, unsigned char
                 pData += bytes;
             }
             pInfo->mColRefCount++;
-            TDbSQLPoolAdd_801FD0E0(&__T3DB_Compiler_SQLStack[1], 1);
+            _T3DBPoolReserve(&__T3DB_Compiler_SQLStack[1], 1);
         }
         pRef->mId = -1;
         pRef->mTableId = -1;
     }
 }
 
-void _T3DBCreateOutputTable(int db, TDbParseInfo_801FC9D4 *pInfo, void *pOrder, struct QueryResult *pResult)
+void _T3DBCreateOutputTable(int db, TDbParseInfo_t *pInfo, void *pOrder, struct QueryResult *pResult)
 {
     unsigned long long row[0xFE];
     unsigned char literals[0x800];
@@ -294,7 +287,7 @@ void _T3DBCreateOutputTable(int db, TDbParseInfo_801FC9D4 *pInfo, void *pOrder, 
     }
 }
 
-unsigned int _T3DBParse_Ref32(TDbParseInfo_801FC9D4 *pInfo, TDbToken_t *pToken)
+unsigned int _T3DBParse_Ref32(TDbParseInfo_t *pInfo, TDbToken_t *pToken)
 {
     unsigned int value;
 
@@ -313,15 +306,15 @@ unsigned int _T3DBParse_Ref32(TDbParseInfo_801FC9D4 *pInfo, TDbToken_t *pToken)
     return value;
 }
 
-int _T3DBParse_TableColumn(TDbParseInfo_801FC9D4 *pInfo, TDbLexer_t *pLexer, int result, TDbToken_t *pToken,
+int _T3DBParse_TableColumn(TDbParseInfo_t *pInfo, TDbLexer_t *pLexer, int result, TDbToken_t *pToken,
                 unsigned int *pTable, unsigned int *pColumn)
 {
     TDbToken_t *pNext = &pLexer->mTokens[1];
 
     *pTable = _T3DBParse_Ref32(pInfo, pToken);
     if (pNext->mType == 0x3E) {
-        TDbLexNext_801FD3C0(pLexer);
-        TDbLexNext_801FD3C0(pLexer);
+        _T3DBLexAdvance(pLexer);
+        _T3DBLexAdvance(pLexer);
         *pColumn = _T3DBParse_Ref32(pInfo, &pLexer->mTokens[0]);
     } else {
         *pColumn = *pTable;
@@ -330,10 +323,10 @@ int _T3DBParse_TableColumn(TDbParseInfo_801FC9D4 *pInfo, TDbLexer_t *pLexer, int
     return result;
 }
 
-int _T3DBParse_Into(TDbParseInfo_801FC9D4 *pInfo, TDbLexer_t *pLexer, int result, TDbSQLVar_801FD47C *pVar)
+int _T3DBParse_Into(TDbParseInfo_t *pInfo, TDbLexer_t *pLexer, int result, TDbSQLVar_t *pVar)
 {
-    TDbLexNext_801FD3C0(pLexer);
-    TDbLexNext_801FD3C0(pLexer);
+    _T3DBLexAdvance(pLexer);
+    _T3DBLexAdvance(pLexer);
     switch (pLexer->mTokens[0].mType) {
     case 0:
         pVar->mValue = va_arg(pInfo->mArgs, unsigned int);
@@ -387,14 +380,14 @@ int _T3DBParse_Into(TDbParseInfo_801FC9D4 *pInfo, TDbLexer_t *pLexer, int result
     return result;
 }
 
-int _T3DBParse_TableColumnName(TDbParseInfo_801FC9D4 *pInfo, TDbLexer_t *pLexer, int result, TDbLitRef_t *pRef,
-                TDbSQLVar_801FD47C *pVar, int mode)
+int _T3DBParse_TableColumnName(TDbParseInfo_t *pInfo, TDbLexer_t *pLexer, int result, TDbLitRef_t *pRef,
+                TDbSQLVar_t *pVar, int mode)
 {
     unsigned int table;
     unsigned int column;
     unsigned int zero = 0; // FAKEMATCH: the zero of the three clears held in one local, for the target callee-saved zero (li r27,0)
 
-    TDbLexNext_801FD3C0(pLexer);
+    _T3DBLexAdvance(pLexer);
     result = _T3DBParse_TableColumn(pInfo, pLexer, result, &pLexer->mTokens[0], &table, &column);
     pRef->mTableId = table;
     pRef->mId = column;
@@ -413,32 +406,32 @@ int _T3DBParse_TableColumnName(TDbParseInfo_801FC9D4 *pInfo, TDbLexer_t *pLexer,
     return result;
 }
 
-int _T3DBParse_TableColumnNames(TDbParseInfo_801FC9D4 *pInfo, TDbLexer_t *pLexer, int result, int mode)
+int _T3DBParse_TableColumnNames(TDbParseInfo_t *pInfo, TDbLexer_t *pLexer, int result, int mode)
 {
     unsigned int n;
 
-    pInfo->mColRefs = TDbSQLPoolCur_801FD0E0(&__T3DB_Compiler_SQLStack[1]);
-    pInfo->mVars = TDbSQLPoolCur_801FD0E0(&__T3DB_Compiler_SQLStack[2]);
+    pInfo->mColRefs = _T3DBPoolPeek(&__T3DB_Compiler_SQLStack[1]);
+    pInfo->mVars = _T3DBPoolPeek(&__T3DB_Compiler_SQLStack[2]);
     n = pInfo->mColRefCount++;
-    TDbSQLPoolAdd_801FD0E0(&__T3DB_Compiler_SQLStack[1], 1);
-    TDbSQLPoolAdd_801FD0E0(&__T3DB_Compiler_SQLStack[2], 1);
+    _T3DBPoolReserve(&__T3DB_Compiler_SQLStack[1], 1);
+    _T3DBPoolReserve(&__T3DB_Compiler_SQLStack[2], 1);
     result = _T3DBParse_TableColumnName(pInfo, pLexer, result, &pInfo->mColRefs[n], &pInfo->mVars[n], mode);
     while (pLexer->mTokens[1].mType == 0x38) {
-        TDbLexNext_801FD3C0(pLexer);
+        _T3DBLexAdvance(pLexer);
         n = pInfo->mColRefCount++;
-        TDbSQLPoolAdd_801FD0E0(&__T3DB_Compiler_SQLStack[1], 1);
-        TDbSQLPoolAdd_801FD0E0(&__T3DB_Compiler_SQLStack[2], 1);
+        _T3DBPoolReserve(&__T3DB_Compiler_SQLStack[1], 1);
+        _T3DBPoolReserve(&__T3DB_Compiler_SQLStack[2], 1);
         result = _T3DBParse_TableColumnName(pInfo, pLexer, result, &pInfo->mColRefs[n], &pInfo->mVars[n], mode);
     }
     n = pInfo->mColRefCount++;
-    TDbSQLPoolAdd_801FD0E0(&__T3DB_Compiler_SQLStack[1], 1);
-    TDbSQLPoolAdd_801FD0E0(&__T3DB_Compiler_SQLStack[2], 1);
+    _T3DBPoolReserve(&__T3DB_Compiler_SQLStack[1], 1);
+    _T3DBPoolReserve(&__T3DB_Compiler_SQLStack[2], 1);
     pInfo->mColRefs[n].mTableId = -1;
     pInfo->mColRefs[n].mId = -1;
     return result;
 }
 
-int _T3DBParse_Join(TDbParseInfo_801FC9D4 *pInfo, TDbLexer_t *pLexer, int result)
+int _T3DBParse_Join(TDbParseInfo_t *pInfo, TDbLexer_t *pLexer, int result)
 {
     TDbSQLTableRef_801FDC18 *pRef;
     TDbExpr_t *pExpr;
@@ -446,29 +439,29 @@ int _T3DBParse_Join(TDbParseInfo_801FC9D4 *pInfo, TDbLexer_t *pLexer, int result
 
     while (pLexer->mTokens[1].mType == 0x1A || pLexer->mTokens[1].mType == 0x18) {
         n = pInfo->mTableRefCount++;
-        TDbSQLPoolAdd_801FD0E0(&__T3DB_Compiler_SQLStack[3], 1);
+        _T3DBPoolReserve(&__T3DB_Compiler_SQLStack[3], 1);
         pRef = &pInfo->mTableRefs[n];
-        TDbLexNext_801FD3C0(pLexer);
+        _T3DBLexAdvance(pLexer);
         if (pLexer->mTokens[0].mType == 0x18) {
             pRef->mJoinType = 0;
         } else if (pLexer->mTokens[0].mType == 0x1A) {
-            TDbLexNext_801FD3C0(pLexer);
+            _T3DBLexAdvance(pLexer);
             pRef->mJoinType = 1;
         }
-        TDbLexNext_801FD3C0(pLexer);
-        TDbLexNext_801FD3C0(pLexer);
+        _T3DBLexAdvance(pLexer);
+        _T3DBLexAdvance(pLexer);
         pRef->mId = _T3DBParse_Ref32(pInfo, &pLexer->mTokens[0]);
-        TDbLexNext_801FD3C0(pLexer);
-        pInfo->mExprs = TDbSQLPoolCur_801FD0E0(&__T3DB_Compiler_SQLStack[4]);
+        _T3DBLexAdvance(pLexer);
+        pInfo->mExprs = _T3DBPoolPeek(&__T3DB_Compiler_SQLStack[4]);
         result = _T3DBParse_Equivalent(pInfo, pLexer, result, &pExpr);
         pRef->mExpr = pExpr;
     }
     return result;
 }
 
-int _T3DBParse_Comparsion(TDbParseInfo_801FC9D4 *pInfo, TDbLexer_t *pLexer, int result, unsigned int *pOp)
+int _T3DBParse_Comparsion(TDbParseInfo_t *pInfo, TDbLexer_t *pLexer, int result, unsigned int *pOp)
 {
-    TDbLexNext_801FD3C0(pLexer);
+    _T3DBLexAdvance(pLexer);
     switch (pLexer->mTokens[0].mType) {
     case 0x34:
         *pOp = 0x10002;
@@ -495,15 +488,15 @@ int _T3DBParse_Comparsion(TDbParseInfo_801FC9D4 *pInfo, TDbLexer_t *pLexer, int 
     return result;
 }
 
-int _T3DBParse_Value(TDbParseInfo_801FC9D4 *pInfo, TDbLexer_t *pLexer, int result, TDbValue_t *pValue)
+int _T3DBParse_Value(TDbParseInfo_t *pInfo, TDbLexer_t *pLexer, int result, TDbValue_t *pValue)
 {
     unsigned int table;
     unsigned int column;
     int paren;
 
-    TDbLexNext_801FD3C0(pLexer);
+    _T3DBLexAdvance(pLexer);
     if (pLexer->mTokens[0].mType == 0x3C) {
-        TDbLexNext_801FD3C0(pLexer);
+        _T3DBLexAdvance(pLexer);
         paren = 1;
     } else {
         paren = 0;
@@ -567,22 +560,22 @@ int _T3DBParse_Value(TDbParseInfo_801FC9D4 *pInfo, TDbLexer_t *pLexer, int resul
         break;
     }
     if (paren == 1) {
-        TDbLexNext_801FD3C0(pLexer);
+        _T3DBLexAdvance(pLexer);
     }
     return result;
 }
 
-int _T3DBParse_Logical(TDbParseInfo_801FC9D4 *pInfo, TDbLexer_t *pLexer, int result, int *pOp)
+int _T3DBParse_Logical(TDbParseInfo_t *pInfo, TDbLexer_t *pLexer, int result, int *pOp)
 {
     TDbToken_t *pNext = &pLexer->mTokens[1];
 
     switch (pNext->mType) {
     case 0x38:
-        TDbLexNext_801FD3C0(pLexer);
+        _T3DBLexAdvance(pLexer);
         *pOp = 0x20009;
         break;
     case 0x39:
-        TDbLexNext_801FD3C0(pLexer);
+        _T3DBLexAdvance(pLexer);
         *pOp = 0x2000A;
         break;
     default:
@@ -592,7 +585,7 @@ int _T3DBParse_Logical(TDbParseInfo_801FC9D4 *pInfo, TDbLexer_t *pLexer, int res
     return result;
 }
 
-int _T3DBParse_SubEquivalent(TDbParseInfo_801FC9D4 *pInfo, TDbLexer_t *pLexer, int result, TDbExpr_t *pExpr)
+int _T3DBParse_SubEquivalent(TDbParseInfo_t *pInfo, TDbLexer_t *pLexer, int result, TDbExpr_t *pExpr)
 {
     result = _T3DBParse_Value(pInfo, pLexer, result, &pExpr->mLeft);
     result = _T3DBParse_Comparsion(pInfo, pLexer, result, (unsigned int *)&pExpr->mOp);
@@ -609,7 +602,7 @@ int _T3DBParse_SubEquivalent(TDbParseInfo_801FC9D4 *pInfo, TDbLexer_t *pLexer, i
     return result;
 }
 
-int _T3DBParse_Equivalent(TDbParseInfo_801FC9D4 *pInfo, TDbLexer_t *pLexer, int result, TDbExpr_t **ppExpr)
+int _T3DBParse_Equivalent(TDbParseInfo_t *pInfo, TDbLexer_t *pLexer, int result, TDbExpr_t **ppExpr)
 {
     TDbToken_t *pNext = &pLexer->mTokens[1];
     TDbExpr_t *pExpr;
@@ -620,15 +613,15 @@ int _T3DBParse_Equivalent(TDbParseInfo_801FC9D4 *pInfo, TDbLexer_t *pLexer, int 
 
     pExpr = 0;
     if (pNext->mType == 0x3C) {
-        TDbLexNext_801FD3C0(pLexer);
+        _T3DBLexAdvance(pLexer);
         result = _T3DBParse_Equivalent(pInfo, pLexer, result, &pExpr);
-        TDbLexNext_801FD3C0(pLexer);
+        _T3DBLexAdvance(pLexer);
     } else if (pNext->mType == 0xF) {
-        TDbLexNext_801FD3C0(pLexer);
+        _T3DBLexAdvance(pLexer);
         *ppExpr = pExpr = va_arg(pInfo->mArgs, TDbExpr_t *);
     } else {
         n = pInfo->mExprCount++;
-        TDbSQLPoolAdd_801FD0E0(&__T3DB_Compiler_SQLStack[4], 1);
+        _T3DBPoolReserve(&__T3DB_Compiler_SQLStack[4], 1);
         *ppExpr = pExpr = &pInfo->mExprs[n];
         result = _T3DBParse_SubEquivalent(pInfo, pLexer, result, pExpr);
     }
@@ -636,7 +629,7 @@ int _T3DBParse_Equivalent(TDbParseInfo_801FC9D4 *pInfo, TDbLexer_t *pLexer, int 
     result = _T3DBParse_Logical(pInfo, pLexer, result, &op);
     if (op != -1) {
         n = pInfo->mExprCount++;
-        TDbSQLPoolAdd_801FD0E0(&__T3DB_Compiler_SQLStack[4], 1);
+        _T3DBPoolReserve(&__T3DB_Compiler_SQLStack[4], 1);
         pAnd = &pInfo->mExprs[n];
         pAnd->mLeft.mType = TDB_TYPE_EXPR_UINT;
         pAnd->mLeft.mValue.p = pExpr;
@@ -657,54 +650,54 @@ int _T3DBParse_Equivalent(TDbParseInfo_801FC9D4 *pInfo, TDbLexer_t *pLexer, int 
     return result;
 }
 
-int _T3DBParse_Where(TDbParseInfo_801FC9D4 *pInfo, TDbLexer_t *pLexer, int result)
+int _T3DBParse_Where(TDbParseInfo_t *pInfo, TDbLexer_t *pLexer, int result)
 {
     TDbToken_t *pNext = &pLexer->mTokens[1];
 
     if (pNext->mType == 0x14) {
-        TDbLexNext_801FD3C0(pLexer);
-        pInfo->mExprs = TDbSQLPoolCur_801FD0E0(&__T3DB_Compiler_SQLStack[4]);
+        _T3DBLexAdvance(pLexer);
+        pInfo->mExprs = _T3DBPoolPeek(&__T3DB_Compiler_SQLStack[4]);
         result = _T3DBParse_Equivalent(pInfo, pLexer, result, &pInfo->mWhere);
     }
     return result;
 }
 
-int _T3DBParse_From(TDbParseInfo_801FC9D4 *pInfo, TDbLexer_t *pLexer, int result)
+int _T3DBParse_From(TDbParseInfo_t *pInfo, TDbLexer_t *pLexer, int result)
 {
     TDbSQLTableRef_801FDC18 *pRef;
     unsigned int joinType;
     unsigned int n;
 
     joinType = 2;
-    TDbLexNext_801FD3C0(pLexer);
-    TDbLexNext_801FD3C0(pLexer);
-    pInfo->mTableRefs = TDbSQLPoolCur_801FD0E0(&__T3DB_Compiler_SQLStack[3]);
+    _T3DBLexAdvance(pLexer);
+    _T3DBLexAdvance(pLexer);
+    pInfo->mTableRefs = _T3DBPoolPeek(&__T3DB_Compiler_SQLStack[3]);
     n = pInfo->mTableRefCount++;
-    TDbSQLPoolAdd_801FD0E0(&__T3DB_Compiler_SQLStack[3], 1);
+    _T3DBPoolReserve(&__T3DB_Compiler_SQLStack[3], 1);
     pRef = &pInfo->mTableRefs[n];
     pRef->mId = _T3DBParse_Ref32(pInfo, &pLexer->mTokens[0]);
     pRef->mJoinType = joinType;
     pRef->mExpr = 0;
     result = _T3DBParse_Join(pInfo, pLexer, result);
     n = pInfo->mTableRefCount++;
-    TDbSQLPoolAdd_801FD0E0(&__T3DB_Compiler_SQLStack[3], 1);
+    _T3DBPoolReserve(&__T3DB_Compiler_SQLStack[3], 1);
     pRef = &pInfo->mTableRefs[n];
     pRef->mId = -1;
     pRef->mJoinType = joinType;
     return result;
 }
 
-int _T3DBParse_VariableName(TDbParseInfo_801FC9D4 *pInfo, TDbLexer_t *pLexer, int result, TDbLitRef_t *pRef,
-                TDbSQLVar_801FD47C *pVar)
+int _T3DBParse_VariableName(TDbParseInfo_t *pInfo, TDbLexer_t *pLexer, int result, TDbLitRef_t *pRef,
+                TDbSQLVar_t *pVar)
 {
     unsigned int table;
     unsigned int column;
     unsigned int value;
 
-    TDbLexNext_801FD3C0(pLexer);
+    _T3DBLexAdvance(pLexer);
     result = _T3DBParse_TableColumn(pInfo, pLexer, result, &pLexer->mTokens[0], &table, &column);
-    TDbLexNext_801FD3C0(pLexer);
-    TDbLexNext_801FD3C0(pLexer);
+    _T3DBLexAdvance(pLexer);
+    _T3DBLexAdvance(pLexer);
     switch (pLexer->mTokens[0].mType) {
     case 0:
         value = va_arg(pInfo->mArgs, unsigned int);
@@ -778,55 +771,55 @@ int _T3DBParse_VariableName(TDbParseInfo_801FC9D4 *pInfo, TDbLexer_t *pLexer, in
     return result;
 }
 
-int _T3DBParse_VariableNames(TDbParseInfo_801FC9D4 *pInfo, TDbLexer_t *pLexer, int result)
+int _T3DBParse_VariableNames(TDbParseInfo_t *pInfo, TDbLexer_t *pLexer, int result)
 {
     unsigned int n;
 
-    pInfo->mColRefs = TDbSQLPoolCur_801FD0E0(&__T3DB_Compiler_SQLStack[1]);
-    pInfo->mVars = TDbSQLPoolCur_801FD0E0(&__T3DB_Compiler_SQLStack[2]);
+    pInfo->mColRefs = _T3DBPoolPeek(&__T3DB_Compiler_SQLStack[1]);
+    pInfo->mVars = _T3DBPoolPeek(&__T3DB_Compiler_SQLStack[2]);
     n = pInfo->mColRefCount++;
-    TDbSQLPoolAdd_801FD0E0(&__T3DB_Compiler_SQLStack[1], 1);
-    TDbSQLPoolAdd_801FD0E0(&__T3DB_Compiler_SQLStack[2], 1);
+    _T3DBPoolReserve(&__T3DB_Compiler_SQLStack[1], 1);
+    _T3DBPoolReserve(&__T3DB_Compiler_SQLStack[2], 1);
     result = _T3DBParse_VariableName(pInfo, pLexer, result, &pInfo->mColRefs[n], &pInfo->mVars[n]);
     while (pLexer->mTokens[1].mType == 0x38) {
-        TDbLexNext_801FD3C0(pLexer);
+        _T3DBLexAdvance(pLexer);
         n = pInfo->mColRefCount++;
-        TDbSQLPoolAdd_801FD0E0(&__T3DB_Compiler_SQLStack[1], 1);
-        TDbSQLPoolAdd_801FD0E0(&__T3DB_Compiler_SQLStack[2], 1);
+        _T3DBPoolReserve(&__T3DB_Compiler_SQLStack[1], 1);
+        _T3DBPoolReserve(&__T3DB_Compiler_SQLStack[2], 1);
         result = _T3DBParse_VariableName(pInfo, pLexer, result, &pInfo->mColRefs[n], &pInfo->mVars[n]);
     }
     n = pInfo->mColRefCount++;
-    TDbSQLPoolAdd_801FD0E0(&__T3DB_Compiler_SQLStack[1], 1);
-    TDbSQLPoolAdd_801FD0E0(&__T3DB_Compiler_SQLStack[2], 1);
+    _T3DBPoolReserve(&__T3DB_Compiler_SQLStack[1], 1);
+    _T3DBPoolReserve(&__T3DB_Compiler_SQLStack[2], 1);
     pInfo->mColRefs[n].mTableId = -1;
     pInfo->mColRefs[n].mId = -1;
     return result;
 }
 
-int _T3DBParse_Set(TDbParseInfo_801FC9D4 *pInfo, TDbLexer_t *pLexer, int result)
+int _T3DBParse_Set(TDbParseInfo_t *pInfo, TDbLexer_t *pLexer, int result)
 {
-    TDbLexNext_801FD3C0(pLexer);
+    _T3DBLexAdvance(pLexer);
     return _T3DBParse_VariableNames(pInfo, pLexer, result);
 }
 
-int _T3DBParse_Aggregate(TDbParseInfo_801FC9D4 *pInfo, TDbLexer_t *pLexer, int result)
+int _T3DBParse_Aggregate(TDbParseInfo_t *pInfo, TDbLexer_t *pLexer, int result)
 {
     TDbLitRef_t *pRef;
     unsigned int n;
     unsigned int op;
 
-    TDbLexNext_801FD3C0(pLexer);
+    _T3DBLexAdvance(pLexer);
     pInfo->mState = 8;
-    pInfo->mColRefs = TDbSQLPoolCur_801FD0E0(&__T3DB_Compiler_SQLStack[1]);
-    pInfo->mVars = TDbSQLPoolCur_801FD0E0(&__T3DB_Compiler_SQLStack[2]);
+    pInfo->mColRefs = _T3DBPoolPeek(&__T3DB_Compiler_SQLStack[1]);
+    pInfo->mVars = _T3DBPoolPeek(&__T3DB_Compiler_SQLStack[2]);
     while (1) {
         op = pLexer->mTokens[0].mType;
         n = pInfo->mColRefCount++;
-        TDbSQLPoolAdd_801FD0E0(&__T3DB_Compiler_SQLStack[1], 1);
-        TDbSQLPoolAdd_801FD0E0(&__T3DB_Compiler_SQLStack[2], 1);
+        _T3DBPoolReserve(&__T3DB_Compiler_SQLStack[1], 1);
+        _T3DBPoolReserve(&__T3DB_Compiler_SQLStack[2], 1);
         pRef = &pInfo->mColRefs[n];
-        TDbLexNext_801FD3C0(pLexer);
-        TDbLexNext_801FD3C0(pLexer);
+        _T3DBLexAdvance(pLexer);
+        _T3DBLexAdvance(pLexer);
         pRef->mUnknown0 = 0;
         if (pLexer->mTokens[0].mType == 0x41) {
             pRef->mTableId = 0;
@@ -838,22 +831,22 @@ int _T3DBParse_Aggregate(TDbParseInfo_801FC9D4 *pInfo, TDbLexer_t *pLexer, int r
             pRef->mUnknown0 = 1;
         }
         pRef->mColumn = op;
-        TDbLexNext_801FD3C0(pLexer);
+        _T3DBLexAdvance(pLexer);
         result = _T3DBParse_Into(pInfo, pLexer, result, &pInfo->mVars[n]);
         if (pLexer->mTokens[1].mType != 0x38) {
             break;
         }
-        TDbLexNext_801FD3C0(pLexer);
-        TDbLexNext_801FD3C0(pLexer);
+        _T3DBLexAdvance(pLexer);
+        _T3DBLexAdvance(pLexer);
     }
     n = pInfo->mColRefCount++;
-    TDbSQLPoolAdd_801FD0E0(&__T3DB_Compiler_SQLStack[1], 1);
-    TDbSQLPoolAdd_801FD0E0(&__T3DB_Compiler_SQLStack[2], 1);
+    _T3DBPoolReserve(&__T3DB_Compiler_SQLStack[1], 1);
+    _T3DBPoolReserve(&__T3DB_Compiler_SQLStack[2], 1);
     pInfo->mColRefs[n].mId = -1;
     return result;
 }
 
-int _T3DBParse_Select(TDbParseInfo_801FC9D4 *pInfo, TDbLexer_t *pLexer, int result)
+int _T3DBParse_Select(TDbParseInfo_t *pInfo, TDbLexer_t *pLexer, int result)
 {
     unsigned int id;
     unsigned int type = pLexer->mTokens[1].mType;
@@ -866,18 +859,18 @@ int _T3DBParse_Select(TDbParseInfo_801FC9D4 *pInfo, TDbLexer_t *pLexer, int resu
         } else {
             pInfo->mState = 4;
         }
-        TDbLexNext_801FD3C0(pLexer);
-        TDbLexNext_801FD3C0(pLexer);
+        _T3DBLexAdvance(pLexer);
+        _T3DBLexAdvance(pLexer);
         id = _T3DBParse_Ref32(pInfo, &pLexer->mTokens[0]);
         if (pLexer->mTokens[1].mType == 0x3E) {
-            TDbLexNext_801FD3C0(pLexer);
+            _T3DBLexAdvance(pLexer);
             pInfo->mUnknown14 = id;
-            TDbLexNext_801FD3C0(pLexer);
+            _T3DBLexAdvance(pLexer);
             id = _T3DBParse_Ref32(pInfo, &pLexer->mTokens[0]);
         }
         pInfo->mUnknown18 = id;
         if (pLexer->mTokens[1].mType == 0x41) {
-            TDbLexNext_801FD3C0(pLexer);
+            _T3DBLexAdvance(pLexer);
             pInfo->mColRefCount = 0;
         } else {
             result = _T3DBParse_TableColumnNames(pInfo, pLexer, result, 1);
@@ -889,29 +882,29 @@ int _T3DBParse_Select(TDbParseInfo_801FC9D4 *pInfo, TDbLexer_t *pLexer, int resu
     return _T3DBParse_Where(pInfo, pLexer, result);
 }
 
-int _T3DBParse_Declare(TDbParseInfo_801FC9D4 *pInfo, TDbLexer_t *pLexer, int result, unsigned char *pFlag)
+int _T3DBParse_Declare(TDbParseInfo_t *pInfo, TDbLexer_t *pLexer, int result, unsigned char *pFlag)
 {
     TDbSQLTableRef_801FDC18 *pRef;
     struct QueryCursor *pCursor;
     unsigned int n;
 
-    TDbLexNext_801FD3C0(pLexer);
+    _T3DBLexAdvance(pLexer);
     switch (pLexer->mTokens[0].mType) {
     case 0xB:
-        TDbLexNext_801FD3C0(pLexer);
+        _T3DBLexAdvance(pLexer);
         if (pLexer->mTokens[0].mType == 0x2A) {
             *pFlag = 1;
-            TDbLexNext_801FD3C0(pLexer);
+            _T3DBLexAdvance(pLexer);
         } else {
             *pFlag = 0;
         }
         pInfo->mState = 3;
         pInfo->mUnknown1C = va_arg(pInfo->mArgs, unsigned int);
-        TDbLexNext_801FD3C0(pLexer);
-        TDbLexNext_801FD3C0(pLexer);
-        pInfo->mTableRefs = TDbSQLPoolCur_801FD0E0(&__T3DB_Compiler_SQLStack[3]);
+        _T3DBLexAdvance(pLexer);
+        _T3DBLexAdvance(pLexer);
+        pInfo->mTableRefs = _T3DBPoolPeek(&__T3DB_Compiler_SQLStack[3]);
         n = pInfo->mTableRefCount++;
-        TDbSQLPoolAdd_801FD0E0(&__T3DB_Compiler_SQLStack[3], 1);
+        _T3DBPoolReserve(&__T3DB_Compiler_SQLStack[3], 1);
         pRef = &pInfo->mTableRefs[n];
         pRef->mId = _T3DBParse_Ref32(pInfo, &pLexer->mTokens[0]);
         pRef->mJoinType = 2;
@@ -919,7 +912,7 @@ int _T3DBParse_Declare(TDbParseInfo_801FC9D4 *pInfo, TDbLexer_t *pLexer, int res
         result = _T3DBParse_Where(pInfo, pLexer, result);
         break;
     case 0xA:
-        TDbLexNext_801FD3C0(pLexer);
+        _T3DBLexAdvance(pLexer);
         pCursor = va_arg(pInfo->mArgs, struct QueryCursor *);
         pInfo->mUnknown1C = (unsigned int)pCursor;
         if (pLexer->mTokens[0].mType == 0x28) {
@@ -930,10 +923,10 @@ int _T3DBParse_Declare(TDbParseInfo_801FC9D4 *pInfo, TDbLexer_t *pLexer, int res
             pCursor->mUnknown12 = 0;
         }
         *pFlag = 0;
-        TDbLexNext_801FD3C0(pLexer);
-        TDbLexNext_801FD3C0(pLexer);
+        _T3DBLexAdvance(pLexer);
+        _T3DBLexAdvance(pLexer);
         if (pLexer->mTokens[1].mType == 0x41) {
-            TDbLexNext_801FD3C0(pLexer);
+            _T3DBLexAdvance(pLexer);
             result = _T3DBParse_From(pInfo, pLexer, result);
             result = _T3DBParse_Where(pInfo, pLexer, result);
         } else {
@@ -944,19 +937,19 @@ int _T3DBParse_Declare(TDbParseInfo_801FC9D4 *pInfo, TDbLexer_t *pLexer, int res
     return result;
 }
 
-int _T3DBParse_Delete(TDbParseInfo_801FC9D4 *pInfo, TDbLexer_t *pLexer, int result)
+int _T3DBParse_Delete(TDbParseInfo_t *pInfo, TDbLexer_t *pLexer, int result)
 {
     result = _T3DBParse_From(pInfo, pLexer, result);
     return _T3DBParse_Where(pInfo, pLexer, result);
 }
 
-int _T3DBParse_Fetch(TDbParseInfo_801FC9D4 *pInfo, TDbLexer_t *pLexer, int result)
+int _T3DBParse_Fetch(TDbParseInfo_t *pInfo, TDbLexer_t *pLexer, int result)
 {
     struct QueryCursor *pCursor;
-    TDbParseInfo_801FC9D4 *pOther;
+    TDbParseInfo_t *pOther;
 
-    TDbLexNext_801FD3C0(pLexer);
-    TDbLexNext_801FD3C0(pLexer);
+    _T3DBLexAdvance(pLexer);
+    _T3DBLexAdvance(pLexer);
     pInfo->mState = 9;
     pCursor = va_arg(pInfo->mArgs, struct QueryCursor *);
     pInfo->mUnknown1C = (unsigned int)pCursor;
@@ -966,29 +959,29 @@ int _T3DBParse_Fetch(TDbParseInfo_801FC9D4 *pInfo, TDbLexer_t *pLexer, int resul
         pInfo->mVars = pOther->mVars;
     } else {
         result = _T3DBParse_TableColumnNames(pInfo, pLexer, result, 2);
-        pInfo->mTableRefs = TDbSQLPoolCur_801FD0E0(&__T3DB_Compiler_SQLStack[3]);
+        pInfo->mTableRefs = _T3DBPoolPeek(&__T3DB_Compiler_SQLStack[3]);
         pInfo->mTableRefCount++;
-        TDbSQLPoolAdd_801FD0E0(&__T3DB_Compiler_SQLStack[3], 1);
+        _T3DBPoolReserve(&__T3DB_Compiler_SQLStack[3], 1);
         pInfo->mTableRefs->mId = ((struct QueryCursor *)pInfo->mUnknown1C)->mUnknown8;
         _T3DBFillPartialTableColRefs(pInfo);
     }
     return result;
 }
 
-int _T3DBParse_Update(TDbParseInfo_801FC9D4 *pInfo, TDbLexer_t *pLexer, int result)
+int _T3DBParse_Update(TDbParseInfo_t *pInfo, TDbLexer_t *pLexer, int result)
 {
     TDbSQLTableRef_801FDC18 *pRef;
 
-    TDbLexNext_801FD3C0(pLexer);
-    pInfo->mTableRefs = TDbSQLPoolCur_801FD0E0(&__T3DB_Compiler_SQLStack[3]);
+    _T3DBLexAdvance(pLexer);
+    pInfo->mTableRefs = _T3DBPoolPeek(&__T3DB_Compiler_SQLStack[3]);
     pInfo->mTableRefCount++;
-    TDbSQLPoolAdd_801FD0E0(&__T3DB_Compiler_SQLStack[3], 1);
+    _T3DBPoolReserve(&__T3DB_Compiler_SQLStack[3], 1);
     pRef = pInfo->mTableRefs;
     pRef->mId = _T3DBParse_Ref32(pInfo, &pLexer->mTokens[0]);
     pRef->mJoinType = 2;
     pRef->mExpr = 0;
     pInfo->mTableRefCount++;
-    TDbSQLPoolAdd_801FD0E0(&__T3DB_Compiler_SQLStack[3], 1);
+    _T3DBPoolReserve(&__T3DB_Compiler_SQLStack[3], 1);
     pRef = &pInfo->mTableRefs[1];
     pRef->mJoinType = 2;
     pRef->mId = -1;
@@ -996,24 +989,24 @@ int _T3DBParse_Update(TDbParseInfo_801FC9D4 *pInfo, TDbLexer_t *pLexer, int resu
     return _T3DBParse_Where(pInfo, pLexer, result);
 }
 
-int _T3DBParse_Insert(TDbParseInfo_801FC9D4 *pInfo, TDbLexer_t *pLexer, int result)
+int _T3DBParse_Insert(TDbParseInfo_t *pInfo, TDbLexer_t *pLexer, int result)
 {
     TDbSQLTableRef_801FDC18 *pRef;
     unsigned int id;
 
-    TDbLexNext_801FD3C0(pLexer);
-    TDbLexNext_801FD3C0(pLexer);
+    _T3DBLexAdvance(pLexer);
+    _T3DBLexAdvance(pLexer);
     id = _T3DBParse_Ref32(pInfo, &pLexer->mTokens[0]);
     if (pLexer->mTokens[1].mType == 0x3E) {
-        TDbLexNext_801FD3C0(pLexer);
+        _T3DBLexAdvance(pLexer);
         pInfo->mUnknown14 = id;
-        TDbLexNext_801FD3C0(pLexer);
+        _T3DBLexAdvance(pLexer);
         id = _T3DBParse_Ref32(pInfo, &pLexer->mTokens[0]);
     }
     if (pLexer->mTokens[1].mType == 0x1E) {
-        pInfo->mTableRefs = TDbSQLPoolCur_801FD0E0(&__T3DB_Compiler_SQLStack[3]);
+        pInfo->mTableRefs = _T3DBPoolPeek(&__T3DB_Compiler_SQLStack[3]);
         pInfo->mTableRefCount++;
-        TDbSQLPoolAdd_801FD0E0(&__T3DB_Compiler_SQLStack[3], 1);
+        _T3DBPoolReserve(&__T3DB_Compiler_SQLStack[3], 1);
         pRef = pInfo->mTableRefs;
         pRef->mId = id;
         pRef->mJoinType = 2;
@@ -1023,24 +1016,24 @@ int _T3DBParse_Insert(TDbParseInfo_801FC9D4 *pInfo, TDbLexer_t *pLexer, int resu
         pInfo->mUnknown18 = id;
         if (pLexer->mTokens[1].mType == 0x41) {
             pInfo->mState = 6;
-            TDbLexNext_801FD3C0(pLexer);
+            _T3DBLexAdvance(pLexer);
             pInfo->mColRefCount = 0;
         } else {
             pInfo->mState = 7;
             result = _T3DBParse_TableColumnNames(pInfo, pLexer, result, 1);
         }
-        TDbLexNext_801FD3C0(pLexer);
-        TDbLexNext_801FD3C0(pLexer);
+        _T3DBLexAdvance(pLexer);
+        _T3DBLexAdvance(pLexer);
         result = _T3DBParse_From(pInfo, pLexer, result);
         result = _T3DBParse_Where(pInfo, pLexer, result);
     }
     return result;
 }
 
-void _T3DBFillFetchedValues(TDbParseInfo_801FC9D4 *pInfo)
+void _T3DBFillFetchedValues(TDbParseInfo_t *pInfo)
 {
     TDbLitRef_t *pRef = pInfo->mColRefs;
-    TDbSQLVar_801FD47C *pVar = pInfo->mVars;
+    TDbSQLVar_t *pVar = pInfo->mVars;
     void *pDst;
 
     while (pRef->mId != -1) {
@@ -1082,7 +1075,7 @@ void _T3DBFillFetchedValues(TDbParseInfo_801FC9D4 *pInfo)
     }
 }
 
-void _T3DBParse_PatchTableRef(TDbParseInfo_801FC9D4 *pInfo)
+void _T3DBParse_PatchTableRef(TDbParseInfo_t *pInfo)
 {
     unsigned int id = pInfo->mTableRefs->mId;
     unsigned int i = pInfo->mColRefCount;
@@ -1099,12 +1092,17 @@ void _T3DBParse_PatchTableRef(TDbParseInfo_801FC9D4 *pInfo)
     }
 }
 
-static inline unsigned long long TDbColumnValue_801FFEE4(unsigned int table, unsigned int column)
+static inline unsigned long long _T3DBMakeColumnKey(unsigned int table, unsigned int column)
 {
-    return ((unsigned long long)table << 32) | column;
+    unsigned long long tab;
+    // FAKEMATCH: the do-while(0) only raises the zero-extended id's local-alloc priority (r9:r10 like the target); logic unchanged.
+    do {
+        tab = table;
+    } while (0);
+    return (tab << 32) | column;
 }
 
-void _T3DBFillPartialTableColRefs(TDbParseInfo_801FC9D4 *pInfo)
+void _T3DBFillPartialTableColRefs(TDbParseInfo_t *pInfo)
 {
     unsigned int id = pInfo->mTableRefs->mId;
     TDbExpr_t *pExpr = pInfo->mExprs;
@@ -1112,16 +1110,16 @@ void _T3DBFillPartialTableColRefs(TDbParseInfo_801FC9D4 *pInfo)
 
     for (i = 0; i < pInfo->mExprCount; i++, pExpr++) {
         if (pExpr->mLeft.mType == TDB_TYPE_COLUMN && (unsigned int)(pExpr->mLeft.mValue.l >> 32) == -1) {
-            pExpr->mLeft.mValue.l = TDbColumnValue_801FFEE4(id, (unsigned int)pExpr->mLeft.mValue.l);
+            pExpr->mLeft.mValue.l = _T3DBMakeColumnKey(id, (unsigned int)pExpr->mLeft.mValue.l);
         }
         if (pExpr->mRight.mType == TDB_TYPE_COLUMN && (unsigned int)(pExpr->mRight.mValue.l >> 32) == -1) {
-            pExpr->mRight.mValue.l = TDbColumnValue_801FFEE4(id, (unsigned int)pExpr->mRight.mValue.l);
+            pExpr->mRight.mValue.l = _T3DBMakeColumnKey(id, (unsigned int)pExpr->mRight.mValue.l);
         }
     }
     _T3DBParse_PatchTableRef(pInfo);
 }
 
-void _T3DBParse_Start(TDbParseInfo_801FC9D4 *pInfo, TDbLexer_t *pLexer, int result, struct QueryResult *pResult)
+void _T3DBParse_Start(TDbParseInfo_t *pInfo, TDbLexer_t *pLexer, int result, struct QueryResult *pResult)
 {
     TDbIdxColumnDef_t order[8];
     unsigned char unique;
@@ -1129,10 +1127,10 @@ void _T3DBParse_Start(TDbParseInfo_801FC9D4 *pInfo, TDbLexer_t *pLexer, int resu
     int db = 0;
 
     if (pLexer->mTokens[0].mType == 0x1F) {
-        TDbLexNext_801FD3C0(pLexer);
+        _T3DBLexAdvance(pLexer);
         db = _T3DBParse_Ref32(pInfo, &pLexer->mTokens[0]);
         pInfo->mUnknown14 = db;
-        TDbLexNext_801FD3C0(pLexer);
+        _T3DBLexAdvance(pLexer);
     }
     switch (pLexer->mTokens[0].mType) {
     case 0x24:
@@ -1239,18 +1237,18 @@ void _T3DBParse_Start(TDbParseInfo_801FC9D4 *pInfo, TDbLexer_t *pLexer, int resu
     }
 }
 
-int _T3DBParse_OrderBy(TDbParseInfo_801FC9D4 *pInfo, TDbLexer_t *pLexer, int result, TDbIdxColumnDef_t *pOrder,
+int _T3DBParse_OrderBy(TDbParseInfo_t *pInfo, TDbLexer_t *pLexer, int result, TDbIdxColumnDef_t *pOrder,
                 int count)
 {
     TDbToken_t *pNext = &pLexer->mTokens[1];
     int more;
 
     if (pNext->mType == 0x20) {
-        TDbLexNext_801FD3C0(pLexer);
-        TDbLexNext_801FD3C0(pLexer);
+        _T3DBLexAdvance(pLexer);
+        _T3DBLexAdvance(pLexer);
         do {
             more = 0;
-            TDbLexNext_801FD3C0(pLexer);
+            _T3DBLexAdvance(pLexer);
             result = _T3DBParse_TableColumn(pInfo, pLexer, result, &pLexer->mTokens[0], &pOrder->mTableId,
                                  (unsigned int *)&pOrder->mId);
             if (pOrder->mTableId == -1) {
@@ -1259,15 +1257,15 @@ int _T3DBParse_OrderBy(TDbParseInfo_801FC9D4 *pInfo, TDbLexer_t *pLexer, int res
             switch (pLexer->mTokens[1].mType) {
             case 0x22:
                 pOrder->mDescending = 0;
-                TDbLexNext_801FD3C0(pLexer);
+                _T3DBLexAdvance(pLexer);
                 break;
             case 0x23:
                 pOrder->mDescending = 1;
-                TDbLexNext_801FD3C0(pLexer);
+                _T3DBLexAdvance(pLexer);
                 break;
             case 0xE:
                 pOrder->mDescending = va_arg(pInfo->mArgs, int);
-                TDbLexNext_801FD3C0(pLexer);
+                _T3DBLexAdvance(pLexer);
                 break;
             default:
                 pOrder->mDescending = 0;
@@ -1276,7 +1274,7 @@ int _T3DBParse_OrderBy(TDbParseInfo_801FC9D4 *pInfo, TDbLexer_t *pLexer, int res
             // FAKEMATCH: re-takes the lookahead token address pNext already holds; gives the target's r26/r27 split of the inlined TDbLexNext copies
             pNext = &pLexer->mTokens[1];
             if (pNext->mType == 0x38) {
-                TDbLexNext_801FD3C0(pLexer);
+                _T3DBLexAdvance(pLexer);
                 more = 1;
             }
             if (pOrder->mId != -1) {
@@ -1290,9 +1288,9 @@ int _T3DBParse_OrderBy(TDbParseInfo_801FC9D4 *pInfo, TDbLexer_t *pLexer, int res
 }
 
 
-void _T3DBExec_Aggregate(int db, TDbParseInfo_801FC9D4 *pInfo, struct QueryResult *pResult)
+void _T3DBExec_Aggregate(int db, TDbParseInfo_t *pInfo, struct QueryResult *pResult)
 {
-    TDbSQLAggregate_8020071C agg;
+    TDbColStats_t agg;
     int map[4];
     TDbLitRef_t *pRef = pInfo->mColRefs;
     TDbLitRef_t *pNextRef;
@@ -1335,13 +1333,13 @@ void _T3DBExec_Aggregate(int db, TDbParseInfo_801FC9D4 *pInfo, struct QueryResul
                     pInfo->mColRefs[map[0]].mUnknown0 = agg.mCount;
                 }
                 if (map[1] != -1) {
-                    pInfo->mColRefs[map[1]].mUnknown0 = agg.mMin;
+                    pInfo->mColRefs[map[1]].mUnknown0 = agg.mMin.u;
                 }
                 if (map[2] != -1) {
-                    pInfo->mColRefs[map[2]].mUnknown0 = agg.mMax;
+                    pInfo->mColRefs[map[2]].mUnknown0 = agg.mMax.u;
                 }
                 if (map[3] != -1) {
-                    pInfo->mColRefs[map[3]].mUnknown0 = agg.mSum;
+                    pInfo->mColRefs[map[3]].mUnknown0 = agg.mSum.u;
                 }
             }
             if (pResult->mUnknown4 != 0 && pResult->mUnknown4 != 0x17 && pResult->mUnknown4 != 0x15 && pResult->mUnknown4 != 0x14) {

@@ -18,11 +18,6 @@ typedef struct PerJoyData_t {
     char mPad0F;
 } PerJoyData_t;
 
-// FAKEMATCH: holdout draft; a byte view of the device data chosen for code generation (an array index keeps j + 8 whole), not a recovered layout
-typedef struct PerDataBytes_t {
-    signed char mBytes[16];
-} PerDataBytes_t;
-
 static int _PerJoy_aiMotorCommand[4];
 PADStatus _PerJoy_aPadStatus[4];
 
@@ -75,6 +70,14 @@ int _PerJoyDriverShutdown(PerDevice_t *pDevice)
     return 1;
 }
 
+/* Stores one axis byte of the device data (the axis bytes start at +8). */
+static inline void _PerJoySetAxis(PerDevice_t *pDevice, int axis, signed char value)
+{
+    int index = axis + 8;
+
+    ((signed char *)pDevice->mpData)[index] = value;
+}
+
 // FAKEMATCH: the fill routine gets its prototype only here, after the init driver's unprototyped
 // call (crclr cr1eq at 0x801E1DB0) and before this one (none).
 void *memset(void *pDst, int value, unsigned long size);
@@ -105,7 +108,7 @@ int _PerJoyDriverPoll(PerDevice_t *pDevice, int (*pCounter)(unsigned int))
     }
     memset((unsigned char *)pDevice->mpData + 8, 0, PerGetDataSize());
     for (j = 4; j < 8; j++) {
-        ((PerDataBytes_t *)pDevice->mpData)->mBytes[j + 8] = -0x80;
+        _PerJoySetAxis(pDevice, j, -0x80);
     }
 
     switch (state) {
@@ -210,47 +213,48 @@ int _PerJoyDriverPoll(PerDevice_t *pDevice, int (*pCounter)(unsigned int))
             if (stickY > 1.0f) {
                 stickY = 1.0f;
             }
-            // FAKEMATCH: holdout draft; the main-stick bytes go through the counter from 0 so constant propagation stops before the C-stick stores
+            // FAKEMATCH: the main-stick bytes go through the counter from 0 so constant propagation stops before the C-stick stores
             j = 0;
             out = (signed char)(stickX * (xPositive == 1 ? 127.0f : -127.0f));
-            ((PerDataBytes_t *)pDevice->mpData)->mBytes[j + 8] = out;
+            _PerJoySetAxis(pDevice, j, out);
             j++;
             out = (signed char)(stickY * (yNegative == 1 ? 127.0f : -127.0f));
-            ((PerDataBytes_t *)pDevice->mpData)->mBytes[j + 8] = out;
+            _PerJoySetAxis(pDevice, j, out);
             j++;
             value = (float)_PerJoy_aPadStatus[port].substickX * (127.0 / 29.0);
             out = (signed char)(value < -127 ? -127 : (value > 127 ? 127 : value));
-            ((PerDataBytes_t *)pDevice->mpData)->mBytes[j + 8] = out;
+            _PerJoySetAxis(pDevice, j, out);
             j++;
             value = (float)-_PerJoy_aPadStatus[port].substickY * (127.0 / 29.0);
             out = (signed char)(value < -127 ? -127 : (value > 127 ? 127 : value));
-            ((PerDataBytes_t *)pDevice->mpData)->mBytes[j + 8] = out;
+            _PerJoySetAxis(pDevice, j, out);
             j++;
             value = ((float)_PerJoy_aPadStatus[port].triggerLeft - 76.0f) * (127.0 / 70.0);
             out = (signed char)(value < -128 ? -128 : (value > 127 ? 127 : value));
-            ((PerDataBytes_t *)pDevice->mpData)->mBytes[j + 8] = out;
+            _PerJoySetAxis(pDevice, j, out);
             if (out > -120) {
                 ((PerData_t *)pDevice->mpData)->mUnknown08[Per_MaxAxis] |= Per_BtnMask[6];
             }
             j++;
             value = ((float)_PerJoy_aPadStatus[port].triggerRight - 76.0f) * (127.0 / 70.0);
             out = (signed char)(value < -128 ? -128 : (value > 127 ? 127 : value));
-            ((PerDataBytes_t *)pDevice->mpData)->mBytes[j + 8] = out;
+            _PerJoySetAxis(pDevice, j, out);
             if (out > -120) {
                 ((PerData_t *)pDevice->mpData)->mUnknown08[Per_MaxAxis] |= Per_BtnMask[5];
             }
             j++;
-            out = 127;
+            // FAKEMATCH: the analog A and B bytes reuse the stick-direction flags, which gives them the target's r7 and r8
+            xPositive = 127;
             if (_PerJoy_aPadStatus[port].analogA == 0) {
-                out = -128;
+                xPositive = -128;
             }
-            ((PerDataBytes_t *)pDevice->mpData)->mBytes[j + 8] = out;
+            _PerJoySetAxis(pDevice, j, xPositive);
             j++;
-            out = 127;
+            yNegative = 127;
             if (_PerJoy_aPadStatus[port].analogB == 0) {
-                out = -128;
+                yNegative = -128;
             }
-            ((PerDataBytes_t *)pDevice->mpData)->mBytes[j + 8] = out;
+            _PerJoySetAxis(pDevice, j, yNegative);
             pData = pDevice->mpData;
             if (pCounter) {
                 pData->mUnknown04 = pCounter(pDevice->mIndex);
