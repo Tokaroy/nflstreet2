@@ -16,7 +16,7 @@
 #include "engine/texture.h"
 #include "engine/UIGLibraries.h"
 #include "engine/UIGTextureNode.h"
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 
 extern void *memset();
 
@@ -45,7 +45,7 @@ void LLUIGTexNodeUpdate(Int32 a, Int32 b)
 
 UIGTexNode_t *LLUIGTexNodeSetImage(Int32 a, Int32 b, Int32 c, Int32 d, Int32 e)
 {
-    UIGTexNode_t *pNode = (UIGTexNode_t *)fn_801D2B7C(sizeof(UIGTexNode_t), 0, 0);
+    UIGTexNode_t *pNode = (UIGTexNode_t *)MemAllocMem(sizeof(UIGTexNode_t), 0, 0);
     Uint32 Width;
     Uint32 Height;
 
@@ -71,7 +71,7 @@ void LLUIGTexNodeFreeImage(Int32 a, Int32 b, UIGTexNode_t *pNode)
     }
     TexDelete(&pNode->Texture);
     memset(pNode, 0, sizeof(UIGTexNode_t));
-    fn_801D2BD0(pNode);
+    MemFree(pNode);
 }
 
 Int32 LLUIGTexNodeRegisterObj(Texture_t *pTex)

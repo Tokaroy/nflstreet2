@@ -5,7 +5,7 @@
 #include "engine/TDbLoad.h"
 #include "engine/tdbiores.h"
 #include "engine/t3db_table.h"
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 #include "game/ResOpenDevice.h"
 #include "game/MemPoolDesc.h"
 
@@ -16,7 +16,7 @@ typedef struct TDbExtResRef_t {
 
 extern unsigned char MemHeapActive(int handle);
 extern int MemInitHeap(MemPoolDesc_t *pParams);
-extern int fn_801D2570(int handle);
+extern int MemShutdownHeap(int handle);
 extern void *MemReallocMem(void *p, int size, int flags, int d);
 extern int ResIsOpen(void *pPath);
 
@@ -49,7 +49,7 @@ void TDbExtInit(MemPoolDesc_t *pParams)
 void TDbExtShutdown(void)
 {
     if (_TDbExt_bHeapActive == 0) {
-        fn_801D2570(_TDbExt_HeapDesc.mUnknown8);
+        MemShutdownHeap(_TDbExt_HeapDesc.mUnknown8);
     }
     _TDbExt_bInitialized = 0;
 }
@@ -72,7 +72,7 @@ int TDbExtMemAlloc(void *pHeap, int size, void *ppMem)
     if (_TDbExt_pOverrideHeap != 0) {
         pHeap = _TDbExt_pOverrideHeap;
     }
-    pMem = fn_801D2BB0((int)pHeap, size, _TDbExt_uMemFlags, 0);
+    pMem = MemHAllocMem((int)pHeap, size, _TDbExt_uMemFlags, 0);
     *(void **)ppMem = pMem;
     return pMem ? 0 : 2;
 }
@@ -85,7 +85,7 @@ int TDbExtMemAllocTemp(void *pHeap, int size, void *ppMem)
     if (_TDbExt_pOverrideHeap != 0) {
         pHeap = _TDbExt_pOverrideHeap;
     }
-    pMem = fn_801D2BB0((int)pHeap, size, (flags & ~4) | 2, 0);
+    pMem = MemHAllocMem((int)pHeap, size, (flags & ~4) | 2, 0);
     *(void **)ppMem = pMem;
     return pMem ? 0 : 2;
 }
@@ -100,7 +100,7 @@ int TDbExtMemRealloc(void *pHeap, void *pOld, int oldSize, int newSize, void *pp
 
 void TDbExtMemFree(void *pHeap, void *pMem, int size)
 {
-    fn_801D2BD0(pMem);
+    MemFree(pMem);
 }
 
 int TDbExtLoadFromResource(int db, void *pPath, int mode, int flags)

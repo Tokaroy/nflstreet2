@@ -202,8 +202,8 @@ extern void MatPop(void);
 extern void MatCat(Mtx44 m);
 extern void MatStore(Mtx44 m);
 extern void MatLoadSlot(int a);
-extern void *fn_801D2B7C(int size, int a, int b);
-extern int fn_801D2BD0(void *p);
+extern void *MemAllocMem(int size, int a, int b);
+extern int MemFree(void *p);
 extern int ResLoad(void *pData, int index, int a);
 extern int ResCopyToBuffer(void *pArchive, int id, void *pDest);
 extern int ResUnLoad(void *pData, int index);
@@ -868,7 +868,7 @@ void ModelMaterialBindTexture(void *p, int a, int b, ModelTexDesc_t *pA, ModelTe
 void ModelTexDescLoad(void *pData, ModelTexDesc_t *pDesc, int a, int b)
 {
     pDesc->mpData = pData;
-    pDesc->mpTexLib = fn_801D2B7C(40, 0, 0);
+    pDesc->mpTexLib = MemAllocMem(40, 0, 0);
     TMTexLibLoad(pDesc->mpTexLib, (int)pDesc->mpData);
     pDesc->mpTexNode = pDesc->mpTexLib->mpTexNode;
 }
@@ -877,7 +877,7 @@ void ModelTexDescUnload(ModelTexDesc_t *pDesc)
 {
     if (pDesc->mpTexLib != 0) {
         TMTexLibUnload(pDesc->mpTexLib);
-        fn_801D2BD0(pDesc->mpTexLib);
+        MemFree(pDesc->mpTexLib);
         pDesc->mpTexLib = 0;
     }
 }
@@ -911,7 +911,7 @@ void ModelFloatArrayAlloc(ModelFloatArray_t *pArray, unsigned int count)
     unsigned int i;
 
     pArray->mCount = count;
-    pArray->mpValues = fn_801D2B7C(count * sizeof(float), 0, 0);
+    pArray->mpValues = MemAllocMem(count * sizeof(float), 0, 0);
     for (i = 0; i < pArray->mCount; i++) {
         pArray->mpValues[i] = _LLModel_fZero[0];
     }
@@ -919,7 +919,7 @@ void ModelFloatArrayAlloc(ModelFloatArray_t *pArray, unsigned int count)
 
 void ModelFloatArrayFree(ModelFloatArray_t *pArray)
 {
-    fn_801D2BD0(pArray->mpValues);
+    MemFree(pArray->mpValues);
 }
 
 void ModelFloatArraySetMode(ModelFloatArray_t *pArray, int value)
@@ -1095,7 +1095,7 @@ void ModelTexLoadEx(int a, ModelTexSet_t *pSprite, int c, int d, const char *pNa
 
     if (pText != 0) {
         if (e == 0) {
-            pSprite->mpData = fn_801D2B7C(pHeader->mSize, 0, 0);
+            pSprite->mpData = MemAllocMem(pHeader->mSize, 0, 0);
             LLTexCopyFlush(pSprite->mpData, pText, pHeader->mSize);
         } else {
             pSprite->mpData = pText;
@@ -1110,7 +1110,7 @@ void ModelTexUnload(ModelTexSet_t *pSprite, int keep)
     if (pSprite->mpData != 0) {
         TMTexLibUnload(pSprite);
         if (keep == 0) {
-            fn_801D2BD0(pSprite->mpData);
+            MemFree(pSprite->mpData);
         }
     }
 }

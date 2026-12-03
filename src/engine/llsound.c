@@ -2,7 +2,7 @@
    the sound driver memory range for a bank. */
 
 #include "engine/sound.h"
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 
 extern void *MemReallocMem(void *pAddr, int size, int ident, int flags);
 extern int SNDbankheadercopy(void *pDest, int handle);
@@ -16,9 +16,9 @@ void SndllResolveBank(SndBankInfo_t *pBank, int move)
     void *pData;
 
     if (move) {
-        pData = fn_801D2BB0(_Snd_iAllocHeap, SNDbankheadersize(pBank->mHandle), 0, 0);
+        pData = MemHAllocMem(_Snd_iAllocHeap, SNDbankheadersize(pBank->mHandle), 0, 0);
         SNDbankheadercopy(pData, pBank->mHandle);
-        fn_801D2BD0(pBank->pData);
+        MemFree(pBank->pData);
     } else {
         pData = MemReallocMem(pBank->pData, SNDbankheadersize(pBank->mHandle), 0, 0);
         pBank->pData = pData;

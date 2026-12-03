@@ -11,7 +11,7 @@
 #include "game/Object_8008044C.h"
 #include "game/AutoDepth.h"
 #include "game/DepthChartSide.h"
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 #include "game/TDbQryDeleteRow.h"
 #include "game/TDbCompilePerformOp.h"
 #include "game/SyncRandGetRange.h"
@@ -627,8 +627,8 @@ void TeamDbCreatePlayers(int a, int *pIds, int *pCounts, int count, int *pOut, i
 
 void TeamDbAutoPickPlayers(int a, int b, int *pOut, unsigned int count, int *pIn, unsigned int size)
 {
-    int *pList = (int *)fn_801D2B7C((size + 1) * 4, 0, 0);
-    int *pIds = (int *)fn_801D2B7C(count * 4, 0, 0);
+    int *pList = (int *)MemAllocMem((size + 1) * 4, 0, 0);
+    int *pIds = (int *)MemAllocMem(count * 4, 0, 0);
     int excluded[15];
     unsigned int i;
     unsigned int j;
@@ -654,8 +654,8 @@ void TeamDbAutoPickPlayers(int a, int b, int *pOut, unsigned int count, int *pIn
     }
     AutoDepthFree(&_TeamDb_pAutoDepth);
     memcpy(pOut, pIds, count * 4);
-    fn_801D2BD0(pList);
-    fn_801D2BD0(pIds);
+    MemFree(pList);
+    MemFree(pIds);
 }
 
 void TeamDbCopyPlayers(int team, int *pIds, unsigned int count);
@@ -732,8 +732,8 @@ void TeamDbCopyPlayers(int team, int *pIds, unsigned int count)
     int copy[14];
     unsigned short found = count;
     int table = -1;
-    int *pNewIds = (int *)fn_801D2B7C(count * 4, 0, 0);
-    int *pOldIds = (int *)fn_801D2B7C(count * 4, 0, 0);
+    int *pNewIds = (int *)MemAllocMem(count * 4, 0, 0);
+    int *pOldIds = (int *)MemAllocMem(count * 4, 0, 0);
     unsigned int i;
     unsigned int j;
 
@@ -755,8 +755,8 @@ void TeamDbCopyPlayers(int team, int *pIds, unsigned int count)
             pIds[TeamDbFindDepthSlot(pOldIds[i], j, copy)] = pNewIds[i];
         }
     }
-    fn_801D2BD0(pNewIds);
-    fn_801D2BD0(pOldIds);
+    MemFree(pNewIds);
+    MemFree(pOldIds);
 }
 
 int TeamDbFindDepthSlot(int id, int half, int *pList)

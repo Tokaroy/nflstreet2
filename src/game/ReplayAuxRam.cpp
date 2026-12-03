@@ -1,11 +1,11 @@
 /* Keeps replay frames in auxiliary RAM: stores each recorded frame there and copies frames back
    into a ring of four main-RAM buffers for playback. */
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 
 extern "C" {
 void AuxRamUpload(void *pDst, char *pSrc, int size);
 void AuxRamDownload(char *pDst, void *pSrc, int size);
-void *fn_801D2BB0(int a, int size, int c, int d);
+void *MemHAllocMem(int a, int size, int c, int d);
 }
 
 static unsigned int _ReplayAuxRam_iScratchSlot = 0;
@@ -42,14 +42,14 @@ extern "C" char *ReplayAuxRamLoadFrame(int index, int size)
 
 extern "C" void ReplayAuxRamInit(int count, int size)
 {
-    _ReplayAuxRam_pScratch = (char *)fn_801D2B7C(size * 4, 0, 0);
-    _ReplayAuxRam_pFrames = (char *)fn_801D2BB0(16, count * size, 0, 0);
+    _ReplayAuxRam_pScratch = (char *)MemAllocMem(size * 4, 0, 0);
+    _ReplayAuxRam_pFrames = (char *)MemHAllocMem(16, count * size, 0, 0);
 }
 
 extern "C" void ReplayAuxRamShutdown(void)
 {
-    fn_801D2BD0(_ReplayAuxRam_pScratch);
+    MemFree(_ReplayAuxRam_pScratch);
     _ReplayAuxRam_pScratch = 0;
-    fn_801D2BD0(_ReplayAuxRam_pFrames);
+    MemFree(_ReplayAuxRam_pFrames);
     _ReplayAuxRam_pFrames = 0;
 }

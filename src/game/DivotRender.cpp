@@ -3,7 +3,7 @@
    the divot code's events to the type's handlers. */
 #include <dolphin/gx/GXPixel.h>
 #include "game/ResLoad.h"
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 #include <dolphin/mtx.h>
 #include <dolphin/gx/GXStruct.h>
 #include <dolphin/gx/GXCull.h>
@@ -79,7 +79,7 @@ void DivotRenderLoadType(int index)
         DivotTexLib *pElement;
         int handle;
 
-        pElement = _DivotRender_apTexLibs[index] = (DivotTexLib *)fn_801D2B7C(DivotGetVariantCount(index) * sizeof(DivotTexLib), 0, 0);
+        pElement = _DivotRender_apTexLibs[index] = (DivotTexLib *)MemAllocMem(DivotGetVariantCount(index) * sizeof(DivotTexLib), 0, 0);
         handle = DivotGetLevelResource();
         for (; i < DivotGetVariantCount(index); i++) {
             TMTexLibLoad(pElement, ResLoad((void *)handle, DivotGetTextureRef(index, i), 1));
@@ -100,7 +100,7 @@ void DivotRenderFreeType(int index)
             TMTexLibUnload(&pElements[i]);
             ResUnLoad((void *)DivotGetLevelResource(), DivotGetTextureRef(index, i));
         }
-        fn_801D2BD0(pElements);
+        MemFree(pElements);
         _DivotRender_apTexLibs[index] = 0;
     }
 }

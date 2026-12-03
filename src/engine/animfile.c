@@ -5,7 +5,7 @@
 #include "engine/animemot.h"
 #include "engine/ResCopyAsyncToBuffer.h"
 #include "engine/SysSetLastErrorFunc.h"
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 #include "game/ResLoad.h"
 
 /* 32-byte slot record of the table at _AnimFile_pBufferInfo. */
@@ -270,8 +270,8 @@ int AnimFileStart(AnimFileConfig_t *pConfig)
     _AnimFile_NumDynBuffers = pConfig->mUnknownA;
     _AnimFile_NumVirtBuffers = pConfig->mUnknownC;
     _AnimFile_NumBuffers = _AnimFile_NumResBuffers + _AnimFile_NumDynBuffers + _AnimFile_NumVirtBuffers;
-    _AnimFile_pBufferInfo = fn_801D2BB0(_AnimFile_MemoryHeap, _AnimFile_NumBuffers * sizeof(AnimFileBufferInfo_t), 0, 0);
-    _AnimFile_DefaultUserDataBuffer = fn_801D2BB0(_AnimFile_MemoryHeap, _AnimFile_NumBuffers * sizeof(AnimFileRequest_t), 0, 0);
+    _AnimFile_pBufferInfo = MemHAllocMem(_AnimFile_MemoryHeap, _AnimFile_NumBuffers * sizeof(AnimFileBufferInfo_t), 0, 0);
+    _AnimFile_DefaultUserDataBuffer = MemHAllocMem(_AnimFile_MemoryHeap, _AnimFile_NumBuffers * sizeof(AnimFileRequest_t), 0, 0);
     if (_AnimFile_pBufferInfo) {
         for (i = 0; i < _AnimFile_NumBuffers; i++) {
             if (i >= _AnimFile_NumResBuffers && i < _AnimFile_NumResBuffers + _AnimFile_NumDynBuffers) {
@@ -280,7 +280,7 @@ int AnimFileStart(AnimFileConfig_t *pConfig)
                 if (pConfig->mpBuffers[i - _AnimFile_NumResBuffers].mFlags & 0x8000)
                     _AnimFile_pBufferInfo[i].mpData = pConfig->mpBuffers[i - _AnimFile_NumResBuffers].mpData;
                 else
-                    _AnimFile_pBufferInfo[i].mpData = fn_801D2BB0(_AnimFile_MemoryHeap, _AnimFile_pBufferInfo[i].mSize, 0, 0);
+                    _AnimFile_pBufferInfo[i].mpData = MemHAllocMem(_AnimFile_MemoryHeap, _AnimFile_pBufferInfo[i].mSize, 0, 0);
             } else {
                 _AnimFile_pBufferInfo[i].mSize = 0;
                 _AnimFile_pBufferInfo[i].mpData = 0;
@@ -306,11 +306,11 @@ void AnimFileStop(void)
         if (_AnimFile_pBufferInfo[i].mStatus == 1)
             _AnimFileUnloadFileUnloadBySlot(i);
         if (i >= _AnimFile_NumResBuffers && i < _AnimFile_NumResBuffers + _AnimFile_NumDynBuffers && !(_AnimFile_pBufferInfo[i].mFlags & 0x8000))
-            fn_801D2BD0(_AnimFile_pBufferInfo[i].mpData);
+            MemFree(_AnimFile_pBufferInfo[i].mpData);
     }
     _AnimFile_ResFile = (void *)0xFEFEFEFE;
-    fn_801D2BD0(_AnimFile_pBufferInfo);
-    fn_801D2BD0(_AnimFile_DefaultUserDataBuffer);
+    MemFree(_AnimFile_pBufferInfo);
+    MemFree(_AnimFile_DefaultUserDataBuffer);
 }
 
 int AnimFileLoadSeqResident(int id, struct AnimFrameCache_t *pFrameCache, AnimFileBigInfo_t *pInfo)
@@ -320,7 +320,7 @@ int AnimFileLoadSeqResident(int id, struct AnimFrameCache_t *pFrameCache, AnimFi
 
 AnimFileFormat_t *AnimFileLoadAllocated(int id, int heap, int align, int frameCache)
 {
-    AnimFileFormat_t *pFile = fn_801D2BB0(heap, ResGetSize(_AnimFile_ResFile, id), align, 0);
+    AnimFileFormat_t *pFile = MemHAllocMem(heap, ResGetSize(_AnimFile_ResFile, id), align, 0);
 
     if (pFile) {
         ResCopyToBuffer(_AnimFile_ResFile, id, pFile);

@@ -1,7 +1,7 @@
 #ifndef GAME_FEATAWARDS_H
 #define GAME_FEATAWARDS_H
 
-/* 168-byte entry allocated through fn_801D2B7C and kept in _Feat_apAwarded. */
+/* 168-byte entry allocated through MemAllocMem and kept in _Feat_apAwarded. */
 struct FeatAward_t {
     char mName[132];
     char mText[32];

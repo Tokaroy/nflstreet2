@@ -7,7 +7,7 @@
 #include "engine/vec.h"
 #include "game/FieldMarker.h"
 #include "game/LevelData.h"
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 #include "game/Vec3Magnitude.h"
 #include "game/SyncRandGetRange.h"
 #include <string.h>
@@ -126,7 +126,7 @@ static void _FieldMarkerPlaceArrow(FieldMarkerArrow_t *pArrow)
 
 static void _FieldMarkerInitArrows(void)
 {
-    gFieldMarkerArrows = (FieldMarkerArrow_t *)fn_801D2B7C(100 * sizeof(FieldMarkerArrow_t), 0, 0);
+    gFieldMarkerArrows = (FieldMarkerArrow_t *)MemAllocMem(100 * sizeof(FieldMarkerArrow_t), 0, 0);
     gFieldMarkerArrowCount = 0;
     _FieldMarker_bArrowsReady = 1;
 }
@@ -134,7 +134,7 @@ static void _FieldMarkerInitArrows(void)
 static void _FieldMarkerShutdownArrows(void)
 {
     _FieldMarker_bArrowsReady = 0;
-    fn_801D2BD0(gFieldMarkerArrows);
+    MemFree(gFieldMarkerArrows);
     gFieldMarkerArrowCount = 0;
 }
 

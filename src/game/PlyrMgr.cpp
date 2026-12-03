@@ -16,7 +16,7 @@
 #include "game/PlyrObj.h"
 #include "game/LightTracker.h"
 #include <string.h>
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 #include "game/AudmonEvent.h"
 #include "game/Ball.h"
 #include "game/Vec3Magnitude.h"
@@ -271,7 +271,7 @@ extern "C" int PlyrMgrCreate(PlyrMgr_t *pManager)
 {
     int i;
 
-    pManager->mpPlayers = (PlyrSlot_t *)fn_801D2B7C(pManager->mCount * sizeof(PlyrSlot_t), 0, 0);
+    pManager->mpPlayers = (PlyrSlot_t *)MemAllocMem(pManager->mCount * sizeof(PlyrSlot_t), 0, 0);
     memset(pManager->mpPlayers, 0, pManager->mCount * sizeof(PlyrSlot_t));
     pManager->mpUnknown4 = (PlyrMgrCollideSet_t *)CollideSetCreate(pManager->mCount, pManager->mCount * 11);
     for (i = 0; i < pManager->mCount; i++) {
@@ -298,7 +298,7 @@ extern "C" int PlyrMgrDestroy(PlyrMgr_t *pManager)
         p->mpUnknown3092 = 0;
     }
     CollideSetDestroy((CollideSet_t *)pManager->mpUnknown4);
-    fn_801D2BD0(pManager->mpPlayers);
+    MemFree(pManager->mpPlayers);
     pManager->mpPlayers = 0;
     return 0;
 }

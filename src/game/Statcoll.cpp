@@ -7,7 +7,7 @@
 
 #include "engine/llmemory.h"
 #include "game/Collide.h"
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 #include "game/SyncStateRegister.h"
 
 /* Eight-byte state allocated through the block manager under the id 'scol'. */
@@ -43,7 +43,7 @@ int StatcollBlockShutdown(void *p, int value)
 
     if (pState->mpValues != 0) {
         CollideSetDestroy(pState->mpSet);
-        fn_801D2BD0(pState->mpValues);
+        MemFree(pState->mpValues);
     }
     pState->mpValues = 0;
     _Statcoll_iUnused = 0;

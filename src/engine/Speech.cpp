@@ -9,7 +9,7 @@
 #include <stdarg.h>
 #include "engine/Resource.h"
 #include "engine/system.h"
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 
 namespace EA {
 namespace Allocator {
@@ -21,7 +21,7 @@ public:
     virtual void Deallocate(void *p);
     virtual unsigned int MaxAlloc() const;
 
-    void *operator new(unsigned int size) { return fn_801D2BB0(1, size, 0, 0); }
+    void *operator new(unsigned int size) { return MemHAllocMem(1, size, 0, 0); }
 
     int mHeap;
 };
@@ -122,7 +122,7 @@ void SpchInit(SpchInitParams_t *pParams)
     pIAllocator = new EA::Allocator::TiburonIAllocatorImpl(1);
     SPCH_SetAllocator(pIAllocator);
     SPCH_Init((int)pParams->mpSampleRequest, pParams->mUnknown4, dataSize);
-    pBankMem = fn_801D2B7C(SPCH_GetBankPtrMemSize(pParams->mUnknown14), 0, 0);
+    pBankMem = MemAllocMem(SPCH_GetBankPtrMemSize(pParams->mUnknown14), 0, 0);
     SPCH_InitBankMem(pParams->mUnknown14, (VoxBankSlot_t *)pBankMem);
     _pSpch_BankMem = pBankMem;
     SpchExtVecs_t *pVecs = SPCH_GetExtVecs();
@@ -142,8 +142,8 @@ void SpchInit(SpchInitParams_t *pParams)
 extern "C" void SpchShutdown(void)
 {
     SPCH_Deinit();
-    fn_801D2BD0(pIAllocator);
-    fn_801D2BD0(_pSpch_BankMem);
+    MemFree(pIAllocator);
+    MemFree(_pSpch_BankMem);
     _Spch_Active = 0;
 }
 
@@ -177,12 +177,12 @@ namespace Allocator {
 
 void *TiburonIAllocatorImpl::Allocate(unsigned int size, unsigned int align, int flags)
 {
-    return fn_801D2BB0(mHeap, size, 0, 0);
+    return MemHAllocMem(mHeap, size, 0, 0);
 }
 
 void TiburonIAllocatorImpl::Deallocate(void *p)
 {
-    fn_801D2BD0(p);
+    MemFree(p);
 }
 
 unsigned int TiburonIAllocatorImpl::MaxAlloc() const

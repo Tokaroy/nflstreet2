@@ -1,7 +1,7 @@
 /* Skeleton joint chains: build a chain between two joints, pose it and clamp joint angles. */
 
 #include "engine/skeleton.h"
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 #include "engine/llmatrix.h"
 #include "engine/llquat.h"
 #include "game/Vec3Magnitude.h"
@@ -292,7 +292,7 @@ CharIKChain_t *CharIKCreateChain(Skel_t *pSkel, int start, int end, int type)
     for (pNode = pLast; pNode != pRoot && pNode->mJoint != 0; pNode = pNode->mpParent) {
         count++;
     }
-    pChain = fn_801D2BB0(1, sizeof(CharIKChain_t) + ++count * sizeof(CharIKLink_t) + pSkel->mNumJoints * 8,
+    pChain = MemHAllocMem(1, sizeof(CharIKChain_t) + ++count * sizeof(CharIKLink_t) + pSkel->mNumJoints * 8,
                          0, 0);
     pChain->mpLinks = (CharIKLink_t *)(pChain + 1);
     pNode = pLast;

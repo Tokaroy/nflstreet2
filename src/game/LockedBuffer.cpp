@@ -1,5 +1,5 @@
 /* A heap buffer guarded by a lock, freed on destruction. */
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 #include "engine/SysCriticalSection.h"
 
 /* Buffer owned by LockedBuffer; FreeBuffer releases it. */
@@ -33,7 +33,7 @@ void LockedBuffer::FreeBuffer()
 {
     SysEnterCriticalSectionFunc(&mLock);
     if (mBuffer.IsOpen()) {
-        fn_801D2BD0(mBuffer.mpData);
+        MemFree(mBuffer.mpData);
         mBuffer.mUnknown8 = 0;
         mBuffer.mUnknown4 = 0;
         mBuffer.mpData = 0;

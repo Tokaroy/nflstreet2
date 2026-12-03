@@ -5,7 +5,7 @@
 
 #include <dolphin/os.h>
 #include "engine/SysCriticalSection.h"
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 #include "engine/lzh.h"
 
 typedef struct LZHStage_t
@@ -160,17 +160,17 @@ int _LZHCoStart(void)
     unsigned short i;
     SysEnterCriticalSectionFunc(&_LZH_CS);
     _LZH_Usage = 1;
-    _LZH_pWindow = fn_801D2BB0(1, 0x8000, 0, 0);
-    _LZH_pHashTable = fn_801D2BB0(1, 0x7FFA, 0, 0);
-    _LZH_pHashLink = fn_801D2BB0(1, 0x10000, 0, 0);
-    _LZH_pHashValue = fn_801D2BB0(1, 0x10002, 0, 0);
+    _LZH_pWindow = MemHAllocMem(1, 0x8000, 0, 0);
+    _LZH_pHashTable = MemHAllocMem(1, 0x7FFA, 0, 0);
+    _LZH_pHashLink = MemHAllocMem(1, 0x10000, 0, 0);
+    _LZH_pHashValue = MemHAllocMem(1, 0x10002, 0, 0);
     for (i = 0; i <= 0x3FFC; i++) {
         _LZH_pHashTable[i] = -32768;
     }
     _LZH_pHashValue[0x8000] = 0x3FFD;
-    _LZH_pLLCodeBuffer = fn_801D2BB0(1, 0x4000, 0, 0);
-    _LZH_pPCodeBuffer = fn_801D2BB0(1, 0x8000, 0, 0);
-    _LZH_pEncodeTree = fn_801D2BB0(1, 0x474, 0, 0);
+    _LZH_pLLCodeBuffer = MemHAllocMem(1, 0x4000, 0, 0);
+    _LZH_pPCodeBuffer = MemHAllocMem(1, 0x8000, 0, 0);
+    _LZH_pEncodeTree = MemHAllocMem(1, 0x474, 0, 0);
     _LZHHuffGenCodeConvertTables();
     _LZH_WindowBuffer = 0;
     _LZH_WindowEnd = 0;
@@ -187,13 +187,13 @@ int _LZHCoStart(void)
 
 void _LZHCoStop(void)
 {
-    fn_801D2BD0(_LZH_pEncodeTree);
-    fn_801D2BD0(_LZH_pPCodeBuffer);
-    fn_801D2BD0(_LZH_pLLCodeBuffer);
-    fn_801D2BD0(_LZH_pHashValue);
-    fn_801D2BD0(_LZH_pHashLink);
-    fn_801D2BD0(_LZH_pHashTable);
-    fn_801D2BD0(_LZH_pWindow);
+    MemFree(_LZH_pEncodeTree);
+    MemFree(_LZH_pPCodeBuffer);
+    MemFree(_LZH_pLLCodeBuffer);
+    MemFree(_LZH_pHashValue);
+    MemFree(_LZH_pHashLink);
+    MemFree(_LZH_pHashTable);
+    MemFree(_LZH_pWindow);
     _LZH_pWindow = 0;
     _LZH_Usage = 0;
     SysExitCriticalSectionFunc(&_LZH_CS);
@@ -218,7 +218,7 @@ int _LZHDecStart(LZHBlock_t *a, LZHBlock_t *b)
         _LZH_IsCompleteOutBuffer = 1;
     } else {
         _LZH_IsCompleteOutBuffer = 0;
-        _LZH_pWindow = fn_801D2BB0(1, 0x8000, 0, 0);
+        _LZH_pWindow = MemHAllocMem(1, 0x8000, 0, 0);
     }
     _LZH_Checksum = 1;
     _LZH_StageInfo.mpProcess = _LZHDecodeNewBlock;
@@ -240,7 +240,7 @@ void _LZHDecStop(LZHBlock_t *a, LZHBlock_t *b, int mode)
         _LZHMemDecStop(a, b, 1);
     } else {
         if (_LZH_pWindow != 0) {
-            fn_801D2BD0(_LZH_pWindow);
+            MemFree(_LZH_pWindow);
             _LZH_pWindow = 0;
         }
         _LZH_Usage = 0;

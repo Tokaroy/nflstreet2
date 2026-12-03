@@ -5,7 +5,7 @@
 
 #include "engine/animchan.h"
 #include "engine/SysSetLastErrorFunc.h"
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 
 typedef void (*AnimWgtFunc_t)(AnimWgt_t *p, float step);
 
@@ -114,8 +114,8 @@ void AnimWgtInit(int count)
 {
     int i;
 
-    _AnimWgt_pFunctions = fn_801D2B7C(count * 4, 0, 0);
-    _AnimWgt_TypeStructSize = fn_801D2B7C(count, 0, 0);
+    _AnimWgt_pFunctions = MemAllocMem(count * 4, 0, 0);
+    _AnimWgt_TypeStructSize = MemAllocMem(count, 0, 0);
     SysGetLastError();
     _AnimWgt_NumFunctions = count;
     if (_AnimWgt_pFunctions != 0) {
@@ -133,8 +133,8 @@ void AnimWgtInit(int count)
 int AnimWgtShutdown(void)
 {
     if (_AnimWgt_pFunctions != 0) {
-        fn_801D2BD0(_AnimWgt_pFunctions);
-        fn_801D2BD0(_AnimWgt_TypeStructSize);
+        MemFree(_AnimWgt_pFunctions);
+        MemFree(_AnimWgt_TypeStructSize);
         _AnimWgt_pFunctions = 0;
         _AnimWgt_TypeStructSize = 0;
     }

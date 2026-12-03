@@ -6,7 +6,7 @@ extern "C" int _CallbackListCreate(void *p, int value)
 {
     CallbackListState_t *pBlock = (CallbackListState_t *)p;
 
-    pBlock->mpUnknown4 = DSNewList(fn_801D27A0(), 0, pBlock->mUnknown0, 4, 0, 0);
+    pBlock->mpUnknown4 = DSNewList(MemGetDefaultHeap(), 0, pBlock->mUnknown0, 4, 0, 0);
     return 0;
 }
 

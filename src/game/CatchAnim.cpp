@@ -185,7 +185,7 @@ extern "C" void CatchAnimBuildMirrorTable(unsigned short count, int index)
 {
     unsigned short i;
 
-    _CatchAnim_aStateLists[index].mpUnknownBE8 = (Item_80097440 *)fn_801D2B7C(count * sizeof(Item_80097440), 0, 0);
+    _CatchAnim_aStateLists[index].mpUnknownBE8 = (Item_80097440 *)MemAllocMem(count * sizeof(Item_80097440), 0, 0);
     for (i = 0; i < count; i++) {
         Item_80097440 *p = &_CatchAnim_aStateLists[index].mpUnknownBE8[i];
 
@@ -203,7 +203,7 @@ extern "C" void CatchAnimBuildMirrorTable(unsigned short count, int index)
 extern "C" void CatchAnimFreeMirrorTable(int index)
 {
     if (_CatchAnim_aStateLists[index].mpUnknownBE8 != 0) {
-        fn_801D2BD0(_CatchAnim_aStateLists[index].mpUnknownBE8);
+        MemFree(_CatchAnim_aStateLists[index].mpUnknownBE8);
         _CatchAnim_aStateLists[index].mpUnknownBE8 = 0;
     }
 }

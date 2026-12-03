@@ -11,7 +11,7 @@
 #include "game/PlyrObj.h"
 #include "game/bitstream.h"
 #include "game/LevelSurface.h"
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 #include "game/ResLoad.h"
 #include "game/SyncRandGetRange.h"
 
@@ -146,7 +146,7 @@ int strnicmp(const char *pA, const char *pB, int n);
 int atoi(const char *pString);
 void GlibSyncFrame(void);
 void MatSetStack(int a);
-void *fn_801D2BB0(int a, int size, int c, int d);
+void *MemHAllocMem(int a, int size, int c, int d);
 int ObjNewType_(int a, int size, int c, void (*pInit)(void *), void (*pRelease)(void *));
 int ObjDelType(int a);
 void ObjSetListObjFunc(int handle, int a, int b, int (*pCallback)(void *));
@@ -525,7 +525,7 @@ void DivotInit(void)
         _Divot_aiActiveCount[i] = 0;
     }
     for (type = 0; type < DIVOT_NUM_TYPES; type++) {
-        _Divot_apPool[type] = (Divot *)fn_801D2BB0(1, DivotGetPoolSize(type) * sizeof(Divot), 0, 0);
+        _Divot_apPool[type] = (Divot *)MemHAllocMem(1, DivotGetPoolSize(type) * sizeof(Divot), 0, 0);
         for (i = 0; i < DivotGetPoolSize(type); i++) {
             _Divot_apPool[type][i].mIndex = i;
             _Divot_apPool[type][i].mActive = 0;
@@ -558,10 +558,10 @@ void DivotInit(void)
         }
         _Divot_aaucSurfaceFirstVariant[type][surface] = start;
     }
-    _Divot_pRecords = (DivotRecord *)fn_801D2BB0(64, DIVOT_MAX_RECORDS * sizeof(DivotRecord), 0, 0);
+    _Divot_pRecords = (DivotRecord *)MemHAllocMem(64, DIVOT_MAX_RECORDS * sizeof(DivotRecord), 0, 0);
     _Divot_iRecordCount = 0;
     _Divot_iNextIndex = 0;
-    _Divot_pSavedRecords = (DivotRecord *)fn_801D2BB0(1, DivotGetPoolSize(0) * sizeof(DivotRecord), 0, 0);
+    _Divot_pSavedRecords = (DivotRecord *)MemHAllocMem(1, DivotGetPoolSize(0) * sizeof(DivotRecord), 0, 0);
     for (i = 0; i < DIVOT_NUM_PLAYERS; i++) {
         _Divot_aFeet[i].mFoot0[0] = 0.0f;
         _Divot_aFeet[i].mFoot0[1] = 0.0f;
@@ -576,12 +576,12 @@ void DivotShutdown(void)
     DivotReleaseAll();
     DivotFlushFading();
     for (int type = 0; type < DIVOT_NUM_TYPES; type++) {
-        fn_801D2BD0(_Divot_apPool[type]);
+        MemFree(_Divot_apPool[type]);
         _Divot_apPool[type] = 0;
     }
-    fn_801D2BD0(_Divot_pRecords);
+    MemFree(_Divot_pRecords);
     _Divot_pRecords = 0;
-    fn_801D2BD0(_Divot_pSavedRecords);
+    MemFree(_Divot_pSavedRecords);
     _Divot_pSavedRecords = 0;
     DivotRenderFreeAll();
 }

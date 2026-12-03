@@ -8,7 +8,7 @@
 #include "engine/llmodel.h"
 #include "game/PlaModel.h"
 #include "game/PlayerLook.h"
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 #include "game/ResOpenDevice.h"
 
 #include <string.h>
@@ -234,7 +234,7 @@ void PlaModelLoadBodies(int load)
         if (load) {
             for (j = 0; j < count; j++) {
                 _PlaModel_apBodyData[i][j] =
-                    fn_801D2B7C(ResGetSize(_PlaModel_pModelArchive, tbl[i][j].mId), 4, 0);
+                    MemAllocMem(ResGetSize(_PlaModel_pModelArchive, tbl[i][j].mId), 4, 0);
             }
         }
         ModelLodLoad(&_PlaModel_aBodies[i], tbl[i], "PLYRBODY", 0, _PlaModel_pModelArchive, 0,
@@ -250,7 +250,7 @@ void PlaModelFreeBodies(void)
     for (i = 0; i <= 3; i++) {
         for (j = 0; j <= 1; j++) {
             if (_PlaModel_apBodyData[i][j]) {
-                fn_801D2BD0(_PlaModel_apBodyData[i][j]);
+                MemFree(_PlaModel_apBodyData[i][j]);
                 _PlaModel_apBodyData[i][j] = 0;
             }
         }
@@ -284,7 +284,7 @@ void PlaModelLoadHands(int load)
             if (load) {
                 for (k = 0; k < count; k++) {
                     _PlaModel_apHandData[i][j][k] =
-                        fn_801D2B7C(ResGetSize(_PlaModel_pModelArchive, tbl[i][j][k].mId), 4, 0);
+                        MemAllocMem(ResGetSize(_PlaModel_pModelArchive, tbl[i][j][k].mId), 4, 0);
                 }
             }
             ModelLodLoad(&_PlaModel_aHands[i][j], tbl[i][j], "PLYRHAND", 0, _PlaModel_pModelArchive, 0,
@@ -303,7 +303,7 @@ void PlaModelFreeHands(void)
         for (j = 0; j <= 1; j++) {
             for (k = 0; k < 1; k++) {
                 if (_PlaModel_apHandData[i][j][k]) {
-                    fn_801D2BD0(_PlaModel_apHandData[i][j][k]);
+                    MemFree(_PlaModel_apHandData[i][j][k]);
                     _PlaModel_apHandData[i][j][k] = 0;
                 }
             }
@@ -319,7 +319,7 @@ void PlaModelLoadBaseHead(int load)
         for (i = 0; i < 2; i++) {
             if (_PlaModel_pBaseHeadLods[i].mId != NO_MODEL) {
                 _PlaModel_apBaseHeadData[i] =
-                    fn_801D2B7C(ResGetSize(_PlaModel_pModelArchive, _PlaModel_pBaseHeadLods[i].mId), 4, 0);
+                    MemAllocMem(ResGetSize(_PlaModel_pModelArchive, _PlaModel_pBaseHeadLods[i].mId), 4, 0);
             }
         }
     }
@@ -332,7 +332,7 @@ void PlaModelFreeBaseHead(void)
 
     for (i = 0; i < 1; i++) {
         if (_PlaModel_apHandData[i]) {
-            fn_801D2BD0(_PlaModel_apBaseHeadData[i]);
+            MemFree(_PlaModel_apBaseHeadData[i]);
             _PlaModel_apBaseHeadData[i] = 0;
         }
     }
@@ -363,10 +363,10 @@ void PlaModelAllocPlayerBuffers(unsigned int players)
 
     for (i = 0; i < players; i++) {
         for (k = 0; k < count; k++) {
-            _PlaModel_apHairData[i][k] = fn_801D2B7C(sizesA[k], 4, 0);
-            _PlaModel_apHatData[i][k] = fn_801D2B7C(sizesB[k], 4, 0);
-            _PlaModel_apGlassesData[i][k] = fn_801D2B7C(sizesC[k], 4, 0);
-            _PlaModel_apJewelData[i][k] = fn_801D2B7C(sizesD[k], 4, 0);
+            _PlaModel_apHairData[i][k] = MemAllocMem(sizesA[k], 4, 0);
+            _PlaModel_apHatData[i][k] = MemAllocMem(sizesB[k], 4, 0);
+            _PlaModel_apGlassesData[i][k] = MemAllocMem(sizesC[k], 4, 0);
+            _PlaModel_apJewelData[i][k] = MemAllocMem(sizesD[k], 4, 0);
         }
     }
     for (k = 0; k < count; k++) {
@@ -381,19 +381,19 @@ void PlaModelFreePlayerBuffers(void)
     for (i = 0; i <= 13; i++) {
         for (k = 0; k <= 1; k++) {
             if (_PlaModel_apHairData[i][k]) {
-                fn_801D2BD0(_PlaModel_apHairData[i][k]);
+                MemFree(_PlaModel_apHairData[i][k]);
                 _PlaModel_apHairData[i][k] = 0;
             }
             if (_PlaModel_apHatData[i][k]) {
-                fn_801D2BD0(_PlaModel_apHatData[i][k]);
+                MemFree(_PlaModel_apHatData[i][k]);
                 _PlaModel_apHatData[i][k] = 0;
             }
             if (_PlaModel_apGlassesData[i][k]) {
-                fn_801D2BD0(_PlaModel_apGlassesData[i][k]);
+                MemFree(_PlaModel_apGlassesData[i][k]);
                 _PlaModel_apGlassesData[i][k] = 0;
             }
             if (_PlaModel_apJewelData[i][k]) {
-                fn_801D2BD0(_PlaModel_apJewelData[i][k]);
+                MemFree(_PlaModel_apJewelData[i][k]);
                 _PlaModel_apJewelData[i][k] = 0;
             }
         }
@@ -649,8 +649,8 @@ void PlaModelLoadMorphHead(int load, int flag)
         if (flag) {
             value = 4;
         }
-        _PlaModel_apMorphHeadData[0] = fn_801D2B7C(size0, value, 0);
-        _PlaModel_apMorphHeadData[1] = fn_801D2B7C(size1, value, 0);
+        _PlaModel_apMorphHeadData[0] = MemAllocMem(size0, value, 0);
+        _PlaModel_apMorphHeadData[1] = MemAllocMem(size1, value, 0);
     }
     ModelLodLoad(&_PlaModel_MorphHead, _PlaModel_pMorphHeadLods, "PLYRMODEL", 0, _PlaModel_pModelArchive, 0, _PlaModel_apMorphHeadData, 1);
 }
@@ -802,15 +802,15 @@ void PlaModelLoadFace(int id)
     size0 = ResGetSize(_PlaModel_pFaceArchive, id);
     size1 = ResGetSize(_PlaModel_pFaceArchive, _PlaModel_pFaceLods[1].mId);
     if (_PlaModel_bCacheFace && _PlaModel_aiFaceCacheIds[0] == 0 && _PlaModel_aiFaceCacheIds[1] == 0) {
-        _PlaModel_apFaceCache[0] = (char *)fn_801D2B7C(size0, 4, 0);
-        _PlaModel_apFaceCache[1] = (char *)fn_801D2B7C(size1, 4, 0);
+        _PlaModel_apFaceCache[0] = (char *)MemAllocMem(size0, 4, 0);
+        _PlaModel_apFaceCache[1] = (char *)MemAllocMem(size1, 4, 0);
         _PlaModel_aiFaceCacheIds[0] = _PlaModel_pFaceLods[0].mId;
         _PlaModel_aiFaceCacheIds[1] = _PlaModel_pFaceLods[1].mId;
         ResCopyToBuffer(_PlaModel_pFaceArchive, _PlaModel_aiFaceCacheIds[0], _PlaModel_apFaceCache[0]);
         ResCopyToBuffer(_PlaModel_pFaceArchive, _PlaModel_aiFaceCacheIds[1], _PlaModel_apFaceCache[1]);
     }
-    _PlaModel_apFaceData[0] = (char *)fn_801D2B7C(size0, 4, 0);
-    _PlaModel_apFaceData[1] = (char *)fn_801D2B7C(size1, 4, 0);
+    _PlaModel_apFaceData[0] = (char *)MemAllocMem(size0, 4, 0);
+    _PlaModel_apFaceData[1] = (char *)MemAllocMem(size1, 4, 0);
     if (_PlaModel_bCacheFace) {
         memcpy(_PlaModel_apFaceData[0], _PlaModel_apFaceCache[0], size0);
         memcpy(_PlaModel_apFaceData[1], _PlaModel_apFaceCache[1], size1);
@@ -827,8 +827,8 @@ void PlaModelLoadFace(int id)
 
 void PlaModelFreeFace(int a)
 {
-    fn_801D2BD0(_PlaModel_apFaceData[0]);
-    fn_801D2BD0(_PlaModel_apFaceData[1]);
+    MemFree(_PlaModel_apFaceData[0]);
+    MemFree(_PlaModel_apFaceData[1]);
     _PlaModel_apFaceData[0] = 0;
     _PlaModel_apFaceData[1] = 0;
 }
@@ -843,8 +843,8 @@ void PlaModelInitMorphHead(int load, int flag)
 void PlaModelFreeMorphHead(void)
 {
     if (_PlaModel_apMorphHeadData[0]) {
-        fn_801D2BD0(_PlaModel_apMorphHeadData[0]);
-        fn_801D2BD0(_PlaModel_apMorphHeadData[1]);
+        MemFree(_PlaModel_apMorphHeadData[0]);
+        MemFree(_PlaModel_apMorphHeadData[1]);
         _PlaModel_apMorphHeadData[0] = 0;
         _PlaModel_apMorphHeadData[1] = 0;
         _PlaModel_aMorphHeadLods[0].mpUnknown10 = 0;
@@ -972,7 +972,7 @@ void PlaModelQueueBegin(void)
     unsigned int i;
 
     for (i = 0; i <= 3; i++) {
-        _PlaModel_apLoadQueues[i] = (PlaModelQueueEntry_t *)fn_801D2B7C(0xE0, 2, 0);
+        _PlaModel_apLoadQueues[i] = (PlaModelQueueEntry_t *)MemAllocMem(0xE0, 2, 0);
         _PlaModel_aiLoadQueueCounts[i] = 0;
         _PlaModel_auLoadQueuedPlayers[i] = 0;
     }
@@ -1013,7 +1013,7 @@ void PlaModelQueueRead(void)
         }
     }
     for (i = 0; i <= 3; i++) {
-        fn_801D2BD0(_PlaModel_apLoadQueues[i]);
+        MemFree(_PlaModel_apLoadQueues[i]);
         _PlaModel_apLoadQueues[i] = 0;
     }
 }
@@ -1082,11 +1082,11 @@ void PlaModelBeginFaceCache(void)
 void PlaModelEndFaceCache(void)
 {
     if (_PlaModel_apFaceCache[0]) {
-        fn_801D2BD0(_PlaModel_apFaceCache[0]);
+        MemFree(_PlaModel_apFaceCache[0]);
         _PlaModel_apFaceCache[0] = 0;
     }
     if (_PlaModel_apFaceCache[1]) {
-        fn_801D2BD0(_PlaModel_apFaceCache[1]);
+        MemFree(_PlaModel_apFaceCache[1]);
         _PlaModel_apFaceCache[1] = 0;
     }
     _PlaModel_bCacheFace = 0;
@@ -1254,8 +1254,8 @@ void PlaModelLoadFaceAsync(int id, PlyrObj_t *pPlayer, PlaModelLoadCallback_t pC
         _PlaModel_pFaceLods[1].mId = id + 1;
         size0 = ResGetSize(_PlaModel_pFaceArchive, id);
         size1 = ResGetSize(_PlaModel_pFaceArchive, _PlaModel_pFaceLods[1].mId);
-        _PlaModel_apFaceData[0] = (char *)fn_801D2B7C(size0, 2, 0);
-        _PlaModel_apFaceData[1] = (char *)fn_801D2B7C(size1, 2, 0);
+        _PlaModel_apFaceData[0] = (char *)MemAllocMem(size0, 2, 0);
+        _PlaModel_apFaceData[1] = (char *)MemAllocMem(size1, 2, 0);
         _PlaModel_uFaceLoadsPending++;
         ResCopyAsyncToBuffer(_PlaModel_pFaceArchive, _PlaModel_pFaceLods[0].mId, 1, _PlaModel_apFaceData[0], 100, PlaModelFaceReadDone, 0);
         _PlaModel_uFaceLoadsPending++;

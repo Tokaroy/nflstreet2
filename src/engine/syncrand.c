@@ -13,7 +13,7 @@
 #include "engine/llmatrix.h"
 #include "engine/vec.h"
 #include "engine/rand.h"
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 #include "game/SyncStateRegister.h"
 #include "game/Object_80235588.h"
 #include "engine/list.h"
@@ -49,7 +49,7 @@ int SyncRandInitState(void *p, int value)
     int i;
     int seed;
 
-    pRandom->mpStreams = fn_801D2B7C(pRandom->mNumStreams * 4, 0, 0);
+    pRandom->mpStreams = MemAllocMem(pRandom->mNumStreams * 4, 0, 0);
     pRandom->mNumDraws = 0;
     pRandom->mChecksum = 0;
     seed = pRandom->mSeed;
@@ -67,7 +67,7 @@ int SyncRandShutdownState(void *p, int value)
     while (pRandom->mNumStreams-- != 0) {
         MathDelRandomStream(pRandom->mpStreams[pRandom->mNumStreams]);
     }
-    fn_801D2BD0(pRandom->mpStreams);
+    MemFree(pRandom->mpStreams);
     return 0;
 }
 
@@ -194,7 +194,7 @@ void SyncRandBitPoolClear(SyncRandBitPool_t *pBits)
 
 SyncRandBitPool_t *SyncRandBitPoolNew(int stream, unsigned int count)
 {
-    SyncRandBitPool_t *pBits = fn_801D2B7C(((count + 7) >> 3) + 8, 0, 0);
+    SyncRandBitPool_t *pBits = MemAllocMem(((count + 7) >> 3) + 8, 0, 0);
 
     pBits->mCount = count;
     pBits->mStream = stream;
@@ -228,5 +228,5 @@ int SyncRandBitPoolDraw(SyncRandBitPool_t *pBits)
 
 void SyncRandBitPoolDelete(SyncRandBitPool_t *pBits)
 {
-    fn_801D2BD0(pBits);
+    MemFree(pBits);
 }

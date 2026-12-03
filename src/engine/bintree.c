@@ -1,7 +1,7 @@
 /* Threaded binary search tree list type (list type 1): ordered insert, remove, lookup, in-order traversal and
    rebalancing of the tree when it grows too deep, registered with the generic list module. */
 #include "engine/list.h"
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 #include <string.h>
 
 
@@ -206,7 +206,7 @@ static int _DSListDoOptBinaryTree(BinTree_t *pTree)
 
     count = pTree->mBase.mCount;
     if (pTree->mppScratch == 0) {
-        ppNodes = fn_801D2BB0(1, (count + 1) * 4, 0, 0);
+        ppNodes = MemHAllocMem(1, (count + 1) * 4, 0, 0);
     } else {
         ppNodes = pTree->mppScratch;
     }
@@ -218,7 +218,7 @@ static int _DSListDoOptBinaryTree(BinTree_t *pTree)
         _DSListAddBinTreeOpt(pTree, ppNodes, 0, index - 1);
         pTree->mAutoOptimize = autoOptimize;
         if (pTree->mppScratch == 0) {
-            result = fn_801D2BD0(ppNodes) == 0;
+            result = MemFree(ppNodes) == 0;
         } else {
             result = 1;
         }
@@ -343,10 +343,10 @@ static int _DSListDelBinaryTree(BinTree_t *pTree)
     int result = 0;
 
     if (pTree->mppScratch) {
-        fn_801D2BD0(pTree->mppScratch);
+        MemFree(pTree->mppScratch);
     }
     if (pTree->mBase.mHeap) {
-        result = fn_801D2BD0(pTree);
+        result = MemFree(pTree);
     }
     return result;
 }

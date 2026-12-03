@@ -1,7 +1,7 @@
 /* Quicksort algorithm registered with the sorting front end as sort type 1. */
 
 #include "engine/sort.h"
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 
 static void _QuickSwapEl(void *pA, void *pB, void *pTemp, int size);
 
@@ -66,11 +66,11 @@ static void _SortQuickSortWrapper(void *pBase, unsigned int count, int size, int
     void *pBuffer = 0;
 
     if (pSwap == 0 && size != 4) {
-        pBuffer = fn_801D2BB0(1, size, 0, 0);
+        pBuffer = MemHAllocMem(1, size, 0, 0);
     }
     _SortQuickSort(pBase, count, size, pCompare, pSwap, pBuffer, flags);
     if (pBuffer) {
-        fn_801D2BD0(pBuffer);
+        MemFree(pBuffer);
     }
 }
 

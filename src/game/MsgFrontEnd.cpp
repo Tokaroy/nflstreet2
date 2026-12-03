@@ -20,7 +20,7 @@
 #include "game/GameModeType.h"
 #include <string.h>
 #include <string.h>
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 #include "game/TDbCompilePerformOp.h"
 #include "game/SyncRandGetRange.h"
 
@@ -2736,9 +2736,9 @@ int MsgTeamSelectInit(int *pCount1, int *pCount0, int *pMode, int *pFlag)
         TeamLogoRequestTint(1, 4, TeamDbGetLogo(&_MsgTeamSelect_aTeamCursor[1]), 172, color);
     }
 
-    _MsgTeamSelect_ppWindow = (int **)fn_801D2B7C(8, 0, 0);
+    _MsgTeamSelect_ppWindow = (int **)MemAllocMem(8, 0, 0);
     for (i = 0; i < 2; i++) {
-        _MsgTeamSelect_ppWindow[i] = (int *)fn_801D2B7C(12, 0, 0);
+        _MsgTeamSelect_ppWindow[i] = (int *)MemAllocMem(12, 0, 0);
     }
 
     if (GameModeTypeGet() == 6) {
@@ -2796,8 +2796,8 @@ int MsgTeamSelectInit(int *pCount1, int *pCount0, int *pMode, int *pFlag)
     if (pCount0 && pCount1) {
         *pCount0 = MsgTeamSelectGetCount(0);
         *pCount1 = MsgTeamSelectGetCount(1);
-        _MsgTeamSelect_apTeamIds[0] = (int *)fn_801D2B7C(*pCount0 * 4, 0, 0);
-        _MsgTeamSelect_apTeamIds[1] = (int *)fn_801D2B7C(*pCount1 * 4, 0, 0);
+        _MsgTeamSelect_apTeamIds[0] = (int *)MemAllocMem(*pCount0 * 4, 0, 0);
+        _MsgTeamSelect_apTeamIds[1] = (int *)MemAllocMem(*pCount1 * 4, 0, 0);
         MsgTeamSelectListIds(0, _MsgTeamSelect_apTeamIds[0], *pCount0);
         MsgTeamSelectListIds(1, _MsgTeamSelect_apTeamIds[1], *pCount1);
     }
@@ -2873,12 +2873,12 @@ void MsgTeamSelectExit(void)
     }
 
     for (unsigned int i = 0; i < 2; i++) {
-        fn_801D2BD0(_MsgTeamSelect_ppWindow[i]);
+        MemFree(_MsgTeamSelect_ppWindow[i]);
     }
-    fn_801D2BD0(_MsgTeamSelect_ppWindow);
+    MemFree(_MsgTeamSelect_ppWindow);
     if (_MsgTeamSelect_apTeamIds[0]) {
-        fn_801D2BD0(_MsgTeamSelect_apTeamIds[0]);
-        fn_801D2BD0(_MsgTeamSelect_apTeamIds[1]);
+        MemFree(_MsgTeamSelect_apTeamIds[0]);
+        MemFree(_MsgTeamSelect_apTeamIds[1]);
         _MsgTeamSelect_apTeamIds[0] = 0;
         _MsgTeamSelect_apTeamIds[1] = 0;
     }
@@ -3168,7 +3168,7 @@ void MsgStadiumInit(int *pCount, int *pCurrent, int *pResult)
 {
     int current = _MsgStadium_iCurrent;
     int flag;
-    _MsgStadium_pEntries = (MsgStadiumEntry_t *)fn_801D2B7C(12 * sizeof(MsgStadiumEntry_t), 0, 0);
+    _MsgStadium_pEntries = (MsgStadiumEntry_t *)MemAllocMem(12 * sizeof(MsgStadiumEntry_t), 0, 0);
     memset(_MsgStadium_pEntries, 0, 12 * sizeof(MsgStadiumEntry_t));
     for (unsigned char i = 0; i <= 11; i++) {
         MsgStadiumEntry_t *pEntry = &_MsgStadium_pEntries[i];
@@ -3210,7 +3210,7 @@ void MsgStadiumExit(int id, int unused)
     } else if (MiniGameGetType() != 15) {
         MsgTeamPickFreePool();
     }
-    fn_801D2BD0(_MsgStadium_pEntries);
+    MemFree(_MsgStadium_pEntries);
 }
 
 int MsgStadiumPickRandom(int *pIndex, int any)
@@ -3408,7 +3408,7 @@ void MsgUserStatsLoad(void)
 void MsgUserStatsInit(int *pCount)
 {
     signed char indices[4];
-    _MsgUserStats_pStats = (MsgUserStats_t *)fn_801D2B7C(sizeof(MsgUserStats_t), 0, 0);
+    _MsgUserStats_pStats = (MsgUserStats_t *)MemAllocMem(sizeof(MsgUserStats_t), 0, 0);
     *pCount = UserRecGetCount();
     UserProfileSortByRecent(indices, 4);
     if (*pCount > 0) {
@@ -3421,7 +3421,7 @@ void MsgUserStatsInit(int *pCount)
 
 void MsgUserStatsExit(void)
 {
-    fn_801D2BD0(_MsgUserStats_pStats);
+    MemFree(_MsgUserStats_pStats);
     _MsgUserStats_pStats = 0;
     _MsgUserStats_iProfile = -1;
 }

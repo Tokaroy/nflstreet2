@@ -1,6 +1,6 @@
 /* Memory card manager: watches the card slots, mounts, formats and checks cards, and runs the asynchronous
    file operations (open, read, write, seek, delete, directory) that the game's save system polls. */
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 #include "engine/memorycard.h"
 #include <dolphin/card.h>
 #include <string.h>
@@ -499,7 +499,7 @@ int MemCAsyncOpen(int port, const char *pName, int unused, int flags, int size)
     _MemCOp.mPos = 0;
     _MemCOp.mLength = _MemCOp.mSize;
     if (_MemCOp.mCache != 0) {
-        fn_801D2BD0(_MemCOp.mCache);
+        MemFree(_MemCOp.mCache);
         _MemCOp.mCache = 0;
         _MemCOp.mCachePos = 0;
         _MemCOp.mCacheDirty = 0;
@@ -509,7 +509,7 @@ int MemCAsyncOpen(int port, const char *pName, int unused, int flags, int size)
         // FAKEMATCH: unused trace message; its string stays in .rodata where the target keeps it
         const char *pDebugMsg = "Allocated FileCache in MemCAsyncOpen()";
 
-        _MemCOp.mCache = fn_801D2B7C(_iFileCacheSize, 0, 0);
+        _MemCOp.mCache = MemAllocMem(_iFileCacheSize, 0, 0);
         // FAKEMATCH: mCacheValid cleared last (search over the 120 orders of the five clears; same Dirty-then-Valid order as the other cache resets)
         _MemCOp.mChunkSize = _iFileCacheSize;
         _MemCOp.mOffset = 0;
@@ -667,7 +667,7 @@ int MemCAsyncFlush(int handle)
 int MemCAsyncClose(int handle)
 {
     if (_MemCOp.mCache != 0) {
-        fn_801D2BD0(_MemCOp.mCache);
+        MemFree(_MemCOp.mCache);
         _MemCOp.mCache = 0;
         _MemCOp.mCachePos = 0;
         _MemCOp.mCacheDirty = 0;

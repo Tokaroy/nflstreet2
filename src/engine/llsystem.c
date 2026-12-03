@@ -7,7 +7,7 @@
 #include <math.h>
 #include "engine/system.h"
 #include "engine/llglib.h"
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 
 extern void FileAsyncCheckError(void);
 extern int GlibGetTvMode(void);
@@ -156,7 +156,7 @@ void SysShutdownCriticalSectionFunc(SysCriticalSection_t *pSection)
 
 void SysInitSemaphore(OSMutex **ppMutex)
 {
-    OSMutex *pMutex = fn_801D2B7C(sizeof(OSMutex), 0, 0);
+    OSMutex *pMutex = MemAllocMem(sizeof(OSMutex), 0, 0);
 
     *ppMutex = pMutex;
     OSInitMutex(pMutex);
@@ -175,7 +175,7 @@ void SysUnlockSemaphore(OSMutex **ppMutex)
 
 void SysShutdownSemaphore(OSMutex **ppMutex)
 {
-    fn_801D2BD0(*ppMutex);
+    MemFree(*ppMutex);
     *ppMutex = 0;
 }
 

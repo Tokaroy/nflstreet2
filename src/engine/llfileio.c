@@ -24,7 +24,7 @@ typedef struct FileFontPos_t {
 #include "engine/dslist.h"
 #include "engine/SysSetLastErrorFunc.h"
 #include "engine/SysCriticalSection.h"
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 #include <string.h>
 #include "engine/llglib.h"
 #include "engine/llmatrix.h"
@@ -138,7 +138,7 @@ static int _FileOpenStream(int device, const char *pName, int mode)
         found = 0;
         for (i = 0; error == 0 && i < File_InitParms.mNumFiles && !found; i++) {
             if (!File_StreamInfo[i].mInUse) {
-                if (!(pCopy = fn_801D2BB0(1, strlen(pName) + 1, File_uMemFlags, 0))) {
+                if (!(pCopy = MemHAllocMem(1, strlen(pName) + 1, File_uMemFlags, 0))) {
                     error = SysGetLastError();
                 } else {
                     strcpy(pCopy, pName);
@@ -306,7 +306,7 @@ int FileCloseStream(int handle)
 {
     int error = 0;
 
-    fn_801D2BD0(File_StreamInfo[handle].mpName);
+    MemFree(File_StreamInfo[handle].mpName);
     File_StreamInfo[handle].mInUse = 0;
     switch (File_StreamInfo[handle].mDevType) {
     case 4:

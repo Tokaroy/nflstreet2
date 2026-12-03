@@ -2,7 +2,7 @@
 
 #include "engine/matrix.h"
 #include "engine/SysSetLastErrorFunc.h"
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 #include "engine/llmatrix.h"
 
 static unsigned char _Mat_ModuleActive = 0;
@@ -30,7 +30,7 @@ int MatInit(int numStacks)
 
     if (!_Mat_ModuleActive) {
         count = numStacks + 8;
-        _Mat_pStacks = fn_801D2BB0(1, count * sizeof(MatStack_t), 0, 0);
+        _Mat_pStacks = MemHAllocMem(1, count * sizeof(MatStack_t), 0, 0);
         if (_Mat_pStacks) {
             for (i = 0; i < count; i++) {
                 _Mat_pStacks[i].mDepth = 0;
@@ -61,7 +61,7 @@ int MatShutdown(void)
                 MatDelStack(i);
             }
         }
-        result = fn_801D2BD0(_Mat_pStacks);
+        result = MemFree(_Mat_pStacks);
         _Mat_pStacks = 0;
         _Mat_NumStacks = 0;
         _Mat_ModuleActive = 0;
@@ -75,7 +75,7 @@ int MatShutdown(void)
 int MatNewStack(unsigned int index, unsigned int depth)
 {
     MatStack_t *pStack = MatGetStackPtrFromIndex(index);
-    MatMatrix_t *pMatrices = fn_801D2BB0(1, depth * sizeof(MatMatrix_t), 0, 0);
+    MatMatrix_t *pMatrices = MemHAllocMem(1, depth * sizeof(MatMatrix_t), 0, 0);
     int result;
 
     if (pMatrices) {
@@ -94,7 +94,7 @@ int MatNewStack(unsigned int index, unsigned int depth)
 int MatDelStack(unsigned int index)
 {
     MatStack_t *pStack = MatGetStackPtrFromIndex(index);
-    int result = fn_801D2BD0(pStack->mpMatrices);
+    int result = MemFree(pStack->mpMatrices);
 
     if (!result) {
         pStack->mDepth = 0;

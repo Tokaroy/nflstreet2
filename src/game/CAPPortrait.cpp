@@ -3,7 +3,7 @@
    and saves the portrait image and palette in the profile database. */
 
 #include <string.h>
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 #include "game/ResOpenDevice.h"
 #include "game/TDbCompilePerformOp.h"
 #include "game/FMCAPPORT.h"
@@ -108,7 +108,7 @@ void PortraitLoadParts(PortraitJob_t *pObject)
         int id = pObject->mUnknown12[i];
 
         if (id != -1) {
-            void *pData = fn_801D2B7C(ResGetSize(pArchive, id), 0, 0);
+            void *pData = MemAllocMem(ResGetSize(pArchive, id), 0, 0);
 
             pObject->mpUnknown368[i] = pData;
             ResCopyToBuffer(pArchive, id, pData);
@@ -129,10 +129,10 @@ void PortraitLoadParts(PortraitJob_t *pObject)
         memset(&pDescs[i], 0, sizeof(ModelTexSlot_t));
         if (i != 3) {
             if (pObject->mpUnknown368[i] == 0) {
-                pDescs[i].mpName = (char *)fn_801D2B7C(15, 0, 0);
+                pDescs[i].mpName = (char *)MemAllocMem(15, 0, 0);
                 strncpy(pDescs[i].mpName, "", 15);
             } else {
-                pDescs[i].mpName = (char *)fn_801D2B7C(15, 0, 0);
+                pDescs[i].mpName = (char *)MemAllocMem(15, 0, 0);
                 strncpy(pDescs[i].mpName, names[i], 15);
             }
         }
@@ -155,7 +155,7 @@ void PortraitFreeParts(PortraitJob_t *pObject)
 
     for (i = 0; i < 4; i++) {
         if (pObject->mUnknown384[i].mpName != 0) {
-            fn_801D2BD0(pObject->mUnknown384[i].mpName);
+            MemFree(pObject->mUnknown384[i].mpName);
             pObject->mUnknown384[i].mpName = 0;
             ModelTexDescUnload(&pObject->mUnknown384[i]);
         }
@@ -163,7 +163,7 @@ void PortraitFreeParts(PortraitJob_t *pObject)
 
     for (i = 0; i < 4; i++) {
         if (pObject->mpUnknown368[i] != 0) {
-            fn_801D2BD0(pObject->mpUnknown368[i]);
+            MemFree(pObject->mpUnknown368[i]);
         }
     }
 }
@@ -186,7 +186,7 @@ void PortraitLoadModels(PortraitJob_t *pObject)
             } else {
                 pArchive = ResOpenDevice(_Portrait_apszArchives[i], 44);
             }
-            pObject->mpUnknown512[i] = fn_801D2B7C(ResGetSize(pArchive, id), 0, 0);
+            pObject->mpUnknown512[i] = MemAllocMem(ResGetSize(pArchive, id), 0, 0);
             _Portrait_apLods[i]->mId = id;
             AnimSkeleton_t *pSkeleton = PortraitGetSkeleton(i);
             ModelLodLoad(&_Portrait_aModels[i], _Portrait_apLods[i], "CAPPORT", 0, pArchive, pSkeleton,
@@ -218,7 +218,7 @@ void PortraitFreeModels(PortraitJob_t *pObject)
 
     for (i = 0; i < 2; i++) {
         if (pObject->mpUnknown512[i] != 0) {
-            fn_801D2BD0(pObject->mpUnknown512[i]);
+            MemFree(pObject->mpUnknown512[i]);
         }
     }
     ModelBlendFree(pObject->mUnknown520);
@@ -253,7 +253,7 @@ int PortraitGetSkeletonParam(int index)
 void PortraitSystemInit(void)
 {
     PortraitInitHook();
-    _Portrait_pSlots = (PortraitSlotTable_t *)fn_801D2B7C(sizeof(PortraitSlotTable_t), 4, 0);
+    _Portrait_pSlots = (PortraitSlotTable_t *)MemAllocMem(sizeof(PortraitSlotTable_t), 4, 0);
     PortraitClearSlots();
     LLUIGTexNodeSetCreateCallback(_PortraitDbCallback);
 }
@@ -261,7 +261,7 @@ void PortraitSystemInit(void)
 void PortraitSystemShutdown(void)
 {
     PortraitFreeAllSlots();
-    fn_801D2BD0(_Portrait_pSlots);
+    MemFree(_Portrait_pSlots);
     _Portrait_pSlots = 0;
 }
 
@@ -317,8 +317,8 @@ void PortraitFreeAllSlots(void)
 
 void PortraitJobAllocImage(PortraitJob_t *pObject)
 {
-    pObject->mpUnknown4 = fn_801D2B7C(0x20000, 0, 0);
-    pObject->mpUnknown8 = fn_801D2B7C(0x400, 0, 0);
+    pObject->mpUnknown4 = MemAllocMem(0x20000, 0, 0);
+    pObject->mpUnknown8 = MemAllocMem(0x400, 0, 0);
 }
 
 void PortraitJobLoad(PortraitJob_t *pObject)
@@ -352,14 +352,14 @@ void PortraitReadImage(unsigned int id, PortraitImageRequest_t *pObject)
 {
     if (pObject != 0 && id >= 0x277) {
         void *pUnknown12 = pObject->mpUnknown12;
-        void *pBuffer = fn_801D2B7C(0x400, 4, 0);
+        void *pBuffer = MemAllocMem(0x400, 4, 0);
 
         TDbCompilePerformOp(0,
                     "use \x8c select 'XTPP' into \x89 and 'LPPP' into \x89 from 'PPRC' where "
                     "'PXSP' = \x85\n",
                     DbUserGetDb(DbUserGetId((signed char)_Portrait_pSlots->mSlots[id - 0x277].mValue)), pUnknown12, pBuffer, id);
         memcpy(pObject->mpUnknown20, pBuffer, 0x200);
-        fn_801D2BD0(pBuffer);
+        MemFree(pBuffer);
     }
 }
 
@@ -372,8 +372,8 @@ void PortraitJobSave(PortraitJob_t *pObject)
                 "use \x8c update 'PPRC' set 'XTPP' = \x89 and 'LPPP' = \x89 where 'PXSP' = "
                 "\x85\n",
                 DbUserGetDb(DbUserGetCurrent()), pUnknown4, pUnknown8, pObject->mUnknown0);
-    fn_801D2BD0(pUnknown4);
-    fn_801D2BD0(pUnknown8);
+    MemFree(pUnknown4);
+    MemFree(pUnknown8);
 }
 
 void _PortraitDbCallback(int type, unsigned int id, PortraitImageRequest_t *pObject)

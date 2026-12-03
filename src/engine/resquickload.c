@@ -3,7 +3,7 @@
 #include "engine/Resource.h"
 #include "engine/bsearch.h"
 #include "engine/dslist.h"
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 
 typedef struct ResQuickloadChunk_t {
     unsigned int mID;
@@ -78,7 +78,7 @@ static void _ResQuickloadReadFileInfo(int handle, ResQuickload_t *pQuickload)
     size = header[2];
     pQuickload->mDataOffset = size;
     pQuickload->mPosition = size;
-    pQuickload->pData = fn_801D2BB0(1, size, ResGetMemAllocFlags(), 0);
+    pQuickload->pData = MemHAllocMem(1, size, ResGetMemAllocFlags(), 0);
     FileSeek(handle, 0, 0);
     FileReadCallback(handle, pQuickload->pData, size, 0);
     for (pChunk = (ResQuickloadChunk_t *)pQuickload->pData; (char *)pChunk < pQuickload->pData + size;
@@ -244,7 +244,7 @@ int ResQuickloadClose(char *pName)
     for (pQuickload = DSGetListNode(_ResQuickload_pFileList, 0); pQuickload != 0;
          pQuickload = DSNextListNode(_ResQuickload_pFileList, pQuickload)) {
         if (strcmp(pQuickload->pName, pName) == 0) {
-            fn_801D2BD0(pQuickload->pData);
+            MemFree(pQuickload->pData);
             FileClose(pQuickload->mHandle);
             DSDelListNode(_ResQuickload_pFileList, pQuickload);
             result = 1;

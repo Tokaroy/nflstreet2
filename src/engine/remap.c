@@ -4,7 +4,7 @@
 #include "engine/SysSetLastErrorFunc.h"
 #include "engine/SysCriticalSection.h"
 #include "engine/remap.h"
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 
 static unsigned char _Remap_ModuleActive = 0;
 
@@ -37,7 +37,7 @@ int RemapInit(unsigned int numTables, unsigned int numEntries, unsigned int numI
         _Remap_BytesPerTable = numEntries * numInputs * 2;
         _Remap_ArraySize = _Remap_BytesPerTable * numTables;
         if (_Remap_ArraySize != 0) {
-            _pRemap_TableArray = fn_801D2BB0(1, _Remap_ArraySize, 0, 0);
+            _pRemap_TableArray = MemHAllocMem(1, _Remap_ArraySize, 0, 0);
             if (_pRemap_TableArray == 0) {
                 err = SysGetLastError();
             } else {
@@ -62,7 +62,7 @@ int RemapShutdown(void)
     if (_Remap_ModuleActive != 0) {
         SysEnterCriticalSectionFunc(&_Remap_CS);
         if (_pRemap_TableArray != 0) {
-            fn_801D2BD0(_pRemap_TableArray);
+            MemFree(_pRemap_TableArray);
         }
         SysExitCriticalSectionFunc(&_Remap_CS);
         SysShutdownCriticalSectionFunc(&_Remap_CS);

@@ -41,8 +41,8 @@ extern LevelData_t *gLevelData;
 extern const Vec3_t gParticleSys_vUp;
 unsigned int SyncRandGetRange(int, unsigned int);
 int strcmp(const char *, const char *);
-void *fn_801D2B7C(unsigned int, int, int);
-void fn_801D2BD0(void *);
+void *MemAllocMem(unsigned int, int, int);
+void MemFree(void *);
 void MemFill(void *, unsigned int, int, int);
 void GlowRenderInit(void);
 void GlowRenderShutdown(void);
@@ -186,8 +186,8 @@ void GlowInit(void *owner)
 {
     Vec3_t out;
     Vec3_t v = gParticleSys_vUp;
-    _Glow_pPool = (Glow_t *)fn_801D2B7C(7840, 0, 0);
-    _Glow_pElementPool = (GlowElement_t *)fn_801D2B7C(960, 0, 0);
+    _Glow_pPool = (Glow_t *)MemAllocMem(7840, 0, 0);
+    _Glow_pElementPool = (GlowElement_t *)MemAllocMem(960, 0, 0);
     _Glow_bActive = 1;
     MemFill(_Glow_pPool, 7840, 0, 1); MemFill(_Glow_pElementPool, 960, 0, 1);
     for (int i = 0; i < 11; ++i) {
@@ -207,7 +207,7 @@ void GlowInit(void *owner)
         }
     }
     if (gLevelData->mUnknown80 != 0) {
-        _Glow_pFlickers = (GlowFlicker_t *)fn_801D2B7C(gLevelData->mUnknown80 * 36, 0, 0);
+        _Glow_pFlickers = (GlowFlicker_t *)MemAllocMem(gLevelData->mUnknown80 * 36, 0, 0);
         _Glow_nFlickers = gLevelData->mUnknown80;
         for (unsigned int i = 0; i < _Glow_nFlickers && i <= 39; ++i) {
             LevelGlow_t *input = &((LevelGlow_t *)gLevelData->mUnknown84)[i];
@@ -244,9 +244,9 @@ void GlowShutdown(void)
         if (p->mUnknownC) { GlowTextureUnload(p); p->mUnknownC = 0; }
         ++p;
     } while (p <= &_Glow_aTextures[10]);
-    _Glow_pEnvFlare = 0; fn_801D2BD0(_Glow_pPool); _Glow_pPool = 0;
-    fn_801D2BD0(_Glow_pElementPool); _Glow_pElementPool = 0; _Glow_iNextElement = 0; _Glow_iNextGlow = 0;
-    if (_Glow_pFlickers) fn_801D2BD0(_Glow_pFlickers);
+    _Glow_pEnvFlare = 0; MemFree(_Glow_pPool); _Glow_pPool = 0;
+    MemFree(_Glow_pElementPool); _Glow_pElementPool = 0; _Glow_iNextElement = 0; _Glow_iNextGlow = 0;
+    if (_Glow_pFlickers) MemFree(_Glow_pFlickers);
     _Glow_pFlickers = 0; _Glow_nFlickers = 0; _Glow_bActive = 0;
 }
 void GlowAddGhost(Glow_t *p, GlowGhostDesc_t *q)

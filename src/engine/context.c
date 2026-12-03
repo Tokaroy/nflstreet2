@@ -2,7 +2,7 @@
 
 #include "engine/SysSetLastErrorFunc.h"
 #include "engine/SysCriticalSection.h"
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 #include <string.h>
 
 typedef struct ConEntry_t {
@@ -134,14 +134,14 @@ int ConInit(unsigned int count, int size)
         SysEnterCriticalSectionFunc(&_Context_CS);
         _Con_pMsgFunc = 0;
         _Con_NumChannels = count;
-        _pCon_Channel = fn_801D2BB0(1, count * sizeof(ConChannel_t), 0, 0);
+        _pCon_Channel = MemHAllocMem(1, count * sizeof(ConChannel_t), 0, 0);
         if (!_pCon_Channel) {
             error = SysGetLastError();
         } else {
             _Con_DataSize = size * sizeof(float);
-            _pCon_Data = fn_801D2BB0(1, count * (_Con_DataSize + _Con_DataSize), 0, 0);
+            _pCon_Data = MemHAllocMem(1, count * (_Con_DataSize + _Con_DataSize), 0, 0);
             if (!_pCon_Data) {
-                fn_801D2BD0(_pCon_Channel);
+                MemFree(_pCon_Channel);
                 error = SysGetLastError();
             } else {
                 MemFill(_pCon_Data, count * (_Con_DataSize + _Con_DataSize), 0, 4);
@@ -172,8 +172,8 @@ int ConShutdown(void)
 
     if (_Context_ModuleActive) {
         SysEnterCriticalSectionFunc(&_Context_CS);
-        fn_801D2BD0(_pCon_Data);
-        fn_801D2BD0(_pCon_Channel);
+        MemFree(_pCon_Data);
+        MemFree(_pCon_Channel);
         _pCon_Channel = 0;
         SysExitCriticalSectionFunc(&_Context_CS);
         SysShutdownCriticalSectionFunc(&_Context_CS);

@@ -3,7 +3,7 @@
 
 #include "engine/list.h"
 #include "engine/SysSetLastErrorFunc.h"
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 
 
 static int _DSGetNodeHandlerMemSize(unsigned int count, int size, int *pStackOffset, int *pNodeOffset)
@@ -96,7 +96,7 @@ NodePool_t *DSNewNodeHandler(int heap, unsigned int count, int size, NodePool_t 
 
     memSize = _DSGetNodeHandlerMemSize(count, size, &stackOffset, &nodeOffset);
     if (pPool == 0) {
-        pPool = fn_801D2BB0(heap, memSize, 0, 0);
+        pPool = MemHAllocMem(heap, memSize, 0, 0);
     }
     if (pPool != 0) {
         pResult = pPool;
@@ -118,7 +118,7 @@ int DSDelNodeHandler(NodePool_t *pPool)
     int result = 0;
 
     if (pPool->mHeap) {
-        result = fn_801D2BD0(pPool);
+        result = MemFree(pPool);
     }
     return result;
 }

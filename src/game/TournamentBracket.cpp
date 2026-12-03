@@ -6,7 +6,7 @@
 #include "game/EditMenu.h"
 #include <string.h>
 #include <string.h>
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 #include "game/SyncRandGetRange.h"
 
 struct BracketNameArg_t {
@@ -195,14 +195,14 @@ extern "C" void TournBracketSimRound()
 
 extern "C" void TournBracketCreate()
 {
-    _TournBracket_pGames = (BracketGame_t *)fn_801D2B7C(256, 0, 0);
+    _TournBracket_pGames = (BracketGame_t *)MemAllocMem(256, 0, 0);
     memset(_TournBracket_pGames, 0, 256);
     TournBracketBuild();
 }
 
 extern "C" void TournBracketDestroy()
 {
-    fn_801D2BD0(_TournBracket_pGames);
+    MemFree(_TournBracket_pGames);
     _TournBracket_pGames = 0;
 }
 

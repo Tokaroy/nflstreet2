@@ -3,7 +3,7 @@
    AEMS banks, plays and controls patches and streams, and services pending loads each frame. */
 
 #include "engine/sound.h"
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 #include "engine/dslist.h"
 #include "engine/IAllocator.h"
 #include "engine/csis.h"
@@ -351,7 +351,7 @@ int SndInit(SndInitDesc_t *pDesc)
         for (i = 3; i >= 0; i--) {
             _Snd_ModuleInfo.apFileDesc[i] = 0;
         }
-        pHeap = fn_801D2BB0(1, pDesc->mUnknown4, 0, 0);
+        pHeap = MemHAllocMem(1, pDesc->mUnknown4, 0, 0);
         _Snd_ModuleInfo.pHeap = pHeap;
         _Snd_ModuleInfo.mHeapSize = pDesc->mUnknown4;
         SNDsetoutputchannels(4);
@@ -471,7 +471,7 @@ int SndShutdown(void)
             Csis::System::Restore();
             delete pIAllocator;
             DSDelList(_Snd_ModuleInfo.pStreamList);
-            fn_801D2BD0(_Snd_ModuleInfo.pHeap);
+            MemFree(_Snd_ModuleInfo.pHeap);
         }
     } else {
         result = 0x1C0002;
@@ -499,7 +499,7 @@ SndBankInfo_t *SndLoadBank(ResFile_t *pRes, unsigned int index, unsigned int ban
         return 0;
     }
     size = ResGetSize(pRes, index);
-    return _SndLoadBank(pRes, index, bank, fn_801D2BB0(1, size, 0, 0), size, 0);
+    return _SndLoadBank(pRes, index, bank, MemHAllocMem(1, size, 0, 0), size, 0);
 }
 
 void SndALoadBank(ResFile_t *pRes, SndBankInfo_t **ppBank, unsigned int index, unsigned int bank,
@@ -509,7 +509,7 @@ void SndALoadBank(ResFile_t *pRes, SndBankInfo_t **ppBank, unsigned int index, u
 
     if (_Snd_ModuleInfo.mStatus.mFlags.mActive && _Snd_ModuleInfo.mStatus.mFlags.mEnabled) {
         size = ResGetSize(pRes, index);
-        _SndALoadBank(pRes, ppBank, index, bank, fn_801D2BB0(1, size, 0, 0), size, 0, pCallback);
+        _SndALoadBank(pRes, ppBank, index, bank, MemHAllocMem(1, size, 0, 0), size, 0, pCallback);
     }
 }
 
@@ -527,7 +527,7 @@ void SndUnloadBank(SndBankInfo_t *pBank)
             ResUnLoad(pBank->pRes, pBank->mIndex);
         }
         if (!(pBank->mFlags & 2)) {
-            fn_801D2BD0(pBank->pData);
+            MemFree(pBank->pData);
         }
         DSDelListNode(_Snd_ModuleInfo.pBankList, pBank);
     }
@@ -626,7 +626,7 @@ SndSeqInfo_t *SndLoadSeq(ResFile_t *pRes, unsigned int index)
     DSAddListNode(_Snd_ModuleInfo.pSeqList, pSeq, 0);
     pSeq->pRes = pRes;
     pSeq->mIndex = index;
-    pData = fn_801D2B7C(ResGetSize(pRes, index), 0, 0);
+    pData = MemAllocMem(ResGetSize(pRes, index), 0, 0);
     ResCopyToBuffer(pRes, index, pData);
     pSeq->mLoaded = 1;
     pSeq->pData = pData;
@@ -637,7 +637,7 @@ SndSeqInfo_t *SndLoadSeq(ResFile_t *pRes, unsigned int index)
 void SndUnloadSeq(SndSeqInfo_t *pSeq)
 {
     if (SND_READY()) {
-        fn_801D2BD0(pSeq->pData);
+        MemFree(pSeq->pData);
         DSDelListNode(_Snd_ModuleInfo.pSeqList, pSeq);
     }
 }
@@ -661,7 +661,7 @@ SndStream_t *SndCreateStream(int extra, int a, int b, int bank)
     DSAddListNode(_Snd_ModuleInfo.pStreamList, pStream, 0);
     SNDplaysetdef(&opts);
     size = SNDSTRM_overhead(a, b) + extra;
-    pStream->pBuffer = fn_801D2BB0(1, size, 0, 0);
+    pStream->pBuffer = MemHAllocMem(1, size, 0, 0);
     pStream->mHandle = SNDSTRM_create(&opts, a, b, pStream->pBuffer, size);
     return pStream;
 }
@@ -681,7 +681,7 @@ void SndDestroyStream(SndStream_t *pStream)
 {
     if (SND_READY()) {
         SNDSTRM_destroy(pStream->mHandle);
-        fn_801D2BD0(pStream->pBuffer);
+        MemFree(pStream->pBuffer);
         DSDelListNode(_Snd_ModuleInfo.pStreamList, pStream);
     }
 }
@@ -819,10 +819,10 @@ int SndAemsLoadSystem(ResFile_t *pRes, unsigned int index, int bank)
     result = 0;
     if (SND_READY()) {
         SndSetHeap(_Snd_ModuleInfo.pBankTable, bank);
-        _Snd_ModuleInfo.pAemsSystem = fn_801D2B7C(ResGetSize(pRes, index), 0, 0);
+        _Snd_ModuleInfo.pAemsSystem = MemAllocMem(ResGetSize(pRes, index), 0, 0);
         ResLoadToBuffer(pRes, index, _Snd_ModuleInfo.pAemsSystem);
         result = Csis::System::Subscribe(_Snd_ModuleInfo.pAemsSystem);
-        _Snd_ModuleInfo.pAemsStreams = fn_801D2B7C(ResGetSize(pRes, index + 1), 0, 0);
+        _Snd_ModuleInfo.pAemsStreams = MemAllocMem(ResGetSize(pRes, index + 1), 0, 0);
         ResLoadToBuffer(pRes, index + 1, _Snd_ModuleInfo.pAemsStreams);
         Snd::Aems::AddAems1CompatibilitySystem(_Snd_ModuleInfo.pAemsStreams);
     }
@@ -837,12 +837,12 @@ int SndAemsUnloadSystem(void)
     if (SND_READY()) {
         if (_Snd_ModuleInfo.pAemsStreams != 0) {
             Snd::Aems::RemoveAems1CompatibilitySystem();
-            fn_801D2BD0(_Snd_ModuleInfo.pAemsStreams);
+            MemFree(_Snd_ModuleInfo.pAemsStreams);
             _Snd_ModuleInfo.pAemsStreams = 0;
         }
         if (_Snd_ModuleInfo.pAemsSystem != 0) {
             Csis::System::Unsubscribe(_Snd_ModuleInfo.pAemsSystem);
-            fn_801D2BD0(_Snd_ModuleInfo.pAemsSystem);
+            MemFree(_Snd_ModuleInfo.pAemsSystem);
             _Snd_ModuleInfo.pAemsSystem = 0;
         }
     }
@@ -894,7 +894,7 @@ SndAemsBankInfo_t *SndAemsLoadBankWithStream(ResFile_t *pRes, unsigned int index
         pBank->mBank = bank;
         SndSetHeap(_Snd_ModuleInfo.pBankTable, bank);
         size = ResGetSize(pRes, index);
-        pBank->pData = fn_801D2BB0(1, size, 0, 0);
+        pBank->pData = MemHAllocMem(1, size, 0, 0);
         DCFlushRange(pBank->pData, size);
         ResLoadToBuffer(pRes, index, pBank->pData);
         DCFlushRange(pBank->pData, size);
@@ -919,7 +919,7 @@ int SndAemsUnloadBank(SndAemsBankInfo_t *pBank)
     result = 0;
     if (SND_READY()) {
         result = SNDAEMS_removemodulebank(pBank->mHandle);
-        fn_801D2BD0(pBank->pData);
+        MemFree(pBank->pData);
         DSDelListNode(_Snd_ModuleInfo.pAemsBankList, pBank);
     }
     return result;

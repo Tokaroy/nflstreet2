@@ -1050,15 +1050,15 @@ extern "C" void AnmsSetCastScale(AnmsCharacter_t *pCharacter, int enable)
 
 extern "C" void AnmsLoadBanks(void)
 {
-    fn_801D339C(-1);
-    fn_801D3318(-1, "ANIMSCRIPT_PROJ");
+    MemPushGroupLabel(-1);
+    MemSetGroupLabel(-1, "ANIMSCRIPT_PROJ");
     AnmsLoadBank(0);
     AnmsLoadBank(1);
     AnmsLoadBank(2);
     AnmsLoadBank(3);
     AnmsLoadBank(4);
     AnmsLoadBank(5);
-    fn_801D342C(-1);
+    MemPopGroupLabel(-1);
 }
 
 extern "C" void AnmsUnloadBanks(void)

@@ -6,7 +6,7 @@
 #include "game/DbFilterColumn.h"
 #include "game/DbQueryTable.h"
 #include <string.h>
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 #include "game/TDbCompilePerformOp.h"
 
 struct StoreCategory_t {
@@ -125,7 +125,7 @@ int StoreGetItem(int index, int id, int byRow, int *pId, int *pPrice,
 
     if (pName) {
         *pName = 0;
-        pBuffer = (char *)fn_801D2B7C(pDescriptor->mNameSize, 0, 0);
+        pBuffer = (char *)MemAllocMem(pDescriptor->mNameSize, 0, 0);
         columns[column++].Set(pDescriptor->mTable, pDescriptor->mNameColumn, (int)pBuffer);
     }
     if (pId) {
@@ -183,7 +183,7 @@ int StoreGetItem(int index, int id, int byRow, int *pId, int *pPrice,
         }
     }
     if (pBuffer) {
-        fn_801D2BD0(pBuffer);
+        MemFree(pBuffer);
     }
     return result;
 }

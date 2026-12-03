@@ -4,7 +4,7 @@
 #include <string.h>
 #include "engine/animst.h"
 #include "engine/SysSetLastErrorFunc.h"
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 
 static AnimStStateDefs_t **_AnimSt_pObjTypeStateDefs = 0;
 static AnimStateAnimList_t _AnimSt_pStatAnimList;
@@ -161,7 +161,7 @@ int AnimStInit(int count)
 {
     int result;
 
-    _AnimSt_pObjTypeStateDefs = fn_801D2B7C(count * 4, 0, 0);
+    _AnimSt_pObjTypeStateDefs = MemAllocMem(count * 4, 0, 0);
     result = SysGetLastError();
     _AnimSt_NumObjTypes = count;
     if (_AnimSt_pObjTypeStateDefs != 0) {
@@ -173,7 +173,7 @@ int AnimStInit(int count)
 int AnimStShutdown(void)
 {
     if (_AnimSt_pObjTypeStateDefs != 0) {
-        fn_801D2BD0(_AnimSt_pObjTypeStateDefs);
+        MemFree(_AnimSt_pObjTypeStateDefs);
         _AnimSt_pObjTypeStateDefs = 0;
     }
     return 0;

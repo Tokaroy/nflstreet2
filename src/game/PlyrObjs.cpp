@@ -124,7 +124,7 @@ int PlyrObjsCreatePlayers(int, int);
 void ResTrackPause();
 void ResTrackResume();
 int SysGetLastError();
-void *fn_801D2B7C(int, int, int);
+void *MemAllocMem(int, int, int);
 void PlaModelQueueBegin();
 void PlaModelQueueRead();
 int PlayerDbGetNameKey(Object_8008044C *, char *, int);
@@ -154,7 +154,7 @@ void PlaTexCacheCloseArchive();
 void VptTrashObject(void *);
 void VptFlushObjectTrash();
 void PlyrNameTagDelete(PlyrNameTag_t *);
-void fn_801D2BD0(void *);
+void MemFree(void *);
 void PlayerObjRenderShutdown();
 void PlyrIKShutdown();
 void ResUnLoad(void *, int);
@@ -702,7 +702,7 @@ int PlyrObjsCreatePlayers(int owner, int mode) {
   int result = 0;
   Object_8008044C object;
   ResTrackPause();
-  _PlyrObjs_ppPlayers = (PlyrObj_t **)fn_801D2B7C(_PlyrObjs_uNumPlayers * 4, 0, 0);
+  _PlyrObjs_ppPlayers = (PlyrObj_t **)MemAllocMem(_PlyrObjs_uNumPlayers * 4, 0, 0);
   result = SysGetLastError();
   if (_PlyrObjs_ppPlayers) {
     PlayerCursorOpen(&object, 0, mode ? 0x54415453 : 0x454D4147);
@@ -933,7 +933,7 @@ int PlyrObjsDestroy(int owner) {
       VptTrashObject(_PlyrObjs_ppPlayers[i]);
     }
     VptFlushObjectTrash();
-    fn_801D2BD0(_PlyrObjs_ppPlayers);
+    MemFree(_PlyrObjs_ppPlayers);
     _PlyrObjs_ppPlayers = 0;
   }
   PlayerObjRenderShutdown();

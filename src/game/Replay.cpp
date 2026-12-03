@@ -207,8 +207,8 @@ int ConGetChannelInfo(int a, int b);
 void *DSNewListNode(void *pool);
 void *DSGetListNode(void *pool, void *item);
 void *DSNextListNode(void *pool, void *item);
-void *fn_801D2B7C(int size, int a, int b);
-int fn_801D2BD0(void *p);
+void *MemAllocMem(int size, int a, int b);
+int MemFree(void *p);
 void RemapCopyTable(int a, int b);
 int SysGetSystemTime(void);
 void UISGetActiveScreen(void *p, unsigned short *pA, unsigned short *pB);
@@ -869,7 +869,7 @@ extern "C" Replay_t *ReplayCreate(void)
 {
     Replay_t *p;
 
-    p = (Replay_t *)fn_801D2B7C(sizeof(Replay_t), 0, 0);
+    p = (Replay_t *)MemAllocMem(sizeof(Replay_t), 0, 0);
     memset(p, 0, sizeof(Replay_t));
     p->mUnknownD7C = 0;
     p->mUnknownD70 = 0;
@@ -892,7 +892,7 @@ extern "C" void ReplayDestroy(Replay_t *p)
     ReplayStopRecording(p);
     ReplayExitPlayback(p);
     ReplayChannelsShutdown();
-    fn_801D2BD0(p);
+    MemFree(p);
 }
 
 extern "C" void ReplayStartRecordingStub(Replay_t *p)

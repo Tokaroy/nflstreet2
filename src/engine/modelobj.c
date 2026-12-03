@@ -12,7 +12,7 @@
 #include "engine/llmatrix.h"
 #include "engine/vec.h"
 #include "engine/rand.h"
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 #include "game/SyncStateRegister.h"
 #include "game/Object_80235588.h"
 #include "engine/list.h"

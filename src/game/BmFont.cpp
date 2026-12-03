@@ -2,7 +2,7 @@
    measures strings and renders a string centred into a 256x32 I4 texture. */
 #include <string.h>
 #include "game/BmFont.h"
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 #include "game/ResLoad.h"
 
 extern "C" {
@@ -276,7 +276,7 @@ void BmFontBuild(BmFont *pFont, BmFontDesc *pDesc)
     const char *pChars;
 
     pFont->mCount = strlen(pDesc->mpChars);
-    pFont->mpGlyphs = (BmGlyph *)fn_801D2B7C(pFont->mCount * sizeof(BmGlyph), 0, 0);
+    pFont->mpGlyphs = (BmGlyph *)MemAllocMem(pFont->mCount * sizeof(BmGlyph), 0, 0);
     pFont->mSpaceWidth = pDesc->mUnknown10;
     pFont->mSpacing = pDesc->mUnknown14;
     pFont->mBorder = 0;
@@ -297,6 +297,6 @@ void BmFontLoad(BmFont *pFont, BmFontDesc *pDesc, void *p, int index)
 void BmFontFree(BmFont *pFont)
 {
     TexDelete(&pFont->mTexture);
-    fn_801D2BD0(pFont->mpGlyphs);
+    MemFree(pFont->mpGlyphs);
 }
 }

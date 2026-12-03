@@ -14,7 +14,7 @@
 #include "engine/llmatrix.h"
 #include "engine/vec.h"
 #include "engine/rand.h"
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 #include "game/SyncStateRegister.h"
 #include "game/Object_80235588.h"
 #include "engine/list.h"
@@ -58,7 +58,7 @@ static DSList_t *_SyncState_pGroups;
 extern void MemSetDefaultHeap(int ident);
 extern char *MemGetHeapStart(int ident);
 extern void MemInitHeap(void *pConfig);
-extern void fn_801D2570(int ident);
+extern void MemShutdownHeap(int ident);
 void SyncStateDetachGroup(SyncStateGroup_t *p);
 void SyncStateFreeCopy(SyncStateGroup_t *p);
 SyncStateGroup_t *SyncStateFindGroup(int key);
@@ -80,7 +80,7 @@ SyncStateHandle_t *SyncStateNewHandle(SyncStateGroup_t *pGroup, void **ppData, i
     p->mId = id;
     p->mSize = size;
     p->mpGroup = pGroup;
-    p->mpData = fn_801D2B7C(size, 0, 0);
+    p->mpData = MemAllocMem(size, 0, 0);
     memset(p->mpData, 0, size);
     DSAddListNode(pGroup->mpHandles, p, 0);
     return p;
@@ -109,7 +109,7 @@ void SyncStateDelHandle(SyncStateHandle_t *p)
     if (p->mpShutdownFn != 0) {
         p->mpShutdownFn(p->mpData, 0);
     }
-    fn_801D2BD0(p->mpData);
+    MemFree(p->mpData);
 }
 
 void SyncStateRestoreGroup(SyncStateGroup_t *p)
@@ -235,7 +235,7 @@ void SyncStateSaveGroup(SyncStateGroup_t *p)
 void SyncStateFreeCopy(SyncStateGroup_t *p)
 {
     if (p->mpCopy != 0) {
-        fn_801D2BD0(p->mpCopy);
+        MemFree(p->mpCopy);
         p->mpCopy = 0;
     }
 }
@@ -264,7 +264,7 @@ void SyncStateDelGroup(SyncStateGroup_t *p)
     }
     DSDelList(p->mpHandles);
     MemSetDefaultHeap(1);
-    fn_801D2570(p->mHeap);
+    MemShutdownHeap(p->mHeap);
     SyncStateRemoveGroup(p);
 }
 

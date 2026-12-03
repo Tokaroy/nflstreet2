@@ -6,7 +6,7 @@
 #include "engine/Resource.h"
 #include "engine/UIGLibraries.h"
 #include "engine/UIGFont.h"
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 
 /* 8-byte item allocated by UIGFontCreateFont. */
 typedef struct UIGFontItem_t {
@@ -55,7 +55,7 @@ void UIGFontCreateFont(UIGLibrary_t *pObject, Int16 a, Int16 b, Int32 c)
         Handle = UIGLibraryGetData(pObject, a);
         if (Handle != 0 && UIGLibraryGetItemData(pObject, a, b) == 0) {
             FontAddFont((void *)Handle, b);
-            pItem = fn_801D2B7C(sizeof(UIGFontItem_t), 0, 0);
+            pItem = MemAllocMem(sizeof(UIGFontItem_t), 0, 0);
             pItem->pFont = FontCreateFont(b);
             pItem->unk_04 = 1;
             UIGLibrarySetItemData(pObject, a, b, (Int32)pItem);
@@ -73,7 +73,7 @@ void UIGFontDestroyFont(UIGLibrary_t *pObject, Int16 a, Int16 b)
             FontDestroyFont(pItem->pFont);
             FontRemoveFont(b);
             UIGLibrarySetItemData(pObject, a, b, 0);
-            fn_801D2BD0(pItem);
+            MemFree(pItem);
         }
     }
 }

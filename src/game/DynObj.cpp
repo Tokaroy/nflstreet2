@@ -32,7 +32,7 @@
 #include "game/ScrmGetBallSpot.h"
 #include "game/AnimChanStartAnim.h"
 #include <string.h>
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 #include "game/SyncRandGetRange.h"
 #include "game/Vec3Magnitude.h"
 #include "game/Vec2Add.h"
@@ -642,7 +642,7 @@ void BigObjAnimInitObject(BigObjInst *pObject, int index)
         unsigned short count = pSkeleton->mUnknown6;
         int size = count * 64;
 
-        pPlaced->mUnknown228 = fn_801D2B7C(size, 0, 0);
+        pPlaced->mUnknown228 = MemAllocMem(size, 0, 0);
         memset(pPlaced->mUnknown228, 0, size);
         if (pPlaced) {
             pPlaced->mUnknown172.mUnknown4 = count + 1;
@@ -1147,7 +1147,7 @@ void BigObjParseSwapEvent(int handle, BigObjInst *pObject)
     char text[64];
     char state[64];
     int position = ObjParseGetCursor(handle);
-    BigObjNode_t *pNode = (BigObjNode_t *)fn_801D2B7C(sizeof(BigObjNode_t), 0, 0);
+    BigObjNode_t *pNode = (BigObjNode_t *)MemAllocMem(sizeof(BigObjNode_t), 0, 0);
 
     memset(pNode, 0, sizeof(BigObjNode_t));
     pNode->mpNext = pObject->mUnknown312;
@@ -1186,7 +1186,7 @@ void BigObjParseSwapEvent(int handle, BigObjInst *pObject)
     ObjParseSetCursor(handle, position);
     if (ObjParseFindChild(handle, "particle")) {
         do {
-            BigObjEmitter_t *pEmitter = (BigObjEmitter_t *)fn_801D2B7C(sizeof(BigObjEmitter_t), 0, 0);
+            BigObjEmitter_t *pEmitter = (BigObjEmitter_t *)MemAllocMem(sizeof(BigObjEmitter_t), 0, 0);
 
             memset(pEmitter, 0, sizeof(BigObjEmitter_t));
             pEmitter->mpNext = pNode->mUnknown128;
@@ -1431,16 +1431,16 @@ void BigObjFreeEvents(BigObjInst *pObject)
             BigObjEmitter_t *pFree = pEmitter;
 
             pEmitter = pEmitter->mpNext;
-            fn_801D2BD0(pFree);
+            MemFree(pFree);
         }
         pNode->mUnknown128 = 0;
         pFreeNode = pNode;
         pNode = pNode->mpNext;
-        fn_801D2BD0(pFreeNode);
+        MemFree(pFreeNode);
     }
     pObject->mUnknown312 = 0;
     if (pObject->mUnknown420) {
-        fn_801D2BD0(pObject->mUnknown420);
+        MemFree(pObject->mUnknown420);
         pObject->mUnknown420 = 0;
     }
 }
@@ -1731,7 +1731,7 @@ void DynObjChildCreateList(int handle, int count)
 {
     ObjNewType_(31, 112, count, 0, 0);
     if (handle) ObjSetListObjFunc(handle, 31, 0, DynObjChildUpdate);
-    _DynObjChild_ppList = (DynObjChild **)fn_801D2B7C(count * 4, 0, 0);
+    _DynObjChild_ppList = (DynObjChild **)MemAllocMem(count * 4, 0, 0);
     memset(_DynObjChild_ppList, 0, count * 4);
     SysGetLastError();
     _DynObjChild_uCount = 0;
@@ -1746,7 +1746,7 @@ void DynObjChildDestroyList(int handle)
             VptTrashObject(_DynObjChild_ppList[i]);
         }
         VptFlushObjectTrash();
-        fn_801D2BD0(_DynObjChild_ppList);
+        MemFree(_DynObjChild_ppList);
         _DynObjChild_ppList = 0;
     }
 }
@@ -1870,14 +1870,14 @@ int ObjParseGetVector(int handle, const char *pKey, float *pValues) {
 }
 void ObjParseInit(void) {
     _ObjParse_iFileCount = 0;
-    _ObjParse_pFiles = (ObjParseFile_t *)fn_801D2B7C(0x4B60, 4, 0);
+    _ObjParse_pFiles = (ObjParseFile_t *)MemAllocMem(0x4B60, 4, 0);
     memset(_ObjParse_pFiles, 0, 0x4B60);
-    _ObjParse_pBuffer = fn_801D2B7C(0x18000, 4, 0);
+    _ObjParse_pBuffer = MemAllocMem(0x18000, 4, 0);
     memset(_ObjParse_pBuffer, 0, 0x18000);
     _ObjParse_pBufferNext = (char *)_ObjParse_pBuffer;
     BigObjEffectSlotsReset();
 }
-void ObjParseShutdown(void) { fn_801D2BD0(_ObjParse_pFiles); _ObjParse_pFiles = 0; fn_801D2BD0(_ObjParse_pBuffer); }
+void ObjParseShutdown(void) { MemFree(_ObjParse_pFiles); _ObjParse_pFiles = 0; MemFree(_ObjParse_pBuffer); }
 int ObjParseGetCursor(int handle) { return (int)_ObjParse_pFiles[handle].mpCursor; }
 void ObjParseSetCursor(int handle, int position) { _ObjParse_pFiles[handle].mpCursor = (void *)position; }
 
@@ -1915,14 +1915,14 @@ void DynObjLoadModel(void *pData, int handle, BigObj_t *pObject)
     char name[256];
     ObjParseGetString(handle, "tideRef", name, 256);
     int index = DynObjFindModel(name);
-    p->mpRender12C = (DynObjModelInstance_t *)fn_801D2B7C(196, 0, 0);
+    p->mpRender12C = (DynObjModelInstance_t *)MemAllocMem(196, 0, 0);
     memset(p->mpRender12C, 0, 196);
     DynObjModelInstance_t *pInstance = p->mpRender12C;
     if (index != -1) {
         pInstance->mpCache = _DynObj_apModelCache[index];
         pInstance->mpCache->mReferences++;
     } else {
-        _DynObj_apModelCache[_DynObj_uModelCount] = (DynObjModelCache_t *)fn_801D2B7C(320, 0, 0);
+        _DynObj_apModelCache[_DynObj_uModelCount] = (DynObjModelCache_t *)MemAllocMem(320, 0, 0);
         memset(_DynObj_apModelCache[_DynObj_uModelCount], 0, 320);
         pInstance->mpCache = _DynObj_apModelCache[_DynObj_uModelCount++];
         pInstance->mpCache->mReferences = 1;
@@ -1953,7 +1953,7 @@ void DynObjFreeModel(BigObj_t *pObject)
         ModelTexUnload(pInstance->mpCache->mUnknown260, 3);
         ResUnLoad(pInstance->mpCache->mpArchive, pInstance->mpCache->mId);
     }
-    fn_801D2BD0(p->mpRender12C);
+    MemFree(p->mpRender12C);
     p->mpRender12C = 0;
 }
 
@@ -2140,7 +2140,7 @@ void DynObjModelCacheReset(void)
 void DynObjModelCacheFree(void)
 {
     DynObjCacheFree();
-    for (unsigned int i = 0; i < _DynObj_uModelCount; i++) fn_801D2BD0(_DynObj_apModelCache[i]);
+    for (unsigned int i = 0; i < _DynObj_uModelCount; i++) MemFree(_DynObj_apModelCache[i]);
     memset(_DynObj_apModelCache, 0, 0x1A0);
     _DynObj_uModelCount = 0;
 }
@@ -2173,7 +2173,7 @@ void DynObjLoadSkeleton(void *pData, int handle, BigObj_t *pObject)
             pCache->mReferences++;
             p->mpSkeleton130 = pCache;
         } else {
-            _DynObj_apSkeletonCache[_DynObj_uSkeletonCount] = (DynObjSkeletonCache_t *)fn_801D2B7C(272, 0, 0);
+            _DynObj_apSkeletonCache[_DynObj_uSkeletonCount] = (DynObjSkeletonCache_t *)MemAllocMem(272, 0, 0);
             memset(_DynObj_apSkeletonCache[_DynObj_uSkeletonCount], 0, 272);
             pCache = _DynObj_apSkeletonCache[_DynObj_uSkeletonCount++];
             p->mpSkeleton130 = pCache;
@@ -2196,8 +2196,8 @@ void DynObjFreeSkeleton(BigObj_t *pObject)
     if (pCache) {
         pCache->mReferences--;
         if (pCache->mReferences <= 0) ResUnLoad(pCache->mpArchive, pCache->mId);
-        fn_801D2BD0(pObject->mUnknown228);
-        fn_801D2BD0(pObject->mpUnknown220);
+        MemFree(pObject->mUnknown228);
+        MemFree(pObject->mpUnknown220);
     }
     p->mpSkeleton130 = 0;
 }
@@ -2208,7 +2208,7 @@ void DynObjSkeletonCacheReset(void)
 }
 void DynObjSkeletonCacheFree(void)
 {
-    for (unsigned int i = 0; i < _DynObj_uSkeletonCount; i++) fn_801D2BD0(_DynObj_apSkeletonCache[i]);
+    for (unsigned int i = 0; i < _DynObj_uSkeletonCount; i++) MemFree(_DynObj_apSkeletonCache[i]);
     memset(_DynObj_apSkeletonCache, 0, 0x1A0);
     _DynObj_uSkeletonCount = 0;
 }
@@ -2485,7 +2485,7 @@ void PhysSetShapeNames(PhysBodyOwner_t *p, char (*pNames)[32], unsigned int coun
                 map[i] = names++;
             }
         }
-        p->mNames = (char **)fn_801D2B7C(bytes + count * 4, 0, 0);
+        p->mNames = (char **)MemAllocMem(bytes + count * 4, 0, 0);
         char *pText = (char *)(p->mNames + count);
         for (j = 0; j < names; j++) {
             unique[j] = pText;
@@ -2500,7 +2500,7 @@ void PhysSetShapeNames(PhysBodyOwner_t *p, char (*pNames)[32], unsigned int coun
 void PhysFreeShapeNames(PhysBodyOwner_t *p)
 {
     if (p->mNames) {
-        fn_801D2BD0(p->mNames);
+        MemFree(p->mNames);
         p->mNames = 0;
         p->mCount = 0;
     }

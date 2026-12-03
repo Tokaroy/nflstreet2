@@ -2,7 +2,7 @@
    setting, blending or scaling a range of colour-table entries from palette
    colours or from other entries of the same table. */
 #include "game/PlaDynClutOps.h"
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 #include <dolphin/gx/GXManage.h>
 
 extern "C" {
@@ -97,7 +97,7 @@ void PlaDynClutParseOps(void *pData, PlaDynClutEntry_t *pEntry)
     }
     pEntry->mCount = count;
     if (count > 0) {
-        pEntry->mpEntries = (ColorEntry *)fn_801D2B7C(count * sizeof(ColorEntry), 4, 0);
+        pEntry->mpEntries = (ColorEntry *)MemAllocMem(count * sizeof(ColorEntry), 4, 0);
     } else {
         pEntry->mpEntries = 0;
     }

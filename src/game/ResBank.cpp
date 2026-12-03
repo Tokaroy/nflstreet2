@@ -4,7 +4,7 @@
 
 #include "game/ResBank.h"
 #include "engine/dslist.h"
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 #include "game/ResOpenDevice.h"
 #include "game/ResLoad.h"
 
@@ -36,7 +36,7 @@ extern "C" {
 int DSSearchList(void *pPool, int a, void *pKey, void *pResult, int (*match)(void *, void *, void **));
 void *DSNewListNode(void *pPool);
 void DSDelListNode(void *pPool, void *pItem);
-void *fn_801D2BB0(int a, int size, int c, int d);
+void *MemHAllocMem(int a, int size, int c, int d);
 void *ResOpenRam(void *pData, int a, int b, int c);
 int ResLoadAsync(void *pData, int index, int a, int b, void (*callback)(void *, int, int, int, ResBank_t *), ResBank_t *pCache);
 int ResLoadAll(void *pData, int a, int b);
@@ -196,7 +196,7 @@ ResBank_t *ResBankCreate(ResBankDesc_t *pDesc)
     ResBank_t *pCache = 0;
 
     if (pDesc) {
-        pCache = (ResBank_t *)fn_801D2BB0(pDesc->mUnknown0, sizeof(ResBank_t), 0, 0);
+        pCache = (ResBank_t *)MemHAllocMem(pDesc->mUnknown0, sizeof(ResBank_t), 0, 0);
         pCache->mUnknown0 = pDesc->mUnknown0;
         pCache->mCount = pDesc->mUnknown4;
         pCache->mpName = pDesc->mUnknown8;
@@ -217,7 +217,7 @@ void ResBankDestroy(ResBank_t *pCache)
             ResClose(pCache->mpData);
         }
         DSDelList(pCache->mpEntries);
-        fn_801D2BD0(pCache);
+        MemFree(pCache);
     }
 }
 

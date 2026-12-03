@@ -3,7 +3,7 @@
    can turn texture files from disc into images and palettes in memory. */
 
 #include <string.h>
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 #include "engine/SysSetLastErrorFunc.h"
 #include "engine/GCmp.h"
 #include "engine/tmlib.h"
@@ -204,10 +204,10 @@ int TexInit(int heap, int count, int unknown)
         _Tex_ImageHeap = heap;
         _Tex_MaxFileTypes = capacity;
         _Tex_NumFileTypes = 0;
-        _Tex_pFileTypes = fn_801D2BB0(1, capacity * 4, 0, 0);
+        _Tex_pFileTypes = MemHAllocMem(1, capacity * 4, 0, 0);
         _Tex_MaxEffectTypes = capacity;
         _Tex_NumEffectTypes = 0;
-        _Tex_pEffectTypes = fn_801D2BB0(1, capacity * 4, 0, 0);
+        _Tex_pEffectTypes = MemHAllocMem(1, capacity * 4, 0, 0);
         _Tex_ModuleActive = 1;
         TexAddConversionType(&_Tex_RawFileType);
         TexAddConversionType(&_Tex_MipmapFileType);
@@ -224,11 +224,11 @@ int TexShutdown(void)
 
     if (_Tex_ModuleActive != 0) {
         if (_Tex_pFileTypes != 0) {
-            fn_801D2BD0(_Tex_pFileTypes);
+            MemFree(_Tex_pFileTypes);
             _Tex_pFileTypes = 0;
         }
         if (_Tex_pEffectTypes != 0) {
-            fn_801D2BD0(_Tex_pEffectTypes);
+            MemFree(_Tex_pEffectTypes);
             _Tex_pEffectTypes = 0;
         }
         _Tex_ModuleActive = 0;
@@ -272,7 +272,7 @@ int TexCreateEmpty(Texture_t *pTex, unsigned short width, unsigned short height,
     pTex->mpPalette = 0;
     if (tlutFormat != 3 && Glib_TexPalEntries[format] != 0) {
         size = (Glib_TexPalEntries[format] * Glib_PalBitsPerPixel[tlutFormat]) >> 3;
-        pTex->mpPalette = fn_801D2BB0(_Tex_ImageHeap, size, 0, 0);
+        pTex->mpPalette = MemHAllocMem(_Tex_ImageHeap, size, 0, 0);
         if (pTex->mpPalette != 0) {
             MemFill(pTex->mpPalette, size, 0, 1);
         } else {
@@ -282,12 +282,12 @@ int TexCreateEmpty(Texture_t *pTex, unsigned short width, unsigned short height,
     if (err == 0) {
         pTex->mFormat = format;
         size = (width * height * Glib_TexBitsPerPixel[format]) >> 3;
-        pTex->mpImage = fn_801D2BB0(_Tex_ImageHeap, size, 0, 0);
+        pTex->mpImage = MemHAllocMem(_Tex_ImageHeap, size, 0, 0);
         if (pTex->mpImage != 0) {
             MemFill(pTex->mpImage, size, 0, 1);
             pTex->mTlutFormat = tlutFormat;
         } else {
-            fn_801D2BD0(pTex->mpPalette);
+            MemFree(pTex->mpPalette);
             pTex->mpPalette = 0;
             err = SysGetLastError();
         }
@@ -321,11 +321,11 @@ int TexDelete(Texture_t *pTex)
     int err = 0;
 
     if (pTex->mpImage != 0) {
-        fn_801D2BD0(pTex->mpImage);
+        MemFree(pTex->mpImage);
         pTex->mpImage = 0;
     }
     if (pTex->mpPalette != 0) {
-        fn_801D2BD0(pTex->mpPalette);
+        MemFree(pTex->mpPalette);
         pTex->mpPalette = 0;
     }
     return err;
@@ -492,7 +492,7 @@ void *TexDecompressTexture(TexFileImage_t *pImage, void *pDst)
         size = pImage->mWidth * pImage->mHeight * 2;
     }
     if (pDst == 0) {
-        pDst = fn_801D2BB0(_Tex_ImageHeap, size, 0, 0);
+        pDst = MemHAllocMem(_Tex_ImageHeap, size, 0, 0);
     }
     if (pImage->mType == 0) {
         memcpy(pDst, pImage->mpUnknownC, size);

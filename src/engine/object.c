@@ -2,7 +2,7 @@
    functions run over each list every frame in fixed time steps. */
 
 #include "engine/dslist.h"
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 #include "engine/object.h"
 #include "engine/SysSetLastErrorFunc.h"
 
@@ -127,7 +127,7 @@ int _ObjNewTypeList(int count)
     int result = 0;
     int i;
 
-    pTypes = fn_801D2BB0(1, count * sizeof(ObjType_t), 0, 0);
+    pTypes = MemHAllocMem(1, count * sizeof(ObjType_t), 0, 0);
     if (pTypes != 0) {
         for (i = 0; i < count; i++) {
             pTypes[i].mSize = 0;
@@ -146,7 +146,7 @@ void _ObjDelTypeList(void)
     for (i = 0; i < _Obj_NumTypes; i++) {
         ObjDelType(i);
     }
-    fn_801D2BD0(_Obj_pTypeList);
+    MemFree(_Obj_pTypeList);
 }
 
 int _ObjDelListTraverseFunc(void *pNode, void *pContext)
@@ -228,7 +228,7 @@ ObjList_t *ObjNewList(int a, int b, int c, ObjInsertFunc_t pInsert, ObjFindFunc_
     ObjList_t *pList;
     int size = funcCount * _Obj_NumTypes * sizeof(ObjFunc_t);
 
-    pList = fn_801D2BB0(a, size + sizeof(ObjList_t), 0, 0);
+    pList = MemHAllocMem(a, size + sizeof(ObjList_t), 0, 0);
     if (pList != 0) {
         if (pInsert == 0) {
             pInsert = (ObjInsertFunc_t)_ObjDefaultInsertFunc;
@@ -260,7 +260,7 @@ void ObjDelList(ObjList_t *pList)
 {
     DSTraverseList(pList->mpList, 0, 0, 0, _ObjDelListTraverseFunc, 1);
     DSDelList(pList->mpList);
-    fn_801D2BD0(pList);
+    MemFree(pList);
 }
 
 void ObjProcessListFunc(ObjList_t *pList, int time, int func)

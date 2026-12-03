@@ -2,7 +2,7 @@
    can hold, relocation of a loaded model file's chunks, and lookup of a chunk by tag. */
 
 #include "engine/tmlib.h"
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 
 /* The chunk type capacity, the chunk definitions and how many are registered. */
 static int _TMModelRes_NumChunkTypes;
@@ -45,7 +45,7 @@ static void _TMModelResRelocateChunk(TMChunk_t *pChunk, TMChunkDef_t *pDef, TMMo
 void TMModelResInit(int maxChunkTypes)
 {
     _TMModelRes_NumChunkTypes = maxChunkTypes;
-    _TMModelRes_pChunkDefList = fn_801D2B7C(maxChunkTypes * sizeof(TMChunkDef_t), 0, 0);
+    _TMModelRes_pChunkDefList = MemAllocMem(maxChunkTypes * sizeof(TMChunkDef_t), 0, 0);
     _TMModelRes_nChunks = 0;
 }
 
@@ -59,7 +59,7 @@ void TMModelResAddChunkType(int tag, TMChunkRelocFunc_t relocate, int version)
 
 void TMModelResShutdown(void)
 {
-    fn_801D2BD0(_TMModelRes_pChunkDefList);
+    MemFree(_TMModelRes_pChunkDefList);
 }
 
 void *TMModelResRelocatePtr(void *p, void *pOldBase, void *pNewBase)

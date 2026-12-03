@@ -3,7 +3,7 @@
    least recently used buffer when a new frame is needed. */
 
 #include "engine/animemot.h"
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 
 typedef struct AnimFrameCacheNode_t {
     struct AnimFrameCacheNode_t *mPrev;
@@ -157,10 +157,10 @@ void AnimFrameCacheClearCustomFunc(void)
 
 AnimFrameCache_t *AnimFrameCacheCreate(int count, int size)
 {
-    AnimFrameCache_t *cache = fn_801D2B7C(sizeof(AnimFrameCache_t), 0, 0);
+    AnimFrameCache_t *cache = MemAllocMem(sizeof(AnimFrameCache_t), 0, 0);
 
-    cache->mNodes = fn_801D2B7C(count * sizeof(AnimFrameCacheNode_t), 0, 0);
-    cache->mData = fn_801D2B7C(count * size, 0, 0);
+    cache->mNodes = MemAllocMem(count * sizeof(AnimFrameCacheNode_t), 0, 0);
+    cache->mData = MemAllocMem(count * size, 0, 0);
     cache->mSize = size;
     cache->mCount = count;
     _AnimFrameCacheInitList(&cache->mList, cache->mNodes, count);
@@ -170,9 +170,9 @@ AnimFrameCache_t *AnimFrameCacheCreate(int count, int size)
 void AnimFrameCacheDestroy(AnimFrameCache_t *cache)
 {
     AnimFrameCacheRestoreSources(cache);
-    fn_801D2BD0(cache->mNodes);
-    fn_801D2BD0(cache->mData);
-    fn_801D2BD0(cache);
+    MemFree(cache->mNodes);
+    MemFree(cache->mData);
+    MemFree(cache);
 }
 
 void *AnimFrameCacheGetFrame(AnimFileFormat_t *file, int a, int handle, unsigned int motion, char *source, int group)

@@ -211,8 +211,8 @@ void MatTranslate(float *p);
 void MatScale(float scale);
 void MatScaleCol(float x, float y, float z);
 void MatStore(float (*pMatrix)[4]);
-int fn_801D2BB0(int a, void *p, int b, int c);
-void fn_801D2BD0(int handle);
+int MemHAllocMem(int a, void *p, int b, int c);
+void MemFree(int handle);
 void ObjSetPriority(void *a, PlyrObj_t *pPlayer, int b);
 void ResLoadToBuffer(void *a, int b, int c);
 void ResUnLoad(void *a, int b);
@@ -311,7 +311,7 @@ void PlyrRenderLoadShadowTexture(void)
 {
     void *p = ResGetSize(PlaTexCacheGetArchive(), 0);
 
-    _PlyrRender_pShadowTexData = fn_801D2BB0(InGameIsPlaying() ? 0x40 : 1, p, 2, 0);
+    _PlyrRender_pShadowTexData = MemHAllocMem(InGameIsPlaying() ? 0x40 : 1, p, 2, 0);
     ResLoadToBuffer(PlaTexCacheGetArchive(), 0, _PlyrRender_pShadowTexData);
     TMTexLibLoad(_PlyrRender_aShadowTexLib, _PlyrRender_pShadowTexData);
     _PlyrRender_iShadowTexture = TMTexLibGetTexture(_PlyrRender_aShadowTexLib, 0xFF000000);
@@ -321,7 +321,7 @@ void PlyrRenderLoadShadowTexture(void)
 void PlyrRenderUnloadShadowTexture(void)
 {
     TMTexLibUnload(_PlyrRender_aShadowTexLib);
-    fn_801D2BD0(_PlyrRender_pShadowTexData);
+    MemFree(_PlyrRender_pShadowTexData);
     if (FELoopIsMainFEActive()) {
         ResUnLoad(PlaTexCacheGetArchive(), 0);
         PlaTexCacheCloseArchive();

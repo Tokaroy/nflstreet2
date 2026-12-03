@@ -3,7 +3,7 @@
    in step with the sound or the clock, and plays a whole movie frame by frame. */
 
 #include <dolphin/os.h>
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 #include "engine/moviercmp.h"
 #include "engine/llmemory.h"
 
@@ -35,12 +35,12 @@ extern "C" void MovieRcmpResetTime(MovieRcmpAudioInfo_t *pAudio);
 
 void *_MovieRcmpAllocMem(const char *pName, int size, int a, int b, int flags)
 {
-    return fn_801D2B7C(size, 0, 0);
+    return MemAllocMem(size, 0, 0);
 }
 
 int _MovieRcmpFreeMem(void *pAddr)
 {
-    fn_801D2BD0(pAddr);
+    MemFree(pAddr);
     return 1;
 }
 
@@ -153,8 +153,8 @@ void MovieRcmpInitVideo(MovieRcmpInfo_t *pInfo, void *pStream)
     gRcmpSystem.mAlloc = _MovieRcmpAllocMem;
     gRcmpSystem.mFree = _MovieRcmpFreeMem;
     gRcmpSystem.mFlags = 1;
-    pVideo = (MovieRcmpVideoInfo_t *)fn_801D2B7C(sizeof(MovieRcmpVideoInfo_t), 0, 0);
-    pAudio = (MovieRcmpAudioInfo_t *)fn_801D2B7C(sizeof(MovieRcmpAudioInfo_t), 0, 0);
+    pVideo = (MovieRcmpVideoInfo_t *)MemAllocMem(sizeof(MovieRcmpVideoInfo_t), 0, 0);
+    pAudio = (MovieRcmpAudioInfo_t *)MemAllocMem(sizeof(MovieRcmpAudioInfo_t), 0, 0);
     pInfo->mpVideo = pVideo;
     pInfo->mpAudio = pAudio;
     MemFill((char *)pVideo, sizeof(MovieRcmpVideoInfo_t), 0, 4);
@@ -177,9 +177,9 @@ void MovieRcmpShutdownVideo(MovieRcmpInfo_t *pInfo)
 
     delete pVideo->mpDecoder;
     pVideo->mpDecoder = 0;
-    fn_801D2BD0(pInfo->mpAudio);
+    MemFree(pInfo->mpAudio);
     pInfo->mpAudio = 0;
-    fn_801D2BD0(pVideo);
+    MemFree(pVideo);
     pInfo->mpVideo = 0;
 }
 
@@ -195,7 +195,7 @@ int MovieRcmpInitAudio(MovieRcmpInfo_t *pInfo, void *pStream, int volume)
 
         SNDplaysetdef(config);
         size = SNDSTRM_overheadtap(1, 0x1E);
-        pAudio->mpBuffer = fn_801D2B7C(size, 0, 0);
+        pAudio->mpBuffer = MemAllocMem(size, 0, 0);
         pAudio->mVoice = SNDSTRM_createtap(pAudio->mpStream, config, 1, 0x1E, pAudio->mpBuffer, size);
         handle = SNDSTRM_queuerequestid(pAudio->mVoice, 0, volume);
     } else {
@@ -215,7 +215,7 @@ void MovieRcmpShutdownAudio(MovieRcmpInfo_t *pInfo)
         SNDSTRM_destroy(pAudio->mVoice);
     }
     if (pAudio->mpBuffer != 0) {
-        fn_801D2BD0(pAudio->mpBuffer);
+        MemFree(pAudio->mpBuffer);
         pAudio->mpBuffer = 0;
     }
 }

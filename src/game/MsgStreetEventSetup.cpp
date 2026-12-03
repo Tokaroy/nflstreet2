@@ -8,7 +8,7 @@
 #include "game/DbCursor.h"
 #include "game/EditMenu.h"
 #include <string.h>
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 
 struct StreetEventPoolToggle_t {
     int mValue;
@@ -125,9 +125,9 @@ void MsgStreetEventSetupFreeOptions(StreetEventSetup_t *pState)
     for (i = 0; i <= 2; i++) {
         if (pState->mOptions[i].mCount != 0) {
             for (j = 0; j < pState->mOptions[i].mCount; j++) {
-                fn_801D2BD0(pState->mOptions[i].mppItems[j]);
+                MemFree(pState->mOptions[i].mppItems[j]);
             }
-            fn_801D2BD0(pState->mOptions[i].mppItems);
+            MemFree(pState->mOptions[i].mppItems);
         }
     }
 }
@@ -243,7 +243,7 @@ void MsgStreetEventSetupApplyOptions(StreetEventSetup_t *pState)
 
 void MsgStreetEventSetupInit(void)
 {
-    _MsgStreetEventSetup_pState = (StreetEventSetup_t *)fn_801D2B7C(sizeof(StreetEventSetup_t), 0, 0);
+    _MsgStreetEventSetup_pState = (StreetEventSetup_t *)MemAllocMem(sizeof(StreetEventSetup_t), 0, 0);
     memset(_MsgStreetEventSetup_pState, 0, sizeof(StreetEventSetup_t));
     CreateTeamLoadUserTeams();
     StoryTeamLoadUserTeams(0, 1);
@@ -287,7 +287,7 @@ void MsgStreetEventSetupShutdown(void)
     if (MsgGameGetSetupState() == 0) {
         TeamTablesPurgeCreated(0x54415453);
     }
-    fn_801D2BD0(_MsgStreetEventSetup_pState);
+    MemFree(_MsgStreetEventSetup_pState);
     _MsgStreetEventSetup_pState = 0;
 }
 
@@ -419,12 +419,12 @@ void MsgStreetEventSetupSetOption(StreetEventOption_t *pOption, const char *pNam
                 pOption->mCount++;
             }
         }
-        pOption->mppItems = (char **)fn_801D2B7C(pOption->mCount * 4, 0, 0);
+        pOption->mppItems = (char **)MemAllocMem(pOption->mCount * 4, 0, 0);
         p = pItems;
         for (i = 0; i < pOption->mCount; i++) {
             char *pBar;
 
-            pOption->mppItems[i] = (char *)fn_801D2B7C(14, 0, 0);
+            pOption->mppItems[i] = (char *)MemAllocMem(14, 0, 0);
             if (*p == '^') {
                 pOption->mSelection = i;
                 p++;

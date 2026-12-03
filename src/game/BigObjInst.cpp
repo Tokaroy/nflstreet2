@@ -5,7 +5,7 @@
 #include "game/BigObj.h"
 #include "game/SyncStateRegister.h"
 #include "game/GamePlayGetMode.h"
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 #include "game/AnimStCalls.h"
 #include <string.h>
 
@@ -43,9 +43,9 @@ int BigObjPoolCreate(void *p, int value)
     BigObjPool_t *pPool = (BigObjPool_t *)p;
     int i;
 
-    pPool->mObjects = (BigObjInst *)fn_801D2B7C(pPool->mMaxObjects * 432, 0, 0);
+    pPool->mObjects = (BigObjInst *)MemAllocMem(pPool->mMaxObjects * 432, 0, 0);
     memset(pPool->mObjects, 0, pPool->mMaxObjects * 432);
-    pPool->mExtras = (BigObjPhysics_t *)fn_801D2B7C(pPool->mMaxExtras * 1712, 0, 0);
+    pPool->mExtras = (BigObjPhysics_t *)MemAllocMem(pPool->mMaxExtras * 1712, 0, 0);
     memset(pPool->mExtras, 0, pPool->mMaxExtras * 1712);
     for (i = 0; i < pPool->mMaxObjects; i++) {
     }
@@ -60,9 +60,9 @@ int BigObjPoolDestroy(void *p, int value)
     for (i = 0; i < pPool->mMaxObjects; i++) {
         BigObjFreeEvents(&pPool->mObjects[i]);
     }
-    fn_801D2BD0(pPool->mObjects);
+    MemFree(pPool->mObjects);
     pPool->mObjects = 0;
-    fn_801D2BD0(pPool->mExtras);
+    MemFree(pPool->mExtras);
     pPool->mExtras = 0;
     return 0;
 }

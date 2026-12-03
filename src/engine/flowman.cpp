@@ -5,9 +5,9 @@
 #include "game/FlowManagerC.h"
 
 extern "C" {
-void fn_801D3318(int ident, const char *pLabel);
-void fn_801D339C(int ident);
-void fn_801D342C(int ident);
+void MemSetGroupLabel(int ident, const char *pLabel);
+void MemPushGroupLabel(int ident);
+void MemPopGroupLabel(int ident);
 }
 
 extern "C" {
@@ -211,10 +211,10 @@ int FlowManagerC::StartModule(FlowModuleC *pNode)
 {
     int result;
 
-    fn_801D339C(1);
-    fn_801D3318(1, pNode->GetModuleName());
+    MemPushGroupLabel(1);
+    MemSetGroupLabel(1, pNode->GetModuleName());
     result = FlowModuleStart(pNode, mFlags & 2);
-    fn_801D342C(1);
+    MemPopGroupLabel(1);
     return result;
 }
 
@@ -222,9 +222,9 @@ int FlowManagerC::StopModule(FlowModuleC *pNode)
 {
     int result;
 
-    fn_801D339C(1);
-    fn_801D3318(1, pNode->GetModuleName());
+    MemPushGroupLabel(1);
+    MemSetGroupLabel(1, pNode->GetModuleName());
     result = FlowModuleStop(pNode, mFlags & 2);
-    fn_801D342C(1);
+    MemPopGroupLabel(1);
     return result;
 }

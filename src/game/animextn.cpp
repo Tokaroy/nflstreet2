@@ -6,11 +6,11 @@
 #include "game/AnimFrameHeader.h"
 
 extern "C" {
-void *fn_801D2BB0(int a, int size, int c, int d);
+void *MemHAllocMem(int a, int size, int c, int d);
 void AuxRamUpload(void *destination, char *source, int size);
 int MemGetSizeByAddr(int a, void *allocation);
 void *MemReallocMem(void *allocation, int size, int c, int d);
-void fn_801D2BD0(void *allocation);
+void MemFree(void *allocation);
 void AuxRamDownload(char *pDst, void *pSrc, int size);
 }
 
@@ -41,7 +41,7 @@ void _AnimExtnRelocateMotion(AnimFileFormat_t *file)
     }
     int headerSize = start - (unsigned int)file;
     int motionSize = size - headerSize;
-    unsigned int copy = (unsigned int)fn_801D2BB0(16, motionSize, 0, 0);
+    unsigned int copy = (unsigned int)MemHAllocMem(16, motionSize, 0, 0);
     AuxRamUpload((void *)copy, (char *)start, (motionSize + 31) & ~31);
     MemReallocMem(file, headerSize, 0, 0);
     if (file->flags & 4) {
@@ -94,7 +94,7 @@ void AnimExtnRelocateFile(AnimFileFormat_t *file)
 extern "C" void AnimExtnFreeFile(AnimFileFormat_t *file)
 {
     if ((file->flags & 0x200) && file->motion[0])
-        fn_801D2BD0(file->motion[0]);
+        MemFree(file->motion[0]);
 }
 
 extern "C" void AnimExtnReadMotion(AnimFileFormat_t *file, int a, unsigned char *destination, unsigned int source, unsigned int size, int group)

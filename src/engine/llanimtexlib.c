@@ -3,7 +3,7 @@
    their grid. */
 
 #include "engine/animTexLib.h"
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 
 void _LLAnimTexBuildTexCoords(AnimTex_t *texture)
 {
@@ -15,7 +15,7 @@ void _LLAnimTexBuildTexCoords(AnimTex_t *texture)
         return;
     }
     if (gx->mFrames == 0)
-        gx->mFrames = fn_801D2B7C(texture->mFrameCount * sizeof(LLAnimTexFrame_t), 0, 0);
+        gx->mFrames = MemAllocMem(texture->mFrameCount * sizeof(LLAnimTexFrame_t), 0, 0);
     for (i = 0; i < texture->mFrameCount; i++) {
         unsigned short row = i / texture->mColumns;
         unsigned short column = i % texture->mColumns;
@@ -59,7 +59,7 @@ void LLAnimTexAllocTexCoords(AnimTex_t *texture)
 {
     if (texture->mAnimated) {
         LLAnimTexGX_t *gx = &texture->mGX;
-        gx->mFrames = fn_801D2B7C(texture->mFrameCount * sizeof(LLAnimTexFrame_t), 0, 0);
+        gx->mFrames = MemAllocMem(texture->mFrameCount * sizeof(LLAnimTexFrame_t), 0, 0);
     }
 }
 
@@ -68,7 +68,7 @@ void LLAnimTexUnbindTexture(AnimTex_t *texture)
     LLAnimTexGX_t *gx = &texture->mGX;
 
     if (texture->mAnimated)
-        fn_801D2BD0(gx->mFrames);
+        MemFree(gx->mFrames);
 }
 
 void LLAnimTexLibInit(void *p, AnimTexConfig_t *config)

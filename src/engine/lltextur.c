@@ -4,7 +4,7 @@
    from the data cache. */
 
 #include <dolphin/os/OSCache.h>
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 #include "engine/tmlib.h"
 
 /* Pad the image on the right and bottom while preserving the copied rows. */
@@ -46,9 +46,9 @@ void LLTexPadToPow2(Texture_t *pTex)
         break;
     }
     imageSize = (pTex->mWidth * pTex->mHeight * bpp) >> 3;
-    pImage = fn_801D2BB0(_Tex_ImageHeap, imageSize, 4, 0);
+    pImage = MemHAllocMem(_Tex_ImageHeap, imageSize, 4, 0);
     memcpy(pImage, pTex->mpImage, imageSize);
-    fn_801D2BD0(pTex->mpImage);
+    MemFree(pTex->mpImage);
     pTex->mpImage = pImage;
     for (width = 1; width < pTex->mWidth; width <<= 1) {
     }
@@ -57,12 +57,12 @@ void LLTexPadToPow2(Texture_t *pTex)
     srcPitch = (pTex->mWidth * bpp) / 8;
     dstPitch = width * bpp / 8;
     paddedSize = height * dstPitch;
-    pDst = fn_801D2BB0(_Tex_ImageHeap, paddedSize, 0, 0);
+    pDst = MemHAllocMem(_Tex_ImageHeap, paddedSize, 0, 0);
     MemFill(pDst, paddedSize, 0, 1);
     for (y = 0; y < pTex->mHeight; y++) {
         memcpy(pDst + y * dstPitch, pTex->mpImage + y * srcPitch, srcPitch);
     }
-    fn_801D2BD0(pTex->mpImage);
+    MemFree(pTex->mpImage);
     pTex->mpImage = pDst;
     pTex->mWidth = width;
     pTex->mHeight = height;

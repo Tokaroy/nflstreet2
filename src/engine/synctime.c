@@ -13,7 +13,7 @@
 #include "engine/llmatrix.h"
 #include "engine/vec.h"
 #include "engine/rand.h"
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 #include "game/SyncStateRegister.h"
 #include "game/Object_80235588.h"
 #include "engine/list.h"
@@ -185,7 +185,7 @@ void SyncTimeCounterShutdown(void)
 
 SyncTimeCounter_t *SyncTimeNewCounter(int a, int b)
 {
-    SyncTimeCounter_t *p = fn_801D2B7C(sizeof(SyncTimeCounter_t), 0, 0);
+    SyncTimeCounter_t *p = MemAllocMem(sizeof(SyncTimeCounter_t), 0, 0);
 
     memset(p, 0, sizeof(SyncTimeCounter_t));
     SyncTimeCounterSetMode(p, a);
@@ -195,7 +195,7 @@ SyncTimeCounter_t *SyncTimeNewCounter(int a, int b)
 
 void SyncTimeDelCounter(SyncTimeCounter_t *p)
 {
-    fn_801D2BD0(p);
+    MemFree(p);
 }
 
 void SyncTimeCounterSetMode(SyncTimeCounter_t *p, int value)

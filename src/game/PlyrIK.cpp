@@ -109,11 +109,11 @@ extern "C" void PlyrIKInit(void *pRes, unsigned int index, unsigned int count)
     unsigned int i;
 
     _PlyrIK_bInitialized = 1;
-    _PlyrIK_pPool = (PlyrIKPool_t *)fn_801D2B7C(sizeof(PlyrIKPool_t), 0, 0);
+    _PlyrIK_pPool = (PlyrIKPool_t *)MemAllocMem(sizeof(PlyrIKPool_t), 0, 0);
     memset(_PlyrIK_pPool, 0, sizeof(PlyrIKPool_t));
     _PlyrIK_pPool->mCount = 3;
     size = ResGetSize(pRes, index);
-    _PlyrIK_pLimits = (PlyrIKLimit_t *)fn_801D2B7C(size * count, 0, 0);
+    _PlyrIK_pLimits = (PlyrIKLimit_t *)MemAllocMem(size * count, 0, 0);
     pItems = _PlyrIK_pLimits;
     _PlyrIK_iLimitsPerSet = size / sizeof(PlyrIKLimit_t);
     for (i = 0; i < count; i++) {
@@ -129,10 +129,10 @@ extern "C" void PlyrIKShutdown(void)
     unsigned int i;
 
     for (i = 0; i < count; i++) {
-        fn_801D2BD0(_PlyrIK_pPool->mpUnknown4[i]);
+        MemFree(_PlyrIK_pPool->mpUnknown4[i]);
     }
-    fn_801D2BD0(_PlyrIK_pPool);
-    fn_801D2BD0(_PlyrIK_pLimits);
+    MemFree(_PlyrIK_pPool);
+    MemFree(_PlyrIK_pLimits);
     _PlyrIK_bInitialized = 0;
 }
 

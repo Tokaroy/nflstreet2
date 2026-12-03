@@ -4,7 +4,7 @@
 #include "engine/Resource.h"
 #include "engine/GCmp.h"
 #include "engine/system.h"
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 
 extern int FileSeek(int handle, int offset, unsigned int whence);
 extern int FileWriteCallback(int handle, void *pBuffer, int size, void (*pCallback)(int, int, int));
@@ -75,7 +75,7 @@ int ResWriteResourceIgnoreCompression(ResFile_t *pWrite, char *pName, void *pDat
                 size = dst.mSize;
             } else {
                 pWrite->pBlocks[index].mOffsetOrCodec = 0;
-                fn_801D2BD0(dst.mpData);
+                MemFree(dst.mpData);
                 dst.mpData = 0;
             }
         } else if (compressedSize < size) {
@@ -112,12 +112,12 @@ int ResWriteResourceIgnoreCompression(ResFile_t *pWrite, char *pName, void *pDat
     }
     pWrite->mNumWritten++;
     if (pName != 0 && pWrite->pSlots != 0) {
-        pWrite->pSlots[index] = fn_801D2BB0(1, strlen(pName) + 1, 0, 0);
+        pWrite->pSlots[index] = MemHAllocMem(1, strlen(pName) + 1, 0, 0);
         strcpy(pWrite->pSlots[index], pName);
     }
 done:
     if (dst.mpData != 0) {
-        fn_801D2BD0(dst.mpData);
+        MemFree(dst.mpData);
     }
     SysExitCriticalSectionFunc(&_Res_sResourceLock);
     SysSetLastErrorFunc(err);

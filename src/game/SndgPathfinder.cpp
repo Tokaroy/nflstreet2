@@ -20,7 +20,7 @@
 #include "game/PlayBookGetPlay.h"
 #include "game/GameModeType.h"
 #include "engine/dslist.h"
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 #include "game/ResOpenDevice.h"
 #include "game/ResLoad.h"
 #include "game/fn_801F40F4.h"
@@ -547,7 +547,7 @@ void *DSNextListNode(void *pool, void *item);
 int DSSearchList(void *pool, int a, int key, void *pResult, int (*match)(SndgPathCallbackKey_t *, int, SndgPathCallbackKey_t **));
 void GlibVsync(int a);
 int MathArcTan2(float y, float x);
-unsigned int fn_801D27F4(int a);
+unsigned int MemGetLargestFree(int a);
 int MemFill(void *p, int size, int value, int align);
 int ResGetSize(void *a, int b);
 void ResSetFlags(void *pData, int a);
@@ -1053,7 +1053,7 @@ static const SndgAmbLevelObj_t _SndgAmb_aLevelObjects[12][9] = {
 
 #define ALLOC_LIST(list, Type, slot)                                                      \
     if (_SndgAmb_pState->mCounts[slot] != 0) {                                               \
-        _SndgAmb_pState->list = (Type **)fn_801D2B7C(_SndgAmb_pState->mCounts[slot] * 4, 0, 0); \
+        _SndgAmb_pState->list = (Type **)MemAllocMem(_SndgAmb_pState->mCounts[slot] * 4, 0, 0); \
         memset(_SndgAmb_pState->list, 0, _SndgAmb_pState->mCounts[slot] * 4);                   \
     }
 
@@ -1090,7 +1090,7 @@ extern "C" void SndgAmbAllocObjects(void)
                 delete s;                                   \
             }                                               \
         }                                                   \
-        fn_801D2BD0(_SndgAmb_pState->list);                    \
+        MemFree(_SndgAmb_pState->list);                    \
         _SndgAmb_pState->list = 0;                             \
     }
 
@@ -1569,7 +1569,7 @@ extern "C" int SndgAmbIsActive(void)
 extern "C" void SndgAmbInit(void)
 {
     if (SndEnabled()) {
-        _SndgAmb_pState = (SndgAmbState_t *)fn_801D2B7C(sizeof(SndgAmbState_t), 0, 0);
+        _SndgAmb_pState = (SndgAmbState_t *)MemAllocMem(sizeof(SndgAmbState_t), 0, 0);
         memset(_SndgAmb_pState, 0, sizeof(SndgAmbState_t));
         _SndgAmb_pState->mpUnknown0 = (void *)-1;
         _SndgAmb_pState->mpUnknown4 = (void *)-1;
@@ -1599,7 +1599,7 @@ extern "C" void SndgAmbShutdown(void)
         ResClose(_SndgAmb_pState->mpUnknown0);
         ResClose(_SndgAmb_pState->mpUnknown4);
         ResClose(_SndgAmb_pState->mpUnknown10);
-        fn_801D2BD0(_SndgAmb_pState);
+        MemFree(_SndgAmb_pState);
         _SndgAmb_pState = 0;
     }
 }
@@ -1845,7 +1845,7 @@ extern "C" void SndgLoadQueueRemove(void *item)
 extern "C" void SndgLoadQueueStart(SndgLoadRequest_t *pNode)
 {
     if (_Sndg_sState.m1C != 0) {
-        if (ResGetSize(pNode->m4, pNode->m8) < fn_801D27F4(1)) {
+        if (ResGetSize(pNode->m4, pNode->m8) < MemGetLargestFree(1)) {
             int *pSlot;
             SndgResource_t *pEntry;
 
@@ -1921,8 +1921,8 @@ extern "C" void SndgInit(SndgConfig_t *pInit)
     _Sndg_sState.mC = pInit->m8;
     _Sndg_sState.m10 = pInit->m10;
     _Sndg_sState.m14 = pInit->m14;
-    _Sndg_sState.m24 = (int *)fn_801D2B7C(pInit->m0 * 4, 0, 0);
-    _Sndg_sState.m28 = (int *)fn_801D2B7C(pInit->m4 * 4, 0, 0);
+    _Sndg_sState.m24 = (int *)MemAllocMem(pInit->m0 * 4, 0, 0);
+    _Sndg_sState.m28 = (int *)MemAllocMem(pInit->m4 * 4, 0, 0);
     MemFill(_Sndg_sState.m24, pInit->m0 * 4, 0, 4);
     MemFill(_Sndg_sState.m28, pInit->m4 * 4, 0, 4);
     SndgLoadQueueCreate();
@@ -1968,8 +1968,8 @@ extern "C" void SndgShutdown(void)
         }
         SndUnloadAll();
         SndgLoadQueueDestroy();
-        fn_801D2BD0(_Sndg_sState.m24);
-        fn_801D2BD0(_Sndg_sState.m28);
+        MemFree(_Sndg_sState.m24);
+        MemFree(_Sndg_sState.m28);
         _Sndg_sState.m24 = 0;
         _Sndg_sState.m28 = 0;
         _Sndg_sState.m20 = 0;
@@ -2000,7 +2000,7 @@ extern "C" int SndgRequestBank(unsigned int index, int a, SndgBankLoadedFn cb)
     pSlot = &_Sndg_sState.m24[index];
     queue = 0;
     result = 0;
-    canQueue = ResGetSize(pEntry->m8, a) < fn_801D27F4(1);
+    canQueue = ResGetSize(pEntry->m8, a) < MemGetLargestFree(1);
     if (*pSlot != 0) {
         if (ResIsLoaded(pEntry->m8, a)) {
             result = 1;

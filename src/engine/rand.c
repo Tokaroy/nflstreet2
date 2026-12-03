@@ -2,7 +2,7 @@
 
 #include <dolphin/os.h>
 #include "engine/rand.h"
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 
 typedef struct RandStream_t {
     int mType;
@@ -40,7 +40,7 @@ static void _MathRandResetSubtractive(void *pHandle, int seed);
 
 static void *_MathRandInitFastLinear(int seed)
 {
-    RandFast_t *pStream = fn_801D2B7C(sizeof(RandFast_t), 0, 0);
+    RandFast_t *pStream = MemAllocMem(sizeof(RandFast_t), 0, 0);
 
     if (pStream) {
         _MathRandResetFastLinear(pStream, seed);
@@ -84,7 +84,7 @@ static float _MathRandFastLinear(void *pHandle)
 
 static void *_MathRandInitSlowLinear(int seed)
 {
-    RandSlow_t *pStream = fn_801D2B7C(sizeof(RandSlow_t), 0, 0);
+    RandSlow_t *pStream = MemAllocMem(sizeof(RandSlow_t), 0, 0);
 
     if (pStream) {
         _MathRandResetSlowLinear(pStream, seed);
@@ -153,7 +153,7 @@ static float _MathRandSlowLinear(void *pHandle)
 
 static void *_MathRandInitSubtractive(int seed)
 {
-    RandSub_t *pStream = fn_801D2B7C(sizeof(RandSub_t), 0, 0);
+    RandSub_t *pStream = MemAllocMem(sizeof(RandSub_t), 0, 0);
 
     if (pStream) {
         _MathRandResetSubtractive(pStream, seed);
@@ -267,7 +267,7 @@ int MathGetRandomStreamSize(void *pHandle)
 
 int MathDelRandomStream(void *pStream)
 {
-    return fn_801D2BD0(pStream);
+    return MemFree(pStream);
 }
 
 float MathGetRandom(void *pHandle)

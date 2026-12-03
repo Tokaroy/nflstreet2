@@ -14,7 +14,7 @@
 #include "engine/llmatrix.h"
 #include "engine/cu_8021A438.h"
 #include "engine/viewport.h"
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 #include "game/ResOpenDevice.h"
 
 /* UI image and colour nodes: the node type of UI Studio screens that draws a

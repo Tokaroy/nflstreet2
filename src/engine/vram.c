@@ -4,7 +4,7 @@
  */
 #include "engine/vram.h"
 #include "engine/SysSetLastErrorFunc.h"
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 
 /* 28-byte pool entry; only the byte at +8 is written here. */
 typedef struct VramBlock_t {
@@ -30,7 +30,7 @@ int VramInit(VramInitBlock_t *pDesc)
     if (_Vram_ModuleActive == 0) {
         _Vram_MaxBlocks = pDesc->mUnknown0;
         _Vram_NextHandle = err;
-        _Vram_Blocks = fn_801D2BB0(1, _Vram_MaxBlocks * sizeof(VramBlock_t), 0, 0);
+        _Vram_Blocks = MemHAllocMem(1, _Vram_MaxBlocks * sizeof(VramBlock_t), 0, 0);
         if (_Vram_Blocks == 0) {
             err = SysGetLastError();
         } else {
@@ -53,7 +53,7 @@ int VramShutdown(void)
     if (_Vram_ModuleActive) {
         _Vram_NextHandle = -1;
         _Vram_MaxBlocks = 0;
-        fn_801D2BD0(_Vram_Blocks);
+        MemFree(_Vram_Blocks);
         _Vram_ModuleActive = 0;
         _Vram_Blocks = 0;
     } else {

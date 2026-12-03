@@ -37,7 +37,7 @@ extern "C" void TimedSlotsInit(unsigned char count)
     int i;
 
     gTimedSlots.mCount = count;
-    gTimedSlots.mpRecords = (TimedSlot_t *)fn_801D2B7C(count * sizeof(TimedSlot_t), 0, 0);
+    gTimedSlots.mpRecords = (TimedSlot_t *)MemAllocMem(count * sizeof(TimedSlot_t), 0, 0);
     for (i = 0; i < count; i++) {
         pRecord = &gTimedSlots.mpRecords[i];
         memset(pRecord, 0, sizeof(pRecord->mUnknown0));
@@ -48,7 +48,7 @@ extern "C" void TimedSlotsInit(unsigned char count)
 
 extern "C" void TimedSlotsShutdown(void)
 {
-    fn_801D2BD0(gTimedSlots.mpRecords);
+    MemFree(gTimedSlots.mpRecords);
     gTimedSlots.mpRecords = 0;
     gTimedSlots.mCount = 0;
 }

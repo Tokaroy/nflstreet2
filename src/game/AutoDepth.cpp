@@ -5,7 +5,7 @@
 #include "game/SyncRandGetRange.h"
 #include "game/AutoDepth.h"
 #include "game/Object_8008044C.h"
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 
 extern "C" {
 int MiniGameGetType(void);
@@ -169,7 +169,7 @@ void AutoDepthBuild(int value, int *list, AutoDepthPlayer_t **pRecords)
     int i = 0;
     while (list[i] != 32767) i++;
     _AutoDepth_iCount = i;
-    *records = (AutoDepthPlayer_t *)fn_801D2B7C(i * sizeof(AutoDepthPlayer_t), 0, 0);
+    *records = (AutoDepthPlayer_t *)MemAllocMem(i * sizeof(AutoDepthPlayer_t), 0, 0);
     for (i = 0; i < _AutoDepth_iCount; i++) {
         PlayerDbSeekId(&second, list[i], 0);
         (*records)[i].id = list[i];
@@ -191,7 +191,7 @@ void AutoDepthFree(AutoDepthPlayer_t **pRecords)
     } else {
         records = pRecords;
     }
-    fn_801D2BD0(*records);
+    MemFree(*records);
     *records = 0;
 }
 

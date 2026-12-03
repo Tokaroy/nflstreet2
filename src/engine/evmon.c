@@ -13,7 +13,7 @@
 #include "engine/llmatrix.h"
 #include "engine/vec.h"
 #include "engine/rand.h"
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 #include "game/SyncStateRegister.h"
 #include "game/Object_80235588.h"
 #include "engine/list.h"
@@ -50,14 +50,14 @@ void EvMonInit(int count)
 {
     _EvMon_Table.mCount = 0;
     _EvMon_Table.mCapacity = count;
-    _EvMon_Table.mppMonitors = fn_801D2B7C(count * 4, 0, 0);
+    _EvMon_Table.mppMonitors = MemAllocMem(count * 4, 0, 0);
     MemFill((char *)_EvMon_Table.mppMonitors, count * 4, 0, 4);
     _EvMon_bInit = 1;
 }
 
 void EvMonShutdown(void)
 {
-    fn_801D2BD0(_EvMon_Table.mppMonitors);
+    MemFree(_EvMon_Table.mppMonitors);
     _EvMon_bInit = 0;
 }
 
@@ -80,7 +80,7 @@ int EvMonAlloc(const EvMonDesc_t *pDesc)
 {
     int index = _EvMon_Table.mCount;
     int size = pDesc->mNumRecords * pDesc->mRecordSize + 16 + pDesc->mNumListeners * 4;
-    _EvMon_Table.mppMonitors[index] = fn_801D2B7C(size, 0, 0);
+    _EvMon_Table.mppMonitors[index] = MemAllocMem(size, 0, 0);
     memset(_EvMon_Table.mppMonitors[index], 0, size);
     EvMonInitHeader(_EvMon_Table.mppMonitors[index], pDesc);
     _EvMon_Table.mCount++;
@@ -89,7 +89,7 @@ int EvMonAlloc(const EvMonDesc_t *pDesc)
 
 void EvMonFree(int index)
 {
-    fn_801D2BD0(_EvMon_Table.mppMonitors[index]);
+    MemFree(_EvMon_Table.mppMonitors[index]);
     _EvMon_Table.mppMonitors[index] = 0;
 }
 

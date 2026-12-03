@@ -6,7 +6,7 @@
  */
 #include "engine/dbutil.h"
 #include "engine/rand.h"
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 
 static void *_DbUtil_pRandomStream = 0;
 static int _DbUtil_iHeap = 0;
@@ -40,14 +40,14 @@ void *DbUtilAlloc(int size, int bUseHeap)
     void *p;
 
     if (bUseHeap != 0) {
-        p = fn_801D2BB0(_DbUtil_iHeap, size, 0, 0);
+        p = MemHAllocMem(_DbUtil_iHeap, size, 0, 0);
     } else {
-        p = fn_801D2B7C(size, 0, 0);
+        p = MemAllocMem(size, 0, 0);
     }
     return p;
 }
 
 void DbUtilFree(void *p)
 {
-    fn_801D2BD0(p);
+    MemFree(p);
 }

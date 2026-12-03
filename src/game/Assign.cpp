@@ -35,7 +35,7 @@
 #include "game/PlayBookGetPlay.h"
 #include "game/ScrmGetBallSpot.h"
 #include "game/ScrmGetTeamPlayerCount.h"
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 #include "game/Vec3Magnitude.h"
 #include "game/Vec2Add.h"
 #include "game/Vec2Distance.h"
@@ -3978,7 +3978,7 @@ extern "C" void PlyrStateQueueEnterHead(int a, State_80039F5C *pQueue, PlyrInfo_
 extern "C" void PlyrStateQueueInit(int count) {
     if (_Assign_apStateQueues == 0) {
         _Assign_iNumStateQueues = count;
-        _Assign_apStateQueues = (PlyrStateQueueInfo_t **)fn_801D2B7C(count * 4, 0, 0);
+        _Assign_apStateQueues = (PlyrStateQueueInfo_t **)MemAllocMem(count * 4, 0, 0);
         for (int i = 0; i < count; i++) {
             _Assign_apStateQueues[i] = 0;
         }
@@ -3987,7 +3987,7 @@ extern "C" void PlyrStateQueueInit(int count) {
 
 extern "C" void PlyrStateQueueShutdown() {
     if (_Assign_apStateQueues != 0) {
-        fn_801D2BD0(_Assign_apStateQueues);
+        MemFree(_Assign_apStateQueues);
         _Assign_apStateQueues = 0;
     }
 }
@@ -4422,7 +4422,7 @@ extern "C" int AssignInputSyncCompare(void *p, void *q) {
 extern "C" int AssignInputSyncFree(void *p, int value) {
     AssignInputSync_t *pRecord = (AssignInputSync_t *)p;
 
-    fn_801D2BD0(pRecord->mpEntries);
+    MemFree(pRecord->mpEntries);
     pRecord->mpEntries = 0;
     return 0;
 }
@@ -4430,7 +4430,7 @@ extern "C" int AssignInputSyncFree(void *p, int value) {
 extern "C" int AssignInputSyncAlloc(void *p, int value) {
     AssignInputSync_t *pRecord = (AssignInputSync_t *)p;
 
-    pRecord->mpEntries = (AssignInputSyncEntry_t *)fn_801D2B7C(pRecord->mCount * 116, 0, 0);
+    pRecord->mpEntries = (AssignInputSyncEntry_t *)MemAllocMem(pRecord->mCount * 116, 0, 0);
     memset(pRecord->mpEntries, 0, pRecord->mCount * 116);
     for (int i = 0; i < pRecord->mCount; i++) {
         pRecord->mpEntries[i].mpUnknown0 = gPadStateConfigs[0];
@@ -23906,13 +23906,13 @@ void AssignPursueAlloc(AssignPursueTable_t *pLookup)
 {
     short count = pLookup->mUnknown16;
 
-    pLookup->mpUnknown0 = (unsigned char *)fn_801D2B7C(count, 0, 0);
+    pLookup->mpUnknown0 = (unsigned char *)MemAllocMem(count, 0, 0);
     memset(pLookup->mpUnknown0, 0, count);
-    pLookup->mpUnknown4 = (unsigned char *)fn_801D2B7C(count, 0, 0);
+    pLookup->mpUnknown4 = (unsigned char *)MemAllocMem(count, 0, 0);
     memset(pLookup->mpUnknown4, 0, count);
-    pLookup->mpUnknown8 = (AssignPursueDist_t *)fn_801D2B7C(pLookup->mUnknown16 * sizeof(AssignPursueDist_t), 0, 0);
+    pLookup->mpUnknown8 = (AssignPursueDist_t *)MemAllocMem(pLookup->mUnknown16 * sizeof(AssignPursueDist_t), 0, 0);
     memset(pLookup->mpUnknown8, 0, pLookup->mUnknown16 * sizeof(AssignPursueDist_t));
-    pLookup->mpUnknown12 = (int *)fn_801D2B7C(pLookup->mUnknown16 * sizeof(int), 0, 0);
+    pLookup->mpUnknown12 = (int *)MemAllocMem(pLookup->mUnknown16 * sizeof(int), 0, 0);
     memset(pLookup->mpUnknown12, 0, pLookup->mUnknown16 * sizeof(int));
 }
 }
@@ -23930,13 +23930,13 @@ int AssignPursueSyncFree(void *p, int value)
 {
     AssignPursueTable_t *pLookup = (AssignPursueTable_t *)p;
 
-    fn_801D2BD0(pLookup->mpUnknown0);
+    MemFree(pLookup->mpUnknown0);
     pLookup->mpUnknown0 = 0;
-    fn_801D2BD0(pLookup->mpUnknown4);
+    MemFree(pLookup->mpUnknown4);
     pLookup->mpUnknown4 = 0;
-    fn_801D2BD0(pLookup->mpUnknown8);
+    MemFree(pLookup->mpUnknown8);
     pLookup->mpUnknown8 = 0;
-    fn_801D2BD0(pLookup->mpUnknown12);
+    MemFree(pLookup->mpUnknown12);
     pLookup->mpUnknown12 = 0;
     return 0;
 }

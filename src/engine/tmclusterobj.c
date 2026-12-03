@@ -4,7 +4,7 @@
 #include <dolphin/os/OSCache.h>
 #include <dolphin/mtx.h>
 #include "engine/tmlib.h"
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 #include "engine/llquat.h"
 
 extern void _MathSinCos16(int angle, void *pTable, float *pSin, float *pCos);
@@ -21,7 +21,7 @@ static int _TMClusterObj_iCurMatrix;
 
 void TMClusterObjInit(int maxMatrices, int numBuffers)
 {
-    Mtx *pBuffer = fn_801D2B7C(sizeof(Mtx) * maxMatrices * numBuffers, 0, 0);
+    Mtx *pBuffer = MemAllocMem(sizeof(Mtx) * maxMatrices * numBuffers, 0, 0);
 
     _TMClusterObj_pMatrixBuffer[0] = pBuffer;
     _TMClusterObj_pMatrixBuffer[1] = pBuffer;
@@ -34,7 +34,7 @@ void TMClusterObjInit(int maxMatrices, int numBuffers)
 
 void TMClusterObjShutdown(void)
 {
-    fn_801D2BD0(_TMClusterObj_pMatrixBuffer[0]);
+    MemFree(_TMClusterObj_pMatrixBuffer[0]);
 }
 
 void TMClusterObjInitObj(TMClusterObj_t *pObj)

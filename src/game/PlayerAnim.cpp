@@ -228,7 +228,7 @@ extern "C" void PlayerAnimPreloadAlloc(void)
         size+=amount+512;
     }
     ResClose(archive);
-    _PlayerAnim_pPreloadBuffer=fn_801D2BB0(1,size,2,0);
+    _PlayerAnim_pPreloadBuffer=MemHAllocMem(1,size,2,0);
 }
 
 extern "C" void PlayerAnimPreloadFiles(void)
@@ -240,7 +240,7 @@ extern "C" void PlayerAnimPreloadFiles(void)
     AnimSetUserOpcodeCallbacks(PlayerAnimUserOpcodeCallback,PlayerAnimSkipOpcodeCallback);
     AnimFileSetCustomRelocateFunc(AnimExtnRelocateFile);AnimFileSetFreeFunc(AnimExtnFreeFile);
     AnimFileStart(&_PlayerAnim_sInGameFileConfig);ResSync(0);
-    if(_PlayerAnim_pPreloadBuffer) {fn_801D2BD0(_PlayerAnim_pPreloadBuffer);_PlayerAnim_pPreloadBuffer=0;}
+    if(_PlayerAnim_pPreloadBuffer) {MemFree(_PlayerAnim_pPreloadBuffer);_PlayerAnim_pPreloadBuffer=0;}
     for(int i=0;_PlayerAnim_aResidentFiles[i].mId!=-1;++i)
         _PlayerAnim_aResidentFiles[i].mHandle=AnimFileLoadAllocated(_PlayerAnim_aResidentFiles[i].mId,1,2,_PlayerAnim_aResidentFiles[i].mUnknown7);
     AnimFileStop();AnimSequencerShutdown();AnimShutdown();FlowModuleStop(&gAnimData,0);

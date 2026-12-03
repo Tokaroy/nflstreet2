@@ -1,7 +1,7 @@
 /* Bubble sort algorithm registered with the sorting front end as sort type 0. */
 
 #include "engine/sort.h"
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 
 static void _BubbleSwapEl(void *pA, void *pB, void *pTemp, int size);
 
@@ -18,7 +18,7 @@ static void _SortBubbleSort(void *pBase, unsigned int count, int size, int (*pCo
     int reverse;
 
     if (pSwap == 0 && size != 4) {
-        pBuffer = fn_801D2BB0(1, size, 0, 0);
+        pBuffer = MemHAllocMem(1, size, 0, 0);
     }
     reverse = flags & 1;
     limit = count;
@@ -47,7 +47,7 @@ static void _SortBubbleSort(void *pBase, unsigned int count, int size, int (*pCo
         limit--;
     }
     if (pBuffer) {
-        fn_801D2BD0(pBuffer);
+        MemFree(pBuffer);
     }
 }
 

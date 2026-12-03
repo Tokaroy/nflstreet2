@@ -23,7 +23,7 @@
 #include "engine/viewport.h"
 #include "engine/sound.h"
 #include "engine/texture.h"
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 #include "game/ResOpenDevice.h"
 
 

@@ -30,7 +30,7 @@ void ArenaSetupShutdown(void);
 int MemInit(MemInitParams_t *pConfig);
 int MemShutdown(void);
 int MemInitHeap(MemPoolDesc_t *pArena);
-int fn_801D2570(int id);
+int MemShutdownHeap(int id);
 void MemSetDefaultHeap(int a);
 int SysInit(SysInitParams_t *pDesc);
 int SysShutdown(void);
@@ -84,10 +84,10 @@ int Sys::Shutdown()
 {
     SysShutdown();
     if (MemPoolGetDesc(8)->mUnknown10 != 0) {
-        fn_801D2570(8);
+        MemShutdownHeap(8);
     }
-    fn_801D2570(2);
-    fn_801D2570(0x20);
+    MemShutdownHeap(2);
+    MemShutdownHeap(0x20);
     MemShutdown();
     ArenaSetupShutdown();
     DSShutdown();

@@ -1,6 +1,6 @@
 /* The engine memory manager: creates the game's heaps over the console arenas, allocates, resizes
    and frees blocks from size-ordered free trees, and keeps debug labels and sentinel hooks. */
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 #include "engine/Memory.h"
 #include "engine/llmemory.h"
 #include <string.h>
@@ -67,7 +67,7 @@ static void *_MemAllocInternal(int ident, unsigned int size, int flags, int offs
 void *MemHReallocMem(int ident, void *pAddr, int size, int flags, int offset);
 extern int SysGetSystemTime(void);
 int MemInitHeap(MemHeapDesc_t *pParams);
-extern int fn_801D2570(int ident);
+extern int MemShutdownHeap(int ident);
 
 static MemHeap_t *_FindHeapByIdent(int id)
 {
@@ -622,10 +622,10 @@ int MemInit(MemInitParams_t *pParams)
 int MemShutdown(void)
 {
     if (_Mem_heapCreatedByLib != 0) {
-        fn_801D2570(_Mem_heapCreatedByLib);
+        MemShutdownHeap(_Mem_heapCreatedByLib);
     }
     while (_Mem_pHeapList != 0) {
-        fn_801D2570(_Mem_pHeapList->mId);
+        MemShutdownHeap(_Mem_pHeapList->mId);
     }
     _Mem_pHeapList = 0;
     _Mem_pHeapDefault = 0;
@@ -664,7 +664,7 @@ int MemInitHeap(MemHeapDesc_t *pParams)
     }
     pParent = _FindHeapByIdent((int)pStart);
     if (pParent != 0) {
-        pStart = fn_801D2BB0(pParent->mId, size, 0, 0);
+        pStart = MemHAllocMem(pParent->mId, size, 0, 0);
         if (pStart == 0) {
             size = 0;
         }
@@ -679,7 +679,7 @@ int MemInitHeap(MemHeapDesc_t *pParams)
     misalign = (unsigned int)pStart & 15;
     if (misalign != 0 || size <= 0xFF) {
         if (pParent != 0 && pStart != 0) {
-            fn_801D2BD0(pStart);
+            MemFree(pStart);
         }
         return 0x10009;
     }
@@ -767,7 +767,7 @@ void *MemCustomHeap(int ident, int parentIdent, char *pStart, unsigned int size,
         dataSize = 1;
     }
     total = dataSize + sizeof(MemHeap_t);
-    pHeap = fn_801D2BB0(parentIdent, total, 0, 0);
+    pHeap = MemHAllocMem(parentIdent, total, 0, 0);
     if (pHeap == 0) {
         goto fail;
     }
@@ -788,7 +788,7 @@ fail:
     return 0;
 }
 
-int fn_801D2570(int ident)
+int MemShutdownHeap(int ident)
 {
     MemHeap_t **ppLink = &_Mem_pHeapList;
     MemHeap_t *pHeap;
@@ -813,12 +813,12 @@ int fn_801D2570(int ident)
             pStart = pHeap->mpStart;
             if (pHeap->mpFuncs != 0) {
                 pHeap->mpFuncs->mDestroy(pHeap + 1);
-                fn_801D2BD0(pHeap);
+                MemFree(pHeap);
             } else if (pHeap->mFill != 0x80) {
                 memset(pStart, pHeap->mFill, pHeap->mSize);
             }
             if (freeStart) {
-                fn_801D2BD0(pStart);
+                MemFree(pStart);
             }
             if (ownsMemory) {
                 MemFreeMemLL(pStart);
@@ -851,7 +851,7 @@ int MemHeapActive(int ident)
     return _FindHeapByIdent(ident) != 0;
 }
 
-int fn_801D2730(void)
+int MemFindUnusedHeap(void)
 {
     int ident;
     MemHeap_t *pHeap;
@@ -875,7 +875,7 @@ void MemSetDefaultHeap(int ident)
     _Mem_pHeapDefault = _FindHeapByIdent(ident);
 }
 
-int fn_801D27A0(void)
+int MemGetDefaultHeap(void)
 {
     MemHeap_t *pHeap = _Mem_pHeapDefault;
     int ident = 1;
@@ -897,7 +897,7 @@ char *MemGetHeapStart(int ident)
     return pStart;
 }
 
-unsigned int fn_801D27F4(int ident)
+unsigned int MemGetLargestFree(int ident)
 {
     unsigned int largest = 0;
     MemHeap_t *pHeap = _FindHeapByIdent(ident);
@@ -997,7 +997,7 @@ static void *_MemAllocInternal(int ident, unsigned int size, int flags, int offs
     if (pHeap->mNumUsed > pHeap->mMaxUsed) {
         pHeap->mMaxUsed = pHeap->mNumUsed;
     }
-    largest = fn_801D27F4(pHeap->mId);
+    largest = MemGetLargestFree(pHeap->mId);
     if (pHeap->mMinLargestFree > largest) {
         pHeap->mMinLargestFree = largest;
     }
@@ -1019,17 +1019,17 @@ static void *_MemAllocInternal(int ident, unsigned int size, int flags, int offs
     return pBlock + 1;
 }
 
-void *fn_801D2B7C(int size, int a, int b)
+void *MemAllocMem(int size, int flags, int offset)
 {
-    return _MemAllocInternal(0, size, a, b);
+    return _MemAllocInternal(0, size, flags, offset);
 }
 
-void *fn_801D2BB0(int a, int size, int ident, int flags)
+void *MemHAllocMem(int ident, int size, int flags, int offset)
 {
-    return _MemAllocInternal(a, size, ident, flags);
+    return _MemAllocInternal(ident, size, flags, offset);
 }
 
-int fn_801D2BD0(void *pAddr)
+int MemFree(void *pAddr)
 {
     MemHeap_t *pHeap = _FindHeapByAddr(pAddr);
     MemBlock_t *pBlock;
@@ -1161,12 +1161,12 @@ void *MemHReallocMem(int ident, void *pAddr, int size, int flags, int offset)
     if (avail - need < 0) {
         pNew = _MemAllocInternal(ident, size, flags, offset);
         if (pNew == 0) {
-            fn_801D2BD0(pAddr);
+            MemFree(pAddr);
             SysExitCriticalSectionFunc(&_Mem_Crit);
             return 0;
         }
         memcpy(pNew, pAddr, oldSize);
-        fn_801D2BD0(pAddr);
+        MemFree(pAddr);
         pAddr = pNew;
     } else {
         pHeap->mUsedBytes -= avail + pBlock->mOffset;
@@ -1247,7 +1247,7 @@ void MemCopy(void *pDst, void *pSrc, int size)
     }
 }
 
-void fn_801D3318(int ident, const char *pLabel)
+void MemSetGroupLabel(int ident, const char *pLabel)
 {
     MemHeap_t *pHeap;
     int i;
@@ -1267,7 +1267,7 @@ void fn_801D3318(int ident, const char *pLabel)
     }
 }
 
-void fn_801D339C(int ident)
+void MemPushGroupLabel(int ident)
 {
     MemHeap_t *pHeap;
 
@@ -1281,7 +1281,7 @@ void fn_801D339C(int ident)
     }
 }
 
-void fn_801D342C(int ident)
+void MemPopGroupLabel(int ident)
 {
     MemHeap_t *pHeap;
 

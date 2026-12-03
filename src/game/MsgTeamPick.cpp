@@ -21,7 +21,7 @@
 #include "game/StevTable.h"
 #include <string.h>
 #include <string.h>
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 #include "game/TDbCompilePerformOp.h"
 #include "game/SyncRandGetRange.h"
 
@@ -218,13 +218,13 @@ void MsgTeamPickBuildAutoDepth(void)
         break;
     }
     if (side != 2) {
-        int *list = (int *)fn_801D2B7C((_MsgTeamPick_iPoolCount + 1) * sizeof(int), 0, 0);
+        int *list = (int *)MemAllocMem((_MsgTeamPick_iPoolCount + 1) * sizeof(int), 0, 0);
         for (int i = 0; i < _MsgTeamPick_iPoolCount; i++) {
             list[n++] = _MsgTeamPick_pPool[i].mId;
         }
         list[n] = 0x7FFF;
         AutoDepthBuild(_MsgTeamPick_aiDepthValue[side], list, &_MsgTeamPick_pAutoDepth);
-        fn_801D2BD0(list);
+        MemFree(list);
     }
 }
 
@@ -562,7 +562,7 @@ int MsgTeamPickBuildTournamentPool(void)
     count = TournamentGetDraftPool0(others, 56);
     TournamentClose();
     _MsgTeamPick_iPoolCount = count + 8;
-    _MsgTeamPick_pPool = (TeamPickPlayer_t *)fn_801D2B7C(_MsgTeamPick_iPoolCount * sizeof(TeamPickPlayer_t), 0, 0);
+    _MsgTeamPick_pPool = (TeamPickPlayer_t *)MemAllocMem(_MsgTeamPick_iPoolCount * sizeof(TeamPickPlayer_t), 0, 0);
     n = 0;
     for (i = 0; i < 8; i++) {
         _MsgTeamPick_pPool[n].mId = ids[i];
@@ -652,7 +652,7 @@ void MsgTeamPickBuildPool(void)
     if (_MsgTeamPick_pTournamentRow) {
         MsgTeamPickBuildTournamentPool();
     } else {
-        _MsgTeamPick_pPool = (TeamPickPlayer_t *)fn_801D2B7C(_MsgTeamPick_iPoolCount * sizeof(TeamPickPlayer_t), 0, 0);
+        _MsgTeamPick_pPool = (TeamPickPlayer_t *)MemAllocMem(_MsgTeamPick_iPoolCount * sizeof(TeamPickPlayer_t), 0, 0);
         if (_MsgTeamPick_pEventRow) {
             n = MsgTeamPickAddEventPlayer();
         }
@@ -980,32 +980,32 @@ void MsgTeamPickAllocState(unsigned char count, unsigned char size)
 {
     unsigned char i;
 
-    _MsgTeamPick_pState = (TeamPickState_t *)fn_801D2B7C(sizeof(TeamPickState_t), 0, 0);
+    _MsgTeamPick_pState = (TeamPickState_t *)MemAllocMem(sizeof(TeamPickState_t), 0, 0);
     _MsgTeamPick_pState->mCount = count;
     _MsgTeamPick_pState->mSize = size;
     _MsgTeamPick_pState->mUnknown1B = 0;
-    _MsgTeamPick_pState->mpUnknown08 = (unsigned char *)fn_801D2B7C(count, 0, 0);
-    _MsgTeamPick_pState->mppLists = (int **)fn_801D2B7C(count * 4, 0, 0);
+    _MsgTeamPick_pState->mpUnknown08 = (unsigned char *)MemAllocMem(count, 0, 0);
+    _MsgTeamPick_pState->mppLists = (int **)MemAllocMem(count * 4, 0, 0);
     for (i = 0; i < count; i++) {
-        _MsgTeamPick_pState->mppLists[i] = (int *)fn_801D2B7C(size * 4, 0, 0);
+        _MsgTeamPick_pState->mppLists[i] = (int *)MemAllocMem(size * 4, 0, 0);
     }
-    _MsgTeamPick_pState->mpCounts = (unsigned char *)fn_801D2B7C(count, 0, 0);
+    _MsgTeamPick_pState->mpCounts = (unsigned char *)MemAllocMem(count, 0, 0);
 }
 
 void MsgTeamPickFreeState(void)
 {
     unsigned char i;
 
-    fn_801D2BD0(_MsgTeamPick_pState->mpCounts);
+    MemFree(_MsgTeamPick_pState->mpCounts);
     _MsgTeamPick_pState->mpCounts = 0;
     for (i = 0; i < _MsgTeamPick_pState->mCount; i++) {
-        fn_801D2BD0(_MsgTeamPick_pState->mppLists[i]);
+        MemFree(_MsgTeamPick_pState->mppLists[i]);
     }
-    fn_801D2BD0(_MsgTeamPick_pState->mppLists);
+    MemFree(_MsgTeamPick_pState->mppLists);
     _MsgTeamPick_pState->mppLists = 0;
-    fn_801D2BD0(_MsgTeamPick_pState->mpUnknown08);
+    MemFree(_MsgTeamPick_pState->mpUnknown08);
     _MsgTeamPick_pState->mpUnknown08 = 0;
-    fn_801D2BD0(_MsgTeamPick_pState);
+    MemFree(_MsgTeamPick_pState);
     _MsgTeamPick_pState = 0;
 }
 
@@ -1785,7 +1785,7 @@ int MsgTeamPickAutoSelect(int *pGroupDelta, int *pResult)
 {
     int count = 0;
     int allowedCount = 0;
-    int *pList = (int *)fn_801D2B7C((_MsgTeamPick_iPoolCount + 1) * 4, 0, 0);
+    int *pList = (int *)MemAllocMem((_MsgTeamPick_iPoolCount + 1) * 4, 0, 0);
     int allowed[16];
     int id;
     int category;
@@ -1806,7 +1806,7 @@ int MsgTeamPickAutoSelect(int *pGroupDelta, int *pResult)
     pList[count] = 0x7FFF;
 
     AutoDepthSelect(_MsgTeamPick_pAutoDepth, pList, allowed, &id, &category);
-    fn_801D2BD0(pList);
+    MemFree(pList);
 
     unsigned char group = _MsgTeamPick_pState->mUnknown17;
     pEntry = MsgTeamPickFindPlayer(id, &index);
@@ -1944,7 +1944,7 @@ void MsgTeamPickGetOpponentName(int index, char *pDest, int size)
 void MsgTeamPickFreePool(void)
 {
     if (_MsgTeamPick_pPool) {
-        fn_801D2BD0(_MsgTeamPick_pPool);
+        MemFree(_MsgTeamPick_pPool);
         _MsgTeamPick_pPool = 0;
     }
     MsgTeamPickFreeAutoDepth();

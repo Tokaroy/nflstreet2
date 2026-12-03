@@ -4,7 +4,7 @@
 
 #include "engine/dslist.h"
 #include <string.h>
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 #include "engine/Resource.h"
 #include "engine/sound.h"
 #include "engine/pathfinder.h"

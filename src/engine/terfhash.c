@@ -2,7 +2,7 @@
    parameter that gives every name in a table a distinct hash. */
 
 #include "engine/Resource.h"
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 
 extern unsigned int strlen(const char *s);
 
@@ -36,7 +36,7 @@ int ProcBuildHashTable(int type, unsigned int count, char **ppStrings, int *pHas
 
     switch (type) {
     case 1:
-        pParams = fn_801D2B7C(4, 0, 0);
+        pParams = MemAllocMem(4, 0, 0);
         *pParamSize = 4;
         *ppParams = pParams;
         for (*pParams = 10; *pParams <= 127; (*pParams)++) {

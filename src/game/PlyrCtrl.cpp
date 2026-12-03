@@ -22,7 +22,7 @@ extern "C" int _PlyrCtrlCreate(void *p, int value)
     PlyrCtrlState_t *pBlock = (PlyrCtrlState_t *)p;
     int i;
 
-    pBlock->mpEntries = (PlyrCtrlEntry_t *)fn_801D2B7C(pBlock->mCount * sizeof(PlyrCtrlEntry_t), 0, 0);
+    pBlock->mpEntries = (PlyrCtrlEntry_t *)MemAllocMem(pBlock->mCount * sizeof(PlyrCtrlEntry_t), 0, 0);
     for (i = 0; i < pBlock->mCount; i++) {
         pBlock->mpEntries[i].mUnknown0 = 0xFF;
         pBlock->mpEntries[i].mUnknown1 = 0xFF;
@@ -38,7 +38,7 @@ extern "C" int _PlyrCtrlDestroy(void *p, int value)
 {
     PlyrCtrlState_t *pBlock = (PlyrCtrlState_t *)p;
 
-    fn_801D2BD0(pBlock->mpEntries);
+    MemFree(pBlock->mpEntries);
     pBlock->mpEntries = 0;
     return 0;
 }

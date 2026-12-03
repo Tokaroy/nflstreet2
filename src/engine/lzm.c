@@ -1,6 +1,6 @@
 /* LZM1 resource compression: a sliding-window dictionary and byte/bit token streams. */
 #include "engine/GCmp.h"
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 
 /* Indexed red-black dictionary: node 0 is nil and node 0x10001 holds the root. */
 typedef struct LZMTreeNode_t {
@@ -24,7 +24,7 @@ LZMTreeNode_t *sInitTree(void)
 {
     LZMTreeNode_t *tree;
 
-    tree = fn_801D2BB0(1, 0x100020, 0, 0);
+    tree = MemHAllocMem(1, 0x100020, 0, 0);
     memset(tree, 0, 0x100020);
     tree[0x10001].mParent = 0;
     tree[0x10001].mRight = 1;
@@ -764,7 +764,7 @@ int _LZMCoProcess(GCmpBuffer_t *pSrc, GCmpBuffer_t *pDst, void *pState)
     } else {
         out[total++] = 0;
     }
-    fn_801D2BD0(tree);
+    MemFree(tree);
     pDst->mSize = total;
     pDst->mPos = total;
     return 1;

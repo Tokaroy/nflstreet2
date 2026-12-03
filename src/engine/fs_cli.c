@@ -7,7 +7,7 @@
 #include <dolphin/os/OSThread.h>
 #include <dolphin/dvd.h>
 #include <string.h>
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 #include "engine/ctype.h"
 
 typedef struct CdInfo_t {
@@ -68,7 +68,7 @@ int CDVD_init(int unused, int numFiles, int unused2, void (*pReadDone)(int))
     int size = numFiles * sizeof(DVDFileInfo);
     DVDFileInfo *pFiles;
 
-    pFiles = fn_801D2BB0(1, size, File_uMemFlags, 0);
+    pFiles = MemHAllocMem(1, size, File_uMemFlags, 0);
     MemFill(&Cdinfo, sizeof(CdInfo_t), 0, 4);
     Cdinfo.mpFiles = pFiles;
     MemFill(pFiles, size, 0, 4);

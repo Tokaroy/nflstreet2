@@ -10,7 +10,7 @@
 #include "game/GameOptions.h"
 #include "game/GameModeType.h"
 #include "game/CamAddCameraToViewport.h"
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 #include "engine/viewporttypes.h"
 #include "engine/uigcurve.h"
 
@@ -93,8 +93,8 @@ int GlibGetScreenLetterBoxWidth(void);
 int GlibRenderGetBin(int index);
 void GlibRenderSelectBin(int a);
 float MathTan(int a);
-void fn_801D339C(int a);
-void fn_801D342C(int a);
+void MemPushGroupLabel(int a);
+void MemPopGroupLabel(int a);
 int ObjNewType_(int a, int b, int c, void (*pA)(), void (*pB)());
 int ObjDelType(int a);
 int ObjNewList(int a, int b, int c, int d, int e, int f, int g, int h);
@@ -236,11 +236,11 @@ int UISGameLoadItem(int a, int b)
 {
     int result;
 
-    fn_801D339C(-1);
+    MemPushGroupLabel(-1);
     ResBankOpenFile(_UISGame_pCache, a);
     ResBankLoad(_UISGame_pCache, a, b, 0);
     result = ResBankGetData(_UISGame_pCache, a, b);
-    fn_801D342C(-1);
+    MemPopGroupLabel(-1);
     return result;
 }
 
@@ -500,7 +500,7 @@ void UISGameCreateMain(void)
     if (!FELoopIsMainFEActive()) {
         ScreenTransInit(_UISGame_pMainVpt, 0);
     }
-    gUISMainInfo = fn_801D2B7C(UISGetMemSize(12, 9, 160, 7, 640, 160), 0, 0);
+    gUISMainInfo = MemAllocMem(UISGetMemSize(12, 9, 160, 7, 640, 160), 0, 0);
     UISInit(gUISMainInfo, 12, 9, 160, 7, 640, 160, (unsigned int)(gFrameTimeScale * 16.666668f));
     UISGameSetCallbacks(gUISMainInfo);
     UISGameEnableDraw(gUISMainInfo);
@@ -534,7 +534,7 @@ void UISGameCreateSub(void)
     ObjSetListObjFunc(_UISGame_pSubObjList, 21, 0, UISGameDrawObj);
     VptSetObjectList(_UISGame_pSubVpt, _UISGame_pSubObjList, 0);
     _UISGame_pSubObj = ObjNewInList(_UISGame_pSubObjList, 21, 0, 0);
-    gUISSubInfo = fn_801D2B7C(UISGetMemSize(6, 9, 64, 1, 128, 128), 0, 0);
+    gUISSubInfo = MemAllocMem(UISGetMemSize(6, 9, 64, 1, 128, 128), 0, 0);
     UISInit(gUISSubInfo, 6, 9, 64, 1, 128, 128, (unsigned int)(gFrameTimeScale * 16.666668f));
     UISGameSetCallbacks(gUISSubInfo);
     UISGameEnableDraw(gUISSubInfo);
@@ -568,7 +568,7 @@ void UISGameCreateSub2(void)
     ObjSetListObjFunc(_UISGame_pSub2ObjList, 21, 0, UISGameDrawObj);
     VptSetObjectList(_UISGame_pSub2Vpt, _UISGame_pSub2ObjList, 0);
     _UISGame_pSub2Obj = ObjNewInList(_UISGame_pSub2ObjList, 21, 0, 0);
-    gUISSub2Info = fn_801D2B7C(UISGetMemSize(6, 9, 64, 1, 128, 128), 0, 0);
+    gUISSub2Info = MemAllocMem(UISGetMemSize(6, 9, 64, 1, 128, 128), 0, 0);
     UISInit(gUISSub2Info, 6, 9, 64, 1, 128, 128, (unsigned int)(gFrameTimeScale * 16.666668f));
     UISGameSetCallbacks(gUISSub2Info);
     UISGameEnableDraw(gUISSub2Info);
@@ -620,8 +620,8 @@ void UISGameInit(void)
     UISGameCreateMain();
     UISModelObjInit();
     if (FELoopIsMainFEActive() && !flag) {
-        fn_801D339C(-1);
-        fn_801D342C(-1);
+        MemPushGroupLabel(-1);
+        MemPopGroupLabel(-1);
     }
     result = UISGameLoadItem(14, 0);
     UISSetGlobalScript(gUISMainInfo, result);
@@ -670,7 +670,7 @@ void UISGameDestroyMain(void)
 {
     UISGameShutdownHook();
     UISShutdown(gUISMainInfo);
-    fn_801D2BD0(gUISMainInfo);
+    MemFree(gUISMainInfo);
     gUISMainInfo = 0;
     if (!FELoopIsMainFEActive()) {
         ScreenTransShutdown();
@@ -691,7 +691,7 @@ void UISGameDestroyMain(void)
 void UISGameDestroySub(void)
 {
     UISShutdown(gUISSubInfo);
-    fn_801D2BD0(gUISSubInfo);
+    MemFree(gUISSubInfo);
     gUISSubInfo = 0;
     ObjRemoveFromList(_UISGame_pSubObjList, _UISGame_pSubObj);
     VptTrashObject(_UISGame_pSubObj);
@@ -708,7 +708,7 @@ void UISGameDestroySub(void)
 void UISGameDestroySub2(void)
 {
     UISShutdown(gUISSub2Info);
-    fn_801D2BD0(gUISSub2Info);
+    MemFree(gUISSub2Info);
     gUISSub2Info = 0;
     ObjRemoveFromList(_UISGame_pSub2ObjList, _UISGame_pSub2Obj);
     VptTrashObject(_UISGame_pSub2Obj);

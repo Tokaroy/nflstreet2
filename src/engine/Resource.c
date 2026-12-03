@@ -3,7 +3,7 @@
 #include "engine/Resource.h"
 #include "engine/system.h"
 #include "engine/dslist.h"
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 
 /* Release-build form of the library assertion check: compiles to an empty statement. */
 #define RES_ASSERT(e) do { } while (0)
@@ -111,9 +111,9 @@ extern int FileHostCheckActive(void);
 extern int FileOpenFileDevice(const char *pName, int device);
 extern int FileClose(int handle);
 extern int FileReadCallback(int handle, void *pBuffer, int size, void (*pCallback)(int, int, int));
-void fn_801D3318(int ident, const char *pLabel);
-void fn_801D339C(int ident);
-void fn_801D342C(int ident);
+void MemSetGroupLabel(int ident, const char *pLabel);
+void MemPushGroupLabel(int ident);
+void MemPopGroupLabel(int ident);
 void MemGetGroupLabelByAddr(void *pAddr, char *pOut, int size);
 int strcmp(const char *pA, const char *pB);
 void *FileReadAsyncCyclic(int file, char *pBuffer, int size, int priority, void (*pDone)(int, int, void *), void *pArg,
@@ -222,10 +222,10 @@ static void _ResBlockLoadCompFileAsyncBlockCallback(int size, char *pData, int u
         _Res_sBlockOutput.mDone = 1;
         _Res_sBlockOutput.pData = pReq->pBuffer;
         MemGetGroupLabelByAddr(pReq->pBuffer, info, sizeof(info));
-        fn_801D339C(pReq->mHeap);
-        fn_801D3318(pReq->mHeap, info);
+        MemPushGroupLabel(pReq->mHeap);
+        MemSetGroupLabel(pReq->mHeap, info);
         _Res_pBlockDecompressor = GCmpBlockStart(pRes->pBlocks[index].mOffsetOrCodec, 1, &_Res_sBlockInput, &_Res_sBlockOutput);
-        fn_801D342C(pReq->mHeap);
+        MemPopGroupLabel(pReq->mHeap);
         _Res_pBlockRequest = pReq;
     }
     _Res_iBlockBytesRead += size;
@@ -301,7 +301,7 @@ static void _ResAsyncCallbackFunc(int result, int arg, void *pArg)
     }
     if (result < pReq->mDiskSize) {
         err = SysGetLastError();
-        fn_801D2BD0(pReq->pBuffer);
+        MemFree(pReq->pBuffer);
         pRes->pFlags[index] &= ~0x10;
     } else {
         if (pRes->pBlocks != 0 && pReq->mRaw == 0) {
@@ -316,14 +316,14 @@ static void _ResAsyncCallbackFunc(int result, int arg, void *pArg)
             memset((void *)&src, 0, 0x1C);
             memset((void *)&dst, 0, 0x1C);
             src.mSize = pReq->mDiskSize;
-            src.pData = fn_801D2BB0(1, src.mSize, 0, 0);
+            src.pData = MemHAllocMem(1, src.mSize, 0, 0);
             memcpy(src.pData, pReq->pBuffer, src.mSize);
             dst.mSize = pReq->mFullSize;
             dst.pData = pReq->pBuffer;
             GCmpSetLabel(_Res_szModuleID);
             GCmpDecompress(codec, &src, &dst);
             GCmpSetLabel(0);
-            fn_801D2BD0(src.pData);
+            MemFree(src.pData);
         }
         if (pReq->mNoStore == 0) {
             pRes->pAddrs[index] = (unsigned int)pReq->pBuffer;
@@ -340,7 +340,7 @@ static void _ResAsyncCallbackFunc(int result, int arg, void *pArg)
         pReq->mError = err;
         pReq->mDone = 1;
     } else {
-        fn_801D2BD0(pReq);
+        MemFree(pReq);
     }
     track.pRes = pRes;
     track.mIndex = index;
@@ -474,7 +474,7 @@ static int _ResLoadRes(ResFile_t *pRes, unsigned int index, unsigned int *pBuffe
                     memset(&src, 0, sizeof(src));
                     memset(&dst, 0, sizeof(dst));
                     src.mSize = compressedSize;
-                    pCompressed = fn_801D2BB0(1, src.mSize, _Res_uMemAllocFlags, 0);
+                    pCompressed = MemHAllocMem(1, src.mSize, _Res_uMemAllocFlags, 0);
                     src.pData = pCompressed;
                     src.mDone = 0;
                     dst.mSize = size;
@@ -498,7 +498,7 @@ static int _ResLoadRes(ResFile_t *pRes, unsigned int index, unsigned int *pBuffe
                         GCmpBlockProcess(pDecomp);
                     }
                     GCmpBlockStop(pDecomp);
-                    fn_801D2BD0(pCompressed);
+                    MemFree(pCompressed);
                 } else {
                     ResRequest_t request;
 
@@ -523,7 +523,7 @@ static int _ResLoadRes(ResFile_t *pRes, unsigned int index, unsigned int *pBuffe
                 memset(&src, 0, sizeof(src));
                 memset(&dst, 0, sizeof(dst));
                 src.mSize = compressedSize;
-                src.pData = fn_801D2BB0(1, src.mSize, _Res_uMemAllocFlags, 0);
+                src.pData = MemHAllocMem(1, src.mSize, _Res_uMemAllocFlags, 0);
                 dst.mSize = size;
                 dst.pData = (void *)*pBuffer;
                 if (FileReadCallback(file, src.pData, compressedSize, 0) < (int)compressedSize) {
@@ -543,10 +543,10 @@ static int _ResLoadRes(ResFile_t *pRes, unsigned int index, unsigned int *pBuffe
                 GCmpDecompress(codec, &src, &dst);
                 GCmpSetLabel(0);
                 if ((int)dst.mSize != (int)size) {
-                    fn_801D2BD0(src.pData);
+                    MemFree(src.pData);
                     return SysGetLastError();
                 }
-                fn_801D2BD0(src.pData);
+                MemFree(src.pData);
             }
             result = size;
         } else {
@@ -586,12 +586,12 @@ static int _ResLoadRes(ResFile_t *pRes, unsigned int index, unsigned int *pBuffe
             GCmpDecompress(codec, &src, &dst);
             GCmpSetLabel(0);
             if ((int)dst.mSize != (int)size) {
-                fn_801D2BD0(dst.pData);
+                MemFree(dst.pData);
                 return SysGetLastError();
             }
             if (address != *pBuffer) {
                 memcpy((void *)*pBuffer, dst.pData, dst.mSize);
-                fn_801D2BD0(dst.pData);
+                MemFree(dst.pData);
             } else {
                 *pBuffer = (unsigned int)dst.pData;
             }
@@ -622,12 +622,12 @@ static int _ResLoadRes(ResFile_t *pRes, unsigned int index, unsigned int *pBuffe
             } else {
                 flags = (_Res_uMemAllocFlags & ~2) | 4;
             }
-            src.pData = fn_801D2BB0(1, alignedSize, flags, 0);
+            src.pData = MemHAllocMem(1, alignedSize, flags, 0);
             AuxRamDownload(src.pData, pRes->mBaseOffset + _ResGetBlockOffset(pRes, index), alignedSize);
             src.mSize = compressedSize;
             src.mPos = 0;
             dst.mSize = size;
-            dst.pData = fn_801D2BB0(1, dst.mSize, _Res_uMemAllocFlags, 0);
+            dst.pData = MemHAllocMem(1, dst.mSize, _Res_uMemAllocFlags, 0);
             if (pRes->pName == 0) {
                 snprintf(label, sizeof(label), "RLR;%i;%i", index, pRes->mFile);
             } else {
@@ -637,25 +637,25 @@ static int _ResLoadRes(ResFile_t *pRes, unsigned int index, unsigned int *pBuffe
             GCmpSetLabel(label);
             GCmpDecompress(codec, &src, &dst);
             GCmpSetLabel(0);
-            fn_801D2BD0(src.pData);
+            MemFree(src.pData);
             if ((int)dst.mSize != (int)size) {
-                fn_801D2BD0(dst.pData);
+                MemFree(dst.pData);
                 return SysGetLastError();
             }
             if (address != *pBuffer) {
                 memcpy((void *)*pBuffer, dst.pData, dst.mSize);
-                fn_801D2BD0(dst.pData);
+                MemFree(dst.pData);
             } else {
                 *pBuffer = (unsigned int)dst.pData;
             }
         } else {
             unsigned int alignedSize = (size + 31) & ~31;
-            void *pData = fn_801D2BB0(1, alignedSize, _Res_uMemAllocFlags, 0);
+            void *pData = MemHAllocMem(1, alignedSize, _Res_uMemAllocFlags, 0);
 
             AuxRamDownload(pData, pRes->mBaseOffset + _ResGetBlockOffset(pRes, index), alignedSize);
             if (address != *pBuffer) {
                 memcpy((void *)*pBuffer, pData, size);
-                fn_801D2BD0(pData);
+                MemFree(pData);
             } else {
                 *pBuffer = (unsigned int)pData;
             }
@@ -681,7 +681,7 @@ static int _ResLoadResAsync(ResFile_t *pRes, unsigned int index, void *pBuffer, 
     prevSize = 0;
     size = 0;
     err = 0;
-    pReq = fn_801D2BB0(1, sizeof(ResRequest_t), 0, 0);
+    pReq = MemHAllocMem(1, sizeof(ResRequest_t), 0, 0);
     if (pReq != 0) {
         pReq->pCallback = pDone;
         pReq->pUser = pUser;
@@ -732,7 +732,7 @@ static int _ResLoadResAsync(ResFile_t *pRes, unsigned int index, void *pBuffer, 
                 }
                 _Res_iTimedAsyncGet = (_Res_iTimedAsyncGet + 1) & 0xF;
                 pOld->pCallback(pOld->pRes, pOld->mIndex, pOld->pBuffer, pOld->mError, pOld->pUser);
-                fn_801D2BD0(pOld);
+                MemFree(pOld);
             }
             pReq->mDone = 0;
             pReq->mError = 0;
@@ -933,21 +933,21 @@ static int _ResInitResourceFile(ResFile_t *pRes, char *pName)
     pRes->mPosition = 0;
     pRes->pCache = 0;
     pRes->mVersion = header.mVersion;
-    pRes->pName = fn_801D2BB0(1, strlen(pName) + 1, _Res_uMemAllocFlags, 0);
+    pRes->pName = MemHAllocMem(1, strlen(pName) + 1, _Res_uMemAllocFlags, 0);
     if (pRes->pName == 0) {
         err = SysGetLastError();
         goto done;
     }
     strcpy(pRes->pName, pName);
     size = header.mNumRes * sizeof(*pRes->pAddrs);
-    pRes->pAddrs = fn_801D2BB0(1, size, _Res_uMemAllocFlags, 0);
+    pRes->pAddrs = MemHAllocMem(1, size, _Res_uMemAllocFlags, 0);
     if (pRes->pAddrs == 0) {
         err = SysGetLastError();
         goto done;
     }
     memset(pRes->pAddrs, 0, size);
     size = header.mNumRes * sizeof(*pRes->pFlags);
-    pRes->pFlags = fn_801D2BB0(1, size, _Res_uMemAllocFlags, 0);
+    pRes->pFlags = MemHAllocMem(1, size, _Res_uMemAllocFlags, 0);
     if (pRes->pFlags == 0) {
         err = SysGetLastError();
         goto done;
@@ -970,7 +970,7 @@ static int _ResInitResourceFile(ResFile_t *pRes, char *pName)
                 pRes->mDirTag = tag;
                 pRes->mDirSize = size;
                 pRes->mDirOffset = position;
-                pRes->pDir = fn_801D2BB0(1, size, _Res_uMemAllocFlags, 0);
+                pRes->pDir = MemHAllocMem(1, size, _Res_uMemAllocFlags, 0);
                 if (pRes->pDir == 0) {
                     err = SysGetLastError();
                     goto done;
@@ -983,7 +983,7 @@ static int _ResInitResourceFile(ResFile_t *pRes, char *pName)
             break;
         case 0x434F4D50:
             size = _ResGetBaseBlockSize(0x434F4D50, pRes->mNumRes);
-            pRes->pBlocks = fn_801D2BB0(1, size, _Res_uMemAllocFlags, 0);
+            pRes->pBlocks = MemHAllocMem(1, size, _Res_uMemAllocFlags, 0);
             if (pRes->pBlocks == 0) {
                 err = SysGetLastError();
                 goto done;
@@ -1003,7 +1003,7 @@ static int _ResInitResourceFile(ResFile_t *pRes, char *pName)
                 pRes->mHashTag = tag;
                 pRes->mHashSize = size;
                 pRes->mHashOffset = position;
-                pRes->pHash = fn_801D2BB0(1, size, _Res_uMemAllocFlags, 0);
+                pRes->pHash = MemHAllocMem(1, size, _Res_uMemAllocFlags, 0);
                 if (pRes->pHash == 0) {
                     err = SysGetLastError();
                     goto done;
@@ -1050,28 +1050,28 @@ done:
     if (err != 0) {
 cleanup:
         if (pRes->pAddrs != 0) {
-            fn_801D2BD0(pRes->pAddrs);
+            MemFree(pRes->pAddrs);
             pRes->pAddrs = 0;
         }
         if (pRes->pFlags != 0) {
-            fn_801D2BD0((void *)pRes->pFlags);
+            MemFree((void *)pRes->pFlags);
             pRes->pFlags = 0;
         }
         if (pRes->pName != 0) {
-            fn_801D2BD0(pRes->pName);
+            MemFree(pRes->pName);
             pRes->pName = 0;
         }
         if (pRes->pDir != 0) {
-            fn_801D2BD0(pRes->pDir);
+            MemFree(pRes->pDir);
             pRes->pDir = 0;
             pRes->mDirTag = 0;
         }
         if (pRes->pBlocks != 0) {
-            fn_801D2BD0(pRes->pBlocks);
+            MemFree(pRes->pBlocks);
             pRes->pBlocks = 0;
         }
         if (pRes->pHash != 0) {
-            fn_801D2BD0(pRes->pHash);
+            MemFree(pRes->pHash);
             pRes->pHash = 0;
             pRes->pHashTable = 0;
             pRes->pHashParams = 0;
@@ -1157,7 +1157,7 @@ static int _ResInitRamResourceFile(ResFile_t *pRes, char *pName, unsigned int fi
             if (pRes->mBaseOffset == 0) {
                 pRes->mDataSize = block.mSize;
                 if (pRes->mState == 3) {
-                    pCopy = fn_801D2BB0(pRes->mMode, block.mSize, _Res_uMemAllocFlags, 0);
+                    pCopy = MemHAllocMem(pRes->mMode, block.mSize, _Res_uMemAllocFlags, 0);
                     AuxRamUpload((unsigned int)pCopy, (void *)(pRes->mBaseAddr + position), block.mSize);
                     MemReallocMem((void *)pRes->mBaseAddr, position, 0, 0);
                     pRes->mBaseOffset = (unsigned int)pCopy;
@@ -1174,14 +1174,14 @@ static int _ResInitRamResourceFile(ResFile_t *pRes, char *pName, unsigned int fi
         pData = (char *)pRes->mBaseAddr + position;
     }
     size = header.mNumRes * sizeof(*pRes->pAddrs);
-    pRes->pAddrs = fn_801D2BB0(1, size, _Res_uMemAllocFlags, 0);
+    pRes->pAddrs = MemHAllocMem(1, size, _Res_uMemAllocFlags, 0);
     if (pRes->pAddrs == 0) {
         err = SysGetLastError();
         goto done;
     }
     memset(pRes->pAddrs, 0, size);
     size = header.mNumRes * sizeof(*pRes->pFlags);
-    pRes->pFlags = fn_801D2BB0(1, size, _Res_uMemAllocFlags, 0);
+    pRes->pFlags = MemHAllocMem(1, size, _Res_uMemAllocFlags, 0);
     if (pRes->pFlags == 0) {
         err = SysGetLastError();
         goto done;
@@ -1193,15 +1193,15 @@ static int _ResInitRamResourceFile(ResFile_t *pRes, char *pName, unsigned int fi
 done:
     if (err != 0) {
         if (pRes->pAddrs != 0) {
-            fn_801D2BD0(pRes->pAddrs);
+            MemFree(pRes->pAddrs);
             pRes->pAddrs = 0;
         }
         if (pRes->pFlags != 0) {
-            fn_801D2BD0((void *)pRes->pFlags);
+            MemFree((void *)pRes->pFlags);
             pRes->pFlags = 0;
         }
         if (pRes->pName != 0) {
-            fn_801D2BD0(pRes->pName);
+            MemFree(pRes->pName);
             pRes->pName = 0;
         }
     }
@@ -1223,9 +1223,9 @@ static void *_ResGetResourceBuffer(ResFile_t *pRes, unsigned int index, int heap
             strnzcpy(name, pRes->pName, 0xB);
             sprintf(name + strlen(name), "%04d", index);
             if (noFlags != 0) {
-                p = fn_801D2BB0(heap, size, 0, 0);
+                p = MemHAllocMem(heap, size, 0, 0);
             } else {
-                p = fn_801D2BB0(heap, size, _Res_uMemAllocFlags, 0);
+                p = MemHAllocMem(heap, size, _Res_uMemAllocFlags, 0);
             }
             if (p != 0) {
                 pRes->mFlags |= 0x40;
@@ -1247,9 +1247,9 @@ static void *_ResGetResourceBuffer(ResFile_t *pRes, unsigned int index, int heap
         strnzcpy(name, pRes->pName, 0xB);
         sprintf(name + strlen(name), "%04d", index);
         if (noFlags != 0) {
-            p = fn_801D2BB0(heap, size, 0, 0);
+            p = MemHAllocMem(heap, size, 0, 0);
         } else {
-            p = fn_801D2BB0(heap, size, _Res_uMemAllocFlags, 0);
+            p = MemHAllocMem(heap, size, _Res_uMemAllocFlags, 0);
         }
         if (p != 0) {
             *pBuffer = (unsigned int)p;
@@ -1282,7 +1282,7 @@ int ResInit(int maxResources)
         SysInitCriticalSectionFunc(&_Res_sAsyncCountLock);
         SysEnterCriticalSectionFunc(&_Res_sResourceLock);
         _Res_pResourceFileList = DSNewList(1, 1, maxResources, 0xA4, _ResFileInsertFunc, 0);
-        _Res_pBlockLoadBuffer = fn_801D2BB0(1, 0x8000, _Res_uMemAllocFlags, 0);
+        _Res_pBlockLoadBuffer = MemHAllocMem(1, 0x8000, _Res_uMemAllocFlags, 0);
         _Res_bModuleActive = 1;
         _Res_bCachingEnabled = 0;
         ResCacheSetDevice(0);
@@ -1314,7 +1314,7 @@ int ResShutdown(void)
             ResClose(pRes);
         }
         DSDelList(_Res_pResourceFileList);
-        fn_801D2BD0(_Res_pBlockLoadBuffer);
+        MemFree(_Res_pBlockLoadBuffer);
         SysExitCriticalSectionFunc(&_Res_sResourceLock);
         SysShutdownCriticalSectionFunc(&_Res_sResourceLock);
         SysShutdownCriticalSectionFunc(&_Res_sAsyncCountLock);
@@ -1402,7 +1402,7 @@ ResFile_t *ResOpenRam(ResFile_t *pParent, unsigned int index, int heap, int mode
         for (j = pParent->mNumRes; j != 0; j /= 10) {
             digits++;
         }
-        pName = fn_801D2BB0(1, strlen(pParent->pName) + 1 + digits, _Res_uMemAllocFlags, 0);
+        pName = MemHAllocMem(1, strlen(pParent->pName) + 1 + digits, _Res_uMemAllocFlags, 0);
         if (pName == 0) {
             err = SysGetLastError();
             goto done;
@@ -1449,7 +1449,7 @@ ResFile_t *ResOpenRam(ResFile_t *pParent, unsigned int index, int heap, int mode
             }
             DSAddListNode(_Res_pResourceFileList, pRes, 0);
         } else {
-            fn_801D2BD0(pName);
+            MemFree(pName);
         }
         pRes->mOpenCount++;
     }
@@ -1499,14 +1499,14 @@ int ResClose(ResFile_t *pRes)
                     err = ResUnLoadAll(pRes);
                 }
                 if (pRes->pName != 0) {
-                    fn_801D2BD0(pRes->pName);
+                    MemFree(pRes->pName);
                 }
                 if (pRes->pAddrs != 0) {
-                    fn_801D2BD0(pRes->pAddrs);
+                    MemFree(pRes->pAddrs);
                     pRes->pAddrs = 0;
                 }
                 if (pRes->pFlags != 0) {
-                    fn_801D2BD0((void *)pRes->pFlags);
+                    MemFree((void *)pRes->pFlags);
                     pRes->pFlags = 0;
                 }
                 if (pRes->pExtra != 0) {
@@ -1522,14 +1522,14 @@ int ResClose(ResFile_t *pRes)
                     err = ResUnLoadAll(pRes);
                 }
                 if (pRes->pName != 0) {
-                    fn_801D2BD0(pRes->pName);
+                    MemFree(pRes->pName);
                 }
                 if (pRes->pAddrs != 0) {
-                    fn_801D2BD0(pRes->pAddrs);
+                    MemFree(pRes->pAddrs);
                     pRes->pAddrs = 0;
                 }
                 if (pRes->pFlags != 0) {
-                    fn_801D2BD0((void *)pRes->pFlags);
+                    MemFree((void *)pRes->pFlags);
                     pRes->pFlags = 0;
                 }
                 if (pRes->pExtra != 0) {
@@ -1537,7 +1537,7 @@ int ResClose(ResFile_t *pRes)
                     ResUnLoad(pRes->pExtra, pRes->mIndex);
                 }
                 if (pRes->mBaseOffset != 0) {
-                    fn_801D2BD0((void *)pRes->mBaseOffset);
+                    MemFree((void *)pRes->mBaseOffset);
                 }
             } else {
                 if (_Res_bCachingEnabled != 0 && pRes->mCacheHandle >= 0) {
@@ -1559,29 +1559,29 @@ int ResClose(ResFile_t *pRes)
                     if (pRes->pSlots != 0) {
                         for (i = 0; i < pRes->mNumRes; i++) {
                             if (pRes->pSlots[i] != 0) {
-                                fn_801D2BD0(pRes->pSlots[i]);
+                                MemFree(pRes->pSlots[i]);
                             }
                         }
-                        fn_801D2BD0(pRes->pSlots);
+                        MemFree(pRes->pSlots);
                     }
                     if (pRes->pName != 0) {
-                        fn_801D2BD0(pRes->pName);
+                        MemFree(pRes->pName);
                     }
                     if (pRes->pDir != 0) {
-                        fn_801D2BD0(pRes->pDir);
+                        MemFree(pRes->pDir);
                     }
                     if (pRes->pHash != 0) {
-                        fn_801D2BD0(pRes->pHash);
+                        MemFree(pRes->pHash);
                     }
                     if (pRes->pBlocks != 0) {
-                        fn_801D2BD0(pRes->pBlocks);
+                        MemFree(pRes->pBlocks);
                     }
                     if (pRes->pAddrs != 0) {
-                        fn_801D2BD0(pRes->pAddrs);
+                        MemFree(pRes->pAddrs);
                         pRes->pAddrs = 0;
                     }
                     if (pRes->pFlags != 0) {
-                        fn_801D2BD0((void *)pRes->pFlags);
+                        MemFree((void *)pRes->pFlags);
                         pRes->pFlags = 0;
                     }
                     FileClose(pRes->mFile);
@@ -1628,7 +1628,7 @@ unsigned int ResLoad(ResFile_t *pRes, unsigned int index, int heap)
                 pRes->pFlags[index] |= 7;
             } else {
                 if (p != 0) {
-                    fn_801D2BD0(p);
+                    MemFree(p);
                 }
                 buffer = 0;
             }
@@ -1669,7 +1669,7 @@ unsigned int ResLoadAsync(ResFile_t *pRes, unsigned int index, int heap, int a, 
             }
             if (err != 0) {
                 if (p != 0) {
-                    fn_801D2BD0(p);
+                    MemFree(p);
                 }
                 buffer = 0;
             }
@@ -1896,7 +1896,7 @@ int ResUnLoad(ResFile_t *pRes, unsigned int index)
         if ((pRes->pFlags[index] & 2) && !(pRes->pFlags[index] & 0x40)) {
             if ((pRes->pFlags[index] & 1) && !(pRes->pFlags[index] & 0x20)) {
                 if (!(pRes->pFlags[index] & 8)) {
-                    err = fn_801D2BD0((void *)pRes->pAddrs[index]);
+                    err = MemFree((void *)pRes->pAddrs[index]);
                 } else {
                     _ResUnlockRes(pRes, index);
                 }
@@ -1965,7 +1965,7 @@ int ResLoadAll(ResFile_t *pRes, int heap, int bulk)
         } else {
             file = pRes->mFile;
             if (pRes->mBaseAddr != 0) {
-                err = fn_801D2BD0((void *)pRes->mBaseAddr);
+                err = MemFree((void *)pRes->mBaseAddr);
                 pRes->mBaseAddr = 0;
             }
             if (pRes->pBlocks != 0) {
@@ -1978,7 +1978,7 @@ int ResLoadAll(ResFile_t *pRes, int heap, int bulk)
             } else {
                 totalSize = pRes->mDataSize;
             }
-            pBuffer = fn_801D2BB0(heap, totalSize, _Res_uMemAllocFlags, 0);
+            pBuffer = MemHAllocMem(heap, totalSize, _Res_uMemAllocFlags, 0);
             if (pBuffer == 0) {
                 err = SysGetLastError();
                 goto done;
@@ -2009,11 +2009,11 @@ int ResLoadAll(ResFile_t *pRes, int heap, int bulk)
             }
             if (result < (int)pRes->mDataSize) {
                 err = SysGetLastError();
-                fn_801D2BD0(pBuffer);
+                MemFree(pBuffer);
                 pRes->mBaseAddr = 0;
                 goto done;
             }
-            pRes->pExtra = fn_801D2BB0(heap, pRes->mNumRes * sizeof(unsigned int), _Res_uMemAllocFlags, 0);
+            pRes->pExtra = MemHAllocMem(heap, pRes->mNumRes * sizeof(unsigned int), _Res_uMemAllocFlags, 0);
             memset(pRes->pExtra, 0, pRes->mNumRes * sizeof(unsigned int));
             if (pRes->pBlocks != 0) {
                 _ResGetDirInfo(pRes, 0, &offset, &prevSize, &size);
@@ -2041,7 +2041,7 @@ int ResLoadAll(ResFile_t *pRes, int heap, int bulk)
                         memset((void *)&src, 0, sizeof(src));
                         memset((void *)&dst, 0, sizeof(dst));
                         src.mSize = prevSize;
-                        src.pData = fn_801D2BB0(1, src.mSize, _Res_uMemAllocFlags, 0);
+                        src.pData = MemHAllocMem(1, src.mSize, _Res_uMemAllocFlags, 0);
                         memcpy(src.pData, pSrc, src.mSize);
                         dst.mSize = size;
                         dst.pData = pDst;
@@ -2054,7 +2054,7 @@ int ResLoadAll(ResFile_t *pRes, int heap, int bulk)
                         GCmpSetLabel(label);
                         GCmpDecompress(codec, &src, &dst);
                         GCmpSetLabel(0);
-                        fn_801D2BD0(src.pData);
+                        MemFree(src.pData);
                     } else if (pSrc != pDst) {
                         memmove(pDst, pSrc, size);
                     }
@@ -2095,11 +2095,11 @@ int ResUnLoadAll(ResFile_t *pRes)
             }
         }
         if (pRes->mState == 1 && pRes->mBaseAddr != 0) {
-            result = fn_801D2BD0((void *)pRes->mBaseAddr);
+            result = MemFree((void *)pRes->mBaseAddr);
             if (result != 0) {
                 err = result;
             }
-            result = fn_801D2BD0(pRes->pExtra);
+            result = MemFree(pRes->pExtra);
             if (result != 0) {
                 err = result;
             }
@@ -2419,7 +2419,7 @@ void ResCallTimedAsync(unsigned int time)
             _Res_pAsyncDebugProc(pReq->pRes, pReq->mIndex, &event, 0, _Res_iAsyncDebugParm);
         }
         pReq->pCallback(pReq->pRes, pReq->mIndex, pReq->pBuffer, pReq->mError, pReq->pUser);
-        fn_801D2BD0(pReq);
+        MemFree(pReq);
     }
     SysExitCriticalSectionFunc(&_Res_sResourceLock);
 }

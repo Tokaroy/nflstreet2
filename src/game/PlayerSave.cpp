@@ -2,7 +2,7 @@
 
 #include "game/PlayerSave.h"
 #include <string.h>
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 
 extern "C" {
 void MemCardFilesResetSlot(int a, int b, int c);
@@ -52,7 +52,7 @@ int PlayerSaveOnLoad(SaveRequest_t *pRequest, SaveStreamOps_t *pOps)
 void PlayerSaveFree(void)
 {
     if (_PlayerSave_pBuffer != 0) {
-        fn_801D2BD0(_PlayerSave_pBuffer);
+        MemFree(_PlayerSave_pBuffer);
         _PlayerSave_pBuffer = 0;
     }
 }
@@ -64,7 +64,7 @@ int PlayerSavePrepare(int a, int b)
 
     PlayerSaveFree();
     result = 0;
-    _PlayerSave_pBuffer = fn_801D2B7C(0x100, 0, 0);
+    _PlayerSave_pBuffer = MemAllocMem(0x100, 0, 0);
     if (_PlayerSave_pBuffer != 0) {
         memset(_PlayerSave_pBuffer, 0, 0x100);
         _PlayerSave_pRecord = _PlayerSave_pBuffer;

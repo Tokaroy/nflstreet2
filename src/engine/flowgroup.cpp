@@ -4,7 +4,7 @@
 #include "game/FlowGroupC.h"
 
 extern "C" {
-void fn_801D3318(int ident, const char *pLabel);
+void MemSetGroupLabel(int ident, const char *pLabel);
 }
 
 FlowGroupC::FlowGroupC() : mUnknown0(0), mUnknown1(0), mId(-1)
@@ -78,9 +78,9 @@ ModuleDependency *FlowGroupC::GetStageModuleList(int id)
 
 void FlowGroupC::Process()
 {
-    fn_801D3318(-1, GetName());
+    MemSetGroupLabel(-1, GetName());
     GSProcess();
-    fn_801D3318(-1, 0);
+    MemSetGroupLabel(-1, 0);
 }
 
 void FlowGroupC::TransitionStart(int id)
@@ -104,9 +104,9 @@ int FlowGroupC::Transition(int id)
 {
     int result;
 
-    fn_801D3318(-1, GetName());
+    MemSetGroupLabel(-1, GetName());
     result = GSTransition(mId, id);
-    fn_801D3318(-1, 0);
+    MemSetGroupLabel(-1, 0);
     return result;
 }
 

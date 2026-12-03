@@ -20,8 +20,8 @@ GCmpStream_t *GCmpStart(int mode, int codec, GCmpBuffer_t *pSrc, GCmpBuffer_t *p
 void GCmpProcess(GCmpStream_t *pStream);
 void GCmpStop(GCmpStream_t *pStream);
 
-extern void *fn_801D2BB0(int a, int size, int c, int d);
-extern int fn_801D2BD0(void *p);
+extern void *MemHAllocMem(int a, int size, int c, int d);
+extern int MemFree(void *p);
 extern void *MemReallocMem(void *allocation, int size, int c, int d);
 extern void SysSetLastErrorFunc(int err);
 extern char *strnzcpy(char *pDest, const char *pSource, int size);
@@ -40,7 +40,7 @@ int GCmpInit(int count)
 
     if (_GCmpModuleActive == 0) {
         _GCmpNumTypes = count + 6;
-        _GCmpTypes = fn_801D2BB0(1, _GCmpNumTypes * 4, 0, 0);
+        _GCmpTypes = MemHAllocMem(1, _GCmpNumTypes * 4, 0, 0);
         GCmpRegisterType(0, &GCmpTypeNONE);
         GCmpRegisterType(1, &GCmpTypeRLE);
         GCmpRegisterType(2, &GCmpTypeHuffman);
@@ -74,7 +74,7 @@ int GCmpShutdown(void)
                 err = _GCmpTypes[i]->mpShutdown();
             }
         }
-        fn_801D2BD0(_GCmpTypes);
+        MemFree(_GCmpTypes);
         _GCmpModuleActive = 0;
     } else {
         err = 0x150002;
@@ -144,7 +144,7 @@ void GCmpDecompress(int codec, GCmpBuffer_t *pSrc, GCmpBuffer_t *pDst)
 
 GCmpStream_t *GCmpStart(int mode, int codec, GCmpBuffer_t *pSrc, GCmpBuffer_t *pDst)
 {
-    GCmpStream_t *pStream = fn_801D2BB0(1, sizeof(GCmpStream_t), 4, 0);
+    GCmpStream_t *pStream = MemHAllocMem(1, sizeof(GCmpStream_t), 4, 0);
     unsigned int size;
 
     if (pStream != 0) {
@@ -161,7 +161,7 @@ GCmpStream_t *GCmpStart(int mode, int codec, GCmpBuffer_t *pSrc, GCmpBuffer_t *p
         case 0:
             if (pStream->mpDst->mpData == 0) {
                 pStream->mpDst->mSize = pStream->mpSrc->mSize;
-                pStream->mpDst->mpData = fn_801D2BB0(1, pStream->mpDst->mSize, 0, 0);
+                pStream->mpDst->mpData = MemHAllocMem(1, pStream->mpDst->mSize, 0, 0);
                 pStream->mOwnsDst = 1;
             }
             pStream->mpSrc->mUnknown18 = 1;
@@ -173,10 +173,10 @@ GCmpStream_t *GCmpStart(int mode, int codec, GCmpBuffer_t *pSrc, GCmpBuffer_t *p
             if (pStream->mpDst->mpData == 0) {
                 size = pStream->mpDst->mSize;
                 if (size != 0) {
-                    pStream->mpDst->mpData = fn_801D2BB0(1, size, 0, 0);
+                    pStream->mpDst->mpData = MemHAllocMem(1, size, 0, 0);
                 } else {
                     pStream->mpDst->mSize = pStream->mpSrc->mSize * 2;
-                    pStream->mpDst->mpData = fn_801D2BB0(1, pStream->mpDst->mSize, 0, 0);
+                    pStream->mpDst->mpData = MemHAllocMem(1, pStream->mpDst->mSize, 0, 0);
                     pStream->mOwnsDst = 1;
                     pStream->mpDst->mUnknown18 = 0;
                 }
@@ -217,7 +217,7 @@ void GCmpStop(GCmpStream_t *pStream)
     if (pStream->mOwnsDst) {
         pStream->mpDst->mpData = MemReallocMem(pStream->mpDst->mpData, pStream->mpDst->mSize, 0, 0);
     }
-    fn_801D2BD0(pStream);
+    MemFree(pStream);
 }
 
 int GCmpIsBlockCodec(int index)
@@ -235,7 +235,7 @@ int GCmpIsBlockCodec(int index)
 
 GCmpStream_t *GCmpBlockStart(int codec, int mode, GCmpBuffer_t *pSrc, GCmpBuffer_t *pDst)
 {
-    GCmpStream_t *pStream = fn_801D2BB0(1, sizeof(GCmpStream_t), 0, 0);
+    GCmpStream_t *pStream = MemHAllocMem(1, sizeof(GCmpStream_t), 0, 0);
 
     if (pStream != 0) {
         pStream->mpSrc = pSrc;
@@ -284,7 +284,7 @@ void GCmpBlockStop(GCmpStream_t *pStream)
         _GCmpTypes[pStream->mCodec]->mpDecodeEnd(pStream->mpSrc, pStream->mpDst, pStream->mpState);
         break;
     }
-    fn_801D2BD0(pStream);
+    MemFree(pStream);
 }
 
 int GCmpRead(GCmpBuffer_t *pBuffer, void *pOut, unsigned int size)

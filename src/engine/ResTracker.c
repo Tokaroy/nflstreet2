@@ -3,7 +3,7 @@
 
 #include "engine/Resource.h"
 #include "engine/system.h"
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 
 extern int sprintf(char *s, const char *format, ...);
 
@@ -28,7 +28,7 @@ static int _ResTrackIsPaused(void)
 void ResTrackInit(int heap)
 {
     _ResCount = 0;
-    _ResTrackMemory = fn_801D2BB0(heap, ResTrackerSize, 0, 0);
+    _ResTrackMemory = MemHAllocMem(heap, ResTrackerSize, 0, 0);
     _ResTrackBaseMemory = _ResTrackMemory;
     _ResTrackMemory += sprintf(_ResTrackMemory, "%s\t%s\t%s\t%s", "RESNAME", "Index", "Count", "Time");
     _ResTrackPauseCount = 0;

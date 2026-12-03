@@ -22,7 +22,7 @@
 #include "engine/viewport.h"
 #include "engine/sound.h"
 #include "engine/texture.h"
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 #include "game/ResOpenDevice.h"
 
 extern void *memcpy();
@@ -150,7 +150,7 @@ UIGTextLine_t *UIGTextGetLine(UIGText_t *pText, Uint8 Index)
 void UIGTextFreeLines(UIGText_t *pText)
 {
     if (pText->NumRanges > 1 && pText->u.pRanges != NULL) {
-        fn_801D2BD0(pText->u.pRanges);
+        MemFree(pText->u.pRanges);
         pText->NumRanges = 0;
         pText->u.pRanges = NULL;
     }
@@ -297,7 +297,7 @@ void UIGTextLayout(UIGText_t *pText)
     }
     if (NumLines > 1) {
         UIGLibrarySetMemInfo(pText->unk_03, pText->unk_02);
-        pText->u.pRanges = fn_801D2B7C(NumLines * sizeof(UIGTextLine_t), 0, 0);
+        pText->u.pRanges = MemAllocMem(NumLines * sizeof(UIGTextLine_t), 0, 0);
         UIGLibraryClearMemInfo();
     }
     pText->NumRanges = NumLines;

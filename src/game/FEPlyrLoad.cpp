@@ -11,7 +11,7 @@
 #include "game/PlyrObj.h"
 #include "game/PlayerLook.h"
 #include "game/PlaModel.h"
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 #include "engine/llmodel.h"
 
 #include <string.h>
@@ -349,7 +349,7 @@ extern "C" void FEPlyrLoadInit(void)
     FEPlyrLoadState_t *pState;
 
     _FEPlyrLoad_bActive = 1;
-    pState = (FEPlyrLoadState_t *)fn_801D2B7C(sizeof(FEPlyrLoadState_t), 0, 0);
+    pState = (FEPlyrLoadState_t *)MemAllocMem(sizeof(FEPlyrLoadState_t), 0, 0);
     _FEPlyrLoad_pState = pState;
     pState->mCurrent = 2;
     pState->mQueueCount = 0;
@@ -374,7 +374,7 @@ extern "C" void FEPlyrLoadShutdown(void)
             PlaTexCacheWaitReads();
         }
     }
-    fn_801D2BD0(_FEPlyrLoad_pState);
+    MemFree(_FEPlyrLoad_pState);
     _FEPlyrLoad_pState = 0;
     _FEPlyrLoad_bActive = 0;
 }

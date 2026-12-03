@@ -2,7 +2,7 @@
    traversal, registered as list type 0. */
 
 #include "engine/list.h"
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 #include <string.h>
 
 
@@ -68,7 +68,7 @@ static int _DSListDelLinkedList(LinkList_t *pList)
     int result = 0;
 
     if (pList->mBase.mHeap) {
-        result = fn_801D2BD0(pList);
+        result = MemFree(pList);
     }
     return result;
 }

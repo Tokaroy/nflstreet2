@@ -37,7 +37,7 @@
 #include "game/GameEventRecord.h"
 #include "game/ScrmGetBallSpot.h"
 #include "game/Vec2Distance.h"
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 #include "game/SyncStateRegister.h"
 #include "game/DbTableCursorInline.h"
 
@@ -4753,7 +4753,7 @@ void MiniGameJumpBallC::Start()
         pHandle = SyncStateRegister(0, (void **)&mpUnknown1C->mpUnknown36, sizeof(JumpBallScoreTable_t), 0, 0x4D474A42);
         pTable = (JumpBallScoreTable_t *)SyncStateGetData(pHandle);
     } else {
-        mpUnknown1C->mpUnknown36 = (JumpBallScoreTable_t *)fn_801D2B7C(sizeof(JumpBallScoreTable_t), 0, 0);
+        mpUnknown1C->mpUnknown36 = (JumpBallScoreTable_t *)MemAllocMem(sizeof(JumpBallScoreTable_t), 0, 0);
         pTable = mpUnknown1C->mpUnknown36;
     }
     memset(pTable, 0, sizeof(JumpBallScoreTable_t));
@@ -4798,7 +4798,7 @@ void MiniGameJumpBallC::Stop()
     }
     ScrmSetRuleSet(0);
     if (IsTutorial()) {
-        fn_801D2BD0(mpUnknown1C->mpUnknown36);
+        MemFree(mpUnknown1C->mpUnknown36);
     }
     delete mpUnknown1C;
     mpUnknown1C = 0;
@@ -5859,7 +5859,7 @@ void MiniGameOpenFieldC::Start()
         pHandle = SyncStateRegister(0, (void **)&mpUnknown1C->mpUnknown52, sizeof(Score_801531C4), 0, 0x4D474F46);
         pScore = (Score_801531C4 *)SyncStateGetData(pHandle);
     } else {
-        mpUnknown1C->mpUnknown52 = (Score_801531C4 *)fn_801D2B7C(sizeof(Score_801531C4), 0, 0);
+        mpUnknown1C->mpUnknown52 = (Score_801531C4 *)MemAllocMem(sizeof(Score_801531C4), 0, 0);
         pScore = mpUnknown1C->mpUnknown52;
     }
     memset(pScore, 0, sizeof(Score_801531C4));
@@ -5902,7 +5902,7 @@ void MiniGameOpenFieldC::Stop()
     GameOptionsSet(14, mUnknown20);
     ScrmSetRuleSet(0);
     if (IsTutorial()) {
-        fn_801D2BD0(mpUnknown1C->mpUnknown52);
+        MemFree(mpUnknown1C->mpUnknown52);
     }
     delete mpUnknown1C;
     mpUnknown1C = 0;

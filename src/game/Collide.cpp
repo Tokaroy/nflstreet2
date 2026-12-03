@@ -4,7 +4,7 @@
 #include "game/Collide.h"
 #include "game/GamePlayGetMode.h"
 #include <string.h>
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 #include "game/PlyrInfo.h"
 
 /* Registration of one record type: active flag, sub-record count and update callback. */
@@ -106,21 +106,21 @@ extern "C" void CollideSetPairCallback(unsigned char a, unsigned char b, Collide
 
 extern "C" CollideSet_t *CollideSetCreate(int count, int subCount)
 {
-    CollideSet_t *pSet = (CollideSet_t *)fn_801D2B7C(sizeof(CollideSet_t), 0, 0);
+    CollideSet_t *pSet = (CollideSet_t *)MemAllocMem(sizeof(CollideSet_t), 0, 0);
 
     memset(pSet, 0, sizeof(CollideSet_t));
     pSet->mUnknown4 = count;
     pSet->mUnknown8 = 0;
-    pSet->mpUnknown0 = (CollideObject_t *)fn_801D2B7C(count * sizeof(CollideObject_t), 0, 0);
+    pSet->mpUnknown0 = (CollideObject_t *)MemAllocMem(count * sizeof(CollideObject_t), 0, 0);
     memset(pSet->mpUnknown0, 0, pSet->mUnknown4 * sizeof(CollideObject_t));
     pSet->mUnknownC = subCount;
     pSet->mUnknown10 = 0;
     pSet->mpUnknown14[0] = 0;
     pSet->mpUnknown14[1] = 0;
     if (subCount) {
-        pSet->mpUnknown14[0] = (CollideShape_t *)fn_801D2B7C(subCount * sizeof(CollideShape_t), 0, 0);
+        pSet->mpUnknown14[0] = (CollideShape_t *)MemAllocMem(subCount * sizeof(CollideShape_t), 0, 0);
         memset(pSet->mpUnknown14[0], 0, pSet->mUnknownC * sizeof(CollideShape_t));
-        pSet->mpUnknown14[1] = (CollideShape_t *)fn_801D2B7C(pSet->mUnknownC * sizeof(CollideShape_t), 0, 0);
+        pSet->mpUnknown14[1] = (CollideShape_t *)MemAllocMem(pSet->mUnknownC * sizeof(CollideShape_t), 0, 0);
         memset(pSet->mpUnknown14[1], 0, pSet->mUnknownC * sizeof(CollideShape_t));
     }
     return pSet;
@@ -129,11 +129,11 @@ extern "C" CollideSet_t *CollideSetCreate(int count, int subCount)
 extern "C" void CollideSetDestroy(CollideSet_t *pSet)
 {
     if (pSet->mpUnknown14[0] && pSet->mpUnknown14[1]) {
-        fn_801D2BD0(pSet->mpUnknown14[0]);
-        fn_801D2BD0(pSet->mpUnknown14[1]);
+        MemFree(pSet->mpUnknown14[0]);
+        MemFree(pSet->mpUnknown14[1]);
     }
-    fn_801D2BD0(pSet->mpUnknown0);
-    fn_801D2BD0(pSet);
+    MemFree(pSet->mpUnknown0);
+    MemFree(pSet);
 }
 
 extern "C" CollideObject_t *CollideSetAddObject(CollideSet_t *pSet, unsigned char type, int value)

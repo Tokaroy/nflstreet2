@@ -25,8 +25,8 @@ typedef struct HuffState_t {
     int mRemaining;
 } HuffState_t;
 
-extern void *fn_801D2BB0(int a, int size, int c, int d);
-extern int fn_801D2BD0(void *p);
+extern void *MemHAllocMem(int a, int size, int c, int d);
+extern int MemFree(void *p);
 extern unsigned int DSGetListStat(void *pool, int c);
 extern void *DSNewListNode(void *pool);
 extern void *DSGetListNode(void *pool, void *item);
@@ -74,7 +74,7 @@ HuffNode_t *_BuildTree(void *pool)
 
     while (DSGetListStat(pool, 3) > 1) {
         pItem = DSNewListNode(pool);
-        pItem->mpNode = fn_801D2BB0(1, sizeof(HuffNode_t), 0, 0);
+        pItem->mpNode = MemHAllocMem(1, sizeof(HuffNode_t), 0, 0);
         pChild = DSGetListNode(pool, 0);
         pItem->mpNode->mpLeft = pChild->mpNode;
         pItem->mCount = pChild->mCount;
@@ -100,7 +100,7 @@ void _DestroyTree(HuffNode_t *pNode)
     if (pNode->mpRight != 0) {
         _DestroyTree(pNode->mpRight);
     }
-    fn_801D2BD0(pNode);
+    MemFree(pNode);
 }
 
 HuffState_t *_HuffCoStart(GCmpBuffer_t *pSrc, GCmpBuffer_t *pDst)
@@ -112,7 +112,7 @@ HuffState_t *_HuffCoStart(GCmpBuffer_t *pSrc, GCmpBuffer_t *pDst)
     void *pool;
     int index;
 
-    pState = fn_801D2BB0(1, sizeof(HuffState_t), 0, 0);
+    pState = MemHAllocMem(1, sizeof(HuffState_t), 0, 0);
     pool = DSNewList(1, 0, 2056, sizeof(HuffItem_t), _InsertSortByFreq, 0);
     while (GCmpRead(pSrc, &symbol, 1)) {
         pItem = 0;
@@ -123,7 +123,7 @@ HuffState_t *_HuffCoStart(GCmpBuffer_t *pSrc, GCmpBuffer_t *pDst)
         } else {
             pItem = DSNewListNode(pool);
             pItem->mCount = 1;
-            pItem->mpNode = fn_801D2BB0(1, sizeof(HuffNode_t), 0, 0);
+            pItem->mpNode = MemHAllocMem(1, sizeof(HuffNode_t), 0, 0);
             pItem->mpNode->mSymbol = symbol;
             pItem->mpNode->mpLeft = pItem->mpNode->mpRight = 0;
             DSAddListNode(pool, pItem, 0);
@@ -177,7 +177,7 @@ void _HuffCoStop(GCmpBuffer_t *pSrc, GCmpBuffer_t *pDst, HuffState_t *pState)
         GCmpWrite(pDst, &pState->mBits, 1);
     }
     _DestroyTree(pState->mpRoot);
-    fn_801D2BD0(pState);
+    MemFree(pState);
 }
 
 HuffState_t *_HuffDecStart(GCmpBuffer_t *pSrc, GCmpBuffer_t *pDst)
@@ -188,13 +188,13 @@ HuffState_t *_HuffDecStart(GCmpBuffer_t *pSrc, GCmpBuffer_t *pDst)
     void *pool;
     HuffItem_t *pItem;
 
-    pState = fn_801D2BB0(1, sizeof(HuffState_t), 0, 0);
+    pState = MemHAllocMem(1, sizeof(HuffState_t), 0, 0);
     pool = DSNewList(1, 0, 2056, sizeof(HuffItem_t), _InsertSortByFreq, 0);
     GCmpRead(pSrc, &pState->mRemaining, 4);
     GCmpRead(pSrc, &count, 2);
     for (; i < count; i++) {
         pItem = DSNewListNode(pool);
-        pItem->mpNode = fn_801D2BB0(1, sizeof(HuffNode_t), 0, 0);
+        pItem->mpNode = MemHAllocMem(1, sizeof(HuffNode_t), 0, 0);
         GCmpRead(pSrc, pItem->mpNode, 1);
         pItem->mCount = i;
         pItem->mpNode->mpLeft = pItem->mpNode->mpRight = 0;
@@ -231,7 +231,7 @@ int _HuffDecProcess(GCmpBuffer_t *pSrc, GCmpBuffer_t *pDst, HuffState_t *pState)
 void _HuffDecStop(GCmpBuffer_t *pSrc, GCmpBuffer_t *pDst, HuffState_t *pState)
 {
     _DestroyTree(pState->mpRoot);
-    fn_801D2BD0(pState);
+    MemFree(pState);
 }
 
 GCmpCodec_t GCmpTypeHuffman = {

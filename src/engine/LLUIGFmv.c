@@ -12,7 +12,7 @@
 #include "engine/UIGLibraries.h"
 #include "engine/UIGFmv.h"
 #include "engine/LLUIGFmv.h"
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 
 extern void *memset();
 extern void *memcpy();
@@ -159,14 +159,14 @@ LLUIGFmvMovie_t *LLUIGFmvAddInstance(UIGLibrary_t *pObject, Int16 a, Int16 b)
     LLUIGFmvStream_t *pSub;
 
     UIGLibrarySetMemInfo(a, b);
-    pMovie = fn_801D2B7C(sizeof(LLUIGFmvMovie_t), 0, 0);
+    pMovie = MemAllocMem(sizeof(LLUIGFmvMovie_t), 0, 0);
     memset(pMovie, 0, sizeof(LLUIGFmvMovie_t));
     pSub = &pMovie->Sub;
     UIGLibraryClearMemInfo();
     pMovie->Flags = 0;
     pSub->unk_04 = 240;
     pSub->unk_00 = 320;
-    pSub->unk_1C = fn_801D2BB0(Heap, 0x4B000, 0, 0);
+    pSub->unk_1C = MemHAllocMem(Heap, 0x4B000, 0, 0);
     memset(pSub->unk_1C, 0, 0x4B000);
     DCStoreRange(pSub->unk_1C, pSub->unk_00 * pSub->unk_04 * 4);
     LLUIGFmvInitTexture(pMovie, 320, 240);
@@ -182,22 +182,22 @@ void LLUIGFmvDeleteInstance(UIGLibrary_t *pObject, LLUIGFmvMovie_t *pMovie)
 
     LLUIGFmvStopInstance(pObject, pMovie);
     if (_pToImage != NULL) {
-        fn_801D2BD0(_pToImage);
+        MemFree(_pToImage);
         _pToImage = NULL;
     }
     if (pSub->unk_08 != NULL) {
-        fn_801D2BD0(pSub->unk_08);
+        MemFree(pSub->unk_08);
         pSub->unk_08 = NULL;
     }
     if (pSub->unk_1C != NULL) {
-        fn_801D2BD0(pSub->unk_1C);
+        MemFree(pSub->unk_1C);
         pSub->unk_1C = NULL;
     }
     if (pSub->unk_18 != NULL) {
-        fn_801D2BD0(pSub->unk_18);
+        MemFree(pSub->unk_18);
         pSub->unk_18 = NULL;
     }
-    fn_801D2BD0(pMovie);
+    MemFree(pMovie);
     _bIsFinished = 1;
 }
 
@@ -209,11 +209,11 @@ void LLUIGFmvStartInstance(UIGLibrary_t *pObject, LLUIGFmvMovie_t *pMovie)
     Int32 Queued;
 
     if (pSub->unk_1C == NULL) {
-        pSub->unk_1C = fn_801D2BB0(Heap, 0x4B000, 0, 0);
+        pSub->unk_1C = MemHAllocMem(Heap, 0x4B000, 0, 0);
         memset(pSub->unk_1C, 0, 0x4B000);
         DCStoreRange(pSub->unk_1C, pSub->unk_00 * pSub->unk_04 * 4);
     }
-    pSub->unk_08 = fn_801D2BB0(Heap, 0x4B000, 0, 0);
+    pSub->unk_08 = MemHAllocMem(Heap, 0x4B000, 0, 0);
     pSub->pStream = STREAM_create(2, 2, 2, pSub->unk_08, 0x4B000);
     if (UIGFmvHaveSound()) {
         pSub->pTap = STREAM_taphandle(pSub->pStream, 2);
@@ -262,15 +262,15 @@ void LLUIGFmvStopInstance(UIGLibrary_t *pObject, LLUIGFmvMovie_t *pMovie)
         pSub->Info.mpVideo = NULL;
     }
     if (pSub->unk_08 != NULL) {
-        fn_801D2BD0(pSub->unk_08);
+        MemFree(pSub->unk_08);
         pSub->unk_08 = NULL;
     }
     if (pSub->unk_1C != NULL) {
-        fn_801D2BD0(pSub->unk_1C);
+        MemFree(pSub->unk_1C);
         pSub->unk_1C = NULL;
     }
     if (pSub->unk_18 != NULL) {
-        fn_801D2BD0(pSub->unk_18);
+        MemFree(pSub->unk_18);
         pSub->unk_18 = NULL;
     }
     _bAbortPlayback = 1;
@@ -286,7 +286,7 @@ void LLUIGFMVSizzle32to32(Int32 Width, Int32 Height, Uint8 *pData)
     Uint8 *pTile;
 
     if (_pToImage == NULL) {
-        _pToImage = fn_801D2BB0(Heap, TilesX * TilesY * 64, 0, 0);
+        _pToImage = MemHAllocMem(Heap, TilesX * TilesY * 64, 0, 0);
     }
     pTile = _pToImage;
     for (y = 0; y < TilesY; y++) {

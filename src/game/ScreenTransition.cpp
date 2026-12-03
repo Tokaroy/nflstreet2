@@ -9,7 +9,7 @@
 #include "game/ScreenTransition.h"
 #include "engine/viewport.h"
 #include "game/GameOptions.h"
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 #include <dolphin/mtx.h>
 #include <dolphin/gx/GXStruct.h>
 #include <dolphin/gx/GXGeometry.h>
@@ -68,7 +68,7 @@ void GXSetProjection(Mtx44, int);
 void MatMakeUnitMatrix(Mtx44);
 void GXLoadPosMtxImm(Mtx44, int);
 void GXSetCurrentMtx(int);
-void *fn_801D2BB0(int, int, int, int);
+void *MemHAllocMem(int, int, int, int);
 extern "C" void GXInitTexObj(GXTexObj *, void *, int, int, int, int, int, int);
 void _ScreenTransSetupDraw(int, unsigned int, float);
 void _ScreenTransRestoreDraw(void);
@@ -430,14 +430,14 @@ void ScreenTransInit(Viewport_t *object) {
     _ScreenTrans_State.mMode = 0;
     _ScreenTrans_bDrawOnce = 0;
     if (!_ScreenTrans_pCapture) {
-        _ScreenTrans_pCapture = fn_801D2BB0(1, 0x23000, 0, 0);
+        _ScreenTrans_pCapture = MemHAllocMem(1, 0x23000, 0, 0);
         GXInitTexObj(&_ScreenTrans_TexObj, _ScreenTrans_pCapture, 320, 224, 4, 0, 0, 0);
     }
 }
 void ScreenTransShutdown(void) {
     ScreenTransFinish();
     if (_ScreenTrans_pCapture) {
-        fn_801D2BD0(_ScreenTrans_pCapture);
+        MemFree(_ScreenTrans_pCapture);
         _ScreenTrans_pCapture = 0;
     }
 }

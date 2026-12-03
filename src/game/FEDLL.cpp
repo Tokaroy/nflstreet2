@@ -6,7 +6,7 @@ extern char lbl_800034A0[];
 
 int MemInitHeap(MemPoolDesc_t *pObject);
 int ChallengeGoalCheckMargin(int side, int limit, int flag);
-int fn_801D2570(int id);
+int MemShutdownHeap(int id);
 void MemSnapshotRestore(char *pStart, char *pEnd);
 void MemSnapshotSave(char *pStart, char *pEnd);
 }
@@ -23,7 +23,7 @@ const char *FEDLL::GetName() { return "FEDLL"; }
 int FEDLL::Init()
 {
     if (sShutdown) {
-        fn_801D2570(0x40);
+        MemShutdownHeap(0x40);
         MemSnapshotRestore(lbl_800034A0, (char *)ChallengeGoalCheckMargin);
         sShutdown = 0;
     }

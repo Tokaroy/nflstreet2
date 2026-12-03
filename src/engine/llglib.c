@@ -7,7 +7,7 @@
 #include <dolphin/os/OSCache.h>
 #include <dolphin/vi/vifuncs.h>
 #include "engine/llglib.h"
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 
 /* Bits per texel of each GX texture format, and palette entries of the colour-index formats
    (read by texture.c). */
@@ -184,14 +184,14 @@ int GlibLLInit(GlibConfig_t *pConfig)
         GXAdjustForOverscan(pSrcMode, &pMode->mMode, 0, 16);
     }
     _Glib_fbSize = ((pMode->mMode.fbWidth + 15) & 0xFFF0) * pMode->mMode.xfbHeight * 2;
-    pMode->mpXfb[1] = pMode->mpXfb[0] = fn_801D2B7C(_Glib_fbSize, 0, 0);
+    pMode->mpXfb[1] = pMode->mpXfb[0] = MemAllocMem(_Glib_fbSize, 0, 0);
     pMode->mFrame = 0;
     _Glib_DoubleBuffered = 0;
     VIConfigure(&pMode->mMode);
     VISetNextFrameBuffer(pMode->mpXfb[pMode->mFrame]);
     pMode->mLog2Width = _GlibLogBase2(pCfg->mWidth);
     pMode->mLog2Height = _GlibLogBase2(pCfg->mHeight);
-    pFifo = fn_801D2B7C(pCfg->mFifoSize, 0, 0);
+    pFifo = MemAllocMem(pCfg->mFifoSize, 0, 0);
     DCInvalidateRange(pFifo, pCfg->mFifoSize);
     pMode->mpFifoBuffer = pFifo;
     pMode->mpFifo = GXInit(pFifo, pCfg->mFifoSize);
@@ -385,7 +385,7 @@ void GlibSwitchToSingle(void)
     VISetNextFrameBuffer(pMode->mpXfb[0]);
     VIFlush();
     VIWaitForRetrace();
-    fn_801D2BD0(pMode->mpXfb[1]);
+    MemFree(pMode->mpXfb[1]);
     _Glib_DoubleBuffered = 0;
     pMode->mFrame = 0;
     pMode->mpXfb[1] = pMode->mpXfb[0];
@@ -397,7 +397,7 @@ void GlibSwitchToDouble(int skipSwap)
         GlibSwapBuffers();
         GlibSwapBuffers();
     }
-    _Glib_LLRenderObj.mpXfb[1] = fn_801D2B7C(_Glib_fbSize, 0, 0);
+    _Glib_LLRenderObj.mpXfb[1] = MemAllocMem(_Glib_fbSize, 0, 0);
     memcpy(_Glib_LLRenderObj.mpXfb[1], _Glib_LLRenderObj.mpXfb[0], _Glib_fbSize);
     _Glib_DoubleBuffered = 1;
 }

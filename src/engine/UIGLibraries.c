@@ -11,7 +11,7 @@
 #include "engine/UIGTextureNode.h"
 #include "engine/UIGFont.h"
 #include "engine/UIGFmv.h"
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 #include "game/ResOpenDevice.h"
 
 int ResIsLoaded(void *pData, int index);
@@ -54,7 +54,7 @@ UIGLibrary_t *UIGLibraryInit(UISResListDesc *pDesc)
     UIGCSResetColorStyleCache();
     Size = pDesc->NumA * sizeof(UIGLibraryType_t) + sizeof(UIGLibrary_t) +
            pDesc->NumB * sizeof(UIGLibraryType_t);
-    pObject = fn_801D2B7C(Size, pDesc->unk_08, 0);
+    pObject = MemAllocMem(Size, pDesc->unk_08, 0);
     memset(pObject, 0, Size);
     if (pDesc->NumB != 0) {
         pObject->pB = (UIGLibraryType_t *)(pObject + 1);
@@ -81,7 +81,7 @@ void UIGLibraryShutdown(UIGLibrary_t *pObject)
             _UIGLibraryClose(pObject, i, &pObject->pB[i]);
         }
         memset(pObject, 0, sizeof(UIGLibrary_t));
-        fn_801D2BD0(pObject);
+        MemFree(pObject);
     }
 }
 
@@ -139,7 +139,7 @@ void _UIGLibraryOpen(UIGLibrary_t *pObject, Int32 Index, UIGLibraryType_t *pEntr
         }
         pEntry->NumItems = ResGetNumResources(pEntry->pData);
         Size = pEntry->NumItems * sizeof(UIGLibraryItem_t);
-        pEntry->pItems = fn_801D2B7C(Size, pObject->unk_00, 0);
+        pEntry->pItems = MemAllocMem(Size, pObject->unk_00, 0);
         memset(pEntry->pItems, 0, Size);
         pEntry->bItems = 1;
     }
@@ -156,7 +156,7 @@ void UIGLibrarySelfManagedInit(UIGLibrary_t *pObject, Int32 Index, Int32 Count)
     pEntry = &pObject->pA[Index];
     pEntry->NumItems = Count;
     Size = pEntry->NumItems * sizeof(UIGLibraryItem_t);
-    pEntry->pItems = fn_801D2B7C(Size, pObject->unk_00, 0);
+    pEntry->pItems = MemAllocMem(Size, pObject->unk_00, 0);
     memset(pEntry->pItems, 0, Size);
     pEntry->bItems = 1;
 }
@@ -429,7 +429,7 @@ void _UIGLibraryClose(UIGLibrary_t *pObject, Int32 Index, UIGLibraryType_t *pEnt
             pEntry->pData = NULL;
         }
         if (pEntry->pItems != NULL) {
-            fn_801D2BD0(pEntry->pItems);
+            MemFree(pEntry->pItems);
         }
         pEntry->bItems = 0;
         pEntry->unk_18 = 0;

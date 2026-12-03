@@ -4,7 +4,7 @@
 #include "engine/viewport.h"
 #include "game/Vec3.h"
 #include <dolphin/gx/GXTexture.h>
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 #include "engine/animTexLib.h"
 #include <dolphin/mtx.h>
 #include <dolphin/gx/GXEnum.h>
@@ -21,7 +21,7 @@ void MatPush(void);
 void MatPushUnit(void);
 void MatPop(void);
 void MatStore(Mtx44 m);
-void *fn_801D2BB0(int a, int size, int c, int d);
+void *MemHAllocMem(int a, int size, int c, int d);
 void ResLoadToBuffer(void *a, int b, void *p);
 int ResGetSize(void *a, int b);
 void TMXform(int a, void *b);
@@ -54,11 +54,11 @@ void FxAnimTexLoadAll(AnimTexFile_t *pEntries, AnimTex_t **pValues, void *pData)
     for (i = 0; i <= 7; i++) {
         pEntries[i].mData = pData;
         if (StadiumIsAnimTexGroupOn(i)) {
-            void *pBuffer = fn_801D2BB0(1, ResGetSize(pEntries[i].mData, pEntries[i].mIndex), 4, 0);
+            void *pBuffer = MemHAllocMem(1, ResGetSize(pEntries[i].mData, pEntries[i].mIndex), 4, 0);
 
             ResLoadToBuffer(pEntries[i].mData, pEntries[i].mIndex, pBuffer);
             pValues[i] = AnimTexLoadResource(&pEntries[i], 0);
-            fn_801D2BD0(pBuffer);
+            MemFree(pBuffer);
         }
     }
 }

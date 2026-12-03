@@ -12,7 +12,7 @@
 #include "game/Callees_8002A138.h"
 #include "game/PlayerSave.h"
 #include "game/MemCardCallbacks.h"
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 #include "game/ResOpenDevice.h"
 #include "game/ResLoad.h"
 #include "game/DbUserSetCurrent.h"
@@ -169,7 +169,7 @@ void MemCardFilesInit(void)
         _MemCardFiles_aFileDescs[i].mUnknown4 = MemCardFilesGetFileSize(i);
         _MemCardFiles_aTypes[i].mNumUsed = 0;
         if (_MemCardFiles_aTypes[i].mMaxSlots) {
-            _MemCardFiles_aTypes[i].mpSlots = (SaveSlot *)fn_801D2B7C(_MemCardFiles_aTypes[i].mMaxSlots * sizeof(SaveSlot), 0, 0);
+            _MemCardFiles_aTypes[i].mpSlots = (SaveSlot *)MemAllocMem(_MemCardFiles_aTypes[i].mMaxSlots * sizeof(SaveSlot), 0, 0);
             memset(_MemCardFiles_aTypes[i].mpSlots, 0, _MemCardFiles_aTypes[i].mMaxSlots * sizeof(SaveSlot));
         }
     }
@@ -188,7 +188,7 @@ void MemCardFilesShutdown(void)
     ResClose(_MemCardFiles_pResDevice);
     for (i = 0; i < 4; i++) {
         if (_MemCardFiles_aTypes[i].mpSlots) {
-            fn_801D2BD0(_MemCardFiles_aTypes[i].mpSlots);
+            MemFree(_MemCardFiles_aTypes[i].mpSlots);
             _MemCardFiles_aTypes[i].mpSlots = 0;
         }
     }

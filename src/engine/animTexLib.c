@@ -3,7 +3,7 @@
 #include <string.h>
 #include "engine/llmemory.h"
 #include "engine/animTexLib.h"
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 #include "engine/Resource.h"
 
 
@@ -18,9 +18,9 @@ void AnimTexLibInit(AnimTexConfig_t *config)
     _AnimTexLib_sManager.mCapacity = config->mCapacity;
     _AnimTexLib_sManager.mCount = 0;
     LLAnimTexLibInit(&_AnimTexLib_sManager + 1, config);
-    _AnimTexLib_sManager.mTextures = fn_801D2B7C(_AnimTexLib_sManager.mCapacity * sizeof(AnimTex_t *), 0, 0);
+    _AnimTexLib_sManager.mTextures = MemAllocMem(_AnimTexLib_sManager.mCapacity * sizeof(AnimTex_t *), 0, 0);
     MemFill((char *)_AnimTexLib_sManager.mTextures, _AnimTexLib_sManager.mCapacity * sizeof(AnimTex_t *), 0, 1);
-    _AnimTexLib_sManager.mPool = fn_801D2B7C(_AnimTexLib_sManager.mCapacity * sizeof(AnimTex_t), 0, 0);
+    _AnimTexLib_sManager.mPool = MemAllocMem(_AnimTexLib_sManager.mCapacity * sizeof(AnimTex_t), 0, 0);
     MemFill((char *)_AnimTexLib_sManager.mPool, _AnimTexLib_sManager.mCapacity * sizeof(AnimTex_t), 0, 1);
     pool = _AnimTexLib_sManager.mPool;
     for (i = 0; i < _AnimTexLib_sManager.mCapacity; i++)
@@ -38,9 +38,9 @@ void AnimTexLibShutdown(void)
         if (texture->mBound)
             AnimTexUnbind(texture);
     }
-    fn_801D2BD0(_AnimTexLib_sManager.mTextures);
+    MemFree(_AnimTexLib_sManager.mTextures);
     _AnimTexLib_sManager.mTextures = 0;
-    fn_801D2BD0(_AnimTexLib_sManager.mPool);
+    MemFree(_AnimTexLib_sManager.mPool);
     _AnimTexLib_sManager.mPool = 0;
     LLAnimTexLibShutdown(&_AnimTexLib_sManager + 1);
     LLAnimTexLibShutdown(&_AnimTexLib_sManager + 1);

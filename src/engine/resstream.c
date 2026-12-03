@@ -3,7 +3,7 @@
    while it uses them and then releases for the next read (used to stream
    textures in). */
 
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 #include "engine/ResCopyAsyncToBuffer.h"
 #include "engine/SysCriticalSection.h"
 
@@ -78,22 +78,22 @@ int ResStreamCreate(ResStream_t *loader, int heap, int count, int size, int a,
 
     SysEnterCriticalSectionFunc(&_ResStream_Lock);
     memset(loader, 0, sizeof(ResStream_t));
-    loader->mSlotStates = fn_801D2B7C(count, 0, 0);
+    loader->mSlotStates = MemAllocMem(count, 0, 0);
     if (loader->mSlotStates == 0)
         goto fail;
     memset(loader->mSlotStates, 0, count);
-    loader->mBuffers = fn_801D2B7C(count * sizeof(void *), 0, 0);
+    loader->mBuffers = MemAllocMem(count * sizeof(void *), 0, 0);
     if (loader->mBuffers == 0)
         goto fail;
     memset(loader->mBuffers, 0, count * sizeof(void *));
     for (i = 0; i < count; i++) {
-        loader->mBuffers[i] = fn_801D2BB0(heap, size, 0, 0);
+        loader->mBuffers[i] = MemHAllocMem(heap, size, 0, 0);
         if (loader->mBuffers[i] == 0)
             break;
     }
     if (i != count)
         goto fail;
-    loader->mRequests = fn_801D2B7C(i * 2 * sizeof(ResStreamRequest_t), 0, 0);
+    loader->mRequests = MemAllocMem(i * 2 * sizeof(ResStreamRequest_t), 0, 0);
     if (loader->mRequests == 0)
         goto fail;
     memset(loader->mRequests, 0, i * 2 * sizeof(ResStreamRequest_t));
@@ -108,16 +108,16 @@ int ResStreamCreate(ResStream_t *loader, int heap, int count, int size, int a,
 fail:
     if (!result) {
         if (loader->mSlotStates != 0)
-            fn_801D2BD0(loader->mSlotStates);
+            MemFree(loader->mSlotStates);
         if (loader->mBuffers != 0) {
             for (i = 0; i < count; i++) {
                 if (loader->mBuffers[i] != 0)
-                    fn_801D2BD0(loader->mBuffers[i]);
+                    MemFree(loader->mBuffers[i]);
             }
-            fn_801D2BD0(loader->mBuffers);
+            MemFree(loader->mBuffers);
         }
         if (loader->mRequests != 0)
-            fn_801D2BD0(loader->mRequests);
+            MemFree(loader->mRequests);
     }
     SysExitCriticalSectionFunc(&_ResStream_Lock);
     return result;
@@ -180,13 +180,13 @@ void ResStreamDestroy(ResStream_t *loader)
     SysEnterCriticalSectionFunc(&_ResStream_Lock);
     for (i = 0; i < loader->mBufferCount; i++) {
         if (!(loader->mState & 8) || !(loader->mSlotStates[i] & 4))
-            fn_801D2BD0(loader->mBuffers[i]);
+            MemFree(loader->mBuffers[i]);
     }
-    fn_801D2BD0(loader->mSlotStates);
+    MemFree(loader->mSlotStates);
     loader->mSlotStates = 0;
-    fn_801D2BD0(loader->mBuffers);
+    MemFree(loader->mBuffers);
     loader->mBuffers = 0;
-    fn_801D2BD0(loader->mRequests);
+    MemFree(loader->mRequests);
     loader->mRequests = 0;
     loader->mState = 0;
     SysExitCriticalSectionFunc(&_ResStream_Lock);
@@ -201,7 +201,7 @@ void ResStreamInit(int count)
     _ResStream_bShutdown = 0;
     _ResStream_iNumPending = 0;
     _ResStream_iNumStreams = count;
-    _ResStream_pStreams = fn_801D2B7C(count * sizeof(ResStream_t), 0, 0);
+    _ResStream_pStreams = MemAllocMem(count * sizeof(ResStream_t), 0, 0);
     memset(_ResStream_pStreams, 0, count * sizeof(ResStream_t));
     for (i = 0; i < count; i++)
         _ResStream_pStreams[i].mState = 0;
@@ -220,7 +220,7 @@ void ResStreamShutdown(void)
                 if (_ResStream_pStreams[i].mState)
                     ResStreamDestroy(&_ResStream_pStreams[i]);
             }
-            fn_801D2BD0(_ResStream_pStreams);
+            MemFree(_ResStream_pStreams);
             _ResStream_bShutdown = 0;
             _ResStream_iNumStreams = 0;
             _ResStream_pStreams = 0;

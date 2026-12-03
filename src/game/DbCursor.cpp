@@ -3,7 +3,7 @@
    the current row. */
 
 #include "game/DbCursor.h"
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 
 extern "C" {
 int DbCursorGetValue(DbCursor *pCursor, int column);
@@ -121,7 +121,7 @@ int DbCursorFindRow(DbCursor *pCursor, DbColumnValue *pColumns,
         for (DbColumnValue *p = pColumns; p->mColumnTag != -1; p++) {
             count++;
         }
-        int *pValues = (int *)fn_801D2B7C(count * sizeof(int), 0, 0);
+        int *pValues = (int *)MemAllocMem(count * sizeof(int), 0, 0);
         unsigned int i;
         for (i = 0; i < count; i++) {
             pValues[i] = pColumns[i].mValue;
@@ -140,7 +140,7 @@ int DbCursorFindRow(DbCursor *pCursor, DbColumnValue *pColumns,
             }
             valid = DbCursorNext(pCursor);
         }
-        fn_801D2BD0(pValues);
+        MemFree(pValues);
     }
     if (pRow) {
         *pRow = pCursor->mUnknown16;

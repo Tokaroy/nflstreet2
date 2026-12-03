@@ -20,7 +20,7 @@
 #include "game/HudEvents.h"
 #include "game/Challenge.h"
 #include "game/TDbCompilePerformOp.h"
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 
 #include "game/UISLoadScreen.h"
 #include <string.h>
@@ -275,7 +275,7 @@ void RumbleStart(int a, int b, int c);
 void PlayArtResetTeam(int group);
 int PlayBookDbLoadFormation(int tag, int a, int b, PlayBookFormation_t *pObject);
 unsigned short PlayBookDbCountPlays(int tag, int handle);
-void *fn_801D2BB0(int a, int size, int c, int d);
+void *MemHAllocMem(int a, int size, int c, int d);
 int UserProfileGetSelected(int index);
 int DbUserGetId(int index);
 int DbUserSelect(int a);
@@ -1240,13 +1240,13 @@ void InGamePlayCallLoadList(unsigned char team, int index, int flag)
                 &handle, index + 1, object.mUnknown0);
     unsigned short count = PlayBookDbCountPlays(tag, handle);
     if (flag) {
-        _InGameScreens_pPlayLists->mpUnknown0[team][index] = (signed char *)fn_801D2BB0(0x40, count, 0, 0);
+        _InGameScreens_pPlayLists->mpUnknown0[team][index] = (signed char *)MemHAllocMem(0x40, count, 0, 0);
         pList = _InGameScreens_pPlayLists->mpUnknown0[team][index];
         table = 0x504F5355;
         pFirst = &_InGameScreens_pPlayLists->mUnknown40[team][index];
         pCount = &_InGameScreens_pPlayLists->mUnknown50[team][index];
     } else {
-        _InGameScreens_pPlayLists->mpUnknown20[team][index] = (signed char *)fn_801D2BB0(0x40, count, 0, 0);
+        _InGameScreens_pPlayLists->mpUnknown20[team][index] = (signed char *)MemHAllocMem(0x40, count, 0, 0);
         pList = _InGameScreens_pPlayLists->mpUnknown20[team][index];
         table = 0x50445355;
         pFirst = &_InGameScreens_pPlayLists->mUnknown48[team][index];
@@ -1311,7 +1311,7 @@ void InGamePlayCallCreate(void)
     case 1:
         return;
     }
-    _InGameScreens_pPlayCall = (State_803EA58C *)fn_801D2BB0(0x40, sizeof(State_803EA58C), 0, 0);
+    _InGameScreens_pPlayCall = (State_803EA58C *)MemHAllocMem(0x40, sizeof(State_803EA58C), 0, 0);
     memset(_InGameScreens_pPlayCall, 0, sizeof(State_803EA58C));
     if (PracticeIsActive() == 0 &&
         (GameModeTypeIsSpecial() != 0 || PlyrCtrlGetTeamPad(0) == 0xFF || PlyrCtrlGetTeamPad(1) == 0xFF || MiniGameGetType() == 3)) {
@@ -1332,16 +1332,16 @@ void InGamePlayCallCreate(void)
         _InGameScreens_pPlayCall->mUnknown4F = 2;
     }
     _InGameScreens_pPlayCall->mpEntries[0] =
-        (Entry_803EA58C *)fn_801D2BB0(0x40, _InGameScreens_pPlayCall->mUnknown4E * 2 * sizeof(Entry_803EA58C), 0, 0);
+        (Entry_803EA58C *)MemHAllocMem(0x40, _InGameScreens_pPlayCall->mUnknown4E * 2 * sizeof(Entry_803EA58C), 0, 0);
     _InGameScreens_pPlayCall->mpEntries[1] =
-        (Entry_803EA58C *)fn_801D2BB0(0x40, _InGameScreens_pPlayCall->mUnknown4E * 2 * sizeof(Entry_803EA58C), 0, 0);
-    _InGameScreens_pPlayCall->mpTexts[0] = (char **)fn_801D2BB0(0x40, _InGameScreens_pPlayCall->mUnknown4E * 2 * sizeof(char *), 0, 0);
+        (Entry_803EA58C *)MemHAllocMem(0x40, _InGameScreens_pPlayCall->mUnknown4E * 2 * sizeof(Entry_803EA58C), 0, 0);
+    _InGameScreens_pPlayCall->mpTexts[0] = (char **)MemHAllocMem(0x40, _InGameScreens_pPlayCall->mUnknown4E * 2 * sizeof(char *), 0, 0);
     for (i = 0; i < _InGameScreens_pPlayCall->mUnknown4E * 2; i++) {
-        _InGameScreens_pPlayCall->mpTexts[0][i] = (char *)fn_801D2BB0(0x40, 25, 0, 0);
+        _InGameScreens_pPlayCall->mpTexts[0][i] = (char *)MemHAllocMem(0x40, 25, 0, 0);
     }
-    _InGameScreens_pPlayCall->mpTexts[1] = (char **)fn_801D2BB0(0x40, _InGameScreens_pPlayCall->mUnknown4E * 2 * sizeof(char *), 0, 0);
+    _InGameScreens_pPlayCall->mpTexts[1] = (char **)MemHAllocMem(0x40, _InGameScreens_pPlayCall->mUnknown4E * 2 * sizeof(char *), 0, 0);
     for (i = 0; i < _InGameScreens_pPlayCall->mUnknown4E * 2; i++) {
-        _InGameScreens_pPlayCall->mpTexts[1][i] = (char *)fn_801D2BB0(0x40, 25, 0, 0);
+        _InGameScreens_pPlayCall->mpTexts[1][i] = (char *)MemHAllocMem(0x40, 25, 0, 0);
     }
     _InGameScreens_pPlayCall->mUnknown46[0] = 5;
     _InGameScreens_pPlayCall->mUnknown46[1] = 5;
@@ -1349,14 +1349,14 @@ void InGamePlayCallCreate(void)
     _InGameScreens_pPlayCall->mUnknown48[1] = 5;
     _InGameScreens_pPlayCall->mUnknown8[0] = 0;
     _InGameScreens_pPlayCall->mUnknown8[1] = 0;
-    _InGameScreens_pPlayArt = (State_803EA590 *)fn_801D2BB0(0x40, sizeof(State_803EA590), 0, 0);
+    _InGameScreens_pPlayArt = (State_803EA590 *)MemHAllocMem(0x40, sizeof(State_803EA590), 0, 0);
     memset(_InGameScreens_pPlayArt, 0, sizeof(State_803EA590));
     _InGameScreens_pPlayArt->mUnknown1E = 0;
     _InGameScreens_pPlayArt->mpSlots[0] =
-        (Slot_803EA590 *)fn_801D2BB0(0x40, _InGameScreens_pPlayCall->mUnknown4E * 2 * sizeof(Slot_803EA590), 0, 0);
+        (Slot_803EA590 *)MemHAllocMem(0x40, _InGameScreens_pPlayCall->mUnknown4E * 2 * sizeof(Slot_803EA590), 0, 0);
     _InGameScreens_pPlayArt->mpSlots[1] =
-        (Slot_803EA590 *)fn_801D2BB0(0x40, _InGameScreens_pPlayCall->mUnknown4E * 2 * sizeof(Slot_803EA590), 0, 0);
-    _InGameScreens_pPlayLists = (Table_803EA594 *)fn_801D2BB0(0x40, sizeof(Table_803EA594), 0, 0);
+        (Slot_803EA590 *)MemHAllocMem(0x40, _InGameScreens_pPlayCall->mUnknown4E * 2 * sizeof(Slot_803EA590), 0, 0);
+    _InGameScreens_pPlayLists = (Table_803EA594 *)MemHAllocMem(0x40, sizeof(Table_803EA594), 0, 0);
     for (team = 0; team <= 1; team++) {
         for (index = 0; index <= 3; index++) {
             _InGameScreens_pPlayLists->mpUnknown20[team][index] = 0;
@@ -1385,30 +1385,30 @@ void InGamePlayCallDestroy(void)
         for (team = 0; team <= 1; team++) {
             for (index = 0; index <= 3; index++) {
                 if (_InGameScreens_pPlayLists->mpUnknown20[team][index]) {
-                    fn_801D2BD0(_InGameScreens_pPlayLists->mpUnknown20[team][index]);
+                    MemFree(_InGameScreens_pPlayLists->mpUnknown20[team][index]);
                 }
                 if (_InGameScreens_pPlayLists->mpUnknown0[team][index]) {
-                    fn_801D2BD0(_InGameScreens_pPlayLists->mpUnknown0[team][index]);
+                    MemFree(_InGameScreens_pPlayLists->mpUnknown0[team][index]);
                 }
             }
         }
-        fn_801D2BD0(_InGameScreens_pPlayLists);
+        MemFree(_InGameScreens_pPlayLists);
         _InGameScreens_pPlayLists = 0;
-        fn_801D2BD0(_InGameScreens_pPlayArt->mpSlots[0]);
-        fn_801D2BD0(_InGameScreens_pPlayArt->mpSlots[1]);
-        fn_801D2BD0(_InGameScreens_pPlayArt);
+        MemFree(_InGameScreens_pPlayArt->mpSlots[0]);
+        MemFree(_InGameScreens_pPlayArt->mpSlots[1]);
+        MemFree(_InGameScreens_pPlayArt);
         _InGameScreens_pPlayArt = 0;
-        fn_801D2BD0(_InGameScreens_pPlayCall->mpEntries[0]);
-        fn_801D2BD0(_InGameScreens_pPlayCall->mpEntries[1]);
+        MemFree(_InGameScreens_pPlayCall->mpEntries[0]);
+        MemFree(_InGameScreens_pPlayCall->mpEntries[1]);
         for (i = 0; i < _InGameScreens_pPlayCall->mUnknown4E * 2; i++) {
-            fn_801D2BD0(_InGameScreens_pPlayCall->mpTexts[0][i]);
+            MemFree(_InGameScreens_pPlayCall->mpTexts[0][i]);
         }
-        fn_801D2BD0(_InGameScreens_pPlayCall->mpTexts[0]);
+        MemFree(_InGameScreens_pPlayCall->mpTexts[0]);
         for (i = 0; i < _InGameScreens_pPlayCall->mUnknown4E * 2; i++) {
-            fn_801D2BD0(_InGameScreens_pPlayCall->mpTexts[1][i]);
+            MemFree(_InGameScreens_pPlayCall->mpTexts[1][i]);
         }
-        fn_801D2BD0(_InGameScreens_pPlayCall->mpTexts[1]);
-        fn_801D2BD0(_InGameScreens_pPlayCall);
+        MemFree(_InGameScreens_pPlayCall->mpTexts[1]);
+        MemFree(_InGameScreens_pPlayCall);
         _InGameScreens_pPlayCall = 0;
     }
 }

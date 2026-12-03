@@ -4,7 +4,7 @@
    machine, and gives the screens each save's name, date and status. */
 
 #include "engine/system.h"
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 #include "engine/memorycard.h"
 #include <string.h>
 
@@ -214,7 +214,7 @@ void MemCardMgrBuildSlotTables(int count)
     if (_MemCardMgr_pTypeSlots != 0) {
         for (i = 0; i < _MemCardMgr_iNumTypes; i++) {
             if (_MemCardMgr_pTypeSlots[i].mSlots != 0) {
-                fn_801D2BD0(_MemCardMgr_pTypeSlots[i].mSlots);
+                MemFree(_MemCardMgr_pTypeSlots[i].mSlots);
                 _MemCardMgr_pTypeSlots[i].mSlots = 0;
             }
             _MemCardMgr_pTypeSlots[i].mCount = 0;
@@ -232,7 +232,7 @@ void MemCardMgrBuildSlotTables(int count)
         if (type < _MemCardMgr_iNumTypes) {
             if (MemCardMgrCompareGameCode(_MemCardMgr_pTypes[type].mCode, _MemCardMgr_Op.mCode) == 0) {
                 if (_MemCardMgr_pTypeSlots[type].mSlots == 0) {
-                    _MemCardMgr_pTypeSlots[type].mSlots = fn_801D2B7C(_MemCardMgr_pTypeSlots[type].mCount * sizeof(MemCardSlot_t), 0, 0);
+                    _MemCardMgr_pTypeSlots[type].mSlots = MemAllocMem(_MemCardMgr_pTypeSlots[type].mCount * sizeof(MemCardSlot_t), 0, 0);
                     _MemCardMgr_pTypeSlots[type].mCount = 0;
                 }
                 n = _MemCardMgr_pTypeSlots[type].mCount;
@@ -412,7 +412,7 @@ void MemCardMgrUnmount(int port)
     if (_MemCardMgr_pTypeSlots != 0) {
         for (i = 0; i < _MemCardMgr_iNumTypes; i++) {
             if (_MemCardMgr_pTypeSlots[i].mSlots != 0) {
-                fn_801D2BD0(_MemCardMgr_pTypeSlots[i].mSlots);
+                MemFree(_MemCardMgr_pTypeSlots[i].mSlots);
                 _MemCardMgr_pTypeSlots[i].mSlots = 0;
             }
             _MemCardMgr_pTypeSlots[i].mCount = 0;
@@ -531,21 +531,21 @@ void MemCardMgrSetFileTypes(MemCardFileType_t *pTypes, int count)
     int i;
 
     if (_MemCardMgr_pDirEntries != 0) {
-        fn_801D2BD0(_MemCardMgr_pDirEntries);
+        MemFree(_MemCardMgr_pDirEntries);
         _MemCardMgr_pDirEntries = 0;
     }
     if (_MemCardMgr_ppEntrySlots != 0) {
-        fn_801D2BD0(_MemCardMgr_ppEntrySlots);
+        MemFree(_MemCardMgr_ppEntrySlots);
         _MemCardMgr_ppEntrySlots = 0;
     }
     if (_MemCardMgr_pTypeSlots != 0) {
         for (i = 0; i < _MemCardMgr_iNumTypes; i++) {
             if (_MemCardMgr_pTypeSlots[i].mSlots != 0) {
-                fn_801D2BD0(_MemCardMgr_pTypeSlots[i].mSlots);
+                MemFree(_MemCardMgr_pTypeSlots[i].mSlots);
                 _MemCardMgr_pTypeSlots[i].mSlots = 0;
             }
         }
-        fn_801D2BD0(_MemCardMgr_pTypeSlots);
+        MemFree(_MemCardMgr_pTypeSlots);
         _MemCardMgr_pTypeSlots = 0;
     }
     _MemCardMgr_iNumTypes = count;
@@ -554,9 +554,9 @@ void MemCardMgrSetFileTypes(MemCardFileType_t *pTypes, int count)
     for (i = 0; i < count; i++) {
         _MemCardMgr_iMaxEntries += pTypes[i].mMaxFiles;
     }
-    _MemCardMgr_pDirEntries = fn_801D2B7C(_MemCardMgr_iMaxEntries * sizeof(MemCDirEntry_t), 0, 0);
-    _MemCardMgr_ppEntrySlots = fn_801D2B7C(_MemCardMgr_iMaxEntries * sizeof(MemCardSlot_t *), 0, 0);
-    _MemCardMgr_pTypeSlots = fn_801D2B7C(_MemCardMgr_iNumTypes * sizeof(MemCardTypeSlots_t), 0, 0);
+    _MemCardMgr_pDirEntries = MemAllocMem(_MemCardMgr_iMaxEntries * sizeof(MemCDirEntry_t), 0, 0);
+    _MemCardMgr_ppEntrySlots = MemAllocMem(_MemCardMgr_iMaxEntries * sizeof(MemCardSlot_t *), 0, 0);
+    _MemCardMgr_pTypeSlots = MemAllocMem(_MemCardMgr_iNumTypes * sizeof(MemCardTypeSlots_t), 0, 0);
     memset(_MemCardMgr_pDirEntries, 0, _MemCardMgr_iMaxEntries * sizeof(MemCDirEntry_t));
     memset(_MemCardMgr_ppEntrySlots, 0, _MemCardMgr_iMaxEntries * sizeof(MemCardSlot_t *));
     memset(_MemCardMgr_pTypeSlots, 0, _MemCardMgr_iNumTypes * sizeof(MemCardTypeSlots_t));

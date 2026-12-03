@@ -5,7 +5,7 @@
 #include "engine/dslist.h"
 #include "engine/SysSetLastErrorFunc.h"
 #include "engine/SysCriticalSection.h"
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 #include "game/ResOpenDevice.h"
 #include "game/ResLoad.h"
 #include <string.h>
@@ -139,7 +139,7 @@ int FontInit(FontParams_t *pParams)
         _Font_State.mUnk16 = pParams->mUnkE;
         _Font_State.mUnk18 = pParams->mUnkC;
         _Font_State.mUnk1A = pParams->mUnkE;
-        _Font_State.mpBuffer = fn_801D2BB0(_Font_State.mHeap, 0x100, 0, 0);
+        _Font_State.mpBuffer = MemHAllocMem(_Font_State.mHeap, 0x100, 0, 0);
         FontResetRenderState();
         Font_ModuleActive = 1;
         SysExitCriticalSectionFunc(&_Font_CS);
@@ -160,7 +160,7 @@ int FontShutdown(void)
         SysExitCriticalSectionFunc(&_Font_CS);
         SysShutdownCriticalSectionFunc(&_Font_CS);
         Font_ModuleActive = 0;
-        fn_801D2BD0(_Font_State.mpBuffer);
+        MemFree(_Font_State.mpBuffer);
         memset(&_Font_State, 0, sizeof(FontState_t));
     } else {
         error = 0x110002;
@@ -299,7 +299,7 @@ Font_t *FontCreateFont(int id)
     if (!Font_ModuleActive) {
         error = 0x110002;
     } else if (pEntry = _FontGetFontListPtr(id)) {
-        pFont = fn_801D2BB0(_Font_State.mHeap, sizeof(Font_t), 0, 0);
+        pFont = MemHAllocMem(_Font_State.mHeap, sizeof(Font_t), 0, 0);
         memset(pFont, 0, sizeof(Font_t));
         pFont->mpEntry = pEntry;
         pData = pEntry->mpData;
@@ -332,7 +332,7 @@ int FontDestroyFont(Font_t *pFont)
         error = 0x110002;
     } else {
         FontLLReleaseTextures(pFont);
-        error = fn_801D2BD0(pFont);
+        error = MemFree(pFont);
     }
     SysSetLastErrorFunc(error);
     return error;

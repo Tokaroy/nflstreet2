@@ -1,7 +1,7 @@
 /* Rebuilds the story team list after the player saves a team. */
 
 #include "engine/dbfile.h"
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 #include "game/TDbCompilePerformOp.h"
 
 extern "C" {
@@ -20,7 +20,7 @@ void SstlRebuildForTeam(int teamId)
 
     DbFileTblLoad(0, 0x43544E52);
     TDbCompilePerformOp(0, "select count(*) into \x82 from 'CTNR'\n", &count);
-    int *pOrder = (int *)fn_801D2B7C(count * 4, 0, 0);
+    int *pOrder = (int *)MemAllocMem(count * 4, 0, 0);
     int *pRow = pOrder;
     for (int i = 0; i < count; ++i, ++pRow) {
         *pRow = i;
@@ -64,7 +64,7 @@ void SstlRebuildForTeam(int teamId)
         if (TDbCompilePerformOp(0, "use \x8c insert into 'LTSS' set 'LGLT' = \x82 and 'ETNR' = \x88\n", handle, lglt, name) != 0) teamId ^= 1;
     }
     if (cursor.mUnknown0) TDbSQLDestroyCursor(&cursor);
-    fn_801D2BD0(pOrder);
+    MemFree(pOrder);
     DbFileTblDestroy(0, 0x43544E52);
 }
 }

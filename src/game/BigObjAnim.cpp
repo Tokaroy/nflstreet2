@@ -7,7 +7,7 @@
 #include "game/BigObj.h"
 #include "game/DynObjRender.h"
 #include "game/bitstream.h"
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 #include <string.h>
 
 extern "C" {
@@ -236,7 +236,7 @@ void BigObjAnimBlendRootAngles(BigObj_t *pObject, void *items, int count, void *
 
 short *BigObjAnimAllocSamples(int count)
 {
-    return (short *)fn_801D2B7C(64 * 3 * sizeof(short), 0, 0);
+    return (short *)MemAllocMem(64 * 3 * sizeof(short), 0, 0);
 }
 
 }

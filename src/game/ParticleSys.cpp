@@ -10,7 +10,7 @@
 #include <math.h>
 #include <string.h>
 #include "game/ParticleRender.h"
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 #include "engine/animTexLib.h"
 
 /* Header of the emitter list built by ParticleSysAllocDrawList and filled by ParticleSysUpdate. */
@@ -89,7 +89,7 @@ void MatPushUnit(void);
 void MatPop(void);
 void MatCat(Mtx44 m);
 void MatStore(Mtx44 m);
-void *fn_801D2BB0(int a, int size, int c, int d);
+void *MemHAllocMem(int a, int size, int c, int d);
 int ObjNewType_(int type, int size, int count, void *pCreate, void *pDestroy);
 int ObjDelType(int type);
 void ObjSetListObjFunc(int handle, int type, int a, int (*pCallback)(void *));
@@ -168,7 +168,7 @@ void ParticleSysAllocDrawList(void)
     pList->mCapacity = count;
     pList->mCount = 0;
     if (count != 0) {
-        pList->mppList = (PsysEmitter_t **)fn_801D2B7C(count * 4, 0, 0);
+        pList->mppList = (PsysEmitter_t **)MemAllocMem(count * 4, 0, 0);
     } else {
         pList->mppList = 0;
     }
@@ -179,7 +179,7 @@ void ParticleSysFreeDrawList(void)
     ParticleSysDrawList_t *pList = &_ParticleSys_DrawList;
 
     if (pList->mppList != 0) {
-        fn_801D2BD0(pList->mppList);
+        MemFree(pList->mppList);
         pList->mppList = 0;
         pList->mCapacity = 0;
     }
@@ -189,13 +189,13 @@ void ParticleSysLoadEffect(int index, int id)
 {
     char desc[1632];
     void *pArchive = FieldGetStaticsArchive();
-    void *pBuffer = fn_801D2BB0(1, ResGetSize(pArchive, _ParticleSys_aEffectFiles[index].mFile), 4, 0);
+    void *pBuffer = MemHAllocMem(1, ResGetSize(pArchive, _ParticleSys_aEffectFiles[index].mFile), 4, 0);
     void *pData = ResLoadToBuffer(pArchive, _ParticleSys_aEffectFiles[index].mFile, pBuffer);
 
     ResUnLoad(pArchive, _ParticleSys_aEffectFiles[index].mFile);
     ParticleParmLoad(desc, pData, 0);
     _ParticleSys_aEffectHandles[index] = ParticlePoolCreate(id, desc);
-    fn_801D2BD0(pBuffer);
+    MemFree(pBuffer);
 }
 
 void ParticleSysLoadEffects(void)

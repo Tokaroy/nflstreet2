@@ -9,7 +9,7 @@
 #include "game/Cheat.h"
 #include "game/GameOptions.h"
 #include "game/GameModeType.h"
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 
 extern "C" {
 int StadiumGetVenue(void);
@@ -90,7 +90,7 @@ void FeatAwardStatFeats(DbCursor *pCursor, DbCursor *pOther, signed char pad)
                 if (count >= record.mUnknown144) {
                     UnlockStatusSetCurrent(pOther, 1);
                     UserInfoAddPoints(DbUserGetId(pad), record.mUnknown148);
-                    pEntry = (FeatAward_t *)fn_801D2B7C(168, 0, 0);
+                    pEntry = (FeatAward_t *)MemAllocMem(168, 0, 0);
                     _Feat_apAwarded[_Feat_uAwardedCount] = pEntry;
                     sprintf(pEntry->mName, record.mName);
                     UserRecGetName(pad, pEntry->mText);
@@ -126,7 +126,7 @@ void FeatAwardModeFeat(DbCursor *pCursor, DbCursor *pOther, int db)
         return;
     }
     if (FeatAwardByKey(pCursor, pOther, key, &entry, db)) {
-        _Feat_apAwarded[_Feat_uAwardedCount] = (FeatAward_t *)fn_801D2B7C(168, 0, 0);
+        _Feat_apAwarded[_Feat_uAwardedCount] = (FeatAward_t *)MemAllocMem(168, 0, 0);
         sprintf(_Feat_apAwarded[_Feat_uAwardedCount]->mName, entry.mName);
         sprintf(_Feat_apAwarded[_Feat_uAwardedCount]->mText, entry.mText);
         _Feat_apAwarded[_Feat_uAwardedCount]->mCredits = entry.mCredits;
@@ -148,7 +148,7 @@ void FeatAwardSettingFeats(DbCursor *pCursor, DbCursor *pOther, int db)
                 if (value >= record.mUnknown144) {
                     UnlockStatusSetCurrent(pOther, 1);
                     UserInfoAddPoints(db, record.mUnknown148);
-                    pEntry = (FeatAward_t *)fn_801D2B7C(168, 0, 0);
+                    pEntry = (FeatAward_t *)MemAllocMem(168, 0, 0);
                     _Feat_apAwarded[_Feat_uAwardedCount] = pEntry;
                     sprintf(pEntry->mName, record.mName);
                     UserRecGetName(DbUserFindIndex(db), pEntry->mText);
@@ -172,7 +172,7 @@ void FeatAwardValueFeat(DbCursor *pCursor, DbCursor *pOther, int db, int key, in
                 if (UnlockStatusGet(pOther, UnlockListGetIndex(pCursor)) == 0) {
                     UnlockStatusSetCurrent(pOther, 1);
                     UserInfoAddPoints(db, record.mUnknown148);
-                    pEntry = (FeatAward_t *)fn_801D2B7C(168, 0, 0);
+                    pEntry = (FeatAward_t *)MemAllocMem(168, 0, 0);
                     _Feat_apAwarded[_Feat_uAwardedCount] = pEntry;
                     sprintf(pEntry->mName, record.mName);
                     UserRecGetName(DbUserFindIndex(db), pEntry->mText);
@@ -245,7 +245,7 @@ void FeatAwardEAGameSaveFeats(void)
                     UnlockListReadItem(&cursor, &record);
                     UnlockStatusSetCurrent(&other, 1);
                     UserInfoAddPoints(db, record.mUnknown148);
-                    pEntry = (FeatAward_t *)fn_801D2B7C(168, 0, 0);
+                    pEntry = (FeatAward_t *)MemAllocMem(168, 0, 0);
                     _Feat_apAwarded[_Feat_uAwardedCount] = pEntry;
                     sprintf(pEntry->mName, record.mName);
                     UserRecGetName(DbUserFindIndex(db), pEntry->mText);
@@ -274,7 +274,7 @@ void FeatAwardNewUserFeats(void)
         UnlockListReadItem(&cursor, &record);
         UnlockStatusSet(&other, record.mIndex, 1);
         UserInfoAddPoints(db, record.mUnknown148);
-        pEntry = (FeatAward_t *)fn_801D2B7C(168, 0, 0);
+        pEntry = (FeatAward_t *)MemAllocMem(168, 0, 0);
         _Feat_apAwarded[_Feat_uAwardedCount] = pEntry;
         sprintf(pEntry->mName, record.mName);
         UserRecGetName(DbUserFindIndex(db), pEntry->mText);
@@ -299,7 +299,7 @@ void FeatAwardAllUsersFeat(void)
         db = DbUserGetId(i);
         UnlockStatusOpenDb(&other, db);
         if (FeatAwardByKey(&cursor, &other, 38, &entry, db)) {
-            _Feat_apAwarded[_Feat_uAwardedCount] = (FeatAward_t *)fn_801D2B7C(168, 0, 0);
+            _Feat_apAwarded[_Feat_uAwardedCount] = (FeatAward_t *)MemAllocMem(168, 0, 0);
             sprintf(_Feat_apAwarded[_Feat_uAwardedCount]->mName, entry.mName);
             sprintf(_Feat_apAwarded[_Feat_uAwardedCount]->mText, entry.mText);
             _Feat_apAwarded[_Feat_uAwardedCount]->mCredits = entry.mCredits;
@@ -329,7 +329,7 @@ void FeatClearAwarded(void)
     unsigned int i;
 
     for (i = 0; i < _Feat_uAwardedCount; i++) {
-        fn_801D2BD0(_Feat_apAwarded[i]);
+        MemFree(_Feat_apAwarded[i]);
     }
     _Feat_uAwardedCount = 0;
 }

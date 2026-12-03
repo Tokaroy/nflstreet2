@@ -7,7 +7,7 @@
 #include "game/ScreenTransition.h"
 #include "game/SyncRandGetRange.h"
 #include "game/SyncStateRegister.h"
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 #include "game/AnimPlayback.h"
 #include <string.h>
 #include "game/UISLoadScreen.h"
@@ -125,7 +125,7 @@ void QuarterEndFreeBuffers(void)
 
     for (i = 0; i < sizeof(_QuarterEnd_apClipBuffers) / sizeof(_QuarterEnd_apClipBuffers[0]); i++) {
         if (_QuarterEnd_apClipBuffers[i] != 0) {
-            fn_801D2BD0(_QuarterEnd_apClipBuffers[i]);
+            MemFree(_QuarterEnd_apClipBuffers[i]);
             _QuarterEnd_apClipBuffers[i] = 0;
         }
     }

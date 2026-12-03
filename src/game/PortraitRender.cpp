@@ -5,7 +5,7 @@
 
 #include <dolphin/gx/GXPixel.h>
 #include <string.h>
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 #include "game/FMCAPPORT.h"
 #include "game/PlyrObj.h"
 #include "game/CAPPortrait.h"
@@ -123,13 +123,13 @@ void PortraitRenderClearPartValues(ModelDrawObject_t *pObject, unsigned int inde
 
 void PortraitRenderAllocCapture(void **ppBuffer)
 {
-    *ppBuffer = fn_801D2B7C(0x80000, 0x100, 0);
+    *ppBuffer = MemAllocMem(0x80000, 0x100, 0);
     GXInitTexObj(&_PortraitRender_TexObj, _PortraitRender_pCapture, 128, 128, 6, 0, 0, 0);
 }
 
 void PortraitRenderFreeCapture(void **ppBuffer)
 {
-    fn_801D2BD0(*ppBuffer);
+    MemFree(*ppBuffer);
     *ppBuffer = 0;
 }
 
@@ -522,13 +522,13 @@ void PortraitRenderQuantize(PortraitJob_t *pObject)
     int count;
 
     pObject->mpUnknown1636->AddImage((unsigned int *)*ppImage, 128, 128);
-    pColors = (unsigned char (*)[4])fn_801D2B7C(0x400, 0, 0);
+    pColors = (unsigned char (*)[4])MemAllocMem(0x400, 0, 0);
     memset(pColors, 0, 0x400);
     pObject->mpUnknown1636->BuildPalette((unsigned int *)pColors, 0, 0);
     count = pObject->mpUnknown1636->GetLeafCount();
     memset(pObject->mpUnknown8, 0, 0x400);
     PortraitRenderPackPalette(pColors, (unsigned short *)pObject->mpUnknown8, count);
-    fn_801D2BD0(pColors);
+    MemFree(pColors);
     pObject->mpUnknown1636->MapImage((unsigned int *)*ppImage, 128, 128, (unsigned char *)pObject->mpUnknown4);
 }
 }

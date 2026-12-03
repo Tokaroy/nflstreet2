@@ -3,12 +3,12 @@
    stream, a roster or a player profile through the database), finishes a load and
    steps the save/load state machine that MemCardFiles drives. */
 #include "engine/cu_80229270.h"
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 #include "game/MemCard.h"
 #include "game/PlayerSave.h"
 
 extern "C" {
-void *fn_801D2B7C(int size, int a, int b);
+void *MemAllocMem(int size, int a, int b);
 int UISGameGetMainViewport(void);
 void VptSetCallback(int a, int b, void *c, int d);
 void MemCardFilesGetSaveTarget(int *pType, void *pSlot);
@@ -61,12 +61,12 @@ extern "C" {
 
 void MemCardAllocateIOBuffer(void)
 {
-    _MemCard_pIOBuffer = fn_801D2B7C(16384, 0, 0);
+    _MemCard_pIOBuffer = MemAllocMem(16384, 0, 0);
 }
 
 void MemCardFreeIOBuffer(void)
 {
-    fn_801D2BD0(_MemCard_pIOBuffer);
+    MemFree(_MemCard_pIOBuffer);
     _MemCard_pIOBuffer = 0;
 }
 

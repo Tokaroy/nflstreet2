@@ -1,7 +1,7 @@
 /* Player dynamic colour tables: loads pladyncl.dat and recolours jersey and gear textures with a
    team's colours. */
 #include "game/PlaDynClutOps.h"
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 #include "game/ResOpenDevice.h"
 #include "game/ResLoad.h"
 
@@ -56,7 +56,7 @@ void PlaDynClutLoad(void)
     _PlaDynClut_bLoaded = 1;
     ResLoadAll(_PlaDynClut_pFile, 1, 1);
     _PlaDynClut_uCount = ResGetNumResources(_PlaDynClut_pFile);
-    _PlaDynClut_pEntries = (PlaDynClutEntry_t *)fn_801D2B7C(_PlaDynClut_uCount * sizeof(PlaDynClutEntry_t), 4, 0);
+    _PlaDynClut_pEntries = (PlaDynClutEntry_t *)MemAllocMem(_PlaDynClut_uCount * sizeof(PlaDynClutEntry_t), 4, 0);
     for (unsigned char i = 0; i < _PlaDynClut_uCount; i++) {
         PlaDynClutLoadEntry(_PlaDynClut_pFile, i, &_PlaDynClut_pEntries[i]);
     }
@@ -67,10 +67,10 @@ void PlaDynClutUnload(void)
 {
     for (unsigned char i = 0; i < _PlaDynClut_uCount; i++) {
         if (_PlaDynClut_pEntries[i].mpEntries) {
-            fn_801D2BD0(_PlaDynClut_pEntries[i].mpEntries);
+            MemFree(_PlaDynClut_pEntries[i].mpEntries);
         }
     }
-    fn_801D2BD0(_PlaDynClut_pEntries);
+    MemFree(_PlaDynClut_pEntries);
     _PlaDynClut_bLoaded = 0;
     ResClose(_PlaDynClut_pFile);
 }

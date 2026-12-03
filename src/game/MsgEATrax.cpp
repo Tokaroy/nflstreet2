@@ -6,7 +6,7 @@
 #include "game/DbCursor.h"
 #include "game/EditMenu.h"
 #include <string.h>
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 #include "game/ResOpenDevice.h"
 #include "game/SndgMusic.h"
 #include "game/GameOptions.h"
@@ -293,7 +293,7 @@ void MsgEATraxEnter(void)
     }
     SndgMusicStop();
     SndgMusicSetHold(1);
-    _MsgEATrax_pPlaylist = (MsgEATraxPlaylist_t *)fn_801D2B7C(256, 0, 0);
+    _MsgEATrax_pPlaylist = (MsgEATraxPlaylist_t *)MemAllocMem(256, 0, 0);
     MsgEATraxLoadPlaylist();
 }
 
@@ -302,7 +302,7 @@ void MsgEATraxExit(void)
     SndgSetVolumeOption(2, (unsigned char)(GameOptionsGet(5) * 10));
     SndgMusicSetHold(0);
     ResClose(_MsgEATrax_hSoundRes);
-    fn_801D2BD0(_MsgEATrax_pPlaylist);
+    MemFree(_MsgEATrax_pPlaylist);
     _MsgEATrax_pPlaylist = 0;
     SndgMusicContinue();
 }

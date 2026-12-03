@@ -1,7 +1,7 @@
 #include "engine/list.h"
 #include "engine/dslist.h"
 #include "engine/SysSetLastErrorFunc.h"
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 
 /* The handler table of each list type (0 linked, 1 binary tree, 2 splay tree, ...), filled by
    DSAddListType. */
@@ -106,7 +106,7 @@ void *DSNewList(int a, int b, int count, int size, int (*cmp)(void *, void *), v
     itemSize = DSAlignSize(size);
     memSize = _DSGetListMemSize(b, count, &size);
     if (pList == 0) {
-        pList = fn_801D2BB0(a, memSize, 0, 0);
+        pList = MemHAllocMem(a, memSize, 0, 0);
     }
     if (pList != 0) {
         // FAKEMATCH: the result goes through its own local set first, and the node pool pointer is

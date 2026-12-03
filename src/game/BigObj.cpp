@@ -14,7 +14,7 @@
 #include "game/BigObjInst.h"
 #include "game/Ball.h"
 #include <string.h>
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 #include "game/ResOpenDevice.h"
 #include "game/LevelSurface.h"
 #include "engine/llquat.h"
@@ -216,7 +216,7 @@ int BigObjGetSaveSize(void)
 void BigObjSetupBigObjects(int count, int handle)
 {
     BigObjRegisterPool(handle, count);
-    _BigObj_apObjects = (BigObj_t **)fn_801D2B7C(count * 4, 0, 0);
+    _BigObj_apObjects = (BigObj_t **)MemAllocMem(count * 4, 0, 0);
     memset(_BigObj_apObjects, 0, count * 4);
     SysGetLastError();
     _BigObj_uMax = count;
@@ -243,7 +243,7 @@ void BigObjShutdownObjects(int handle)
             VptTrashObject(_BigObj_apObjects[i]);
         }
         VptFlushObjectTrash();
-        fn_801D2BD0(_BigObj_apObjects);
+        MemFree(_BigObj_apObjects);
         _BigObj_apObjects = 0;
     }
     BigObjReleasePool();

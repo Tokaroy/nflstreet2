@@ -130,7 +130,7 @@ extern "C" void AnimPlaybackSysInit(void *pData)
 {
     unsigned int i;
 
-    _AnimPlayback_pSys = (AnimPlaybackSys_t *)fn_801D2B7C(sizeof(AnimPlaybackSys_t), 0, 0);
+    _AnimPlayback_pSys = (AnimPlaybackSys_t *)MemAllocMem(sizeof(AnimPlaybackSys_t), 0, 0);
     _AnimPlayback_pSys->mpUnknown0[0] = (AnmsScriptTable_t *)ResLoad(pData, 3, 1);
     AnimSeqncrRelocateSeqFile((struct AnimSeqncrFile_t *)_AnimPlayback_pSys->mpUnknown0[0]);
     _AnimPlayback_pSys->mpUnknown8 = pData;
@@ -151,7 +151,7 @@ extern "C" void AnimPlaybackSysInit(void *pData)
 extern "C" void AnimPlaybackSysShutdown(void)
 {
     ResUnLoad(_AnimPlayback_pSys->mpUnknown8, 3);
-    fn_801D2BD0(_AnimPlayback_pSys);
+    MemFree(_AnimPlayback_pSys);
 }
 
 /* The request is the 48-byte AnimPlayback_t record that is stored into

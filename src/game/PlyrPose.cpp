@@ -10,7 +10,7 @@
 #include "game/bitstream.h"
 #include "game/Ball.h"
 #include <string.h>
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 #include "game/SyncRandGetRange.h"
 
 /* Quantization of one pose value: a base offset and a bit width. */
@@ -447,7 +447,7 @@ void PlyrPoseInit(PlyrObj_t *pObject, AnimSkeleton_t *pSkeleton, AnimSkeleton_t 
     if (pSkeleton) {
         pObject->mUnknown100 = pSkeleton;
         count = pSkeleton->mUnknown6;
-        pObject->mUnknown112 = (float (*)[4][4])fn_801D2B7C(count * sizeof(float[4][4]), 0, 0);
+        pObject->mUnknown112 = (float (*)[4][4])MemAllocMem(count * sizeof(float[4][4]), 0, 0);
         pObject->mUnknown44.mUnknown4 = count + 1;
         pObject->mUnknown44.mUnknown0 = 0x100;
         pObject->mUnknown44.mUnknown2 = 0x202;
@@ -509,18 +509,18 @@ void PlyrPoseFree(PlyrObj_t *pObject)
 {
     unsigned int i;
 
-    fn_801D2BD0(pObject->mUnknown112);
-    fn_801D2BD0(pObject->mUnknown44.mUnknown48);
+    MemFree(pObject->mUnknown112);
+    MemFree(pObject->mUnknown44.mUnknown48);
     for (i = 0; i < 2; i++) {
         if (pObject->mUnknown116[i].mUnknown12.mUnknown48) {
-            fn_801D2BD0(pObject->mUnknown116[i].mUnknown12.mUnknown48);
+            MemFree(pObject->mUnknown116[i].mUnknown12.mUnknown48);
         }
     }
     if (pObject->mUnknown280.mUnknown256.mUnknown48) {
-        fn_801D2BD0(pObject->mUnknown280.mUnknown256.mUnknown48);
+        MemFree(pObject->mUnknown280.mUnknown256.mUnknown48);
     }
     if (pObject->mUnknown596.mUnknown160.mUnknown48) {
-        fn_801D2BD0(pObject->mUnknown596.mUnknown160.mUnknown48);
+        MemFree(pObject->mUnknown596.mUnknown160.mUnknown48);
     }
 }
 

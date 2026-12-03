@@ -9,7 +9,7 @@
 #include "game/BmFont.h"
 #include "engine/texfile.h"
 #include "game/PlyrTex.h"
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 #include "game/ResOpenDevice.h"
 #include "game/GameModeType.h"
 
@@ -50,7 +50,7 @@ void memcpy(void *pDest, void *pSrc, unsigned int size);
 int snprintf(char *pBuffer, int size, const char *pFormat, ...);
 char *strchr(const char *pString, int c);
 int FileSetMemAllocFlags(int value);
-void *fn_801D2BB0(int a, int size, int c, int d);
+void *MemHAllocMem(int a, int size, int c, int d);
 int ResCopyToBuffer(void *pArchive, int id, void *pDest);
 int ResFindIndexByName(void *pArchive, char *pName);
 int ResGetSize(void *pArchive, int id);
@@ -353,7 +353,7 @@ void PlaTexCacheInit(unsigned int count)
         }
     }
 
-    pBase = (unsigned char *)fn_801D2BB0(1, offset, 2, 0);
+    pBase = (unsigned char *)MemHAllocMem(1, offset, 2, 0);
     for (player = 0; player < _PlaTexCache_uPlayerCount; player++) {
         for (i = 0; i < 32; i++) {
             _PlaTexCache_apTextures[player][i] += (unsigned int)pBase;
@@ -400,7 +400,7 @@ void PlaTexCacheShutdown(void)
             _PlaTexCache_aSlots[player][i].mReceived = 0;
         }
     }
-    fn_801D2BD0(_PlaTexCache_apTextures[0][0]);
+    MemFree(_PlaTexCache_apTextures[0][0]);
     BmFontFree(&_PlaTexCache_Font);
 }
 
@@ -455,7 +455,7 @@ void PlaTexCacheLoadAllNow(void)
     if (n != 0) {
         SortArray(0, entries, n, 4, PlaTexCacheCompareIds, 0, 0, 1);
         id = -1;
-        pBuffer = fn_801D2B7C(_PlaTexCache_uMaxSize, 0, 0);
+        pBuffer = MemAllocMem(_PlaTexCache_uMaxSize, 0, 0);
         palette = -1;
         for (n = 0; n < count; n++) {
             i = entries[n].mSlot;
@@ -468,7 +468,7 @@ void PlaTexCacheLoadAllNow(void)
                 palette = _PlaTexCache_aSlots[player][i].mPalette;
             }
         }
-        fn_801D2BD0(pBuffer);
+        MemFree(pBuffer);
     }
     ResTrackResume();
 }

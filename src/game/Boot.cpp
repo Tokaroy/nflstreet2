@@ -5,7 +5,7 @@
 #include "game/Entry_80219044.h"
 #include "engine/viewport.h"
 #include "game/MsgGame.h"
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 #include "game/ResOpenDevice.h"
 #include "game/UISLoadScreen.h"
 #include <string.h>
@@ -119,7 +119,7 @@ static void _BootDelay(void)
 static void _BootProgressiveCheck(void)
 {
     unsigned int i = 0;
-    PerDeviceData_t *pState = (PerDeviceData_t *)fn_801D2B7C(PerSizeofPerDataT(), 0, 0);
+    PerDeviceData_t *pState = (PerDeviceData_t *)MemAllocMem(PerSizeofPerDataT(), 0, 0);
     int found = OSGetProgressiveMode() == 1;
 
     for (; !found && i < 4; i++) {
@@ -131,7 +131,7 @@ static void _BootProgressiveCheck(void)
             }
         }
     }
-    fn_801D2BD0(pState);
+    MemFree(pState);
     if (VIGetDTVStatus() && found) {
         void *p;
 
@@ -321,7 +321,7 @@ static unsigned char _BootPlayMovie(int index, int a, int b, int c, int d, void 
 
     MovieRcmpInstallMADCOWCodec(MAD_CODEC_create);
     if (pBuffer == 0) {
-        pBuffer = fn_801D2B7C(0x100000, 0, 0);
+        pBuffer = MemAllocMem(0x100000, 0, 0);
     }
     handle = STREAM_create(2, 2, 2, pBuffer, 0x100000);
     unknown0 = STREAM_taphandle(handle, 2);
@@ -342,7 +342,7 @@ static unsigned char _BootPlayMovie(int index, int a, int b, int c, int d, void 
     MovieRcmpPlay(handle, unknown0, unknown1, _BootMovieCallback, a == 1);
     GlibSwitchToSingle();
     STREAM_destroy(handle);
-    fn_801D2BD0(pBuffer);
+    MemFree(pBuffer);
     ResClose(_Boot_pMovieFile);
     return _Boot_bMovieAbort;
 }

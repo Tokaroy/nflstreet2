@@ -3,7 +3,7 @@
 #include "game/LevelWallInfo.h"
 #include "game/LevelData.h"
 #include "game/LevelSurface.h"
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 #include "game/UISLoadScreen.h"
 
 
@@ -18,7 +18,7 @@ struct MsgBoxText_t {
 extern "C" {
 LevelSurface_t *LevelMeshFindArea(float *pPos, int value);
 int ScrmIsFieldFlipped(void);
-void *fn_801D2BB0(int a, int size, int c, int d);
+void *MemHAllocMem(int a, int size, int c, int d);
 int MathArcTan2(float y, float x);
 unsigned int strlen(const char *pText);
 void UISActivateScreen(void *p, short a, short b);
@@ -157,7 +157,7 @@ void LevelBuildWallInfo(void)
     unsigned int count = LevelGetData()->mUnknown136;
     LevelWall_t *pRecord = LevelGetData()->mUnknown140;
 
-    gLevelWallInfo = (LevelWallInfo_t *)fn_801D2BB0(1, count * 12, 0, 0);
+    gLevelWallInfo = (LevelWallInfo_t *)MemHAllocMem(1, count * 12, 0, 0);
     for (; i < count; i++, pRecord++) {
         int angle;
 
@@ -170,7 +170,7 @@ void LevelBuildWallInfo(void)
 
 void LevelFreeWallInfo(void)
 {
-    fn_801D2BD0(gLevelWallInfo);
+    MemFree(gLevelWallInfo);
     gLevelWallInfo = 0;
 }
 

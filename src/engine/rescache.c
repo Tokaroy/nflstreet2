@@ -1,7 +1,7 @@
 /* Keeps cached resource data and its saved resource-size index in sync. */
 
 #include "engine/Resource.h"
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 
 typedef struct ResCacheWrite_t {
     ResFile_t *pFile;
@@ -31,13 +31,13 @@ static void _ResCacheWriteCallback(int result, int error, void *pContext)
 {
     ResCacheWrite_t *pWrite = pContext;
 
-    fn_801D2BD0(pWrite->pBuffer);
+    MemFree(pWrite->pBuffer);
     if (error == 0 && result == pWrite->mSize) {
         pWrite->pFile->pCache[pWrite->mIndex] = result;
     } else {
         pWrite->pFile->pCache[pWrite->mIndex] = 0;
     }
-    fn_801D2BD0(pWrite);
+    MemFree(pWrite);
 }
 
 void ResCacheSetDevice(int mode)
@@ -76,7 +76,7 @@ void ResCacheOpen(ResFile_t *pFile, char *pName)
             return;
         }
         if (FileSetLength(handle, FileGetSize(pFile->mFile)) == 0) {
-            pFile->pCache = fn_801D2BB0(1, pFile->mNumRes * 4, 0, 0);
+            pFile->pCache = MemHAllocMem(1, pFile->mNumRes * 4, 0, 0);
             if (pFile->pCache != 0) {
                 memset(pFile->pCache, 0, pFile->mNumRes * 4);
                 return;
@@ -84,7 +84,7 @@ void ResCacheOpen(ResFile_t *pFile, char *pName)
         }
     } else {
         size = pFile->mNumRes * 4;
-        pFile->pCache = fn_801D2BB0(1, size, 0, 0);
+        pFile->pCache = MemHAllocMem(1, size, 0, 0);
         if (pFile->pCache != 0) {
             sprintf(name, "CST%s", pName);
             name[127] = 0;
@@ -106,7 +106,7 @@ void ResCacheOpen(ResFile_t *pFile, char *pName)
 
 void ResCacheClose(ResFile_t *pFile)
 {
-    fn_801D2BD0(pFile->pCache);
+    MemFree(pFile->pCache);
     FileClose(pFile->mCacheHandle);
 }
 
@@ -146,9 +146,9 @@ void ResCacheWrite(ResFile_t *pFile, int index, int offset, void *pData, int siz
             pFile->pCache[index] = 0;
         }
     } else {
-        pBuffer = fn_801D2BB0(1, size, 0, 0);
+        pBuffer = MemHAllocMem(1, size, 0, 0);
         if (pBuffer != 0) {
-            result.pWrite = fn_801D2BB0(1, sizeof(ResCacheWrite_t), 0, 0);
+            result.pWrite = MemHAllocMem(1, sizeof(ResCacheWrite_t), 0, 0);
             if (result.pWrite != 0) {
                 memcpy(pBuffer, pData, size);
                 result.pWrite->pFile = pFile;
@@ -157,12 +157,12 @@ void ResCacheWrite(ResFile_t *pFile, int index, int offset, void *pData, int siz
                 result.pWrite->mSize = size;
                 if (FileSeek(pFile->mCacheHandle, offset, 0) != 0 ||
                     FileWriteAsync(pFile->mCacheHandle, pBuffer, size, 100, _ResCacheWriteCallback, result.pWrite) == 0) {
-                    fn_801D2BD0(result.pWrite);
-                    fn_801D2BD0(pBuffer);
+                    MemFree(result.pWrite);
+                    MemFree(pBuffer);
                     pFile->pCache[index] = 0;
                 }
             } else {
-                fn_801D2BD0(pBuffer);
+                MemFree(pBuffer);
                 result.seekResult = 0;
             clearWrite:
                 pFile->pCache[index] = result.seekResult;

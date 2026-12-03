@@ -1,7 +1,7 @@
 /* Splay-tree list type (list type 2) of the engine's generic list library: self-adjusting
    ordered trees that game and engine code use as sorted containers through the DS list calls. */
 #include "engine/list.h"
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 #include <string.h>
 
 typedef int (*SplayVisitFn_t)(void *, int, int);
@@ -157,7 +157,7 @@ static int _DSListDelSplayTree(SplayTree_t *pTree)
     int result = 0;
 
     if (pTree->mBase.mHeap) {
-        result = fn_801D2BD0(pTree);
+        result = MemFree(pTree);
     }
     return result;
 }

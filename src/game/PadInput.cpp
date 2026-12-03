@@ -1,6 +1,6 @@
 /* Controller input: reads each pad into 34 remapped stick and button values per frame and saves or restores the pad handlers. */
 
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 #include <string.h>
 #include "game/PadInput.h"
 
@@ -105,7 +105,7 @@ int PadInputInit(void)
 {
     int i;
 
-    _PadInput_pDeviceData = (char *)fn_801D2B7C(PerSizeofPerDataT(), 0, 0);
+    _PadInput_pDeviceData = (char *)MemAllocMem(PerSizeofPerDataT(), 0, 0);
     for (i = 0; i < 10; i++) {
         _PadInput_abResetSlot[i] = 0;
     }
@@ -114,7 +114,7 @@ int PadInputInit(void)
 
 void PadInputShutdown(void)
 {
-    fn_801D2BD0(_PadInput_pDeviceData);
+    MemFree(_PadInput_pDeviceData);
     _PadInput_pDeviceData = 0;
 }
 

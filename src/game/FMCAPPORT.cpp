@@ -2,7 +2,7 @@
    time, renders the player's head with its own camera, captures the frame, quantizes it
    and saves the portrait ("Updating Players..."). */
 
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 #include "engine/viewport.h"
 #include "game/FMCAPPORT.h"
 
@@ -17,7 +17,7 @@ void ObjDelList(int handle);
 int ObjNewInList(int handle, int a, int b, int c);
 void ObjRemoveFromList(int handle, int a);
 void ObjSetPriority(int handle, int a, int b);
-void *fn_801D2BB0(int a, int size, int c, int d);
+void *MemHAllocMem(int a, int size, int c, int d);
 void GameTextShowPleaseWait(int a);
 void GameTextShowBusyDialog(int a, const char *pText, int b, int c);
 void PortraitJobAllocImage(PortraitJob_t *pObject);
@@ -236,7 +236,7 @@ int FMCAPPORT::Init()
 {
     int result = 0;
 
-    mpState.mp = (FMCAPPORTState *)fn_801D2BB0(1, sizeof(FMCAPPORTState), 0, 0);
+    mpState.mp = (FMCAPPORTState *)MemHAllocMem(1, sizeof(FMCAPPORTState), 0, 0);
     if (mpState.mp) {
         mpState.mp->mState = 0;
         mpState.mp->mUnknown8 = 0;
@@ -248,7 +248,7 @@ int FMCAPPORT::Init()
 
 int FMCAPPORT::Shutdown()
 {
-    fn_801D2BD0(mpState.mp);
+    MemFree(mpState.mp);
     mpState.mp = 0;
     return 1;
 }

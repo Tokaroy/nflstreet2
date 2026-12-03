@@ -20922,7 +20922,7 @@
           "end": "0x801D2570"
         },
         {
-          "symbol": "fn_801D2570",
+          "symbol": "MemShutdownHeap",
           "start": "0x801D2570",
           "end": "0x801D2694"
         },
@@ -20942,7 +20942,7 @@
           "end": "0x801D2730"
         },
         {
-          "symbol": "fn_801D2730",
+          "symbol": "MemFindUnusedHeap",
           "start": "0x801D2730",
           "end": "0x801D277C"
         },
@@ -20952,7 +20952,7 @@
           "end": "0x801D27A0"
         },
         {
-          "symbol": "fn_801D27A0",
+          "symbol": "MemGetDefaultHeap",
           "start": "0x801D27A0",
           "end": "0x801D27B8"
         },
@@ -20962,7 +20962,7 @@
           "end": "0x801D27F4"
         },
         {
-          "symbol": "fn_801D27F4",
+          "symbol": "MemGetLargestFree",
           "start": "0x801D27F4",
           "end": "0x801D2874"
         },
@@ -20977,17 +20977,17 @@
           "end": "0x801D2B7C"
         },
         {
-          "symbol": "fn_801D2B7C",
+          "symbol": "MemAllocMem",
           "start": "0x801D2B7C",
           "end": "0x801D2BB0"
         },
         {
-          "symbol": "fn_801D2BB0",
+          "symbol": "MemHAllocMem",
           "start": "0x801D2BB0",
           "end": "0x801D2BD0"
         },
         {
-          "symbol": "fn_801D2BD0",
+          "symbol": "MemFree",
           "start": "0x801D2BD0",
           "end": "0x801D2E5C"
         },
@@ -21012,17 +21012,17 @@
           "end": "0x801D3318"
         },
         {
-          "symbol": "fn_801D3318",
+          "symbol": "MemSetGroupLabel",
           "start": "0x801D3318",
           "end": "0x801D339C"
         },
         {
-          "symbol": "fn_801D339C",
+          "symbol": "MemPushGroupLabel",
           "start": "0x801D339C",
           "end": "0x801D342C"
         },
         {
-          "symbol": "fn_801D342C",
+          "symbol": "MemPopGroupLabel",
           "start": "0x801D342C",
           "end": "0x801D3470"
         },

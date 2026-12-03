@@ -7,7 +7,7 @@
 #include "game/DbCursor.h"
 #include "game/Query_8008352C.h"
 #include "game/SndgPathfinder.h"
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 #include <string.h>
 #include "game/UISProcessHint.h"
 #include "game/SyncRandGetRange.h"
@@ -453,7 +453,7 @@ void SndgMusicFlushSongText(void)
 
 void SndgMusicInit(void)
 {
-    _SndgMusic_pState = (SndgMusicState_t *)fn_801D2B7C(0x130, 0, 0);
+    _SndgMusic_pState = (SndgMusicState_t *)MemAllocMem(0x130, 0, 0);
     memset(_SndgMusic_pState, 0, 0x130);
     _SndgMusic_pState->mUnknown18 = 20000;
     _SndgMusic_pState->mpUnknown20 = (void *)-1;
@@ -490,7 +490,7 @@ void SndgMusicShutdown(void)
         SndgPathUnloadMap(_SndgMusic_pState->mUnknown24);
         ResClose(_SndgMusic_pState->mpUnknown20);
     }
-    fn_801D2BD0(_SndgMusic_pState);
+    MemFree(_SndgMusic_pState);
     _SndgMusic_pState = 0;
 }
 

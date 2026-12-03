@@ -8,7 +8,7 @@
 #include "engine/dslist.h"
 #include "engine/SysSetLastErrorFunc.h"
 #include "engine/SysCriticalSection.h"
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 #include <string.h>
 
 /* Filled in by _FileAsyncCallback when a blocking read or write finishes. */
@@ -221,9 +221,9 @@ int FileInit(FileInitParms_t *pConfig)
     if (!File_ModuleActive) {
         File_InitParms = *pConfig;
         // FAKEMATCH: i holds the allocation sizes and then counts the clear loop, only for the target registers
-        File_StreamInfo = fn_801D2B7C(i = File_InitParms.mNumFiles * sizeof(FileStreamInfo_t), 0, 0);
+        File_StreamInfo = MemAllocMem(i = File_InitParms.mNumFiles * sizeof(FileStreamInfo_t), 0, 0);
         MemFill(File_StreamInfo, i, 0, 1);
-        File_HandleInUseCS = fn_801D2B7C(i = File_InitParms.mNumFiles * 0x20, 0, 0);
+        File_HandleInUseCS = MemAllocMem(i = File_InitParms.mNumFiles * 0x20, 0, 0);
         MemFill(File_HandleInUseCS, i, 0, 1);
         for (i = 0; i < 9; i++) {
             File_AsyncThreadActive[i] = 0;
@@ -266,8 +266,8 @@ int FileShutdown(void)
         SysShutdownCriticalSectionFunc(&File_AsyncThreadActiveCS);
         DSDelNodeHandler(File_pFileRequestList);
         SysShutdownCriticalSectionFunc(&File_RequestListCS);
-        fn_801D2BD0(File_StreamInfo);
-        fn_801D2BD0(File_HandleInUseCS);
+        MemFree(File_StreamInfo);
+        MemFree(File_HandleInUseCS);
         File_StreamInfo = 0;
         File_HandleInUseCS = 0;
         File_uMemFlags = 0;

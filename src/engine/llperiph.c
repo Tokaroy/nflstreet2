@@ -3,7 +3,7 @@
 
 #include <dolphin/si.h>
 #include "engine/periph.h"
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 
 void *Per_LLDriverData;
 
@@ -19,7 +19,7 @@ int PerSystemInit(void *pData)
 {
     PADInit();
     Init_GFLink();
-    Per_LLDriverData = fn_801D2BB0(1, PerSystemGetDriverDataSize() * 4, 0, 0);
+    Per_LLDriverData = MemHAllocMem(1, PerSystemGetDriverDataSize() * 4, 0, 0);
     Per_NumDevices = 4;
     PerRegisterDevices();
     PerJoyDriverPollPADs();
@@ -30,7 +30,7 @@ int PerSystemInit(void *pData)
 int PerSystemShutdown(void)
 {
     PerUnRegisterDevices();
-    fn_801D2BD0(Per_LLDriverData);
+    MemFree(Per_LLDriverData);
     Per_LLDriverData = 0;
     return 0;
 }

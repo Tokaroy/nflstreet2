@@ -5,7 +5,7 @@
 #include "engine/particleLib.h"
 #include "engine/animTexLib.h"
 #include "engine/rand.h"
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 #include "game/Vec3Magnitude.h"
 
 /* Pool of particle systems created from one template (0x6E4 bytes). */
@@ -102,9 +102,9 @@ void MatRotZ(int a);
 void MatTranslate(Vec3_801DE1E0 *pPos);
 void MatStore(float (*m)[4]);
 void MemInitHeap(ParticleHeapDef_t *pType);
-int fn_801D2570(int a);
-int fn_801D2730(void);
-unsigned int fn_801D27F4(int heap);
+int MemShutdownHeap(int a);
+int MemFindUnusedHeap(void);
+unsigned int MemGetLargestFree(int heap);
 int MemFill(void *p, unsigned int size, int value, int flags);
 int ObjNewType_(unsigned char heap, int size, int count, void (*pAdd)(), void (*pDel)());
 int ObjDelType(unsigned char heap);
@@ -141,17 +141,17 @@ void ColorRampInitParms(ColorRamp_t *pRamp, ColorRampParms_t *pParms);
 static void _ParticlePoolInit(void)
 {
     MemFill(&worldPoolMan, sizeof(worldPoolMan), 0, 1);
-    worldPoolMan.mpUsed = fn_801D2B7C(partLibState.mPoolCount, 0, 0);
+    worldPoolMan.mpUsed = MemAllocMem(partLibState.mPoolCount, 0, 0);
     MemFill(worldPoolMan.mpUsed, partLibState.mPoolCount, 0, 1);
-    worldPoolMan.mpPools = fn_801D2B7C(partLibState.mPoolCount * sizeof(ParticlePool_t), 0, 0);
+    worldPoolMan.mpPools = MemAllocMem(partLibState.mPoolCount * sizeof(ParticlePool_t), 0, 0);
     MemFill(worldPoolMan.mpPools, partLibState.mPoolCount * sizeof(ParticlePool_t), 0, 1);
 }
 
 static void _ParticlePoolShutdown(void)
 {
-    fn_801D2BD0(worldPoolMan.mpUsed);
+    MemFree(worldPoolMan.mpUsed);
     worldPoolMan.mpUsed = 0;
-    fn_801D2BD0(worldPoolMan.mpPools);
+    MemFree(worldPoolMan.mpPools);
     worldPoolMan.mpPools = 0;
 }
 
@@ -172,10 +172,10 @@ static ParticleSysObj_t *_ParticlePoolBorrow(unsigned short handle)
             size = pObj->mMax * sizeof(PsysParticle_t);
             size = (size + 15) & ~15;
         }
-        if (fn_801D27F4(partLibState.mHeap) < size) {
+        if (MemGetLargestFree(partLibState.mHeap) < size) {
             goto fail;
         }
-        pObj->mpParticles = fn_801D2BB0(partLibState.mHeap, size, 0, 0);
+        pObj->mpParticles = MemHAllocMem(partLibState.mHeap, size, 0, 0);
         if (pObj->mpParticles == 0) {
             goto fail;
         }
@@ -506,7 +506,7 @@ void ParticleLibInit(ParticleLibParms_t *pDesc)
     ObjSetListObjFunc(partLibState.mpUnknown04, partLibState.mUnknown00, 1, partLibState.mpUnknown0C);
     partLibState.mUnknown64 = pDesc->mUnknown10;
     if (partLibState.mUnknown64) {
-        partLibState.mHeap = fn_801D2730();
+        partLibState.mHeap = MemFindUnusedHeap();
         gPoolHeapDef.mUnknown08 = partLibState.mHeap;
         size = pDesc->mUnknown14;
         size = (size + 15) & ~15;
@@ -559,7 +559,7 @@ void ParticleLibShutdown(void)
     ObjDelType(pState->mUnknown00);
     MathDelRandomStream(pState->mpRandom);
     if (pState->mUnknown64) {
-        fn_801D2570(pState->mHeap);
+        MemShutdownHeap(pState->mHeap);
     }
     pState->mUnknown64 = 0;
     pState->mUnknown00 = 0;
@@ -692,9 +692,9 @@ static void _particleObjAdd(ParticleSysObj_t *pObj, ParticleTemplate_t *pTemplat
     } else {
         pObj->mMax = partLibState.mUnknown62;
     }
-    pObj->mppParticles = fn_801D2B7C(pObj->mMax * sizeof(PsysParticle_t *), 0, 0);
+    pObj->mppParticles = MemAllocMem(pObj->mMax * sizeof(PsysParticle_t *), 0, 0);
     MemFill(pObj->mppParticles, pObj->mMax * sizeof(PsysParticle_t *), 0, 1);
-    pObj->mpParticles = fn_801D2B7C(pObj->mMax * sizeof(PsysParticle_t), 0, 0);
+    pObj->mpParticles = MemAllocMem(pObj->mMax * sizeof(PsysParticle_t), 0, 0);
     MemFill(pObj->mpParticles, pObj->mMax * sizeof(PsysParticle_t), 0, 1);
     for (i = 0; i < pObj->mMax; i++) {
         pObj->mppParticles[i] = &pObj->mpParticles[i];
@@ -742,9 +742,9 @@ void ParticleObjSetLocalMat(ParticleSysObj_t *pObj, Vec3_801DE1E0 *pPos, Vec3_80
 
 static void _particleObjDel(ParticleSysObj_t *pObj)
 {
-    fn_801D2BD0(pObj->mppParticles);
+    MemFree(pObj->mppParticles);
     if (pObj->mpParticles) {
-        fn_801D2BD0(pObj->mpParticles);
+        MemFree(pObj->mpParticles);
     }
 }
 
@@ -839,7 +839,7 @@ unsigned short ParticlePoolCreate(unsigned short count, ParticleTemplate_t *pTem
     for (i = 0; i < count; i++) {
         pObj = ParticleObjAddSys(pTemplate);
         if (partLibState.mUnknown64) {
-            fn_801D2BD0(pObj->mpParticles);
+            MemFree(pObj->mpParticles);
             for (j = 0; j < pObj->mMax; j++) {
                 pObj->mppParticles[j] = 0;
             }
@@ -882,7 +882,7 @@ void ParticlePoolReturn(ParticleSysObj_t *pObj)
     pObj->mUnknown2B4 = 0;
     _deactivateAllParticles(pObj);
     if (partLibState.mUnknown64) {
-        fn_801D2BD0(pObj->mpParticles);
+        MemFree(pObj->mpParticles);
         pObj->mpParticles = 0;
         for (j = 0; j < pObj->mMax; j++) {
             pObj->mppParticles[j] = 0;
@@ -1165,9 +1165,9 @@ void ParticleLibShutdownCustomBehavior(void)
     ParticleCustomBehavior_t *pCustom = &partLibState.mUnknown8C;
 
     if (pCustom->mUnknownE) {
-        fn_801D2BD0(pCustom->mppUnknown0);
-        fn_801D2BD0(pCustom->mppUnknown4);
-        fn_801D2BD0(pCustom->mppUnknown8);
+        MemFree(pCustom->mppUnknown0);
+        MemFree(pCustom->mppUnknown4);
+        MemFree(pCustom->mppUnknown8);
         pCustom->mppUnknown0 = 0;
         pCustom->mppUnknown4 = 0;
         pCustom->mppUnknown8 = 0;

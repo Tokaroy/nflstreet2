@@ -11,7 +11,7 @@
 #include <dolphin/os/OSCache.h>
 #include "engine/Font.h"
 #include "engine/SysSetLastErrorFunc.h"
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 #include "engine/llmatrix.h"
 #include "engine/viewport.h"
 
@@ -213,7 +213,7 @@ void FontLLUploadTextures(Font_t *pFont, void *pTlut0, void *pTlut1, void *pTlut
     info.mHeight = pFont->mpTex->mHeight;
     info.mpImage = pFont->mpTex->mImage;
     DCFlushRange(info.mpImage, info.mWidth * info.mHeight * 2);
-    pFont->mpTexObj = fn_801D2B7C(0x20, 0, 0);
+    pFont->mpTexObj = MemAllocMem(0x20, 0, 0);
     if (pFont->mpHeader->mFlags & 4) {
         GXInitTexObjCI(pFont->mpTexObj, info.mpImage, info.mWidth, info.mHeight, 8, 0, 0, 0, 0);
         GXInitTexObjLOD(pFont->mpTexObj, 1, 1, 0.0f, 0.0f, 0.0f, 0, 0, 0);
@@ -226,7 +226,7 @@ void FontLLUploadTextures(Font_t *pFont, void *pTlut0, void *pTlut1, void *pTlut
 void FontLLReleaseTextures(Font_t *pFont)
 {
     if (pFont->mpTexObj) {
-        fn_801D2BD0(pFont->mpTexObj);
+        MemFree(pFont->mpTexObj);
     }
 }
 

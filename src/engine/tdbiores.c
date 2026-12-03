@@ -4,7 +4,7 @@
 #include <string.h>
 #include "engine/tdbiores.h"
 #include "engine/Resource.h"
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 #include "engine/SysSetLastErrorFunc.h"
 
 typedef struct TDbIOResRef_t {
@@ -75,7 +75,7 @@ static int _IORes_Close(void *pHandle)
         if (ResWriteFromBuffer(pFile->mDesc.mpArchive, pFile->mDesc.mId, pFile->mpWriteBuf) != 0) {
             err = 0x24;
         }
-        fn_801D2BD0(pFile->mpWriteBuf);
+        MemFree(pFile->mpWriteBuf);
         pFile->mpWriteBuf = 0;
     }
     pFile->mState = 3;
@@ -165,7 +165,7 @@ static void _EnterReadState(TDbIOResFile_t *pFile)
 static void _EnterWriteState(TDbIOResFile_t *pFile)
 {
     if (pFile != 0) {
-        pFile->mpWriteBuf = fn_801D2BB0(1, pFile->mSize, 0, 0);
+        pFile->mpWriteBuf = MemHAllocMem(1, pFile->mSize, 0, 0);
         pFile->mPos = 0;
         if (pFile->mpWriteBuf != 0) {
             memset(pFile->mpWriteBuf, 0, pFile->mSize);
@@ -189,7 +189,7 @@ static int _IOWrite_Open(void *pHandle, unsigned int size, void *pName, int mode
     pFile->mSize = size;
     pFile->mpData = 0;
     pFile->mPos = 0;
-    pFile->mpData = fn_801D2BB0(1, size, 0, 0);
+    pFile->mpData = MemHAllocMem(1, size, 0, 0);
     if (pFile->mpData != 0) {
         memset(pFile->mpData, 0, pFile->mSize);
         pFile->mState = 2;
@@ -211,7 +211,7 @@ static int _IOWrite_Close(void *pHandle)
     if (ResWriteResource((ResFile_t *)pFile->mDesc.mUnknown00, (char *)pFile->mDesc.mUnknown08, pFile->mpData, pFile->mSize, pFile->mDesc.mUnknown04) == 0 && pFile->mSize != 0) {
         err = 0x24;
     }
-    fn_801D2BD0(pFile->mpData);
+    MemFree(pFile->mpData);
     pFile->mpData = 0;
     pFile->mState = 3;
     return err;

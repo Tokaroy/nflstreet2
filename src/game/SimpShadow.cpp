@@ -4,7 +4,7 @@
 #include "engine/viewport.h"
 #include "game/PlyrInfo.h"
 #include "game/ResTexture.h"
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 #include <dolphin/mtx.h>
 #include <dolphin/gx/GXStruct.h>
 #include <dolphin/gx/GXCull.h>
@@ -101,7 +101,7 @@ void SimpShadowInit(void)
 {
     unsigned short i;
 
-    _SimpShadow_pPool = (SimpShadowEntry *)fn_801D2B7C(96 * sizeof(SimpShadowEntry), 0, 0);
+    _SimpShadow_pPool = (SimpShadowEntry *)MemAllocMem(96 * sizeof(SimpShadowEntry), 0, 0);
     MemFill(_SimpShadow_pPool, 96 * sizeof(SimpShadowEntry), 0, 1);
     for (i = 0; i < 96; i++) {
         _SimpShadow_apEntries[i] = &_SimpShadow_pPool[i];
@@ -129,7 +129,7 @@ void SimpShadowShutdown(void)
     for (i = 0; i < 96; i++) {
         _SimpShadow_apEntries[i] = 0;
     }
-    fn_801D2BD0(_SimpShadow_pPool);
+    MemFree(_SimpShadow_pPool);
     _SimpShadow_pPool = 0;
     _SimpShadow_bInit = 0;
     _SimpShadow_uCount = 0;

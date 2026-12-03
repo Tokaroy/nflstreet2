@@ -10,7 +10,7 @@
 #include <dolphin/gx/GXTransform.h>
 #include <dolphin/gx/GXGet.h>
 #include "engine/tmlib.h"
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 
 /* Set by TMRenderInit and cleared by TMRenderShutdown. */
 static unsigned char _TMRender_bInitialized = 0;
@@ -34,9 +34,9 @@ static TMClut_t _TMRender_RemapClut256;
 void TMRenderDisable32BitIndirectCluts(void)
 {
     if (_TMRender_b32BitIndirectClutsEnabled) {
-        fn_801D2BD0(_TMRender_pRemapClutData16);
+        MemFree(_TMRender_pRemapClutData16);
         _TMRender_pRemapClutData16 = 0;
-        fn_801D2BD0(_TMRender_pRemapClutData256);
+        MemFree(_TMRender_pRemapClutData256);
         _TMRender_pRemapClutData256 = 0;
         _TMRender_b32BitIndirectClutsEnabled = 0;
     }

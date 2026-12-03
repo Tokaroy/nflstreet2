@@ -6,7 +6,7 @@
 #include "game/BigObjInst.h"
 #include "game/AudmonEvent.h"
 #include "game/Vec3Magnitude.h"
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 
 struct BigObjPathNode_t {
     BigObj_t *mUnknown0;
@@ -50,7 +50,7 @@ extern "C" {
 
 void BigObjPathNodeLoad(int handle, BigObjInst *pObject)
 {
-    BigObjPathNode_t *pData = (BigObjPathNode_t *)fn_801D2B7C(sizeof(BigObjPathNode_t), 0, 0);
+    BigObjPathNode_t *pData = (BigObjPathNode_t *)MemAllocMem(sizeof(BigObjPathNode_t), 0, 0);
     pObject->mUnknown420 = pData;
     int saved = ObjParseGetCursor(handle);
     ObjParseFindChild(handle, "pathnode");
@@ -89,7 +89,7 @@ void BigObjPathedLoad(int handle, BigObjInst *pObject)
 {
     char name[32];
     int i;
-    BigObjPathed_t *pData = (BigObjPathed_t *)fn_801D2B7C(sizeof(BigObjPathed_t), 0, 0);
+    BigObjPathed_t *pData = (BigObjPathed_t *)MemAllocMem(sizeof(BigObjPathed_t), 0, 0);
     pObject->mUnknown420 = pData;
     int saved = ObjParseGetCursor(handle);
     ObjParseFindChild(handle, "pathnode");

@@ -89,7 +89,7 @@
 #include "game/PlyrStateQueueFind.h"
 #include "game/PlaySet.h"
 #include "engine/dslist.h"
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 #include "engine/llquat.h"
 #include "game/Item_80097440.h"
 #include "game/ResOpenDevice.h"
@@ -283,7 +283,7 @@ struct AnmsCondCell_t {
     signed short mValue : 13;
 };
 
-/* Block allocated by AnimPlaybackSysInit with fn_801D2B7C (112 bytes). */
+/* Block allocated by AnimPlaybackSysInit with MemAllocMem (112 bytes). */
 struct AnimPlaybackSys_t {
     AnmsScriptTable_t *mpUnknown0[2];
     void *mpUnknown8;
@@ -2461,7 +2461,7 @@ struct CallbackListArgs_t {
 };
 
 extern "C" {
-int fn_801D27A0(void);
+int MemGetDefaultHeap(void);
 }
 
 extern "C" {
@@ -3636,15 +3636,15 @@ extern unsigned char _Anms_bCastScaled;
 extern float _Anms_afSavedScales[14];
 
 extern "C" {
-void fn_801D339C(int a);
+void MemPushGroupLabel(int a);
 }
 
 extern "C" {
-void fn_801D3318(int a, const char *pName);
+void MemSetGroupLabel(int a, const char *pName);
 }
 
 extern "C" {
-void fn_801D342C(int a);
+void MemPopGroupLabel(int a);
 }
 
 struct PostPlayPhase;

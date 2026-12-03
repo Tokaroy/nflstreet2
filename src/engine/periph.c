@@ -5,7 +5,7 @@
 #include "engine/periph.h"
 #include "engine/SysSetLastErrorFunc.h"
 #include "engine/SysCriticalSection.h"
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 
 unsigned char Per_ModuleActive = 0;
 unsigned char Per_BtnMask[8] = { 0x01, 0x02, 0x04, 0x08, 0x10, 0x20, 0x40, 0x80 };
@@ -49,7 +49,7 @@ static int _PerCreateDriverList(PerDriver_t **ppDrivers)
         }
     }
     Per_NumDrivers = count;
-    Per_DriverArray = fn_801D2BB0(1, count * sizeof(PerDriver_t), 0, 0);
+    Per_DriverArray = MemHAllocMem(1, count * sizeof(PerDriver_t), 0, 0);
     if (Per_DriverArray == 0) {
         err = SysGetLastError();
     } else if (ppDrivers) {
@@ -65,7 +65,7 @@ static int _PerCreateDriverList(PerDriver_t **ppDrivers)
 static void _PerDestroyDriverList(void)
 {
     if (Per_DriverArray) {
-        fn_801D2BD0(Per_DriverArray);
+        MemFree(Per_DriverArray);
     }
 }
 
@@ -82,14 +82,14 @@ static int _PerCreateDeviceArray(unsigned int numDevices, unsigned int numBits, 
     _Per_DataTSize = dataSize + ((numBits + 7) >> 3) + 8;
     _Per_DataTSize += _PerCalcPad(_Per_DataTSize, 4);
     err = 0;
-    Per_DeviceArray = fn_801D2BB0(1, numDevices * sizeof(PerDevice_t), 0, 0);
+    Per_DeviceArray = MemHAllocMem(1, numDevices * sizeof(PerDevice_t), 0, 0);
     if (Per_DeviceArray == 0) {
         err = SysGetLastError();
     } else {
-        Per_DeviceDataBuffer = fn_801D2BB0(1, numDevices * _Per_DataTSize, 0, 0);
+        Per_DeviceDataBuffer = MemHAllocMem(1, numDevices * _Per_DataTSize, 0, 0);
         if (Per_DeviceDataBuffer == 0) {
             err = SysGetLastError();
-            fn_801D2BD0(Per_DeviceArray);
+            MemFree(Per_DeviceArray);
         }
     }
     if (err == 0) {
@@ -114,8 +114,8 @@ static int _PerCreateDeviceArray(unsigned int numDevices, unsigned int numBits, 
 static void _PerDestroyDeviceArray(void)
 {
     if (Per_DeviceArray) {
-        fn_801D2BD0(Per_DeviceArray);
-        fn_801D2BD0(Per_DeviceDataBuffer);
+        MemFree(Per_DeviceArray);
+        MemFree(Per_DeviceDataBuffer);
     }
 }
 

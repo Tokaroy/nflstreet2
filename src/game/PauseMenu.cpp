@@ -9,7 +9,7 @@
 #include "game/GameEventFlags.h"
 #include "game/GamePlayGetMode.h"
 #include <string.h>
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 #include "game/AnimPlayback.h"
 #include "game/UISLoadScreen.h"
 #include "game/SyncRandGetRange.h"
@@ -336,7 +336,7 @@ void PauseInit(void)
 {
     int i;
 
-    _Pause_apfnRequest = (PauseRequestFn_t *)fn_801D2B7C(sizeof(PauseRequestFn_t), 0, 0);
+    _Pause_apfnRequest = (PauseRequestFn_t *)MemAllocMem(sizeof(PauseRequestFn_t), 0, 0);
     memset(_Pause_apfnRequest, 0, sizeof(PauseRequestFn_t));
     _Pause_State.mUnknown132 = 0;
     PauseResetState();
@@ -357,7 +357,7 @@ void PauseShutdown(void)
         for (i = 0; i < 1; i++) {
             PauseClearRequestCallback(i);
         }
-        fn_801D2BD0(_Pause_apfnRequest);
+        MemFree(_Pause_apfnRequest);
     }
     _Pause_apfnRequest = 0;
     PauseResetState();

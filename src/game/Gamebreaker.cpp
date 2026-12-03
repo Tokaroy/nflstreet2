@@ -1335,7 +1335,7 @@ extern "C" void GamebreakerSceneResetPlayerStates(void)
 
 extern "C" void GamebreakerSceneAllocBuffers(void)
 {
-    char *p = (char *)fn_801D2B7C(0x33000, 0, 0);
+    char *p = (char *)MemAllocMem(0x33000, 0, 0);
 
     _GamebreakerScene_sState.mpUnknown24[0] = p;
     _GamebreakerScene_sState.mpUnknown24[1] = p + 0x19800;
@@ -1345,7 +1345,7 @@ extern "C" void GamebreakerSceneAllocBuffers(void)
 extern "C" void GamebreakerSceneFreeBuffers(void)
 {
     GamebreakerSceneEnd(0);
-    fn_801D2BD0(_GamebreakerScene_sState.mpUnknown2C);
+    MemFree(_GamebreakerScene_sState.mpUnknown2C);
     _GamebreakerScene_sState.mpUnknown2C = 0;
     _GamebreakerScene_sState.mpUnknown24[0] = 0;
     _GamebreakerScene_sState.mpUnknown24[1] = 0;

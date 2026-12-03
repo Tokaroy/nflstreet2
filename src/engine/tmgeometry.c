@@ -3,7 +3,7 @@
    that geometry submission takes its per-frame vertex channel data from. */
 
 #include "engine/tmlib.h"
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 
 unsigned char *_TMGeom_ChannelBuffer = 0;
 unsigned char *_TMGeom_BufferPosition = 0;
@@ -90,7 +90,7 @@ void TMGeomInitChannelBuffer(int size)
 {
     unsigned char *p;
 
-    p = fn_801D2B7C(size, 0, 0);
+    p = MemAllocMem(size, 0, 0);
     _TMGeom_ChannelBuffer = p;
     _TMGeom_BufferPosition = p;
     _TMGeom_BufferEnd = p + size;
@@ -98,7 +98,7 @@ void TMGeomInitChannelBuffer(int size)
 
 void TMGeomFreeChannelBuffer(void)
 {
-    fn_801D2BD0(_TMGeom_ChannelBuffer);
+    MemFree(_TMGeom_ChannelBuffer);
 }
 
 /* Reserve scratch bytes, wrapping when the remaining space is not greater than the request. */

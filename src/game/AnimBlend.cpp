@@ -6,7 +6,7 @@
 #include "game/PlyrObj.h"
 #include "game/AnimQuantContext.h"
 #include "game/Ball.h"
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 #include <string.h>
 
 extern "C" {
@@ -182,7 +182,7 @@ void AnimBlendPose(AnimPose_t *pOut, AnimPose_t *pA, AnimPose_t *pPrev, AnimPose
 
 short *AnimAllocPoseChannels(int count)
 {
-    return (short *)fn_801D2B7C(64 * 3 * sizeof(short), 0, 0);
+    return (short *)MemAllocMem(64 * 3 * sizeof(short), 0, 0);
 }
 
 void AnimDecompressFrame(unsigned char *pDestination, unsigned char *pSource, AnimQuantContext *pContext, int mirrored)

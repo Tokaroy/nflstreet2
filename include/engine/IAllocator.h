@@ -5,7 +5,7 @@
    implementation. Every method is inline, so each file that uses the class compiles its own
    local copies of the bodies and tables (pathfinder.cpp and sound.cpp). */
 
-#include "game/fn_801D2B7C.h"
+#include "engine/MemAlloc.h"
 
 /* Abstract allocator interface. */
 class IAllocator {
@@ -28,18 +28,18 @@ public:
         if (mpLock) {
             mpLock(1);
         }
-        p = fn_801D2BB0(mHeap, size, 0, 0);
+        p = MemHAllocMem(mHeap, size, 0, 0);
         if (mpLock) {
             mpLock(0);
         }
         return p;
     }
-    virtual void Free(void *p) { fn_801D2BD0(p); }
+    virtual void Free(void *p) { MemFree(p); }
     virtual int AddRef() { return 0; }
     virtual int Release() { return 0; }
 
-    void *operator new(unsigned int size) { return fn_801D2BB0(1, size, 0, 0); }
-    void operator delete(void *p) { fn_801D2BD0(p); }
+    void *operator new(unsigned int size) { return MemHAllocMem(1, size, 0, 0); }
+    void operator delete(void *p) { MemFree(p); }
 
     int mHeap;
     void (*mpLock)(int lock);
