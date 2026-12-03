@@ -1135,6 +1135,7 @@ extern "C" void GamebreakerOnEvent(int event, int team, PlyrInfo_t *p)
     int isUser = team == ScrmGetSnapOffense();
     PlyrInfo_t *pair[2];
     unsigned int amount;
+    float fraction;
 
     if (GamebreakerIsActive(team)) {
         if (p != 0 && _Gamebreaker_aAwards[event].mUnknown9 != 0) {
@@ -1156,8 +1157,8 @@ extern "C" void GamebreakerOnEvent(int event, int team, PlyrInfo_t *p)
             amount = _Gamebreaker_apTeamState[team]->mUnknown54;
         }
         _Gamebreaker_apTeamState[team]->mUnknown54 -= amount;
-        StyleTrackerSetMeterFraction(team, 0.5f * ((float)_Gamebreaker_apTeamState[team]->mUnknown54 / (float)_Gamebreaker_apTeamState[team]->mUnknown10),
-                    0);
+        fraction = (float)_Gamebreaker_apTeamState[team]->mUnknown54 / (float)_Gamebreaker_apTeamState[team]->mUnknown10;
+        StyleTrackerSetMeterFraction(team, 0.5f * fraction, 0);
         if (_Gamebreaker_apTeamState[team]->mUnknown54 == 0) {
             if (event == 9 || event == 14 || event == 16) {
                 SndgEventSetMusicHold(1);
@@ -1185,8 +1186,8 @@ extern "C" void GamebreakerOnEvent(int event, int team, PlyrInfo_t *p)
             amount = _Gamebreaker_apTeamState[other]->mUnknown54;
         }
         _Gamebreaker_apTeamState[other]->mUnknown54 -= amount;
-        StyleTrackerSetMeterFraction(other, 0.5f * ((float)_Gamebreaker_apTeamState[other]->mUnknown54 / (float)_Gamebreaker_apTeamState[other]->mUnknown10),
-                    0);
+        fraction = (float)_Gamebreaker_apTeamState[other]->mUnknown54 / (float)_Gamebreaker_apTeamState[other]->mUnknown10;
+        StyleTrackerSetMeterFraction(other, 0.5f * fraction, 0);
         if (_Gamebreaker_apTeamState[other]->mUnknown54 == 0) {
             if (event == 9 || event == 14 || event == 16) {
                 SndgEventSetMusicHold(1);

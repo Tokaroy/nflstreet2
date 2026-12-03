@@ -304,19 +304,22 @@ extern "C" unsigned char PassLaneGetReceiverRating(State_80039F5C *pState, unsig
 extern "C" float PassLaneSolveTarget(FieldPoint_t *pOut, PlyrInfo_t *pPasser, PlyrInfo_t *pReceiver, int ticks,
                              FieldPoint_t *pLead, float *pSpeed, int *pAngle, FieldPoint_t *pAim)
 {
+    float ratio = 1.0f;
     Vec3_t landing;
-    PlyrSlot_t passer = *(PlyrSlot_t *)pPasser;
-    PlyrSlot_t receiver = *(PlyrSlot_t *)pReceiver;
+    PlyrSlot_t passer;
+    PlyrSlot_t receiver;
     short passTicks = ticks;
-    Vec3_t pos;
-    Vec3_t velocity;
+
+    passer = *(PlyrSlot_t *)pPasser;
+    receiver = *(PlyrSlot_t *)pReceiver;
     FieldPoint_t step;
     FieldPoint_t point;
     FieldPoint_t delta;
     FieldPoint_t dir;
     FieldPoint_t back;
     FieldPoint_t span;
-    float ratio = 1.0f;
+    int heading;
+    float speed;
     float flight;
     float distance;
     int remaining = 20;
@@ -329,11 +332,9 @@ extern "C" float PassLaneSolveTarget(FieldPoint_t *pOut, PlyrInfo_t *pPasser, Pl
         switch (pState->mId) {
         case 3:
         case 19: {
-            int heading;
             int penalty;
             int frames;
             float length;
-            float speed;
 
             if (i == 0) {
                 FieldPoint_t *pTarget = (FieldPoint_t *)&pReceiver->mUnknown336Words[0];
@@ -344,8 +345,10 @@ extern "C" float PassLaneSolveTarget(FieldPoint_t *pOut, PlyrInfo_t *pPasser, Pl
                 point.mY = pTarget->mY;
                 heading = (pState->mUnknown2 << 17) & 0xFFFFFF;
             } else {
-                heading = (pState->mUnknown2 << 17) & 0xFFFFFF;
-                Vec2FromAngle(&step, heading, (unsigned int)pState->mUnknown1 * 0.125f);
+                int angle = (pState->mUnknown2 << 17) & 0xFFFFFF;
+
+                Vec2FromAngle(&step, angle, (unsigned int)pState->mUnknown1 * 0.125f);
+                heading = angle;
                 point.mX = receiver.mObject.mMotion.mPos.mX + step.mX;
                 point.mY = receiver.mObject.mMotion.mPos.mY + step.mY;
             }
@@ -354,7 +357,8 @@ extern "C" float PassLaneSolveTarget(FieldPoint_t *pOut, PlyrInfo_t *pPasser, Pl
                 int turn = MathAngleDiff(heading, receiver.mObject.mMotion.mUnknown32);
 
                 if (turn > 0x1F49F4) {
-                    penalty = (int)((float)(turn - 0x1F49F4) * (25.0f / (float)MathAngleDiff(0x1F49F4, 0x800000)));
+                    turn -= 0x1F49F4;
+                    penalty = (int)((float)turn * (25.0f / (float)MathAngleDiff(0x1F49F4, 0x800000)));
                 }
             }
             Vec2Sub(&delta, &point, &receiver.mObject.mMotion.mPos);
@@ -381,23 +385,24 @@ extern "C" float PassLaneSolveTarget(FieldPoint_t *pOut, PlyrInfo_t *pPasser, Pl
             break;
         }
         case 20: {
-            State_80039F5C *pCut = &receiver.mObject.mpState[i];
-            unsigned char kind = pCut->mUnknown1;
-            unsigned char cut = pCut->mUnknown2;
+            unsigned char kind = receiver.mObject.mpState[i].mUnknown1;
+            int cut = receiver.mObject.mpState[i].mUnknown2;
             int length;
-            int heading;
-            float speed;
 
+            // FAKEMATCH: the no-op narrowing of cut in each arm (the field is already unsigned char) keeps the target's per-arm clrlwi zero-extends
             if (i == 0) {
+                cut = (unsigned char)cut;
                 PlayerCutGetAnimTime(pReceiver);
                 length = PlayerCutGetTimeLeft(pReceiver);
             } else {
-                length = PlayerCutGetAnimLength(cut);
+                unsigned char id = cut;
+                length = PlayerCutGetAnimLength(id);
+                cut = id;
             }
             if (remaining < length) {
-                ratio = (float)length / (float)PlayerCutGetAnimLength(cut);
-            } else {
                 ratio = 1.0f;
+            } else {
+                ratio = (float)length / (float)PlayerCutGetAnimLength(cut);
             }
             PlayerCutGetAnimOffset(cut, kind, receiver.mObject.mMotion.mUnknown32, &step);
             step.mX *= ratio;
@@ -406,8 +411,8 @@ extern "C" float PassLaneSolveTarget(FieldPoint_t *pOut, PlyrInfo_t *pPasser, Pl
             speed = PlyrMoveGetRatedSpeed(pReceiver, 1.0f, 1.0f);
             Vec2FromAngle(&dir, heading, speed);
             receiver.mObject.mMotion.mPos.mX += step.mX;
-            receiver.mObject.mMotion.mUnknown40 = dir.mX;
             receiver.mObject.mMotion.mPos.mY += step.mY;
+            receiver.mObject.mMotion.mUnknown40 = dir.mX;
             receiver.mObject.mMotion.mUnknown32 = heading;
             receiver.mObject.mMotion.mUnknown28 = speed;
             receiver.mObject.mMotion.mUnknown44 = dir.mY;
@@ -419,9 +424,6 @@ extern "C" float PassLaneSolveTarget(FieldPoint_t *pOut, PlyrInfo_t *pPasser, Pl
             break;
         }
         case 21: {
-            int heading;
-            float speed;
-
             GetOpenGetRunOnPoint(&receiver.mObject, &step);
             speed = PlyrMoveGetRatedSpeed(pReceiver, 1.0f, 1.0f);
             Vec2Sub(&step, &step, &receiver.mObject.mMotion.mPos);
@@ -436,9 +438,16 @@ extern "C" float PassLaneSolveTarget(FieldPoint_t *pOut, PlyrInfo_t *pPasser, Pl
             remaining = 0;
             break;
         }
+        // FAKEMATCH: separate identical bodies for 13, 51 and 52 give the target's case-compare tree; a shared label folds them into default
         case 13:
+            remaining = 0;
+            break;
         case 51:
+            remaining = 0;
+            break;
         case 52:
+            remaining = 0;
+            break;
         default:
             remaining = 0;
             break;
@@ -460,10 +469,9 @@ extern "C" float PassLaneSolveTarget(FieldPoint_t *pOut, PlyrInfo_t *pPasser, Pl
         pAim->mY = receiver.mObject.mMotion.mUnknown44;
     }
     flight = AssignGetPassSpeed(&passer.mObject, &receiver.mObject, 0.9f, &passTicks);
-    pos = receiver.mObject.mMotion.mPos;
-    velocity = *(Vec3_t *)&receiver.mObject.mMotion.mUnknown40;
-    fn_80103F80(BallGetCurrent(), pos, velocity, receiver.mObject.mMotion.mUnknown28, receiver.mObject.mMotion.mUnknown32,
-                flight, &landing, &receiver.mObject);
+    speed = receiver.mObject.mMotion.mUnknown28;
+    fn_80103F80(BallGetCurrent(), receiver.mObject.mMotion.mPos, *(Vec3_t *)&receiver.mObject.mMotion.mUnknown40,
+                speed, receiver.mObject.mMotion.mUnknown32, flight, &landing, &receiver.mObject);
     Vec2Sub(&span, &pReceiver->mMotion.mPos, &pPasser->mMotion.mPos);
     distance = Vec2Magnitude(&span);
     pOut->mX = landing.mX;

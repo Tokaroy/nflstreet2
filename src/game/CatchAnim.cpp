@@ -354,11 +354,11 @@ extern "C" void CatchAnimSetupSlide(PlyrInfo_t *p, Item_80097440 *pItem, Vec2_t 
 extern "C" float CatchAnimComputeTiming(PlyrInfo_t *p, int handle, Ball_t *pBall, float *pScale, int *pTurn)
 {
     float ratio = 0.0f;
-    float speed = 1.0f;
+    float speed;
+    float skill = 1.0f;
     unsigned int low = 222;
     unsigned int high = 445;
     unsigned int rating = p->mRatings[3] + p->mRatings[0] / 2 + p->mRatings[3] / 4;
-    float skill;
     Item_80097440 *pItem;
     Vec3_t ballPos;
     Vec3_t startPos;
@@ -378,6 +378,7 @@ extern "C" float CatchAnimComputeTiming(PlyrInfo_t *p, int handle, Ball_t *pBall
     if (rating < low) {
         rating = low;
     }
+    speed = skill;
     skill = (speed - (float)(rating - low) / (float)(high - low)) * 0.65f;
     skill = speed - SyncRandGetFloat(0) * skill;
     pItem = CatchAnimGetRecord(handle);
@@ -416,15 +417,15 @@ extern "C" float CatchAnimComputeTiming(PlyrInfo_t *p, int handle, Ball_t *pBall
                 longest = 1.15f;
                 shortest = 0.95f;
             }
-            longest = time * (longest + skill * 0.25f);
-            shortest = time * (shortest - skill * 0.15f);
-            t = t <= longest ? t : longest;
-            t = t >= shortest ? t : shortest;
+            longest += skill * 0.25f;
+            shortest -= skill * 0.15f;
+            t = t <= time * longest ? t : time * longest;
+            t = t >= time * shortest ? t : time * shortest;
             *pScale = t / time;
             time = t;
         }
     }
-    Vec3Scale(&drift, &spin, time * (time * 0.5f));
+    Vec3Scale(&drift, &spin, time * 0.5f * time);
     Vec3ScaleAcc(&drift, &velocity, time);
     ballPos.mX += drift.mX;
     ballPos.mY += drift.mY;
@@ -457,39 +458,40 @@ extern "C" float CatchAnimComputeTiming(PlyrInfo_t *p, int handle, Ball_t *pBall
             bend = MathArcSin(ratio);
         }
         speed = MathCos(bend);
-        speed = (speed * ballLength + MathCos(angle) * reachLength) / Vec2Magnitude(&pItem->mUnknown14);
+        speed = speed * ballLength + MathCos(angle) * reachLength;
+        speed /= Vec2Magnitude(&pItem->mUnknown14);
         turn = bend - (MathArcTan2(pItem->mUnknown14.mY, pItem->mUnknown14.mX) - MathArcTan2(reach.mY, reach.mX));
         turn = (turn + (MathArcTan2(ballPos.mY, ballPos.mX) - MathArcTan2(reach.mY, reach.mX))) & 0xFFFFFF;
         if (turn > 0x800000) {
             turn -= 0x1000000;
         }
-    }
-    if (pItem->mUnknown6[0] != 1) {
-        if (pItem->mUnknown6[1] != 1) {
-            float minSpeed;
-            float maxSpeed;
+        if (pItem->mUnknown6[0] != 1) {
+            if (pItem->mUnknown6[1] != 1) {
+                float minSpeed;
+                float maxSpeed;
 
-            if (((unsigned int)handle >> 29 & 3) == 1) {
-                maxSpeed = 1.33f;
-                minSpeed = 0.66f;
+                if (((unsigned int)handle >> 29 & 3) == 1) {
+                    maxSpeed = 1.33f;
+                    minSpeed = 0.66f;
+                } else {
+                    maxSpeed = 1.33f;
+                    minSpeed = 0.66f;
+                }
+                maxSpeed += skill * 0.66f;
+                minSpeed -= skill * 0.61f;
+                speed = speed < minSpeed ? minSpeed : (speed > maxSpeed ? maxSpeed : speed);
+                if (!(fabsf((float)turn) <= 4194304.0f)) {
+                    float limit = (float)turn * 2.1457672e-05f < 0.0f ? -90.0f : 90.0f;
+
+                    turn = (int)(limit * 46603.38f);
+                }
             } else {
-                maxSpeed = 1.33f;
-                minSpeed = 0.66f;
+                speed = speed < 0.33f ? 0.33f : (speed > 3.0f ? 3.0f : speed);
             }
-            maxSpeed += skill * 0.66f;
-            minSpeed -= skill * 0.61f;
-            speed = speed < minSpeed ? minSpeed : (speed > maxSpeed ? maxSpeed : speed);
-            if (!(fabsf((float)turn) <= 4194304.0f)) {
-                float limit = (float)turn * 2.1457672e-05f < 0.0f ? -90.0f : 90.0f;
-
-                turn = (int)(limit * 46603.38f);
-            }
-        } else {
-            speed = speed < 0.33f ? 0.33f : (speed > 3.0f ? 3.0f : speed);
         }
     }
-    _Catch_pState->mUnknown4.mUnknown8 = time;
     _Catch_pState->mUnknown4.mUnknown0 = (p->mMotion.mFacing + turn) & 0xFFFFFF;
+    _Catch_pState->mUnknown4.mUnknown8 = time;
     _Catch_pState->mUnknown4.mUnknown14 = (int)((float)turn / time);
     return speed;
 }
@@ -1253,7 +1255,7 @@ extern "C" int CatchStartAnim(PlyrInfo_t *p, int handle, int kind)
 
     if (!(p->mFlags & 0x800)) {
         float blend;
-        short value;
+        int value;
         AnimChannel_t *pRecords;
         float duration;
         int index;
@@ -1263,15 +1265,15 @@ extern "C" int CatchStartAnim(PlyrInfo_t *p, int handle, int kind)
 
         p->mUnknown512.mUnknown14 = 0;
         _Catch_pState->mUnknown4.mUnknown0 = p->mpUnknown796->mUnknown8;
-        _Catch_pState->mUnknown4.mUnknown14 = 0;
-        _Catch_pState->mUnknown4.mUnknown10 = 0.0f;
         _Catch_pState->mUnknown4.mUnknown4 = 0.0f;
         _Catch_pState->mUnknown4.mUnknown8 = 0.0f;
         _Catch_pState->mUnknown4.mUnknownC = 0.0f;
-        duration = CatchAnimComputeTiming(p, handle, BallGet(kind), &blend, (int *)&value);
+        _Catch_pState->mUnknown4.mUnknown10 = 0.0f;
+        _Catch_pState->mUnknown4.mUnknown14 = 0;
+        duration = CatchAnimComputeTiming(p, handle, BallGet(kind), &blend, &value);
         index = (handle >> 29) & 3;
-        key = _CatchAnim_aStateLists[index].mUnknown8[handle & 0x1FFFFFFF].mUnknown0;
         group = _CatchAnim_aStateLists[index].mUnknown8[handle & 0x1FFFFFFF].mUnknown2;
+        key = _CatchAnim_aStateLists[index].mUnknown8[handle & 0x1FFFFFFF].mUnknown0;
         p->mFlags &= ~4;
         p->mUnknown1011 = key >> 8;
         p->mUnknown1008.mUnknown1 = group >> 8;
@@ -1281,10 +1283,18 @@ extern "C" int CatchStartAnim(PlyrInfo_t *p, int handle, int kind)
             unsigned char type = _CatchAnim_aStateLists[index].mUnknown8[handle & 0x1FFFFFFF].mpUnknown4->mUnknown4;
 
             if (type == 3 || type == 4 || type == 7) {
-                float scale = p->mRatings[1] * (1.0f / 255.0f);
+                float rating = p->mRatings[1] * (1.0f / 255.0f);
+                float maxScale = 1.0f;
+                float scale;
 
-                if (scale > 1.0f) {
-                    scale = 1.0f;
+                // FAKEMATCH: dead increment of type (unused after this test); the
+                // branch keeps the rating-to-scale copy in its own block.
+                if (rating != duration) {
+                    type++;
+                }
+                scale = rating;
+                if (scale > maxScale) {
+                    scale = maxScale;
                 }
                 p->mUnknown772 = scale * 1.1f;
             }
@@ -1304,7 +1314,7 @@ extern "C" int CatchStartAnim(PlyrInfo_t *p, int handle, int kind)
         CatchAnimPackHandle(kind, handle, &high, &low);
         message.mUnknown1[0] = high;
         message.mUnknown1[1] = low;
-        message.mUnknown1[2] = value;
+        message.mUnknown1[2] = value >> 16;
         if (p->mpState->mId == 28) {
             PlyrStateQueueReplaceHead(0, p->mpState, &message, p);
         } else {

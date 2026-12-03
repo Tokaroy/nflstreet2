@@ -62,8 +62,8 @@ extern "C" int _PlyrContactFilterKind1(PlyrInfo_t *p)
             PlyrInfo_t *pTarget = PlyrRefGetPlayer(&p->mUnknown1036);
 
             if (pTarget != 0) {
-                Delta_800CC6A8 delta;
-                Delta_800CC6A8 carrierDelta;
+                FieldPoint_t delta;
+                FieldPoint_t carrierDelta;
                 int angle;
 
                 Vec2Sub(&delta, &p->mMotion.mPos, &pTarget->mMotion.mPos);
@@ -154,7 +154,7 @@ static int (*const _PlyrContact_apFilterFuncs[4])(PlyrInfo_t *p) = {
     _PlyrContactFilterKind3,
 };
 
-extern "C" int PlyrContactQueryFilter(Group_800CC98C *pGroup, int index)
+extern "C" int PlyrContactQueryFilter(Query_800CE770 *pGroup, int index)
 {
     int (*pCallback)(PlyrInfo_t *p) = _PlyrContact_apFilterFuncs[index];
     int result = 0;
@@ -233,7 +233,7 @@ extern "C" int PlyrContactPlayCountEntries(PlyrContactSet_t *pSet, int kind)
     return second;
 }
 
-extern "C" int PlyrContactPlayTestAngle(Group_800CC98C *pGroup, PlyrContactPlay_t *pPlay)
+extern "C" int PlyrContactPlayTestAngle(Query_800CE770 *pGroup, PlyrContactPlay_t *pPlay)
 {
     int result = 0;
     int angle;
@@ -264,11 +264,11 @@ extern "C" int PlyrContactPlayTestAngle(Group_800CC98C *pGroup, PlyrContactPlay_
     return result;
 }
 
-extern "C" int PlyrContactPlayTestDistance(Group_800CC98C *p, PlyrContactPlay_t *pPlay)
+extern "C" int PlyrContactPlayTestDistance(Query_800CE770 *p, PlyrContactPlay_t *pPlay)
 {
-    Delta_800CC6A8 delta;
-    Delta_800CC6A8 point;
-    Delta_800CC6A8 extra;
+    FieldPoint_t delta;
+    FieldPoint_t point;
+    FieldPoint_t extra;
     Vec2Sub(&delta, &pPlay->mPoint0, &pPlay->mPoint8);
     Vec2Rotate(&delta, &delta, 0x1000000 - pPlay->mUnknown28);
     int result = 0;
@@ -295,7 +295,7 @@ extern "C" int PlyrContactPlayTestDistance(Group_800CC98C *p, PlyrContactPlay_t 
     return result;
 }
 
-extern "C" int PlyrContactPlayTestNodes(Group_800CC98C *pGroup, PlyrContactPlay_t *pPlay)
+extern "C" int PlyrContactPlayTestNodes(Query_800CE770 *pGroup, PlyrContactPlay_t *pPlay)
 {
     int result = 0;
     int a = pPlay->mpUnknown16->mUnknown3;
@@ -338,7 +338,7 @@ extern "C" int PlyrContactPlayTestNodes(Group_800CC98C *pGroup, PlyrContactPlay_
     return result;
 }
 
-extern "C" int PlyrContactPlayHitsWall(Group_800CC98C *p, Command_800CEE74 *pRecord, Vec3_t *pPoint, int angle)
+extern "C" int PlyrContactPlayHitsWall(Query_800CE770 *p, Command_800CEE74 *pRecord, Vec3_t *pPoint, int angle)
 {
     StateAnimList_t table;
     Vec3_t start;
@@ -379,11 +379,11 @@ extern "C" int PlyrContactPlayHitsWall(Group_800CC98C *p, Command_800CEE74 *pRec
     return result;
 }
 
-extern "C" int PlyrContactPlayPlaceAtWall(Group_800CC98C *p, PlyrContactPlay_t *pPlay, int key)
+extern "C" int PlyrContactPlayPlaceAtWall(Query_800CE770 *p, PlyrContactPlay_t *pPlay, int key)
 {
     PlyrInfo_t *pA = p->mpUnknown0;
     PlyrInfo_t *pB = p->mpUnknown4;
-    Delta_800CC6A8 point;
+    FieldPoint_t point;
     int angle;
     PlyrContactNodeToWorld(pPlay->mpUnknown20, &point, &angle, pA, p->mUnknown57);
     Vec3_t resultPoint;
@@ -400,7 +400,7 @@ extern "C" int PlyrContactPlayPlaceAtWall(Group_800CC98C *p, PlyrContactPlay_t *
     return result;
 }
 
-extern "C" int PlyrContactIsOutsideSpan(Delta_800CC6A8 *pA, Delta_800CC6A8 *pB, Delta_800CC6A8 *pC)
+extern "C" int PlyrContactIsOutsideSpan(FieldPoint_t *pA, FieldPoint_t *pB, FieldPoint_t *pC)
 {
     float a = pA->mX - pC->mX;
     float b = pB->mX - pC->mX;
@@ -417,7 +417,7 @@ extern "C" int PlyrContactIsOutsideSpan(Delta_800CC6A8 *pA, Delta_800CC6A8 *pB, 
     return result;
 }
 
-extern "C" int PlyrContactPlayIsValid(Group_800CC98C *pGroup, PlyrContactPlay_t *pPlay, int a)
+extern "C" int PlyrContactPlayIsValid(Query_800CE770 *pGroup, PlyrContactPlay_t *pPlay, int a)
 {
     int result = 0;
 
@@ -455,7 +455,7 @@ extern "C" int PlyrContactRatePath(int mode, PlyrInfo_t *p)
     return result;
 }
 
-extern "C" PlyrContactPlay_t *PlyrContactFindPlay(Group_800CC98C *p, PlyrContactPlay_t *pOut, unsigned short *pKey)
+extern "C" PlyrContactPlay_t *PlyrContactFindPlay(Query_800CE770 *p, PlyrContactPlay_t *pOut, unsigned short *pKey)
 {
     PlyrContactPlayers_t selected;
     PlyrContactPlayers_t available;
@@ -559,9 +559,9 @@ extern "C" PlyrContactPlay_t *PlyrContactFindPlay(Group_800CC98C *p, PlyrContact
     return result;
 }
 
-extern "C" PlyrContactPlay_t *PlyrContactFindPlayInRange(Group_800CC98C *p, PlyrContactPlay_t *pOut, unsigned short *pIndex)
+extern "C" PlyrContactPlay_t *PlyrContactFindPlayInRange(Query_800CE770 *p, PlyrContactPlay_t *pOut, unsigned short *pIndex)
 {
-    Delta_800CC6A8 delta;
+    FieldPoint_t delta;
     PlyrContactPlay_t *result = 0;
     PlyrInfo_t *pB = p->mpUnknown4;
     Vec2Sub(&delta, &p->mpUnknown0->mMotion, &pB->mMotion);
@@ -575,7 +575,7 @@ extern "C" PlyrContactPlay_t *PlyrContactFindPlayInRange(Group_800CC98C *p, Plyr
     return result;
 }
 
-extern "C" void PlyrContactStartAttacker(Group_800CC98C *p, PlyrContactPlay_t *pPlay, unsigned int index)
+extern "C" void PlyrContactStartAttacker(Query_800CE770 *p, PlyrContactPlay_t *pPlay, unsigned int index)
 {
     PlyrInfo_t *pA = p->mpUnknown0;
     PlyrInfo_t *pB = p->mpUnknown4;
@@ -614,7 +614,7 @@ extern "C" void PlyrContactStartAttacker(Group_800CC98C *p, PlyrContactPlay_t *p
     }
 }
 
-extern "C" void PlyrContactStartTargets(Group_800CC98C *p, PlyrContactPlay_t *pPlay, unsigned int index)
+extern "C" void PlyrContactStartTargets(Query_800CE770 *p, PlyrContactPlay_t *pPlay, unsigned int index)
 {
     PlyrInfo_t *pA = p->mpUnknown0;
     int carrier = pA == BallGetCurrentHolder();
@@ -661,13 +661,13 @@ extern "C" void PlyrContactStartTargets(Group_800CC98C *p, PlyrContactPlay_t *pP
     }
 }
 
-extern "C" void PlyrContactStartPlay(Group_800CC98C *p, PlyrContactPlay_t *pPlay, int index)
+extern "C" void PlyrContactStartPlay(Query_800CE770 *p, PlyrContactPlay_t *pPlay, int index)
 {
     PlyrContactStartAttacker(p, pPlay, index);
     PlyrContactStartTargets(p, pPlay, index);
 }
 
-extern "C" void PlyrContactStartPair(Group_800CC98C *p, PlyrContactPlay_t *pPlay, int index)
+extern "C" void PlyrContactStartPair(Query_800CE770 *p, PlyrContactPlay_t *pPlay, int index)
 {
     Record_800CE608 a;
     Record_800CE608 b;
@@ -678,7 +678,7 @@ extern "C" void PlyrContactStartPair(Group_800CC98C *p, PlyrContactPlay_t *pPlay
     PlyrContactApplyRecord(p->mpUnknown4, &b);
 }
 
-extern "C" void PlyrContactStartTriple(Group_800CC98C *p, PlyrContactPlay_t *pPlay, unsigned int index)
+extern "C" void PlyrContactStartTriple(Query_800CE770 *p, PlyrContactPlay_t *pPlay, unsigned int index)
 {
     PlyrInfo_t *pA = p->mpUnknown0;
     PlyrInfo_t *pB = p->mpUnknown4;
@@ -697,7 +697,8 @@ extern "C" void PlyrContactStartTriple(Group_800CC98C *p, PlyrContactPlay_t *pPl
     pA->mUnknown1008.mUnknown2 = index;
     pA->mUnknown1011 = index >> 8;
     if (pA->mpState->mId == 32 || pA->mpState->mId == 96) PlyrStateQueueReplaceHead(0, pA->mpState, &message, pA);
-    else PlyrStateQueuePush(0, pA->mpState, &message, pA);
+    // FAKEMATCH: do-while(0) around the push weights pA's references by loop depth so pA outranks p in register allocation
+    else do { PlyrStateQueuePush(0, pA->mpState, &message, pA); } while (0);
     memset(&message, 0, 4);
     message.mId = 32;
     message.mUnknown1[0] = p->mUnknown52Unsigned >> 8;
@@ -754,7 +755,7 @@ extern "C" void PlyrContactStartTriple(Group_800CC98C *p, PlyrContactPlay_t *pPl
     }
 }
 
-extern "C" void PlyrContactBuildPairRecords(Group_800CC98C *p, PlyrContactPlay_t *pPlay, Record_800CE608 *pA, Record_800CE608 *pB, int index)
+extern "C" void PlyrContactBuildPairRecords(Query_800CE770 *p, PlyrContactPlay_t *pPlay, Record_800CE608 *pA, Record_800CE608 *pB, int index)
 {
     PlyrContactEntry_t *pEntry;
     pA->mUnknown0 = p->mUnknown36;
@@ -773,7 +774,7 @@ extern "C" void PlyrContactBuildPairRecords(Group_800CC98C *p, PlyrContactPlay_t
     pA->mUnknown14 = 0;
 }
 
-extern "C" void PlyrContactSetGroupMirror(Group_800CC98C *p)
+extern "C" void PlyrContactSetGroupMirror(Query_800CE770 *p)
 {
     Block_800C8330 *pBlock = &p->mpUnknown0->mUnknown1160Wide;
     Block_800C8330 *pOther;
@@ -842,7 +843,7 @@ extern "C" int PlyrContactRunQuery(Query_800CE770 *p)
     return result;
 }
 
-extern "C" int PlyrContactRunPairQuery(Group_800CC98C *p)
+extern "C" int PlyrContactRunPairQuery(Query_800CE770 *p)
 {
     PlyrContactPlay_t play;
     unsigned short index;
@@ -888,7 +889,7 @@ extern "C" int PlyrContactRunTripleQuery(Query_800CE770 *p)
     return result;
 }
 
-extern "C" int PlyrContactQueryPairRecords(Group_800CC98C *p, Record_800CE608 *pA, Record_800CE608 *pB)
+extern "C" int PlyrContactQueryPairRecords(Query_800CE770 *p, Record_800CE608 *pA, Record_800CE608 *pB)
 {
     PlyrContactPlay_t play;
     unsigned short index;
@@ -1021,7 +1022,7 @@ extern "C" void PlyrContactCommandSetAnchor(Command_800CEE74 *p, AnimFileStateAn
     delta.mX = 0.0f;
 }
 
-extern "C" int PlyrContactCommandHitWall(Group_800CC98C *p, Command_800CEE74 *pRecord, Vec3_t *pOut, int *pAngle)
+extern "C" int PlyrContactCommandHitWall(Query_800CE770 *p, Command_800CEE74 *pRecord, Vec3_t *pOut, int *pAngle)
 {
     StateAnimList_t table;
     int result = 0;
@@ -1046,12 +1047,12 @@ extern "C" int PlyrContactCommandHitWall(Group_800CC98C *p, Command_800CEE74 *pR
         int difference = (angle - direction) & 0xFFFFFF;
         if (difference > 0x800000) difference -= 0x1000000;
         Vec3_t delta;
-        Delta_800CC6A8 rotated;
+        FieldPoint_t rotated;
         Vec2Sub(&delta, &pRecord->mUnknown12, &pRecord->mUnknown32);
         Vec2Rotate(&rotated, &delta, difference);
         Vec2Sub(&delta, &rotated, &delta);
         Vec2Add(&delta, &delta, &pRecord->mUnknown12);
-        if (PlyrContactIsOutsideSpan((Delta_800CC6A8 *)&a, (Delta_800CC6A8 *)&b, (Delta_800CC6A8 *)&delta)) continue;
+        if (PlyrContactIsOutsideSpan((FieldPoint_t *)&a, (FieldPoint_t *)&b, (FieldPoint_t *)&delta)) continue;
         delta.mZ = pRecord->mUnknown12.mZ;
         float distance;
         float factor;
@@ -1085,7 +1086,7 @@ extern "C" int PlyrContactCommandHitWall(Group_800CC98C *p, Command_800CEE74 *pR
     return result;
 }
 
-extern "C" void PlyrContactNodeToWorld(Node_800CCEBC *p, Delta_800CC6A8 *pPoint, int *pAngle, PlyrInfo_t *pPlayer, int mirror)
+extern "C" void PlyrContactNodeToWorld(PlyrContactEntry_t *p, FieldPoint_t *pPoint, int *pAngle, PlyrInfo_t *pPlayer, int mirror)
 {
     *pPoint = p->mUnknown8;
     *pAngle = p->mUnknown4;
@@ -1136,7 +1137,7 @@ extern "C" void PlyrContactGetAnimEnd(unsigned short key, int index, Command_800
     *pAngle = (*pAngle + pPlayer->mMotion.mFacing) & 0xFFFFFF;
     Vec2Rotate(pOut, pOut, pPlayer->mMotion.mFacing);
     Vec3Add(pOut, pOut, &pPlayer->mMotion.mPos);
-    Delta_800CC6A8 delta;
+    FieldPoint_t delta;
     Vec2Sub(&delta, pPoint, &pRecord->mUnknown12);
     Vec2Add(pOut, pOut, &delta);
     unsigned int difference = (heading - MathArcTan2(pRecord->mVector0.mY, pRecord->mVector0.mX)) & 0xFFFFFF;

@@ -896,7 +896,10 @@ extern "C" int PlyrContactTryTackleAnim(PlyrInfo_t *p, PlyrInfo_t *pOther, int t
 
         pBlock->mUnknown59 = 0;
         pBlock->mUnknown56[1] = query.mUnknown54;
-        pOther->mUnknown1160Wide.mUnknown56[1] = pBlock->mUnknown56[1];
+        unsigned char kind = pBlock->mUnknown56[1];
+        pOther->mUnknown1160Wide.mUnknown56[1] = kind;
+        // FAKEMATCH: dead increment of the finished loop index; its compare keeps kind a second use, so combine leaves the target's register copy
+        if (kind != 0) i++;
     }
     return result;
 }

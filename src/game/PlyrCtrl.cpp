@@ -1254,9 +1254,9 @@ extern "C" void PlyrCtrlLoadPadTeams(void)
         int slot;
         int team;
 
-        int status = 0;
+        int status;
 
-        while (status == 0) {
+        do {
             status = TDbCompilePerformOp(0, "fetch from \x8a 'UNLS' into \x82 and 'digl' into \x82\n", &cursor, &id, &slot);
             if (status == 0) {
                 status = TDbCompilePerformOp(0, "select 'DIGT' into \x82 from 'MTTS' where 'UNLS' = \x82\n", &team, id);
@@ -1267,7 +1267,7 @@ extern "C" void PlyrCtrlLoadPadTeams(void)
                     AssignInputSetMapping((unsigned char)slot, 0);
                 }
             }
-        }
+        } while (status == 0);
     }
     if (cursor.mUnknown0 != 0) {
         TDbSQLDestroyCursor(&cursor);

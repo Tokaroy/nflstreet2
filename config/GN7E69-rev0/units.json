@@ -13066,7 +13066,7 @@
         {
           "section": ".text",
           "placement": ".text",
-          "start": "0x8009A1A8",
+          "start": "0x80099F04",
           "end": "0x8009A5DC"
         },
         {
@@ -13103,12 +13103,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x800A4790",
-          "end": "0x800A8954"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800A8EA4",
           "end": "0x800A9D84"
         },
         {
@@ -13133,12 +13127,6 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x800B6988",
-          "end": "0x800B8028"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800B81A4",
           "end": "0x800BB5DC"
         },
         {
@@ -13157,36 +13145,12 @@
           "section": ".text",
           "placement": ".text",
           "start": "0x800C1180",
-          "end": "0x800C146C"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800C1C34",
-          "end": "0x800C3BEC"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800C4184",
-          "end": "0x800C6DF8"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800C7084",
           "end": "0x800C9FC0"
         },
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x800CA14C",
-          "end": "0x800CDE50"
-        },
-        {
-          "section": ".text",
-          "placement": ".text",
-          "start": "0x800CE158",
           "end": "0x800CF84C"
         },
         {
@@ -13263,10 +13227,6 @@
             "evidence": "evidence.tsv source-form 0x80099C80-0x80099F04"
           },
           {
-            "function": "CatchStartAnim",
-            "evidence": "evidence.tsv source-form 0x80099F04-0x8009A1A8"
-          },
-          {
             "function": "CatchAnimUnpackHandle",
             "evidence": "evidence.tsv source-form 0x8009A5DC-0x8009A63C"
           },
@@ -13291,10 +13251,6 @@
             "evidence": "evidence.tsv source-form 0x800A46D8-0x800A4790"
           },
           {
-            "function": "GamebreakerOnEvent",
-            "evidence": "evidence.tsv source-form 0x800A8954-0x800A8EA4"
-          },
-          {
             "function": "GamebreakerSceneAdjustSpot",
             "evidence": "evidence.tsv source-form 0x800A9D84-0x800A9F4C"
           },
@@ -13311,10 +13267,6 @@
             "evidence": "evidence.tsv source-form 0x800B6868-0x800B6988"
           },
           {
-            "function": "PlyrCtrlLoadPadTeams",
-            "evidence": "evidence.tsv source-form 0x800B8028-0x800B81A4"
-          },
-          {
             "function": "PreGameIntroShowPlayers",
             "evidence": "evidence.tsv source-form 0x800BB5DC-0x800BB694"
           },
@@ -13327,27 +13279,11 @@
             "evidence": "evidence.tsv source-form 0x800C0910-0x800C1180"
           },
           {
-            "function": "PassLaneSolveTarget",
-            "evidence": "evidence.tsv source-form 0x800C146C-0x800C1C34"
-          },
-          {
-            "function": "PlyrAnimPickWallAnim",
-            "evidence": "evidence.tsv source-form 0x800C3BEC-0x800C4184"
-          },
-          {
-            "function": "PlyrContactTryTackleAnim",
-            "evidence": "evidence.tsv source-form 0x800C6DF8-0x800C7084"
-          },
-          {
             "function": "TurboResetForPlay",
             "evidence": "evidence.tsv source-form 0x800C9FC0-0x800CA14C"
-          },
-          {
-            "function": "PlyrContactStartTriple",
-            "evidence": "evidence.tsv source-form 0x800CDE50-0x800CE158"
           }
         ],
-        "evidence": "comparisons.json partials of src/game/GamePhase.cpp: the 28 functions whose compiled bytes differ from the target keep the original bytes; each names its HOLDOUT: source-form row (owner rulings of 2026-11-19 and 2026-11-20)."
+        "evidence": "comparisons.json partials of src/game/GamePhase.cpp: the 21 functions whose compiled bytes differ from the target keep the original bytes; each names its HOLDOUT: source-form row (owner rulings of 2026-11-19 and 2026-11-20)."
       },
       "link_roots": {
         "discarded": [
