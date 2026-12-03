@@ -3,16 +3,8 @@
 #include "engine/SysSetLastErrorFunc.h"
 #include "engine/SysCriticalSection.h"
 #include "engine/MemAlloc.h"
+#include "engine/context.h"
 #include <string.h>
-
-typedef struct ConEntry_t {
-    unsigned int mId;
-    unsigned short mFlags;
-    unsigned short mIndex;
-    float mDeadZone;
-    float mScale;
-    float mInvDeadZone;
-} ConEntry_t;
 
 typedef void (*ConCallback_t)(unsigned int channel, unsigned int id, float value);
 typedef void (*ConUpdate_t)(unsigned int channel, float *pPrev, float *pCur);

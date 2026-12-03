@@ -34,7 +34,7 @@ void LivePlayPhase::OnEnter(float dt)
     PlyrLineUpClearFlag();
     CatchLoadAnimsForPlayType(PlayBookGetPlay(ScrmGetOffenseTeam())->mUnknown14);
     PadInputSaveHandlers(_LivePlay_pPadHandlers);
-    ConSetChannelInfo(-1, 3, lbl_802EC880);
+    ConSetChannelInfo(-1, 3, gLivePlayConEntries);
     SndgSpchClearPlayFlags(127);
     SpchIGSetWallTacklePlayer(0);
     SpchIGSetReceiverOpenPlayer(0);

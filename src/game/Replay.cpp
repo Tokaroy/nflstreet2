@@ -11,6 +11,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "engine/vptmanager.h"
+#include "game/ControllerMaps.h"
 #include "game/GameCamera.h"
 #include "game/GameVpt.h"
 #include "game/PlyrInfo.h"
@@ -102,7 +103,6 @@ struct ReplayChannel_t {
 };
 
 extern "C" {
-extern char lbl_802EC330[];
 extern void *gUISMainInfo;
 
 double fabs(double);
@@ -829,7 +829,7 @@ extern "C" void ReplayTakeControllerInput(Replay_t *p)
         ConSetChannelInfo(9, 0, ConGetChannelInfo(p->mUnknownD8C, 0));
         ConSetChannelInfo(9, 2, (int)PadInputRead);
         ConSetChannelInfo(9, 4, 1);
-        ConSetChannelInfo(-1, 3, (int)lbl_802EC330);
+        ConSetChannelInfo(-1, 3, (int)gDefaultConEntries);
         RemapCopyTable(9, p->mUnknownD8C);
     }
 }

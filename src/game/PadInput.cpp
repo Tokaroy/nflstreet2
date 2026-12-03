@@ -3,14 +3,11 @@
 #include "engine/MemAlloc.h"
 #include <string.h>
 #include "game/PadInput.h"
+#include "game/ControllerMaps.h"
 
 struct PerDeviceData_t;
 
 extern "C" {
-extern char lbl_802EC198[];
-extern char lbl_802EC264[];
-extern char lbl_802EC330[];
-
 int ConSetChannelInfo(int a, int b, void *p);
 int ConGetChannelInfo(int a, int b);
 int PerPollSingleDevice(int a);
@@ -20,13 +17,13 @@ int PerGetDeviceStatus(int a);
 unsigned int PerGetDeviceTypeT(int a);
 void PerCheckConnectSingle(unsigned char a);
 int PerIsDeviceConnected(unsigned char a);
-int RemapSetupEntries(int a, int b, int count, char *p);
+int RemapSetupEntries(int a, int b, int count, void *p);
 float RemapCheckEntry(int a, int b, char *p);
 int SyncTimeGetGameTime(void);
 }
 
-static char *_PadInput_apRemapStandard[4] = {lbl_802EC198, lbl_802EC198, lbl_802EC198, lbl_802EC198};
-static char *_PadInput_apRemapType2[4] = {lbl_802EC264, lbl_802EC264, lbl_802EC264, lbl_802EC264};
+static void *_PadInput_apRemapStandard[4] = {gPadInputRemapStandard, gPadInputRemapStandard, gPadInputRemapStandard, gPadInputRemapStandard};
+static void *_PadInput_apRemapType2[4] = {gPadInputRemapType2, gPadInputRemapType2, gPadInputRemapType2, gPadInputRemapType2};
 static unsigned char _PadInput_abResetSlot[10];
 static char *_PadInput_pDeviceData = 0;
 static int (*_PadInput_pAxisCallback)();
@@ -172,7 +169,7 @@ void PadInputSetupRemap(int slot, int index)
 
 void PadInputSetDefaultHandler(void)
 {
-    ConSetChannelInfo(-1, 3, lbl_802EC330);
+    ConSetChannelInfo(-1, 3, gDefaultConEntries);
 }
 
 void PadInputSaveHandlers(void **pHandlers)

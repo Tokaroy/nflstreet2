@@ -51,16 +51,10 @@ extern int DbUserGetCurrent(void);
 extern void DbOccpModuleShutdown(void);
 int DbUserGetDb(int key);
 extern const int _DbUser_aDbIds[2];
-extern char _DbSrpt_szDeclareTeamsByFlagQuery[];
-extern char _DbSrpt_szDeclareTeamsByFlagTypeQuery[];
 int DbSrptDeleteCursorTeams(struct QueryCursor cursor, int a);
 extern int TDbQryGetCount(int ref, unsigned short *pCount);
 extern int DbCacheDeleteRows(int id, int a, int b);
-extern char _DbSrpt_szFetchTeamIdQuery[];
-extern char _DbSrpt_szDeclareSrptQuery[];
 extern int TDbExists(int db);
-extern char _DbSrpt_szDeclareTeamIdsQuery[];
-extern char _DbSrpt_szFetchSrptQuery[];
 extern int TDbTblExists(int db, int tbl);
 extern int TDbTblColEnum(int db, int tbl, TDbColInfo_801F9AB8 *pCols, unsigned int *pCount);
 extern int TDbTblColExists(int db, int tbl, int col);
@@ -88,32 +82,10 @@ int DbMttsApplySlotTeams(DbMttsCursor_t *p, struct QueryCursor cursor, unsigned 
 extern int DbCacheGetTableId(int index);
 extern int DbCacheCopyRows(unsigned short id, int key, int value, int db, int mode,
                            unsigned int tableMask, int flags);
-extern char _DbMtts_szFetchSlotQuery[];
-extern char _DbMtts_szGetTeamTeftQuery[];
-extern char _DbMtts_szCountTatsTeamQuery[];
-extern char _DbMtts_szSetSlotTeamAppliedQuery[];
-extern char _DbMtts_szGetTeamDetailsQuery[];
-extern char _DbMtts_szSetTeamDetailsQuery[];
 extern int DbCacheOpen(int key, unsigned short *pId);
 extern int DbCacheClose(unsigned short id);
 extern int DbLockAcquire(void);
 extern int DbLockRelease(void);
-
-extern char _DbMtts_szInsertSlotQuery[];
-extern char _DbMtts_szDeleteSlotsQuery[];
-extern char _DbMtts_szSetSlotTeamQuery[];
-extern char _DbMtts_szSetSlotDetailsQuery[];
-extern char _DbMtts_szDeclareSlotCursorQuery[];
-extern char _DbMtts_szDeleteTableQuery[];
-extern char _DbMtts_szDeleteRpstQuery[];
-extern char _DbMtts_szDeleteDrstQuery[];
-extern int _DbMtts_aPlayerTables[];
-typedef struct DbSrptRow_t {
-    unsigned short mUnknown0;
-    unsigned short mUnknown2;
-    unsigned short mUnknown4;
-    unsigned short mUnknown6;
-} DbSrptRow_t;
 
 /* Ends a column list for TDbInsertRow. */
 static inline void _DbMttsEndColumnList(TDbColLiteral_t *pCol)
@@ -133,7 +105,6 @@ typedef struct DbSrptCallbacks_t {
     int (*mpUnknown4)(int a, int b, int c, int d);
 } DbSrptCallbacks_t;
 
-extern DbSrptRow_t _DbSrpt_aRows[];
 extern int (*_DbNiom_pEndFunc)(void);
 extern void *_DbNiom_pLoadFunc;
 extern void *_DbNiom_pResetFunc;
@@ -146,26 +117,91 @@ extern int (*_DbNiom_pModeLoad)(void **ppData, void *p);
 extern int (*_DbNiom_pModeReset)(int a, int b);
 extern int (*_DbNiom_pModeResume)(void);
 extern int (*_DbNiom_pModeFn16)(void);
-extern int _DbMtts_aTeamTables[1];
 extern int TDbQryGetSingleRow(int db, TDbSQLTableRef_t *pTableRefs, TDbExpr_t *pWhere,
                        TDbColLiteral_t *pCols);
 extern int TDbQrySetFirstRow(int db, TDbSQLTableRef_t *pTableRefs, TDbExpr_t *pWhere,
                        TDbColLiteral_t *pCols, void *pResult, int callback);
 extern int TDbQryUpdateExpr(int db, TDbSQLTableRef_t *pTables, TDbExpr_t *pWhere,
                             unsigned long long *pKeys, TDbExpr_t *pTerms, void *pRes, int cb);
-extern unsigned char _DbMtts_aLetterTableIndex[];
-extern int *_DbMtts_apPlayerTableSets[1];
-extern unsigned char _DbMtts_aPlayerTableCounts[1];
-extern TDbColLiteral_t **_DbMtts_appPlayerColumnLists[1];
-extern unsigned char *_DbMtts_apPlayerColumnCounts[1];
-extern TDbColLiteral_t *_DbMtts_apTeamColumnList[1];
-extern unsigned char _DbMtts_aTeamColumnCounts[1];
 extern int DbOccpModuleInit(int a);
-extern int (*_DbMtts_pBeginGameFunc)(int a, int b, int c, int d);
-extern int (*_DbMtts_pResumeGameFunc)(int a, int b, int c, int d);
-extern unsigned char _DbSrpt_bHasTable;
-extern int (*_DbSrpt_pBeginGameFunc)(int a, int b, int c, int d);
-extern int (*_DbSrpt_pResumeGameFunc)(int a, int b, int c, int d);
+
+static const char _DbMtts_szInsertSlotQuery[] =
+    "insert into 'MTTS' set 'UNLS' = \x82 and 'DIGT' = \x82 and 'DIOT' = \x82 and 'PYTT' = \x82 "
+    "and 'IRDT' = \x82 and 'DIGC' = \x82 and 'DIGD' = \x82 and 'NSID' = \x82 and 'DIGU' = \x82 "
+    "and 'AMDT' = \x82\n";
+static const char _DbMtts_szDeleteSlotsQuery[] = "delete from 'MTTS'\n";
+/* Used only by the removed function that appends a slot after the highest slot id. */
+static const char _DbMtts_szGetMaxSlotQuery[] = "select max('UNLS') into \x82 from 'MTTS'\n";
+/* Used only by the removed function that deletes one slot. */
+static const char _DbMtts_szDeleteSlotQuery[] = "delete from 'MTTS' where ('UNLS' = \x82)\n";
+/* Used only by the removed function that finds the slot of a team. */
+static const char _DbMtts_szDeclareTeamSlotQuery[] =
+    "declare \x8a cursor for select * from 'MTTS' where ('DIGT' = \x82)\n";
+static const char _DbMtts_szFetchSlotIdQuery[] = "fetch from \x8a 'UNLS' into \x82\n";
+static const char _DbMtts_szSetSlotTeamQuery[] =
+    "update 'MTTS' set 'DIGT' = \x82 and 'DIOT' = \x82 and 'PYTT' = \x82 and 'IRDT' = \x82 where "
+    "('UNLS' = \x82)\n";
+/* Used only by the removed function that sets a slot's team, original team and type. */
+static const char _DbMtts_szSetSlotTeamTypeQuery[] =
+    "update 'MTTS' set 'DIGT' = \x82 and 'DIOT' = \x82 and 'PYTT' = \x82 where ('UNLS' = \x82)\n";
+static const char _DbMtts_szSetSlotDetailsQuery[] =
+    "update 'MTTS' set 'DIGC' = \x82 and 'DIGD' = \x82 and 'NSID' = \x82 where ('UNLS' = \x82)\n";
+/* Used only by the removed functions that set and clear a slot's network user id. */
+static const char _DbMtts_szSetSlotNetIdQuery[] =
+    "update 'MTTS' set COL_USER_NETID = \x82 where ('UNLS' = \x82)\n";
+/* Used only by the removed function that walks every slot and moves its team to a new id in a table. */
+static const char _DbMtts_szDeclareAllSlotsQuery[] = "declare \x8a cursor for select * from 'MTTS'\n";
+static const char _DbMtts_szFetchSlotTeamsQuery[] =
+    "fetch from \x8a 'UNLS' into \x82 and 'DIGT' into \x82 and 'DIOT' into \x82\n";
+static const char _DbMtts_szSetSlotTeamIdQuery[] = "update 'MTTS' set 'DIGT' = \x82 where ('UNLS' = \x82)\n";
+static const char _DbMtts_szSetTableTeamIdQuery[] = "update \x8c set 'DIGT' = \x82 where ('DIGT' = \x82)\n";
+static const char _DbMtts_szFetchSlotQuery[] =
+    "fetch from \x8a 'UNLS' into \x82 and 'DIGT' into \x82 and 'DIOT' into \x82 and 'PYTT' into "
+    "\x82 and 'IRDT' into \x82 and 'DIGC' into \x82 and 'DIGD' into \x82 and 'NSID' into \x82 "
+    "and 'AMDT' into \x82\n";
+static const char _DbMtts_szGetTeamTeftQuery[] = "select 'TEFT' into \x83 from 'MAET' where 'DIGT' = \x82\n";
+static const char _DbMtts_szCountTatsTeamQuery[] =
+    "use 'TATS' select count(*) into \x81 from 'MAET' where 'DIGT' = \x82\n";
+static const char _DbMtts_szSetSlotTeamAppliedQuery[] =
+    "update 'MTTS' set 'DIGT' = \x82 and 'AMDT' = \x82 where ('UNLS' = \x82)\n";
+static const char _DbMtts_szGetTeamDetailsQuery[] =
+    "select 'DIGC' into \x82 and 'DIGD' into \x82 and 'NSID' into \x82 from 'MAET' where ('DIGT' "
+    "= \x82)\n";
+static const char _DbMtts_szSetTeamDetailsQuery[] =
+    "update 'MAET' set 'DIGC' = \x82 and 'DIGD' = \x82 and 'NSID' = \x82 where ('DIGT' = \x82)\n";
+/* Used only by the removed functions that open a cursor on one slot. */
+static const char _DbMtts_szDeclareSlotQuery[] =
+    "declare \x8a cursor for select * from 'MTTS' where ('UNLS' = \x82)\n";
+static const char _DbMtts_szDeclareSlotCursorQuery[] =
+    "declare \x8a cursor for select * from 'MTTS' order by 'UNLS'\n";
+/* Used only by the removed function that clears the slots' applied-table masks. */
+static const char _DbMtts_szFetchSlotAppliedQuery[] =
+    "fetch from \x8a 'UNLS' into \x82 and 'DIGT' into \x82 and 'AMDT' into \x82\n";
+static const char _DbMtts_szSetSlotAppliedQuery[] = "update 'MTTS' set 'AMDT' = \x82 where ('UNLS' = \x82)\n";
+static const char _DbMtts_szDeleteTableQuery[] = "delete from \x8c\n";
+static const char _DbMtts_szDeleteRpstQuery[] = "delete from 'RPST'\n";
+static const char _DbMtts_szDeleteDrstQuery[] = "delete from 'DRST'\n";
+
+/* The player game-stat tables, the one player table set. */
+static int _DbMtts_aPlayerTables[5] = { 0x464F4750, 0x4C4F4750, 0x45444750, 0x494B4750, 0x504B4750 };
+/* Player table index of a column by the third letter of its name (a-z), 0xFF for none. */
+static unsigned char _DbMtts_aLetterTableIndex[26] = {
+    0x00, 0xFF, 0x00, 0x02, 0xFF, 0xFF, 0x05, 0xFF, 0xFF, 0xFF, 0x03, 0x02, 0xFF,
+    0xFF, 0x01, 0x03, 0xFF, 0x04, 0x02, 0xFF, 0x00, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF,
+};
+
+static TDbColLiteral_t *_DbMtts_apPlayerColumnList[5];
+static unsigned char _DbMtts_aPlayerColumnCounts[5];
+
+static int *_DbMtts_apPlayerTableSets[1] = { _DbMtts_aPlayerTables };
+static unsigned char _DbMtts_aPlayerTableCounts[1] = { 5 };
+static TDbColLiteral_t **_DbMtts_appPlayerColumnLists[1] = { _DbMtts_apPlayerColumnList };
+static unsigned char *_DbMtts_apPlayerColumnCounts[1] = { _DbMtts_aPlayerColumnCounts };
+static int _DbMtts_aTeamTables[1] = { 0x41475354 };
+static TDbColLiteral_t *_DbMtts_apTeamColumnList[1] = { 0 };
+static int (*_DbMtts_pBeginGameFunc)(int a, int b, int c, int d) = 0;
+static int (*_DbMtts_pResumeGameFunc)(int a, int b, int c, int d) = 0;
+static unsigned char _DbMtts_aTeamColumnCounts[1];
 
 int DbNiomCloseCursor(void);
 int DbMttsOpenCursor(int a, DbMttsCursor_t **ppOut);

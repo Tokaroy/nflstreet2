@@ -549,106 +549,6 @@
     }
   },
   "externals": {
-    "_DbMtts_szInsertSlotQuery": {
-      "address": "0x802B2F64",
-      "evidence": "evidence.tsv data and name rows for 0x802B2F64 (original .rodata query literal used by src/engine/dbmtts.c, which references it through an extern; its bytes stay original)."
-    },
-    "_DbMtts_szDeleteSlotsQuery": {
-      "address": "0x802B3010",
-      "evidence": "evidence.tsv data and name rows for 0x802B3010 (original .rodata query literal used by src/engine/dbmtts.c, which references it through an extern; its bytes stay original)."
-    },
-    "_DbMtts_szSetSlotTeamQuery": {
-      "address": "0x802B30D0",
-      "evidence": "evidence.tsv data and name rows for 0x802B30D0 (original .rodata query literal used by src/engine/dbmtts.c, which references it through an extern; its bytes stay original)."
-    },
-    "_DbMtts_szSetSlotDetailsQuery": {
-      "address": "0x802B3180",
-      "evidence": "evidence.tsv data and name rows for 0x802B3180 (original .rodata query literal used by src/engine/dbmtts.c, which references it through an extern; its bytes stay original)."
-    },
-    "_DbMtts_szFetchSlotQuery": {
-      "address": "0x802B32D8",
-      "evidence": "evidence.tsv data and name rows for 0x802B32D8 (original .rodata query literal used by src/engine/dbmtts.c, which references it through an extern; its bytes stay original)."
-    },
-    "_DbMtts_szGetTeamTeftQuery": {
-      "address": "0x802B3384",
-      "evidence": "evidence.tsv data and name rows for 0x802B3384 (original .rodata query literal used by src/engine/dbmtts.c, which references it through an extern; its bytes stay original)."
-    },
-    "_DbMtts_szCountTatsTeamQuery": {
-      "address": "0x802B33B8",
-      "evidence": "evidence.tsv data and name rows for 0x802B33B8 (original .rodata query literal used by src/engine/dbmtts.c, which references it through an extern; its bytes stay original)."
-    },
-    "_DbMtts_szSetSlotTeamAppliedQuery": {
-      "address": "0x802B33F8",
-      "evidence": "evidence.tsv data and name rows for 0x802B33F8 (original .rodata query literal used by src/engine/dbmtts.c, which references it through an extern; its bytes stay original)."
-    },
-    "_DbMtts_szGetTeamDetailsQuery": {
-      "address": "0x802B3438",
-      "evidence": "evidence.tsv data and name rows for 0x802B3438 (original .rodata query literal used by src/engine/dbmtts.c, which references it through an extern; its bytes stay original)."
-    },
-    "_DbMtts_szSetTeamDetailsQuery": {
-      "address": "0x802B3494",
-      "evidence": "evidence.tsv data and name rows for 0x802B3494 (original .rodata query literal used by src/engine/dbmtts.c, which references it through an extern; its bytes stay original)."
-    },
-    "_DbMtts_szDeclareSlotCursorQuery": {
-      "address": "0x802B3524",
-      "evidence": "evidence.tsv data and name rows for 0x802B3524 (original .rodata query literal used by src/engine/dbmtts.c, which references it through an extern; its bytes stay original)."
-    },
-    "_DbMtts_szDeleteTableQuery": {
-      "address": "0x802B35D4",
-      "evidence": "evidence.tsv data and name rows for 0x802B35D4 (original .rodata query literal used by src/engine/dbmtts.c, which references it through an extern; its bytes stay original)."
-    },
-    "_DbMtts_szDeleteRpstQuery": {
-      "address": "0x802B35E4",
-      "evidence": "evidence.tsv data and name rows for 0x802B35E4 (original .rodata query literal used by src/engine/dbmtts.c, which references it through an extern; its bytes stay original)."
-    },
-    "_DbMtts_szDeleteDrstQuery": {
-      "address": "0x802B35F8",
-      "evidence": "evidence.tsv data and name rows for 0x802B35F8 (original .rodata query literal used by src/engine/dbmtts.c, which references it through an extern; its bytes stay original)."
-    },
-    "_DbMtts_aPlayerTables": {
-      "address": "0x802FA600",
-      "evidence": "evidence.tsv data and name rows for 0x802FA600 (original .data table-id table used by src/engine/dbmtts.c, which references it through an extern; its bytes stay original)."
-    },
-    "_DbMtts_aLetterTableIndex": {
-      "address": "0x802FA614",
-      "evidence": "evidence.tsv data and name rows for 0x802FA614 (original .data letter-to-table index table used by src/engine/dbmtts.c, which references it through an extern; its bytes stay original)."
-    },
-    "_DbMtts_apPlayerTableSets": {
-      "address": "0x803EC010",
-      "evidence": "evidence.tsv data and name rows for 0x803EC010 (original .sdata pointer used by src/engine/dbmtts.c, which references it through an extern; its bytes stay original)."
-    },
-    "_DbMtts_aPlayerTableCounts": {
-      "address": "0x803EC014",
-      "evidence": "evidence.tsv data and name rows for 0x803EC014 (original .sdata count byte used by src/engine/dbmtts.c, which references it through an extern; its bytes stay original)."
-    },
-    "_DbMtts_appPlayerColumnLists": {
-      "address": "0x803EC018",
-      "evidence": "evidence.tsv data and name rows for 0x803EC018 (original .sdata pointer used by src/engine/dbmtts.c, which references it through an extern; its bytes stay original)."
-    },
-    "_DbMtts_apPlayerColumnCounts": {
-      "address": "0x803EC01C",
-      "evidence": "evidence.tsv data and name rows for 0x803EC01C (original .sdata pointer used by src/engine/dbmtts.c, which references it through an extern; its bytes stay original)."
-    },
-    "_DbMtts_aTeamTables": {
-      "address": "0x803EC020",
-      "evidence": "evidence.tsv data and name rows for 0x803EC020 (original .sdata table id used by src/engine/dbmtts.c, which references it through an extern; its bytes stay original)."
-    },
-    "_DbMtts_apTeamColumnList": {
-      "address": "0x803EC024",
-      "evidence": "evidence.tsv data and name rows for 0x803EC024 (original .sdata pointer used by src/engine/dbmtts.c, which references it through an extern; its bytes stay original)."
-    },
-    "_DbMtts_pBeginGameFunc": {
-      "address": "0x803EC028",
-      "evidence": "evidence.tsv data and name rows for 0x803EC028 (original .sdata function pointer used by src/engine/dbmtts.c, which references it through an extern; its bytes stay original)."
-    },
-    "_DbMtts_pResumeGameFunc": {
-      "address": "0x803EC02C",
-      "evidence": "evidence.tsv data and name rows for 0x803EC02C (original .sdata function pointer used by src/engine/dbmtts.c, which references it through an extern; its bytes stay original)."
-    },
-    "_DbMtts_aTeamColumnCounts": {
-      "address": "0x803ED01C",
-      "evidence": "evidence.tsv data and name rows for 0x803ED01C (original .sbss count byte used by src/engine/dbmtts.c, which references it through an extern; its bytes stay original)."
-    },
     "YUV_convert": {
       "address": "0x801DB900",
       "evidence": "evidence.tsv function and related name rows at 0x801DB900 (YUV_convert, a registered holdout of src/engine/yuvconv.c, original bytes linked). render.c calls it by name."
@@ -660,22 +560,6 @@
     "FontLLUploadPalettes": {
       "address": "0x801CDE98",
       "evidence": "evidence.tsv function/name and holdout rows at 0x801CDE98. Font.c calls the original-byte FontLLUploadPalettes provider."
-    },
-    "gPreSnapConEntries": {
-      "address": "0x802ECD44",
-      "evidence": "evidence.tsv data and name rows for 0x802ECD44: a pre-snap controller-entry table that src/game/PreSnapPhase.cpp installs with ConSetChannelInfo; unlinked .data whose owning file is not identified, original bytes."
-    },
-    "gPreSnapLookConEntries": {
-      "address": "0x802ECF88",
-      "evidence": "evidence.tsv data and name rows for 0x802ECF88: a pre-snap controller-entry table that src/game/PreSnapPhase.cpp installs with ConSetChannelInfo; unlinked .data whose owning file is not identified, original bytes."
-    },
-    "gPreSnapAudibleConEntries": {
-      "address": "0x802ED104",
-      "evidence": "evidence.tsv data and name rows for 0x802ED104: a pre-snap controller-entry table that src/game/PreSnapPhase.cpp installs with ConSetChannelInfo; unlinked .data whose owning file is not identified, original bytes."
-    },
-    "gPreSnapPredictConEntries": {
-      "address": "0x802ED3FC",
-      "evidence": "evidence.tsv data and name rows for 0x802ED3FC: a pre-snap controller-entry table that src/game/PreSnapPhase.cpp installs with ConSetChannelInfo; unlinked .data whose owning file is not identified, original bytes."
     },
     "gModelObjEyePos": {
       "address": "0x802FB458",
@@ -812,30 +696,6 @@
     "__CTOR_LIST__": {
       "address": "0x80289A20",
       "evidence": "evidence.tsv external and name rows at 0x80289A20: the 0xFFFFFFFF-headed .ctors list that libgcc2_main.c's __do_global_ctors walks; the linker-built section keeps its original bytes."
-    },
-    "_DbSrpt_szFetchTeamIdQuery": {
-      "address": "0x802B3610",
-      "evidence": "evidence.tsv data and name rows for 0x802B3610 (original .rodata query literal used by src/engine/dbsrpt.c, which references it through an extern; its bytes stay original)."
-    },
-    "_DbSrpt_szDeclareSrptQuery": {
-      "address": "0x802B3698",
-      "evidence": "evidence.tsv data and name rows for 0x802B3698 (original .rodata query literal used by src/engine/dbsrpt.c, which references it through an extern; its bytes stay original)."
-    },
-    "_DbSrpt_szFetchSrptQuery": {
-      "address": "0x802B36C4",
-      "evidence": "evidence.tsv data and name rows for 0x802B36C4 (original .rodata query literal used by src/engine/dbsrpt.c, which references it through an extern; its bytes stay original)."
-    },
-    "_DbSrpt_szDeclareTeamsByFlagQuery": {
-      "address": "0x802B37E4",
-      "evidence": "evidence.tsv data and name rows for 0x802B37E4 (original .rodata query literal used by src/engine/dbsrpt.c, which references it through an extern; its bytes stay original)."
-    },
-    "_DbSrpt_szDeclareTeamsByFlagTypeQuery": {
-      "address": "0x802B3824",
-      "evidence": "evidence.tsv data and name rows for 0x802B3824 (original .rodata query literal used by src/engine/dbsrpt.c, which references it through an extern; its bytes stay original)."
-    },
-    "_DbSrpt_szDeclareTeamIdsQuery": {
-      "address": "0x802B3888",
-      "evidence": "evidence.tsv data and name rows for 0x802B3888 (original .rodata query literal used by src/engine/dbsrpt.c, which references it through an extern; its bytes stay original)."
     },
     "_LLModel_szBase": {
       "address": "0x802B7128",
@@ -4310,26 +4170,78 @@
     {
       "source": "src/engine/dbmtts.c",
       "profile": "engine_c",
-      "evidence": "evidence.tsv provisional unit row 0x8022A428-0x8022C0E0 (src/engine/dbmtts.c), its function, name and data rows and the compiler and source-form rows of the range it was split from (src/engine/cu_802297D8.c); the whole file linked (wave m1 lane m1d, 2026-11-28: linked with holdouts, then its holdouts fn_8022A624 and fn_8022B02C made exact). The bodies compile no data section; statics, tables and strings are referenced through neutral external labels and keep their original bytes.",
+      "evidence": "evidence.tsv provisional unit row 0x8022A428-0x8022C0E0 (src/engine/dbmtts.c), its function, name and data rows and the compiler and source-form rows of the range it was split from (src/engine/cu_802297D8.c); the whole file linked (wave m1 lane m1d, 2026-11-28: linked with holdouts, then its holdouts fn_8022A624 and fn_8022B02C made exact). The file defines its own data: .rodata 0x802B2F64-0x802B360C (its query strings, including those of functions the linker removed), .data 0x802FA600-0x802FA630, .sdata 0x803EC010-0x803EC030, .bss 0x803A237C-0x803A2390 and .sbss 0x803ED014-0x803ED020 (their data rows).",
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x8022A428",
           "end": "0x8022C0E0"
+        },
+        {
+          "section": ".rodata",
+          "placement": ".data3",
+          "start": "0x802B2F64",
+          "end": "0x802B360C"
+        },
+        {
+          "section": ".data",
+          "placement": ".data4",
+          "start": "0x802FA600",
+          "end": "0x802FA630"
+        },
+        {
+          "section": ".sdata",
+          "placement": ".data5",
+          "start": "0x803EC010",
+          "end": "0x803EC030"
+        },
+        {
+          "section": ".bss",
+          "placement": ".bss",
+          "start": "0x803A237C",
+          "end": "0x803A2390"
+        },
+        {
+          "section": ".sbss",
+          "placement": ".sbss",
+          "start": "0x803ED014",
+          "end": "0x803ED020"
         }
       ]
     },
     {
       "source": "src/engine/dbsrpt.c",
       "profile": "engine_c",
-      "evidence": "evidence.tsv provisional unit row 0x8022C0E0-0x8022C894 (src/engine/dbsrpt.c), its function, name and data rows and the engine_c compiler row of the range it was split from (src/engine/cu_802297D8.c); every function exact (its former holdout DbFindUnusedTeamIds 0x8022C628 matched in lane 7), complete .text linked. The file's .sdata 0x803EC030-0x803EC03C and .bss 0x803A2390-0x803A23E8 link from this file; its query strings keep their original bytes.",
+      "evidence": "evidence.tsv provisional unit row 0x8022C0E0-0x8022C894 (src/engine/dbsrpt.c), its function, name and data rows and the engine_c compiler row of the range it was split from (src/engine/cu_802297D8.c); every function exact (its former holdout DbFindUnusedTeamIds 0x8022C628 matched in lane 7), complete .text linked. The file's .rodata 0x802B3610-0x802B45F0 (its query strings, including those of functions the linker removed, and the constant pool of one of them), .sdata 0x803EC030-0x803EC03C and .bss 0x803A2390-0x803A23E8 link from this file.",
+      "link_roots": {
+        "symbols": [
+          "DbSrptDeleteCursorTeams",
+          "DbSrptModuleInit",
+          "DbSrptModuleShutdown",
+          "DbSrptDeleteUnflaggedTeams",
+          "DbSrptDeleteUnflaggedTypedTeams",
+          "DbFindUnusedTeamIds",
+          "DbSrptBeginGame",
+          "DbSrptResumeGame"
+        ],
+        "discarded": [
+          "_DbSrptGetWinRatio"
+        ],
+        "evidence": "evidence.tsv function rows 0x8022C0E0-0x8022C894: the target keeps every listed function; linker row 0x802B44C0-0x802B44D4: the constant pool of a file-static function SN's linker discarded."
+      },
       "sections": [
         {
           "section": ".text",
           "placement": ".text",
           "start": "0x8022C0E0",
           "end": "0x8022C894"
+        },
+        {
+          "section": ".rodata",
+          "placement": ".data3",
+          "start": "0x802B3610",
+          "end": "0x802B45F0"
         },
         {
           "section": ".sdata",
@@ -11755,6 +11667,38 @@
           "placement": ".data5",
           "start": "0x803EB700",
           "end": "0x803EB71C"
+        }
+      ]
+    },
+    {
+      "source": "src/game/PositionLabels.cpp",
+      "profile": "game_cpp",
+      "evidence": "evidence.tsv unit row 0x802EC104-0x802EC198 (src/game/PositionLabels.cpp) and its data and name rows: the code-less file of a play-position label table between src/game/hack.cpp and src/game/ControllerMaps.cpp (data-ownership rule 1, data-only slot file).",
+      "sections": [
+        {
+          "section": ".rodata",
+          "placement": ".data3",
+          "start": "0x802AB8AC",
+          "end": "0x802AB8E4"
+        },
+        {
+          "section": ".data",
+          "placement": ".data4",
+          "start": "0x802EC104",
+          "end": "0x802EC198"
+        }
+      ]
+    },
+    {
+      "source": "src/game/ControllerMaps.cpp",
+      "profile": "game_cpp",
+      "evidence": "evidence.tsv unit row 0x802EC198-0x802ED510 (src/game/ControllerMaps.cpp) and its data and name rows: the code-less file of the pad remap and controller context tables between src/game/PositionLabels.cpp and src/game/renderbindef.cpp (data-ownership rule 1, data-only slot file).",
+      "sections": [
+        {
+          "section": ".data",
+          "placement": ".data4",
+          "start": "0x802EC198",
+          "end": "0x802ED510"
         }
       ]
     },

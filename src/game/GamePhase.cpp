@@ -6,6 +6,7 @@
 // declarations, the data defined before the first of them, the static initializer's objects and
 // the phase-table wrappers at the end.
 #include "engine/EvMonDesc.h"
+#include "game/ControllerMaps.h"
 #include "game/StyleTracker.h"
 #include "game/StepSeq.h"
 #include "game/StadiumState.h"
@@ -3074,19 +3075,9 @@ extern "C" {
 int ConSetChannelInfo(int a, int b, void *p);
 }
 
-extern "C" {
-extern char gPreSnapPredictConEntries[];
-}
-
-extern "C" {
-extern char gPreSnapConEntries[];
-}
-
 extern "C" void ScrmStartPlay(void);
 
 extern "C" void HudHidePressPrompt(int team);
-
-extern "C" char gPreSnapLookConEntries[];
 
 extern "C" void HudShowPressPrompt(int team);
 
@@ -3103,8 +3094,6 @@ extern "C" void ScrmAlignTeam(int team);
 extern "C" void HudShowEvent31(int index);
 
 extern "C" void HudHideEvent3D(int index);
-
-extern "C" char gPreSnapAudibleConEntries[];
 
 extern "C" void Vec3ClosestPointOnSegment(void *, void *, void *, void *, float *, float *);
 
@@ -3303,10 +3292,6 @@ void SpchIGSetStruggleTackler(int value);
 
 extern "C" {
 void SpchIGSetDownedCarrier(int value);
-}
-
-extern "C" {
-extern char lbl_802EC880[];
 }
 
 extern float gFrameTimeScale;
