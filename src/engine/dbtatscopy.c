@@ -97,13 +97,23 @@ int DbTatsCopyAllTables(int db, int a, int b)
             pTbl = &tbl;
             do {
                 status = TDbCompilePerformOp(0, "fetch from \212 'FERT' into \202\n", &cursor, pTbl);
-                if (status == 0 && TDbTblExists(db, tbl) != 0) {
-                    status = DbTatsCopyTable(db, tbl);
-                    if (QUERY_STATUS_ACCEPTED(status) == 1) {
-                        status = 0;
+                if (status == 0) {
+                    if (TDbTblExists(db, tbl) != 0) {
+                        status = DbTatsCopyTable(db, tbl);
+                        if (QUERY_STATUS_ACCEPTED(status) == 1) {
+                            status = 0;
+                        }
                     }
+                } else {
+                    // FAKEMATCH: never-read test of the failed fetch status (a is dead here); it gives the fail edge its
+                    // own compare block so gcse finds the post-loop status test redundant (evidence.tsv FAKEMATCH row)
+                    if (status > 0) a = 0;
+                    break;
                 }
             } while (status == 0);
+        } else {
+            // FAKEMATCH: the same never-read test on the failed declare (see the fetch above)
+            if (status > 0) a = 0;
         }
         if (QUERY_STATUS_ACCEPTED(status) == 1) {
             if (cursor.mUnknown0 != 0) {

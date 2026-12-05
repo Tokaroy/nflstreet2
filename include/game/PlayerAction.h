@@ -21,9 +21,9 @@
 
 extern "C" {
 extern float gPlyrMoveFwdSpeed;
-extern float lbl_803EAD14;
-extern unsigned char lbl_803EAD18;
-extern unsigned char lbl_803EAD19;
+extern float _PlayerActionAnim_fPitchMaxTargetCost;
+extern unsigned char _PlayerActionAnim_uMaxFailedPitches;
+extern unsigned char _PlayerActionAnim_uFailedPitchFlipChance;
 int PlayerLocoGetLowerAnkle(PlyrInfo_t *p);
 int PlayerLocoFindTableEntry(AnimFileStateAnimList_t *pTable, int value, int a, unsigned char b);
 float AssignDirGetTotalCost(PlyrInfo_t *p, int value);
@@ -61,23 +61,23 @@ void PlayerActionAnimArmPitch(PlayerActionArmState_t *pRecord, PlyrInfo_t *p, Ba
 #include "game/PlyrInfo.h"
 #include "game/PlaySet.h"
 
-struct Object_800DC36C {
+struct AnimFacingInfo_t {
     char mUnknown0[36];
     unsigned short mUnknown36;
     char mUnknown38[2];
     int mUnknown40;
 };
 
-struct Entry_800DC36C {
+struct AnimFacingEntry_t {
     unsigned short mUnknown0;
     unsigned short mUnknown2;
-    Object_800DC36C *mpUnknown4;
+    AnimFacingInfo_t *mpUnknown4;
 };
 
-struct List_800DC36C {
+struct AnimFacingList_t {
     unsigned short mCount;
     char mUnknown2[2];
-    Entry_800DC36C mEntries[1];
+    AnimFacingEntry_t mEntries[1];
 };
 
 extern "C" {
@@ -132,28 +132,18 @@ int MathAngleDiff(int a, int b);
 #include "game/AnmsOutline.h"
 #include <math.h>
 
-struct Record_800DC584 {
+struct AnimStTurnChannel_t {
     int mUnknown0;
 };
 
 /* Views of the AnimStGetStateData record, whose layout depends on the key. */
-struct Record_800DD5E4 {
-    char mUnknown0[6];
-    unsigned char mUnknown6;
-};
-
-struct Record_800DD648 {
-    char mUnknown0[4];
-    unsigned short mUnknown4;
-};
-
-struct Record_800DD780 {
+struct AnimStVariantClaim_t {
     unsigned int mUnknown0;
     char mUnknown4[12];
     unsigned char mUnknown16;
 };
 
-struct Record_800DDCE4 {
+struct AnimStVariantData_t {
     int mUnknown0;
     int mUnknown4;
     unsigned char mUnknown8;
@@ -164,29 +154,29 @@ struct Record_800DDCE4 {
     short mUnknown14;
 };
 
-struct Record_800E1778 {
+struct PlayerActionRollAlignRecord_t {
     unsigned char mUnknown0;
 };
 
 /* Views of the player block at +336, whose layout depends on the state. */
-struct Block_800E0188 {
+struct PlayerActionCharAnimTime_t {
     float mUnknown0;
     float mUnknown4;
 };
 
-struct Block_800E0230 {
+struct PlayerActionDropBallState_t {
     float mUnknown0;
     int mUnknown4;
     unsigned char mUnknown8;
     unsigned char mUnknown9;
 };
 
-struct Block_800E0E8C {
+struct PlayerActionCatchExitState_t {
     char mUnknown0[2];
     unsigned short mUnknown2;
 };
 
-struct Block_800E0EF0 {
+struct PlayerActionUserCatchState_t {
     unsigned char mUnknown0;
     char mUnknown1[6];
     unsigned char mUnknown7;
@@ -196,18 +186,7 @@ struct Block_800E0EF0 {
     unsigned char mUnknown28;
 };
 
-/* View of the bytes from +12 of the player block at +1160. */
-struct Block_800DF654 {
-    int mUnknown0;
-    float mUnknown4;
-    float mUnknown8;
-    char mUnknown12[8];
-    float mUnknown20;
-    float mUnknown24;
-    int mUnknown28;
-};
-
-struct Block_800E1438 {
+struct PlayerActionDiveUpdateState_t {
     char mUnknown0[6];
     unsigned char mUnknown6;
     char mUnknown7[1];
@@ -216,14 +195,14 @@ struct Block_800E1438 {
     int mUnknown12;
 };
 
-struct Block_800E1778 {
+struct PlayerActionRollAlignState_t {
     char mUnknown0[24];
     unsigned char mUnknown24;
     char mUnknown25[5];
     unsigned short mUnknown30;
 };
 
-struct Block_800E13E4 {
+struct PlayerActionDiveState_t {
     int mUnknown0;
     unsigned char mUnknown4;
     unsigned char mUnknown5;
@@ -234,11 +213,9 @@ struct Block_800E13E4 {
     int mUnknown12;
 };
 
-typedef PlyrCollideShape_t Block_800E11C0;
-
 extern "C" {
 void PlayerActionAnimStartVariant(AnimFileStateAnimList_t *pTable, PlyrInfo_t *p, unsigned short key, void *pA, void *pB,
-                 PlyrInfo_t *pOther, Record_800DDCE4 *pRecord, int mask);
+                 PlyrInfo_t *pOther, AnimStVariantData_t *pRecord, int mask);
 int PlayerLocoFindSampleIndex(AnimFileStateData_t *pObject, float value);
 float PlayerLocoUpdateBlendWeights(int index, void *pA, AnimFileStateData_t *pObject, int b, float value);
 void CatchResetHeightBoost(PlyrInfo_t *p);
@@ -251,10 +228,10 @@ void PlyrTrackStopLook(PlyrInfo_t *p);
 int PlyrTrackUpdateLook(PlyrInfo_t *p);
 void GamebreakerOnEvent(int event, int team, PlyrInfo_t *p);
 void GameTipTrigger(int event, int team, PlyrInfo_t *p);
-void PlayerActionDropBallRelease(PlyrInfo_t *p, Block_800E0230 *pBlock, int a);
-void PlayerActionDropBallStart(PlyrInfo_t *p, Block_800E0230 *pBlock);
-void PlayerActionDropBallLetGo(PlyrInfo_t *p, Block_800E0230 *pBlock);
-void PlayerActionDropBallWait(PlyrInfo_t *p, Block_800E0230 *pBlock);
+void PlayerActionDropBallRelease(PlyrInfo_t *p, PlayerActionDropBallState_t *pBlock, int a);
+void PlayerActionDropBallStart(PlyrInfo_t *p, PlayerActionDropBallState_t *pBlock);
+void PlayerActionDropBallLetGo(PlyrInfo_t *p, PlayerActionDropBallState_t *pBlock);
+void PlayerActionDropBallWait(PlyrInfo_t *p, PlayerActionDropBallState_t *pBlock);
 int PlyrTackleContest(PlyrInfo_t *p, int *pValue);
 void PlyrStateQueuePush(int a, PlyrStateQueueEntry_t *pState, PlyrStateMsg_t *pMessage, PlyrInfo_t *p);
 void PlyrStateQueueReplaceHead(int a, PlyrStateQueueEntry_t *pState, PlyrStateMsg_t *pMessage, PlyrInfo_t *p);
@@ -278,7 +255,7 @@ extern float gPlyrMoveFwdSpeed;
 #include "game/PostPlayPhase.h"
 #include "game/GamePhase.h"
 
-struct Block_800DFCEC {
+struct PlayerActionCharAnimState_t {
     float mUnknown0, mUnknown4;
     unsigned char mUnknown8, mUnknown9, mUnknown10, mUnknown11, mUnknown12, mUnknown13;
 };
@@ -300,8 +277,8 @@ int PlayerActionCharAnimLoad(PlyrInfo_t *p, float *pValue);
 int PostPlayIsReplayAllowed(PostPlayPhase *p);
 }
 
-struct Record_800DE19C { int mUnknown0, mUnknown4; };
-struct Info_800DDF34 {
+struct AnimStTurnInPlaceData_t { int mUnknown0, mUnknown4; };
+struct AnimTurnInfo_t {
     char mUnknown0[4];
     unsigned char mUnknown4[4];
     int mUnknown8, mUnknown12, mUnknown16, mUnknown20;
@@ -318,14 +295,14 @@ struct AnimAlignState_t {
     unsigned char mUnknown3C, mUnknown3D;
     signed char mUnknown3E, mUnknown3F;
 };
-struct Command_800DE3B0 {
+struct AnimAlignCommand_t {
     Vec2_t mUnknown0;
     char mUnknown8[4];
     Vec2_t mUnknownC;
     char mUnknown14[4];
     float mUnknown18;
 };
-struct State_800DE3B0 {
+struct PlyrAlignAnchor_t {
     int mUnknown0;
     Vec2_t mUnknown4;
     char mUnknownC[6];
@@ -339,15 +316,15 @@ void AnimSeqSetSpeed(void *p, float value);
 float MathInverse(float value);
 void Vec2Rotate(void *pOut, void *p, int angle);
 }
-extern float lbl_803EAD20;
+extern float _PlayerActionAnim_fAlignStepScale;
 
 #include "game/LocoBlendSet.h"
 #include "game/FEPlyrModel.h"
-struct Record_800DC6F4 {
+struct AnimStTurnData_t {
     int mUnknown0, mUnknown4;
     unsigned char mUnknown8, mUnknown9, mUnknown10;
 };
-struct Record_800DCC14 {
+struct AnimStSpeedBlendData_t {
     char mUnknown0[4];
     float mUnknown4;
     char mUnknown8[4];
@@ -369,7 +346,7 @@ int ScrmGetDown(void);
 int ScrmIsNotReplay(void);
 int ScrmGetDefenseTeam(void);
 }
-struct Record_800DD2E8 {
+struct AnimStReactionData_t {
     unsigned short mUnknown0, mUnknown2, mUnknown4;
     unsigned char mUnknown6;
 };
@@ -380,7 +357,7 @@ struct Item_800E0694 {
     char mUnknown0[4];
     unsigned char mUnknown4;
 };
-struct Block_800E0850 {
+struct PlayerActionCatchState_t {
     unsigned short mUnknown0, mUnknown2;
     Vec3_t mUnknown4;
     unsigned int mUnknown16;
@@ -402,13 +379,13 @@ unsigned char *PlyrTrackStartHead(PlyrInfo_t *p, void (*callback)(int, Vec3_t *,
 void PlyrPoseDelayBlink(ObjModel_t *p);
 int PlyrSurfaceTrySlip(PlyrInfo_t *p);
 }
-extern unsigned char lbl_803EAD34;
-extern unsigned int lbl_803EAD2C;
-extern int lbl_803EAD28;
-extern float lbl_803EAD30;
+extern unsigned char _PlayerAction_uCatchSureRating;
+extern unsigned int _PlayerAction_uCatchRatingScale;
+extern int _PlayerAction_iCatchDropRange;
+extern float _PlayerAction_fCatchDropSplit;
 
 #include "game/AssignPlayInfo.h"
-struct Block_800E1954 {
+struct PlayerActionAlignDefState_t {
     unsigned char mUnknown0, mUnknown1;
     char mUnknown2[2];
     FieldPoint_t mUnknown4, mUnknown12;
@@ -423,7 +400,7 @@ struct Block_800E1954 {
     char mUnknown50[28];
     unsigned char mUnknown78;
 };
-struct Record_800E2ABC { char mUnknown0[4]; unsigned char mUnknown4, mUnknown5, mUnknown6; };
+struct PlayerActionLaneRecord_t { char mUnknown0[4]; unsigned char mUnknown4, mUnknown5, mUnknown6; };
 struct Record_80168EBC { char mUnknown0[48]; unsigned char mUnknown48; };
 extern "C" {
 AssignPlayCover_t *AssignPlayInfoGetCover(void);
@@ -444,16 +421,16 @@ int PlayerPathIsLaneClear(PlyrInfo_t *p, FieldPoint_t *pPoint);
 
 #include "game/PlyrContactCommand.h"
 struct AnimAlignNode_t { unsigned short mUnknown0; unsigned char mUnknown2; char mUnknown3[17]; };
-#include "game/Frame_800DF7CC.h"
-struct Attachment_800DF7CC { Vec3_t mPos; QuatEulerAngles_t mAngles; int mFrame; };
-struct Character_800DF7CC {
+#include "game/AnmsSeqPlayer.h"
+struct AnmsSceneAttachment_t { Vec3_t mPos; QuatEulerAngles_t mAngles; int mFrame; };
+struct PlayerActionCharView_t {
     int mUnknown0, mUnknown4; unsigned int mFlags;
     char mUnknown12[8]; struct Flags { char mUnknown0[12]; unsigned int mUnknown12; } *mpUnknown20;
     char mUnknown24[92]; Ball_t *mpBall[1];
 };
 extern "C" {
-float AnimSequencerGetTicksPerSecond(PlyrInfo_t *);
-Attachment_800DF7CC *AnmsGetSceneAttachments(unsigned short);
+float AnimSequencerGetTicksPerSecond(void);
+AnmsSceneAttachment_t *AnmsGetSceneAttachments(unsigned short);
 int AnmsIsScenePaused(unsigned short);
 void AnmsStopCamShot(unsigned short);
 int AnimFileGetSlotFromFileNum(int objectType, int fileNum);
@@ -494,7 +471,7 @@ extern "C" int DefCoverGetLinebackerSet(void);
 extern "C" void PlayAlignGetSetName(int);
 extern "C" float Vec2Magnitude(void *);
 
-extern "C" int PlayerActionAnimSetTurnAngle(PlyrInfo_t *p, Record_800DC584 *pRecord);
+extern "C" int PlayerActionAnimSetTurnAngle(PlyrInfo_t *p, AnimStTurnChannel_t *pRecord);
 extern "C" float PlayerActionAnimGetSignedSpeed(AnimFileStateData_t *pObject, PlyrInfo_t *p);
 extern "C" int PlayerActionAnimFindSpeedSample(AnimFileStateData_t *pObject, PlyrInfo_t *p);
 extern "C" float PlayerActionAnimUpdateSpeedBlend(AnimFileStateData_t *pObject, PlyrInfo_t *p, int index, void *pA, int b);
@@ -510,15 +487,15 @@ extern "C" int PlayerActionAnimVariantAllowed(void *p, int value);
 extern "C" int PlayerActionAnimGetIdleMask(PlyrInfo_t *p);
 extern "C" void PlayerActionAnimLoadVariantList(AnimFileStateAnimList_t *pTable, unsigned short a, unsigned char value);
 extern "C" void PlayerActionAnimStartVariant(AnimFileStateAnimList_t *pTable, PlyrInfo_t *p, unsigned short key, void *pA, void *pB,
-                            PlyrInfo_t *pOther, Record_800DDCE4 *pRecord, int mask);
-extern "C" void PlayerActionAnimApplyVariantFlag(PlyrInfo_t *p, Record_800DDCE4 *pRecord);
+                            PlyrInfo_t *pOther, AnimStVariantData_t *pRecord, int mask);
+extern "C" void PlayerActionAnimApplyVariantFlag(PlyrInfo_t *p, AnimStVariantData_t *pRecord);
 extern "C" int PlayerActionAnimIdlePhase(AnimFileStateAnimList_t *pTable, unsigned short key, void *pA, void *pB, PlyrInfo_t *p, unsigned int mode);
 extern "C" void PlayerActionAnimSetTurnKeys(PlyrInfo_t *p);
 extern "C" int PlayerActionAnimKeysMatch(unsigned char *pA, unsigned char *pB);
 extern "C" unsigned short PlayerActionAnimFindTurnEntry(AnimFileStateAnimList_t *pTable, PlyrInfo_t *p, unsigned short key, int *pAngle, float *pTime, float *pRate);
 extern "C" int PlayerActionAnimTurnInPlacePhase(AnimFileStateAnimList_t *pTable, unsigned short key, void *pA, AnimChannel_t *pEntries, PlyrInfo_t *p, unsigned int mode);
 extern "C" int PlayerActionAnimIsFlaggedKey(unsigned int id);
-extern "C" void PlayerActionAnimSetupAlign(AnimAlignState_t *pBlock, PlyrInfo_t *p, Command_800DE3B0 *pCommand);
+extern "C" void PlayerActionAnimSetupAlign(AnimAlignState_t *pBlock, PlyrInfo_t *p, AnimAlignCommand_t *pCommand);
 extern "C" void PlayerActionAnimFindAlignTarget(PlyrInfo_t *p, AnimAlignState_t *pBlock, int id);
 extern "C" void PlayerActionAnimBlendAlign(PlyrInfo_t *p, AnimAlignState_t *pBlock);
 extern "C" void PlayerActionAnimBuildAlignCommand(PlyrInfo_t *p, AnimAlignState_t *pBlock, int key, void *pData, int angle, AnimAlignNode_t *pRecord);
@@ -529,19 +506,19 @@ extern "C" void PlayerActionAnimMirrorAlign(PlyrInfo_t *p, AnimStStateData_t *pR
 extern "C" int PlayerActionTakeFlag1000(PlyrInfo_t *p);
 extern "C" void PlayerActionGetJointPose(PlyrInfo_t *p, int joint, Vec3_t *pPos, QuatEulerAngles_t *pAngles);
 extern "C" void PlayerActionMoveBall(Ball_t *pBall, Vec3_t *pPos, int *pAngles);
-extern "C" void PlayerActionCharAnimUpdateAttachments(PlyrInfo_t *p, AnmsCharacter_t *pCharacter, Attachment_800DF7CC *pAttachments, Frame_800DF7CC *pFrame, int index, unsigned int frame);
+extern "C" void PlayerActionCharAnimUpdateAttachments(PlyrInfo_t *p, AnmsCharacter_t *pCharacter, AnmsSceneAttachment_t *pAttachments, AnmsSeqPlayer_t *pFrame, int index, unsigned int frame);
 extern "C" void PlayerActionCharAnimNotify(PlyrInfo_t *p, void *pRecord, unsigned int value);
 extern "C" int PlayerActionCharAnimLoad(PlyrInfo_t *p, float *pValue);
 extern "C" void PlayerActionCharAnimEnter(PlyrInfo_t *p);
 extern "C" int PlayerActionCharAnimExit(PlyrInfo_t *p);
 extern "C" int PlayerActionCharAnimUpdate(PlyrInfo_t *p);
 extern "C" int PlayerActionCharAnimGetTime(PlyrInfo_t *p, float *pA, float *pB);
-extern "C" void PlayerActionDropBallRelease(PlyrInfo_t *p, Block_800E0230 *pBlock, int a);
-extern "C" void PlayerActionDropBallPickVariant(PlyrInfo_t *p, Block_800E0230 *pBlock);
+extern "C" void PlayerActionDropBallRelease(PlyrInfo_t *p, PlayerActionDropBallState_t *pBlock, int a);
+extern "C" void PlayerActionDropBallPickVariant(PlyrInfo_t *p, PlayerActionDropBallState_t *pBlock);
 extern "C" float PlayerActionDropBallGetSpeed(PlyrInfo_t *p);
-extern "C" void PlayerActionDropBallStart(PlyrInfo_t *p, Block_800E0230 *pBlock);
-extern "C" void PlayerActionDropBallLetGo(PlyrInfo_t *p, Block_800E0230 *pBlock);
-extern "C" void PlayerActionDropBallWait(PlyrInfo_t *p, Block_800E0230 *pBlock);
+extern "C" void PlayerActionDropBallStart(PlyrInfo_t *p, PlayerActionDropBallState_t *pBlock);
+extern "C" void PlayerActionDropBallLetGo(PlyrInfo_t *p, PlayerActionDropBallState_t *pBlock);
+extern "C" void PlayerActionDropBallWait(PlyrInfo_t *p, PlayerActionDropBallState_t *pBlock);
 extern "C" int PlayerActionDropBallEnter(PlyrInfo_t *p);
 extern "C" int PlayerActionDropBallUpdate(PlyrInfo_t *p);
 extern "C" int PlayerActionDropBallExit(PlyrInfo_t *p);

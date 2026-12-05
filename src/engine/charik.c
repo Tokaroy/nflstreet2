@@ -100,12 +100,10 @@ static inline void _CharIKGetMatrixPos(float *pPos, float *pMatrix)
     pPos[2] = pMatrix[11];
 }
 
-// FAKEMATCH: reverse store order keeps the destination out of a stwu update form (holdout draft).
-static inline void _CharIKSetAngles(int *pDst, int *pSrc)
+static inline void _CharIKSetAnglesYZ(int *pDst, int *pSrc)
 {
-    pDst[2] = pSrc[2];
     pDst[1] = pSrc[1];
-    pDst[0] = pSrc[0];
+    pDst[2] = pSrc[2];
 }
 
 void CharIKSolveCCD(CharIKChain_t *pChain, CharIKResult_t *pResult, SkelPose_t *pInst,
@@ -125,6 +123,7 @@ void CharIKSolveCCD(CharIKChain_t *pChain, CharIKResult_t *pResult, SkelPose_t *
     Skel_t *pSkel;
     SkelEuler_t *pRest;
     CharIKLimit_t *pLimit;
+    CharIKLink_t *pLink;
     float c;
     int bone;
     int count;
@@ -146,7 +145,7 @@ void CharIKSolveCCD(CharIKChain_t *pChain, CharIKResult_t *pResult, SkelPose_t *
         CharIKBuildChainMatrices(pChain, pChain->mStart, pChain->mEnd, angles, mats);
         _CharIKGetMatrixPos(endPos, mats[pChain->mEnd]);
         for (; i >= pChain->mStart; i--) {
-            CharIKLink_t *pLink = &pChain->mpLinks[i];
+            pLink = &pChain->mpLinks[i];
             bone = pLink->mBone;
             _CharIKGetMatrixPos(jointPos, mats[i]);
             Vec3Sub(toEnd, endPos, jointPos);
@@ -175,8 +174,12 @@ void CharIKSolveCCD(CharIKChain_t *pChain, CharIKResult_t *pResult, SkelPose_t *
                     CharIKClampAngle(pLimit->mRange[2], pRest->z, &rot[2]);
                 }
                 if (_CharIK_bApplyAngles) {
-                    // FAKEMATCH: do-while(0) only splits the write-back for register allocation (holdout draft).
-                    do { _CharIKSetAngles(angles[bone], rot); } while (0);
+                    /* FAKEMATCH: x is stored through the row and y/z through the one-use helper _CharIKSetAnglesYZ;
+                       the split only makes memory_address give the helper its own +0x480 pseudo, so combine forms no
+                       stwu (three plain stores 86.79%, one int *pDst 86.84%, one 3-store helper 99.35%). Same values,
+                       same 0-1-2 order. */
+                    *angles[bone] = rot[0];
+                    _CharIKSetAnglesYZ(angles[bone], rot);
                 }
                 MatLoad(mats[i - 1]);
                 MatTranslate(pSkel->mPos[bone]);
@@ -189,7 +192,8 @@ void CharIKSolveCCD(CharIKChain_t *pChain, CharIKResult_t *pResult, SkelPose_t *
     MatPop();
     count = 0;
     for (i = pChain->mStart; i <= pChain->mEnd; i++) {
-        bone = pChain->mpLinks[i].mBone;
+        pLink = &pChain->mpLinks[i];
+        bone = pLink->mBone;
         pResult[count].mBone = bone;
         pResult[count].x = angles[bone][0] >> 8;
         pResult[count].y = angles[bone][1] >> 8;

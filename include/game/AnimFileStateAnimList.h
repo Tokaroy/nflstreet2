@@ -33,7 +33,7 @@ struct AnimFileStateAnimInfo_t {
     union { int mUnknown56; unsigned char mUnknown56Byte; };
 };
 
-struct Entry_80089904 {
+struct AnimFileStateAnimEntry_t {
     unsigned short mUnknown0;
     unsigned short mUnknown2;
     AnimFileStateAnimInfo_t *mpInfo;
@@ -43,7 +43,7 @@ struct Entry_80089904 {
 struct AnimFileStateAnimList_t {
     unsigned short mCount;
     unsigned char mUnknown2[2];
-    Entry_80089904 mEntries[1];
+    AnimFileStateAnimEntry_t mEntries[1];
 };
 
 extern "C" {

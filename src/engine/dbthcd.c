@@ -84,6 +84,16 @@ static DbThcdFallback_t _DbThcd_aFallback[26][10] = {
     {{25, 0}, {1, 0}, {2, 0}, {31, -1}, {31, -1}, {31, -1}, {31, -1}, {31, -1}, {31, -1}, {31, -1}}
 };
 
+/* Used only by removed functions: the depth-chart position (0-25) of each of the 29 player
+   positions, and how many player positions share each depth-chart position. */
+static int _DbThcd_aiDepthPosition[29] = {
+    0, 1, 2, 3, 3, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25
+};
+
+static unsigned char _DbThcd_aucPositionShare[26] = {
+    1, 1, 1, 3, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1
+};
+
 int DbThcdModuleInit(void)
 {
     return 0;

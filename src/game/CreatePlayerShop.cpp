@@ -382,12 +382,17 @@ void ShopItemList::Highlight(int id)
 
 void ShopStoreMenu::Enter(int a, int *pCount, int *pOut)
 {
+    int price = 0;
+
     MenuListScreen::Enter(a, pCount, pOut);
-    ShopGetState()->mPrice = 0;
+    ShopGetState()->mPrice = price;
     StoreOpen();
     if (a == 1) {
         int value;
 
+        // FAKEMATCH: dead store; price is not read again. Redefining it here drops cse's record of a register
+        // holding zero, so the byte store below takes a fresh li r0,0 as in the target
+        price = 1;
         ShopGetState()->mBought = 0;
         EditMenuShowPlayers();
         HairListOpen(&ShopGetState()->mHairCursor);

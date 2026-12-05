@@ -245,8 +245,7 @@ void _UIGArcBuildStrip(UIGNode_t *pNode, Float32 (*pCoords)[2], GXColor *pColors
             Color1 = pPalette->mColors[Color1.rgb[0]];
         }
     }
-    Step = End - Start;
-    Step /= (Uint32)pNode->u.t.unk_10;
+    Step = (End - Start) / (Uint32)pNode->u.t.unk_10;
     for (i = 0; i < pNode->u.t.unk_10;) {
         if (i == 0) {
             if (Flags & 0x20) {
@@ -282,6 +281,12 @@ void _UIGArcBuildStrip(UIGNode_t *pNode, Float32 (*pCoords)[2], GXColor *pColors
             (*pCoords)[0] = pNode->u.t.unk_2C[0] * Cos + pNode->u.t.unk_3C[0];
             (*pCoords)[1] = pNode->u.t.unk_2C[1] * Sin + pNode->u.t.unk_3C[1];
             pCoords++;
+        }
+        // FAKEMATCH: dead test of Step (Angle is set again before every use; flow drops the store and the branch
+        // and its compare go after register allocation) only gives Step the extra loop-weighted reference that
+        // ranks it above the hoisted int-to-float constant (f29 against f28, as in the target); logic unchanged.
+        if (Step < 0.0f) {
+            Angle = 0;
         }
         pVertex(pNode, Vertex++, aTex[0]);
         pVertex(pNode, Vertex++, aTex[1]);

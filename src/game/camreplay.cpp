@@ -139,18 +139,25 @@ extern "C" void CamInterpUpdateEaseInOut(CamInterp_t *pInterp, int steps)
     float split = 0.5f;
 
     while (steps--) {
+        float one = 1.0f;
+        float peak = 2.0f;
         if (pInterp->mValue != pInterp->mTarget) {
-            pInterp->mTime += pInterp->mRate;
-            if (pInterp->mTime < 1.0f) {
-                // FAKEMATCH: compute the peak through the fixed split to preserve the literal pool.
-                float speed = split * (2.0f / split);
+            pInterp->mTime = pInterp->mRate + pInterp->mTime;
+            if (pInterp->mTime < one) {
+                // FAKEMATCH: (holdout draft) compiled-out assert barrier so cse does not fold the 2.0 multiplies.
+                do {
+                } while (0);
+                float speed = peak;
                 float t = pInterp->mTime;
                 float ease;
                 if (t < split) {
-                    ease = speed * t * t / (split + split);
+                    // FAKEMATCH: (holdout draft) do-while(0) raises the loop depth of the ease-in refs
+                    do {
+                        ease = speed * t * t / (split + split);
+                    } while (0);
                 } else {
-                    ease = speed * split * 0.5f +
-                           (t - t * t * 0.5f - split + split * split * 0.5f) * speed / (1.0f - split);
+                    ease = split * speed * 0.5f +
+                           (t - t * t * 0.5f - split + split * split * 0.5f) * peak / (one - split);
                 }
                 pInterp->mValue = pInterp->mStart + (pInterp->mTarget - pInterp->mStart) * ease;
             } else {

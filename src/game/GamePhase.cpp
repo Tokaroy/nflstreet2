@@ -24,7 +24,7 @@
 #include "game/GamebreakerTeamState.h"
 #include "game/GamebreakerSceneState.h"
 #include "game/AnmsSceneParams.h"
-#include "game/Frame_800DF7CC.h"
+#include "game/AnmsSeqPlayer.h"
 #include "game/StoryEvents.h"
 #include <string.h>
 #include "game/PlyrCtrlGetTeamPad.h"
@@ -164,7 +164,7 @@ extern void *_PlayerAnim_pFrameCache;
 extern void *_PlayerAnim_pBigObjFrameCache;
 extern AnmsState_t *_Anms_pState;
 extern ScrmPlayResult_t *_Anms_pPlayResult;
-extern Block_80099630 *_Catch_pState;
+extern CatchSysState_t *_Catch_pState;
 extern TimedSlotPool_t gTimedSlots;
 extern void *_PlyrOverlayAnim_pFile;
 extern int _PlyrOverlayAnim_iAnimSlot;
@@ -242,16 +242,6 @@ extern StateAnimList_t _PlyrTurnAnim_sState144List;
 
 
 
-/* 16-byte records of the .data tables used by AnmsCelebGetScriptId, AnmsBankGetEntryParam,
-   AnmsBankFindEntryParam and AnmsCelebSetEnabled. */
-struct AnmsScript_t {
-    int mUnknown0;
-    int mUnknown4;
-    unsigned int mUnknown8;
-    unsigned char mUnknownC;
-    unsigned char mUnknownD[3];
-};
-
 /* 12-byte records of the .data table searched by AnmsFindPoidPair. */
 struct AnmsPoidPair_t {
     int mUnknown0;
@@ -291,8 +281,6 @@ struct AnimPlaybackSys_t {
     unsigned char mUnknownC[4];
     AnimPlayback_t mUnknown10[2];
 };
-
-typedef CatchAnimEntry_t Item_8009A63C;
 
 extern "C" {
 int Crc32Update(const void *p, int size, int seed);
@@ -430,17 +418,6 @@ extern unsigned char _Anms_bForceNoCollision;
 
 extern "C" {
 extern unsigned char _Anms_bCastScaled;
-}
-
-/* 12-byte .data block at 0x802D72BC: AnmsLoad clears the byte at +0
-   and the halfword at +2; AnmsIsCastOverride returns the byte. */
-extern "C" {
-struct AnmsCastOverride_t {
-    unsigned char mUnknown0;
-    unsigned char mUnknown1;
-    short mUnknown2;
-    unsigned char mUnknown4[8];
-};
 }
 
 extern "C" {
@@ -641,7 +618,7 @@ extern UISTextEntry_t _Celebration_sReplayArg;
 }
 
 extern "C" {
-extern Block_80099630 *_Catch_pState;
+extern CatchSysState_t *_Catch_pState;
 }
 
 extern "C" {
@@ -3305,16 +3282,6 @@ struct PlayerAnimResidentFile_t {
     void *mHandle;
 };
 
-struct Record_8008FF28 {
-    char mUnknown0[4];
-    unsigned short mUnknown4;
-};
-
-struct Object_8008FF28 {
-    char mUnknown0[20];
-    int mUnknown20;
-};
-
 
 extern "C" {
 extern PlayerAnimResidentFile_t _PlayerAnim_aResidentFiles[];
@@ -3602,7 +3569,7 @@ int PlayerActionCharAnimGetTime(PlyrInfo_t *p, float *pA, float *pB);
 }
 
 extern "C" {
-Frame_80141210 *AnimSeqncrGetFirstPlayerPtr(AnmsSeqBank_t *pActor);
+AnmsSeqFirstPlayer_t *AnimSeqncrGetFirstPlayerPtr(AnmsSeqBank_t *pActor);
 }
 
 extern "C" {
@@ -3676,7 +3643,7 @@ struct AnmsCastClipState_t {
 };
 
 extern "C" {
-Entry_8009C684 *PlyrTrackStart(PlyrIKEntry_t *pEntries, PlyrTrack_t *pBlock,
+PlyrTrackEntry_t *PlyrTrackStart(PlyrIKEntry_t *pEntries, PlyrTrack_t *pBlock,
                             void (*pCallback)(PlyrInfo_t *, Vec3_t *, void *),
                             Vec3_t *pVec, int c, int b, int d);
 }
@@ -5441,7 +5408,7 @@ extern "C" void PlayerAnimLoadFrontEndFiles(void);
 
 extern "C" void PlayerAnimUnloadFrontEndFiles(void);
 
-extern "C" int AnmsGetLeadPlayer(Object_8008FF28 *p,Record_8008FF28 *record);
+extern "C" PlyrInfo_t *AnmsGetLeadPlayer(AnmsSceneParams_t *pParams, AnmsSeqBank_t *pActor);
 
 extern "C" int PlayResultSeqStart(int value, int *pData);
 
@@ -5557,7 +5524,7 @@ extern "C" int AnmsGetContextValue(int index);
 
 extern "C" int AnmsGetBallMode(void);
 
-extern "C" Ball_t *AnmsFindCastTag(AnmsSceneParams_t *pRequest, int id, Frame_800DF7CC **ppFrame, unsigned char *pFound);
+extern "C" Ball_t *AnmsFindCastTag(AnmsSceneParams_t *pRequest, int id, AnmsSeqPlayer_t **ppFrame, unsigned char *pFound);
 
 extern "C" int AnmsCastClipHandler(AnimFileStateAnimList_t *pTable, unsigned short key, void *pA, void *pB, PlyrInfo_t *pC, unsigned int mode);
 
@@ -5711,7 +5678,7 @@ extern "C" AnmsSeqBank_t *AnimPlaybackGetScript(unsigned int a, int b);
 
 extern "C" void AnimPlaybackStopAll(void);
 
-extern "C" void PlyrReachTrackWrist(PlyrInfo_t *p, Vec3_t *pOut, Data_80096E74 *pData);
+extern "C" void PlyrReachTrackWrist(PlyrInfo_t *p, Vec3_t *pOut, PlyrReachWristData_t *pData);
 
 extern "C" void PlyrReachHoldWrists(PlyrInfo_t *p);
 
@@ -5743,7 +5710,7 @@ extern "C" void CatchAnimSetupSlide(PlyrInfo_t *p, CatchAnimEntry_t *pItem, Vec2
 
 extern "C" float CatchAnimComputeTiming(PlyrInfo_t *p, int handle, Ball_t *pBall, float *pScale, int *pTurn);
 
-extern "C" int CatchAnimSearch(PlyrInfo_t *p, Vec3_t *pPos, int facing, unsigned char delay, Ball_t *pBall, int first, int last, float range, Block_800997F4 *pBlock, int filter, float *pZone, unsigned char loose, int kind, int side);
+extern "C" int CatchAnimSearch(PlyrInfo_t *p, Vec3_t *pPos, int facing, unsigned char delay, Ball_t *pBall, int first, int last, float range, CatchSearchBlock_t *pBlock, int filter, float *pZone, unsigned char loose, int kind, int side);
 
 extern "C" int CatchAnimSearchReach(PlyrInfo_t *p, Vec3_t *pPos, int facing, unsigned char delay, Ball_t *pBall, int first, int last, int filter, unsigned char loose, int kind, int side);
 
@@ -5759,9 +5726,9 @@ extern "C" void CatchSysShutdown(void);
 
 extern "C" void CatchLoadAnimsForPlayType(int value);
 
-extern "C" int CatchFindAnim(PlyrInfo_t *p, Ball_t *pBall, int a, int mode, float range, Block_800997F4 *pBlock, int b, float *c, unsigned char d, unsigned char e);
+extern "C" int CatchFindAnim(PlyrInfo_t *p, Ball_t *pBall, int a, int mode, float range, CatchSearchBlock_t *pBlock, int b, float *c, unsigned char d, unsigned char e);
 
-extern "C" int CatchFindLeadInAnim(PlyrInfo_t *p, Ball_t *pBall, float range, Block_800997F4 *pBlock, int a, float *b, unsigned char c, int *pOutA, int *pOutB);
+extern "C" int CatchFindLeadInAnim(PlyrInfo_t *p, Ball_t *pBall, float range, CatchSearchBlock_t *pBlock, int a, float *b, unsigned char c, int *pOutA, int *pOutB);
 
 extern "C" void CatchFindReachAnim(PlyrInfo_t *p, Ball_t *pBall, int a, int mode, int b, unsigned char d, unsigned char e);
 
@@ -5789,7 +5756,7 @@ extern "C" int CatchAnimIsSpecialRecord(int handle);
 
 extern "C" void CatchAnimUnpackHandle(int high, int low, void *pKind, int *pHandle);
 
-extern "C" Item_8009A63C *CatchAnimGetRecord(int ref);
+extern "C" CatchAnimEntry_t *CatchAnimGetRecord(int ref);
 
 extern "C" int CatchIsInCatchAnim(PlyrInfo_t *p);
 
@@ -5927,7 +5894,7 @@ extern "C" void PlayerAnimStateFillDefaults(int (**pCallbacks)(AnimFileStateAnim
 
 extern "C" float PlayerAnimSlotFindValue(PlyrInfo_t *p, int id);
 
-extern "C" int PlyrTrackSetEntry(Entry_8009C684 *pEntry, PlyrIKEntry_t *pEntries, void (*pCallback)(PlyrInfo_t *, Vec3_t *, void *), int b, int c);
+extern "C" int PlyrTrackSetEntry(PlyrTrackEntry_t *pEntry, PlyrIKEntry_t *pEntries, void (*pCallback)(PlyrInfo_t *, Vec3_t *, void *), int b, int c);
 
 extern "C" int PlyrTrackIsOutsideLimit(Vec3_t *pVec);
 
@@ -5951,7 +5918,7 @@ extern "C" void PlyrTrackUpdateAll(PlyrInfo_t *p);
 
 extern "C" void PlyrTrackRelease(PlyrInfo_t *p, PlyrTrack_t *pBlock, int a);
 
-extern "C" void PlyrTrackHeadOnJoint(PlyrInfo_t *p, int ref, int joint, int a, int b);
+extern "C" int *PlyrTrackHeadOnJoint(PlyrInfo_t *p, int ref, int joint, int a, int b);
 
 extern "C" void PlyrTrackInit(PlyrTrack_t *pBlock, AnimPose_t *pPose);
 
@@ -8258,7 +8225,7 @@ void *_PlayerAnim_pFrameCache;
 void *_PlayerAnim_pBigObjFrameCache;
 AnmsState_t *_Anms_pState;
 ScrmPlayResult_t *_Anms_pPlayResult;
-Block_80099630 *_Catch_pState;
+CatchSysState_t *_Catch_pState;
 TimedSlotPool_t gTimedSlots;
 void *_PlyrOverlayAnim_pFile;
 int _PlyrOverlayAnim_iAnimSlot;

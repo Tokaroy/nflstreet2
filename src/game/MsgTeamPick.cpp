@@ -181,6 +181,7 @@ unsigned short _MsgTeamPick_ausGroupStart[7];
 int _MsgTeamPick_aiSavedTeam[8];
 int _MsgTeamPick_aiTournamentTeam[8];
 int _MsgTeamPick_aiHoldingTeam[7];
+int _MsgTeamPick_aiUnused[33];
 
 TeamPickCaptain_t _MsgTeamPick_aCaptain[8] = {
     { 0, 0x2E }, { 0x1E2, 0x2F }, { 0x1E8, 0x30 }, { 0x195, 0x31 },

@@ -198,6 +198,8 @@ extern "C" unsigned char TurnToPlayPickDirection(PlyrInfo_t *p) {
     if (ScrmIsNotReplay()) {
         HuddleGetSpot(&delta, &angle, p, 0);
         Vec2Sub(&delta, &delta, &p->mMotion.mPos);
+        angle = (MathArcTan2(delta.mY, delta.mX) - p->mMotion.mFacing) & 0xFFFFFF;
+        sector = ((angle + 0x100000) >> 21) & 7;
     } else if (p->mIdBytes[2] == ScrmGetDefenseTeam() || p->mpState[1].mId == 33 || p->mpState[1].mId == 31) {
         pCarrier = BallGetCurrentHolder();
         if (!pCarrier)
@@ -205,15 +207,17 @@ extern "C" unsigned char TurnToPlayPickDirection(PlyrInfo_t *p) {
         Vec2FromAngle(&delta, pCarrier->mMotion.mUnknown32, pCarrier->mMotion.mUnknown28 * 15.0f);
         Vec2Add(&delta, &delta, &pCarrier->mMotion.mPos);
         Vec2Sub(&delta, &delta, &p->mMotion.mPos);
+        angle = (MathArcTan2(delta.mY, delta.mX) - p->mMotion.mFacing) & 0xFFFFFF;
+        sector = ((angle + 0x100000) >> 21) & 7;
     } else if (BallStateGet(BallGetCurrent(), 0) != 5) {
         goto facing;
     } else {
     ball:
         BallGetPosition(BallGetCurrent(), &pos);
         Vec2Sub(&delta, &pos, &p->mMotion.mPos);
+        angle = (MathArcTan2(delta.mY, delta.mX) - p->mMotion.mFacing) & 0xFFFFFF;
+        sector = ((angle + 0x100000) >> 21) & 7;
     }
-    angle = (MathArcTan2(delta.mY, delta.mX) - p->mMotion.mFacing) & 0xFFFFFF;
-    sector = ((angle + 0x100000) >> 21) & 7;
     goto lookup;
 facing:
     if (!MiniGameGetType())

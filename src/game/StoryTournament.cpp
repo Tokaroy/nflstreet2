@@ -98,6 +98,7 @@ DbCursor _StoryTournament_UserStats;
 DbCursor _StoryTournament_TeamCursor;
 StevRow_t _StoryTournament_EventRow;
 StoryTournamentMatch_t _StoryTournament_Match;
+char _StoryTournament_aText[200];
 
 static unsigned char _StoryTournament_bEntered = 0;
 static StevRow_t *_StoryTournament_pEvent = 0;
@@ -687,6 +688,15 @@ int StoryTournamentRecordResult(void)
         StoryTournamentCloseDbs();
     }
     return done;
+}
+
+/* Copies _StoryTournament_aText into a menu text. Nothing calls it, and the linker discards it. */
+extern "C" void StoryTournamentGetText(MenuText_t **ppText)
+{
+    MenuText_t *pText = *ppText;
+
+    pText->mpText[0] = 0;
+    strncpy(pText->mpText, _StoryTournament_aText, pText->mLength);
 }
 
 int StoryTournamentScreenMessage(unsigned int id, StoryTournamentArgs_t *pBlock, int unused, int *pResult)

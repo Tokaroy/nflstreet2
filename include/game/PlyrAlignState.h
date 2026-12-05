@@ -1,9 +1,9 @@
-#ifndef GAME_STATE_800E4494_H
-#define GAME_STATE_800E4494_H
+#ifndef GAME_PLYRALIGNSTATE_H
+#define GAME_PLYRALIGNSTATE_H
 
 struct PlyrInfo_t;
 
-struct State_800E4494 {
+struct PlyrAlignState_t {
     unsigned char mUnknown0;
     unsigned char mUnknown1;
     unsigned char mUnknown2;

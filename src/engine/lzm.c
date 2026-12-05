@@ -660,6 +660,7 @@ void *_LZMCoStart(GCmpBuffer_t *pSrc, GCmpBuffer_t *pDst)
 }
 
 /* Encode a source buffer using the sliding-window dictionary. */
+// FAKEMATCH: (holdout draft) the placement of literals = 0, mode = 0 and the out[0] store is a search result, not a claim about the original order
 int _LZMCoProcess(GCmpBuffer_t *pSrc, GCmpBuffer_t *pDst, void *pState)
 {
     unsigned int size;
@@ -669,7 +670,7 @@ int _LZMCoProcess(GCmpBuffer_t *pSrc, GCmpBuffer_t *pDst, void *pState)
     int base;
     unsigned int progress;
     int total;
-    int mode = 0;
+    int mode;
     int limit;
     int blockPos;
     int len;
@@ -684,6 +685,7 @@ int _LZMCoProcess(GCmpBuffer_t *pSrc, GCmpBuffer_t *pDst, void *pState)
     int start;
     LZMTreeNode_t *tree;
 
+    literals = 0;
     size = pSrc->mSize;
     in = pSrc->mpData;
     out = pDst->mpData;
@@ -691,15 +693,15 @@ int _LZMCoProcess(GCmpBuffer_t *pSrc, GCmpBuffer_t *pDst, void *pState)
     BitsLeftInChunk = limit * 8;
     bitbuf = 0;
     bitbufpos = 31;
-    out[0] = mode;
+    out[0] = 0;
     bits = 1;
     threshold = 2;
     progress = 0;
     pos = 0;
     total = 1;
     base = 0;
+    mode = 0;
     LookAheadSize = size > 127 ? 127 : size;
-    literals = 0;
     tree = sInitTree();
     len = 0;
     match = 0;

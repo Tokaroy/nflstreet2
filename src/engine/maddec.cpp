@@ -285,8 +285,6 @@ void madinit(void)
 {
     int i;
     int j;
-    int v;
-    int code;
     int length;
     int count;
     int index;
@@ -294,13 +292,13 @@ void madinit(void)
     int value;
 
     for (i = -256; i < 255; i++) {
-        v = i;
+        value = i;
         if (i < -128) {
-            v = -128;
+            value = -128;
         } else if (i > 127) {
-            v = 127;
+            value = 127;
         }
-        clipbiastbl[i & 0x1FF] = v - 128;
+        clipbiastbl[i & 0x1FF] = value - 128;
     }
     madvlctbl1[0] = 0x0F;
     for (i = 1; i < 8; i++) {
@@ -319,18 +317,18 @@ void madinit(void)
         flags = pCode->mCode;
         value = pCode->mValue;
         if (flags & 0xFC00) {
-            code = (value << 22) | (((value >> 10) & 0x3F) << 16) | length;
+            value = (value << 22) | (((value >> 10) & 0x3F) << 16) | length;
             count = 1 << (9 - length);
             index = flags >> 7;
             for (j = 0; j < count; j++) {
-                madvlctbl1[index + j] = code;
+                madvlctbl1[index + j] = value;
             }
         } else {
-            code = (value << 22) | (((value >> 10) & 0x3F) << 16) | (length - 6);
             count = 1 << (14 - length);
+            value = (value << 22) | (((value >> 10) & 0x3F) << 16) | (length - 6);
             index = flags >> 2;
             for (j = 0; j < count; j++) {
-                madvlctbl3[index + j] = code;
+                madvlctbl3[index + j] = value;
             }
         }
     }
@@ -341,27 +339,51 @@ void madinit(void)
         flags = pCode->mCode;
         value = pCode->mValue;
         if ((flags & 0x8000) == 0) {
-            code = (value << 22) | (((value >> 10) & 0x3F) << 16) | (length - 9);
             count = 1 << (17 - length);
+            value = (value << 22) | (((value >> 10) & 0x3F) << 16) | (length - 9);
             index = flags >> 7;
             for (j = 0; j < count; j++) {
-                madvlctbl2[index + j] = code;
+                madvlctbl2[index + j] = value;
             }
         } else {
-            code = (value << 22) | (((value >> 10) & 0x3F) << 16) | (length - 6);
             count = 1 << (14 - length);
+            value = (value << 22) | (((value >> 10) & 0x3F) << 16) | (length - 6);
             index = flags >> 10;
             for (j = 0; j < count; j++) {
-                madvlctbl3[index + j] = code;
+                madvlctbl3[index + j] = value;
             }
         }
     }
-    for (i = 0; i < 32; i++) {
-        madvlctbl4[i] = 1;
+    /* Motion-delta codes: 32 one-bit codes, then the +1..+16 and -16..-1 delta pairs, filled with
+       stepped byte offsets and code words.
+       FAKEMATCH: the int table is written through a char *pTable at byte offsets stepped beside i, with the code
+       words stepped the same way and a code local for the constant 1; this only gives the base-first stwx and the
+       target's register choice and instruction order (plain indexed fills 94.65%, int pointer walks 92.57%).
+       Same stored values. */
+    {
+        char *pTable = (char *)madvlctbl4;
+        int offset;
+        int code = 1;
+
+        for (i = 0, offset = 0; i < 32; i++, offset += 4) {
+            *(int *)(pTable + offset) = code;
+        }
     }
-    for (; i < 48; i++) {
-        madvlctbl4[i] = ((i - 31) << 22) | 6;
-        madvlctbl4[i + 16] = ((i - 48) << 22) | 6;
+    {
+        char *pTable = (char *)madvlctbl4;
+        int lowOffset;
+        int lowCode;
+        int highOffset;
+        int highCode;
+
+        for (i = 32, highCode = -16 << 22, highOffset = 0xC0, lowCode = 1 << 22, lowOffset = 0x80; i < 48; i++) {
+            *(int *)(pTable + lowOffset) = lowCode | 6;
+            *(int *)(pTable + highOffset) = highCode | 6;
+            highCode += 1 << 22;
+            lowCode += 1 << 22;
+            highOffset += 4;
+            lowOffset += 4;
+        }
     }
     initflag = 1;
 }

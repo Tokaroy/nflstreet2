@@ -348,12 +348,17 @@ void PlyrStarReadReplayAll(BitStream_t *a, BitStream_t *b, BitStream_t *c, BitSt
     PlyrStarReadReplay(_PlyrStar_pBallMarker, a, b, c, d, blend);
 }
 PlyrStar_t *PlyrStarFindFreePulse(void) {
+    PlyrStar_t *item = 0;
     unsigned int i = 0;
-    PlyrStar_t *item;
     while ((item = _PlyrStar_apPulse[i])->mUnknown100) {
+        item = 0;
+        // FAKEMATCH: goto to the label after the loop instead of break. The second exit target keeps
+        // loop.c from replacing the counter by a pointer compare, and item = 0 before the test gives the
+        // li r3,0 ahead of cmplwi (evidence.tsv source-form row of PlyrStarFindFreePulse).
         if (++i >= 5)
-            return 0;
+            goto out;
     }
+out:
     return item;
 }
 float PlyrStarGetPulseScale(PlyrStar_t *item) {

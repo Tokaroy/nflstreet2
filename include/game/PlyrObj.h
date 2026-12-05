@@ -4,6 +4,7 @@
 #include "game/FMCAPPORT.h"
 #include "game/ParticleTrail.h"
 #include "game/Point2.h"
+#include "game/Vec3.h"
 #include "game/LightTracker.h"
 #include "game/AnimPose.h"
 
@@ -142,7 +143,7 @@ struct PlyrModelLodInst_t {
 
 /* Clipped shadow polygon: up to seven points and texture coordinates. */
 struct PlyrShadowClip_t {
-    float mPoints[7][3];
+    Vec3_t mPoints[7];
     Point2_t mPairs[7];
     unsigned char mCount;
     unsigned char mUnknown141[3];
@@ -152,7 +153,7 @@ struct PlyrShadowClip_t {
    mUnknown672 clipped polygons, drawn when mUnknown673 is set. */
 struct PlyrShadow_t {
     float mColor[4];
-    float mPoints[4][3];
+    Vec3_t mPoints[4];
     Point2_t mPairs[4];
     PlyrShadowClip_t mRecords[4];
     unsigned char mUnknown672;

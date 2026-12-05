@@ -219,9 +219,6 @@ struct PlyrContactHit_t {
     char mUnknown3;
 };
 
-/* 124-byte entry of the array that +800 points to. */
-typedef AnimChannel_t Entry_800EAC9C;
-
 /* 12-byte block at +1228; PlayerMoveGetKind returns its first word. */
 struct PlayerMove_t {
     int mUnknown0;

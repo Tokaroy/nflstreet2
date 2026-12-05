@@ -2,9 +2,9 @@
 // and cut-scenes: scene banks, casting players into roles, tags, events and the scene queue.
 
 
-extern "C" int AnmsGetLeadPlayer(Object_8008FF28 *p,Record_8008FF28 *record)
+extern "C" PlyrInfo_t *AnmsGetLeadPlayer(AnmsSceneParams_t *pParams, AnmsSeqBank_t *pActor)
 {
-    return record->mUnknown4?p->mUnknown20:0;
+    return pActor->mUnknown4 ? pParams->mUnknown14[0] : 0;
 }
 
 extern "C" int PlayResultSeqStart(int value, int *pData)
@@ -66,7 +66,7 @@ extern "C" int PlayResultSeqStart(int value, int *pData)
                     AnmsSeqBank_t *pActor = AnmsGetScript(pRequest->mRequest.mUnknown0, pRequest->mRequest.mUnknown4);
 
                     if (pActor != 0) {
-                        PlyrInfo_t *p = (PlyrInfo_t *)AnmsGetLeadPlayer((Object_8008FF28 *)&pRequest->mRequest, (Record_8008FF28 *)pActor);
+                        PlyrInfo_t *p = AnmsGetLeadPlayer(&pRequest->mRequest, pActor);
 
                         pRequest->mRequest.mUnknownE0.mUnknown4.mWord = -1;
                         pRequest->mRequest.mUnknownE0.mUnknown8.mWord = -1;
@@ -513,7 +513,7 @@ extern "C" void AnmsStartSceneCamera(int index)
 
         PlyrStarSetShown(0, 0);
         CamGameSelectCamera(2);
-        p = (PlyrInfo_t *)AnmsGetLeadPlayer((Object_8008FF28 *)pCharacter, (Record_8008FF28 *)pActor);
+        p = AnmsGetLeadPlayer(pCharacter, pActor);
         PlyrRefSetPlayer(p, &ref);
         pCamera = CamGameGetCamera(2);
         pCamera->mUnknown100 = ref;
@@ -534,7 +534,7 @@ extern "C" void AnmsStopCamShot(int index)
     if (pCharacter != 0 && (pCharacter->mUnknown8 & 1)) {
         int ref;
 
-        PlyrRefSetPlayer((PlyrInfo_t *)AnmsGetLeadPlayer((Object_8008FF28 *)pCharacter, (Record_8008FF28 *)pActor), &ref);
+        PlyrRefSetPlayer(AnmsGetLeadPlayer(pCharacter, pActor), &ref);
         CamShotGetPlayer();
         CamShotRequestStop();
         if (GamePlayGetMode() != 0 && GamePlayGetMode() != 7 && GamePlayGetMode() != 1) {
@@ -670,7 +670,7 @@ extern "C" int AnmsBindCastProps(int index)
     AnmsSeqBank_t *pActor = AnmsGetScript(pCharacter->mUnknown0, pCharacter->mUnknown4);
 
     for (; i < pActor->mUnknown4; i++) {
-        Frame_800DF7CC *pFrame = AnimSeqncrGetPlayerPtr(pActor, i);
+        AnmsSeqPlayer_t *pFrame = AnimSeqncrGetPlayerPtr(pActor, i);
 
         switch (pFrame->mUnknown20) {
         case 0x42414C4C:
@@ -688,7 +688,7 @@ extern "C" int AnmsBindCastProps(int index)
                     result = 0;
                 }
             } else {
-                PlyrInfo_t *p = (PlyrInfo_t *)AnmsGetLeadPlayer((Object_8008FF28 *)pCharacter, (Record_8008FF28 *)pActor);
+                PlyrInfo_t *p = AnmsGetLeadPlayer(pCharacter, pActor);
 
                 if (p != 0) {
                     p->mFlags |= 0x40000;
@@ -799,7 +799,7 @@ extern "C" int AnmsGetRemainingTime(int index, float *pOut)
 
     pCharacter = AnmsGetScene(index);
     if (pCharacter != 0) {
-        PlyrInfo_t *p = (PlyrInfo_t *)AnmsGetLeadPlayer((Object_8008FF28 *)pCharacter, (Record_8008FF28 *)AnmsGetScript(pCharacter->mUnknown0, pCharacter->mUnknown4));
+        PlyrInfo_t *p = AnmsGetLeadPlayer(pCharacter, AnmsGetScript(pCharacter->mUnknown0, pCharacter->mUnknown4));
         float start;
         float end;
 
@@ -871,7 +871,7 @@ extern "C" void AnmsGetStartSpot(AnmsCharacter_t *pCharacter, AnmsSeqBank_t *pAc
                             Vec3_t *pOut, int *pAngle)
 {
     int mirror = 0;
-    Frame_80141210 *pFrame = AnimSeqncrGetFirstPlayerPtr(pActor);
+    AnmsSeqFirstPlayer_t *pFrame = AnimSeqncrGetFirstPlayerPtr(pActor);
 
     pOut->mX = p->mMotion.mPos.mX;
     pOut->mY = p->mMotion.mPos.mY;
@@ -1284,7 +1284,7 @@ extern "C" int AnmsUpdateScene(int index)
         if (_Anms_pState->mUnknown80.mUnknownE4F[0] != 0) {
             int team = 2;
             AnmsCharacter_t *pOther = AnmsGetScene(index);
-            PlyrInfo_t *pPlayer = (PlyrInfo_t *)AnmsGetLeadPlayer((Object_8008FF28 *)pOther, (Record_8008FF28 *)AnmsGetScript(pOther->mUnknown0, pOther->mUnknown4));
+            PlyrInfo_t *pPlayer = AnmsGetLeadPlayer(pOther, AnmsGetScript(pOther->mUnknown0, pOther->mUnknown4));
 
             if (pPlayer != 0 && PlyrCtrlGetTeamPad(pPlayer->mIdBytes[2]) != 0xFF) {
                 team = pPlayer->mIdBytes[2];
@@ -1512,7 +1512,7 @@ extern "C" void AnmsEndScene(int handle)
                         p->mMotion.mPos.mY = -p->mMotion.mPos.mY;
                     }
                 }
-                Frame_800DF7CC *pFrame = AnimSeqncrGetPlayerPtr(pActor, i);
+                AnmsSeqPlayer_t *pFrame = AnimSeqncrGetPlayerPtr(pActor, i);
                 int id = AnimFileGetSlotFromFileNum(pFrame->mUnknown42 | 0x4000, pFrame->mUnknown14);
 
                 if (id != 0xFFFFFF && AnimFileGetSiblingSlot(id, 0x400) != 0xFFFFFF) {
@@ -1594,7 +1594,7 @@ extern "C" void AnmsUnload(void)
    returns the actor's +0x18 record; other indexes return 0x30-byte entries
    of the array at actor +0x1C. Only fields below +0x30 (+0x18..+0x24) are
    read from that frame, and those offsets line up in both, so the
-   Frame_80141210 view is used for it. */
+   AnmsSeqFirstPlayer_t view is used for it. */
 extern "C" int AnmsGetCastSpot(AnmsCharacter_t *pCharacter, PlyrInfo_t *p, PlyrInfo_t *pRef,
                            unsigned short frameIndex, Vec3_t *pOut, int *pAngle)
 {
@@ -1605,7 +1605,7 @@ extern "C" int AnmsGetCastSpot(AnmsCharacter_t *pCharacter, PlyrInfo_t *p, PlyrI
     AnmsSeqBank_t *pActor = AnmsGetScript(pCharacter->mUnknown0, pCharacter->mUnknown4);
 
     if (pActor->mUnknown8 & 0x400) {
-        Frame_80141210 *pFrame = AnimSeqncrGetFirstPlayerPtr(pActor);
+        AnmsSeqFirstPlayer_t *pFrame = AnimSeqncrGetFirstPlayerPtr(pActor);
 
         if (!(pActor->mUnknown8 & 0x800)) {
             p->mMotion.mFacing = 0;
@@ -1641,7 +1641,7 @@ extern "C" int AnmsGetCastSpot(AnmsCharacter_t *pCharacter, PlyrInfo_t *p, PlyrI
     spot.mY = start.mY;
     spot.mZ = start.mZ;
     if (frameIndex != 0) {
-        Frame_80141210 *pFrame = (Frame_80141210 *)AnimSeqncrGetPlayerPtr(pActor, frameIndex);
+        AnmsSeqFirstPlayer_t *pFrame = (AnmsSeqFirstPlayer_t *)AnimSeqncrGetPlayerPtr(pActor, frameIndex);
 
         if (pActor->mUnknown8 & 0x10) {
             spot.mX = p->mMotion.mPos.mX;
@@ -1748,7 +1748,7 @@ extern "C" int AnmsGetBallMode(void)
     return _Anms_pState->mUnknown80.mUnknownE4E;
 }
 
-extern "C" Ball_t *AnmsFindCastTag(AnmsSceneParams_t *pRequest, int id, Frame_800DF7CC **ppFrame, unsigned char *pFound)
+extern "C" Ball_t *AnmsFindCastTag(AnmsSceneParams_t *pRequest, int id, AnmsSeqPlayer_t **ppFrame, unsigned char *pFound)
 {
     AnmsSeqBank_t *pActor = AnmsGetScript(pRequest->mUnknown0, pRequest->mUnknown4);
     Ball_t *result = 0;
@@ -1756,7 +1756,7 @@ extern "C" Ball_t *AnmsFindCastTag(AnmsSceneParams_t *pRequest, int id, Frame_80
 
     *pFound = 0;
     for (i = 0; i < pActor->mUnknown4; i++) {
-        Frame_800DF7CC *pFrame = AnimSeqncrGetPlayerPtr(pActor, i);
+        AnmsSeqPlayer_t *pFrame = AnimSeqncrGetPlayerPtr(pActor, i);
 
         if (pFrame->mUnknown20 == id) {
             result = pRequest->mUnknown74[i];
@@ -1779,7 +1779,7 @@ extern "C" int AnmsCastClipHandler(AnimFileStateAnimList_t *pTable, unsigned sho
         AnmsCastClipState_t *pState = (AnmsCastClipState_t *)&pC->mUnknown336Block;
         unsigned char index = pC->mUnknown1008.mUnknown2;
         unsigned char anim = pC->mUnknown1011;
-        Frame_800DF7CC *pFrame = AnimSeqncrGetPlayerPtr(AnmsGetScript(pC->mUnknown1008.mUnknown0, pC->mUnknown1008.mUnknown1), index);
+        AnmsSeqPlayer_t *pFrame = AnimSeqncrGetPlayerPtr(AnmsGetScript(pC->mUnknown1008.mUnknown0, pC->mUnknown1008.mUnknown1), index);
         AnimChannel_t *pChannels = (AnimChannel_t *)pB;
 
         pState->mChannel = AnimChanStartAnim((AnimHeader_t *)pA, pChannels,
@@ -2487,7 +2487,7 @@ extern "C" int AnmsCastPickNearest(int key, AnmsSceneParams_t *pRequest, AnmsSeq
     unsigned int i;
 
     for (i = 1; i < pActor->mUnknown4; i++) {
-        Frame_800DF7CC *pFrame = AnimSeqncrGetPlayerPtr(pActor, i);
+        AnmsSeqPlayer_t *pFrame = AnimSeqncrGetPlayerPtr(pActor, i);
 
         if (AnmsIsFixedCastTag(pFrame->mUnknown0) == key && pRequest->mUnknown14[i] == 0) {
             PlyrInfo_t *pCandidates[24];
@@ -2652,7 +2652,8 @@ extern "C" int AnimSeqListRoleCandidates(AnmsSeqBank_t *pActor, unsigned short i
 {
     unsigned short count = 0;
     int result;
-    Frame_800DF7CC *pFrame;
+    AnmsSeqPlayer_t *pFrame;
+    unsigned short i;
 
     memset(ppOut, 0, 24 * sizeof(PlyrInfo_t *));
     result = 1;
@@ -2664,24 +2665,24 @@ extern "C" int AnimSeqListRoleCandidates(AnmsSeqBank_t *pActor, unsigned short i
 
         ppOut[0] = pCarrier;
         if (pCarrier != 0) {
-            if (pCarrier->mIdBytes[3] == 1) {
-                count = 1;
-            } else {
-                count = 0;
+            if (pCarrier->mIdBytes[3] != 1) {
                 ppOut[0] = 0;
+                count = 0;
+                goto check;
             }
         } else {
-            unsigned short slot = AnmsGetContextValue(6);
-
-            if (slot != 0xFF) {
-                ppOut[0] = PlyrGet(slot >> 8, slot & 0xFF);
+            i = AnmsGetContextValue(6);
+            if (i != 0xFF) {
+                ppOut[0] = PlyrGet(i >> 8, i & 0xFF);
             } else {
                 ppOut[0] = pCarrier;
             }
-            if (ppOut[0] != 0) {
-                count = 1;
+            if (ppOut[0] == 0) {
+                goto check;
             }
         }
+        count = 1;
+    check:
         if (ppOut[0] != 0 && ppOut[0]->mUnknown9[0] != 8 && ppOut[0]->mUnknown9[0] != 1) {
             ppOut[0] = 0;
             count = 0;
@@ -2713,7 +2714,6 @@ extern "C" int AnimSeqListRoleCandidates(AnmsSeqBank_t *pActor, unsigned short i
     case 0x544D4B38:
     case 0x544D4B39: /* 'TMK9' */
         if (pObject != 0) {
-            unsigned short i;
             unsigned int total = ScrmGetActivePlayerCount(pObject->mIdBytes[2]);
 
             for (i = 0; i < total; i++) {
@@ -2723,7 +2723,6 @@ extern "C" int AnimSeqListRoleCandidates(AnmsSeqBank_t *pActor, unsigned short i
         break;
     case 0x544D4B53: /* 'TMKS' */
         if (pObject != 0) {
-            unsigned short i;
             unsigned int total = ScrmGetActivePlayerCount(pObject->mIdBytes[2]);
 
             for (i = 0; i < total; i++) {
@@ -2762,7 +2761,6 @@ extern "C" int AnimSeqListRoleCandidates(AnmsSeqBank_t *pActor, unsigned short i
     case 0x544D4F38:
     case 0x544D4F39: /* 'TMO9' */
         if (pObject != 0) {
-            unsigned short i;
             unsigned int total = ScrmGetActivePlayerCount(pObject->mIdBytes[2] ^ 1);
 
             for (i = 0; i < total; i++) {
@@ -2772,7 +2770,6 @@ extern "C" int AnimSeqListRoleCandidates(AnmsSeqBank_t *pActor, unsigned short i
         break;
     case 0x544D4F53: /* 'TMOS' */
         if (pObject != 0) {
-            unsigned short i;
             unsigned int total = ScrmGetActivePlayerCount(pObject->mIdBytes[2] ^ 1);
 
             for (i = 0; i < total; i++) {
@@ -2811,9 +2808,13 @@ extern "C" int AnimSeqListRoleCandidates(AnmsSeqBank_t *pActor, unsigned short i
             } else {
                 AnmsGetReplayEventPlayer(5, ppOut, &count);
             }
-            if (count != 0 && ppOut[0]->mIdBytes[2] == ScrmGetSnapOffense()) {
-                ppOut[0] = 0;
-                count = 0;
+            if (count != 0) {
+                int team = ppOut[0]->mIdBytes[2];
+
+                if (team == ScrmGetSnapOffense()) {
+                    ppOut[0] = 0;
+                    count = 0;
+                }
             }
         }
         break;
@@ -2898,6 +2899,16 @@ extern "C" int AnimSeqListRoleCandidates(AnmsSeqBank_t *pActor, unsigned short i
     case 0x4C434F41: /* 'LCOA' */
     case 0x494E4A5F: /* 'INJ_' */
     case 0x57434F41: /* 'WCOA' */
+    // FAKEMATCH: placeholder tags. The dispatch tree needs seven more break-only cases, one between
+    // each of CH09/CM01, CM02/DB__, DB__/DL__, HB__/INJ_, IREC/K___, LCOA/OL__ and TNOR/WCOA (their
+    // compares are deleted, only balance_case_nodes counts them); the real tag values are not recoverable.
+    case 0x43524F57: /* 'CROW' */
+    case 0x43484552: /* 'CHER' */
+    case 0x44455F5F: /* 'DE__' */
+    case 0x484C5F5F: /* 'HL__' */
+    case 0x4A554447: /* 'JUDG' */
+    case 0x4C4A5F5F: /* 'LJ__' */
+    case 0x554D505F: /* 'UMP_' */
         break;
     }
     *pCount = count;
@@ -2955,7 +2966,7 @@ extern "C" int AnmsCastScene(AnmsSceneParams_t *pRequest, int flag)
     int result = 0;
     float range;
     AnmsSeqBank_t *pActor;
-    Frame_80141210 *pFrame;
+    AnmsSeqFirstPlayer_t *pFrame;
     PlyrInfo_t *pHeld;
     PlyrInfo_t *p;
 

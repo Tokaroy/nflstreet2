@@ -258,11 +258,18 @@ static int _ProcPatchDirBlock(ResFile_t *pWrite)
     int position;
     unsigned int size;
     unsigned int i;
+    unsigned int tag;
 
     position = FileGetPosition(pWrite->mFile);
     FileSeek(pWrite->mFile, pWrite->mDirOffset, 0);
+    /* FAKEMATCH: (holdout draft) the tag is read and then forced to DIR1, so the write is always DIR1; the read and
+       compare only keep the target's unused load and compare of the directory tag */
+    tag = pWrite->mDirTag;
+    if (tag != 0x44495231) {
+        tag = 0x44495231;
+    }
     size = pWrite->mDirSize;
-    _FileOutLong(pWrite->mFile, 0x44495231, 0);
+    _FileOutLong(pWrite->mFile, tag, 0);
     _FileOutLong(pWrite->mFile, size, pWrite->mBigEndian);
     for (i = 0; i < pWrite->mNumRes; i++) {
         if (pWrite->mDirTag == 0x44495231) {

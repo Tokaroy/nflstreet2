@@ -66,9 +66,9 @@ int LogoListGetId(DbCursor *pObject)
     return DbCursorGetInt(pObject, 0x4C474C54) + 45;
 }
 
-void LogoListFind(DbCursor *pObject, int a, int *pResult)
+int LogoListFind(DbCursor *pObject, int a, int *pResult)
 {
-    DbCursorFindInt(pObject, 0x4C474C54, a - 45, 0, pResult);
+    return DbCursorFindInt(pObject, 0x4C474C54, a - 45, 0, pResult);
 }
 
 }

@@ -1095,10 +1095,8 @@ void _T3DBParse_PatchTableRef(TDbParseInfo_t *pInfo)
 static inline unsigned long long _T3DBMakeColumnKey(unsigned int table, unsigned int column)
 {
     unsigned long long tab;
-    // FAKEMATCH: the do-while(0) only raises the zero-extended id's local-alloc priority (r9:r10 like the target); logic unchanged.
-    do {
-        tab = table;
-    } while (0);
+
+    tab = table;
     return (tab << 32) | column;
 }
 
@@ -1107,13 +1105,16 @@ void _T3DBFillPartialTableColRefs(TDbParseInfo_t *pInfo)
     unsigned int id = pInfo->mTableRefs->mId;
     TDbExpr_t *pExpr = pInfo->mExprs;
     unsigned int i;
+    unsigned int col;
 
     for (i = 0; i < pInfo->mExprCount; i++, pExpr++) {
         if (pExpr->mLeft.mType == TDB_TYPE_COLUMN && (unsigned int)(pExpr->mLeft.mValue.l >> 32) == -1) {
-            pExpr->mLeft.mValue.l = _T3DBMakeColumnKey(id, (unsigned int)pExpr->mLeft.mValue.l);
+            col = (unsigned int)pExpr->mLeft.mValue.l;
+            pExpr->mLeft.mValue.l = _T3DBMakeColumnKey(id, col);
         }
         if (pExpr->mRight.mType == TDB_TYPE_COLUMN && (unsigned int)(pExpr->mRight.mValue.l >> 32) == -1) {
-            pExpr->mRight.mValue.l = _T3DBMakeColumnKey(id, (unsigned int)pExpr->mRight.mValue.l);
+            col = (unsigned int)pExpr->mRight.mValue.l;
+            pExpr->mRight.mValue.l = _T3DBMakeColumnKey(id, col);
         }
     }
     _T3DBParse_PatchTableRef(pInfo);

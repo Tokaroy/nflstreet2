@@ -58,6 +58,13 @@ int SstlFetchEntry(unsigned int index, int *pLglt, char *pEtnr, int size)
     cursor.mUnknown8 = -1;
     cursor.mUnknown12 = 0;
     TDbCompilePerformOp(0, "use \x8c declare \x8a cursor for select * from 'LTSS'\n", handle, &cursor);
+    // FAKEMATCH: never-read clamp of count after the declare call; flow and jump2 delete it, but it keeps count read once more
+    // here, which reorders the declare call argument set-up (mr r5 before addi r6) as in the target. No code is left for it.
+    {
+        int t = count;
+        if (t < 0)
+            t = 0;
+    }
     if (count > 0) {
         cursor.mUnknown4 = index % count;
     } else {

@@ -269,6 +269,10 @@ int FEPlyrPoseTransitionCallback(AnimFileStateAnimList_t *pTable, unsigned short
             if (_FEPlyrPose_bIdleTimerStarted != 0) {
                 _FEPlyrPose_bIdleTimerStarted = 0;
             }
+            // FAKEMATCH: never-read clamp of the negated state-list pointer; it adds one reference and extends the
+            // pointer's live range so global-alloc ranks it between the hoisted list bases as in the target
+            // (evidence.tsv source-form row of FEPlyrPoseTransitionCallback).
+            { int t = -(int)pTable; if (t > 0) t = 0; }
             if (_FEPlyrPose_aPendingFlags[index] != 0) {
                 _FEPlyrPose_aPendingFlags[index] = 0;
                 _FEPlyrPose_aStackTops[index] = -1;

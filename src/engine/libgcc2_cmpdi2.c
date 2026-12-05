@@ -104,3 +104,16 @@ eh_context_static (void)
     }
   return &eh;
 }
+
+/* Allocates the memory for a thrown exception: without a malloc hooked in through _register_malloc
+   it stops with this library-error panic. */
+void OSPanic(const char *pFile, int line, const char *pMessage, ...);
+
+void *
+__eh_alloc (unsigned int size)
+{
+  OSPanic (0, 0, "\n*** Library error ***\nException handling requires access to heap memory\n"
+                 "Hook _register_malloc to your malloc rountine - see ProDG manual.\n");
+  return 0;
+}
+

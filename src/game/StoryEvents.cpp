@@ -416,7 +416,7 @@ int StoryEventsCreateAwayTeam(int *pTeam, int *pCopy)
     int ids[21];
     int list[14];
     unsigned int count;
-    int full;
+    int full = 0;
     int team;
     int etnr;
 
@@ -425,6 +425,8 @@ int StoryEventsCreateAwayTeam(int *pTeam, int *pCopy)
         switch (MiniGameGetType()) {
         case 1:
             full = 1;
+            count = 3;
+            break;
         case 0:
         case 3:
             count = 3;

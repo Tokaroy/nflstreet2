@@ -41,7 +41,7 @@ extern "C" {
 void CatchResetSearch(void *p);
 void PlyrRefSetPlayer(PlyrInfo_t *p, int *pRef);
 void PlyrTrackRelease(PlyrInfo_t *p, int *pRecord, int a);
-void PlyrTrackHeadOnJoint(PlyrInfo_t *p, int ref, int joint, int a, int b);
+int *PlyrTrackHeadOnJoint(PlyrInfo_t *p, int ref, int joint, int a, int b);
 int DefCoverIsBallInView(PlyrInfo_t *p, int angle);
 void PlyrStartMoveRequest(PlyrInfo_t *p, int a, int angle);
 int PlyrRunLegEnter(PlyrInfo_t *p);

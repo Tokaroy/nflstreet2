@@ -66,6 +66,8 @@ void MsgEATraxLoadPlaylist(void)
     DbCursor cursor;
     DbCursor table;
     unsigned char i;
+    /* User soundtracks: the GameCube has none. */
+    int soundtracks = 0;
 
     for (i = 0; i <= 20; i++) {
         _MsgEATrax_pPlaylist->mEntries[i].mCategory = -1;
@@ -81,9 +83,16 @@ void MsgEATraxLoadPlaylist(void)
         do {
             _MsgEATrax_pPlaylist->mEntries[i].mState = 0;
             if (PlaylistDbGetIstx(&cursor) == 0) {
-                PlaylistDbGetStationId(&cursor);
+                int station = PlaylistDbGetStationId(&cursor);
+
                 PlaylistDbGetSongId(&cursor);
+
+                /* Find the station's soundtrack (category 1 + index). */
                 _MsgEATrax_pPlaylist->mEntries[i].mCategory = 1;
+                while (_MsgEATrax_pPlaylist->mEntries[i].mCategory - 1 < soundtracks) {
+                    if (_MsgEATrax_pPlaylist->mEntries[i].mCategory - 1 == station) break;
+                    _MsgEATrax_pPlaylist->mEntries[i].mCategory++;
+                }
                 _MsgEATrax_pPlaylist->mEntries[i].mRow = 0;
             } else {
                 _MsgEATrax_pPlaylist->mEntries[i].mCategory = 0;

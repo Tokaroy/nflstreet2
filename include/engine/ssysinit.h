@@ -20,7 +20,7 @@ typedef struct SNDSYSOPTS {
     unsigned char unk_0x0[5];
     unsigned char m5;
     unsigned char unk_0x6[0x16];
-    Params_803A6C40 mParams;
+    SndParams_t mParams;
     SndSysMemOpts_t mMem;
 } SNDSYSOPTS;
 

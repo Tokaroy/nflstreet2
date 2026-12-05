@@ -232,7 +232,7 @@ extern "C" int PlayArtRenderPlayerLetters(int a,PlayArtState_t *s,int mirror)
         if (!(flag&0x80)) {
             PlayArtQuadPoint_t p[4];float r[4];
             if (mirror) {r[0]=120.0f-s->mUnknown2178[i][2];r[2]=120.0f-s->mUnknown2178[i][0];}
-            else {r[0]=s->mUnknown2178[i][0];r[2]=s->mUnknown2178[i][2];}
+            else {r[2]=s->mUnknown2178[i][2];r[0]=s->mUnknown2178[i][0];}
             int texture;switch(kind){case 0:texture=0;break;case 1:texture=1;break;case 2:texture=2;break;case 3:texture=3;break;default:texture=4;break;}
             r[3]=s->mUnknown2178[i][3];r[1]=s->mUnknown2178[i][1];
             double left = r[0], top = r[1], right = r[2], bottom = r[3];

@@ -38,9 +38,9 @@ int PlayerDbGetFaceId(PlayerCursor *pObject);
 int PlayerGetUnlockedCount(int count, unsigned int *pOut);
 int PlayerGetUnlockRosterCount(void);
 
-extern int lbl_802D6850[18];
-extern int lbl_802D69F0[];
-extern int lbl_802D6AD8[];
+extern int _PlayerCreateDb_aGearColorColumns[18];
+extern int _PlayerCreateDb_aRecordGroups[];
+extern int _PlayerCreateDb_aUnlockPlayerIds[];
 extern const int gPlayerBodyTypePflt[];
 static DbCursor _PlayerCreateDb_sGearColorCursor;
 static QueryCursor _PlayerCreateDb_sFirstNameCursor;
@@ -70,7 +70,7 @@ int PlayerGearColorsRead(PlayerCursor *pObject, unsigned char *p)
 
         found = 1;
         for (i = 0; i < 18; i++) {
-            columns[i].Set(0x4C434750, lbl_802D6850[i], 0);
+            columns[i].Set(0x4C434750, _PlayerCreateDb_aGearColorColumns[i], 0);
         }
         columns[18].SetEnd();
         pObject->Read(columns);
@@ -316,7 +316,7 @@ int PlayerGetUnlockedCount(int count, unsigned int *pOut)
 void PlayerUnlockAll(int db)
 {
     int mask = 0;
-    int i;
+    int i = 0;
 
     for (i = 0; i < 10; i++) {
         mask |= 1 << i;
@@ -345,9 +345,9 @@ int PlayerIsLocked(int id, unsigned int value)
     int i;
     int result = 1;
 
-    for (i = 0; lbl_802D6AD8[i] != id && lbl_802D6AD8[i] != 0x7FFF; i++) {
+    for (i = 0; _PlayerCreateDb_aUnlockPlayerIds[i] != id && _PlayerCreateDb_aUnlockPlayerIds[i] != 0x7FFF; i++) {
     }
-    if (lbl_802D6AD8[i] != 0x7FFF) {
+    if (_PlayerCreateDb_aUnlockPlayerIds[i] != 0x7FFF) {
         if (i > 9 || (value & (1 << i))) {
             result = 0;
         }
@@ -603,7 +603,7 @@ void PlayerRecordFixup(PlayerCreateRecord_t *pRecord)
     int dbtp;
     int cdhp;
 
-    pRecord->mUnknown10 = lbl_802D69F0[pRecord->mUnknown14];
+    pRecord->mUnknown10 = _PlayerCreateDb_aRecordGroups[pRecord->mUnknown14];
     pRecord->mUnknownA8 = 0;
     pRecord->mUnknownAC = 0;
     pRecord->mUnknownB0 = 0;

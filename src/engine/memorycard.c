@@ -440,14 +440,13 @@ int MemCAsyncGetDir(int port, const char *pGameCode, const char *pPattern, MemCD
     char code[12];
     unsigned int fileNo;
     int status;
-    int found;
-    int cmp;
+    unsigned char found;
 
-    _MemCOp.mResult = 0;
     _MemCOp.mPort = port;
     _MemCOp.mState = 12;
     _MemCOp.mBusy = 1;
     _MemCCard.mNumEntries = 0;
+    _MemCOp.mResult = 0;
     for (fileNo = 0; fileNo <= 126 && _MemCCard.mNumEntries < maxEntries; fileNo++) {
         status = CARDGetStatus(port, fileNo, &stat);
         if (status == CARD_RESULT_READY) {
@@ -456,14 +455,9 @@ int MemCAsyncGetDir(int port, const char *pGameCode, const char *pPattern, MemCD
             strncpy(&code[5], (char *)stat.company, 2);
             code[7] = 0;
             if (_MemCHackDetectSharedFile(pGameCode) == 0) {
-                found = 0;
-                cmp = strncmp(code, pGameCode, 7);
+                found = strncmp(code, pGameCode, 7) == 0 && _MemCExprMatch(pPattern, stat.fileName);
             } else {
-                cmp = strncmp((char *)stat.company, "69", 2);
-                found = 0;
-            }
-            if (cmp == 0 && _MemCExprMatch(pPattern, stat.fileName)) {
-                found = 1;
+                found = strncmp((char *)stat.company, "69", 2) == 0 && _MemCExprMatch(pPattern, stat.fileName);
             }
             if (found) {
                 _MemCConvertFileTime(&pEntries[_MemCCard.mNumEntries], stat.time);
@@ -860,14 +854,14 @@ static int _MemCAsyncWrite(int handle, char *pBuffer, int length)
             _MemCOp.mState = 20;
             _MemCOp.mBusy = 1;
             _MemCOp.mResult = -99;
-            status = CARDReadAsync(&_MemCOp.mFileInfo, _MemCOp.mCache, chunk, offset, 0);
+            _MemCOp.mResult = CARDReadAsync(&_MemCOp.mFileInfo, _MemCOp.mCache, chunk, offset, 0);
+            // FAKEMATCH: store order from the sched1 store model (the busy flag, read back from mResult, written last)
             _MemCOp.mCacheValid = 1;
-            _MemCOp.mBusy = status == CARD_RESULT_READY;
             _MemCOp.mPendingState = 21;
             _MemCOp.mPendingRead = 0;
             _MemCOp.mPendingWrite = pBuffer;
             _MemCOp.mPendingLength = length;
-            _MemCOp.mResult = status;
+            _MemCOp.mBusy = _MemCOp.mResult == CARD_RESULT_READY;
             return 0;
         }
         count = _MemCOp.mChunkSize - _MemCOp.mCachePos;
@@ -880,10 +874,11 @@ static int _MemCAsyncWrite(int handle, char *pBuffer, int length)
         _MemCOp.mTransferred += count;
         _MemCOp.mCacheDirty = 1;
         if (_MemCOp.mCachePos < _MemCOp.mChunkSize) {
-            _MemCOp.mBusy = 0;
+            // FAKEMATCH: store orders here and in the pending arms below follow the sched1 model: the store the target issues first is written last
             _MemCOp.mHandle = handle;
             _MemCOp.mState = 21;
             _MemCOp.mResult = 0;
+            _MemCOp.mBusy = 0;
             return 0;
         }
         _MemCOp.mResult = -99;
@@ -900,15 +895,15 @@ static int _MemCAsyncWrite(int handle, char *pBuffer, int length)
         _MemCOp.mCacheValid = 0;
         length -= count;
         if (length != 0) {
-            _MemCOp.mPendingLength = length;
             _MemCOp.mPendingState = 21;
             _MemCOp.mPendingRead = 0;
             _MemCOp.mPendingWrite = pBuffer;
+            _MemCOp.mPendingLength = length;
         } else {
-            _MemCOp.mPendingLength = 0;
             _MemCOp.mPendingState = -1;
             _MemCOp.mPendingRead = 0;
             _MemCOp.mPendingWrite = 0;
+            _MemCOp.mPendingLength = 0;
         }
         return 0;
     }

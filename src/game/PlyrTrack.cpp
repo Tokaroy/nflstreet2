@@ -2,7 +2,7 @@
 // for the ball and other players.
 
 
-extern "C" int PlyrTrackSetEntry(Entry_8009C684 *pEntry, PlyrIKEntry_t *pEntries,
+extern "C" int PlyrTrackSetEntry(PlyrTrackEntry_t *pEntry, PlyrIKEntry_t *pEntries,
                            void (*pCallback)(PlyrInfo_t *, Vec3_t *, void *), int b, int c)
 {
     memset(pEntry->mUnknown10, 0, 8);
@@ -14,11 +14,11 @@ extern "C" int PlyrTrackSetEntry(Entry_8009C684 *pEntry, PlyrIKEntry_t *pEntries
     return 2;
 }
 
-extern "C" Entry_8009C684 *PlyrTrackStart(PlyrIKEntry_t *pEntries, PlyrTrack_t *pBlock,
+extern "C" PlyrTrackEntry_t *PlyrTrackStart(PlyrIKEntry_t *pEntries, PlyrTrack_t *pBlock,
                                        void (*pCallback)(PlyrInfo_t *, Vec3_t *, void *),
                                        Vec3_t *pVec, int c, int b, int d)
 {
-    Entry_8009C684 *pEntry = 0;
+    PlyrTrackEntry_t *pEntry = 0;
 
     if (pBlock->mUnknown0 != 0 && pBlock->mUnknown0 != 4) {
         PlyrIKSetupEntry(pEntries, b, pBlock->mpPose, 0, d);
@@ -48,7 +48,7 @@ extern "C" int PlyrTrackIsOutsideLimit(Vec3_t *pVec)
 
 extern "C" unsigned char PlyrTrackCheckHeadLimit(PlyrInfo_t *p, PlyrTrack_t *pBlock)
 {
-    Entry_8009C684 *pEntry = &pBlock->mEntries[pBlock->mUnknown4];
+    PlyrTrackEntry_t *pEntry = &pBlock->mEntries[pBlock->mUnknown4];
 
     if (pBlock->mUnknown0 == 2 && PlyrTrackIsOutsideLimit(&pEntry->mUnknown4) == 1) {
         PlyrTrackRelease(p, pBlock, 6);
@@ -74,7 +74,7 @@ extern "C" unsigned char PlyrTrackUpdate(PlyrInfo_t *p, PlyrTrack_t *pBlock)
         }
         break;
     case 2: {
-        Entry_8009C684 *pEntry = &pBlock->mEntries[index];
+        PlyrTrackEntry_t *pEntry = &pBlock->mEntries[index];
 
         pEntry->mpCallback0(p, &pEntry->mUnknown4, pEntry->mUnknown10);
         MatPush();
@@ -188,7 +188,7 @@ extern "C" unsigned char *PlyrTrackStartHead(PlyrInfo_t *p,
     PlyrIKEntry_t *pEntries = (PlyrIKEntry_t *)p->mUnknown816;
     PlyrTrack_t *pBlock = (PlyrTrack_t *)&p->mUnknown16;
     Vec3_t pos;
-    Entry_8009C684 *pEntry;
+    PlyrTrackEntry_t *pEntry;
 
     if (pBlock->mUnknown0 == 3) {
         pBlock->mUnknown0 = 2;
@@ -215,7 +215,7 @@ extern "C" unsigned char *PlyrTrackStartHand(PlyrInfo_t *p,
     PlyrTrack_t *pBlock;
     const char *pName;
     int side;
-    Entry_8009C684 *pEntry;
+    PlyrTrackEntry_t *pEntry;
 
     pEntries = (PlyrIKEntry_t *)p->mUnknown816;
     if (right == 0) {
@@ -267,12 +267,13 @@ extern "C" void PlyrTrackRelease(PlyrInfo_t *p, PlyrTrack_t *pBlock, int a)
     }
 }
 
-extern "C" void PlyrTrackHeadOnJoint(PlyrInfo_t *p, int ref, int joint, int a, int b)
+extern "C" int *PlyrTrackHeadOnJoint(PlyrInfo_t *p, int ref, int joint, int a, int b)
 {
     int *pData = (int *)PlyrTrackStartHead(p, (void (*)(PlyrInfo_t *, Vec3_t *, void *))PlyrTrackTargetJoint, a, b);
 
     pData[0] = ref;
     pData[1] = joint;
+    return pData;
 }
 
 extern "C" void PlyrTrackInit(PlyrTrack_t *pBlock, AnimPose_t *pPose)

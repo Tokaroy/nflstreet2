@@ -69,11 +69,11 @@ typedef struct MergeTrigState_t {
     int mUnknown4[1];
 } MergeTrigState_t;
 
-typedef struct Args_80267D84 {
+typedef struct ValueListState_t {
     unsigned char mCount;
     unsigned char mUnknown1[3];
     int mValues[1];
-} Args_80267D84;
+} ValueListState_t;
 
 typedef struct DemuxState_t {
     unsigned char mCount;
@@ -84,12 +84,12 @@ typedef struct DemuxState_t {
     int mUnknownC[1];
 } DemuxState_t;
 
-typedef struct Entry_802686CC {
+typedef struct BankPlayerOpt_t {
     unsigned char mType;
     unsigned char mUnknown1[3];
     int mUnknown4;
     int mUnknown8;
-} Entry_802686CC;
+} BankPlayerOpt_t;
 
 typedef struct BankPlayerState_t {
     unsigned char mUnknown0[8];
@@ -97,25 +97,25 @@ typedef struct BankPlayerState_t {
     unsigned char mUnknownC[2];
     unsigned char mUnknownE;
     unsigned char mUnknownF[13];
-    Entry_802686CC mEntries[1];
+    BankPlayerOpt_t mEntries[1];
 } BankPlayerState_t;
 
-typedef struct Owner_802685B8 {
+typedef struct BankPlayerBank_t {
     unsigned char mUnknown0[64];
     int mUnknown40;
-} Owner_802685B8;
+} BankPlayerBank_t;
 
 typedef struct BankPlayerStartState_t {
-    Owner_802685B8 *mUnknown0;
+    BankPlayerBank_t *mUnknown0;
     unsigned char mUnknown4[10];
     unsigned char mUnknownE;
     unsigned char mUnknownF[13];
-    Entry_802686CC mEntries[1];
+    BankPlayerOpt_t mEntries[1];
 } BankPlayerStartState_t;
 
-typedef struct Result_802685B8 {
+typedef struct BankPlayResult_t {
     int mUnknown0;
-} Result_802685B8;
+} BankPlayResult_t;
 
 typedef struct AddMaxState_t {
     unsigned char mCount;
@@ -136,12 +136,12 @@ void SNDAEMSI_bankvol(int voice, int value);
 /* An envelope module's state: the offset of its gate input word, the last gate value, the current
    segment, the time left and per-tick step of that segment, the output level, the segment count,
    the sustain segment, the start level and the segments' (time, level) pairs from +0x18. */
-typedef struct EnvelopeSegment_80267858 {
+typedef struct EnvelopeSegment_t {
     float mTime;
     float mLevel;
-} EnvelopeSegment_80267858;
+} EnvelopeSegment_t;
 
-typedef struct EnvelopeState_80267858 {
+typedef struct EnvelopeState_t {
     unsigned short mInputOffset;
     signed char mLastInput;
     unsigned char mSegment;
@@ -152,39 +152,39 @@ typedef struct EnvelopeState_80267858 {
     unsigned char unk_0x11;
     short mSustainSegment;
     float mStartLevel;
-    EnvelopeSegment_80267858 mSegments[1];
-} EnvelopeState_80267858;
+    EnvelopeSegment_t mSegments[1];
+} EnvelopeState_t;
 
 /* A scale module's inputs: the input count, the scale factor and the input values. */
-typedef struct ScaleState_80267EC4 {
+typedef struct ScaleState_t {
     unsigned char mCount;
     unsigned char mUnknown1[3];
     float mScale;
     int mValues[1];
-} ScaleState_80267EC4;
+} ScaleState_t;
 
-typedef struct Scale2State_80267F80 {
+typedef struct Scale2State_t {
     float mScale;
     int mA;
     int mB;
-} Scale2State_80267F80;
+} Scale2State_t;
 
 /* A player module's output reset: the playing output +0xE, whether one plays +0xF and the
    output records from +0x1C. */
-typedef struct PlayerOutput_80268774 {
+typedef struct PlayerOutput_t {
     int mUnknown0;
     int mUnknown4;
     int mUnknown8;
-} PlayerOutput_80268774;
+} PlayerOutput_t;
 
-typedef struct PlayerState_80268774 {
+typedef struct PlayerOutputState_t {
     unsigned char mUnknown0[14];
     unsigned char mOutput;
     unsigned char mPlaying;
     signed char mUnknown10;
     unsigned char mUnknown11[11];
-    PlayerOutput_80268774 mOutputs[1];
-} PlayerState_80268774;
+    PlayerOutput_t mOutputs[1];
+} PlayerOutputState_t;
 
 /* A parameter range of a call or class module, and the inputs that follow the ranges: the trigger
    (create for a class), the release request of a class, then the parameters. */
@@ -518,7 +518,6 @@ int UpdateControlClass(ControlClassState_t *p)
     AemsRange_t *ranges = 0;
     ControlClassInput_t *input;
     int refs;
-    int i;
 
     if (p->mClamp) {
         ranges = p->mRanges;
@@ -527,13 +526,15 @@ int UpdateControlClass(ControlClassState_t *p)
         input = (ControlClassInput_t *)p->mRanges;
     }
     if (input->mRelease != 0) {
-        if (p->mpObject == 0)
-            return 0;
-        p->mpObject->Release();
-        p->mpObject = 0;
+        if (p->mpObject != 0) {
+            p->mpObject->Release();
+            p->mpObject = 0;
+        }
     } else if (input->mCreate != 0) {
         if (p->mpObject == 0) {
             if (p->mClamp) {
+                int i;
+
                 for (i = 0; i < p->mNumParams; i++) {
                     input->mParams[i] = _SNDAEMSI_clamp(input->mParams[i], ranges[i].mMin, ranges[i].mMax);
                 }
@@ -545,6 +546,8 @@ int UpdateControlClass(ControlClassState_t *p)
         if (p->mpObject == 0)
             return 0;
         if (p->mClamp) {
+            int i;
+
             for (i = 0; i < p->mNumParams; i++) {
                 input->mParams[i] = _SNDAEMSI_clamp(input->mParams[i], ranges[i].mMin, ranges[i].mMax);
             }
@@ -745,14 +748,14 @@ int SNDAEMSI_updatemerge(MergeTrigState_t *p)
     return 0;
 }
 
-void SNDAEMSI_envelopeprogramsegment(EnvelopeState_80267858 *p)
+void SNDAEMSI_envelopeprogramsegment(EnvelopeState_t *p)
 {
     p->mTime = p->mSegments[p->mSegment].mTime;
     p->mStep = (p->mSegments[p->mSegment].mLevel - p->mLevel) / p->mTime;
     p->mStep *= Snd::gVariableTimerPeriod;
 }
 
-int SNDAEMSI_updateenvelope(EnvelopeState_80267858 *p)
+int SNDAEMSI_updateenvelope(EnvelopeState_t *p)
 {
     int *input = (int *)((char *)p + p->mInputOffset);
 
@@ -900,7 +903,7 @@ int SNDAEMSI_updatedelayline(DelayLineState_t *p)
     return value;
 }
 
-int SNDAEMSI_updatemux(Args_80267D84 *p)
+int SNDAEMSI_updatemux(ValueListState_t *p)
 {
     int index = p->mValues[0];
 
@@ -922,7 +925,7 @@ int SNDAEMSI_updatedemux(DemuxState_t *p)
     return p->mUnknownC[0];
 }
 
-int SNDAEMSI_updatemin(Args_80267D84 *p)
+int SNDAEMSI_updatemin(ValueListState_t *p)
 {
     int i;
     int result = p->mValues[0];
@@ -944,7 +947,7 @@ int SNDAEMSI_updatemin2(int *p)
     return b;
 }
 
-int SNDAEMSI_updatemax(Args_80267D84 *p)
+int SNDAEMSI_updatemax(ValueListState_t *p)
 {
     int i;
     int result = p->mValues[0];
@@ -966,7 +969,7 @@ int SNDAEMSI_updatemax2(int *p)
     return b;
 }
 
-int SNDAEMSI_updatescale(ScaleState_80267EC4 *p)
+int SNDAEMSI_updatescale(ScaleState_t *p)
 {
     float value = p->mValues[0];
     int i;
@@ -977,14 +980,14 @@ int SNDAEMSI_updatescale(ScaleState_80267EC4 *p)
     return _SNDAEMSI_round(value);
 }
 
-int SNDAEMSI_updatescale2(Scale2State_80267F80 *p)
+int SNDAEMSI_updatescale2(Scale2State_t *p)
 {
     float value = (float)p->mA * (float)p->mB * p->mScale;
 
     return _SNDAEMSI_round(value);
 }
 
-int SNDAEMSI_updateadd(Args_80267D84 *p)
+int SNDAEMSI_updateadd(ValueListState_t *p)
 {
     int i;
     int result = p->mValues[0];
@@ -1230,11 +1233,11 @@ void SNDAEMSI_optstub(void)
 {
 }
 
-Result_802685B8 SNDAEMSI_playerplaybank(BankPlayerStartState_t *p, int *q)
+BankPlayResult_t SNDAEMSI_playerplaybank(BankPlayerStartState_t *p, int *q)
 {
     SndPlayOpts_t params;
-    Result_802685B8 result;
-    Entry_802686CC *e;
+    BankPlayResult_t result;
+    BankPlayerOpt_t *e;
     int i;
 
     SNDplaysetdef(&params);
@@ -1267,7 +1270,7 @@ void SNDAEMSI_playerunpausebank(BankPlayerState_t *p)
     int b = 32767;
     int handle;
     int i;
-    Entry_802686CC *e;
+    BankPlayerOpt_t *e;
 
     handle = SNDVOICEI_get(p->mUnknown8);
     if (handle >= 0) {
@@ -1286,12 +1289,12 @@ void SNDAEMSI_playerunpausebank(BankPlayerState_t *p)
     }
 }
 
-int SNDAEMSI_playerresetoutputs(PlayerState_80268774 *p)
+int SNDAEMSI_playerresetoutputs(PlayerOutputState_t *p)
 {
     p->mUnknown10 = -1;
     if (p->mPlaying != 0) {
-        PlayerOutput_80268774 *outputs = p->mOutputs;
-        PlayerOutput_80268774 *output = &outputs[p->mOutput];
+        PlayerOutput_t *outputs = p->mOutputs;
+        PlayerOutput_t *output = &outputs[p->mOutput];
 
         output->mUnknown4 = 0;
         output->mUnknown0 = 0;
@@ -1306,7 +1309,7 @@ int SNDAEMSI_playerupdatebank(PlayerState_t *p)
     int voice = SNDVOICEI_get(p->mHandle.mHandle);
 
     if (voice < 0)
-        return SNDAEMSI_playerresetoutputs((PlayerState_80268774 *)p);
+        return SNDAEMSI_playerresetoutputs((PlayerOutputState_t *)p);
     for (i = 0; i < p->mNumInputs; i++) {
         if (input->mValue != input->mLast) {
             playerinterfacefn[input->mType](voice, input->mValue);
@@ -1346,7 +1349,7 @@ int SNDAEMSI_updateplayer(PlayerState_t *p)
         if (mode == 0) {
             if (p->mType >= 0) {
                 SNDAEMSplayerstopfn[p->mType](p);
-                SNDAEMSI_playerresetoutputs((PlayerState_80268774 *)p);
+                SNDAEMSI_playerresetoutputs((PlayerOutputState_t *)p);
             }
         } else if (mode == 1) {
             if (p->mType >= 0) {
@@ -1361,7 +1364,7 @@ int SNDAEMSI_updateplayer(PlayerState_t *p)
                 p->mType = p->mpSamples->mSamples[index].mType;
                 p->mHandle = SNDAEMSplayerplayfn[p->mType](p, &p->mpSamples->mSamples[index]);
                 if (p->mHandle.mHandle < 0)
-                    SNDAEMSI_playerresetoutputs((PlayerState_80268774 *)p);
+                    SNDAEMSI_playerresetoutputs((PlayerOutputState_t *)p);
             }
         } else {
             if (p->mType >= 0)
@@ -1769,10 +1772,13 @@ void SNDAEMSI_resolvemodulebank(AemsModuleBank_t *bank, AemsFixupHeader_t *fixup
     }
     for (i = 0; i < fixups->mCount; i++) {
         unsigned short *id = (unsigned short *)((char *)bank + fixups->mOffsets[i]);
-        unsigned short *fn = (unsigned short *)&sndaemsfuncs[(id[0] << 16) | id[2]];
+        // FAKEMATCH: the function table is read through a byte pointer and a byte offset (index * 4) for the
+        // target's add operand order; same values as sndaemsfuncs[index]
+        int k = ((id[0] << 16) | id[2]) * 4;
+        unsigned char *tbl = (unsigned char *)sndaemsfuncs;
 
-        id[0] = fn[0];
-        id[2] = fn[1];
+        id[0] = *(unsigned short *)(tbl + k);
+        id[2] = *(unsigned short *)(tbl + k + 2);
     }
     // FAKEMATCH: the fixup base through the bank-relative offset of the fixups, for the target's subf/add pair
     offset = (unsigned char *)fixups - (unsigned char *)bank;

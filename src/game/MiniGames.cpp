@@ -51,12 +51,12 @@ struct PlaybookTeamView {
     int mUnknown40;
 };
 
-struct Stats_8005C844 {
+struct MiniGame2MinuteTeamStats_t {
     PlyrInfo_t *mpPlayers[3];
     int mValues[4];
 };
 
-struct Stats_8005CAE4 {
+struct MiniGame4On4TeamStats_t {
     PlyrInfo_t *mpPlayers[4];
     int mValues[4];
 };
@@ -112,7 +112,7 @@ struct JumpBallScoreTable_t {
     unsigned char mUnknown126;
 };
 
-struct Score_801531C4 {
+struct MiniGameOpenFieldScore_t {
     int mUnknown0[2];
     int mUnknown8;
     unsigned int mUnknown12;
@@ -710,7 +710,7 @@ struct MiniGameOpenFieldData {
     MiniGameOpenFieldPostPlayC mUnknown40;
     MiniGameOpenFieldRulesC mUnknown44;
     MiniGameOpenFieldGameEndC mUnknown48;
-    Score_801531C4 *mpUnknown52;
+    MiniGameOpenFieldScore_t *mpUnknown52;
 };
 
 class MiniGameQuickStrikePreGameC : public PreGamePhase {
@@ -2264,7 +2264,7 @@ void MiniGame2MinuteC::AutoFillDepthChart(int value, int *pList, int *pIds, unsi
 
 extern "C" {
 
-void MiniGame2MinuteGetTeamStats(MiniGame2MinuteC *p, int team, Stats_8005C844 *pStats)
+void MiniGame2MinuteGetTeamStats(MiniGame2MinuteC *p, int team, MiniGame2MinuteTeamStats_t *pStats)
 {
     int value = 0;
     int handle = GameInfoGetTeamId(team);
@@ -2903,30 +2903,35 @@ void MiniGame4On4C::AutoFillDepthChart(int value, int *list, int *ids, unsigned 
 
 extern "C" {
 
-void MiniGame4On4GetTeamStats(MiniGameC *p, int team, Stats_8005CAE4 *pStats)
+void MiniGame4On4GetTeamStats(MiniGameC *p, int team, MiniGame4On4TeamStats_t *pStats)
 {
     int ids[4];
     PlayerCursor cursor;
     int id = 0;
+    int found = 0;
     int handle = GameInfoGetTeamId(team);
     int value = 0;
     PlayerCursorOpenDefault(&cursor, 0);
-    if (DepthChartGetEntry(team, 0, &id)) {
+    found = DepthChartGetEntry(team, 0, &id);
+    if (found) {
         PlayerDbSeekOriginalId(&cursor, id, 0);
         id = PlayerDbGetId(&cursor);
     }
     ids[0] = id;
-    if (DepthChartGetEntry(team, 2, &id)) {
+    found = DepthChartGetEntry(team, 2, &id);
+    if (found) {
         PlayerDbSeekOriginalId(&cursor, id, 0);
         id = PlayerDbGetId(&cursor);
     }
     ids[1] = id;
-    if (DepthChartGetEntry(team, 3, &id)) {
+    found = DepthChartGetEntry(team, 3, &id);
+    if (found) {
         PlayerDbSeekOriginalId(&cursor, id, 0);
         id = PlayerDbGetId(&cursor);
     }
     ids[2] = id;
-    if (DepthChartGetEntry(team, 1, &id)) {
+    found = DepthChartGetEntry(team, 1, &id);
+    if (found) {
         PlayerDbSeekOriginalId(&cursor, id, 0);
         id = PlayerDbGetId(&cursor);
     }
@@ -3174,30 +3179,38 @@ void PlaceSixPlayerFormation(void)
     pPlayer->mMotion.mPos.mX = 0.0f;
     pPlayer->mMotion.mPos.mY = 0.0f;
     int sectorAngle = (int)(sectorWidth * 46603.378f);
-    pPlayer->mUnknown512.mUnknown4 = (first * sectorAngle - sectorAngle / 2) & 0xFFFFFF;
-    pPlayer->mUnknown512.mUnknown0 = 1.0f;
-    pPlayer->mMotion.mFacing = pPlayer->mUnknown512.mUnknown4;
-    pPlayer->mUnknown512.mUnknown8 = pPlayer->mUnknown512.mUnknown4;
+    // FAKEMATCH: never-compiled 1.0f store (deleted by the first jump pass, before cse) only creates the 1.0f
+    // literal-pool entry here, ahead of the 2^31 entry of the unsigned conversion below, as in the target's
+    // .rodata (60.0, 0.0, 46603.378, 1.0, 2^31, 2^52, 8.0); the real store stays last (Xbox 0x13BFB0 order).
+    if (0) {
+        pPlayer->mUnknown512.mUnknown0 = 1.0f;
+    }
+    int angle = (first * sectorAngle + ((unsigned int)(-(sectorWidth / 2) * 46603.378f) & 0xFFFFFF)) & 0xFFFFFF;
+    pPlayer->mMotion.mFacing = angle;
     pPlayer->mUnknown512.mUnknown14 = 1;
+    pPlayer->mUnknown512.mUnknown8 = angle;
+    pPlayer->mUnknown512.mUnknown4 = angle;
+    pPlayer->mUnknown512.mUnknown0 = 1.0f;
 
     for (unsigned char i = 0; i <= 4; i++) {
-        pPlayer = PlyrGet(0, i);
+        PlyrInfo_t *pPlayer = PlyrGet(0, i);
         PlyrStateQueueExitAndClear(0, pPlayer->mpState, pPlayer);
         PlyrClearPendingMsg(pPlayer, 0);
         unsigned int sector = (i + first) % 6;
         unsigned int spread = SyncRandGetRange(0, 2);
-        float degrees = sector * sectorWidth + SyncRandGetRange(0, (unsigned int)sectorWidth);
         float radius = spread + 8.0f;
+        float degrees = sector * sectorWidth + SyncRandGetRange(0, (unsigned int)sectorWidth);
         Vec2FromAngle(&pPlayer->mMotion.mPos.mX, (int)(degrees * 46603.378f), radius);
         pPlayer->mMotion.mPos.mX = pPlayer->mMotion.mPos.mX < -ScrmGetSidelineX() ? -ScrmGetSidelineX() :
             (pPlayer->mMotion.mPos.mX > ScrmGetSidelineX() ? ScrmGetSidelineX() : pPlayer->mMotion.mPos.mX);
         pPlayer->mMotion.mPos.mY = pPlayer->mMotion.mPos.mY < -ScrmGetGoalLineY() ? -ScrmGetGoalLineY() :
             (pPlayer->mMotion.mPos.mY > ScrmGetGoalLineY() ? ScrmGetGoalLineY() : pPlayer->mMotion.mPos.mY);
-        pPlayer->mUnknown512.mUnknown0 = 1.0f;
-        pPlayer->mUnknown512.mUnknown4 = ((int)(degrees * 46603.378f) + 0x800000) & 0xFFFFFF;
-        pPlayer->mMotion.mFacing = pPlayer->mUnknown512.mUnknown4;
-        pPlayer->mUnknown512.mUnknown8 = pPlayer->mUnknown512.mUnknown4;
+        int angle = ((int)(degrees * 46603.378f) + 0x800000) & 0xFFFFFF;
+        pPlayer->mMotion.mFacing = angle;
+        pPlayer->mUnknown512.mUnknown8 = angle;
         pPlayer->mUnknown512.mUnknown14 = 1;
+        pPlayer->mUnknown512.mUnknown4 = angle;
+        pPlayer->mUnknown512.mUnknown0 = 1.0f;
     }
 }
 
@@ -3325,6 +3338,7 @@ void MiniGameCrushCarrierPreGameC::OnEnter(float dt)
         int others[2][7];
         unsigned char team;
         unsigned short i;
+        unsigned short k;
         for (team = 0; team <= 1; team++) {
             QueryCursor cursor;
             cursor.mUnknown0 = 0;
@@ -3333,31 +3347,33 @@ void MiniGameCrushCarrierPreGameC::OnEnter(float dt)
             cursor.mUnknown12 = 0;
             TDbCompilePerformOp(0, "declare \212 cursor for select * from 'YALP' where ('DIGT' = \203) order by 'DIGP'\n",
                                 &cursor, team);
-            for (i = 0; i <= 6; i++) {
+            for (k = 0; k <= 6; k++) {
                 TDbCompilePerformOp(0, "fetch from \212 'DIGP' into \202 and 'DIOP' into \202\n", &cursor,
-                                    &ids[team][i], &others[team][i]);
-                PlyrInfo_t *pPlayer = PlyrGet(team, i);
+                                    &ids[team][k], &others[team][k]);
+                PlyrInfo_t *pPlayer = PlyrGet(team, k);
                 if (!keepIds) {
-                    pPlayer->mUnknown2908 = ids[team][i];
+                    pPlayer->mUnknown2908 = ids[team][k];
                 }
-                pBlock->mUnknown40[team][i] = pPlayer->mUnknown2908;
+                pBlock->mUnknown40[team][k] = pPlayer->mUnknown2908;
             }
             if (cursor.mUnknown0) {
                 TDbSQLDestroyCursor(&cursor);
             }
         }
         if (!keepIds) {
-            {
-                PlyrInfo_t *pFirst = PlyrGet(1, 0);
-                PlyrInfo_t *pSecond = PlyrGet(0, 2);
-                unsigned short id = pFirst->mUnknown2908;
-                pFirst->mUnknown2908 = pSecond->mUnknown2908;
-                pSecond->mUnknown2908 = id;
-            }
-            for (unsigned short i = 1, j = 3; i <= 2; i++, j++) {
-                PlyrInfo_t *pFirst = PlyrGet(1, i);
-                PlyrInfo_t *pSecond = PlyrGet(0, j);
-                unsigned short id = pFirst->mUnknown2908;
+            PlyrInfo_t *pFirst;
+            PlyrInfo_t *pSecond;
+            unsigned short id;
+            unsigned short j;
+            pFirst = PlyrGet(1, 0);
+            pSecond = PlyrGet(0, 2);
+            id = pFirst->mUnknown2908;
+            pFirst->mUnknown2908 = pSecond->mUnknown2908;
+            pSecond->mUnknown2908 = id;
+            for (k = 1, j = 3; k <= 2; k++, j++) {
+                pFirst = PlyrGet(1, k);
+                pSecond = PlyrGet(0, j);
+                id = pFirst->mUnknown2908;
                 pFirst->mUnknown2908 = pSecond->mUnknown2908;
                 pSecond->mUnknown2908 = id;
             }
@@ -4078,7 +4094,8 @@ int MiniGameCrushCarrierC::IsBestPlayerStat(int kind, int team, int index, PlyrI
     int result = 0;
     bool found = false;
     int count = 6;
-    for (unsigned char t = 0; t <= 1; t++) {
+    unsigned char t = 0;
+    for (t = 0; t <= 1; t++) {
         for (unsigned char i = 0; i < (unsigned int)count; i++) {
             PlyrInfo_t *pCandidate = PlyrGet(t, i);
             if (pCandidate->mUnknown9[2] != 0) {
@@ -4110,7 +4127,8 @@ extern "C" {
 int MiniGameCrushCarrierGetUserRank(MiniGameCrushCarrierC *p)
 {
     int result = 0;
-    for (unsigned int i = 0; i <= 5; i++) {
+    unsigned int i = 0;
+    for (i = 0; i <= 5; i++) {
         if (MiniGameCrushCarrierGetData(MiniGameGetCurrent())->mpUnknown34[i].mUnknown8 != 255) {
             result = MiniGameCrushCarrierFindScore(p, PlyrFindById(MiniGameCrushCarrierGetData(MiniGameGetCurrent())->mpUnknown34[i].mUnknown0));
             break;
@@ -4192,15 +4210,19 @@ void MiniGameJumpBallRulesC::AwardWin(int value)
 extern "C" void MiniGameJumpBallEndRound(void *p)
 {
     for (unsigned int i = 0; i <= 3; i++) {
-        JumpBallScoreEntry_t *pEntry = &MiniGameJumpBallGetTable()->mEntries[i];
+        JumpBallScoreTable_t *pTable = MiniGameJumpBallGetTable();
+        // FAKEMATCH: the entry address is built in pEntry in two steps (byte offset, then the table); reusing the
+        // user variable keeps loop.c from strength-reducing i * 20, so the target's per-pass mulli stays
+        JumpBallScoreEntry_t *pEntry = (JumpBallScoreEntry_t *)(i * sizeof(JumpBallScoreEntry_t));
+        pEntry = (JumpBallScoreEntry_t *)((unsigned int)pEntry + (unsigned int)pTable->mEntries);
         unsigned int score = pEntry->mUnknown10 + pEntry->mUnknown8 * 2;
         if (score > pEntry->mUnknown4) {
             pEntry->mUnknown4 = score;
         }
         pEntry->mUnknown14 += pEntry->mUnknown8;
         pEntry->mUnknown16 += pEntry->mUnknown10;
-        pEntry->mUnknown10 = 0;
         pEntry->mUnknown8 = 0;
+        pEntry->mUnknown10 = 0;
     }
     MiniGameJumpBallGetTable()->mUnknown125 = 1;
 }
@@ -4403,6 +4425,7 @@ void MiniGameJumpBallDuringPlayC::OnEnter(float dt)
 void MiniGameJumpBallDuringPlayC::OnUpdate(float dt)
 {
     unsigned char i;
+    Ball_t *pBall;
     for (i = 0; i < BallsGetCount(); i++) {
         if (BallStateGet(BallGet(i), 0) == 4) {
             if (!mUnknown8) {
@@ -4429,12 +4452,12 @@ void MiniGameJumpBallDuringPlayC::OnUpdate(float dt)
     GameEventClear();
     for (unsigned int k = 0; k <= 3; k++) {
         PlyrInfo_t *pPlayer = PlyrGet(1, k);
-        Ball_t *pHeld = BallFindHeldBy(pPlayer);
-        if (pHeld) {
-            i = BallGetIndex(pHeld);
+        pBall = BallFindHeldBy(pPlayer);
+        if (pBall) {
+            i = BallGetIndex(pBall);
             if (!mUnknown5[i]) {
                 mUnknown5[i] = 1;
-                MiniGameJumpBallAddCatch(gMiniGameJumpBall.mpUnknown1C, pPlayer->mUnknown2908, BallGetCurrent() == pHeld);
+                MiniGameJumpBallAddCatch(gMiniGameJumpBall.mpUnknown1C, pPlayer->mUnknown2908, BallGetCurrent() == pBall);
             }
         }
     }
@@ -4442,10 +4465,10 @@ void MiniGameJumpBallDuringPlayC::OnUpdate(float dt)
     float maxX = 1.17549435e-38f;
     Vec3_t pos = {0.0f, 0.0f, 0.0f};
     Vec3_t *pTarget = &MiniGameJumpBallGetTable()->mUnknown80;
-    unsigned char b = 0;
+    i = 0;
     pTarget->mY = minX;
-    for (; b < count; b++) {
-        Ball_t *pBall = BallGet(b);
+    for (; i < count;) {
+        pBall = BallGet(i);
         if (BallIsVisible(pBall)) {
             int prev = BallStateGetPrev(pBall, 0);
             int state = BallStateGet(pBall, 0);
@@ -4463,6 +4486,11 @@ void MiniGameJumpBallDuringPlayC::OnUpdate(float dt)
                 *pTarget = pos;
             }
         }
+        // FAKEMATCH: (holdout draft) one run-once do-while(0) around the increment raises its loop-depth weight in
+        // global-alloc (compiled-out assert shape); the draft keeps it, the linked bytes are the original
+        do {
+            i++;
+        } while (0);
     }
     if (!noneFree) {
         pTarget->mX = (maxX - minX) * 0.5f + minX;
@@ -5085,9 +5113,21 @@ void MiniGameJumpBallC::UpdateRecords()
                     &cursor, &score, &key);
         cursor.mUnknown4 = 0;
         TDbCompilePerformOp(0, "fetch from \212\n", &cursor);
+        // FAKEMATCH: never-read clamp of a copy of score after the fetch (no code is left for it); it keeps score read here, so
+        // sched1 issues the cursor -1 store after the declare call argument copies as in the target.
+        {
+            unsigned int t = score;
+            if (t > 9)
+                t = 9;
+        }
         if (cursor.mUnknown0) {
+            // FAKEMATCH: compiled-out assert; with the one below it ends the cse path into this
+            // block, so the zero, &cursor and &info are set once ahead of the tests and loop.c hoists them
+            do { } while (0);
             TDbSQLDestroyCursor(&cursor);
         }
+        // FAKEMATCH: compiled-out assert (see above)
+        do { } while (0);
         MiniGameSlotInfo_t info;
         MiniGameJumpBallGetEntryInfo(this, i, &info);
         if (score < (unsigned int)info.mUnknown8) {
@@ -5442,7 +5482,7 @@ int MiniGameOpenFieldRulesC::GetWinner()
 
 int MiniGameOpenFieldRulesC::IsNearWin(int team)
 {
-    Score_801531C4 *pScore = MiniGameOpenFieldGetData(MiniGameGetCurrent())->mpUnknown52;
+    MiniGameOpenFieldScore_t *pScore = MiniGameOpenFieldGetData(MiniGameGetCurrent())->mpUnknown52;
     int other = !team;
     unsigned int score = pScore->mUnknown24[team];
     unsigned int otherScore = pScore->mUnknown24[other];
@@ -5456,7 +5496,7 @@ int MiniGameOpenFieldRulesC::IsNearWin(int team)
 
 int MiniGameOpenFieldRulesC::IsOpponentNearWin(int team)
 {
-    Score_801531C4 *pScore = MiniGameOpenFieldGetData(MiniGameGetCurrent())->mpUnknown52;
+    MiniGameOpenFieldScore_t *pScore = MiniGameOpenFieldGetData(MiniGameGetCurrent())->mpUnknown52;
     int other = !team;
     unsigned int score = pScore->mUnknown24[team];
     unsigned int otherScore = pScore->mUnknown24[other];
@@ -5539,7 +5579,7 @@ void MiniGameOpenFieldRulesC::ResetPlaySpot()
         } else {
             pRules->mpUnknown52->mUnknown28[ScrmGetSnapDefense()]++;
         }
-        Score_801531C4 *pScore = pRules->mpUnknown52;
+        MiniGameOpenFieldScore_t *pScore = pRules->mpUnknown52;
         if (pScore->mUnknown20[0] >= pScore->mUnknown16 && pScore->mUnknown20[1] >= pScore->mUnknown16) {
             if (pScore->mUnknown24[0] > pScore->mUnknown24[1]) {
                 pScore->mUnknown32 = 0;
@@ -5852,17 +5892,17 @@ void MiniGameOpenFieldC::Start()
 {
     void *pHandle = 0;
     int allocate = IsTutorial() == 0;
-    Score_801531C4 *pScore;
+    MiniGameOpenFieldScore_t *pScore;
 
     mpUnknown1C = new (0) MiniGameOpenFieldData;
     if (allocate) {
-        pHandle = SyncStateRegister(0, (void **)&mpUnknown1C->mpUnknown52, sizeof(Score_801531C4), 0, 0x4D474F46);
-        pScore = (Score_801531C4 *)SyncStateGetData(pHandle);
+        pHandle = SyncStateRegister(0, (void **)&mpUnknown1C->mpUnknown52, sizeof(MiniGameOpenFieldScore_t), 0, 0x4D474F46);
+        pScore = (MiniGameOpenFieldScore_t *)SyncStateGetData(pHandle);
     } else {
-        mpUnknown1C->mpUnknown52 = (Score_801531C4 *)MemAllocMem(sizeof(Score_801531C4), 0, 0);
+        mpUnknown1C->mpUnknown52 = (MiniGameOpenFieldScore_t *)MemAllocMem(sizeof(MiniGameOpenFieldScore_t), 0, 0);
         pScore = mpUnknown1C->mpUnknown52;
     }
-    memset(pScore, 0, sizeof(Score_801531C4));
+    memset(pScore, 0, sizeof(MiniGameOpenFieldScore_t));
     pScore->mUnknown8 = 3;
     pScore->mUnknown0[0] = 3;
     pScore->mUnknown0[1] = 3;

@@ -95,14 +95,15 @@ static int _Spch_AddEvent(int id, int numArgs, ...)
     va_list args;
     unsigned int argv[36];
     int result;
-    int i;
+    int i = 0;
+    unsigned int group = (unsigned int)id >> 16;
 
     result = 0;
     va_start(args, numArgs);
     for (i = 0; i < 36; i++) {
         argv[i] = (i < numArgs) ? va_arg(args, unsigned int) : 0;
     }
-    if (_Spch_pPassFunction((unsigned int)id >> 16)) {
+    if (_Spch_pPassFunction(group)) {
         result = SPCH_AddEventV(id, numArgs, argv[0], argv[1], argv[2], argv[3], argv[4], argv[5], argv[6],
                              argv[7], argv[8], argv[9], argv[10], argv[11], argv[12], argv[13], argv[14],
                              argv[15], argv[16], argv[17], argv[18], argv[19], argv[20], argv[21], argv[22],

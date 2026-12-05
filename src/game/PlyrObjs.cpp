@@ -16,12 +16,8 @@
 #include "game/PlayerLook.h"
 #include "game/Vec3Magnitude.h"
 #include "game/Vec2Add.h"
+#include "game/LevelData.h"
 #include <math.h>
-struct Region_8003BDF0 {
-  unsigned char mUnknown0[128];
-  unsigned int mUnknown128;
-  unsigned char (*mUnknown132)[48];
-};
 static void *_PlyrObjs_pHandleA = 0;
 static void *_PlyrObjs_pHandleB = 0;
 static void *_PlyrObjs_pHandleC = 0;
@@ -53,13 +49,12 @@ float Vec2DotProduct(void *, void *);
 int Vec3GetAngle(void *, void *);
 void MathSinCos(int, float *, float *);
 float MathTan(int);
-Region_8003BDF0 *LevelGetData();
 int LevelFindArea(float *);
 void LevelGetQuadBase(void *, void *, void *);
 float LevelGetQuadHeight(void *);
 void PlyrObjsClipShadowToLevel(PlyrObj_t *, Point2_t *, int);
 void PlyrObjsClipShadowQuad(PlyrObj_t *, float *, Point2_t *, Point2_t *,
-                 Point2_t *, int, float);
+                 Point2_t *, float, int);
 int PlyrObjsIntersectLines(Point2_t *, Point2_t *, Point2_t *,
                 Point2_t *, float *, float *);
 void PlyrObjsShadowGetUV(void *, Point2_t *, float *);
@@ -200,9 +195,12 @@ void PlyrObjsBuildShadow(PlyrObj_t *object, float *color, Point2_t *axis,
   if (!(length >= 0.4f)) {
     if (!(length <= 0.2f)) {
       Vec3Scale(delta, delta, 1.0f / length);
-      float t = (length - 0.2f) * 5.0f;
-      float f = width + t * -width + t * 0.4f;
-      float b = width + t * (0.85f - width);
+      // FAKEMATCH: reused locals; length holds the blend factor and b first holds the partial forward width, so both
+      // are set twice (global pseudos): the factor keeps length's f31 and the forward width is not tied to the partial.
+      length = (length - 0.2f) * 5.0f;
+      float b = width + length * -width;
+      float f = b + length * 0.4f;
+      b = width + length * (0.85f - width);
       forward.mX = delta[0] * f;
       forward.mY = delta[1] * f;
       backward.mX = -delta[0] * b;
@@ -233,14 +231,14 @@ void PlyrObjsBuildShadow(PlyrObj_t *object, float *color, Point2_t *axis,
   object->mUnknown4256.mColor[1] = color[1];
   object->mUnknown4256.mColor[2] = color[2];
   object->mUnknown4256.mColor[3] = color[3];
-  object->mUnknown4256.mPoints[0][0] = center[0] - direction.mX + forward.mX;
-  object->mUnknown4256.mPoints[0][1] = center[1] - direction.mY + forward.mY;
-  object->mUnknown4256.mPoints[1][0] = center[0] + direction.mX + forward.mX;
-  object->mUnknown4256.mPoints[1][1] = center[1] + direction.mY + forward.mY;
-  object->mUnknown4256.mPoints[2][0] = center[0] + direction.mX + backward.mX;
-  object->mUnknown4256.mPoints[2][1] = center[1] + direction.mY + backward.mY;
-  object->mUnknown4256.mPoints[3][0] = center[0] - direction.mX + backward.mX;
-  object->mUnknown4256.mPoints[3][1] = center[1] - direction.mY + backward.mY;
+  object->mUnknown4256.mPoints[0].mX = center[0] - direction.mX + forward.mX;
+  object->mUnknown4256.mPoints[0].mY = center[1] - direction.mY + forward.mY;
+  object->mUnknown4256.mPoints[1].mX = center[0] + direction.mX + forward.mX;
+  object->mUnknown4256.mPoints[1].mY = center[1] + direction.mY + forward.mY;
+  object->mUnknown4256.mPoints[2].mX = center[0] + direction.mX + backward.mX;
+  object->mUnknown4256.mPoints[2].mY = center[1] + direction.mY + backward.mY;
+  object->mUnknown4256.mPoints[3].mX = center[0] - direction.mX + backward.mX;
+  object->mUnknown4256.mPoints[3].mY = center[1] - direction.mY + backward.mY;
   if (LevelGetData()) {
     unsigned int value =
         object->mUnknown4968 * _PlyrObjs_uTeamSize + object->mUnknown4969;
@@ -252,7 +250,7 @@ void PlyrObjsBuildShadow(PlyrObj_t *object, float *color, Point2_t *axis,
   }
 }
 void PlyrObjsClipShadowToLevel(PlyrObj_t *object, Point2_t *axis, int angle) {
-  Region_8003BDF0 *regions = LevelGetData();
+  LevelData_t *regions = LevelGetData();
   if (!regions)
     return;
   float first[4], center[4];
@@ -264,22 +262,26 @@ void PlyrObjsClipShadowToLevel(PlyrObj_t *object, Point2_t *axis, int angle) {
   first[2] = (first[2] + center[2]) * 0.5f;
   float radius = fabsf(1.0f / MathTan(angle)) * first[2];
   PlyrShadow_t *p = &object->mUnknown4256;
-  radius += Vec2Distance(p->mPoints[0], p->mPoints[2]);
+  radius += Vec2Distance(&p->mPoints[0], &p->mPoints[2]);
   for (unsigned char i = 0; i < regions->mUnknown128; ++i) {
     Point2_t a, b, mid;
-    LevelGetQuadBase(regions->mUnknown132[i], &a, &b);
-    float scale = LevelGetQuadHeight(regions->mUnknown132[i]);
+    LevelGetQuadBase(&((LevelQuad_t *)regions->mUnknown132)[i], &a, &b);
+    float scale = LevelGetQuadHeight(&((LevelQuad_t *)regions->mUnknown132)[i]);
     mid.mX = (a.mX + b.mX) * 0.5f;
     mid.mY = (a.mY + b.mY) * 0.5f;
     float extent = Vec2Distance(&mid, &a);
     if (!(Vec2Distance(&mid, center) >= radius + extent))
-      PlyrObjsClipShadowQuad(object, center, axis, &a, &b, angle, scale);
+      PlyrObjsClipShadowQuad(object, center, axis, &a, &b, scale, angle);
   }
 }
+/* Component copies; the arguments are evaluated once per component. */
+#define PLYROBJS_COPY2(d, s) ((d)->mX = (s)->mX, (d)->mY = (s)->mY)
+#define PLYROBJS_COPY3(d, s) ((d)->mX = (s)->mX, (d)->mY = (s)->mY, (d)->mZ = (s)->mZ)
+
 void PlyrObjsClipShadowQuad(PlyrObj_t *object, float *center, Point2_t *axis,
-                 Point2_t *a, Point2_t *b, int angle, float scale) {
+                 Point2_t *a, Point2_t *b, float scale, int angle) {
   float position[3];
-  float points[3][3];
+  Vec3_t points[3];
   Point2_t pairs[3];
   float parameters[3];
   Point2_t original, shifted;
@@ -296,14 +298,14 @@ void PlyrObjsClipShadowQuad(PlyrObj_t *object, float *center, Point2_t *axis,
   Vec2Sub(&shifted, &original, axis);
   if (PlyrObjsIntersectLines(&original, &shifted, a, b, &t, &u) && t > 0.0f)
     return;
-  unsigned char i = 0;
+  unsigned char i;
   float height = MathTan(angle);
   PlyrShadow_t *p = &object->mUnknown4256;
   scale *= 0.7142857313156128f;
   float shift = scale / height;
-  int accepted = 0;
   PlyrShadowClip_t *out = &p->mRecords[p->mUnknown672];
   out->mCount = 0;
+  int accepted = 0;
   shiftedA.mX = a->mX;
   shiftedA.mY = a->mY;
   shiftedB.mX = b->mX;
@@ -311,9 +313,9 @@ void PlyrObjsClipShadowQuad(PlyrObj_t *object, float *center, Point2_t *axis,
   Vec2ScaleAcc(&shiftedA, axis, shift);
   Vec2ScaleAcc(&shiftedB, axis, shift);
   float minimum = 1000000.0f, maximum = -1000000.0f;
-  for (; i < 4; ++i) {
-    if (PlyrObjsIntersectLines(&shiftedA, &shiftedB, (Point2_t *)p->mPoints[i],
-                    (Point2_t *)p->mPoints[(i + 1) % 4], &t, &u) &&
+  for (i = 0; i < 4; ++i) {
+    if (PlyrObjsIntersectLines(&shiftedA, &shiftedB, (Point2_t *)&p->mPoints[i],
+                    (Point2_t *)&p->mPoints[(i + 1) % 4], &t, &u) &&
         !(u <= 0.0f) && !(u >= 1.0f)) {
       if (!(t >= minimum))
         minimum = t;
@@ -330,67 +332,64 @@ void PlyrObjsClipShadowQuad(PlyrObj_t *object, float *center, Point2_t *axis,
   endB.mX = shiftedB.mX;
   endB.mY = shiftedB.mY;
   for (i = 0; i < 4; ++i) {
-    original.mX = p->mPoints[i][0];
-    original.mY = p->mPoints[i][1];
-    shifted.mX = p->mPoints[i][0];
-    shifted.mY = p->mPoints[i][1];
+    PLYROBJS_COPY2(&original, &p->mPoints[i]);
+    PLYROBJS_COPY2(&shifted, &p->mPoints[i]);
     Vec2ScaleAcc(&shifted, axis, -scale / height);
     unsigned char count = 0;
     if (PlyrObjsIntersectLines(&original, &shifted, a, b, &t, &u) && !(t >= 1.0f) &&
         !(u <= 0.0f) && !(u >= 1.0f)) {
       if (!(t <= 0.0f))
         accepted = 1;
-      out->mPoints[out->mCount][0] = p->mPoints[i][0];
-      out->mPoints[out->mCount][1] = p->mPoints[i][1];
-      out->mPoints[out->mCount][2] = p->mPoints[i][2];
-      out->mPairs[out->mCount].mX = p->mPairs[i].mX;
-      out->mPairs[out->mCount].mY = p->mPairs[i].mY;
+      PLYROBJS_COPY3(&out->mPoints[out->mCount], &p->mPoints[i]);
+      PLYROBJS_COPY2(&out->mPairs[out->mCount], &p->mPairs[i]);
       ++out->mCount;
     }
-    if (PlyrObjsIntersectLines((Point2_t *)p->mPoints[i],
-                    (Point2_t *)p->mPoints[(i + 1) % 4], &shiftedA, &shiftedB,
+    if (PlyrObjsIntersectLines((Point2_t *)&p->mPoints[i],
+                    (Point2_t *)&p->mPoints[(i + 1) % 4], &shiftedA, &shiftedB,
                     &t, &u) &&
         !(t <= 0.0f) && !(t >= 1.0f) && !(u <= 0.0f) && !(u >= 1.0f)) {
       accepted = 1;
-      Vec3Lerp(points[count], p->mPoints[(i + 1) % 4], p->mPoints[i], t);
+      Vec3Lerp(&points[count], &p->mPoints[(i + 1) % 4], &p->mPoints[i], t);
       Vec2Lerp(&pairs[count], &p->mPairs[(i + 1) % 4], &p->mPairs[i], t);
       parameters[count] = t;
       count = 1;
     }
-    if (PlyrObjsIntersectLines((Point2_t *)p->mPoints[i],
-                    (Point2_t *)p->mPoints[(i + 1) % 4], &startA, &endA,
+    if (PlyrObjsIntersectLines((Point2_t *)&p->mPoints[i],
+                    (Point2_t *)&p->mPoints[(i + 1) % 4], &startA, &endA,
                     &t, &u) &&
         !(t <= 0.0f) && !(t >= 1.0f)) {
       if (!(u <= 0.0f))
         accepted = 1;
-      if (u < 1.0f) {
-        Vec3Lerp(points[count], p->mPoints[(i + 1) % 4], p->mPoints[i], t);
+      if (!(u < 1.0f)) {
+        if (!(minimum > 0.0f)) {
+          PLYROBJS_COPY2(&points[count], &shiftedA);
+          PlyrObjsShadowGetUV(p, &shiftedA, (float *)&pairs[count]);
+          parameters[count] = t;
+          ++count;
+        }
+      } else {
+        Vec3Lerp(&points[count], &p->mPoints[(i + 1) % 4], &p->mPoints[i], t);
         Vec2Lerp(&pairs[count], &p->mPairs[(i + 1) % 4], &p->mPairs[i], t);
-        parameters[count] = t;
-        ++count;
-      } else if (!(minimum > 0.0f)) {
-        points[count][0] = shiftedA.mX;
-        points[count][1] = shiftedA.mY;
-        PlyrObjsShadowGetUV(p, &shiftedA, (float *)&pairs[count]);
         parameters[count] = t;
         ++count;
       }
     }
-    if (PlyrObjsIntersectLines((Point2_t *)p->mPoints[i],
-                    (Point2_t *)p->mPoints[(i + 1) % 4], &startB, &endB,
+    if (PlyrObjsIntersectLines((Point2_t *)&p->mPoints[i],
+                    (Point2_t *)&p->mPoints[(i + 1) % 4], &startB, &endB,
                     &t, &u) &&
         !(t <= 0.0f) && !(t >= 1.0f)) {
       if (!(u <= 0.0f))
         accepted = 1;
-      if (u < 1.0f) {
-        Vec3Lerp(points[count], p->mPoints[(i + 1) % 4], p->mPoints[i], t);
+      if (!(u < 1.0f)) {
+        if (!(maximum < 1.0f)) {
+          PLYROBJS_COPY2(&points[count], &shiftedB);
+          PlyrObjsShadowGetUV(p, &shiftedB, (float *)&pairs[count]);
+          parameters[count] = t;
+          ++count;
+        }
+      } else {
+        Vec3Lerp(&points[count], &p->mPoints[(i + 1) % 4], &p->mPoints[i], t);
         Vec2Lerp(&pairs[count], &p->mPairs[(i + 1) % 4], &p->mPairs[i], t);
-        parameters[count] = t;
-        ++count;
-      } else if (!(maximum < 1.0f)) {
-        points[count][0] = shiftedB.mX;
-        points[count][1] = shiftedB.mY;
-        PlyrObjsShadowGetUV(p, &shiftedB, (float *)&pairs[count]);
         parameters[count] = t;
         ++count;
       }
@@ -403,11 +402,8 @@ void PlyrObjsClipShadowQuad(PlyrObj_t *object, float *center, Point2_t *axis,
           least = parameters[k];
           index = k;
         }
-      out->mPoints[out->mCount][0] = points[index][0];
-      out->mPoints[out->mCount][1] = points[index][1];
-      out->mPoints[out->mCount][2] = points[index][2];
-      out->mPairs[out->mCount].mX = pairs[index].mX;
-      out->mPairs[out->mCount].mY = pairs[index].mY;
+      PLYROBJS_COPY3(&out->mPoints[out->mCount], &points[index]);
+      PLYROBJS_COPY2(&out->mPairs[out->mCount], &pairs[index]);
       parameters[index] = 1000000.0f;
       ++out->mCount;
     }
@@ -415,12 +411,11 @@ void PlyrObjsClipShadowQuad(PlyrObj_t *object, float *center, Point2_t *axis,
   if (!accepted)
     return;
   for (i = 0; i < out->mCount; ++i) {
-    original.mX = out->mPoints[i][0];
-    original.mY = out->mPoints[i][1];
-    Vec2Sub(&shifted, out->mPoints[i], axis);
+    PLYROBJS_COPY2(&original, &out->mPoints[i]);
+    Vec2Sub(&shifted, &out->mPoints[i], axis);
     if (PlyrObjsIntersectLines(&original, &shifted, a, b, &t, &u)) {
-      Vec2Lerp(out->mPoints[i], &shifted, &original, t);
-      out->mPoints[i][2] = t * height * 1.4f;
+      Vec2Lerp(&out->mPoints[i], &shifted, &original, t);
+      out->mPoints[i].mZ = t * height * 1.4f;
     }
   }
   ++p->mUnknown672;
@@ -821,10 +816,10 @@ int PlyrObjsCreatePlayers(int owner, int mode) {
         player->mUnknown4256.mPairs[2].mY = 1.0f;
         player->mUnknown4256.mPairs[3].mX = 0.0f;
         player->mUnknown4256.mPairs[3].mY = 1.0f;
-        player->mUnknown4256.mPoints[0][2] = 0.0f;
-        player->mUnknown4256.mPoints[1][2] = 0.0f;
-        player->mUnknown4256.mPoints[2][2] = 0.0f;
-        player->mUnknown4256.mPoints[3][2] = 0.0f;
+        player->mUnknown4256.mPoints[0].mZ = 0.0f;
+        player->mUnknown4256.mPoints[1].mZ = 0.0f;
+        player->mUnknown4256.mPoints[2].mZ = 0.0f;
+        player->mUnknown4256.mPoints[3].mZ = 0.0f;
         player->mUnknown4256.mUnknown672 = 0;
       }
       PlayerLookApply(i);

@@ -875,7 +875,12 @@ char *add_separators(char *dst, char *start, char *end, int *pLen)
     while (p <= end && state != 2) {
         switch (*p) {
         case '.':
-            dot = p;
+            // FAKEMATCH: holdout draft only: two do-while(0) levels raise the global-alloc weight of dot (dot r8, count r12 as in the target)
+            do {
+                do {
+                    dot = p;
+                } while (0);
+            } while (0);
             if (state == 0)
                 state = 1;
             break;

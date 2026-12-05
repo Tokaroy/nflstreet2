@@ -7,10 +7,13 @@ AnimTranInfo_t *_AnimTranGetBestTransition(AnimStateTransList_t *pTable, AnimHea
                                  unsigned short fromAnim, unsigned short fromFileNum, unsigned short fromReadPos,
                                  unsigned short state, unsigned short toAnim, unsigned short toFileNum);
 
+/* The transition list _AnimTranGetStateTransitions fills (COMMON; the units.json storage map places it). */
+AnimStateTransList_t AnimTran_TransListArray;
+
 int _AnimTranGetStateTransitions(unsigned short type, unsigned short key)
 {
-    AnimFileGetTransList(type, key, &lbl_803D4F50);
-    return lbl_803D4F50.mCount;
+    AnimFileGetTransList(type, key, &AnimTran_TransListArray);
+    return AnimTran_TransListArray.mCount;
 }
 
 unsigned int _AnimTranFindBestChannel(AnimStInfo_t *p, AnimHeader_t *pObject, AnimChannel_t *pRecords, unsigned short key)
@@ -62,7 +65,8 @@ static inline int _AnimTranPlayTransitionAnim(AnimStInfo_t *p, int i, AnimHeader
         AnimWgtSetLinear(&p->mUnknown4[i].mUnknown4C, -1.0f, 0.0f, fade);
         AnimWgtSetLinearInAndOut(&p->mUnknown4[i + 1].mUnknown4C, fade, hold, -1.0f, 1.0f);
         AnimWgtSetLinear(&p->mUnknown4[i + 2].mUnknown4C, 0.0f, p->mUnknown4[i + 2].mUnknown4C.mUnknown4, fade);
-        duration = (float)hold + (float)fade;
+        duration = (float)hold;
+        duration += (float)fade;
         AnimStSetStateDelay(p, key, duration);
         AnimChanSetDelayByState(pObject, pRecords, key, duration);
         result = 0;
@@ -75,7 +79,7 @@ static inline int _AnimTranPlayTransitionAnim(AnimStInfo_t *p, int i, AnimHeader
 void _AnimTranDoTransition(AnimStInfo_t *p, AnimHeader_t *pObject, AnimChannel_t *pRecords, unsigned short key,
                  unsigned short previous, int state, void *pOwner)
 {
-    AnimStateTransList_t *pTable = &lbl_803D4F50;
+    AnimStateTransList_t *pTable = &AnimTran_TransListArray;
     int fallback = 1;
     int i;
 
@@ -171,7 +175,15 @@ AnimTranInfo_t *_AnimTranGetBestTransition(AnimStateTransList_t *pTable, AnimHea
                 pGroup->mEntries[j].mUnknown2 == toAnim && pGroup->mEntries[j].mUnknown4 == fromAnim &&
                 (fromAnim == 0xFFFF ||
                  (fromReadPos >= pGroup->mEntries[j].mUnknown6 && fromReadPos <= pGroup->mEntries[j].mUnknown8))) {
-                pResult = pGroup->mEntries[j].mpUnknownC;
+                // FAKEMATCH: the store nested in three empty do { } while (0) loops only raises pResult's loop-weighted
+                // reference count (5 -> 8) so global allocation ranks it above pTable and gives it r3 (the return register).
+                do {
+                    do {
+                        do {
+                            pResult = pGroup->mEntries[j].mpUnknownC;
+                        } while (0);
+                    } while (0);
+                } while (0);
             }
         }
     }

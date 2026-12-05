@@ -469,9 +469,16 @@ void CamPlayProcess(GameCamera_t *camera)
                 float ballY = velocity.mY;
                 if (ballY > height) {
                     ballY -= height;
-                    ballY *= 0.5f;
+                    // FAKEMATCH: the 0.5 and 0.0 constants are held in locals around an empty do { } while (0) (a compiled-out
+                    // assert); its loop note makes the first 0.0 insn a sched1 barrier, so the 0.5 load follows the subtraction
+                    // and the 0.0 address high is allocated first (r9), as in the target.
+                    float half = 0.5f;
+                    do {
+                    } while (0);
+                    float zero = 0.0f;
+                    ballY *= half;
                     float cameraY = point.mY;
-                    if (!(ballY < 0.0f)) {
+                    if (!(ballY < zero)) {
                         if (ballY > 10.0f)
                             ballY = 10.0f;
                         cameraY -= ballY;

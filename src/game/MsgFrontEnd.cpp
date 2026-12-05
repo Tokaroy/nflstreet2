@@ -1883,15 +1883,17 @@ static inline void GetRow(int team, int list, int row, int *pOut)
 
         pOut[0] = id;
         pOut[1] = -1;
-        for (i = 0; i < _MsgTeamSelect_aiRosterCount[team]; i++) {
+        // FAKEMATCH: the count read spelled as pointer arithmetic; it only makes the indexed load take the
+        // table base first (lwzx rD,base,index) as in the target, the value is the same element
+        for (i = 0; i < *(_MsgTeamSelect_aiRosterCount + team); i++) {
             if (_MsgTeamSelect_aRoster[list].mEntries[i].mId == id && _MsgTeamSelect_aRoster[list].mEntries[i].mSlot >= 0) {
                 pOut[1] = _MsgTeamSelect_aRoster[list].mEntries[i].mSlot;
                 break;
             }
         }
     } else {
-        pOut[1] = row;
         pOut[0] = row;
+        pOut[1] = row;
     }
 }
 
@@ -1939,14 +1941,22 @@ void MsgTeamSelectFillRoster(unsigned char team)
     }
 }
 
-void MsgTeamSelectGetVisibleRows(int team, int *pRow0, int *pRow1, int *pRow2, int *pCursor)
+/* The roster list of a team: 0 for team 0, else 1. */
+static inline int _MsgTeamSelectList(int team)
 {
     int list = 1;
-    int row;
 
     if (team == 0) {
         list = 0;
     }
+    return list;
+}
+
+void MsgTeamSelectGetVisibleRows(int team, int *pRow0, int *pRow1, int *pRow2, int *pCursor)
+{
+    int list = _MsgTeamSelectList(team);
+    int row;
+
     row = _MsgTeamSelect_aScroll[list].mTop;
     GetRow(team, list, row, pRow0);
     row = NextRow(list, row);
@@ -1958,12 +1968,9 @@ void MsgTeamSelectGetVisibleRows(int team, int *pRow0, int *pRow1, int *pRow2, i
 
 void MsgTeamSelectScroll(int team, int unused, int delta, int *pOut)
 {
-    int list = 1;
+    int list = _MsgTeamSelectList(team);
     int row;
 
-    if (team == 0) {
-        list = 0;
-    }
     row = _MsgTeamSelect_aScroll[list].mTop + _MsgTeamSelect_aScroll[list].mRow;
     if (row < _MsgTeamSelect_aiRosterCount[list]) {
         row += delta;
@@ -1986,7 +1993,24 @@ void MsgTeamSelectScroll(int team, int unused, int delta, int *pOut)
     } else {
         _MsgTeamSelect_aScroll[list].mRow += delta;
     }
-    GetRow(team, list, row, pOut);
+    if (row != -1) {
+        DbCursorSeek((DbCursor *)&_MsgTeamSelect_aPlayerDb[list], row);
+        int id = PlayerDbGetId(&_MsgTeamSelect_aPlayerDb[list]);
+        int i;
+
+        pOut[0] = id;
+        pOut[1] = -1;
+        int count = _MsgTeamSelect_aiRosterCount[team];
+        for (i = 0; i < count; i++) {
+            if (_MsgTeamSelect_aRoster[list].mEntries[i].mId == id && _MsgTeamSelect_aRoster[list].mEntries[i].mSlot >= 0) {
+                pOut[1] = _MsgTeamSelect_aRoster[list].mEntries[i].mSlot;
+                break;
+            }
+        }
+    } else {
+        pOut[0] = row;
+        pOut[1] = row;
+    }
 }
 
 void MsgTeamSelectGetRowInfo(int team, int row, char *pName, int nameLength, char *pRole, int roleLength,

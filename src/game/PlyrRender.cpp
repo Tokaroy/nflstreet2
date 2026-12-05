@@ -1349,7 +1349,7 @@ void PlyrRenderDrawShadows(void)
             b = pShadow->mColor[2] * 255.0f;
             a = pShadow->mColor[3] * 255.0f;
             for (j = 0; j < 4; j++) {
-                GXPosition3f32(pShadow->mPoints[j][0], pShadow->mPoints[j][1], pShadow->mPoints[j][2]);
+                GXPosition3f32(pShadow->mPoints[j].mX, pShadow->mPoints[j].mY, pShadow->mPoints[j].mZ);
                 GXColor4u8(r, g, b, a);
                 GXTexCoord2f32(pShadow->mPairs[j].mX, pShadow->mPairs[j].mY);
             }
@@ -1412,7 +1412,7 @@ void PlyrRenderDrawClippedShadows(void)
             b = pShadow->mColor[2] * 255.0f;
             a = pShadow->mColor[3] * 255.0f;
             for (j = 0; j < pClip->mCount; j++) {
-                GXPosition3f32(pClip->mPoints[j][0], pClip->mPoints[j][1], pClip->mPoints[j][2]);
+                GXPosition3f32(pClip->mPoints[j].mX, pClip->mPoints[j].mY, pClip->mPoints[j].mZ);
                 GXColor4u8(r, g, b, a);
                 GXTexCoord2f32(pClip->mPairs[j].mX, pClip->mPairs[j].mY);
             }

@@ -119,7 +119,7 @@ int SNDDRV_allocateaxvoice(int index)
 
 void SNDDRV_freeaxvoice(int channel, int mode)
 {
-    Channel_803A8D60 *state = &snddrv.m0[channel];
+    SndDrvChannel_t *state = &snddrv.m0[channel];
     AXVPB *vpb = state->m3C;
     CHANPUB *record = &sndgs.m1CC[channel];
 
@@ -379,25 +379,27 @@ int SNDPLATFORM_outputcaps(void)
 {
     u32 base;
 
+    // FAKEMATCH: statement order chosen for sched1 (the store that last uses each constant
+    // register is issued first, the rest in source order); every store and value is unchanged.
     sndgs.m6 = 32;
     sndgs.m0 = 32000;
+    sndgs.mA = 48;
     sndgs.m2 = 32000;
     sndgs.m4 = 1;
-    sndgs.m5 = 4;
-    sndgs.mA = 48;
+    sndgs.m1C.m25 = 1;
     sndgs.mC = 2;
     sndgs.mE = 544;
     sndgs.m10 = 36;
-    sndgs.m1C.mA = 32000;
-    sndgs.m1C.mE = 8;
-    sndgs.m1C.m12 = 48;
-    sndgs.m1C.m21 = 1;
-    sndgs.m1C.m22 = 8;
-    sndgs.m1C.m23 = 2;
-    sndgs.m1C.m25 = 1;
     sndgs.m1C.m28 = 2;
+    sndgs.m1C.mE = 8;
     sndgs.m1C.m2A[0] = 544;
+    sndgs.m5 = 4;
     sndgs.m1C.m2A[1] = 36;
+    sndgs.m1C.m12 = 48;
+    sndgs.m1C.m22 = 8;
+    sndgs.m1C.mA = 32000;
+    sndgs.m1C.m23 = 2;
+    sndgs.m1C.m21 = 1;
     base = ARGetBaseAddress() + 256;
     sndgs.m1C.m38 = base;
     sndgs.m1C.m3C = 0x800000 - base;
@@ -406,7 +408,7 @@ int SNDPLATFORM_outputcaps(void)
 
 int SNDPLATFORM_outputset(void)
 {
-    Params_803A6C40 params = sndgs.m1C;
+    SndParams_t params = sndgs.m1C;
 
     if (sndgs.m168 != 0) {
         sndgs.m1C = sndgs.mCC;
@@ -437,7 +439,7 @@ int SNDPLATFORM_outputset(void)
 
 static inline float _SndClampF(float x, float lo, float hi)
 {
-    return x < lo ? lo : (x <= hi ? x : hi);
+    return x < lo ? lo : (!(x <= hi) ? hi : x);
 }
 
 int SNDPLATFORM_init(int mode)
@@ -492,14 +494,18 @@ int SNDPLATFORM_init(int mode)
         AXSetMode(0);
     }
     for (i = 0; i < 48; i++) {
-        Channel_803A8D60 *channel = &snddrv.m0[i];
+        SndDrvChannel_t *channel = &snddrv.m0[i];
+        // FAKEMATCH: the -1 and 0 held in int locals so the byte and word stores share one
+        // register each, and the m18 store last for sched1; the stored values are unchanged.
+        int none = -1;
+        int zero = 0;
 
-        channel->m24 = 0;
-        channel->m25 = 1;
-        channel->m1F = 0;
-        channel->m18 = -1;
-        channel->m1C = -1;
+        channel->m24 = zero;
+        channel->m1F = zero;
+        channel->m1C = none;
         channel->m3C = 0;
+        channel->m25 = 1;
+        channel->m18 = none;
     }
     for (i = 0; i < sndgs.m1C.m28; i++) {
         if ((sndgs.m1C.m2A[i] & 4) && snddrv.mC048 == 0) {
@@ -541,7 +547,7 @@ void iSNDserve(void)
     AXPBADDR addr;
     int i;
     int j;
-    Channel_803A8D60 *channel;
+    SndDrvChannel_t *channel;
     CHANPUB *record;
 
     for (i = 0; i < sndgs.m1C.m22; i++) {
@@ -647,7 +653,7 @@ int SNDPLATFORM_asyncresolvetimbre(SNDIPATCHHEADER *p, int value, int *base)
 int SNDPLATFORM_playtimbre(SNDIPATCHHEADER *header, int base, int index, int a, int b, int c)
 {
     CHANPUB *record = &sndgs.m1CC[index];
-    Channel_803A8D60 *channel = &snddrv.m0[index];
+    SndDrvChannel_t *channel = &snddrv.m0[index];
     AXPBADDR addr;
     AXPBADPCM adpcm;
     AXPBADPCMLOOP loop;
@@ -828,7 +834,7 @@ int SNDPLATFORM_packetplaycreate(int index, SNDDRVPKTCHAN *stream)
 int SNDPLATFORM_packetplay(int stream, int index, int a, int b, int c, SndPacketFormat_t *info, SndPacketAttr_t *p)
 {
     CHANPUB *record = &sndgs.m1CC[index];
-    Channel_803A8D60 *channel = &snddrv.m0[index];
+    SndDrvChannel_t *channel = &snddrv.m0[index];
     int i;
 
     record->m20 = info->m0;
@@ -901,7 +907,7 @@ int SNDPLATFORM_outputlatency(void)
 void SndHalSetVol(int index)
 {
     CHANPUB *record = &sndgs.m1CC[index];
-    Channel_803A8D60 *channel = &snddrv.m0[index];
+    SndDrvChannel_t *channel = &snddrv.m0[index];
     float volume;
     int count;
     int i;
@@ -934,7 +940,7 @@ void SndHalSetDry(int index)
 void SndHalSetPan(int index)
 {
     CHANPUB *record = &sndgs.m1CC[index];
-    Channel_803A8D60 *channel = &snddrv.m0[index];
+    SndDrvChannel_t *channel = &snddrv.m0[index];
     int i;
 
     if (record->m4E != 0) {
@@ -1039,7 +1045,7 @@ void SNDPLATFORM_highpass(int index, int value)
 int SNDPLATFORM_getcurframe(int index)
 {
     CHANPUB *record = &sndgs.m1CC[index];
-    Channel_803A8D60 *channel = &snddrv.m0[index];
+    SndDrvChannel_t *channel = &snddrv.m0[index];
     AXVPB *vpb;
     u32 position;
 
@@ -1060,7 +1066,7 @@ int SNDPLATFORM_getcurframe(int index)
 int SNDPLATFORM_stop(int index)
 {
     CHANPUB *record = &sndgs.m1CC[index];
-    Channel_803A8D60 *channel = &snddrv.m0[index];
+    SndDrvChannel_t *channel = &snddrv.m0[index];
     int i;
 
     if (record->m24 & 0x200) {

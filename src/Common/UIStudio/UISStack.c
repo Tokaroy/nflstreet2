@@ -130,10 +130,15 @@ Int32 UISStackProcess(UISInfoT *pInfo, Int32 *pFrame, UISRunStateT *pState, UISS
             pControlInfo = (UISControlInfoT *)*--*ppTop;
             pSubControlInfo = (UISControlInfoT *)*--*ppTop;
             if (NumArgs > 4) {
-                if (NumArgs > 5 && (Offset = *--*ppTop) != 0) {
-                    pAcelFnc = _UISPatchFncPC(pInfo, (Uint8 *)pScreen->pData, Offset);
-                } else {
-                    pAcelFnc = NULL;
+                if (NumArgs > 5) {
+                    // FAKEMATCH: dead store (flow deletes it); cse then no longer knows pAcelFnc is NULL here and keeps the else-arm NULL
+                    pAcelFnc = (Uint8 *)pScreen->pData;
+                    Offset = *--*ppTop;
+                    if (Offset != 0) {
+                        pAcelFnc = _UISPatchFncPC(pInfo, (Uint8 *)pScreen->pData, Offset);
+                    } else {
+                        pAcelFnc = NULL;
+                    }
                 }
                 Offset = *--*ppTop;
                 if (Offset != 0) {
@@ -160,7 +165,10 @@ Int32 UISStackProcess(UISInfoT *pInfo, Int32 *pFrame, UISRunStateT *pState, UISS
 
             pControlInfo = (UISControlInfoT *)*--*ppTop;
             MSRate = *--*ppTop;
-            pFnc = _UISPatchFncPC(pInfo, (Uint8 *)pScreen->pData, *--*ppTop);
+            {
+                Int32 Offset = *--*ppTop;
+                pFnc = _UISPatchFncPC(pInfo, (Uint8 *)pScreen->pData, Offset);
+            }
             UISLoadRateFnc(pInfo, pScreen, pControlInfo, *--*ppTop, pFnc, MSRate);
             break;
         }
@@ -290,7 +298,7 @@ Int32 UISStackProcess(UISInfoT *pInfo, Int32 *pFrame, UISRunStateT *pState, UISS
             d = *pState->pCode;
             pState->pCode++;
             Value = (a << 24) | (b << 16) | (c << 8) | d;
-            *pState->pTop = Value;
+            UIS_FLOAT(*pState->pTop) = UIS_FLOAT(Value);
             pState->pTop++;
             break;
         }
@@ -374,7 +382,7 @@ Int32 UISStackProcess(UISInfoT *pInfo, Int32 *pFrame, UISRunStateT *pState, UISS
             Value = *--*ppTop;
             Value2 = *--*ppTop;
             **ppTop = Value || Value2;
-            pState->pTop++;
+            (*ppTop)++;
             break;
         }
         case 33: {
@@ -769,8 +777,8 @@ Int32 UISStackProcess(UISInfoT *pInfo, Int32 *pFrame, UISRunStateT *pState, UISS
                 pState->pStackCurrent = pRef->StackState.pTop;
                 pRef->GroupID = Action.s.GroupID;
                 pRef->ScreenID = Action.s.ScreenID;
-                pRef->pControlState = pControlState;
                 pRef->pScreen = pScreen;
+                pRef->pControlState = pControlState;
                 pInfo->NumScreenRefs++;
                 return 3;
             }
@@ -819,10 +827,11 @@ Int32 UISStackProcess(UISInfoT *pInfo, Int32 *pFrame, UISRunStateT *pState, UISS
             Value += (*ppTop)[(Int16)Offset];
             if (Op == 107) {
                 **ppTop = Value;
+                (*ppTop)++;
             } else {
                 **ppTop = *(Int32 *)Value;
+                (*ppTop)++;
             }
-            (*ppTop)++;
             break;
         }
         case 86: {
@@ -905,6 +914,7 @@ Int32 UISStackProcess(UISInfoT *pInfo, Int32 *pFrame, UISRunStateT *pState, UISS
             Uint32 b;
             Uint32 c;
             Uint32 d;
+            Uint32 Word;
 
             pArray = NULL;
             Element = 0;
@@ -934,23 +944,22 @@ Int32 UISStackProcess(UISInfoT *pInfo, Int32 *pFrame, UISRunStateT *pState, UISS
                 (*ppCode)++;
                 c = **ppCode;
                 (*ppCode)++;
-                Value = (a << 24) | (b << 16) | (c << 8);
                 d = **ppCode;
                 (*ppCode)++;
-                Value |= d;
+                Word = (a << 24) | (b << 16) | (c << 8) | d;
                 c = **ppCode;
                 (*ppCode)++;
                 Offset = c << 8;
                 d = **ppCode;
                 (*ppCode)++;
                 Offset |= d;
-                pArray = (Int32 *)(Value + (*ppTop)[(Int16)Offset]);
+                pArray = (Int32 *)((Int32)Word + (*ppTop)[(Int16)Offset]);
                 break;
             }
             NumDims = pArray[0];
-            for (Dim = 0; Dim < NumDims; Dim++) {
-                Value = pTop[-(Dim + bOnStack) - 1];
-                Size = pArray[Dim + 1];
+            for (Dim = 1; Dim <= NumDims; Dim++) {
+                Value = pTop[-(Dim + bOnStack)];
+                Size = pArray[Dim];
                 if (Value >= Size || Value < 0) {
                     Value = Size - 1;
                 }
@@ -958,7 +967,8 @@ Int32 UISStackProcess(UISInfoT *pInfo, Int32 *pFrame, UISRunStateT *pState, UISS
                 Stride *= Size;
             }
             if (Op >= 108 && Op <= 110) {
-                pTop[-(NumDims + bOnStack)] = (Int32)&pArray[Element + 1 + NumDims];
+                Int32 Index = Element + 1;
+                pTop[-(NumDims + bOnStack)] = (Int32)&pArray[NumDims + Index];
             } else {
                 pTop[-(NumDims + bOnStack)] = pArray[Element + NumDims + 1];
             }
@@ -984,6 +994,7 @@ Int32 UISStackProcess(UISInfoT *pInfo, Int32 *pFrame, UISRunStateT *pState, UISS
             Uint32 b;
             Uint32 c;
             Uint32 d;
+            Uint32 Word;
 
             pArray = NULL;
             Element = 0;
@@ -1009,24 +1020,23 @@ Int32 UISStackProcess(UISInfoT *pInfo, Int32 *pFrame, UISRunStateT *pState, UISS
                 (*ppCode)++;
                 c = **ppCode;
                 (*ppCode)++;
-                Value = (a << 24) | (b << 16) | (c << 8);
                 d = **ppCode;
                 (*ppCode)++;
-                Value |= d;
+                Word = (a << 24) | (b << 16) | (c << 8) | d;
                 c = **ppCode;
                 (*ppCode)++;
                 Offset = c << 8;
                 d = **ppCode;
                 (*ppCode)++;
                 Offset |= d;
-                pArray = (Int32 *)(Value + (*ppTop)[(Int16)Offset]);
+                pArray = (Int32 *)((Int32)Word + (*ppTop)[(Int16)Offset]);
                 break;
             }
             NumDims = pArray[0];
             Consume = bOnStack + 1;
-            for (Dim = 0; Dim < NumDims; Dim++) {
-                Value = pTop[-(Dim + Consume) - 1];
-                Size = pArray[Dim + 1];
+            for (Dim = 1; Dim <= NumDims; Dim++) {
+                Value = pTop[-(Dim + Consume)];
+                Size = pArray[Dim];
                 if (Value >= Size || Value < 0) {
                     Value = Size - 1;
                 }
@@ -1317,7 +1327,10 @@ Int32 UISStackProcess(UISInfoT *pInfo, Int32 *pFrame, UISRunStateT *pState, UISS
                 if (Length != 0 && FindLength != 0 && Length >= FindLength) {
                     Diff = ReplaceLength - FindLength;
                     for (i = 0; i < Length - FindLength + 1; i++) {
-                        bMatch = 1;
+                        // FAKEMATCH: the empty do-while(0) only adds a loop-weighted ref to bMatch (bMatch r4, Diff r29 as in the target)
+                        do {
+                            bMatch = 1;
+                        } while (0);
                         for (j = i; j < i + FindLength; j++) {
                             if (j >= pString->Length ||
                                 pString->pText[j] != pFind->pText[j - i]) {

@@ -64,7 +64,10 @@ void _TDbTblFillColHeader(TDbTable_t *pTable, TDbColumn_t *pFields)
             byteOffset += pTable->mColumns[i].mBitCount;
         } else {
             pTable->mColumns[i].mBitOffset = bitOffset;
-            bitOffset += pTable->mColumns[i].mBitCount;
+            // FAKEMATCH: (holdout draft) do-while(0) only raises the loop-weighted refs of bitOffset; same value
+            do {
+                bitOffset += pTable->mColumns[i].mBitCount;
+            } while (0);
         }
     }
 }

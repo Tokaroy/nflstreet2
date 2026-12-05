@@ -774,8 +774,9 @@ int iSPCH_MakeSampleRequests(VoxEvent_t *event, unsigned char *sentence, SpchEve
         int channel = slot->mValue;
         int count = iSPCHPick_VoxSentence_GetNumPhrases(sentence);
         int i;
+        SpchChosenSample_t *pick;
         for (i = 0; i < count; i++) {
-            SpchChosenSample_t *pick = &gEventChoice[channel].mEntries[i];
+            pick = &gEventChoice[channel].mEntries[i];
             int handle = pick->mHandle;
             if (gVoxBanks[pick->mBankIndex].mUnknown0 != handle) {
                 int index = iSPCH_FindBankIndexFromHandle(handle);
@@ -784,7 +785,7 @@ int iSPCH_MakeSampleRequests(VoxEvent_t *event, unsigned char *sentence, SpchEve
             }
         }
         for (i = 0; i < count; i++) {
-            SpchChosenSample_t *pick = &gEventChoice[channel].mEntries[i];
+            pick = &gEventChoice[channel].mEntries[i];
             int handle = pick->mHandle;
             int sample = pick->mSample;
             VoxBankHdr_t *bank = gVoxBanks[pick->mBankIndex].mUnknown4;

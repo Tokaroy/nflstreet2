@@ -9,8 +9,8 @@ struct Ball_t;
 /* Views of the records returned by AnmsGetScript, AnmsGetScene and
    AnimPlaybackGet. Their original identities and the contents of the opaque
    spans remain unknown. */
-struct Frame_80141210 { unsigned char mUnknown0[0x14]; int mUnknown14; float mUnknown18, mUnknown1C, mUnknown20, mUnknown24; unsigned char mUnknown28[2]; unsigned short mUnknown2A; unsigned char mUnknown2C[4]; float mUnknown30, mUnknown34, mUnknown38, mUnknown3C; };
-struct Frame_800DF7CC;
+struct AnmsSeqFirstPlayer_t { unsigned char mUnknown0[0x14]; int mUnknown14; float mUnknown18, mUnknown1C, mUnknown20, mUnknown24; unsigned char mUnknown28[2]; unsigned short mUnknown2A; unsigned char mUnknown2C[4]; float mUnknown30, mUnknown34, mUnknown38, mUnknown3C; };
+struct AnmsSeqPlayer_t;
 
 /* One of the mUnknown6 48-byte entries at +32 of an AnmsSeqBank_t;
    AnmsPlaceBallObjects looks for the id 'JMA'. */
@@ -30,8 +30,8 @@ struct AnmsSeqBank_t {
     };
     unsigned int mUnknown8;
     unsigned char mUnknownC[12];
-    Frame_80141210 *mUnknown18;
-    Frame_800DF7CC *mpUnknown1C;
+    AnmsSeqFirstPlayer_t *mUnknown18;
+    AnmsSeqPlayer_t *mpUnknown1C;
     AnmsActorProp_t *mpUnknown20;
 };
 
@@ -76,6 +76,25 @@ struct AnmsState_t {
     AnmsBank_t mEntries[6];
     void *mpUnknown7C;
     AnmsSyncData_t mUnknown80;
+};
+
+/* 16-byte records of the .data tables used by AnmsCelebGetScriptId, AnmsBankGetEntryParam,
+   AnmsBankFindEntryParam and AnmsCelebSetEnabled. */
+struct AnmsScript_t {
+    int mUnknown0;
+    int mUnknown4;
+    unsigned int mUnknown8;
+    unsigned char mUnknownC;
+    unsigned char mUnknownD[3];
+};
+
+/* 12-byte .data block at 0x802D72BC: AnmsLoad clears the byte at +0
+   and the halfword at +2; AnmsIsCastOverride returns the byte. */
+struct AnmsCastOverride_t {
+    unsigned char mUnknown0;
+    unsigned char mUnknown1;
+    short mUnknown2;
+    unsigned char mUnknown4[8];
 };
 
 /* 16-byte records of the two-entry table cleared by AnimSeqDynSlotsReset. */

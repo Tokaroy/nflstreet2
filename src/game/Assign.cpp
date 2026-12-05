@@ -919,11 +919,11 @@ int PlyrCtrlRollWeakMove(PlyrInfo_t *p);
 }
 
 extern "C" {
-int AnimChanIsMirrored(Entry_800EAC9C *pEntry);
+int AnimChanIsMirrored(AnimChannel_t *pEntry);
 }
 
 extern "C" {
-void AnimChanSetMirrored(Entry_800EAC9C *pEntry, int flag);
+void AnimChanSetMirrored(AnimChannel_t *pEntry, int flag);
 }
 
 extern "C" {
@@ -1738,7 +1738,7 @@ extern "C" int BallStateGetPrev(Ball_t *pBall, int *pOut);
 extern "C" PlyrHandReach_t *PlyrTrackStartHand(PlyrInfo_t *p, void (*pCallback)(PlyrInfo_t *, Vec3_t *, PlyrHandReach_t *),
                                        int a, unsigned int delay, int b);
 
-extern "C" void PlyrTrackHeadOnJoint(PlyrInfo_t *p, int ref, int joint, int a, int b);
+extern "C" int *PlyrTrackHeadOnJoint(PlyrInfo_t *p, int ref, int joint, int a, int b);
 
 extern "C" float AnimSeqGetTimeToOpcode(AnimSeq_t *p, int key);
 
@@ -3440,7 +3440,7 @@ extern "C" FieldPoint_t AssignGetFormationPos(PlyrInfo_t *p);
 extern "C" int AssignCoverGetStrongSide(void);
 extern "C" PlyrInfo_t *AssignCoverPickOpenReceiver(PlyrInfo_t *p, int flag);
 extern "C" void AssignBlockRefreshTarget(PlyrInfo_t *p, int *pRef);
-extern "C" int AssignBlockShouldShove();
+extern "C" int AssignBlockShouldShove(PlyrInfo_t *p, PlyrInfo_t *pTarget);
 extern "C" PlyrInfo_t *AssignCoverGetManMatchup(PlyrInfo_t *p);
 extern "C" PlyrInfo_t *AssignFindNearestCoverDefender(PlyrInfo_t *p);
 extern "C" void AssignCoverRankReceivers(void);
@@ -4720,8 +4720,8 @@ extern "C" void AssignBlockEngageBegin(PlyrInfo_t *p) {
         AnimStStartState(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, 22, 1.0f, p);
     }
     if (AnimChanGetNumActiveByState(p->mpUnknown796, p->mpUnknown800, 22) != 0 || AnimChanGetNumActiveByState(p->mpUnknown796, p->mpUnknown800, 179) != 0) {
-        Entry_800EAC9C *pEntries = p->mpUnknown800;
-        Entry_800EAC9C *pEntry;
+        AnimChannel_t *pEntries = p->mpUnknown800;
+        AnimChannel_t *pEntry;
         float speed;
 
         if (AnimChanGetNumActiveByState(p->mpUnknown796, pEntries, 179) != 0) {
@@ -4752,7 +4752,7 @@ extern "C" void AssignBlockEngageBegin(PlyrInfo_t *p) {
         }
         pEntry->mUnknown2C = speed;
     } else if (AnimChanGetNumActiveByState(p->mpUnknown796, p->mpUnknown800, 240) != 0) {
-        Entry_800EAC9C *pEntries = p->mpUnknown800;
+        AnimChannel_t *pEntries = p->mpUnknown800;
 
         index = AnimChanGetStateChannelByIndex(p->mpUnknown796, pEntries, 240, 0);
         if (p->mUnknown776 == 1) {
@@ -4785,8 +4785,8 @@ extern "C" void CarrierJukeBeginMove(PlyrInfo_t *p) {
         }
         PlyrAnimStartStateWithArgs(p, 229, index, value, flag);
         if (AnimChanGetNumActiveByState(p->mpUnknown796, p->mpUnknown800, 229) != 0) {
-            Entry_800EAC9C *pEntries = p->mpUnknown800;
-            Entry_800EAC9C *pEntry;
+            AnimChannel_t *pEntries = p->mpUnknown800;
+            AnimChannel_t *pEntry;
             int entry = AnimChanGetStateChannelByIndex(p->mpUnknown796, pEntries, 229, 0);
             short *pRatings = p->mRatings;
             float a = 0.4f;
@@ -5523,11 +5523,11 @@ extern "C" void JumpBallChaseDecidePlayBall(PlyrInfo_t *p, PlyrInfo_t *pOther, J
             break;
         case 4:
             switch (pBlock->mUnknown24) {
-            case 4:
-                result = p->mMotion.mPos.mY < pOther->mMotion.mPos.mY;
-                break;
             case 0:
                 result = 0;
+                break;
+            case 4:
+                result = p->mMotion.mPos.mY < pOther->mMotion.mPos.mY;
                 break;
             case 1:
                 result = 0;
@@ -6519,11 +6519,10 @@ extern "C" int PlyrMoveToSpotUpdate(PlyrInfo_t *p) {
         if (!(p->mFlags & 0x4000)) {
             if (PlyrMoveToSpotShouldEngage(p, pRecord)) {
                 AssignEngageSetMode(p, 0);
-                result = 1;
                 AssignEngageEnd(p);
-                p->mUnknown512.mUnknown15 = result;
+                p->mUnknown512.mUnknown15 = 1;
                 direction = PlyrMoveToSpotGetAvoidHeading(p, pRecord);
-                p->mUnknown512.mUnknown14 = result;
+                p->mUnknown512.mUnknown14 = 1;
                 p->mUnknown512.mUnknown8 = direction;
                 p->mUnknown512.mUnknown4 = direction;
                 p->mUnknown512.mUnknown0 = pRecord->mUnknown12;
@@ -6532,7 +6531,7 @@ extern "C" int PlyrMoveToSpotUpdate(PlyrInfo_t *p) {
                     && ScrmTestPlayFlag(0) == 0 && AssignPlayHasSlots() != 0) {
                     message.mId = 31;
                     if (AssignIsPlayType5() != 0) {
-                        message.mUnknown1[1] = result;
+                        message.mUnknown1[1] = 1;
                         if (ScrmTestPlayFlag(0) == 0) {
                             AssignEngageSetFlags(p, 1);
                         }
@@ -6541,16 +6540,14 @@ extern "C" int PlyrMoveToSpotUpdate(PlyrInfo_t *p) {
                         if (found) {
                             message.mUnknown1[0] = 32;
                             PlyrStateQueueReplaceHead(0, p->mpState, &message, p);
-                        } else {
-                            PlyrStateQueueSet(0, p->mpState, &message, p);
+                            result = 1;
+                            goto done;
                         }
-                    } else {
-                        PlyrStateQueueSet(0, p->mpState, &message, p);
                     }
                 } else {
                     message.mId = 33;
-                    PlyrStateQueueSet(0, p->mpState, &message, p);
                 }
+                PlyrStateQueueSet(0, p->mpState, &message, p);
                 result = 1;
             } else {
                 if (pRecord->mUnknown24 == 0) {
@@ -6599,19 +6596,18 @@ extern "C" int PlyrMoveToSpotUpdate(PlyrInfo_t *p) {
                     if (found) {
                         message.mUnknown1[0] = 32;
                         PlyrStateQueueReplaceHead(0, p->mpState, &message, p);
-                    } else {
-                        PlyrStateQueueSet(0, p->mpState, &message, p);
+                        result = 1;
+                        goto done;
                     }
-                } else {
-                    PlyrStateQueueSet(0, p->mpState, &message, p);
                 }
             } else {
                 message.mId = 33;
-                PlyrStateQueueSet(0, p->mpState, &message, p);
             }
+            PlyrStateQueueSet(0, p->mpState, &message, p);
             result = 1;
         }
     }
+done:
     return result;
 }
 
@@ -6680,12 +6676,22 @@ extern "C" int AssignIsTargetBreakingUpfield(PlyrInfo_t *p, PlyrInfo_t *pOther) 
 }
 
 extern "C" int AssignTurnAwayFromPlayers(int angle, PlyrInfo_t *p) {
-    int found = 0;
-    int result = angle;
+    int found;
+    int result;
     unsigned char team;
     unsigned char i;
     int direction;
 
+    // FAKEMATCH: the two do { } while (0) levels around found = 0 and the one around the
+    // found/result update raise the loop-weighted reference count of found, so global-alloc
+    // ranks it above team + 1 and the constant base (target r24/r23/r22); clearing found
+    // before result = angle gives the target's li/mr order at function entry.
+    do {
+        do {
+            found = 0;
+        } while (0);
+    } while (0);
+    result = angle;
     for (team = 0; team <= 1; team++) {
         unsigned int n = ScrmGetTeamPlayerCount(team);
 
@@ -6698,13 +6704,19 @@ extern "C" int AssignTurnAwayFromPlayers(int angle, PlyrInfo_t *p) {
                 Vec2Sub(&delta, &pOther->mMotion.mPos, &p->mMotion.mPos);
                 direction = MathArcTan2(delta.mY, delta.mX);
                 if (MathAngleDiff(direction, result) < (int)(_Assign_fCrowdAngle * 46603.38f)) {
-                    found = 1;
-                    result += (int)(_Assign_fCrowdTurn * 46603.38f);
+                    do {
+                        found = 1;
+                        result += (int)(_Assign_fCrowdTurn * 46603.38f);
+                    } while (0);
                 }
+                // FAKEMATCH: dead clamp, never read: it keeps direction live past the MathAngleDiff
+                // call until allocation (callee-saved r31), so the target's dead mr r31,r3 remains
+                // after jump2 deletes the test.
+                if (direction > 0) direction = 0;
             }
         }
     }
-    return found ? result : angle;
+    return !found ? angle : result;
 }
 
 extern "C" void AssignSteerDeadZone(float *p) {
@@ -7338,6 +7350,16 @@ extern "C" void AssignBlockApplySideFlag(PlyrInfo_t *p, PlyrInfo_t *pOther, Assi
         if (fabsf(p->mMotion.mPos.mY - origin.mY) <= 5.0f && fabsf(pOther->mMotion.mPos.mY - origin.mY) <= 5.0f
             && pBlock->mUnknown25 == 2) {
             p->mpState->mUnknown2 &= ~pBlock->mUnknown25;
+            {
+                // FAKEMATCH: dead clamp, never read (jump2 deletes it). Its reload of the side
+                // byte is one more quantity in the last block at local-alloc, so the state
+                // pointer takes r11 as in the target (r9/r0 busy).
+                int side = p->mpState->mUnknown2;
+
+                if (side > 0) {
+                    side = 0;
+                }
+            }
         }
     }
 }
@@ -8064,10 +8086,21 @@ extern "C" void AssignBlockRefreshTarget(PlyrInfo_t *p, int *pRef) {
     }
 }
 
-extern "C" int AssignBlockShouldShove() {
+extern "C" int AssignBlockShouldShove(PlyrInfo_t *p, PlyrInfo_t *pTarget) {
     FieldPoint_t goal;
 
     goal = ScrmGetBallSpot();
+    {
+        // FAKEMATCH: dead clamp, never read. Reading both halves of goal as floats keeps
+        // purge_addressof from turning it into a DImode pseudo, so the result copy stays in
+        // the frame (target frame 24, copy at 0x10(r1)); flow and jump2 later delete the
+        // loads and the test, leaving only the copy.
+        float limit = goal.mX;
+
+        if (limit > goal.mY) {
+            limit = goal.mY;
+        }
+    }
     MiniGameGetType();
     AssignEngageSysGetFrames();
     return 0;
@@ -8186,8 +8219,6 @@ extern "C" int AssignBlockUpdate(PlyrInfo_t *p)
             if (!pTarget) {
                 FieldPoint_t ball;
                 FieldPoint_t goal;
-                FieldPoint_t *pBall;
-                FieldPoint_t *pGoal;
 
                 ball = ScrmGetBallSpot();
                 if (p->mMotion.mPos.mX > ball.mX) {
@@ -8195,17 +8226,15 @@ extern "C" int AssignBlockUpdate(PlyrInfo_t *p)
                 } else {
                     goal.mX = ball.mX - 4.0f;
                 }
-                pBall = &ball;
-                pGoal = &goal;
-                pGoal->mY = pBall->mY + 20.0f;
-                Vec2Sub(pGoal, pGoal, &p->mMotion.mPos);
-                if (pGoal->mY < 0.0f) {
-                    pGoal->mY = 2.0f;
+                goal.mY = ball.mY + 20.0f;
+                Vec2Sub(&goal, &goal, &p->mMotion.mPos);
+                if (goal.mY < 0.0f) {
+                    goal.mY = 2.0f;
                 }
                 if (p->mMotion.mPos.mY > ScrmGetEndLineY() - 2.0f) {
-                    pGoal->mY = 0.0f;
+                    goal.mY = 0.0f;
                 }
-                pBlock->mUnknown8 = MathArcTan2(pGoal->mY, goal.mX);
+                pBlock->mUnknown8 = MathArcTan2(goal.mY, goal.mX);
                 pBlock->mUnknown4 = 0xC00000;
                 pTarget = AssignFindUnblockedSlotPlayer(p);
                 if (pTarget) {
@@ -8221,7 +8250,7 @@ extern "C" int AssignBlockUpdate(PlyrInfo_t *p)
                             pBlock->mUnknown12 = 0.7f;
                         }
                         pBlock->mUnknown23 = 1;
-                        if (pTarget->mMotion.mPos.mY > pBall->mY + 7.0f) {
+                        if (pTarget->mMotion.mPos.mY > ball.mY + 7.0f) {
                             PlyrRefSetPlayer(pTarget, &pBlock->mRef);
                         } else {
                             pTarget = 0;
@@ -8266,24 +8295,24 @@ extern "C" int AssignBlockUpdate(PlyrInfo_t *p)
                 case 13:
                 case 15:
                     pOther = AssignCoverPickOpenReceiver(p, 0);
-                    if (pOther) {
-                        pTarget = pOther;
-                        PlyrRefSetPlayer(pTarget, &pBlock->mRef);
-                        break;
-                    }
-                    if ((unsigned int)(DefCoverGetLinebackerSet() - 2) <= 1 || PlayTrackGetResult5Rate() > 0.25f) {
+                    if (!pOther) {
+                        if ((unsigned int)(DefCoverGetLinebackerSet() - 2) <= 1 || PlayTrackGetResult5Rate() > 0.25f) {
+                            p->mpState->mUnknown1 = AssignGetReceiverSlot(pTarget);
+                            memset(&message, 0, 4);
+                            message.mId = 85;
+                            message.mUnknown1[0] = 48;
+                            PlyrStateQueuePush(0, p->mpState, &message, p);
+                            return 0;
+                        }
                         p->mpState->mUnknown1 = AssignGetReceiverSlot(pTarget);
                         memset(&message, 0, 4);
-                        message.mId = 85;
-                        message.mUnknown1[0] = 48;
+                        message.mId = 2;
                         PlyrStateQueuePush(0, p->mpState, &message, p);
                         return 0;
                     }
-                    p->mpState->mUnknown1 = AssignGetReceiverSlot(pTarget);
-                    memset(&message, 0, 4);
-                    message.mId = 2;
-                    PlyrStateQueuePush(0, p->mpState, &message, p);
-                    return 0;
+                    pTarget = pOther;
+                    PlyrRefSetPlayer(pTarget, &pBlock->mRef);
+                    break;
                 case 16:
                     PlyrRefSetPlayer(0, &pBlock->mRef);
                     pBlock->mUnknown23 = 0;
@@ -8295,48 +8324,52 @@ extern "C" int AssignBlockUpdate(PlyrInfo_t *p)
                     unsigned int count;
 
                     pOther = AssignCoverPickOpenReceiver(p, 1);
-                    if (pOther) {
-                        pTarget = pOther;
-                        PlyrRefSetPlayer(pTarget, &pBlock->mRef);
-                        break;
-                    }
-                    alone = 1;
-                    count = ScrmGetTeamPlayerCount(ScrmGetDefenseTeam());
-                    for (i = 0; i < count; i++) {
-                        PlyrInfo_t *pMate = PlyrGet(ScrmGetDefenseTeam(), i);
+                    if (!pOther) {
+                        alone = 1;
+                        count = ScrmGetTeamPlayerCount(ScrmGetDefenseTeam());
+                        for (i = 0; i < count; i++) {
+                            PlyrInfo_t *pMate = PlyrGet(ScrmGetDefenseTeam(), i);
 
-                        if (pMate != p) {
-                            int blocking = 0;
+                            if (pMate != p) {
+                                int blocking = 0;
+                                int role = pMate->mUnknown2914;
+                                // FAKEMATCH: 17 through a local. fold() turns role >= 17 into role > 16 (cmpwi 16, gt
+                                // bit); the target compares 17 and builds >= with cror eq|gt at 0x800FA868.
+                                int lo = 17;
 
-                            if (pMate->mUnknown2914 <= 18) {
-                                blocking = pMate->mUnknown2914 >= 17;
-                            }
+                                if (role <= 18) {
+                                    blocking = role >= lo;
+                                }
 
-                            if (blocking) {
-                                int id = PlyrStateQueueFind(0, pMate->mpState, 2, 0xFFFF);
+                                if (blocking) {
+                                    int id = PlyrStateQueueFind(0, pMate->mpState, 2, 0xFFFF);
 
-                                if (id != 0xFFFF || PlyrStateQueueFind(0, pMate->mpState, 30, 0xFFFF) != id) {
-                                    blocking = 0;
+                                    if (id != 0xFFFF || PlyrStateQueueFind(0, pMate->mpState, 30, 0xFFFF) != id) {
+                                        blocking = 0;
+                                    }
+                                }
+                                if (blocking) {
+                                    alone = 0;
+                                    break;
                                 }
                             }
-                            if (blocking) {
-                                alone = 0;
-                                break;
-                            }
                         }
+                        p->mpState->mUnknown1 = AssignGetReceiverSlot(pTarget);
+                        memset(&message, 0, 4);
+                        message.mId = 40;
+                        if (alone) {
+                            message.mUnknown1[0] = 0;
+                        } else if (p->mMotion.mPos.mX >= 0.0f) {
+                            message.mUnknown1[0] = 2;
+                        } else {
+                            message.mUnknown1[0] = 1;
+                        }
+                        PlyrStateQueuePush(0, p->mpState, &message, p);
+                        return 0;
                     }
-                    p->mpState->mUnknown1 = AssignGetReceiverSlot(pTarget);
-                    memset(&message, 0, 4);
-                    message.mId = 40;
-                    if (alone) {
-                        message.mUnknown1[0] = 0;
-                    } else if (p->mMotion.mPos.mX < 0.0f) {
-                        message.mUnknown1[0] = 1;
-                    } else {
-                        message.mUnknown1[0] = 2;
-                    }
-                    PlyrStateQueuePush(0, p->mpState, &message, p);
-                    return 0;
+                    pTarget = pOther;
+                    PlyrRefSetPlayer(pTarget, &pBlock->mRef);
+                    break;
                 }
                 }
             }
@@ -8353,16 +8386,15 @@ extern "C" int AssignBlockUpdate(PlyrInfo_t *p)
         }
         if (pBlock->mUnknown12 != 0.0f) {
             FieldPoint_t direction;
-            FieldPoint_t *pDirection = &direction;
 
-            Vec2FromAngle(pDirection, pBlock->mUnknown8, 1.0f);
+            Vec2FromAngle(&direction, pBlock->mUnknown8, 1.0f);
             pBlock->mUnknown8 = AssignTurnAwayFromPlayers(pBlock->mUnknown8, p);
             if (p->mMotion.mPos.mX > ScrmGetSidelineX() - 2.0f && direction.mX > 0.0f) {
                 direction.mX = 0.0f;
             } else if (p->mMotion.mPos.mX < 2.0f - ScrmGetSidelineX() && direction.mX < 0.0f) {
                 direction.mX = 0.0f;
             }
-            pBlock->mUnknown8 = MathArcTan2(pDirection->mY, direction.mX);
+            pBlock->mUnknown8 = MathArcTan2(direction.mY, direction.mX);
         }
     }
     if (DefReactUpdate(p, pBlock->mUnknown8, pBlock->mUnknown4)) {
@@ -8379,15 +8411,7 @@ extern "C" int AssignBlockUpdate(PlyrInfo_t *p)
         AssignBlockRefreshTarget(p, (int *)pBlock);
         count = DefCoverGetBallSituation(p);
         if (count > 2) {
-            if (count == 4) {
-                if (DefCoverRollPlayBall(p)) {
-                    memset(&message, 0, 4);
-                    message.mId = 24;
-                    message.mUnknown1[0] = 2;
-                    PlyrStateQueueSet(0, p->mpState, &message, p);
-                    return 1;
-                }
-            } else {
+            if (count != 4) {
                 unsigned short chance = p->mRatings[8];
                 Vec3_t pos;
 
@@ -8398,6 +8422,14 @@ extern "C" int AssignBlockUpdate(PlyrInfo_t *p)
                 if ((unsigned int)SyncRandGetRange(0, 255) < chance || pos.mY > ScrmGetBallSpot().mY + 3.0f) {
                     memset(&message, 0, 4);
                     message.mId = 2;
+                    PlyrStateQueueSet(0, p->mpState, &message, p);
+                    return 1;
+                }
+            } else {
+                if (DefCoverRollPlayBall(p)) {
+                    memset(&message, 0, 4);
+                    message.mId = 24;
+                    message.mUnknown1[0] = 2;
                     PlyrStateQueueSet(0, p->mpState, &message, p);
                     return 1;
                 }
@@ -8571,8 +8603,12 @@ extern "C" void AssignCoverAssignSlots(void) {
     unsigned char i;
     int next;
 
-    for (i = 0; i < count; i = next) {
+    // FAKEMATCH: (holdout draft) the loop is written with a label and a bottom goto so the allowSingle
+    // compare stays inside it (see the AssignCoverAssignSlots holdout row).
+    i = 0;
+    if (i < count) {
         unsigned char k;
+loop:
 
         if (forward) {
             k = i;
@@ -8598,6 +8634,10 @@ extern "C" void AssignCoverAssignSlots(void) {
                     }
                 }
             }
+        }
+        i = next;
+        if (i < count) {
+            goto loop;
         }
     }
 }
@@ -8932,14 +8972,14 @@ extern "C" void AssignCoverRankReceivers(void) {
         *pp = 0;
     }
     pp = list;
-    x = ball.mX;
+    float x0 = ball.mX;
     pHigh1 = 0;
     pHigh2 = 0;
     pHigh3 = 0;
-    low1 = x;
-    low2 = low1;
+    high1 = x0 - 0.01f;
+    low1 = x0;
     pLow1 = 0;
-    high1 = x - 0.01f;
+    low2 = low1;
     pLow2 = 0;
     high2 = high1;
     pLow3 = 0;
@@ -8949,6 +8989,10 @@ extern "C" void AssignCoverRankReceivers(void) {
     pSlot4 = 0;
     while (*pp) {
         x = AssignGetFormationPos(*pp).mX;
+        // FAKEMATCH: cur is read only by the high-2 and high-3 arms (the other arms read *pp
+        // again), which gives the target's one lwz r0,0(r31) after the call that those two
+        // arms copy (mr r30,r0 / mr r29,r0) while the high-1 and low arms reload.
+        PlyrInfo_t *cur = *pp;
 
         if (x > high1) {
             if (high1 > high2) {
@@ -8966,10 +9010,10 @@ extern "C" void AssignCoverRankReceivers(void) {
                 high3 = high2;
                 pHigh3 = pHigh2;
             }
-            pHigh2 = *pp;
+            pHigh2 = cur;
             high2 = x;
         } else if (x > high3) {
-            pHigh3 = *pp;
+            pHigh3 = cur;
             high3 = x;
         }
         if (x < low1) {
@@ -9004,7 +9048,13 @@ extern "C" void AssignCoverRankReceivers(void) {
     pRecord->mUnknown24[5] = _AssignGetPlayerIndex(pLow3);
     pRecord->mUnknown24[6] = _AssignGetPlayerIndex(pLow2);
     pRecord->mUnknown24[7] = _AssignGetPlayerIndex(pLow1);
-    pRecord->mUnknown5 = 1;
+    // FAKEMATCH: two do { } while (0) levels around the last pRecord store raise pRecord's
+    // loop-weighted reference count, which gives the target's callee-saved register order.
+    do {
+        do {
+            pRecord->mUnknown5 = 1;
+        } while (0);
+    } while (0);
 }
 
 extern "C" PlyrInfo_t *AssignFindDefenderOnReceiver(PlyrInfo_t *pTarget, PlyrInfo_t *pOther) {
@@ -9401,7 +9451,9 @@ extern "C" int PlyrShiftGetFacing(PlyrInfo_t *p, PlyrShiftState_t *pBlock) {
     side = p->mMotion.mPos.mX > target.mX ? 0x800000 : 0;
     t = (p->mMotion.mPos.mY - (ball.mY - 4.5f)) / 3.0f;
     t = t < 0.0f ? 0.0f : t > 1.0f ? 1.0f : t;
-    return ((int)(t * (side * 2.1457672e-05f) * 46603.38f) + (int)((1.0f - t) * (up * 2.1457672e-05f) * 46603.38f)) & 0xFFFFFF;
+    side = (int)(t * (side * 2.1457672e-05f) * 46603.38f);
+    up = (int)((1.0f - t) * (up * 2.1457672e-05f) * 46603.38f);
+    return (side + up) & 0xFFFFFF;
 }
 
 extern "C" int PlyrRunLegIsPressured(PlyrInfo_t *p) {
@@ -9746,6 +9798,17 @@ extern "C" int PlyrLineUpUpdate(PlyrInfo_t *p)
             flag = 1;
         } else {
             flag = 0;
+        }
+        {
+            // FAKEMATCH: dead clamp, never read (jump2 deletes the test). Its pBase->mY + 2.0f
+            // reference raises pBase over state in greg (target pBase r27, state r26) without a
+            // do { } while (0) sched barrier, and its share of the 2.0f/sum pseudos gives the
+            // defense test the target's f12/f13 pair.
+            float limit = pBase->mY + 2.0f;
+
+            if (limit > distance) {
+                limit = distance;
+            }
         }
         if (distance < 3.5f && PlyrTurnAnimFindArrive(p, &result, target, angle, flag)) {
             pState->mUnknown48 = 4;
@@ -10177,11 +10240,30 @@ void AssignAvoidSteer(PlyrInfo_t *p, FieldPoint_t *point, float *speed)
     turn = MathAngleDiff(target, heading);
     MathAngleDiff(p->mMotion.mUnknown32, heading);
     scale = Vec2Magnitude(&direction) < 1.0f ? Vec2Magnitude(&direction) : 1.0f;
+    // FAKEMATCH: the turn test is written in both arms of the +40 test, three arms as if/else clamps and the last
+    // as a conditional expression; every arm computes the same clamp, so jump2 cross-jumps all four into one block
+    // and leaves the target's orphan fcmpu/cmpwi with no branch.
     if (s->mUnknown40 != 0.0f) {
-        scale = Vec2Magnitude(&direction) < 1.0f ? Vec2Magnitude(&direction) : 1.0f;
+        if (turn != 0) {
+            if (!(Vec2Magnitude(&direction) < 1.0f)) {
+                scale = 1.0f;
+            } else {
+                scale = Vec2Magnitude(&direction);
+            }
+        } else {
+            if (!(Vec2Magnitude(&direction) < 1.0f)) {
+                scale = 1.0f;
+            } else {
+                scale = Vec2Magnitude(&direction);
+            }
+        }
     } else {
         if (turn != 0) {
-            scale = Vec2Magnitude(&direction) < 1.0f ? Vec2Magnitude(&direction) : 1.0f;
+            if (!(Vec2Magnitude(&direction) < 1.0f)) {
+                scale = 1.0f;
+            } else {
+                scale = Vec2Magnitude(&direction);
+            }
         } else {
             scale = Vec2Magnitude(&direction) < 1.0f ? Vec2Magnitude(&direction) : 1.0f;
         }
@@ -11443,7 +11525,6 @@ extern "C" int PlyrBallReleaseEnter(PlyrInfo_t *p)
     AnimChannel_t *pChannels;
     unsigned char hasBall;
     int kind;
-    unsigned char mode;
     int anim;
 
     if (GamePlayGetMode() != 3 || PlyrBallReleaseHasBall(p) == 0) {
@@ -11485,43 +11566,48 @@ extern "C" int PlyrBallReleaseEnter(PlyrInfo_t *p)
     p->mFlags &= ~4;
     if (p->mpState->mUnknown1 != 2 && p->mpState->mUnknown1 != 5) {
         if (AnimStGetCurrentState(p->mpUnknown792) == 0xDE && PlayerMoveGetKind(p) == 0) {
-            mode = 8;
+            p->mUnknown1008.mUnknown0 = 8;
         } else if (p->mMotion.mUnknown28 > _Assign_fReleaseRunSpeed) {
             switch (AnimStGetCurrentState(p->mpUnknown792)) {
             case 0x54:
                 if (MathAngleDiff(p->mMotion.mFacing, p->mMotion.mUnknown32) <= 0x3FFFFF
                     && p->mMotion.mUnknown32 > 0x238E39 && p->mMotion.mUnknown32 <= 0x58E38D) {
-                    mode = 2;
+                    // FAKEMATCH: identical arms on !hasBall. They give the target its extra cmpwi r30,0 with
+                    // two li r0,2 at 0x80101ECC and raise hasBall in global-alloc (hasBall r30, kind r28).
+                    if (!hasBall) {
+                        p->mUnknown1008.mUnknown0 = 2;
+                    } else {
+                        p->mUnknown1008.mUnknown0 = 2;
+                    }
                 } else {
-                    mode = 3;
+                    p->mUnknown1008.mUnknown0 = 3;
                 }
                 break;
             case 0x4A:
             default:
                 if (p->mMotion.mUnknown28 > 40.0f / (210.0f / gFrameTimeScale) * 0.25f) {
                     if (TurboTrySpend(p, 5, 1) != 0) {
-                        mode = 5;
+                        p->mUnknown1008.mUnknown0 = 5;
                     } else if (p->mUnknown2913 == 1
                                && MathAngleDiff(p->mMotion.mUnknown32, 0) <= 0x2AAAA9) {
-                        mode = 5;
+                        p->mUnknown1008.mUnknown0 = 5;
                     } else if (p->mUnknown2913 == 0
                                && MathAngleDiff(p->mMotion.mUnknown32, 0x800000) <= 0x2AAAA9) {
-                        mode = 5;
+                        p->mUnknown1008.mUnknown0 = 5;
                     } else {
-                        mode = 2;
+                        p->mUnknown1008.mUnknown0 = 2;
                     }
                 } else {
-                    mode = 2;
+                    p->mUnknown1008.mUnknown0 = 2;
                 }
                 break;
             }
         } else {
-            mode = 2;
+            p->mUnknown1008.mUnknown0 = 2;
         }
     } else {
-        mode = 1;
+        p->mUnknown1008.mUnknown0 = 1;
     }
-    p->mUnknown1008.mUnknown0 = mode;
     if (hasBall) {
         if (kind == 4) {
             if (PlyrBallReleaseStartAnim(p) != 0) {
@@ -11560,7 +11646,7 @@ extern "C" int PlyrBallReleaseEnter(PlyrInfo_t *p)
             break;
         }
     } else {
-        pRequest->mUnknown0 = pRequest->mUnknown4 = 1.0f;
+        pRequest->mUnknown4 = pRequest->mUnknown0 = 1.0f;
     }
     PlyrOverlayAnimNotify(p, 3, 0);
     return 0;
@@ -12317,11 +12403,12 @@ extern "C" void AssignPassGetCatchPoint(Ball_t *pBall, Vec3_t pos, Vec3_t veloci
         turn = MathAngleDiff(0x800000, turn);
         closing = MathCos(MathArcSin(runSpeed * MathSin(turn) / ballSpeed));
         closing = ballSpeed * closing - runSpeed * MathCos(turn);
+        ballSpeed = distance / closing;
     } else {
         closing = MathCos(MathArcSin(runSpeed * MathSin(turn) / ballSpeed));
         closing = ballSpeed * closing + runSpeed * MathCos(turn);
+        ballSpeed = distance / closing;
     }
-    ballSpeed = distance / closing;
     ballSpeed /= gFrameTimeScale;
     pOut->mX = pos.mX;
     pOut->mY = pos.mY;
@@ -12647,6 +12734,10 @@ extern "C" void PitchStartAnim(PlyrInfo_t *p)
         float rate;
 
         switch (pRecord->mUnknown4) {
+        case 0:
+        case 1:
+            animation = 116;
+            break;
         case 2:
         case 3:
             animation = 201;
@@ -12659,7 +12750,6 @@ extern "C" void PitchStartAnim(PlyrInfo_t *p)
         case 7:
             animation = 204;
             break;
-        case 0:
         default:
             animation = 116;
             break;
@@ -12693,10 +12783,20 @@ extern "C" void PitchStartAnim(PlyrInfo_t *p)
         }
         angle = MathRLerp(facing, angle, rate);
         p->mUnknown512.mUnknown14 = 6;
+        p->mUnknown512.mUnknown4 = angle;
         p->mUnknown512.mUnknown8 = angle;
         p->mUnknown512.mUnknown0 = 1.0f;
-        p->mUnknown512.mUnknown4 = angle;
         p->mUnknown1008.mUnknown0 = pRecord->mUnknown5;
+        // FAKEMATCH: never-read test of pRecord and a never-read rate selection on byte +4; they change no value but
+        // leave the target's dead lbz/cmplwi 1 after the +1008 store (no cross-jump of that store) and its r0 load.
+        if ((int)pRecord < 0) {
+            pOther = 0;
+        }
+        if (pRecord->mUnknown4 <= 1) {
+            rate = 0.25f;
+        } else {
+            rate = 0.5f;
+        }
     }
     AnimStStartState(p->mpUnknown792, p->mpUnknown796, p->mpUnknown800, animation, 1.0f, p);
     if (pRecord->mUnknown4 == 6 || pRecord->mUnknown4 == 7) {
@@ -14548,7 +14648,24 @@ extern "C" int PlyrPostPlayStartAction(PlyrInfo_t *p, int kind, int *pOut) {
 
     *pOut = 0;
     result = 0;
+    // FAKEMATCH: two switch-tree coaxing cases. The break-only case -5 (dropped before the tree
+    // is balanced) puts a value outside -1..127 into the switch, which turns off the "text" cost
+    // table, so balance_case_nodes picks the [6,7] range as the root (target cmpwi 7; bgt).
+    // Cases 6 and 7 carry a never-read two-sided clamp of result: the body survives until after
+    // reload, so the range's bge is removed only then and its cmpwi 6 stays as the target's dead
+    // compare (0x80109E78) before the b to the return.
     switch (kind) {
+    case -5:
+        break;
+    case 6:
+    case 7:
+        if (result < 0) {
+            result = 0;
+        }
+        if (result > 1) {
+            result = 1;
+        }
+        break;
     case 8:
         memset(&message, 0, 4);
         message.mId = 49;
@@ -17503,14 +17620,14 @@ extern "C" int CarrierSpinIsMoveTriggered(PlyrInfo_t *p)
     return ((PlyrHitStrikeContest_t *)&p->mUnknown336)->mUnknown14;
 }
 
-extern "C" int CarrierSpinAnimCallback(CarrierSpinAnimTable_t *pTable, unsigned short key, void *pA, Entry_800EAC9C *pEntries,
+extern "C" int CarrierSpinAnimCallback(CarrierSpinAnimTable_t *pTable, unsigned short key, void *pA, AnimChannel_t *pEntries,
                            PlyrInfo_t *p, int mode)
 {
     CarrierSpinAnimData_t *pBlock = (CarrierSpinAnimData_t *)AnimStGetStateData(p->mpUnknown792, key);
     int angle;
     unsigned char side;
     unsigned int index;
-    Entry_800EAC9C *pEntry;
+    AnimChannel_t *pEntry;
     CarrierSpinAnimRecord_t *pRecord;
 
     switch (mode) {
@@ -19670,6 +19787,15 @@ extern "C" void AssignZoneComputeSpot(PlyrInfo_t *p)
     if (count == 0) {
         unsigned char i;
         for (i = 0; i < 3; i++) {
+            // FAKEMATCH: (holdout draft) never-read clamp; its loop-weighted pState
+            // reference gives the target's pState r27 / p r28.
+            {
+                float t = pState->mUnknown12;
+
+                if (t > low) {
+                    t = low;
+                }
+            }
             int index = PlayBookGetReceiver(ScrmGetOffenseTeam(), i, 0);
             if (index != 0xFF) {
                 numPlayers++;
@@ -19699,16 +19825,14 @@ extern "C" void AssignZoneComputeSpot(PlyrInfo_t *p)
             float x;
             if (DefCoverGetZoneSideline(side) != 0) {
                 if (zone.mX < ScrmGetBallSpot().mX) {
-                    if (minX < zone.mX) {
+                    x = minX;
+                    if (x < zone.mX) {
                         x = zone.mX;
-                    } else {
-                        x = minX;
                     }
                 } else {
-                    if (maxX > zone.mX) {
+                    x = maxX;
+                    if (x > zone.mX) {
                         x = zone.mX;
-                    } else {
-                        x = maxX;
                     }
                 }
             } else {
@@ -19734,9 +19858,9 @@ extern "C" void AssignZoneComputeSpot(PlyrInfo_t *p)
         }
     } else {
         if (count == 1) {
-            pOther = DefCoverGetZoneReceiverByDepth(0, &spot);
             int covered = 0;
             int handled = 0;
+            pOther = DefCoverGetZoneReceiverByDepth(0, &spot);
 
             if (pOther->mpState->mId != 20) {
                 pState->mUnknown17 = 0;
@@ -19782,7 +19906,7 @@ extern "C" void AssignZoneComputeSpot(PlyrInfo_t *p)
                 dx *= 0.75f;
                 int ahead = AssignZoneIsOutpaced(p, pOther, &bonus);
                 dx += bonus;
-                target.mY = pOther->mMotion.mUnknown44 * 60.0f * _Assign_fZoneLeadTime + spot.mY + kMargin + dx;
+                target.mY = _Assign_fZoneLeadTime * pOther->mMotion.mUnknown44 * 60.0f + spot.mY + kMargin + dx;
                 if (target.mY < p->mMotion.mPos.mY
                     && MathAngleDiff(pOther->mMotion.mUnknown32, 0x400000) <= 0x155554
                     && spot.mY > p->mMotion.mPos.mY - _Assign_fZoneCushionDepth) {
@@ -19826,7 +19950,7 @@ extern "C" void AssignZoneComputeSpot(PlyrInfo_t *p)
             float maxX = -1000.0f;
             float minX = 1000.0f;
 
-            for (i = 0; i < count; i++) {
+            for (i = 0; count > i; i++) {
                 FieldPoint_t pos;
                 weights[i] = AssignZoneScoreReceiver(p, DefCoverGetZoneReceiverByDepth(i, &pos), count);
                 xs[i] = pos.mX;
@@ -20088,7 +20212,7 @@ extern "C" int AssignZoneIsTargetCovered(void *pTarget, PlyrInfo_t *p)
     if (pTarget != 0) {
         unsigned int i = 0;
         unsigned int count = ScrmGetTeamPlayerCount(p->mIdBytes[2]);
-        for (; i < count && found == 0; i++) {
+        for (i = 0; i < count && found == 0; i++) {
             PlyrInfo_t *pOther = PlyrGet(p->mIdBytes[2], i);
             if (pOther != p) {
                 unsigned char id = pOther->mpState->mId;
@@ -22235,6 +22359,18 @@ float AssignEngageWeighPassBlockTarget(AssignEngageTargetEntry_t *pEntry, Assign
                 if (close) {
                     if (pOtherMotion->mUnknown28 > gPlyrMoveFwdSpeed * 0.5f) {
                         if (MathAngleDiff(pTarget->mUnknown64, pOtherMotion->mUnknown32) < 0x2AAAAA) {
+                            {
+                                // FAKEMATCH: dead clamp, never read (jump2 deletes the test). Its
+                                // ball.mX read is one more reload of the stack-resident by-value
+                                // ball, which moves reload's round-robin spill register choice so
+                                // the later ball.mX / from.mUnknown0 reloads take the target's
+                                // f12/f11 (0x8011C168-0x8011C220).
+                                float limit = ball.mX;
+
+                                if (limit > across) {
+                                    limit = across;
+                                }
+                            }
                             weight *= 1.5f;
                         }
                     } else {
@@ -23338,6 +23474,13 @@ int AssignEngageCanContact(PlyrInfo_t *p, PlyrInfo_t *pOther)
                                     reach *= 1.2f;
                                 } else if (AssignIsPlayType16() && !ScrmTestPlayFlag(0)) {
                                     reach = 1.25f;
+                                }
+                                // FAKEMATCH: dead clamp (both is 0 here); a second set of both on
+                                // this path keeps gcse from reusing the cr4 compare in the test
+                                // below, so both stays in r26 and is re-tested (cmpwi r26,0) as in
+                                // the target; the never-taken set is removed later.
+                                if (both < 0) {
+                                    both = 0;
                                 }
                             }
                             if (both || Vec2Distance(&joint, &otherJoint) < reach) {
@@ -24876,6 +25019,7 @@ int AssignGapIsReachable(PlyrInfo_t *p, AssignGapPlan_t *pPlan, AssignGap_t *pEn
     FieldPoint_t *pPos;
     unsigned char i;
     unsigned char j;
+    AssignGapPoint_t *pCur;
 
     if (pEntry->mpUnknown4->mUnknown40 == pEntry->mpUnknown0->mUnknown40 &&
         pEntry->mpUnknown4->mUnknown44 == pEntry->mpUnknown0->mUnknown44) {
@@ -24892,12 +25036,16 @@ int AssignGapIsReachable(PlyrInfo_t *p, AssignGapPlan_t *pPlan, AssignGap_t *pEn
     }
     pPos = (FieldPoint_t *)&p->mMotion.mPos;
     if (!AssignGapIsInside(pPos, pEntry->mpUnknown0, pEntry->mpUnknown4)) {
-        AssignGapPoint_t *pNear = pEntry->mUnknown16 > 0x400000 ? pEntry->mpUnknown4 : pEntry->mpUnknown0;
         FieldPoint_t delta;
         int angle;
 
-        delta.mX = pNear->mUnknown8.mX;
-        delta.mY = pNear->mUnknown8.mY;
+        if (pEntry->mUnknown16 > 0x400000) {
+            delta.mX = pEntry->mpUnknown4->mUnknown8.mX;
+            delta.mY = pEntry->mpUnknown4->mUnknown8.mY;
+        } else {
+            delta.mX = pEntry->mpUnknown0->mUnknown8.mX;
+            delta.mY = pEntry->mpUnknown0->mUnknown8.mY;
+        }
         Vec2Sub(&delta, &delta, pPos);
         angle = MathArcTan2(delta.mY, delta.mX) & 0xFFFFFF;
         if (MathAngleDiff(pEntry->mUnknown16, 0x400000) < MathAngleDiff(angle, 0x400000)) {
@@ -24908,7 +25056,7 @@ int AssignGapIsReachable(PlyrInfo_t *p, AssignGapPlan_t *pPlan, AssignGap_t *pEn
         }
     }
     for (i = 0; i < pPlan->mUnknown1440 - 1; i++) {
-        AssignGapPoint_t *pCur = &pPlan->mUnknown0[i];
+        pCur = &pPlan->mUnknown0[i];
         AssignGapPoint_t *pNext = &pPlan->mUnknown0[i + 1];
 
         if (pCur != pEntry->mpUnknown0 && pNext != pEntry->mpUnknown4 &&
@@ -24920,7 +25068,7 @@ int AssignGapIsReachable(PlyrInfo_t *p, AssignGapPlan_t *pPlan, AssignGap_t *pEn
         }
     }
     for (i = 1; i < pPlan->mUnknown1440 - 2; i++) {
-        AssignGapPoint_t *pCur = &pPlan->mUnknown0[i];
+        pCur = &pPlan->mUnknown0[i];
 
         for (j = i + 1; j < pPlan->mUnknown1440 - 1; j++) {
             AssignGapPoint_t *pOther = &pPlan->mUnknown0[j];

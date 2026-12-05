@@ -26,17 +26,10 @@
 #include <string.h>
 #include <string.h>
 
-/* Filled by MiniGameJumpBallGetEntryInfo for one index; mpObject points to an object whose
-   halfword at 0xB5C is passed to MsgGameGetPlayerPortrait. */
-struct Object_80056584 {
-    char mUnknown0[0xB5C];
-    unsigned short mUnknownB5C;
-};
-
 struct MiniGameSlotInfo_t {
     MiniGameSlotInfo_t() : mpObject(0), mUnknown4(0), mUnknown12(0), mUnknown16(0), mUnknown20(0xFF) {}
 
-    Object_80056584 *mpObject;
+    PlyrInfo_t *mpObject;
     int mUnknown4;
     int mUnknown8;
     int mUnknown12;
@@ -45,18 +38,18 @@ struct MiniGameSlotInfo_t {
     unsigned char mUnknown21;
 };
 
-struct Pair_803EA58C {
+struct PlayCallPair_t {
     int mUnknown0;
     int mUnknown4;
 };
 
 /* Object returned by PlayBookGetFormation; its first word is a handle. */
-struct Handle_80168708 {
+struct PlayCallFormationRef_t {
     int mUnknown0;
 };
 
 /* Block filled by PlayBookDbLoadSetByOrder (0xCA8 bytes). */
-struct Info_8006719C {
+struct PlayCallSetBlock_t {
     int mUnknown0;
     char mUnknown4[0xCA4];
 };
@@ -76,11 +69,11 @@ struct PlayBookFormation_t {
     char mUnknown4[0xCE0];
 };
 
-/* One 0xEC0-byte slot of the arrays at State_803EA590 +0x14. */
-struct Slot_803EA590 {
-    Handle_80168708 *mpHandle;
+/* One 0xEC0-byte slot of the arrays at InGamePlayArtState_t +0x14. */
+struct PlayArtSlot_t {
+    PlayCallFormationRef_t *mpHandle;
     int mUnknown4;
-    Info_8006719C mUnknown8;
+    PlayCallSetBlock_t mUnknown8;
     PlayBookPlay_t mUnknownCB0;
     signed char mUnknownEBC;
 };
@@ -95,42 +88,42 @@ struct PlaybookTeamView {
 };
 
 /* State reached through the .sdata pointer 0x803EA590. */
-struct State_803EA590 {
+struct InGamePlayArtState_t {
     unsigned char mUnknown0[2];
     unsigned char mUnknown2[2];
     int mUnknown4[2];
     PlaybookTeamView *mpTeam[2];
-    Slot_803EA590 *mpSlots[2];
+    PlayArtSlot_t *mpSlots[2];
     unsigned char mUnknown1C[2];
     unsigned char mUnknown1E;
 };
 
-/* One 12-byte entry of the arrays at State_803EA58C +0x30. */
-struct Entry_803EA58C {
+/* One 12-byte entry of the arrays at InGamePlayCallState_t +0x30. */
+struct PlayCallEntry_t {
     int mUnknown0;
     int mUnknown4;
     char *mpText;
 };
 
 /* Message arguments sent by InGamePlayCallShowSlot (0x80000011). */
-struct Args_80056ED8 {
+struct PlayCallShowSlotArgs_t {
     int mSide;
     int mRow;
     int mColumn;
-    Entry_803EA58C *mpEntry;
+    PlayCallEntry_t *mpEntry;
     int mLocked;
 };
 
 /* State reached through the .sdata pointer 0x803EA58C. */
-struct State_803EA58C {
+struct InGamePlayCallState_t {
     int mUnknown0;
     int mUnknown4;
     int mUnknown8[2];
     int mUnknown10[2];
-    Pair_803EA58C mUnknown18[2];
+    PlayCallPair_t mUnknown18[2];
     int mUnknown28;
     int mUnknown2C;
-    Entry_803EA58C *mpEntries[2];
+    PlayCallEntry_t *mpEntries[2];
     char **mpTexts[2];
     unsigned char mUnknown40[2];
     unsigned char mUnknown42[2];
@@ -145,7 +138,7 @@ struct State_803EA58C {
 };
 
 /* Table reached through the .sdata pointer 0x803EA594. */
-struct Table_803EA594 {
+struct PlayCallListTable_t {
     signed char *mpUnknown0[2][4];
     signed char *mpUnknown20[2][4];
     unsigned char mUnknown40[2][4];
@@ -226,7 +219,7 @@ extern void *gUISMainInfo;
 
 void MiniGameJumpBallGetEntryInfo(char *pObject, int index, MiniGameSlotInfo_t *pInfo);
 int snprintf(char *pBuffer, int size, const char *pFormat, ...);
-void GameTextFormatInitialAndName(Object_80056584 *pObject, char *pOut, int b);
+void GameTextFormatInitialAndName(PlyrInfo_t *pObject, char *pOut, int b);
 int MsgGameGetPlayerPortrait(int id);
 int HudLookupColor(int key, unsigned char *pRed, unsigned char *pGreen, unsigned char *pBlue);
 void GameTextQueuePlayerPortraits(void);
@@ -239,10 +232,10 @@ int PlayBookGetDatabase(int team);
 PlaybookTeamView *PlayBookGetTeam(int team);
 void PlayBookSetIndices(int team, unsigned int a, unsigned int b, unsigned char c);
 void PlayBookLoadCurrentPlay(int team);
-Handle_80168708 *PlayBookGetFormation(int team);
+PlayCallFormationRef_t *PlayBookGetFormation(int team);
 void PlayBookSetLoadFlags(unsigned int flags);
 void PlayBookClearLoadFlags(unsigned int flags);
-void PlayBookDbLoadSetByOrder(int tag, int handle, int index, PlaybookTeamView *pOwner, Info_8006719C *pInfo);
+void PlayBookDbLoadSetByOrder(int tag, int handle, int index, PlaybookTeamView *pOwner, PlayCallSetBlock_t *pInfo);
 int PlayBookDbLoadPlay(int tag, int handle, int index, PlayBookPlay_t *pRecord);
 int sprintf(char *pBuffer, const char *pFormat, ...);
 void UISProcessHint(void *p, int id, int count, void *pArgs);
@@ -350,9 +343,9 @@ GameStatsRecord _InGameScreens_aRecords[21] = {
 unsigned char _InGameScreens_aRecordsBroken[2];
 
 unsigned char _InGameScreens_bRecordsChanged = 0;
-State_803EA58C *_InGameScreens_pPlayCall = 0;
-State_803EA590 *_InGameScreens_pPlayArt = 0;
-Table_803EA594 *_InGameScreens_pPlayLists = 0;
+InGamePlayCallState_t *_InGameScreens_pPlayCall = 0;
+InGamePlayArtState_t *_InGameScreens_pPlayArt = 0;
+PlayCallListTable_t *_InGameScreens_pPlayLists = 0;
 static unsigned char _InGameScreens_bPlayClockStarted = 0;
 static unsigned char _InGameScreens_uPickRumbleStrength = 100;
 static unsigned short _InGameScreens_uPickRumbleTime = 15;
@@ -662,11 +655,11 @@ void InGameJumpBallGetSlot(int index, char *pOut, int b, char *pText0, int size0
     snprintf(pText0, size0, "%d", info.mUnknown4);
     snprintf(pText1, size1, "%d", info.mUnknown12);
     snprintf(pText2, size2, "%d", info.mUnknown16);
-    Object_80056584 *pObject = info.mpObject;
+    PlyrInfo_t *pObject = info.mpObject;
     if (pObject) {
         GameTextFormatInitialAndName(pObject, pOut, b);
         MiniGameGetCurrent()->GetPlayerAwardsText(1, index, pText, length);
-        *pId = MsgGameGetPlayerPortrait(pObject->mUnknownB5C);
+        *pId = MsgGameGetPlayerPortrait(pObject->mUnknown2908);
     } else {
         *pOut = 0;
         *pId = 0;
@@ -873,7 +866,7 @@ void InGamePlayCallBuildArt(int team, int index)
 
 void InGamePlayCallShowSlot(int team, int a, int b)
 {
-    Args_80056ED8 args;
+    PlayCallShowSlotArgs_t args;
 
     PlayArtSetFlip(team, _InGameScreens_pPlayCall->mUnknown4A[team], b);
     InGamePlayCallLoadSlot(team, a, b);
@@ -1007,6 +1000,7 @@ void InGamePlayCallOpen(int *pSide, int *pTable, int *pMode, int *pFlag, int *pT
 void InGamePlayCallClose(int value1, int *pPair1, int word1, int test1, int value0, int *pPair0, int word0, int test0)
 {
     int count = ScrmGetConversionKind();
+    int team = 0;
 
     if (InGameIsStopped() == 0) {
         if (PauseIsOpen() == 0 && ReplayIsShowing(gpReplay) == 0) {
@@ -1037,10 +1031,10 @@ void InGamePlayCallClose(int value1, int *pPair1, int word1, int test1, int valu
             } else {
                 if (ScrmGetOffenseTeam() == 0) {
                     PlayBookSetIndices(0, 0, 0,
-                                _InGameScreens_pPlayLists->mpUnknown0[0][0][(unsigned char)SyncRandGetRange(0, _InGameScreens_pPlayLists->mUnknown40[0][0])]);
+                                _InGameScreens_pPlayLists->mpUnknown0[(unsigned char)team][0][(unsigned char)SyncRandGetRange(0, _InGameScreens_pPlayLists->mUnknown40[0][0])]);
                 } else {
                     PlayBookSetIndices(0, 0, 0,
-                                _InGameScreens_pPlayLists->mpUnknown20[0][0][(unsigned char)SyncRandGetRange(0, _InGameScreens_pPlayLists->mUnknown48[0][0])]);
+                                _InGameScreens_pPlayLists->mpUnknown20[(unsigned char)team][0][(unsigned char)SyncRandGetRange(0, _InGameScreens_pPlayLists->mUnknown48[0][0])]);
                 }
                 PlayBookLoadCurrentPlay(0);
                 PlayCallSetTeamPicked(0, 0, 0);
@@ -1311,8 +1305,8 @@ void InGamePlayCallCreate(void)
     case 1:
         return;
     }
-    _InGameScreens_pPlayCall = (State_803EA58C *)MemHAllocMem(0x40, sizeof(State_803EA58C), 0, 0);
-    memset(_InGameScreens_pPlayCall, 0, sizeof(State_803EA58C));
+    _InGameScreens_pPlayCall = (InGamePlayCallState_t *)MemHAllocMem(0x40, sizeof(InGamePlayCallState_t), 0, 0);
+    memset(_InGameScreens_pPlayCall, 0, sizeof(InGamePlayCallState_t));
     if (PracticeIsActive() == 0 &&
         (GameModeTypeIsSpecial() != 0 || PlyrCtrlGetTeamPad(0) == 0xFF || PlyrCtrlGetTeamPad(1) == 0xFF || MiniGameGetType() == 3)) {
         _InGameScreens_pPlayCall->mUnknown4E = 4;
@@ -1332,9 +1326,9 @@ void InGamePlayCallCreate(void)
         _InGameScreens_pPlayCall->mUnknown4F = 2;
     }
     _InGameScreens_pPlayCall->mpEntries[0] =
-        (Entry_803EA58C *)MemHAllocMem(0x40, _InGameScreens_pPlayCall->mUnknown4E * 2 * sizeof(Entry_803EA58C), 0, 0);
+        (PlayCallEntry_t *)MemHAllocMem(0x40, _InGameScreens_pPlayCall->mUnknown4E * 2 * sizeof(PlayCallEntry_t), 0, 0);
     _InGameScreens_pPlayCall->mpEntries[1] =
-        (Entry_803EA58C *)MemHAllocMem(0x40, _InGameScreens_pPlayCall->mUnknown4E * 2 * sizeof(Entry_803EA58C), 0, 0);
+        (PlayCallEntry_t *)MemHAllocMem(0x40, _InGameScreens_pPlayCall->mUnknown4E * 2 * sizeof(PlayCallEntry_t), 0, 0);
     _InGameScreens_pPlayCall->mpTexts[0] = (char **)MemHAllocMem(0x40, _InGameScreens_pPlayCall->mUnknown4E * 2 * sizeof(char *), 0, 0);
     for (i = 0; i < _InGameScreens_pPlayCall->mUnknown4E * 2; i++) {
         _InGameScreens_pPlayCall->mpTexts[0][i] = (char *)MemHAllocMem(0x40, 25, 0, 0);
@@ -1349,14 +1343,14 @@ void InGamePlayCallCreate(void)
     _InGameScreens_pPlayCall->mUnknown48[1] = 5;
     _InGameScreens_pPlayCall->mUnknown8[0] = 0;
     _InGameScreens_pPlayCall->mUnknown8[1] = 0;
-    _InGameScreens_pPlayArt = (State_803EA590 *)MemHAllocMem(0x40, sizeof(State_803EA590), 0, 0);
-    memset(_InGameScreens_pPlayArt, 0, sizeof(State_803EA590));
+    _InGameScreens_pPlayArt = (InGamePlayArtState_t *)MemHAllocMem(0x40, sizeof(InGamePlayArtState_t), 0, 0);
+    memset(_InGameScreens_pPlayArt, 0, sizeof(InGamePlayArtState_t));
     _InGameScreens_pPlayArt->mUnknown1E = 0;
     _InGameScreens_pPlayArt->mpSlots[0] =
-        (Slot_803EA590 *)MemHAllocMem(0x40, _InGameScreens_pPlayCall->mUnknown4E * 2 * sizeof(Slot_803EA590), 0, 0);
+        (PlayArtSlot_t *)MemHAllocMem(0x40, _InGameScreens_pPlayCall->mUnknown4E * 2 * sizeof(PlayArtSlot_t), 0, 0);
     _InGameScreens_pPlayArt->mpSlots[1] =
-        (Slot_803EA590 *)MemHAllocMem(0x40, _InGameScreens_pPlayCall->mUnknown4E * 2 * sizeof(Slot_803EA590), 0, 0);
-    _InGameScreens_pPlayLists = (Table_803EA594 *)MemHAllocMem(0x40, sizeof(Table_803EA594), 0, 0);
+        (PlayArtSlot_t *)MemHAllocMem(0x40, _InGameScreens_pPlayCall->mUnknown4E * 2 * sizeof(PlayArtSlot_t), 0, 0);
+    _InGameScreens_pPlayLists = (PlayCallListTable_t *)MemHAllocMem(0x40, sizeof(PlayCallListTable_t), 0, 0);
     for (team = 0; team <= 1; team++) {
         for (index = 0; index <= 3; index++) {
             _InGameScreens_pPlayLists->mpUnknown20[team][index] = 0;
@@ -1995,24 +1989,24 @@ void InGameGetPadOrder(int *pList)
 }
 
 
-struct Stats_8005A7EC {
+struct InGameLeaderStats_t {
     float mUnknown0;
     int mUnknown4;
     int mStats[12];
     float mValues[11];
     int mIndices[11];
 };
-struct Weight_8005A8D0 {int mTag;int mColumn;float mWeight;};
-struct Category_8005AB04 {char mName[20];unsigned char mEnabled;unsigned int mCount;int mIndices[2];};
+struct InGameLeaderStatWeight_t {int mTag;int mColumn;float mWeight;};
+struct InGameLeaderCategory_t {char mName[20];unsigned char mEnabled;unsigned int mCount;int mIndices[2];};
 PlayerCursor _InGameScreens_LeaderCursor;
-static Stats_8005A7EC _InGameScreens_aLeaderStats[2];
-static const Weight_8005A8D0 _InGameScreens_aLeaderStatWeights[12] = {
+static InGameLeaderStats_t _InGameScreens_aLeaderStats[2];
+static const InGameLeaderStatWeight_t _InGameScreens_aLeaderStatWeights[12] = {
     {0x464F4750, 0x64746167, 6.0f}, {0x464F4750, 0x64747567, 6.0f}, {0x464F4750, 0x64746367, 6.0f},
     {0x464F4750, 0x6E696167, 0.0f}, {0x464F4750, 0x75667567, 0.0f}, {0x45444750, 0x6E697367, 6.0f},
     {0x45444750, 0x66666C67, 3.0f}, {0x45444750, 0x72666C67, 3.0f}, {0x45444750, 0x6B736C67, 3.0f},
     {0x45444750, 0x61746467, 1.0f}, {0x45444750, 0x74697367, 6.0f}, {0x45444750, 0x74666C67, 6.0f},
 };
-static const Category_8005AB04 _InGameScreens_aLeaderCategories[11] = {
+static const InGameLeaderCategory_t _InGameScreens_aLeaderCategories[11] = {
     {"Tackles", 1, 1, {9, 13}},
     {"Rushing TDs", 1, 1, {1, 13}},
     {"Receiving TDs", 1, 1, {2, 13}},
@@ -2584,24 +2578,24 @@ public:
     int mOther;
     unsigned char mFlag;
 };
-struct Stats_8005C4A4 {
+struct CrushCarrierScoreInfoView_t {
     PlyrInfo_t *mpPlayer;
     int mUnknown4;
     unsigned int mTime;
     int mUnknown12;
     unsigned char mColor;
-    Stats_8005C4A4() : mpPlayer(0), mUnknown4(0), mTime(0), mColor(255) {}
+    CrushCarrierScoreInfoView_t() : mpPlayer(0), mUnknown4(0), mTime(0), mColor(255) {}
 };
-struct Stats_8005C844 {
-    Stats_8005C844() {
+struct MiniGame2MinuteTeamStats_t {
+    MiniGame2MinuteTeamStats_t() {
         mValues[0]=0; mValues[1]=0; mValues[2]=0; mValues[3]=0;
         memset(mpPlayers,0,sizeof(mpPlayers));
     }
     PlyrInfo_t *mpPlayers[3];
     int mValues[4];
 };
-struct Stats_8005CAE4 {
-    Stats_8005CAE4() {
+struct MiniGame4On4TeamStats_t {
+    MiniGame4On4TeamStats_t() {
         mValues[0]=0; mValues[1]=0; mValues[2]=0; mValues[3]=0;
         memset(mpPlayers,0,sizeof(mpPlayers));
     }
@@ -2625,9 +2619,9 @@ int ScrmGetGoalTotal(int team);
 int MiniGameOpenFieldGetPlayerColor(MiniGameC *,int,int);
 int ScrmGetActivePlayerCount(int team);
 int GameInfoGet(int team);
-void MiniGameCrushCarrierGetScoreInfo(MiniGameC *,int,Stats_8005C4A4 *);
-void MiniGame2MinuteGetTeamStats(MiniGameC *,int,Stats_8005C844 *);
-void MiniGame4On4GetTeamStats(MiniGameC *,int,Stats_8005CAE4 *);
+void MiniGameCrushCarrierGetScoreInfo(MiniGameC *,int,CrushCarrierScoreInfoView_t *);
+void MiniGame2MinuteGetTeamStats(MiniGameC *,int,MiniGame2MinuteTeamStats_t *);
+void MiniGame4On4GetTeamStats(MiniGameC *,int,MiniGame4On4TeamStats_t *);
 void MiniGameQuickStrikeGetTeamScore(MiniGameC *,int,int *,int *);
 void MiniGameQuickStrikeGetScoreRecord(MiniGameC *,int,int,QuickStrikeScoreRecord *);
 int MiniGameQuickStrikeGetScoreCount(MiniGameC *,int);
@@ -2717,7 +2711,7 @@ int InGameGetPlayerStats(int team,unsigned char index,char *name,int nameSize,ch
     int result=0;PlyrInfo_t *p=PlyrGet(team,index);
     *name=0;*first=0;*second=0;*third=0;*fourth=0;*text=0;
     if(p && p->mUnknown9[2]) {
-        GameTextFormatInitialAndName((Object_80056584 *)p,name,nameSize);
+        GameTextFormatInitialAndName(p,name,nameSize);
         MiniGameGetCurrent()->GetPlayerStatText(team,index,0,first,(unsigned char)firstSize,second,(unsigned char)secondSize);
         MiniGameGetCurrent()->GetPlayerStatText(team,index,1,third,(unsigned char)firstSize,fourth,(unsigned char)secondSize);
         MiniGameGetCurrent()->GetPlayerAwardsText(team,index,text,size);
@@ -2738,14 +2732,14 @@ int InGamePlayerStatsMsg(unsigned int id,MenuArg_t *p,int unused,int *result) {
 }
 void InGameGetTimedStats(int team,char *name,int nameSize,char *first,int firstSize,char *time,int timeSize,char *last,int lastSize,int *color,int unused,char *text,int textSize,int *result) {
     unsigned char foundTeam=0,foundIndex=0;bool found=false;
-    Stats_8005C4A4 stats;MiniGameCrushCarrierGetScoreInfo(MiniGameGetCurrent(),team,&stats);
+    CrushCarrierScoreInfoView_t stats;MiniGameCrushCarrierGetScoreInfo(MiniGameGetCurrent(),team,&stats);
     unsigned int minutes=stats.mTime/60,seconds=stats.mTime%60;
     snprintf(first,firstSize,"%d",stats.mUnknown4);
     if(seconds<10)snprintf(time,timeSize,"%d:0%d",minutes,seconds);else snprintf(time,timeSize,"%d:%d",minutes,seconds);
     snprintf(last,lastSize,"%d",stats.mUnknown12);
     PlyrInfo_t *pPlayer=stats.mpPlayer;
     if(pPlayer) {
-        GameTextFormatInitialAndName((Object_80056584 *)pPlayer,name,nameSize);
+        GameTextFormatInitialAndName(pPlayer,name,nameSize);
         for(unsigned char t=0;t<2 && !found;t++)for(unsigned char i=0;i<6 && !found;i++) {
             PlyrInfo_t *p=PlyrGet(t,i);
             if((unsigned short)pPlayer->mUnknown2908==(unsigned short)p->mUnknown2908) {found=true;foundIndex=i;foundTeam=t;}
@@ -2765,7 +2759,7 @@ int InGameTimedStatsMsg(unsigned int id,MenuArg_t *p,int unused,int *result) {
     }return 1;
 }
 void InGameGetOffenseTotals(int team,int *value,char *score,char *first,char *second,char *third,int *values,unsigned char scoreSize,unsigned char textSize) {
-    Stats_8005C844 stats;MiniGame2MinuteGetTeamStats(MiniGameGetCurrent(),team,&stats);
+    MiniGame2MinuteTeamStats_t stats;MiniGame2MinuteGetTeamStats(MiniGameGetCurrent(),team,&stats);
     values[0]=stats.mValues[1];values[1]=stats.mValues[2];values[2]=stats.mValues[3];
     snprintf(score,scoreSize,"%d",stats.mValues[0]);if(!team)*value=GameInfoGet(0);else *value=GameInfoGet(1);
     MiniGameGetCurrent()->GetTeamAwardText(team,0,first,textSize);MiniGameGetCurrent()->GetTeamAwardText(team,1,second,textSize);MiniGameGetCurrent()->GetTeamAwardText(team,2,third,textSize);
@@ -2786,7 +2780,7 @@ int InGameOffenseTotalsMsg(unsigned int id,MenuArg_t *p,int unused,int *result) 
     return 1;
 }
 void InGameGetDefenseTotals(int team,int *value,char *score,char *first,char *second,char *third,unsigned char scoreSize,unsigned char textSize,int *values) {
-    Stats_8005CAE4 stats;
+    MiniGame4On4TeamStats_t stats;
     DbCursor cursor;
     MiniGame4On4GetTeamStats(MiniGameGetCurrent(),team,&stats);
     snprintf(score,scoreSize,"%d",stats.mValues[0]);if(!team)*value=GameInfoGet(0);else *value=GameInfoGet(1);

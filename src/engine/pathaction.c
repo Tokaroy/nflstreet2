@@ -31,12 +31,14 @@ extern "C" int PATHI_serviceaction(PathEvent_t *event, PathAction_t *action)
         switch (action->mBits4.operation) {
         case 2: {
             lhs = PATHI_getvalue((short)(operand >> 16), action->mBits4.rhsKind, p, event);
+            // FAKEMATCH: rhs is assigned here and never read (as if by a compiled-out debug use); the switch below
+            // re-reads the operand half, so gcse PRE keeps that shift in a register live across lhs (r30, not r31).
             rhs = (int)operand >> 16;
             short limit = operand;
             if (limit > 0 && limit < lhs)
                 lhs = 0;
             if (action->mBits4.rhsKind == 1) {
-                switch ((short)rhs) {
+                switch ((short)((int)operand >> 16)) {
                 case 20:
                 case 21:
                 case 22:
@@ -64,8 +66,7 @@ extern "C" int PATHI_serviceaction(PathEvent_t *event, PathAction_t *action)
                 else
                     action->mBits4.complete = 1;
             } else {
-                lhs = Path::IPathToReal::realimp->GetMilliseconds() - event->mActionStartedAt;
-                if (wait <= lhs) {
+                if (wait <= (int)(Path::IPathToReal::realimp->GetMilliseconds() - event->mActionStartedAt)) {
                     action->mHalves.high = -1;
                     action->mBits4.complete = 1;
                 }

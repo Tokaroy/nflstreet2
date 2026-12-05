@@ -249,3 +249,38 @@ int Profile::SetFunctionProfiler(void (*enter)(const char *name), void (*exit)(c
 }
 
 }
+
+/* Names an output mode (0 mono ... 8 Dolby Pro Logic II) for a menu; -5 for any other mode. */
+int SndSystemGetOutputModeName(int mode, const char **ppName)
+{
+    switch (mode) {
+    case 0:
+        *ppName = "Mono";
+        return 0;
+    case 1:
+        *ppName = "Stereo";
+        return 0;
+    case 2:
+        *ppName = "4.0";
+        return 0;
+    case 3:
+        *ppName = "5.1";
+        return 0;
+    case 4:
+        *ppName = "DTS 4.0";
+        return 0;
+    case 5:
+        *ppName = "DTS 5.1";
+        return 0;
+    case 6:
+        *ppName = "Dolby Digital 5.1";
+        return 0;
+    case 7:
+        *ppName = "Dolby ProLogic";
+        return 0;
+    case 8:
+        *ppName = "Dolby ProLogic II";
+        return 0;
+    }
+    return -5;
+}

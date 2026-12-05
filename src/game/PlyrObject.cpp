@@ -189,15 +189,27 @@ extern "C" int PlyrSyncComparePoseEntries(void *pA, void *pB)
     PlyrSyncPoseEntry_t *p = (PlyrSyncPoseEntry_t *)pA;
     PlyrSyncPoseEntry_t *pOther = (PlyrSyncPoseEntry_t *)pB;
     int result = 0;
+    // FAKEMATCH: pB's +20 pointer is read two ways, through ppB in the test and through pBase + offset in the
+    // else arm; the parallel ppB/offset induction (stepped with ppA) and the dead pBase = 0 below only shape
+    // loop.c's giv combination (pB + 20 formed inside the loop, lwzx). Same values and logic.
+    Vec3_t **ppA = &p->mpUnknown20;
+    int offset = 0;
+    Vec3_t **ppB = &pOther->mpUnknown20;
     for (int i = 0; i < 3; i++) {
         result |= SyncStateCompareBytes(&p[i], &pOther[i], 20);
-        if (p[i].mpUnknown20 && pOther[i].mpUnknown20) {
-            result |= p[i].mpUnknown20->mX != pOther[i].mpUnknown20->mX;
-            result |= p[i].mpUnknown20->mY != pOther[i].mpUnknown20->mY;
-            result |= p[i].mpUnknown20->mZ != pOther[i].mpUnknown20->mZ;
+        char *pBase = (char *)pB + 20;
+        if (*ppA && *ppB) {
+            result |= (*ppA)->mX != (*ppB)->mX;
+            result |= (*ppA)->mY != (*ppB)->mY;
+            result |= (*ppA)->mZ != (*ppB)->mZ;
         } else {
-            result |= p[i].mpUnknown20 != pOther[i].mpUnknown20;
+            result |= *ppA != *(Vec3_t **)(pBase + offset);
+            // FAKEMATCH: dead store; a second set of pBase in the loop keeps loop.c from hoisting the base address.
+            pBase = 0;
         }
+        ppA += 16;
+        offset += 64;
+        ppB += 16;
     }
     return result;
 }

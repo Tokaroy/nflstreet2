@@ -67,9 +67,26 @@ extern "C" int _PenaltyCallPromptUpdate(void *p)
             if ((pPair->mpSecond->mUnknown18 & 0x10) && ScrmHasFieldFlippedInPlay() != 0) {
                 line = -line;
             }
-            float yards = ABS(line - pPair->mpSecond->mUnknown10) + 0.5f;
-            PlyrRefSetPlayer(0, &handle);
-            ScrmStatAddPenalty(team, (short)yards, handle);
+            ScrmPlayResult_t *pSecond = pPair->mpSecond;
+            float yards = line - pSecond->mUnknown10;
+            ScrmPlayResult_t *pSpot = pSecond;
+
+            // FAKEMATCH: dead store; it ends cse's equivalence of pSpot with pSecond, so the arms re-read the spot
+            // through the copy (mr r9,r11; lfs f0,0x10(r9)) as in the target
+            pSecond = 0;
+            // FAKEMATCH: both arms are the same statements (the target's compare is left dead after jump2 merges them);
+            // the arms carry the two calls so sched2 sees the call set-up in the arm block, as in the target
+            if (yards < 0.0f) {
+                yards = fabsf(line - pSpot->mUnknown10);
+                yards += 0.5f;
+                PlyrRefSetPlayer(0, &handle);
+                ScrmStatAddPenalty(team, (short)yards, handle);
+            } else {
+                yards = fabsf(line - pSpot->mUnknown10);
+                yards += 0.5f;
+                PlyrRefSetPlayer(0, &handle);
+                ScrmStatAddPenalty(team, (short)yards, handle);
+            }
         } else {
             _PenaltyCall_pState->mUnknown4.mUnknown48 = 0.0f;
         }

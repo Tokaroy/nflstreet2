@@ -110,23 +110,19 @@ static inline void _DbOccpSetSubCol(TDbExpr_t *pExpr, int op, TDbExpr_t *pSub, u
     pExpr->mRight.mValue.l = col;
 }
 
-/* float sub-expression op float */
+/* float sub-expression op float, the float given as its bit pattern */
 typedef union DbOccpFloatBits {
     float f;
     unsigned int u;
 } DbOccpFloatBits;
 
-static inline void _DbOccpSetSubFloat(TDbExpr_t *pExpr, int op, TDbExpr_t *pSub, float value)
+static inline void _DbOccpSetSubBits(TDbExpr_t *pExpr, int op, TDbExpr_t *pSub, unsigned int bits)
 {
-    DbOccpFloatBits v;
-
-    v.f = value;
-    /* FAKEMATCH: value stored first, an order found by a permutation search for the float queries' schedule; the same five fields are set. */
-    pExpr->mRight.mValue.u = v.u;
+    pExpr->mOp = op;
     pExpr->mLeft.mType = TDB_TYPE_EXPR_FLOAT;
     pExpr->mLeft.mValue.p = pSub;
     pExpr->mRight.mType = TDB_TYPE_FLOAT;
-    pExpr->mOp = op;
+    pExpr->mRight.mValue.u = bits;
 }
 
 int DbOccpModuleInit(int db)
@@ -295,6 +291,8 @@ int DbOccpQueryReceiving(const char *pWhere, int b, unsigned long long orderKey,
     TDbSQLTableRef_t aTables[2];
     int table;
     int err;
+    DbOccpFloatBits ten;
+    float *pF;
 
     TDbTblFindUnusedId(_DbOccp_iDb, &table);
     err = TDbCompilePerformOp(0,
@@ -305,13 +303,17 @@ int DbOccpQueryReceiving(const char *pWhere, int b, unsigned long long orderKey,
                               "('FOGP'.'accg' > 0 or 'FOGP'.'rdcg' > 0) and \x8f\n",
                               table, pWhere);
     if (_DbOccpAccepted(err)) {
+        /* FAKEMATCH: the scale is written through a float pointer into the union, so both terms reload its bits
+           from the union (one load, one copy); a direct ten.f = 10.0f lets cse fold the constant. */
+        pF = &ten.f;
+        *pF = 10.0f;
         aKeys[0] = DBOCCP_KEY(table, 0x61726370);
         _DbOccpSetTrunc(&aTerms[0], &scale0);
-        _DbOccpSetSubFloat(&scale0, 0x40010, &ratio0, 10.0f);
+        _DbOccpSetSubBits(&scale0, 0x40010, &ratio0, ten.u);
         _DbOccpSetColCol(&ratio0, 0x100018, table, 0x61796367, 0x61636367);
         aKeys[1] = DBOCCP_KEY(table, 0x63726370);
         _DbOccpSetTrunc(&aTerms[1], &scale1);
-        _DbOccpSetSubFloat(&scale1, 0x40010, &ratio1, 10.0f);
+        _DbOccpSetSubBits(&scale1, 0x40010, &ratio1, ten.u);
         _DbOccpSetColCol(&ratio1, 0x100018, table, 0x63796367, 0x61636367);
         aKeys[2] = -1;
         _DbOccpSetTable(&aTables[0], table, 2, 0);
@@ -446,6 +448,8 @@ int DbOccpQueryPunting(const char *pWhere, int b, unsigned long long orderKey, i
     TDbSQLTableRef_t aTables[2];
     int table;
     int err;
+    DbOccpFloatBits ten;
+    float *pF;
 
     TDbTblFindUnusedId(_DbOccp_iDb, &table);
     err = TDbCompilePerformOp(0,
@@ -456,13 +460,17 @@ int DbOccpQueryPunting(const char *pWhere, int b, unsigned long long orderKey, i
                               "'IKGP'.'tapg' != 0 and \x8f\n",
                               table, pWhere);
     if (_DbOccpAccepted(err)) {
+        /* FAKEMATCH: the scale is written through a float pointer into the union, so both terms reload its bits
+           from the union (one load, one copy); a direct ten.f = 10.0f lets cse fold the constant. */
+        pF = &ten.f;
+        *pF = 10.0f;
         aKeys[0] = DBOCCP_KEY(table, 0x61756370);
         _DbOccpSetTrunc(&aTerms[0], &scale0);
-        _DbOccpSetSubFloat(&scale0, 0x40010, &ratio0, 10.0f);
+        _DbOccpSetSubBits(&scale0, 0x40010, &ratio0, ten.u);
         _DbOccpSetColCol(&ratio0, 0x100018, table, 0x61797067, 0x74617067);
         aKeys[1] = DBOCCP_KEY(table, 0x6E756370);
         _DbOccpSetTrunc(&aTerms[1], &scale1);
-        _DbOccpSetSubFloat(&scale1, 0x40010, &ratio1, 10.0f);
+        _DbOccpSetSubBits(&scale1, 0x40010, &ratio1, ten.u);
         _DbOccpSetColCol(&ratio1, 0x100018, table, 0x796E7067, 0x74617067);
         aKeys[2] = -1;
         _DbOccpSetTable(&aTables[0], table, 2, 0);
@@ -490,6 +498,8 @@ int DbOccpQueryReturns(const char *pWhere, int b, unsigned long long orderKey, i
     TDbSQLTableRef_t aTables[2];
     int table;
     int err;
+    DbOccpFloatBits ten;
+    float *pF;
 
     TDbTblFindUnusedId(_DbOccp_iDb, &table);
     err = TDbCompilePerformOp(0,
@@ -500,13 +510,17 @@ int DbOccpQueryReturns(const char *pWhere, int b, unsigned long long orderKey, i
                               "where \x8f\n",
                               table, pWhere);
     if (_DbOccpAccepted(err)) {
+        /* FAKEMATCH: the scale is written through a float pointer into the union, so both terms reload its bits
+           from the union (one load, one copy); a direct ten.f = 10.0f lets cse fold the constant. */
+        pF = &ten.f;
+        *pF = 10.0f;
         aKeys[0] = DBOCCP_KEY(table, 0x616B6370);
         _DbOccpSetTrunc(&aTerms[0], &scale0);
-        _DbOccpSetSubFloat(&scale0, 0x40010, &ratio0, 10.0f);
+        _DbOccpSetSubBits(&scale0, 0x40010, &ratio0, ten.u);
         _DbOccpSetColCol(&ratio0, 0x100018, table, 0x796B7267, 0x616B7267);
         aKeys[1] = DBOCCP_KEY(table, 0x61706370);
         _DbOccpSetTrunc(&aTerms[1], &scale1);
-        _DbOccpSetSubFloat(&scale1, 0x40010, &ratio1, 10.0f);
+        _DbOccpSetSubBits(&scale1, 0x40010, &ratio1, ten.u);
         _DbOccpSetColCol(&ratio1, 0x100018, table, 0x79707267, 0x61707267);
         aKeys[2] = -1;
         _DbOccpSetTable(&aTables[0], table, 2, 0);

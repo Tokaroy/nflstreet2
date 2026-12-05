@@ -711,10 +711,11 @@ void MemCardMgrEndStream(void)
     }
 }
 
+// FAKEMATCH: in MemCardMgrUpdate the result/ready-flag store pairs, the seek offset/whence pair and the 0x100C result
+// clear are written in the orders the sched1 store model gives for the target (store issued first written last).
 void MemCardMgrUpdate(void)
 {
     int error;
-    MemCardSlot_t *pSlot;
     char name[65];
     int poll = -1;
     int result = -1;
@@ -791,8 +792,8 @@ void MemCardMgrUpdate(void)
         poll = MemCAsyncPoll(&result);
         if (poll == 1) {
             if (result >= 0) {
-                _MemCardMgr_bResultReady = 1;
                 _MemCardMgr_iResult = 1;
+                _MemCardMgr_bResultReady = 1;
                 strcpy(_MemCardMgr_Op.mLastAction, _MemCardMgr_Op.mAction);
                 MemCardMgrSetState(_MemCardMgr_iIdleState);
             } else {
@@ -823,8 +824,8 @@ void MemCardMgrUpdate(void)
                     size += 0x40;
                 }
                 if ((int)size > 0) {
-                    _MemCardMgr_Op.mSeekWhence = 0;
                     _MemCardMgr_Op.mSeekOffset = size;
+                    _MemCardMgr_Op.mSeekWhence = 0;
                     MemCardMgrFlushFile();
                     MemCardMgrSetState(0x1008);
                 } else {
@@ -845,7 +846,10 @@ void MemCardMgrUpdate(void)
                     MemCardMgrSetState(0x1006);
                     break;
                 }
-                _MemCardMgr_pTypeSlots[_MemCardMgr_Op.mUnknown4].mSlots[_MemCardMgr_Op.mUnknownC].mFlag = poll;
+                {
+                    MemCardSlot_t *pSlot = &_MemCardMgr_pTypeSlots[_MemCardMgr_Op.mUnknown4].mSlots[_MemCardMgr_Op.mUnknownC];
+                    pSlot->mFlag = poll;
+                }
                 MemCardMgrFlushFile();
                 MemCardMgrSetState(0x100A);
             } else {
@@ -889,36 +893,30 @@ void MemCardMgrUpdate(void)
         break;
     case 0x100B:
         if (MemCAsyncPoll(&result) == 1) {
-            if (result >= 0) {
-                if ((error = _MemCardMgr_iResult) != 0) {
-                    MemCardMgrFailOperation(error);
-                    break;
-                }
+            if (result >= 0 && _MemCardMgr_iResult == 0) {
                 if (_MemCardMgr_Op.mUnknown28 != 0) {
                     MemCardMgrFailOperation(_MemCardMgr_Op.mUnknown28);
                     break;
                 }
                 if (MemCardMgrIsSlotCorrupt(_MemCardMgr_Op.mUnknownC, _MemCardMgr_Op.mUnknown4) == 0) {
-                    _MemCardMgr_iResult = error;
+                    _MemCardMgr_iResult = 0;
                 } else {
                     _MemCardMgr_iResult = -100;
                 }
                 _MemCardMgr_bResultReady = 1;
                 strcpy(_MemCardMgr_Op.mLastAction, _MemCardMgr_Op.mAction);
                 MemCardMgrSetState(_MemCardMgr_iIdleState);
+            } else if (_MemCardMgr_iResult != 0) {
+                MemCardMgrFailOperation(_MemCardMgr_iResult);
             } else {
-                if ((error = _MemCardMgr_iResult) != 0) {
-                    MemCardMgrFailOperation(error);
-                } else {
-                    MemCardMgrFailOperation(result);
-                }
+                MemCardMgrFailOperation(result);
             }
         }
         break;
     case 0x100C:
         if (MemCAsyncPoll(&result)) {
-            *(Str5_t *)_MemCardMgr_Op.mAction = *(const Str5_t *)"Save";
             _MemCardMgr_iResult = 0;
+            *(Str5_t *)_MemCardMgr_Op.mAction = *(const Str5_t *)"Save";
             SysEnableReset(0);
             MemCardMgrDeleteFile(_MemCardMgr_Op.mDescription, "");
             MemCardMgrSetState(0x100D);
@@ -1019,26 +1017,20 @@ void MemCardMgrUpdate(void)
     case 0x1016:
         poll = MemCAsyncPoll(&result);
         if (poll == 1) {
-            if (result >= 0) {
-                if ((error = _MemCardMgr_iResult) != 0) {
-                    MemCardMgrFailOperation(error);
-                    break;
-                }
+            if (result >= 0 && _MemCardMgr_iResult == 0) {
                 if (_MemCardMgr_Op.mUnknown28 != 0) {
                     MemCardMgrFailOperation(_MemCardMgr_Op.mUnknown28);
                     break;
                 }
                 SysEnableReset(1);
-                _MemCardMgr_bResultReady = poll;
                 _MemCardMgr_iResult = poll;
+                _MemCardMgr_bResultReady = poll;
                 strcpy(_MemCardMgr_Op.mLastAction, _MemCardMgr_Op.mAction);
                 MemCardMgrSetState(_MemCardMgr_iIdleState);
+            } else if (_MemCardMgr_iResult != 0) {
+                MemCardMgrFailOperation(_MemCardMgr_iResult);
             } else {
-                if ((error = _MemCardMgr_iResult) != 0) {
-                    MemCardMgrFailOperation(error);
-                } else {
-                    MemCardMgrFailOperation(result);
-                }
+                MemCardMgrFailOperation(result);
             }
         }
         break;
@@ -1080,13 +1072,19 @@ void MemCardMgrUpdate(void)
         break;
     case 0x1019:
         if (MemCAsyncPoll(&result) == 1) {
-            if (result < 0) {
+            // FAKEMATCH: the close and next-state calls are written in both arms (jump2 cross-jumps the two tails after
+            // sched2); with them in the error arm's block, the later call and the state argument depend on the free
+            // call's first argument load, so sched2 issues that load before the mtlr as in the target.
+            if (result >= 0) {
+                MemCardMgrCloseFile();
+                MemCardMgrSetState(0x101A);
+            } else {
                 _MemCardMgr_pfnFreeIcon(_MemCardMgr_Op.mUnknown4, (int)_MemCardMgr_Op.mpData);
                 _MemCardMgr_Op.mpData = 0;
                 _MemCardMgr_iResult = result;
+                MemCardMgrCloseFile();
+                MemCardMgrSetState(0x101A);
             }
-            MemCardMgrCloseFile();
-            MemCardMgrSetState(0x101A);
         }
         break;
     case 0x101A:
@@ -1098,8 +1096,8 @@ void MemCardMgrUpdate(void)
                     _MemCardMgr_pfnFreeIcon(_MemCardMgr_Op.mUnknown4, (int)_MemCardMgr_Op.mpData);
                     _MemCardMgr_Op.mpData = (unsigned char *)error;
                     SysEnableReset(1);
-                    _MemCardMgr_bResultReady = poll;
                     _MemCardMgr_iResult = poll;
+                    _MemCardMgr_bResultReady = poll;
                     strcpy(_MemCardMgr_Op.mLastAction, _MemCardMgr_Op.mAction);
                     MemCardMgrSetState(_MemCardMgr_iIdleState);
                     break;
@@ -1181,22 +1179,16 @@ void MemCardMgrUpdate(void)
     case 0x1021:
         poll = MemCAsyncPoll(&result);
         if (poll == 1) {
-            if (result >= 0) {
-                if ((error = _MemCardMgr_iResult) != 0) {
-                    MemCardMgrFailOperation(error);
-                    break;
-                }
+            if (result >= 0 && _MemCardMgr_iResult == 0) {
                 SysEnableReset(1);
-                _MemCardMgr_bResultReady = poll;
                 _MemCardMgr_iResult = poll;
+                _MemCardMgr_bResultReady = poll;
                 strcpy(_MemCardMgr_Op.mLastAction, _MemCardMgr_Op.mAction);
                 MemCardMgrSetState(_MemCardMgr_iIdleState);
+            } else if (_MemCardMgr_iResult != 0) {
+                MemCardMgrFailOperation(_MemCardMgr_iResult);
             } else {
-                if ((error = _MemCardMgr_iResult) != 0) {
-                    MemCardMgrFailOperation(error);
-                } else {
-                    MemCardMgrFailOperation(result);
-                }
+                MemCardMgrFailOperation(result);
             }
         }
         break;
@@ -1234,14 +1226,14 @@ void MemCardMgrUpdate(void)
         if (poll == 1) {
             if (result >= 0) {
                 SysEnableReset(1);
-                _MemCardMgr_bResultReady = poll;
                 _MemCardMgr_iResult = poll;
+                _MemCardMgr_bResultReady = poll;
                 strcpy(_MemCardMgr_Op.mLastAction, _MemCardMgr_Op.mAction);
                 MemCardMgrSetState(_MemCardMgr_iIdleState);
             } else if (result == -3) {
                 SysEnableReset(1);
-                _MemCardMgr_bResultReady = poll;
                 _MemCardMgr_iResult = poll;
+                _MemCardMgr_bResultReady = poll;
                 strcpy(_MemCardMgr_Op.mLastAction, _MemCardMgr_Op.mAction);
                 MemCardMgrSetState(_MemCardMgr_iIdleState);
             } else {
@@ -1254,14 +1246,14 @@ void MemCardMgrUpdate(void)
         if (poll == 1) {
             if (result >= 0) {
                 SysEnableReset(1);
-                _MemCardMgr_bResultReady = poll;
                 _MemCardMgr_iResult = poll;
+                _MemCardMgr_bResultReady = poll;
                 strcpy(_MemCardMgr_Op.mLastAction, _MemCardMgr_Op.mAction);
                 MemCardMgrSetState(_MemCardMgr_iIdleState);
             } else if (result == -3) {
                 SysEnableReset(1);
-                _MemCardMgr_bResultReady = poll;
                 _MemCardMgr_iResult = poll;
+                _MemCardMgr_bResultReady = poll;
                 strcpy(_MemCardMgr_Op.mLastAction, _MemCardMgr_Op.mAction);
                 MemCardMgrSetState(_MemCardMgr_iIdleState);
             } else {
@@ -1302,7 +1294,7 @@ void MemCardMgrUpdate(void)
         break;
     case 0x1029:
         if (_MemCardMgr_iScanIndex < _MemCardMgr_iResult) {
-            pSlot = _MemCardMgr_ppEntrySlots[_MemCardMgr_iScanIndex];
+            MemCardSlot_t *pSlot = _MemCardMgr_ppEntrySlots[_MemCardMgr_iScanIndex];
             if (pSlot != 0) {
                 pSlot->mFlag = 1;
                 MemCardMgrGetFileSuffix(_MemCardMgr_pDirEntries[_MemCardMgr_iScanIndex].mName, pSlot->mName);
@@ -1337,15 +1329,23 @@ void MemCardMgrUpdate(void)
         break;
     case 0x102B:
         if (MemCAsyncPoll(&result) == 1) {
+            // FAKEMATCH: the close and next-state calls are written in both arms (jump2 cross-jumps the two tails after
+            // sched2); with them in the same block, the later calls depend on the argument-register loads, so sched1
+            // issues the r8, r7 and r3 loads in the target's order.
             if (result >= 0) {
+                MemCardSlot_t *pSlot;
+
                 type = 0;
                 pSlot = _MemCardMgr_ppEntrySlots[_MemCardMgr_iScanIndex];
                 MemCardMgrFindFileType(pSlot->mEntry->mName, &type);
                 pSlot->mFlag = MemCardMgrGetNameFromHeader(result, _MemCardMgr_pTypes[type].mUnknown4, pSlot->mName, 17, pSlot->mEntry,
                                            _MemCardMgr_pfnGetName);
+                MemCardMgrCloseFile();
+                MemCardMgrSetState(0x102C);
+            } else {
+                MemCardMgrCloseFile();
+                MemCardMgrSetState(0x102C);
             }
-            MemCardMgrCloseFile();
-            MemCardMgrSetState(0x102C);
         }
         break;
     case 0x102C:

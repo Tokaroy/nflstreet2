@@ -39,7 +39,7 @@ typedef struct AnimTranInfo_t {
     unsigned short mUnknownE;
 } AnimTranInfo_t;
 
-extern AnimStateTransList_t lbl_803D4F50;
+extern AnimStateTransList_t AnimTran_TransListArray;
 
 #ifdef __cplusplus
 extern "C" {

@@ -174,7 +174,7 @@ void LogoListOpen(DbCursor *pObject);
 void LogoListClose(DbCursor *pObject);
 void LogoListGetName(DbCursor *pObject, char *pBuffer, int size);
 int LogoListGetId(DbCursor *pObject);
-void LogoListFind(DbCursor *pObject, int a, int *pResult);
+int LogoListFind(DbCursor *pObject, int a, int *pResult);
 void TeamDbOpen(DbCursor *pObject, TeamQuery *pQuery, int tag);
 void TeamDbClose(DbCursor *pObject);
 void TeamDbGetName(DbCursor *pObject, char *pBuffer, int size);

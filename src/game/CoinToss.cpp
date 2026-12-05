@@ -5,6 +5,7 @@
 #include "game/SyncRandGetRange.h"
 #include "game/SyncStateRegister.h"
 #include "game/PlyrCtrlGetTeamPad.h"
+#include "game/TDbCompilePerformOp.h"
 
 /* 0x30-byte block allocated by CoinTossAllocState under the id 'ctos'. */
 struct CoinTossState_t {
@@ -354,9 +355,21 @@ void CoinTossReleasePlayer(PlyrInfo_t *p)
 
 void CoinTossAllocState(void)
 {
+    // FAKEMATCH: never-set flag; keeps the PNIG/STCG query strings in .rodata (the device of PlayTrackInit,
+    // owner-accepted 2026-11-14)
+    int resume = 0;
     void *pHandle = SyncStateRegister(0, (void **)&_CoinToss_pState, sizeof(CoinTossState_t), 0, 0x63746F73);
 
     memset(SyncStateGetData(pHandle), 0, sizeof(CoinTossState_t));
+    if (resume) {
+        int found;
+
+        TDbCompilePerformOp(0, "select 'PNIG' into \x82 from 'FNIG'\n", &found);
+        resume = found;
+    }
+    if (resume) {
+        TDbCompilePerformOp(0, "select 'STCG' into \x89 from 'NIBG'\n", &_CoinToss_pState->mUnknown40);
+    }
     SyncStateCommit(pHandle);
 }
 

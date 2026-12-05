@@ -61,10 +61,20 @@ int FormationLineupSwapAllUser(int a, int team, int first, int second)
     int success = 1;
     int status = 0;
     for (int index = 0; status == 0; index++) {
+        int t;
+        // FAKEMATCH: never-read clamp of the negated index: it changes the global-allocation order so team and
+        // the fetch-string high take the target's r25/r24 (evidence.tsv source-form row).
+        t = -(int)index; if (t > 0) t = 0;
         cursor.mUnknown4 = index;
         status = TDbCompilePerformOp(0, "fetch from \x8a\n", &cursor);
         if (status == 0) {
             success = success && FormationLineupSwapUser(formation, team, first, second);
+        } else {
+            // FAKEMATCH: compiled-out assert on the failed fetch (empty do-while, then a never-read status test
+            // into the clamp variable): the fail path evaluates status == 0 in its own block, so gcse PRE moves
+            // the loop-test compare to the end of the && join (evidence.tsv source-form row).
+            do { } while (0);
+            if (status > 0) t = 0;
         }
     }
     if (cursor.mUnknown0) TDbSQLDestroyCursor(&cursor);

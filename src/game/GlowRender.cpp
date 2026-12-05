@@ -52,7 +52,7 @@ void TMTextureClutNew(void *, void *, int, int, int);
 void TMTextureTexDelete(void *);
 void TMTextureClutDelete(void *);
 float GlowProject(float *, Vec3_t *);
-extern float lbl_803EB758[2];
+extern float _GlowRender_ScreenCenter[2];
 extern ParticleTrailColor_t gParticleTrail_aPointColors[];
 }
 
@@ -121,16 +121,6 @@ void ParticleTrailDraw(ParticleTrailSet_t *p)
     TMRenderSetBlendMode(1);
 }
 
-// FAKEMATCH: An advancing cursor and volatile local reads retain the vertex loads before FIFO writes.
-static inline void _FxPosition(volatile Vec3_t *&v)
-{
-    float x = v->mX;
-    float z = v->mZ;
-    float y = v->mY;
-    GXPosition3f32(x, y, z);
-    ++v;
-}
-
 // Project the glow, test visibility, and draw its flare and ghost images.
 void GlowRender(Glow_t *p)
 {
@@ -139,12 +129,12 @@ void GlowRender(Glow_t *p)
     Vec3_t corners[4];
     Vec3_t facing;
     float angle = 1.0f;
+    float size = 0.0f;
     Vec3_t axis = {0.0f, 0.0f, -1.0f};
     Vec3_t position;
     Mtx44 projection;
-    float screen[2], center[2];
-    float size = 0.0f;
     GXGetProjectionv(saved);
+    float screen[2], center[2];
     float visibility = GlowProject(projected, &p->mUnknown18);
     screen[0] = projected[0];
     screen[1] = projected[1];
@@ -180,11 +170,11 @@ void GlowRender(Glow_t *p)
             GlowElement_t *record;
             if (i == p->mUnknown36) {
                 record = p->mUnknown0;
-                Vec2Lerp(center, screen, lbl_803EB758, 1.0f);
+                Vec2Lerp(center, screen, _GlowRender_ScreenCenter, 1.0f);
             } else {
                 GlowGhost_t *ghost = reinterpret_cast<GlowGhost_t *>((char *)p + ghostOffset);
                 record = ghost->mUnknown0;
-                Vec2Lerp(center, screen, lbl_803EB758, ghost->mUnknown4);
+                Vec2Lerp(center, screen, _GlowRender_ScreenCenter, ghost->mUnknown4);
             }
             GlowTexImage_t *image = &GlowGetTexture(record->mUnknown0)->mUnknown10;
             if (record->mUnknown0 != previous) {
@@ -254,14 +244,17 @@ void GlowRender(Glow_t *p)
             color.a = (unsigned char)(alpha * 255.0f);
             GXSetChanMatColor(GX_COLOR0A0, color);
             GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT0, 4);
-            volatile Vec3_t *vertex = corners;
-            _FxPosition(vertex);
+            Vec3_t *vertex = corners;
+            GXPosition3f32(vertex->mX, vertex->mY, vertex->mZ);
+            vertex++;
             GXTexCoord2f32(0.0f, 0.0f);
-            _FxPosition(vertex);
+            GXPosition3f32(vertex->mX, vertex->mY, vertex->mZ);
+            vertex++;
             GXTexCoord2f32(1.0f, 0.0f);
-            _FxPosition(vertex);
+            GXPosition3f32(vertex->mX, vertex->mY, vertex->mZ);
+            vertex++;
             GXTexCoord2f32(0.0f, 1.0f);
-            _FxPosition(vertex);
+            GXPosition3f32(vertex->mX, vertex->mY, vertex->mZ);
             GXTexCoord2f32(1.0f, 1.0f);
         }
     }
@@ -281,7 +274,7 @@ float GlowProject(float *out, Vec3_t *position)
     point[0] = position->mX;
     point[1] = position->mY;
     point[2] = position->mZ;
-    point[3] = result = 1.0f;
+    point[3] = 1.0f;
     Vec4Mat44Mul(clip, point);
     float reciprocal = 1.0f / clip[3];
     normalized[0] = clip[0] * reciprocal;
@@ -293,6 +286,7 @@ float GlowProject(float *out, Vec3_t *position)
         out[1] = normalized[1];
         out[2] = normalized[2];
         out[3] = 1.0f;
+        result = 1.0f;
         float x = fabsf(normalized[0]);
         float y = fabsf(normalized[1]);
         if (x > y) {

@@ -163,23 +163,7 @@ typedef struct ModelTexOwner_t {
     ModelTexSet_t *mpUnknown88;
 } ModelTexOwner_t;
 
-typedef struct Table_803E96E8 {
-    char mUnknown0[12];
-    struct Group_803E96E8 *mpUnknown12;
-} Table_803E96E8;
-
-typedef struct Group_803E96E8 {
-    char mUnknown0[12];
-    unsigned short *mpUnknown12;
-} Group_803E96E8;
-
-typedef struct Range_80216190 {
-    char mUnknown0[16];
-    unsigned short mUnknown16;
-    unsigned short mUnknown18;
-} Range_80216190;
-
-typedef struct Cache_8022F8A8 {
+typedef struct DbCache_t {
     unsigned short mUnknown0;
     char mUnknown2[2];
     int mUnknown4;
@@ -189,32 +173,27 @@ typedef struct Cache_8022F8A8 {
     int *mpUnknown28[2];
     int mUnknown36;
     int mUnknown40[2];
-    struct CacheRec_8022F8A8 {
-        int mUnknown0;
-        int mUnknown4;
-        int mUnknown8;
-        int mUnknown12;
-    } mUnknown48[3];
-    struct Cache_8022F8A8 *mpUnknown96;
-    struct Cache_8022F8A8 *mpUnknown100;
-} Cache_8022F8A8;
+    TDbColLiteral_t mUnknown48[3];
+    struct DbCache_t *mpUnknown96;
+    struct DbCache_t *mpUnknown100;
+} DbCache_t;
 
 /* 20-byte entry of the cached-column table 0x802FB340 (two entries: 'DIGT' of 'MAET',
    'DIGP' of 'YALP'). */
-typedef struct CacheCol_802FB340 {
+typedef struct DbCacheCol_t {
     int mCol;
     int mTable;
     int mFill;
     int mUnknown12;
     int (*mpFill)(int key, int table, int *pValues, unsigned short *pCount);
-} CacheCol_802FB340;
+} DbCacheCol_t;
 
-typedef struct Entry_802FB310 {
+typedef struct DbCacheTable_t {
     int mUnknown0;
     int mUnknown4;
     int mUnknown8;
     int mUnknown12;
-} Entry_802FB310;
+} DbCacheTable_t;
 
 /* Index column list element passed to TDbIdxCreate (src/engine/t3db.c TDbIdxColumnView_t). */
 typedef struct DbCacheIdxCol_t {
@@ -228,45 +207,24 @@ typedef struct DbCacheIdxCol_t {
 #define DBCACHE_BIT(i) (1 << ((i) & 7))
 #define DBCACHE_BIT_IS_SET(p, i) ((((unsigned char *)(p))[(i) >> 3] & DBCACHE_BIT(i)) == DBCACHE_BIT(i))
 
-extern char lbl_802B5D88[];
-extern char lbl_802B5DB0[];
-extern char lbl_802B6520[];
-extern char lbl_802B6E10[];
-extern char lbl_802B6E34[];
-extern char lbl_802B6E74[];
-extern char lbl_802B6E90[];
-extern char lbl_802B6EA0[];
-extern char lbl_802B6EE0[];
-extern char lbl_802B6F00[];
-extern char lbl_802B6F30[];
-extern char lbl_802B6F54[];
-extern char lbl_802B6F78[];
-extern char lbl_802B6FB0[];
-extern char lbl_802B6FF4[];
-extern char lbl_802B7050[];
-extern char lbl_802B706C[];
-extern char lbl_802B709C[];
-extern char lbl_802B70DC[];
-extern char lbl_802B70FC[];
 extern DbUserEntry_t _DbUser_aEntries[];
 int DbFindUnusedPlayerIds(int handle, int table, int *pIds, unsigned short *pCount);
 
-static Entry_802FB310 _DbCache_aTables[3] = {
+static DbCacheTable_t _DbCache_aTables[3] = {
     { 0x54484344, 0x54484344, 0x44494754, 0x31494454 },
     { 0x59414C50, 0x59414C50, 0x44494754, 0x33494454 },
     { 0x4D414554, 0x4D414554, 0x44494754, 0x35494454 },
 };
-static CacheCol_802FB340 _DbCache_aCachedCols[2] = {
+static DbCacheCol_t _DbCache_aCachedCols[2] = {
     { 0x44494754, 0x4D414554, 0x3FF, 0x3F1, 0 },
     { 0x44494750, 0x59414C50, 0x7FFF, 0x7F15, DbFindUnusedPlayerIds },
 };
-extern Table_803E96E8 TMRender_State;
 extern int _DbUser_iSize;
 extern char *_DbUser_pFileName;
 extern int _DbUser_iMode;
 extern int _DbUser_iCurrent;
 extern unsigned char _DbUser_iCount;
-static Cache_8022F8A8 *_DbCache_pList = 0;
+static DbCache_t *_DbCache_pList = 0;
 extern int _DbOccp_iHandlerTag;
 extern int _DbOccp_iDb;
 extern const int _DbUser_aDbIds[2];
@@ -305,7 +263,7 @@ extern int TDbQryCreateTbl(int db, int tbl, int cursor, unsigned long long *pKey
 extern int TDbQryDestroy(int cursor);
 extern int TDbQryDeleteRow(int db, TDbSQLTableRef_t *pTables, TDbExpr_t *pWhere, void *pResult, int cb);
 extern int TDbQryUpdateWithHandler(int db, TDbSQLTableRef_t *pTables, TDbExpr_t *pWhere, int tag,
-                                   struct CacheRec_8022F8A8 *pRecs, int id, void *pRes, int cb);
+                                   TDbColLiteral_t *pRecs, int id, void *pRes, int cb);
 extern int TDbTblInfoGetFixedRows(int db, int tbl, unsigned char *pFlag, unsigned short *pValue);
 extern int TDbTblInfoGetMaxRows(int db, int tbl, unsigned short *pOut);
 extern int MemFill(void *pDst, unsigned int size, int value, unsigned int width);
@@ -357,7 +315,6 @@ extern void TMBlendBegin(void *p);
 extern void TMBlendEnd(void);
 extern void TMBlendBindModel(void *p);
 extern void TMBlendGeomAll(void);
-extern Range_80216190 *TMSwapGetState(Group_803E96E8 *pGroup, int a, int key);
 extern int TMSwapGetGeomRefs(ModelSwapList_t *pList, short *pOut, unsigned int index, int value);
 extern int DbOcmtModuleInit(void);
 extern void DbOcmtModuleShutdown(void);
@@ -398,7 +355,7 @@ extern void DbEvasModuleShutdown(void);
 extern int DbTatsCopyAllTables(int a, int b, int c);
 extern signed char DbUserFindIndex(int key);
 extern int DbUserGetDb(int key);
-extern int DbCacheCreate(int key, Cache_8022F8A8 **ppCache);
+extern int DbCacheCreate(int key, DbCache_t **ppCache);
 extern int DbCacheCopyRows(unsigned short id, int key, int value, int db, int mode, unsigned int tableMask,
                        unsigned int colMask);
 void DbCacheUpdateHandler(int ready, unsigned short id, unsigned char *pDone);
@@ -408,7 +365,6 @@ extern void ModelDrawContextReset(void *p);
 struct TMRenderState_t;
 struct TMGeomNode_t;
 extern void ModelObjEnvMapTexCoords(struct TMRenderState_t *pState, struct TMGeomNode_t *pNode);
-extern void fn_80236F00(void);
 
 void DbOccpUpdateHandler(void *p, int mode, unsigned char *pDone);
 int DbManagerEnterMode0(void);
@@ -572,9 +528,9 @@ int DbUserPostLoad(int a);
 int DbUserCloseDatabases(void);
 int DbUserSetName(int value, char *pName);
 unsigned short DbCacheNewId(void);
-Cache_8022F8A8 *DbCacheFindById(unsigned short id);
-Cache_8022F8A8 *DbCacheFindByDb(int key);
-int DbCacheDestroy(Cache_8022F8A8 *pCache);
+DbCache_t *DbCacheFindById(unsigned short id);
+DbCache_t *DbCacheFindByDb(int key);
+int DbCacheDestroy(DbCache_t *pCache);
 int DbCacheGetTableId(int index);
 int DbCacheOpen(int key, unsigned short *pId);
 int DbCacheClose(unsigned short id);
@@ -691,7 +647,7 @@ void ModelObjInit(ModelObj_t *p, int a);
 unsigned short DbCacheNewId(void)
 {
     unsigned short id;
-    Cache_8022F8A8 *pCache;
+    DbCache_t *pCache;
 
     for (id = 0; id <= 0xFFFD; id++) {
         for (pCache = _DbCache_pList; pCache != 0 && pCache->mUnknown0 != id; pCache = pCache->mpUnknown100) {
@@ -703,18 +659,18 @@ unsigned short DbCacheNewId(void)
     return id;
 }
 
-Cache_8022F8A8 *DbCacheFindById(unsigned short id)
+DbCache_t *DbCacheFindById(unsigned short id)
 {
-    Cache_8022F8A8 *pCache;
+    DbCache_t *pCache;
 
     for (pCache = _DbCache_pList; pCache != 0 && pCache->mUnknown0 != id; pCache = pCache->mpUnknown100) {
     }
     return pCache;
 }
 
-Cache_8022F8A8 *DbCacheFindByDb(int key)
+DbCache_t *DbCacheFindByDb(int key)
 {
-    Cache_8022F8A8 *pCache;
+    DbCache_t *pCache;
 
     for (pCache = _DbCache_pList; pCache != 0 && pCache->mUnknown4 != key; pCache = pCache->mpUnknown100) {
     }
@@ -724,25 +680,25 @@ Cache_8022F8A8 *DbCacheFindByDb(int key)
 /* Creates the column cache of key: shares the arrays of an existing cache of the same key,
    otherwise reads each cached column's values into three filled arrays; links the cache
    at the end of the list. */
-static inline void _CacheRecInit(struct CacheRec_8022F8A8 *pRec)
+static inline void _CacheRecInit(TDbColLiteral_t *pRec)
 {
-    pRec->mUnknown8 = -1;
-    pRec->mUnknown4 = -1;
+    pRec->mId = -1;
+    pRec->mTableId = -1;
     pRec->mUnknown0 = 0;
 }
 
-int DbCacheCreate(int key, Cache_8022F8A8 **ppCache)
+int DbCacheCreate(int key, DbCache_t **ppCache)
 {
-    Cache_8022F8A8 *pCache;
-    Cache_8022F8A8 *pOther;
-    Cache_8022F8A8 *pLast;
+    DbCache_t *pCache;
+    DbCache_t *pOther;
+    DbCache_t *pLast;
     unsigned short count;
     unsigned short size;
     unsigned char flag;
     int err;
     unsigned short i;
 
-    pCache = DbUtilAlloc(sizeof(Cache_8022F8A8), 0);
+    pCache = DbUtilAlloc(sizeof(DbCache_t), 0);
     err = 0;
     i = 0;
     pCache->mUnknown0 = DbCacheNewId();
@@ -815,7 +771,7 @@ int DbCacheCreate(int key, Cache_8022F8A8 **ppCache)
     return err;
 }
 
-int DbCacheDestroy(Cache_8022F8A8 *pCache)
+int DbCacheDestroy(DbCache_t *pCache)
 {
     unsigned short i;
 
@@ -847,8 +803,8 @@ int DbCacheDestroy(Cache_8022F8A8 *pCache)
 
 void DbCacheUpdateHandler(int ready, unsigned short id, unsigned char *pDone)
 {
-    Cache_8022F8A8 *pCache;
     unsigned short i;
+    DbCache_t *pCache;
     unsigned short j;
     unsigned short k;
 
@@ -862,9 +818,9 @@ void DbCacheUpdateHandler(int ready, unsigned short id, unsigned char *pDone)
         return;
     }
     pCache = DbCacheFindById(id);
-    for (i = 0; pCache->mUnknown48[i].mUnknown8 != -1; i++) {
+    for (i = 0; pCache->mUnknown48[i].mId != -1; i++) {
         for (j = 0; j <= 1; j++) {
-            if (_DbCache_aCachedCols[j].mCol == pCache->mUnknown48[i].mUnknown8) {
+            if (_DbCache_aCachedCols[j].mCol == pCache->mUnknown48[i].mId) {
                 break;
             }
         }
@@ -876,22 +832,25 @@ void DbCacheUpdateHandler(int ready, unsigned short id, unsigned char *pDone)
                         break;
                     }
                 }
-                if (pCache->mpUnknown20[j][k] != _DbCache_aCachedCols[j].mFill || pCache->mUnknown40[j] == 0) {
-                    break;
+                if (pCache->mpUnknown20[j][k] == _DbCache_aCachedCols[j].mFill && pCache->mUnknown40[j] != 0) {
+                    pCache->mUnknown40[j] = 0;
+                    continue;
                 }
-                pCache->mUnknown40[j] = 0;
+                pCache->mUnknown40[j] = k;
+                break;
             }
-            pCache->mUnknown40[j] = k;
             if (pCache->mpUnknown20[j][k] == _DbCache_aCachedCols[j].mFill) {
                 pCache->mpUnknown20[j][k] = pCache->mUnknown48[i].mUnknown0;
                 pCache->mpUnknown12[j][k] = pCache->mUnknown8;
                 if (j == 0) {
                     pCache->mpUnknown28[j][k] = pCache->mUnknown8;
                     pCache->mUnknown48[i].mUnknown0 = pCache->mUnknown8;
-                    continue;
+                } else {
+                    pCache->mUnknown48[i].mUnknown0 = pCache->mpUnknown28[j][k];
                 }
+            } else {
+                pCache->mUnknown48[i].mUnknown0 = pCache->mpUnknown28[j][k];
             }
-            pCache->mUnknown48[i].mUnknown0 = pCache->mpUnknown28[j][k];
         }
     }
     *pDone = 1;
@@ -943,30 +902,30 @@ static inline void _DbCacheSetIdxCol(DbCacheIdxCol_t *pCol, int table, int col, 
     pCol->mUnknown8 = flags;
 }
 
-/* column == value */
-static inline void _DbCacheSetValueExpr(TDbExpr_t *pExpr, unsigned long long col, int value)
+/* column op value */
+static inline void _DbCacheSetValueExpr(TDbExpr_t *pExpr, int op, unsigned long long col, int value)
 {
-    pExpr->mOp = 0x10003;
+    pExpr->mOp = op;
     pExpr->mLeft.mType = 6;
     pExpr->mLeft.mValue.l = col;
     pExpr->mRight.mType = 3;
     pExpr->mRight.mValue.i = value;
 }
 
-/* column == column */
-static inline void _DbCacheSetJoinExpr(TDbExpr_t *pExpr, unsigned long long colA, unsigned long long colB)
+/* column op column */
+static inline void _DbCacheSetJoinExpr(TDbExpr_t *pExpr, int op, unsigned long long colA, unsigned long long colB)
 {
-    pExpr->mOp = 0x10003;
+    pExpr->mOp = op;
     pExpr->mLeft.mType = 6;
     pExpr->mLeft.mValue.l = colA;
     pExpr->mRight.mType = 6;
     pExpr->mRight.mValue.l = colB;
 }
 
-/* a && b */
-static inline void _DbCacheSetAndExpr(TDbExpr_t *pExpr, TDbExpr_t *pA, TDbExpr_t *pB)
+/* a op b */
+static inline void _DbCacheSetAndExpr(TDbExpr_t *pExpr, int op, TDbExpr_t *pA, TDbExpr_t *pB)
 {
-    pExpr->mOp = 0x20009;
+    pExpr->mOp = op;
     pExpr->mLeft.mType = 11;
     pExpr->mLeft.mValue.p = pA;
     pExpr->mRight.mType = 11;
@@ -1010,14 +969,14 @@ int DbCacheCreateScratchTable(int key, unsigned short index, int db, int *pTable
             _DbCacheSetTable(&aTables[0], _DbCache_aTables[index].mUnknown0, 2, 0);
             _DbCacheSetTable(&aTables[1], -1, 2, 0);
         } else if (hasTeam == 1) {
-            _DbCacheSetValueExpr(&where, _DbCacheColKey(_DbCache_aTables[index].mUnknown0, 0x44494754), key);
+            _DbCacheSetValueExpr(&where, 0x10003, _DbCacheColKey(_DbCache_aTables[index].mUnknown0, 0x44494754), key);
             _DbCacheSetTable(&aTables[0], _DbCache_aTables[index].mUnknown0, 2, &where);
             _DbCacheSetTable(&aTables[1], -1, 2, 0);
         } else {
-            _DbCacheSetAndExpr(&where, &join, &match);
-            _DbCacheSetJoinExpr(&join, _DbCacheColKey(_DbCache_aTables[index].mUnknown0, _DbCache_aTables[index].mUnknown8),
+            _DbCacheSetAndExpr(&where, 0x20009, &join, &match);
+            _DbCacheSetJoinExpr(&join, 0x10003, _DbCacheColKey(_DbCache_aTables[index].mUnknown0, _DbCache_aTables[index].mUnknown8),
                                 _DbCacheColKey(_DbCache_aTables[index].mUnknown4, _DbCache_aTables[index].mUnknown8));
-            _DbCacheSetValueExpr(&match, _DbCacheColKey(_DbCache_aTables[index].mUnknown4, 0x44494754), key);
+            _DbCacheSetValueExpr(&match, 0x10003, _DbCacheColKey(_DbCache_aTables[index].mUnknown4, 0x44494754), key);
             _DbCacheSetTable(&aTables[0], _DbCache_aTables[index].mUnknown0, 2, 0);
             _DbCacheSetTable(&aTables[1], _DbCache_aTables[index].mUnknown4, 0, &where);
             _DbCacheSetTable(&aTables[2], -1, 2, 0);
@@ -1064,7 +1023,7 @@ int DbCacheGetTableId(int index)
 
 int DbCacheOpen(int key, unsigned short *pId)
 {
-    Cache_8022F8A8 *pCache;
+    DbCache_t *pCache;
     int err = DbCacheCreate(key, &pCache);
 
     if (err == 0) {
@@ -1075,6 +1034,10 @@ int DbCacheOpen(int key, unsigned short *pId)
     return err;
 }
 
+/* Handler tag of cache id: "DT" and the id's two digits (units digit first in the swapped word). */
+#define DBCACHE_TAG_NAME(id) ((id) < 10 ? 0x54443000 | (((id) + '0') & 0xFF) : 0x54440000 | (((id) / 10 + '0') & 0xFF) << 8 | (((id) % 10 + '0') & 0xFF))
+#define DBCACHE_SWAP32(x) (((x) << 24) | (((x) << 8) & 0xFF0000) | (((x) >> 8) & 0xFF00) | ((x) >> 24))
+
 int DbCacheCopyRows(unsigned short id, int key, int value, int db, int mode, unsigned int tableMask,
                 unsigned int colMask)
 {
@@ -1084,10 +1047,11 @@ int DbCacheCopyRows(unsigned short id, int key, int value, int db, int mode, uns
     TDbExpr_t where;
     int aCreated[3];
     unsigned int aColMask[3];
-    Cache_8022F8A8 *pCache;
+    DbCache_t *pCache;
     unsigned short i;
     unsigned short j;
     unsigned short n;
+    unsigned short count;
     int tag;
     int registered;
     int ok;
@@ -1112,14 +1076,15 @@ int DbCacheCopyRows(unsigned short id, int key, int value, int db, int mode, uns
                 if (err == 0 && DBCACHE_BIT_IS_SET(&tableMask, i)
                     && TDbTblExists(db, _DbCache_aTables[i].mUnknown4) == 0
                     && TDbIdxExists(db, _DbCache_aTables[i].mUnknown4, _DbCache_aTables[i].mUnknown12) == 13) {
-                    _DbCacheSetIdxCol(&aCols[0], _DbCache_aTables[i].mUnknown4, 0x44494754, err);
-                    n = 1;
+                    count = 0;
+                    _DbCacheSetIdxCol(&aCols[count], _DbCache_aTables[i].mUnknown4, 0x44494754, err);
+                    count++;
                     if (TDbTblColExists(db, _DbCache_aTables[i].mUnknown4, 0x44494750) == 0) {
-                        n = 2;
-                        _DbCacheSetIdxCol(&aCols[1], _DbCache_aTables[i].mUnknown4, 0x44494750, err);
+                        _DbCacheSetIdxCol(&aCols[count], _DbCache_aTables[i].mUnknown4, 0x44494750, err);
+                        count++;
                     }
-                    _DbCacheSetIdxCol(&aCols[n], -1, -1, 3);
-                    _DbCacheSetValueExpr(&where, _DbCacheColKey(_DbCache_aTables[i].mUnknown4, 0x44494754), key);
+                    _DbCacheSetIdxCol(&aCols[count], -1, -1, 3);
+                    _DbCacheSetValueExpr(&where, 0x10003, _DbCacheColKey(_DbCache_aTables[i].mUnknown4, 0x44494754), key);
                     err = TDbIdxCreate(db, _DbCache_aTables[i].mUnknown4, _DbCache_aTables[i].mUnknown12, aCols,
                                        &where, 0);
                     if (err == 0) {
@@ -1183,8 +1148,7 @@ int DbCacheCopyRows(unsigned short id, int key, int value, int db, int mode, uns
                 goto cleanup;
             }
             if (colMask != 0) {
-                tag = ((pCache->mUnknown0 > 9 ? pCache->mUnknown0 % 10 + '0' : pCache->mUnknown0 + '0') << 24)
-                    | ((pCache->mUnknown0 > 9 ? pCache->mUnknown0 / 10 + '0' : '0') << 16) | ('D' << 8) | 'T';
+                tag = DBCACHE_SWAP32(DBCACHE_TAG_NAME(pCache->mUnknown0));
                 err = TDbRegisterHandler(DbCacheUpdateHandler, tag);
                 registered = err == 0;
                 if (err == 0) {
@@ -1195,14 +1159,12 @@ int DbCacheCopyRows(unsigned short id, int key, int value, int db, int mode, uns
                             n = 0;
                             for (j = 0; j <= 1; j++) {
                                 if (DBCACHE_BIT_IS_SET(&aColMask[i], j)) {
-                                    pCache->mUnknown48[n].mUnknown8 = _DbCache_aCachedCols[j].mCol;
-                                    pCache->mUnknown48[n].mUnknown4 = aNew[i];
+                                    pCache->mUnknown48[n].mId = _DbCache_aCachedCols[j].mCol;
+                                    pCache->mUnknown48[n].mTableId = aNew[i];
                                     n++;
                                 }
                             }
-                            pCache->mUnknown48[n].mUnknown0 = 0;
-                            pCache->mUnknown48[n].mUnknown8 = -1;
-                            pCache->mUnknown48[n].mUnknown4 = -1;
+                            _CacheRecInit(&pCache->mUnknown48[n]);
                             err = TDbQryUpdateWithHandler(db, aTables, 0, tag, pCache->mUnknown48, pCache->mUnknown0, 0,
                                                           0);
                             ok = 0;
@@ -1299,7 +1261,6 @@ int DbCacheDeleteRows(int key, int db, unsigned int tableMask)
     TDbExpr_t join;
     DbCacheIdxCol_t aCols[2];
     int aCreated[3];
-    unsigned int *pMask = &tableMask;
     unsigned short i;
     int err;
     int andOp;
@@ -1308,11 +1269,11 @@ int DbCacheDeleteRows(int key, int db, unsigned int tableMask)
     if (key != 1023) {
         for (i = 0; i <= 2; i++) {
             aCreated[i] = 0;
-            if (err == 0 && DBCACHE_BIT_IS_SET(pMask, i) && TDbTblExists(db, _DbCache_aTables[i].mUnknown4) == 0
+            if (err == 0 && DBCACHE_BIT_IS_SET(&tableMask, i) && TDbTblExists(db, _DbCache_aTables[i].mUnknown4) == 0
                 && TDbIdxExists(db, _DbCache_aTables[i].mUnknown4, _DbCache_aTables[i].mUnknown12) == 13) {
                 _DbCacheSetIdxCol(&aCols[0], _DbCache_aTables[i].mUnknown4, 0x44494754, err);
                 _DbCacheSetIdxCol(&aCols[1], -1, -1, 3);
-                _DbCacheSetValueExpr(&where, _DbCacheColKey(_DbCache_aTables[i].mUnknown4, 0x44494754), key);
+                _DbCacheSetValueExpr(&where, 0x10003, _DbCacheColKey(_DbCache_aTables[i].mUnknown4, 0x44494754), key);
                 err = TDbIdxCreate(db, _DbCache_aTables[i].mUnknown4, _DbCache_aTables[i].mUnknown12, aCols, &where, 0);
                 if (err == 0) {
                     aCreated[i] = 1;
@@ -1322,22 +1283,18 @@ int DbCacheDeleteRows(int key, int db, unsigned int tableMask)
     }
     andOp = 0x20009;
     for (i = 0; i <= 2; i++) {
-        if (DBCACHE_BIT_IS_SET(pMask, i) && TDbTblExists(db, _DbCache_aTables[i].mUnknown0) == 0) {
+        if (DBCACHE_BIT_IS_SET(&tableMask, i) && TDbTblExists(db, _DbCache_aTables[i].mUnknown0) == 0) {
             if (key == 1023) {
                 _DbCacheSetTable(&aTables[0], _DbCache_aTables[i].mUnknown0, 2, 0);
                 _DbCacheSetTable(&aTables[1], -1, 2, 0);
             } else if (TDbTblColExists(db, _DbCache_aTables[i].mUnknown0, 0x44494754) == 0) {
-                _DbCacheSetValueExpr(&where, _DbCacheColKey(_DbCache_aTables[i].mUnknown0, 0x44494754), key);
-                _DbCacheSetTable(&aTables[1], -1, 2, 0);
+                _DbCacheSetValueExpr(&where, 0x10003, _DbCacheColKey(_DbCache_aTables[i].mUnknown0, 0x44494754), key);
                 _DbCacheSetTable(&aTables[0], _DbCache_aTables[i].mUnknown0, 2, &where);
+                _DbCacheSetTable(&aTables[1], -1, 2, 0);
             } else {
-                where.mOp = andOp;
-                where.mLeft.mType = 11;
-                where.mLeft.mValue.p = &match;
-                where.mRight.mType = 11;
-                where.mRight.mValue.p = &join;
-                _DbCacheSetValueExpr(&match, _DbCacheColKey(_DbCache_aTables[i].mUnknown4, 0x44494754), key);
-                _DbCacheSetJoinExpr(&join, _DbCacheColKey(_DbCache_aTables[i].mUnknown0, _DbCache_aTables[i].mUnknown8),
+                _DbCacheSetValueExpr(&match, 0x10003, _DbCacheColKey(_DbCache_aTables[i].mUnknown4, 0x44494754), key);
+                _DbCacheSetAndExpr(&where, andOp, &match, &join);
+                _DbCacheSetJoinExpr(&join, 0x10003, _DbCacheColKey(_DbCache_aTables[i].mUnknown0, _DbCache_aTables[i].mUnknown8),
                                     _DbCacheColKey(_DbCache_aTables[i].mUnknown4, _DbCache_aTables[i].mUnknown8));
                 _DbCacheSetTable(&aTables[0], _DbCache_aTables[i].mUnknown0, 2, 0);
                 _DbCacheSetTable(&aTables[1], _DbCache_aTables[i].mUnknown4, 0, &where);

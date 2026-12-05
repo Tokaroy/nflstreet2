@@ -128,7 +128,7 @@ struct SndDrvMixChannel_t {
     unsigned short m56;
 };
 
-struct Channel_803A8D60 {
+struct SndDrvChannel_t {
     float m0[6];
     int m18;
     signed char m1C;
@@ -141,7 +141,7 @@ struct Channel_803A8D60 {
     AXVPB *m3C;
 };
 
-struct Transfer_803B2B90 {
+struct SndDrvTransfer_t {
     // FAKEMATCH: volatile only for the target's repeated load of the key in SNDPLATFORM_downloadcomplete
     volatile int m0;
     ARQRequest m4;
@@ -169,7 +169,7 @@ struct SNDDRVPKTCHAN {
 };
 
 struct SndDrvState_t {
-    Channel_803A8D60 m0[48];
+    SndDrvChannel_t m0[48];
     unsigned char mUnknownC00[0x800];
     float m1400;
     void *m1404;
@@ -186,7 +186,7 @@ struct SndDrvState_t {
     int m9DE8;
     int m9DEC;
     unsigned char mUnknown9DF0[0x40];
-    Transfer_803B2B90 m9E30[64];
+    SndDrvTransfer_t m9E30[64];
     unsigned char mUnknownAE30[0x1000];
     OSMutex mBE30;
     unsigned char mUnknownBE48[0x200];

@@ -3,7 +3,7 @@
 
 #include "engine/saramman.h"
 
-typedef struct Params_803A6C40 {
+typedef struct SndParams_t {
     unsigned char mUnknown0[4];
     unsigned int m4;
     unsigned short m8;
@@ -34,7 +34,7 @@ typedef struct Params_803A6C40 {
     unsigned short m6E;
     unsigned short m70;
     unsigned char mUnknown72[0x2A];
-} Params_803A6C40;
+} SndParams_t;
 
 /* The play options record that SNDplaysetdef fills (also read by SNDPKTPLAY_start). */
 typedef struct SndPlayOpts_t {
@@ -94,12 +94,12 @@ typedef struct SndGlobalState_t {
     unsigned short mE;
     unsigned short m10;
     unsigned char mUnknown12[0xA];
-    Params_803A6C40 m1C;
+    SndParams_t m1C;
     void *(*mB8)(int size);
     // FAKEMATCH: volatile only for the target's reload of the release callback in SNDPLATFORM_memfree
     void (*volatile mBC)(void *p);
     unsigned char mUnknownC0[0xC];
-    Params_803A6C40 mCC;
+    SndParams_t mCC;
     signed char m168;
     unsigned char m169;
     signed char m16A;
