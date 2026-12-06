@@ -28,6 +28,6 @@ private:
     GameVptStatePtr mpState;
 };
 
-extern GameVpt gGameVpt;
+MODULE_OBJECT(GameVpt)
 
 #endif

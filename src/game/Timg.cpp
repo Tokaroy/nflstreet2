@@ -5,7 +5,7 @@ void SyncTimeInit(int);
 void SyncTimeShutdown(void);
 }
 
-static ModuleDependency sDependencies[] = { &gGameState, 0 };
+static ModuleDependency sDependencies[] = { GetGameState(), 0 };
 Timg gTimg;
 
 ModuleDependency *Timg::GetDependencies() { return sDependencies; }

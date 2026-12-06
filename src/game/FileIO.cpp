@@ -35,7 +35,7 @@ static FileIOConfig sConfig = { "", 80, 42, 1 };
 static FileIOList sList = { { 1 }, { "/" }, 1 };
 static FileIOListTable sListTable = { { &sList }, 1 };
 
-static ModuleDependency sDependencies[] = { &gMat, &gVpt, 0 };
+static ModuleDependency sDependencies[] = { GetMat(), GetVpt(), 0 };
 FileIO gFileIO;
 
 ModuleDependency *FileIO::GetDependencies() { return sDependencies; }

@@ -17,7 +17,7 @@ void EvMonShutdown(void);
 }
 
 static void *sGameStateDependencies[] = { 0 };
-static ModuleDependency sGameStateActivateDependencies[] = { &gGameState, 0 };
+static ModuleDependency sGameStateActivateDependencies[] = { GetGameState(), 0 };
 GameState gGameState;
 GameStateActivate gGameStateActivate;
 

@@ -53,7 +53,7 @@ A fake match that meets these conditions is not a review failure; one that is un
 
 **Still banned.** These are egregious, and a function that needs one stays a registered partial:
 
-- Per-function flags, `#pragma`s (optimization, scheduling, peephole and the like) or compiler attributes that steer one function's code generation. The only exception is a form the original source is shown to have used, with the owner's approval; a guess that the SDK might have had one is not that (`GXPerf.c`, ruled on #1334).
+- Per-function flags, `#pragma`s (optimization, scheduling, peephole and the like) or compiler attributes that steer one function's code generation. The only exception is a form the original source is shown to have used, with the owner's approval; a guess that the SDK might have had one is not that (#1334; `GXPerf.c`'s `GXReadGPMetric` was approved 2026-12-05 once dolsdk2004 showed the pair).
 - Inline assembly, embedded instruction bytes or patched compiler output standing in for compiled source. Originally handwritten assembly needs provenance.
 - Altered symbol boundaries, excluded comparisons or progress categories that conceal mismatches.
 - Any change to behavior made to satisfy the compiler.

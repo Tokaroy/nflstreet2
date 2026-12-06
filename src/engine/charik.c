@@ -39,6 +39,10 @@ typedef struct CharIKResult_t {
 
 static float _CharIK_aForwardAxis[3] = {0.0f, 0.0f, 1.0f};
 static float _CharIK_aUpAxis[3] = {0.0f, 1.0f, 0.0f};
+/* Six halfwords that no code of this build or of the Xbox prototype reads; the Xbox build has
+   them right after its copy of _CharIK_aUpAxis too (16-bit units: its bytes are the halfwords
+   byte-swapped). */
+static short _CharIK_asUnused[6] = {0x0C00, 0x0266, 0x0147, 0x0051, 0x0014, -0x1000};
 static unsigned char _CharIK_bApplyAngles = 1;
 static unsigned char _CharIK_bUseLimits = 0;
 static float _CharIK_fLookSideRange = 1.5f;

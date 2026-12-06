@@ -39,7 +39,7 @@ void SyncRandInit(int unknown, int seed);
 void SyncRandShutdown(void);
 }
 
-static ModuleDependency _GameModules_aAnimDataDependencies[] = { &gRes, 0 };
+static ModuleDependency _GameModules_aAnimDataDependencies[] = { GetRes(), 0 };
 AnimData gAnimData;
 
 ModuleDependency *AnimData::GetDependencies() { return _GameModules_aAnimDataDependencies; }
@@ -62,7 +62,7 @@ int AnimData::Shutdown()
 
 void *AnimData::GetArchive() { return mData.mp; }
 
-static ModuleDependency _GameModules_aAudmonDependencies[] = { &gGameState, 0 };
+static ModuleDependency _GameModules_aAudmonDependencies[] = { GetGameState(), 0 };
 Audmon gAudmon;
 
 ModuleDependency *Audmon::GetDependencies() { return _GameModules_aAudmonDependencies; }
@@ -81,7 +81,7 @@ int Audmon::Shutdown()
     return 1;
 }
 
-static ModuleDependency _GameModules_aGRandDependencies[] = { &gGameState, 0 };
+static ModuleDependency _GameModules_aGRandDependencies[] = { GetGameState(), 0 };
 GRand gGRand;
 
 ModuleDependency *GRand::GetDependencies() { return _GameModules_aGRandDependencies; }
@@ -100,7 +100,7 @@ int GRand::Shutdown()
     return 1;
 }
 
-static ModuleDependency _GameModules_aIGMiscDependencies[] = { &gSys, &gRes, 0 };
+static ModuleDependency _GameModules_aIGMiscDependencies[] = { GetSys(), GetRes(), 0 };
 IGMisc gIGMisc;
 
 ModuleDependency *IGMisc::GetDependencies() { return _GameModules_aIGMiscDependencies; }
@@ -120,7 +120,7 @@ int IGMisc::Shutdown()
     return 1;
 }
 
-static ModuleDependency _GameModules_aMemAuditDependencies[] = { &gSys, 0 };
+static ModuleDependency _GameModules_aMemAuditDependencies[] = { GetSys(), 0 };
 MemAudit gMemAudit;
 static const char *_GameModules_pszMemAuditLoopName = 0;
 
@@ -146,7 +146,7 @@ int MemAudit::Shutdown()
     return 1;
 }
 
-static ModuleDependency _GameModules_aQklDependencies[] = { &gRes, 0 };
+static ModuleDependency _GameModules_aQklDependencies[] = { GetRes(), 0 };
 Qkl gQkl;
 
 ModuleDependency *Qkl::GetDependencies() { return _GameModules_aQklDependencies; }
@@ -189,7 +189,7 @@ int Qkl::Shutdown()
     return 1;
 }
 
-static ModuleDependency _GameModules_aScrmRuleDependencies[] = { &gGameState, 0 };
+static ModuleDependency _GameModules_aScrmRuleDependencies[] = { GetGameState(), 0 };
 ScrmRule gScrmRule;
 
 ModuleDependency *ScrmRule::GetDependencies() { return _GameModules_aScrmRuleDependencies; }
@@ -219,7 +219,7 @@ int ScrmRule::Shutdown()
     return 1;
 }
 
-static ModuleDependency _GameModules_aStaDataDependencies[] = { &gRes, 0 };
+static ModuleDependency _GameModules_aStaDataDependencies[] = { GetRes(), 0 };
 StaData gStaData;
 
 ModuleDependency *StaData::GetDependencies() { return _GameModules_aStaDataDependencies; }
@@ -241,7 +241,7 @@ int StaData::Shutdown()
 
 void *StaData::GetArchive() { return mData.mp; }
 
-static ModuleDependency _GameModules_aUISDependencies[] = { &gGRender, 0 };
+static ModuleDependency _GameModules_aUISDependencies[] = { GetGRender(), 0 };
 UIS gUIS;
 
 ModuleDependency *UIS::GetDependencies() { return _GameModules_aUISDependencies; }

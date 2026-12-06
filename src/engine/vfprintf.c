@@ -859,44 +859,39 @@ char *add_separators(char *dst, char *start, char *end, int *pLen)
     int len = end - start + 10;
     char *buf = __builtin_alloca(len);
     char *q = buf + len - 1;
-    char *dot;
     char *p;
-    int state;
+    struct {
+        int state;
+        char *dot;
+    } scan;
     int count = 0;
 
     if (dst == 0 || start == 0 || end == 0)
         return 0;
 
-    state = 0;
-    // FAKEMATCH: the empty do-while keeps state = 0 ahead of the scan setup, as the target orders it; no code, same values
-    do { } while (0);
+    scan.state = 0;
     p = start;
-    dot = end;
-    while (p <= end && state != 2) {
+    scan.dot = end;
+    while (p <= end && scan.state != 2) {
         switch (*p) {
         case '.':
-            // FAKEMATCH: holdout draft only: two do-while(0) levels raise the global-alloc weight of dot (dot r8, count r12 as in the target)
-            do {
-                do {
-                    dot = p;
-                } while (0);
-            } while (0);
-            if (state == 0)
-                state = 1;
+            scan.dot = p;
+            if (scan.state == 0)
+                scan.state = 1;
             break;
         case 'E':
         case 'e':
-            state = 2;
+            scan.state = 2;
             break;
         }
         p++;
     }
-    if (state == 2)
+    if (scan.state == 2)
         return start;
 
     for (p = end; p > start; p--) {
         *q-- = *p;
-        if (p <= dot) {
+        if (p <= scan.dot) {
             if (count % 3 == 0 && count != 0) {
                 *q-- = ',';
                 len++;

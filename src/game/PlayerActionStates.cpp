@@ -3,6 +3,11 @@
    pursuit helpers that they and the play code call. */
 #include "game/PlayerAction.h"
 
+int _PlayerAction_iCatchDropRange = 1000;
+unsigned int _PlayerAction_uCatchRatingScale = 10;
+float _PlayerAction_fCatchDropSplit = 0.5f;
+unsigned char _PlayerAction_uCatchSureRating = 100;
+
 extern "C" int PlayerActionTakeFlag1000(PlyrInfo_t *p)
 {
     int result = 0;
@@ -641,7 +646,7 @@ extern "C" int PlayerActionGetInterceptHeading(PlyrInfo_t *p, PlyrInfo_t *pOther
 {
     int result = 0;
     if (p && pOther) {
-        result = AssignGetPursuitHeading(&p->mMotion, &pOther->mMotion, &pOther->mMotion.mUnknown40, 0.2f,
+        result = AssignGetPursuitHeading(&p->mMotion, 0.2f, &pOther->mMotion, &pOther->mMotion.mUnknown40,
                              pOther->mMotion.mUnknown28, pOther->mMotion.mUnknown32,
                              Vec2Distance(&pOther->mMotion, &p->mMotion));
     }

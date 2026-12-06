@@ -6,7 +6,7 @@ int ObjInit(int);
 int ObjShutdown(void);
 }
 
-static ModuleDependency sDependencies[] = { &gSys, 0 };
+static ModuleDependency sDependencies[] = { GetSys(), 0 };
 Obj gObj;
 
 ModuleDependency *Obj::GetDependencies() { return sDependencies; }

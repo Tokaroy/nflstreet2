@@ -32,6 +32,6 @@ unsigned char FELoopIsIdleTimedOut(void);
 void FELoopCheckDemoLaunch(int a);
 }
 
-extern FELoop gFELoop;
+MODULE_OBJECT(FELoop)
 
 #endif

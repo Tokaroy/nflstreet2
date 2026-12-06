@@ -12,6 +12,9 @@
 #include "engine/tmlib.h"
 #include "engine/MemAlloc.h"
 
+/* The render state: the bound geometry, cluster object, materials, viewport and hooks. */
+TMRenderState_t TMRender_State;
+
 /* Set by TMRenderInit and cleared by TMRenderShutdown. */
 static unsigned char _TMRender_bInitialized = 0;
 

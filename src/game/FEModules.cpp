@@ -30,8 +30,8 @@ void LevelLightsSelectFrontEnd(void);
 void ResTrackLabel(const char *);
 }
 
-static ModuleDependency sFEPlyBkDependencies[] = { &gGameState, 0 };
-static ModuleDependency sFEPlyBkLinks[] = { &gPlayBook, 0 };
+static ModuleDependency sFEPlyBkDependencies[] = { GetGameState(), 0 };
+static ModuleDependency sFEPlyBkLinks[] = { GetPlayBook(), 0 };
 FEPlyBk gFEPlyBk;
 
 ModuleDependency *FEPlyBk::GetDependencies() { return sFEPlyBkDependencies; }
@@ -51,7 +51,7 @@ int FEPlyBk::Shutdown()
     return 1;
 }
 
-static ModuleDependency sFEPlyrDependencies[] = { &gGRender, &gAnimData, &gStaData, 0 };
+static ModuleDependency sFEPlyrDependencies[] = { GetGRender(), GetAnimData(), GetStaData(), 0 };
 FEPlyr gFEPlyr;
 
 ModuleDependency *FEPlyr::GetDependencies() { return sFEPlyrDependencies; }
@@ -91,7 +91,7 @@ int FEPlyr::Shutdown()
     return 1;
 }
 
-static ModuleDependency sFESndDependencies[] = { &gSnd, 0 };
+static ModuleDependency sFESndDependencies[] = { GetSnd(), 0 };
 FESnd gFESnd;
 
 ModuleDependency *FESnd::GetDependencies() { return sFESndDependencies; }

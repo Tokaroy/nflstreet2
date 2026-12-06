@@ -85,6 +85,7 @@ static EnvFogSettings _EnvRender_aFogSettings[12] = {
     { 30.0f, 1600.0f, 5, 0.3f, 0x846039 },
 };
 static float _EnvRender_fLayer3Value = 0.0001f;
+static int _EnvRender_iSkyHandle;
 
 extern "C" {
 void EnvSkyInit(EnvSkyObj_t *pInstance)

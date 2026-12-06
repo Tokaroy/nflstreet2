@@ -411,17 +411,16 @@ void PlaModelLoadHair(int index, int load)
     ModelLod_t *pLods;
     unsigned int count;
     unsigned int k;
-    unsigned int id0;
-    unsigned int id1;
+    unsigned int ids[2];
 
     pLods = _PlaModel_apHairLods[index];
-    id0 = pLods[0].mId;
-    id1 = pLods[1].mId;
+    ids[0] = pLods[0].mId;
+    ids[1] = pLods[1].mId;
     switch (_PlaModel_iLodMode) {
     case 0:
         pLods[1].mId = NO_MODEL;
         count = 1;
-        id1 = NO_MODEL;
+        ids[1] = NO_MODEL;
         break;
     case 1:
         count = 2;
@@ -435,25 +434,25 @@ void PlaModelLoadHair(int index, int load)
         if (_PlaModel_bSyncLoads) {
             GlibSyncFrame();
         }
-        ResCopyToBuffer(HairArchive(id0), HairId(_PlaModel_apHairLods[index][0].mId), _PlaModel_apHairData[index][0]);
-        ResCopyToBuffer(HairArchive(id1), HairId(_PlaModel_apHairLods[index][1].mId), _PlaModel_apHairData[index][1]);
-        ModelLodLoad(&_PlaModel_aHair[index], _PlaModel_apHairLods[index], "PLYRMODEL", 0, HairArchive(id0),
+        ResCopyToBuffer(HairArchive(ids[0]), HairId(_PlaModel_apHairLods[index][0].mId), _PlaModel_apHairData[index][0]);
+        ResCopyToBuffer(HairArchive(ids[1]), HairId(_PlaModel_apHairLods[index][1].mId), _PlaModel_apHairData[index][1]);
+        ModelLodLoad(&_PlaModel_aHair[index], _PlaModel_apHairLods[index], "PLYRMODEL", 0, HairArchive(ids[0]),
                     _PlaModel_pHairSkeleton, _PlaModel_apHairData[index], 0);
         if (_PlaModel_bSyncLoads) {
             ResSync(0);
         }
     } else {
-        ModelLodLoad(&_PlaModel_aHair[index], _PlaModel_apHairLods[index], "PLYRMODEL", 0, HairArchive(id0),
+        ModelLodLoad(&_PlaModel_aHair[index], _PlaModel_apHairLods[index], "PLYRMODEL", 0, HairArchive(ids[0]),
                     _PlaModel_pHairSkeleton, _PlaModel_apHairData[index], 0);
     }
 
-    _PlaModel_apHairLods[index][0].mId = id0 > ROSTER_ID_BASE ? id0 - ROSTER_ID_BASE : id0;
-    _PlaModel_apHairLods[index][1].mId = id1 > ROSTER_ID_BASE ? id1 - ROSTER_ID_BASE : id1;
+    _PlaModel_apHairLods[index][0].mId = ids[0] > ROSTER_ID_BASE ? ids[0] - ROSTER_ID_BASE : ids[0];
+    _PlaModel_apHairLods[index][1].mId = ids[1] > ROSTER_ID_BASE ? ids[1] - ROSTER_ID_BASE : ids[1];
     for (k = 0; k < count; k++) {
         PlyrModelLodBindSkeleton(&_PlaModel_apHairLods[index][k], _PlaModel_pHairSkeleton);
     }
-    _PlaModel_apHairLods[index][0].mId = id0;
-    _PlaModel_apHairLods[index][1].mId = id1;
+    _PlaModel_apHairLods[index][0].mId = ids[0];
+    _PlaModel_apHairLods[index][1].mId = ids[1];
 }
 
 void PlaModelLoadHat(int index, int load)
@@ -541,14 +540,14 @@ void PlaModelLoadJewel(int index, int load)
     }
 }
 
-static inline void CopyEntry(PlaModelQueueEntry_t *pDest, PlaModelQueueEntry_t *pSource)
-{
-    unsigned int id = pSource->mId;
-    void *pData = pSource->mpData;
-
-    pDest->mId = id;
-    pDest->mpData = pData;
-}
+#define COPY_ENTRY(pDest, pSource)                  \
+    {                                               \
+        PlaModelQueueEntry_t *pS = (pSource);       \
+        unsigned int id = pS->mId;                  \
+        void *pData = pS->mpData;                   \
+        (pDest)->mId = id;                          \
+        (pDest)->mpData = pData;                    \
+    }
 
 /* Queues the models of one player part for PlaModelQueueRead, keeping each
    queue sorted by id so that equal models are read only once. */
@@ -581,35 +580,23 @@ void PlaModelQueuePart(int type, int index, ModelLod_t *pLods, void **ppData)
         PlaModelQueueEntry_t entry;
 
         entry.mId = pLods[i].mId;
-        if (entry.mId == NO_MODEL) {
-            goto done;
-        }
-        if (entry.mId != 0) {
-            entry.mpData = ppData[i];
-            if (entry.mpData != 0) {
-                j++;
-            }
-            j = queued - 1;
-            queued++;
-            goto test;
-        next:
-            j--;
-        test:
-            // FAKEMATCH: (holdout draft) empty do-while(0) around the shift test raises its loop-depth weight (see the holdout row)
-            do {
-                if (j >= 0 && pQueue[j].mId > entry.mId) {
-                    CopyEntry(&pQueue[j + 1], &pQueue[j]);
-                    goto next;
+        if (entry.mId != NO_MODEL) {
+            if (entry.mId != 0) {
+                entry.mpData = ppData[i];
+                for (j = queued - 1;; j--) {
+                    if (j >= 0 && pQueue[j].mId > entry.mId) {
+                        COPY_ENTRY(&pQueue[j + 1], &pQueue[j]);
+                    } else {
+                        break;
+                    }
                 }
-            } while (0);
-            PlaModelQueueEntry_t *pEntry = &entry;
-            unsigned int id = pEntry->mId;
-            void *pData = pEntry->mpData;
-            pQueue[j + 1].mId = id;
-            pQueue[j + 1].mpData = pData;
+                COPY_ENTRY(&pQueue[j + 1], &entry);
+                queued++;
+            }
+        } else {
+            break;
         }
     }
-done:
     _PlaModel_aiLoadQueueCounts[type] = queued;
     _PlaModel_auLoadQueuedPlayers[type] |= 1 << index;
 }

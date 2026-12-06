@@ -67,14 +67,14 @@ private:
     ModuleDataPtr mData;
 };
 
-extern AnimData gAnimData;
-extern Audmon gAudmon;
-extern GRand gGRand;
-extern IGMisc gIGMisc;
-extern MemAudit gMemAudit;
-extern Qkl gQkl;
-extern ScrmRule gScrmRule;
-extern StaData gStaData;
-extern UIS gUIS;
+MODULE_OBJECT(AnimData)
+MODULE_OBJECT(Audmon)
+MODULE_OBJECT(GRand)
+MODULE_OBJECT(IGMisc)
+MODULE_OBJECT(MemAudit)
+MODULE_OBJECT(Qkl)
+MODULE_OBJECT(ScrmRule)
+MODULE_OBJECT(StaData)
+MODULE_OBJECT(UIS)
 
 #endif

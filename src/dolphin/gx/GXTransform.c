@@ -10,6 +10,7 @@
 void __GXSetProjection(void);
 void GXSetProjection(const f32 mtx[4][4], GXProjectionType type);
 void GXGetProjectionv(f32* ptr);
+void GXSetZScaleOffset(f32 scale, f32 offset);
 
 #define GX_WRITE_MTX_ELEM(addr, value)                                                             \
     do                                                                                             \
@@ -283,6 +284,42 @@ void GXGetViewportv(f32* vp) {
     ASSERTMSGLINE(968, vp, "GXGet*: invalid null pointer");
 
     Copy6Floats(&__GXData->vpLeft, vp);
+}
+
+#define GX_WRITE_XF_REG_F_(addr, value) \
+do { \
+    GX_WRITE_U8(0x10); \
+    GX_WRITE_U32(0x1000 + (addr)); \
+    { \
+        f32 xfData = (value); \
+        GX_WRITE_F32(value); \
+        VERIF_XF_REG_alt(addr, *(u32 *)&xfData); \
+    } \
+} while (0)
+
+void GXSetZScaleOffset(f32 scale, f32 offset) {
+    f32 sz;
+    f32 oz;
+    f32 zmin;
+    f32 zmax;
+
+    CHECK_GXBEGIN(996, "GXSetZScaleOffset");
+
+    oz = offset * 1.6777215e7f;
+    __GXData->zOffset = oz;
+
+    sz = (scale * 1.6777215e7f) + 1.0f;
+    __GXData->zScale = sz;
+
+    zmin = __GXData->vpNearz * sz;
+    zmax = __GXData->vpFarz * sz;
+    sz = zmax - zmin;
+    oz = oz + zmax;
+
+    GX_WRITE_XF_REG_F_(0x1C, sz);
+    GX_WRITE_XF_REG_F_(0x1F, oz);
+
+    __GXData->bpSentNot = 1;
 }
 
 void GXSetScissor(u32 left, u32 top, u32 wd, u32 ht)

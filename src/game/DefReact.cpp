@@ -254,13 +254,9 @@ extern "C" int DefReactGetInterceptAngle(PlyrInfo_t *p, PlyrInfo_t *pTarget, int
     if (reverse) {
         Vec2Rotate(velocity, velocity, 0x800000);
     }
-    int heading = AssignGetPursuitHeading(&p->mMotion, &pTarget->mMotion, velocity, p->mMotion.mUnknown28, pTarget->mMotion.mUnknown28,
-                       MathArcTan2(velocity[1], velocity[0]), Vec2Distance(&p->mMotion, &pTarget->mMotion));
-    // FAKEMATCH: never-read test of the first player's motion address (holdout draft): it keeps that address
-    // live past the call so greg gives it r30 and the target r29 as in the target (evidence.tsv HOLDOUT row).
-    if ((int)&p->mMotion > 1)
-        reverse = 0;
-    return heading;
+    return AssignGetPursuitHeading(&p->mMotion, p->mMotion.mUnknown28, &pTarget->mMotion, velocity,
+                                   pTarget->mMotion.mUnknown28, MathArcTan2(velocity[1], velocity[0]),
+                                   Vec2Distance(&p->mMotion, &pTarget->mMotion));
 }
 
 extern "C" int DefReactGetFlankAngle(PlyrInfo_t *p, PlyrInfo_t *pTarget)

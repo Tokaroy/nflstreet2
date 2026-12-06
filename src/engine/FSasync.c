@@ -42,7 +42,7 @@ volatile u32 g_nRemainderCnt;
 volatile u32 g_nTotalBytesRemaining;
 int g_bDoFSACK;
 int g_nFSLastError;
-FSResult_t g_FsResult;
+FSResult_t g_FsResult ATTRIBUTE_ALIGN(32);
 
 extern int SNQueryData(void);
 extern int SNRead(void *buf, int size);

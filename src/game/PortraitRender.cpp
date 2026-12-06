@@ -434,6 +434,29 @@ void PortraitRenderDrawModels(PortraitJob_t *pObject)
     PortraitRenderEnd2D();
 }
 
+/* Debug view of the capture: draws the 128x128 capture texture back over the capture
+   block. No GameCube code: nothing calls it and SN's linker discarded it, leaving its
+   constants at the end of this file's .rodata and _PortraitRender_TexObj, which
+   PortraitRenderAllocCapture sets up over the capture buffer, without a reader.
+   Counterpart: the Xbox prototype's viewport callback 0x1F57E0 (installed and removed
+   through 0x1F5B27), which draws the portrait texture 0x620FD0 as one textured quad;
+   here the quad is the capture block of PortraitRenderClearBackground and
+   PortraitRenderCapture, with GX texture coordinates 0 to 1. The name is descriptive. */
+void PortraitRenderDrawCapture(void)
+{
+    PortraitRenderBegin2D(1, 0, &_PortraitRender_TexObj, 1.0f);
+    GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT0, 4);
+    GXPosition3f32(256.0f, 160.0f, -1.0f);
+    GXTexCoord2f32(0.0f, 0.0f);
+    GXPosition3f32(384.0f, 160.0f, -1.0f);
+    GXTexCoord2f32(1.0f, 0.0f);
+    GXPosition3f32(256.0f, 288.0f, -1.0f);
+    GXTexCoord2f32(0.0f, 1.0f);
+    GXPosition3f32(384.0f, 288.0f, -1.0f);
+    GXTexCoord2f32(1.0f, 1.0f);
+    PortraitRenderEnd2D();
+}
+
 void PortraitRenderInit(PortraitJob_t *pObject)
 {
     PortraitRenderAllocCapture(&_PortraitRender_pCapture);

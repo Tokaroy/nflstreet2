@@ -22,6 +22,9 @@ static DbColumnValue _DbColPal_aRecord[14] = {
     { 0, 0x4C415043, 0x4C424843, 0 },
     { 0, -1, -1, 0 },
 };
+/* Five palette indices. No code of this build reads them; the Xbox prototype's DbColPal code
+   tests a palette index for membership in the same table (NFLBig.xbe 0x1B06C0). */
+static int _DbColPal_aiListedPalettes[5] = { 0x76, 0x78, 0x79, 0x7A, 0x7B };
 DbColPal gDbColPal;
 static ColorPalette _DbColPal_aPalettes[140];
 

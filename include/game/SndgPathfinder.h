@@ -12,7 +12,7 @@ public:
     virtual const char *GetName();
 };
 
-extern SndgPathfinder gSndgPathfinder;
+MODULE_OBJECT(SndgPathfinder)
 
 /* Entry of the 20-entry table gSndgAramRegions. */
 struct SndgAramRegion_t {

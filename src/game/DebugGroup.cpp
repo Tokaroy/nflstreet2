@@ -4,7 +4,7 @@
 static FlowStageEntry_t _DebugGroup_aStages[] = { { 30, "Debug Stage" }, { -1, 0 } };
 static FlowTransitionEntry_t _DebugGroup_aTransitions[] = { { -1, -1 } };
 DebugGroup gDebugGroup;
-static ModuleDependency _DebugGroup_aModules[] = { &gDebug, 0 };
+static ModuleDependency _DebugGroup_aModules[] = { GetDebug(), 0 };
 
 const char *DebugGroup::GSGetGroupName() { return "Debug Group"; }
 FlowStageEntry_t *DebugGroup::GSGetStageList() { return _DebugGroup_aStages; }

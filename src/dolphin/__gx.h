@@ -23,6 +23,7 @@ extern "C" {
    GXWGFifo.u32 = (u32)(ui)
 
 #define VERIF_RAS_REG(value) ((void)0)
+#define VERIF_XF_REG_alt(addr, value) ((void)0)
 
 #define GX_WRITE_RAS_REG(value) \
 do { \

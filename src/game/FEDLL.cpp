@@ -11,7 +11,7 @@ void MemSnapshotRestore(char *pStart, char *pEnd);
 void MemSnapshotSave(char *pStart, char *pEnd);
 }
 
-static ModuleDependency sDependencies[] = { &gSys, 0 };
+static ModuleDependency sDependencies[] = { GetSys(), 0 };
 FEDLL gFEDLL;
 static unsigned char sShutdown = 0;
 

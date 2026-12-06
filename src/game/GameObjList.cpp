@@ -10,7 +10,7 @@ int ObjNewList(int a, int b, int c, int d, int e, int f, int g, int h);
 void ObjDelList(int handle);
 }
 
-static ModuleDependency sDependencies[] = { &gSys, &gObj, 0 };
+static ModuleDependency sDependencies[] = { GetSys(), GetObj(), 0 };
 GameObjList gGameObjList;
 
 ModuleDependency *GameObjList::GetDependencies() { return sDependencies; }

@@ -10,17 +10,18 @@ int SNDI_validrendermode(int *modeCursor, const SNDIPATCHHEADER *header)
     int result = 0;
     int mode;
     int caps;
+    int speakers;
 
     for (mode = *modeCursor; mode < sndgs.m1C.m28; mode = ++(*modeCursor)) {
-        result = sndgs.m1C.m2A[mode] & 0x70C;
+        speakers = sndgs.m1C.m2A[mode] & 0x70C;
         if (header->m18 & 0x70C) {
-            result &= header->m18;
+            result = speakers & header->m18;
             if (result == 0) {
-                // FAKEMATCH: dead reload of the cursor; it gives this path its own load so the
-                // shared increment's load is not hoisted above the and. test.
-                mode = *modeCursor;
+                result = 0;
                 continue;
             }
+        } else {
+            result = speakers;
         }
         caps = sndgs.m1C.m2A[*modeCursor] & 0x60;
         if (header->m18 & 0x60) {

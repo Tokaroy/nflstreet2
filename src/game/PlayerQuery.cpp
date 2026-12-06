@@ -10,6 +10,11 @@
 #include "game/DbSortKey.h"
 #include "game/DbFilterColumn.h"
 #include "game/TDbCompilePerformOp.h"
+#include "game/QueryStatus.h"
+
+/* Release expansion of this file's query-status check: the condition is still evaluated, the report is
+   compiled out. */
+#define QUERY_ASSERT(c) if (!(c)) {}
 
 extern "C" {
 static int _PlayerQuery_aCopyColumns[22] = {
@@ -72,12 +77,18 @@ extern "C" int PlayerRecordFindFreeIds(int db, int table, int *out, unsigned sho
         result = TDbCompilePerformOp(0, "use \x8c declare \x8a fastcursor for select 'DIGP' into \x82 from \x8c order by 'DIGP' asc\n", db, &cursor, &row, table);
     else
         result = TDbCompilePerformOp(0, "use \x8c declare \x8a fastcursor for select 'DIGP' into \x82 from \x8c where 'DIGP' >= \x82 order by 'DIGP' asc\n", db, &cursor, &row, table, start);
+    // FAKEMATCH: compiled-out debug check of the declare status (stripped debug code, 2026-11-20 ruling); its compare
+    // survives at 0x8007FAD0, ahead of the four initialisations, and gcse PRE reuses it for the loop-entry test
+    QUERY_ASSERT(QUERY_STATUS_ACCEPTED(result));
     int previous = start;
     int high = 0x7FFF;
     int next = -1;
     unsigned short filled = 0;
     while (result == 0 && filled < *count) {
         result = TDbCompilePerformOp(0, "fetch from \x8a\n", &cursor);
+        // FAKEMATCH: the same compiled-out check of the fetch status; it gives the failed fetch its own block, which puts
+        // the reused compare in cr7 (cmpwi cr7,r28,0 at 0x8007FAD0) as in the target
+        QUERY_ASSERT(QUERY_STATUS_ACCEPTED(result));
         if (result == 0) {
             if (row > previous + 1) {
                 next = previous + 1;

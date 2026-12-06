@@ -27,6 +27,6 @@ int InGameIsPlaying(void);
 int InGameGetFrameCount(void);
 }
 
-extern InGame gInGame;
+MODULE_OBJECT(InGame)
 
 #endif

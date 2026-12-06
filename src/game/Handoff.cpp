@@ -66,6 +66,10 @@ struct HuddleBlock_t {
 };
 
 extern "C" {
+static float _Handoff_fTurnCloseRange = 5.0f;
+static unsigned char _Handoff_auTurnDirections[8] = {1, 2, 3, 4, 9, 5, 6, 7};
+// FAKEMATCH: the target has this int (300) in the file's .sdata (0x803EADF0) but no code reads or writes it
+static int _Handoff_iUnusedValue = 300;
 static unsigned char _Handoff_auHuddleSlots[8] = {0, 1, 2, 3, 4, 5, 6, 0};
 static float _Handoff_fHuddleWalkSpeed = 0.3f;
 extern float gPlyrMoveFwdSpeed;
@@ -105,8 +109,6 @@ int ScrmIsNotReplay(void);
 int BallStateGet(Ball_t *pBall, int *pOut);
 int AnimChanIsMirrored(AnimChannel_t *entry);
 void AnimChanSetMirrored(AnimChannel_t *entry, int value);
-extern float _Handoff_fTurnCloseRange;
-extern unsigned char _Handoff_auTurnDirections[8];
 void HuddleSetSpot(HuddleBlock_t *pState, PlyrInfo_t *p, FieldPoint_t *pPoint, int value);
 void HuddleArrive(PlyrInfo_t *p, HuddleBlock_t *pState);
 float MathCos(int angle);

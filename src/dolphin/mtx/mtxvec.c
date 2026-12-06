@@ -1,5 +1,6 @@
 #include <dolphin/os.h>
 #include <dolphin/mtx.h>
+#include <math.h>
 
 void C_MTXMultVec(const Mtx m, const Vec* src, Vec* dst) {
     Vec vTmp;

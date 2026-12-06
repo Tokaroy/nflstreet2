@@ -272,12 +272,18 @@ int _LLLightLoadSetScaled(LLLightSet_t *pSet, float r, float g, float b)
     unsigned int rValue;
     unsigned int gValue;
     unsigned int bValue;
+    unsigned int gScaled;
+    unsigned int bScaled;
 
     for (i = 0; i < pSet->mUnknown0; i++) {
         if (r != 1.0f || g != 1.0f || b != 1.0f) {
             /* FAKEMATCH: Keep the equivalent index-first address expression for the target add order. */
             light = *(i + pSet->mUnknown8);
             GXGetLightColor(&light, &color);
+            /* FAKEMATCH: the unclamped green and blue products are converted here and never read (as if by a
+               compiled-out debug use); the target keeps the red 2^31 limit address apart from green's and blue's. */
+            gScaled = color.g * g;
+            bScaled = color.b * b;
             rValue = color.r * r;
             if (rValue > 255) {
                 rValue = 255;

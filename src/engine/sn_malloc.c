@@ -5,6 +5,13 @@
 #include <dolphin/os.h>
 #include <stddef.h>
 
+/* Allocator hooks of the SN runtime: the target keeps them as two zero .sdata words between this
+   file's neighbours (0x803EC540-0x803EC548), in the order NASCAR 2005, Medal of Honor: European
+   Assault and GoldenEye: Rogue Agent list them (_register_malloc, _register_free, just before
+   vfprintf.c's statics). No kept code reads them; the functions that set them were discarded. */
+static void *(*_register_malloc)(size_t size) = 0;
+static void (*_register_free)(void *ptr) = 0;
+
 void *malloc(size_t size)
 {
     char *caller;

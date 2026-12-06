@@ -3,6 +3,10 @@
 const char* __CARDVersion =
     "<< Dolphin SDK - CARD\trelease build: Apr 17 2003 12:34:19 (0x2301) >>";
 
+u32 __CARDFreq = EXI_FREQ_16M;
+u16 __CARDVendorID = 0xFFFF;
+u8 __CARDPermMask = 0x1C;
+
 CARDControl __CARDBlock[2];
 DVDDiskID __CARDDiskNone;
 

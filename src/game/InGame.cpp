@@ -135,7 +135,7 @@ static int _InGame_iFrameCount;
 static int _InGame_iPauseCount;
 static int _InGame_bInputPaused;
 
-static ModuleDependency sDependencies[] = { &gUIS, &gPause, &gReplay, 0 };
+static ModuleDependency sDependencies[] = { GetUIS(), GetPause(), GetReplay(), 0 };
 InGame gInGame;
 
 static void _InGamePadHandler(int a, int b, float c)

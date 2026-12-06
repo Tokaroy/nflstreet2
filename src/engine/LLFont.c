@@ -181,14 +181,11 @@ void FontLLUploadPalettes(void **ppTlut0, void **ppTlut1, void **ppTlut2)
 {
     unsigned int levels = 8;
     unsigned int i;
-    unsigned int j;
+    unsigned int first;
 
-    // FAKEMATCH: the do-while(0) around the first loop only raises its intensity giv's allocation weight (holdout draft).
-    do {
-        for (i = 0; i < levels; i++) {
-            _LLFontOutsideOutlinePal[i] = ((i * 0xFF / (levels - 1)) << 8) | 0xFF;
-        }
-    } while (0);
+    for (i = 0; i < levels; i++) {
+        _LLFontOutsideOutlinePal[i] = ((i * 0xFF / (levels - 1)) << 8) | 0xFF;
+    }
     for (; i < 16; i++) {
         _LLFontOutsideOutlinePal[i] = 0xFFFF;
     }
@@ -197,8 +194,9 @@ void FontLLUploadPalettes(void **ppTlut0, void **ppTlut1, void **ppTlut2)
     for (i = 0; i < levels; i++) {
         _LLFontInsideOutlinePal[i] = 0;
     }
-    for (j = 0; i < 16; i++, j++) {
-        _LLFontInsideOutlinePal[i] = ((j * 0xFF / (levels - 1)) << 8) | 0xFF;
+    /* The inside ramp restarts at the first entry after the clear ones. */
+    for (first = i; i < 16; i++) {
+        _LLFontInsideOutlinePal[i] = (((i - first) * 0xFF / (levels - 1)) << 8) | 0xFF;
     }
     DCFlushRange(_LLFontInsideOutlinePal, sizeof(_LLFontInsideOutlinePal));
     GXInitTlutObj(&_LLFontInsideOutlineObj, _LLFontInsideOutlinePal, 0, 16);

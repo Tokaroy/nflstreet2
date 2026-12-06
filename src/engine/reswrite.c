@@ -11,6 +11,12 @@ extern int FileWriteCallback(int handle, void *pBuffer, int size, void (*pCallba
 extern int FileGetPosition(int handle);
 extern SysCriticalSection_t _Res_sResourceLock;
 extern unsigned char _Res_bModuleActive;
+/* Eight-byte TERF block header: the block tag and its size. */
+typedef struct ResTerfBlock_t {
+    unsigned int mTag;
+    unsigned int mSize;
+} ResTerfBlock_t;
+
 static int _ProcPatchHashBlock(ResFile_t *pWrite);
 static int _ProcPatchDirBlock(ResFile_t *pWrite);
 
@@ -256,21 +262,21 @@ static int _ProcPatchHashBlock(ResFile_t *pWrite)
 static int _ProcPatchDirBlock(ResFile_t *pWrite)
 {
     int position;
-    unsigned int size;
     unsigned int i;
-    unsigned int tag;
+    ResTerfBlock_t block;
 
     position = FileGetPosition(pWrite->mFile);
     FileSeek(pWrite->mFile, pWrite->mDirOffset, 0);
-    /* FAKEMATCH: (holdout draft) the tag is read and then forced to DIR1, so the write is always DIR1; the read and
-       compare only keep the target's unused load and compare of the directory tag */
-    tag = pWrite->mDirTag;
-    if (tag != 0x44495231) {
-        tag = 0x44495231;
+    /* FAKEMATCH: both arms store DIR1 (behaviour: the tag is always DIR1); the two separate stores keep the
+       target's directory-tag load and compare, whose branch is cross-jumped away only after reload */
+    if (pWrite->mDirTag == 0x44495231) {
+        block.mTag = 0x44495231;
+    } else {
+        block.mTag = 0x44495231;
     }
-    size = pWrite->mDirSize;
-    _FileOutLong(pWrite->mFile, tag, 0);
-    _FileOutLong(pWrite->mFile, size, pWrite->mBigEndian);
+    block.mSize = pWrite->mDirSize;
+    _FileOutLong(pWrite->mFile, block.mTag, 0);
+    _FileOutLong(pWrite->mFile, block.mSize, pWrite->mBigEndian);
     for (i = 0; i < pWrite->mNumRes; i++) {
         if (pWrite->mDirTag == 0x44495231) {
             _ProcSetDirInfo(pWrite, i, pWrite->pDir[i].mOffsetOrCodec, pWrite->pDir[i].mSize);

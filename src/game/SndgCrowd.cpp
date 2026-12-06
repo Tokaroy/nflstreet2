@@ -16,7 +16,7 @@ int SndEnabled(void);
 int StadiumHasCrowd(void);
 }
 
-static ModuleDependency sDependencies[] = { &gSndgPathfinder, 0 };
+static ModuleDependency sDependencies[] = { GetSndgPathfinder(), 0 };
 static void *sLinks[] = { 0 };
 static unsigned char _SndgCrowd_uVolume = 100;
 static int sIds[2][16] = {

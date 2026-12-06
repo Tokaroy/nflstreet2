@@ -16,7 +16,7 @@ int VptInit(void *);
 int VptShutdown(void);
 }
 
-static ModuleDependency sDependencies[] = { &gSys, &gMat, &gObj, 0 };
+static ModuleDependency sDependencies[] = { GetSys(), GetMat(), GetObj(), 0 };
 Vpt gVpt;
 
 ModuleDependency *Vpt::GetDependencies() { return sDependencies; }

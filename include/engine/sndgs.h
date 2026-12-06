@@ -125,6 +125,7 @@ typedef struct SndGlobalState_t {
     unsigned char m231;
     unsigned char mUnknown232[2];
     int m234;
+    unsigned char mUnknown238[4];
 } SndGlobalState_t;
 
 typedef struct SndMixerSetup_t {

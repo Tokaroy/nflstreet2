@@ -191,6 +191,12 @@ static inline void _FilterSetNodes(DbFilter *pFilter, int kind, DbFilter *pLeft,
     pFilter->mUnknown16.mValue.mNode = pRight;
 }
 
+/* Sets the integer value of a filter's right operand. */
+static inline void _FilterSetValue(DbFilter *pFilter, const int &value)
+{
+    pFilter->mUnknown16.mValue.mInt = value;
+}
+
 void PlaylistDbDeleteRow(DbCursor *pObject)
 {
     int info[4];
@@ -290,22 +296,66 @@ void TeamDbOpenByTmur(DbCursor *pObject, void *pColumns, int tag, unsigned char 
 
     root.Set(11, &left, &right);
     left.Set(11, &leftLeft, &leftRight);
-    right.SetUnknown32(6, 0x4D41455450595454LL, 3, 0x10006);
-    // FAKEMATCH: one shared local carries the three node values, each stored inside its arm; same stores
+    // FAKEMATCH: one form with three levers: the values are stored through the const int & setter _FilterSetValue;
+    // one shared local value carries the three node values (17, the 0/1, 2), with value = 17 and value = 2 assigned
+    // before their nodes' SetUnknown32 calls; the 0/1 is an if/else stored once after the join (the Xbox build stores
+    // flag == 0 directly).
     value = 17;
-    right.mUnknown16.mValue.mInt = value;
+    right.SetUnknown32(6, 0x4D41455450595454LL, 3, 0x10006);
+    _FilterSetValue(&right, value);
     if (!flag) {
         value = 1;
-        leftLeft.mUnknown16.mValue.mInt = value;
     } else {
         value = 0;
-        leftLeft.mUnknown16.mValue.mInt = value;
     }
     leftLeft.SetUnknown32(6, 0x4D41455452554D54LL, 3, 0x10006);
-    leftRight.SetUnknown32(6, 0x4D41455450595454LL, 3, 0x10006);
+    _FilterSetValue(&leftLeft, value);
     value = 2;
-    leftRight.mUnknown16.mValue.mInt = value;
+    leftRight.SetUnknown32(6, 0x4D41455450595454LL, 3, 0x10006);
+    _FilterSetValue(&leftRight, value);
     DbCursorOpen(pObject, 0x4D414554, 0x44494754, pColumns, &root, tag);
+}
+
+void TeamDbDeleteTeam(int id, unsigned char bPlayers)
+{
+    if (bPlayers) {
+        TDbCompilePerformOp(0, "use 'TATS' delete from 'YALP' where 'DIGT' = \x82\n", id);
+    }
+    TDbCompilePerformOp(0, "use 'TATS' delete from 'MAET' where 'DIGT' = \x82\n", id);
+}
+
+int TeamDbGetPlayerIds(int id, int *pIds, int *pPositions, int max)
+{
+    QueryCursor cursor;
+    int player;
+    int position;
+    int count = 0;
+    int result;
+
+    cursor.mUnknown0 = 0;
+    cursor.mUnknown4 = 0;
+    cursor.mUnknown8 = -1;
+    cursor.mUnknown12 = 0;
+    if (TDbCompilePerformOp(0,
+                            "use 'TATS' declare \x8a fastcursor for select 'DIGP' into \x85 and 'DIOP' into \x85 "
+                            "from 'YALP' where 'DIGT' = \x85\n",
+                            &cursor, &player, &position, id) == 0) {
+        result = TDbCompilePerformOp(0, "fetch from \x8a\n", &cursor);
+        while ((result == 0 || result == 0x17 || result == 0x14) && count < max) {
+            if (pIds) {
+                pIds[count] = player;
+            }
+            if (pPositions) {
+                pPositions[count] = position;
+            }
+            count++;
+            result = TDbCompilePerformOp(0, "fetch from \x8a\n", &cursor);
+        }
+    }
+    if (cursor.mUnknown0) {
+        TDbSQLDestroyCursor(&cursor);
+    }
+    return count;
 }
 
 void TeamDbSetPlayersTgti(int id)

@@ -12,7 +12,7 @@ void ResQuickloadShutdown(void);
 int ResShutdown(void);
 }
 
-static ModuleDependency sDependencies[] = { &gSys, &gFileIO, 0 };
+static ModuleDependency sDependencies[] = { GetSys(), GetFileIO(), 0 };
 Res gRes;
 
 ModuleDependency *Res::GetDependencies() { return sDependencies; }

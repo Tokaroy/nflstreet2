@@ -1000,7 +1000,7 @@ Vec3_t _Sndg_vNoPosition = { 3.4028235e38f, 3.4028235e38f, 3.4028235e38f };
 
 }
 
-static ModuleDependency sDependencies[] = { &gSnd, 0 };
+static ModuleDependency sDependencies[] = { GetSnd(), 0 };
 
 SndgPathfinder gSndgPathfinder;
 

@@ -6,7 +6,7 @@
 #include "game/GamePhase.h"
 
 /* 60-byte records that CatchAnimBuildMirrorTable copies into the buffer at +3048 of
-   Record_80097518. */
+   CatchAnimStateList_t. */
 struct CatchAnimEntry_t {
     unsigned char mUnknown0[4];
     unsigned char mUnknown4;
@@ -24,7 +24,7 @@ struct CatchAnimEntry_t {
     int mUnknown38;
 };
 
-/* 8-byte entries from +8 of Record_80097518. */
+/* 8-byte entries from +8 of CatchAnimStateList_t. */
 struct CatchAnimSlot_t {
     unsigned short mUnknown0;
     unsigned short mUnknown2;
@@ -32,7 +32,7 @@ struct CatchAnimSlot_t {
 };
 
 /* 3080-byte records of the .bss array at 0x8030C2B8. */
-struct Record_80097518 {
+struct CatchAnimStateList_t {
     int mUnknown0;
     unsigned short mUnknown4;
     unsigned char mUnknown6[2];

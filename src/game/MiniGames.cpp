@@ -4426,14 +4426,14 @@ void MiniGameJumpBallDuringPlayC::OnUpdate(float dt)
 {
     unsigned char i;
     Ball_t *pBall;
-    for (i = 0; i < BallsGetCount(); i++) {
-        if (BallStateGet(BallGet(i), 0) == 4) {
+    for (unsigned char ball = 0; ball < BallsGetCount(); ball++) {
+        if (BallStateGet(BallGet(ball), 0) == 4) {
             if (!mUnknown8) {
                 mUnknown8 = 1;
                 ClockRuleSetFlags(0x800);
                 ClockRuleSnap();
             }
-            MiniGameJumpBallSetBallThrown(&gMiniGameJumpBall, i, 1);
+            MiniGameJumpBallSetBallThrown(&gMiniGameJumpBall, ball, 1);
         }
     }
     if (gMiniGameJumpBall.mUnknown36) {
@@ -4465,9 +4465,8 @@ void MiniGameJumpBallDuringPlayC::OnUpdate(float dt)
     float maxX = 1.17549435e-38f;
     Vec3_t pos = {0.0f, 0.0f, 0.0f};
     Vec3_t *pTarget = &MiniGameJumpBallGetTable()->mUnknown80;
-    i = 0;
     pTarget->mY = minX;
-    for (; i < count;) {
+    for (i = 0; i < count; i++) {
         pBall = BallGet(i);
         if (BallIsVisible(pBall)) {
             int prev = BallStateGetPrev(pBall, 0);
@@ -4486,11 +4485,6 @@ void MiniGameJumpBallDuringPlayC::OnUpdate(float dt)
                 *pTarget = pos;
             }
         }
-        // FAKEMATCH: (holdout draft) one run-once do-while(0) around the increment raises its loop-depth weight in
-        // global-alloc (compiled-out assert shape); the draft keeps it, the linked bytes are the original
-        do {
-            i++;
-        } while (0);
     }
     if (!noneFree) {
         pTarget->mX = (maxX - minX) * 0.5f + minX;

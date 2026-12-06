@@ -198,7 +198,8 @@ def main():
         try:
             _, _, linked = fc.link_data(native, section, placement['start'], functions, targets, placements, addresses,
                                         pair, target_sections, storage, target, compiler, wrapper, commons)
-            resolved[name] = (placement['start'], linked['data'])
+            # A .bss section in a data placement links as NOBITS: its bytes are zeros.
+            resolved[name] = (placement['start'], linked['data'] if 'data' in linked else bytes(linked['size']))
         except (ValueError, RuntimeError) as error:
             unchecked[name] = str(error)
     every_reference = fc.own_data_references(native, sections, symbols)

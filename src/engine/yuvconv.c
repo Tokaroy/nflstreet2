@@ -946,14 +946,20 @@ void yuvtoRGB32_C(u8 *y, u8 *u, u8 *v, u8 *dst, u8 *end)
     YuvLut_t cv;
     YuvLut_t p0;
     YuvLut_t p1;
+    u32 a;
+    u32 b;
 
     while (dst < end) {
-        cu = lutcb[*u++];
-        cv = lutcr[*v++];
+        a = *u++;
+        b = *v++;
+        cu = lutcb[a];
+        cv = lutcr[b];
         _YuvLutAddRGB(&cu, &cv);
-        p0 = luty[y[0]];
-        p1 = luty[y[1]];
+        a = y[0];
+        b = y[1];
         y += 2;
+        p0 = luty[a];
+        p1 = luty[b];
         _YuvLutAddRGB(&p0, &cu);
         _YuvLutAddRGB(&p1, &cu);
         dst[0] = _YuvClamp(p0.b);
@@ -972,17 +978,20 @@ void yuvtoA32_C(u8 *y, u8 *u, u8 *v, u8 *dst, u8 *end)
     YuvLut_t cv;
     YuvLut_t p0;
     YuvLut_t p1;
+    u32 a;
+    u32 b;
 
     while (dst < end) {
-        cu = lutcb[*u++];
-        cv = lutcr[*v++];
-        // FAKEMATCH: (holdout draft) do-while(0) only raises the loop-weighted refs of the inlined chroma add; same values
-        do {
-            _YuvLutAddR(&cu, &cv);
-        } while (0);
-        p0 = luty[y[0]];
-        p1 = luty[y[1]];
+        a = *u++;
+        b = *v++;
+        cu = lutcb[a];
+        cv = lutcr[b];
+        _YuvLutAddR(&cu, &cv);
+        a = y[0];
+        b = y[1];
         y += 2;
+        p0 = luty[a];
+        p1 = luty[b];
         _YuvLutAddR(&p0, &cu);
         _YuvLutAddR(&p1, &cu);
         dst[3] = _YuvClamp(p0.r);
@@ -997,19 +1006,21 @@ void yuvtoRGBA32_C(u8 *y, u8 *u, u8 *v, u8 *dst, u8 *end)
     YuvLut_t cv;
     YuvLut_t p0;
     YuvLut_t p1;
+    u32 a;
+    u32 b;
 
     while (dst < end) {
-        cv = lutcr[*v++];
-        cu = lutcb[*u++];
-        // FAKEMATCH: (holdout draft) empty do-while(0) barrier; it only shifts the scheduling of the chroma and luma table copies
-        do { } while (0);
+        a = *u++;
+        b = *v++;
+        cu = lutcb[a];
+        cv = lutcr[b];
         _YuvLutAddARGB(&cu, &cv);
-        p0 = luty[y[0]];
-        p1 = luty[y[1]];
+        a = y[0];
+        b = y[1];
         y += 2;
+        p0 = luty[a];
+        p1 = luty[b];
         _YuvLutAddARGB(&p0, &cu);
-        // FAKEMATCH: (holdout draft) empty do-while(0) barrier; it only shifts the scheduling of the chroma and luma table copies
-        do { } while (0);
         _YuvLutAddARGB(&p1, &cu);
         dst[0] = _YuvClamp(p0.b);
         dst[1] = _YuvClamp(p0.g);

@@ -3,6 +3,10 @@
 
 #include "engine/tmlib.h"
 
+/* The selected instance definition: a zero .sdata word (0x803EBF20) that no kept code reads;
+   NASCAR 2005 lists _TMInstance_pSelect as this file's one .sdata object, after TMTexXForm.c's. */
+static TMInstanceDef_t *_TMInstance_pSelect = 0;
+
 void TMInstanceDefRelocateChunk(TMInstanceDef_t *pInst, void *pOldBase, void *pNewBase)
 {
     pInst->mpUnknown8 = TMModelResRelocatePtr(pInst->mpUnknown8, pOldBase, pNewBase);

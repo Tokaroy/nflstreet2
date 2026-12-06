@@ -56,11 +56,15 @@ public:
     int mCount;
 };
 
-/* A module table entry holding a target pointer. */
+/* A module table entry: the module it names (a 0 entry ends the table). */
 struct ModuleDependency {
-    ModuleDependency(void *pTarget) : mpTarget(pTarget) {}
     void *mpTarget;
 };
+
+/* Declares a module object and its inline accessor, which the module tables use to name it. */
+#define MODULE_OBJECT(Name) \
+    extern Name g##Name; \
+    inline Name *Get##Name() { return &g##Name; }
 
 #define DECLARE_MODULE(Name)                            \
     class Name : public Module {                        \
@@ -123,23 +127,23 @@ DECLARE_MODULE(VRAM);
 DECLARE_MODULE(FMSndgMusic);
 DECLARE_MODULE(DbColPal);
 
-extern AnmsCelebration gAnmsCelebration;
-extern Celebration gCelebration;
-extern Debug gDebug;
-extern FileIO gFileIO;
-extern Vpt gVpt;
-extern GLIB gGLIB;
-extern Sys gSys;
-extern GRender gGRender;
-extern Mat gMat;
-extern Obj gObj;
-extern Res gRes;
-extern Tex gTex;
-extern Vec gVec;
-extern Snd gSnd;
-extern Font gFont;
-extern Render gRender;
-extern Rumble gRumble;
-extern FEPlyBk gFEPlyBk;
+MODULE_OBJECT(AnmsCelebration)
+MODULE_OBJECT(Celebration)
+MODULE_OBJECT(Debug)
+MODULE_OBJECT(FileIO)
+MODULE_OBJECT(Vpt)
+MODULE_OBJECT(GLIB)
+MODULE_OBJECT(Sys)
+MODULE_OBJECT(GRender)
+MODULE_OBJECT(Mat)
+MODULE_OBJECT(Obj)
+MODULE_OBJECT(Res)
+MODULE_OBJECT(Tex)
+MODULE_OBJECT(Vec)
+MODULE_OBJECT(Snd)
+MODULE_OBJECT(Font)
+MODULE_OBJECT(Render)
+MODULE_OBJECT(Rumble)
+MODULE_OBJECT(FEPlyBk)
 
 #endif

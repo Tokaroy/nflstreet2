@@ -21,7 +21,7 @@ char *MemCardMgrGetLastAction(void);
 void MemCardUtilFormatBlocks(int value, char *pOut, int size, int unused, const char *pText);
 int snprintf(char *pOut, int size, const char *pFormat, ...);
 void MemCardMsgFormat(int value, int index, char *pA, char *pB, int flag, char *pC, char *pD, char *pE);
-extern unsigned char _MemCardMsg_bSaveAllWarning;
+static unsigned char _MemCardMsg_bSaveAllWarning = 1;
 
 void MemCardMsgGetStatusText(int status, char *pText)
 {

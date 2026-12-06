@@ -9,7 +9,7 @@ void CamSetDefaultAspect(float);
 int GlibGetWidescreenMode(void);
 }
 
-static ModuleDependency sDependencies[] = { &gLoading, &gGRender, 0 };
+static ModuleDependency sDependencies[] = { GetLoading(), GetGRender(), 0 };
 LoadingFE gLoadingFE;
 static unsigned char sFirstInit = 1;
 

@@ -7,10 +7,19 @@
 
 int _TDbTblRowTruncate(TDbTable_t *pTable);
 int _TDbTblRowGrow(TDbTable_t *pTable, int count);
-void _TDbTblFillColHeader(TDbTable_t *pTable, TDbColumn_t *pFields);
+static void _TDbTblFillColHeader(TDbTable_t *pTable, TDbColumn_t *pFields);
 
-#if defined(DECOMP_COMPARE)
-void _TDbTblFillColHeader(TDbTable_t *pTable, TDbColumn_t *pFields)
+/* Fills one column of the header: the key, type and width come from the field definition; the bit
+   offset is read through pOffset. Part of _TDbTblFillColHeader's labeled form (FAKEMATCH there). */
+static inline void _TDbTblColInit(TDbColumn_t *pDst, unsigned int key, TDbType_t type, unsigned int bits, const int *pOffset)
+{
+    pDst->mUnknown8 = key;
+    pDst->mType = type;
+    pDst->mBitCount = bits;
+    pDst->mBitOffset = *pOffset;
+}
+
+static void _TDbTblFillColHeader(TDbTable_t *pTable, TDbColumn_t *pFields)
 {
     unsigned int i;
     unsigned int numFields = pTable->mColumnCount;
@@ -18,11 +27,23 @@ void _TDbTblFillColHeader(TDbTable_t *pTable, TDbColumn_t *pFields)
     int byteOffset = 0;
     int halfOffset = 0;
     int wordOffset = 0;
+    /* FAKEMATCH: two parts. (a) After the struct copy, the column's key, type and width are set again through the
+       inline helper _TDbTblColInit, which takes them as scalars and the bit offset by address. (b) none (-1) is
+       both the "no offset yet" value and j's addend (j = i + none for i - 1; the target keeps one hoisted -1
+       register for both), and it reaches _TDbTblColInit by address. The address keeps none an ADDRESSOF through
+       cse1; purge_addressof then reads it through a fresh copy set in the loop block, which gcse
+       cprop turns into li -1 without folding the add, so loop.c hoists the -1 and the add keeps the register
+       (add. r12,r11,r25) instead of subic. r12,r11,1. Measured: the same four stores written in place 91.13%
+       (432 B); a helper taking the source column pointer 94.56-95.40%; this helper with a plain -1 and
+       j = i - 1 99.16%; none passed by value 97.34%; &none kept but j = i - 1 99.16%; a separate address-taken -1 for the helper with j
+       still adding none 99.16%; exact needs all three levers together: the helper, the address-taken -1, and that
+       same local reused as j's addend. */
+    int none = -1;
 
     for (i = 0; i < numFields; i++) {
         int j;
 
-        j = i - 1;
+        j = i + none;
         if (j >= 0) {
             do {
                 if (pFields[i].mUnknown8 >= pTable->mColumns[j].mUnknown8) {
@@ -32,15 +53,7 @@ void _TDbTblFillColHeader(TDbTable_t *pTable, TDbColumn_t *pFields)
             } while (--j >= 0);
         }
         pTable->mColumns[j + 1] = pFields[i];
-        {
-            TDbColumn_t *pDst = &pTable->mColumns[j + 1];
-            TDbColumn_t *pSrc = &pFields[i];
-
-            pDst->mType = pSrc->mType;
-            pDst->mBitCount = pSrc->mBitCount;
-            pDst->mBitOffset = -1;
-            pDst->mUnknown8 = pSrc->mUnknown8;
-        }
+        _TDbTblColInit(pTable->mColumns + j + 1, pFields[i].mUnknown8, pFields[i].mType, pFields[i].mBitCount, &none);
         if (pFields[i].mBitCount == 32) {
             halfOffset += 32;
             byteOffset += 32;
@@ -64,14 +77,10 @@ void _TDbTblFillColHeader(TDbTable_t *pTable, TDbColumn_t *pFields)
             byteOffset += pTable->mColumns[i].mBitCount;
         } else {
             pTable->mColumns[i].mBitOffset = bitOffset;
-            // FAKEMATCH: (holdout draft) do-while(0) only raises the loop-weighted refs of bitOffset; same value
-            do {
-                bitOffset += pTable->mColumns[i].mBitCount;
-            } while (0);
+            bitOffset += pTable->mColumns[i].mBitCount;
         }
     }
 }
-#endif
 
 void _TDbTblCallInsertTriggers(TDbTable_t *pTable, int record)
 {

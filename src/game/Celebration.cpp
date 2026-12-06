@@ -7,8 +7,8 @@ void CelebrationBlocksInit(void *);
 void CelebrationBlocksShutdown(void);
 }
 
-static ModuleDependency sDependencies[] = { &gGameState, &gAnimData, &gAnimScriptMan, 0 };
-static ModuleDependency sLinks[] = { &gAnmsCelebration, 0 };
+static ModuleDependency sDependencies[] = { GetGameState(), GetAnimData(), GetAnimScriptMan(), 0 };
+static ModuleDependency sLinks[] = { GetAnmsCelebration(), 0 };
 Celebration gCelebration;
 
 ModuleDependency *Celebration::GetDependencies() { return sDependencies; }

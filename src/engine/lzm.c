@@ -439,14 +439,14 @@ int sFlushBuffer(unsigned char *out, unsigned char *src, int len, int mode, int 
     total = 0;
     switch (mode) {
     case 2:
-        total = sWriteBits((unsigned char)(len | 0x80), 8, out, 0);
+        total = sWriteBits((unsigned char)((len & 0x7F) | 0x80), 8, out, 0);
         for (i = 0; i < len; i++) {
             total += sWriteBits(src[i], 8, out, total);
         }
         break;
     case 3:
         if (len * 8 + 8 <= BitsLeftInChunk) {
-            total = sWriteBits((unsigned char)(len | 0x80), 8, out, 0);
+            total = sWriteBits((unsigned char)((len & 0x7F) | 0x80), 8, out, 0);
             for (i = 0; i < len; i++) {
                 total += sWriteBits(src[i], 8, out, total);
             }
@@ -460,7 +460,7 @@ int sFlushBuffer(unsigned char *out, unsigned char *src, int len, int mode, int 
         } else if ((unsigned int)BitsLeftInChunk < 16) {
             total = sQuadAlign_Outbuffer(out, 0);
             BitsLeftInChunk = limit * 8;
-            total += sWriteBits((unsigned char)(len | 0x80), 8, out, total);
+            total += sWriteBits((unsigned char)((len & 0x7F) | 0x80), 8, out, total);
             for (i = 0; i < len; i++) {
                 total += sWriteBits(src[i], 8, out, total);
             }
@@ -485,10 +485,9 @@ int sFlushBuffer(unsigned char *out, unsigned char *src, int len, int mode, int 
         }
         break;
     case 0:
-        i = 0;
-        out[0] = len | 0x80;
+        out[0] = (len & 0x7F) | 0x80;
         total = 1;
-        for (; i < len; i++) {
+        for (i = 0; i < len; i++) {
             out[total++] = src[i];
         }
         break;
@@ -500,9 +499,8 @@ int sFlushBuffer(unsigned char *out, unsigned char *src, int len, int mode, int 
             (*state)++;
         }
         if (*state <= limit) {
-            i = 0;
-            out[total++] = len | 0x80;
-            for (; i < len; i++) {
+            out[total++] = (len & 0x7F) | 0x80;
+            for (i = 0; i < len; i++) {
                 out[total++] = src[i];
             }
         } else {

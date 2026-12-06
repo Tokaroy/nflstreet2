@@ -85,8 +85,7 @@ static inline int WriteRecord(DbCursor *pCursor,
     unsigned int table = pCursor->mUnknown8;
     unsigned int column = pCursor->mUnknown12;
 
-    expression.Set(((unsigned long long)table << 32) | column,
-                   0x00010003, key[0].mValue);
+    expression.SetColumn(table, column, 0x00010003, key[0].mValue);
     tables[0].Set(table);
     tables[1].Set(-1);
     return TDbQrySetFirstRow(pCursor->mUnknown4, tables, &expression, pList, &result, 0);
@@ -94,7 +93,7 @@ static inline int WriteRecord(DbCursor *pCursor,
 
 void GameOptionsOpenCursor(void);
 int GameOptionsCloseCursor(void);
-int GameOptionsWriteRecord(void);
+void GameOptionsWriteRecord(void);
 
 void GameOptionsOpenCursor(void)
 {
@@ -107,9 +106,9 @@ int GameOptionsCloseCursor(void)
 }
 
 /* Writes the whole record back to the row the cursor's key column selects. */
-int GameOptionsWriteRecord(void)
+void GameOptionsWriteRecord(void)
 {
-    return WriteRecord(&_GameOptions_sCursor, _GameOptions_aRecord);
+    WriteRecord(&_GameOptions_sCursor, _GameOptions_aRecord);
 }
 
 /* Fills the record with the defaults and replaces them with the stored row. */

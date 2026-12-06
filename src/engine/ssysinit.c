@@ -9,9 +9,10 @@
 #include "engine/ssys.h"
 
 namespace Snd {
-extern float gMasterVol;
-extern int gMaxFxBuses;
-extern unsigned char gTotalOutputChannels;
+/* The master volume scale, the number of effect buses and the output channel count start-up sets up. */
+float gMasterVol = 1.0f;
+int gMaxFxBuses = 1;
+unsigned char gTotalOutputChannels;
 }
 
 extern "C" {

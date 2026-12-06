@@ -2,7 +2,11 @@
    blend the player's animation-table entries while an action move plays. */
 #include "game/PlayerAction.h"
 
+float _PlayerActionAnim_fPitchMaxTargetCost = 30.0f;
+unsigned char _PlayerActionAnim_uMaxFailedPitches = 1;
+unsigned char _PlayerActionAnim_uFailedPitchFlipChance = 100;
 static unsigned int _PlayerActionAnim_iSteerFrames = 0;
+float _PlayerActionAnim_fAlignStepScale = 0.35f;
 
 extern "C" int PlayerActionAnimGetTurnSide(PlyrInfo_t *p)
 {

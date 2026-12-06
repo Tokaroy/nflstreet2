@@ -105,8 +105,10 @@ static inline int SNDSTRMI_round(float t)
     return (int)(t - 0.5f);
 }
 
+namespace Snd {
+
 /* For a voice of n channels (row n-1), the stream speaker slot each voice channel plays, or -128. */
-signed char SNDSTRMIchannelspeaker[6][6] = {
+signed char gVoiceIndexToChannelLut[6][6] = {
     {0, -128, -128, -128, -128, -128},
     {1, 2, -128, -128, -128, -128},
     {-128, -128, -128, -128, -128, -128},
@@ -114,6 +116,8 @@ signed char SNDSTRMIchannelspeaker[6][6] = {
     {-128, -128, -128, -128, -128, -128},
     {1, 0, 2, 3, 4, 5},
 };
+
+}
 
 void SNDSTRMI_startstream(SndStreamChannel_t *channel)
 {
@@ -127,7 +131,7 @@ void SNDSTRMI_startstream(SndStreamChannel_t *channel)
         int j = 0;
         int index = sndgs.m1CC[voice].m4[i];
         SndStreamSpeaker_t *speaker =
-            &channel->mSpeakers[SNDSTRMIchannelspeaker[channel->mFormat.mChannels - 1][i]];
+            &channel->mSpeakers[Snd::gVoiceIndexToChannelLut[channel->mFormat.mChannels - 1][i]];
         CHANPUB *dst = &sndgs.m1CC[index];
         float vol;
 
@@ -148,7 +152,7 @@ void SNDSTRMI_startstream(SndStreamChannel_t *channel)
             int index = sndgs.m1CC[voice].m4[i];
             CHANPUB *dst = &sndgs.m1CC[index];
             SndStreamSpeaker_t *speaker =
-                &channel->mSpeakers[SNDSTRMIchannelspeaker[channel->mFormat.mChannels - 1][i]];
+                &channel->mSpeakers[Snd::gVoiceIndexToChannelLut[channel->mFormat.mChannels - 1][i]];
             int pan;
 
             if (speaker->mAzimuth == -1000000.0f) {

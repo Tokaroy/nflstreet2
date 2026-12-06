@@ -9,6 +9,9 @@ struct PlaybookStyleArgs_t {
     MenuText_t *mpUnknown4;
 };
 
+/* Style id per selection. No code of this build reads it; the Xbox prototype returns entry
+   [selection] from the same table (NFLBig.xbe 0x17A0B0). */
+static int _MsgPlaybookStyle_aiStyleIds[6] = { 4, 0, 1, 2, 3, 5 };
 static const char *_MsgPlaybookStyle_pszNames[] = {
     "Balanced",
     "Rush Offense",

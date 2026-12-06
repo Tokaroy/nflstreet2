@@ -3656,7 +3656,7 @@ extern "C" void AssignPursueSort(void);
 extern "C" int AssignPursueGetPositionGroup(unsigned short index);
 extern "C" void AssignPursueAssignKinds(void);
 extern "C" void AssignFlagsByBallHeading(void);
-extern "C" int AssignGetPursuitHeading(Vec3_t *pA, Vec3_t *pB, Vec3_t *pDir, float speed, float dist, int, float range);
+extern "C" int AssignGetPursuitHeading(Vec3_t *pA, float speed, Vec3_t *pB, Vec3_t *pDir, float dist, int, float range);
 extern "C" int PursuitGetInterceptAngle(Vec3_t *pA, Vec3_t *pB, float speed, Vec3_t *pDir);
 extern "C" int AssignGapDoSegmentsCross(FieldPoint_t *p, FieldPoint_t *pA, FieldPoint_t *pB, FieldPoint_t *pC);
 extern "C" void AssignListClearValue(int value, int *pList, unsigned char i, unsigned char count);
@@ -7200,8 +7200,8 @@ extern "C" void AssignSteerTrailTarget(PlyrInfo_t *p, PlyrInfo_t *pOther, Vec3_t
         target.mZ = 0.0f;
         target.mY += pOther->mMotion.mPos.mY;
         Vec2Sub(pOut, &target, &p->mMotion.mPos);
-        angle = AssignGetPursuitHeading((Vec3_t *)&p->mMotion, &target, (Vec3_t *)&pOther->mMotion.mUnknown40,
-                            p->mMotion.mUnknown28, pOther->mMotion.mUnknown28, pOther->mMotion.mUnknown32,
+        angle = AssignGetPursuitHeading((Vec3_t *)&p->mMotion, p->mMotion.mUnknown28, &target,
+                            (Vec3_t *)&pOther->mMotion.mUnknown40, pOther->mMotion.mUnknown28, pOther->mMotion.mUnknown32,
                             Vec2Magnitude(&toOther));
         pBlock->mUnknown8 = angle;
         pBlock->mUnknown12 = 1.0f;
@@ -8528,6 +8528,7 @@ extern "C" void AssignCoverAssignSlots(void) {
     PlayBookFormation_t *pTeam;
     unsigned char count;
     unsigned int n;
+    unsigned char i;
 
     pRecord = AssignPlayInfoGetCover();
     forward = AssignCoverGetStrongSide();
@@ -8535,7 +8536,7 @@ extern "C" void AssignCoverAssignSlots(void) {
     if (pRecord->mUnknown5 == 0) {
         AssignCoverRankReceivers();
     }
-    for (unsigned char i = 0; i < 7; i++) {
+    for (i = 0; i < 7; i++) {
         pRecord->mUnknown32[i] = 0xFF;
         taken[i] = 0;
     }
@@ -8544,7 +8545,7 @@ extern "C" void AssignCoverAssignSlots(void) {
     pInfoTeam = PlayBookGetPlay(team);
     pTeam = PlayBookGetFormation(team);
     DefCoverGetLinebackerSet();
-    for (unsigned char i = 0; i < 8; i++) {
+    for (i = 0; i < 8; i++) {
         pRecord->mUnknown40[i] = 0xFF;
     }
     if (pTeam->mUnknown8.mUnknownF == 1 && (pTeam->mUnknown8.mUnknown14 & 1) && (pInfoTeam->mUnknown18 & 1)) {
@@ -8600,18 +8601,15 @@ extern "C" void AssignCoverAssignSlots(void) {
             taken[pReceiver->mIdBytes[1]] = 1;
         }
     }
-    unsigned char i;
-    int next;
-
-    // FAKEMATCH: (holdout draft) the loop is written with a label and a bottom goto so the allowSingle
-    // compare stays inside it (see the AssignCoverAssignSlots holdout row).
-    i = 0;
-    if (i < count) {
+    for (i = 0; i < count; i++) {
         unsigned char k;
-loop:
+        unsigned short next;
 
         if (forward) {
             k = i;
+            // FAKEMATCH: next is not read on this arm (kept from the earlier i = next loop); its
+            // unsigned short truncation keeps the slot loop above loop.c move_movables threshold so
+            // the forward/allowSingle compares stay in the loop as in the target. Without it 99.14%.
             next = k + 1;
         } else {
             next = i + 1;
@@ -8634,10 +8632,6 @@ loop:
                     }
                 }
             }
-        }
-        i = next;
-        if (i < count) {
-            goto loop;
         }
     }
 }
@@ -15596,6 +15590,10 @@ extern "C" int PlyrSpyEnter(PlyrInfo_t *p)
     pState->mUnknown0 = p->mMotion.mPos.mX - ball.mX;
     pState->mUnknown52 = 0;
     pState->mUnknown56 = p->mpState->mUnknown2;
+    // FAKEMATCH: dead store, overwritten by the next line. Its int->float conversion
+    // lives through local-alloc (the fpmem area gives the target 0x30 frame, its FP
+    // operands push the margin to f10) and flow2 deletes it after reload. Without it 99.53%.
+    pState->mUnknown16 = _Assign_fSpyCrossScale * (float)pState->mUnknown56 / _Assign_fSpyDeepMargin;
     pState->mUnknown16 = _Assign_fSpyCrossMargin;
     return 0;
 }
@@ -16603,9 +16601,9 @@ extern "C" void PlyrTrackTargetPickSteer(PlyrInfo_t *p, PlyrInfo_t *pTarget, Ply
                         if (AnimStGetCurrentState(pTarget->mpUnknown792) == 0xA0 && pTarget->mpState->mId != 2) {
                             pOut->mHeading = heading;
                         } else {
-                            pOut->mHeading = AssignGetPursuitHeading((Vec3_t *)pMotion, (Vec3_t *)&pTarget->mMotion,
-                                                         (Vec3_t *)&pTarget->mMotion.mUnknown40,
-                                                         pMotion->mUnknown28, pTarget->mMotion.mUnknown28,
+                            pOut->mHeading = AssignGetPursuitHeading((Vec3_t *)pMotion, pMotion->mUnknown28,
+                                                         (Vec3_t *)&pTarget->mMotion,
+                                                         (Vec3_t *)&pTarget->mMotion.mUnknown40, pTarget->mMotion.mUnknown28,
                                                          pTarget->mMotion.mUnknown32, distance);
                         }
                         if (distance < 2.5f && AssignEngageSysGetFrames() <= 44) {
@@ -17212,6 +17210,9 @@ extern "C" int PlyrStateSetFlagEnter(PlyrInfo_t *p)
 extern "C" void CarrierSpinStartAnim(PlyrInfo_t *p)
 {
     unsigned char side;
+    // FAKEMATCH: the animation kind 4 is a local set at entry instead of the literal; with no li in the use block
+    // at sched1, the store/copy scheduling tie breaks as in the target.
+    unsigned char kind = 4;
 
     GamebreakerOnEvent(1, p->mIdBytes[2], p);
     PlyrResetAnimKeys(p);
@@ -17234,7 +17235,7 @@ extern "C" void CarrierSpinStartAnim(PlyrInfo_t *p)
             side = 6;
         }
     }
-    p->mUnknown1008.mUnknown0 = 4;
+    p->mUnknown1008.mUnknown0 = kind;
     p->mUnknown1008.mUnknown1 = side;
     if (PlayerMoveGetKind(p)) {
         p->mUnknown1008.mUnknown2 = 1;
@@ -24563,7 +24564,7 @@ AssignPursueTable_t *AssignPursueGet(void)
 }
 
 extern "C" {
-int AssignGetPursuitHeading(Vec3_t *pA, Vec3_t *pB, Vec3_t *pDir, float speed, float dist,
+int AssignGetPursuitHeading(Vec3_t *pA, float speed, Vec3_t *pB, Vec3_t *pDir, float dist,
                 int, float range)
 {
     FieldPoint_t delta;

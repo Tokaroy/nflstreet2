@@ -186,7 +186,7 @@ void LLLightAttachViewport(Viewport_t *pObject);
 void LLLightDetachViewport(Viewport_t *pObject);
 }
 
-static ModuleDependency sAnimintfDependencies[] = { &gAnimData, &gGameState, 0 };
+static ModuleDependency sAnimintfDependencies[] = { GetAnimData(), GetGameState(), 0 };
 Animintf gAnimintf;
 
 ModuleDependency *Animintf::GetDependencies() { return sAnimintfDependencies; }
@@ -206,7 +206,7 @@ int Animintf::Shutdown()
     return 1;
 }
 
-static ModuleDependency sAnimScriptManDependencies[] = { &gGameState, 0 };
+static ModuleDependency sAnimScriptManDependencies[] = { GetGameState(), 0 };
 AnimScriptMan gAnimScriptMan;
 
 ModuleDependency *AnimScriptMan::GetDependencies() { return sAnimScriptManDependencies; }
@@ -225,7 +225,7 @@ int AnimScriptMan::Shutdown()
     return 1;
 }
 
-static ModuleDependency sArrowDependencies[] = { &gGameObjList, &gGameState, &gLight, 0 };
+static ModuleDependency sArrowDependencies[] = { GetGameObjList(), GetGameState(), GetLight(), 0 };
 Arrow gArrow;
 
 ModuleDependency *Arrow::GetDependencies() { return sArrowDependencies; }
@@ -246,7 +246,7 @@ int Arrow::Shutdown()
     return 1;
 }
 
-static ModuleDependency sAssDependencies[] = { &gGameState, &gAnimintf, &gAssJoy, 0 };
+static ModuleDependency sAssDependencies[] = { GetGameState(), GetAnimintf(), GetAssJoy(), 0 };
 Ass gAss;
 
 ModuleDependency *Ass::GetDependencies() { return sAssDependencies; }
@@ -267,7 +267,7 @@ int Ass::Shutdown()
     return 1;
 }
 
-static ModuleDependency sAssJoyDependencies[] = { &gGameState, &gContext, 0 };
+static ModuleDependency sAssJoyDependencies[] = { GetGameState(), GetContext(), 0 };
 AssJoy gAssJoy;
 
 ModuleDependency *AssJoy::GetDependencies() { return sAssJoyDependencies; }
@@ -286,7 +286,7 @@ int AssJoy::Shutdown()
     return 1;
 }
 
-static ModuleDependency sBallDependencies[] = { &gGameObjList, &gGameState, &gLight, &gShadows, &gStaData, &gPlyr, &gCld, &gEffects, &gSimpShadow, &gBigObj, 0 };
+static ModuleDependency sBallDependencies[] = { GetGameObjList(), GetGameState(), GetLight(), GetShadows(), GetStaData(), GetPlyr(), GetCld(), GetEffects(), GetSimpShadow(), GetBigObj(), 0 };
 Ball gBall;
 
 ModuleDependency *Ball::GetDependencies() { return sBallDependencies; }
@@ -313,7 +313,7 @@ int Ball::Shutdown()
     return 1;
 }
 
-static ModuleDependency sBannerDependencies[] = { &gGameState, 0 };
+static ModuleDependency sBannerDependencies[] = { GetGameState(), 0 };
 Banner gBanner;
 
 ModuleDependency *Banner::GetDependencies() { return sBannerDependencies; }
@@ -332,7 +332,7 @@ int Banner::Shutdown()
     return 1;
 }
 
-static ModuleDependency sBigObjDependencies[] = { &gGameState, &gGameObjList, &gSimpShadow, &gEnv, 0 };
+static ModuleDependency sBigObjDependencies[] = { GetGameState(), GetGameObjList(), GetSimpShadow(), GetEnv(), 0 };
 BigObj gBigObj;
 
 ModuleDependency *BigObj::GetDependencies() { return sBigObjDependencies; }
@@ -366,7 +366,7 @@ int BigObj::Shutdown()
     return 1;
 }
 
-static ModuleDependency sBlockDependencies[] = { &gGameState, 0 };
+static ModuleDependency sBlockDependencies[] = { GetGameState(), 0 };
 Block gBlock;
 
 ModuleDependency *Block::GetDependencies() { return sBlockDependencies; }
@@ -385,7 +385,7 @@ int Block::Shutdown()
     return 1;
 }
 
-static ModuleDependency sCamGameDependencies[] = { &gGameState, &gGameVpt, &gVptMgr, 0 };
+static ModuleDependency sCamGameDependencies[] = { GetGameState(), GetGameVpt(), GetVptMgr(), 0 };
 CamGame gCamGame;
 
 ModuleDependency *CamGame::GetDependencies() { return sCamGameDependencies; }
@@ -403,7 +403,7 @@ int CamGame::Shutdown()
     return 1;
 }
 
-static ModuleDependency sCamScriptDependencies[] = { &gAnimData, 0 };
+static ModuleDependency sCamScriptDependencies[] = { GetAnimData(), 0 };
 CamScript gCamScript;
 
 ModuleDependency *CamScript::GetDependencies() { return sCamScriptDependencies; }
@@ -422,7 +422,7 @@ int CamScript::Shutdown()
     return 1;
 }
 
-static ModuleDependency sCatchDependencies[] = { &gGameState, &gAnimintf, 0 };
+static ModuleDependency sCatchDependencies[] = { GetGameState(), GetAnimintf(), 0 };
 Catch gCatch;
 
 ModuleDependency *Catch::GetDependencies() { return sCatchDependencies; }
@@ -441,7 +441,7 @@ int Catch::Shutdown()
     return 1;
 }
 
-static ModuleDependency sCatchUpDependencies[] = { &gGameState, 0 };
+static ModuleDependency sCatchUpDependencies[] = { GetGameState(), 0 };
 CatchUp gCatchUp;
 
 ModuleDependency *CatchUp::GetDependencies() { return sCatchUpDependencies; }
@@ -481,7 +481,7 @@ int Cld::Shutdown()
     return 1;
 }
 
-static ModuleDependency sClockDependencies[] = { &gScrmRule, &gMiniGame, &gTutorialGame, &gGameState, 0 };
+static ModuleDependency sClockDependencies[] = { GetScrmRule(), GetMiniGame(), GetTutorialGame(), GetGameState(), 0 };
 Clock gClock;
 
 ModuleDependency *Clock::GetDependencies() { return sClockDependencies; }
@@ -500,7 +500,7 @@ int Clock::Shutdown()
     return 1;
 }
 
-static ModuleDependency sCoinTossDependencies[] = { &gGameState, 0 };
+static ModuleDependency sCoinTossDependencies[] = { GetGameState(), 0 };
 CoinToss gCoinToss;
 
 ModuleDependency *CoinToss::GetDependencies() { return sCoinTossDependencies; }
@@ -519,7 +519,7 @@ int CoinToss::Shutdown()
     return 1;
 }
 
-static ModuleDependency sEffectsDependencies[] = { &gParticles, 0 };
+static ModuleDependency sEffectsDependencies[] = { GetParticles(), 0 };
 Effects gEffects;
 
 ModuleDependency *Effects::GetDependencies() { return sEffectsDependencies; }
@@ -538,7 +538,7 @@ int Effects::Shutdown()
     return 1;
 }
 
-static ModuleDependency sEnvDependencies[] = { &gGameObjList, &gGRand, &gStaData, &gGameVpt, &gScrmRule, &gScreenTint, 0 };
+static ModuleDependency sEnvDependencies[] = { GetGameObjList(), GetGRand(), GetStaData(), GetGameVpt(), GetScrmRule(), GetScreenTint(), 0 };
 Env gEnv;
 
 ModuleDependency *Env::GetDependencies() { return sEnvDependencies; }
@@ -571,7 +571,7 @@ int Env::Shutdown()
     return 1;
 }
 
-static ModuleDependency sGameBrkDependencies[] = { &gGameState, &gEffects, 0 };
+static ModuleDependency sGameBrkDependencies[] = { GetGameState(), GetEffects(), 0 };
 GameBrk gGameBrk;
 
 ModuleDependency *GameBrk::GetDependencies() { return sGameBrkDependencies; }
@@ -590,7 +590,7 @@ int GameBrk::Shutdown()
     return 1;
 }
 
-static ModuleDependency sGameIntfDependencies[] = { &gGameState, 0 };
+static ModuleDependency sGameIntfDependencies[] = { GetGameState(), 0 };
 GameIntf gGameIntf;
 
 ModuleDependency *GameIntf::GetDependencies() { return sGameIntfDependencies; }
@@ -608,7 +608,7 @@ int GameIntf::Shutdown()
     return 1;
 }
 
-static ModuleDependency sGamePlayDependencies[] = { &gGameState, &gGameObjList, &gIGMisc, &gUIS, &gCamScript, &gPenalty, &gScrmRule, &gJoyMsg, &gGRand, &gStatics, &gClock, &gGameBrk, &gPlyr, &gBall, &gPlyrCtrl, &gSndgIG, &gPursuit, &gPlayInfo, &gAudmon, &gAnimintf, &gAss, &gVptMgr, &gDefPred, 0 };
+static ModuleDependency sGamePlayDependencies[] = { GetGameState(), GetGameObjList(), GetIGMisc(), GetUIS(), GetCamScript(), GetPenalty(), GetScrmRule(), GetJoyMsg(), GetGRand(), GetStatics(), GetClock(), GetGameBrk(), GetPlyr(), GetBall(), GetPlyrCtrl(), GetSndgIG(), GetPursuit(), GetPlayInfo(), GetAudmon(), GetAnimintf(), GetAss(), GetVptMgr(), GetDefPred(), 0 };
 GamePlay gGamePlay;
 
 ModuleDependency *GamePlay::GetDependencies() { return sGamePlayDependencies; }
@@ -627,7 +627,7 @@ int GamePlay::Shutdown()
     return 1;
 }
 
-static ModuleDependency sGameSkillDependencies[] = { &gGameState, &gTutorialGame, 0 };
+static ModuleDependency sGameSkillDependencies[] = { GetGameState(), GetTutorialGame(), 0 };
 GameSkill gGameSkill;
 
 ModuleDependency *GameSkill::GetDependencies() { return sGameSkillDependencies; }
@@ -646,7 +646,7 @@ int GameSkill::Shutdown()
     return 1;
 }
 
-static ModuleDependency sHotRtDependencies[] = { &gGameState, 0 };
+static ModuleDependency sHotRtDependencies[] = { GetGameState(), 0 };
 HotRt gHotRt;
 
 ModuleDependency *HotRt::GetDependencies() { return sHotRtDependencies; }
@@ -684,7 +684,7 @@ int ID3Read::Shutdown()
     return 1;
 }
 
-static ModuleDependency sIGNetEventDependencies[] = { &gGameState, &gGRand, &gDbgPrint, 0 };
+static ModuleDependency sIGNetEventDependencies[] = { GetGameState(), GetGRand(), GetDbgPrint(), 0 };
 IGNetEvent gIGNetEvent;
 
 ModuleDependency *IGNetEvent::GetDependencies() { return sIGNetEventDependencies; }
@@ -718,7 +718,7 @@ int IGOnline::Shutdown()
     return 1;
 }
 
-static ModuleDependency sJoyMsgDependencies[] = { &gGameState, 0 };
+static ModuleDependency sJoyMsgDependencies[] = { GetGameState(), 0 };
 JoyMsg gJoyMsg;
 
 ModuleDependency *JoyMsg::GetDependencies() { return sJoyMsgDependencies; }
@@ -737,7 +737,7 @@ int JoyMsg::Shutdown()
     return 1;
 }
 
-static ModuleDependency sLightDependencies[] = { &gGameVpt, &gGameState, &gEnv, 0 };
+static ModuleDependency sLightDependencies[] = { GetGameVpt(), GetGameState(), GetEnv(), 0 };
 Light gLight;
 
 ModuleDependency *Light::GetDependencies() { return sLightDependencies; }
@@ -757,7 +757,7 @@ int Light::Shutdown()
     return 1;
 }
 
-static ModuleDependency sMiMDependencies[] = { &gGameState, 0 };
+static ModuleDependency sMiMDependencies[] = { GetGameState(), 0 };
 MiM gMiM;
 
 ModuleDependency *MiM::GetDependencies() { return sMiMDependencies; }
@@ -776,7 +776,7 @@ int MiM::Shutdown()
     return 1;
 }
 
-static ModuleDependency sMonitorDependencies[] = { &gGameState, 0 };
+static ModuleDependency sMonitorDependencies[] = { GetGameState(), 0 };
 Monitor gMonitor;
 
 ModuleDependency *Monitor::GetDependencies() { return sMonitorDependencies; }
@@ -795,7 +795,7 @@ int Monitor::Shutdown()
     return 1;
 }
 
-static ModuleDependency sParticlesDependencies[] = { &gGameState, &gGameObjList, &gGameVpt, &gEnv, &gStaData, &gBigObj, 0 };
+static ModuleDependency sParticlesDependencies[] = { GetGameState(), GetGameObjList(), GetGameVpt(), GetEnv(), GetStaData(), GetBigObj(), 0 };
 Particles gParticles;
 
 ModuleDependency *Particles::GetDependencies() { return sParticlesDependencies; }
@@ -814,7 +814,7 @@ int Particles::Shutdown()
     return 1;
 }
 
-static ModuleDependency sPauseDependencies[] = { &gRumble, &gPractice, &gReplay, &gClock, &gPenalty, &gScrmRule, &gGamePlay, &gCelebration, 0 };
+static ModuleDependency sPauseDependencies[] = { GetRumble(), GetPractice(), GetReplay(), GetClock(), GetPenalty(), GetScrmRule(), GetGamePlay(), GetCelebration(), 0 };
 Pause gPause;
 
 ModuleDependency *Pause::GetDependencies() { return sPauseDependencies; }
@@ -833,7 +833,7 @@ int Pause::Shutdown()
     return 1;
 }
 
-static ModuleDependency sPenaltyDependencies[] = { &gGameState, 0 };
+static ModuleDependency sPenaltyDependencies[] = { GetGameState(), 0 };
 Penalty gPenalty;
 
 ModuleDependency *Penalty::GetDependencies() { return sPenaltyDependencies; }
@@ -852,7 +852,7 @@ int Penalty::Shutdown()
     return 1;
 }
 
-static ModuleDependency sPlayArtMemDependencies[] = { &gGameState, &gIGMisc, &gGLIB, 0 };
+static ModuleDependency sPlayArtMemDependencies[] = { GetGameState(), GetIGMisc(), GetGLIB(), 0 };
 PlayArtMem gPlayArtMem;
 
 ModuleDependency *PlayArtMem::GetDependencies() { return sPlayArtMemDependencies; }
@@ -871,7 +871,7 @@ int PlayArtMem::Shutdown()
     return 1;
 }
 
-static ModuleDependency sPlayInfoDependencies[] = { &gGameState, &gBall, 0 };
+static ModuleDependency sPlayInfoDependencies[] = { GetGameState(), GetBall(), 0 };
 PlayInfo gPlayInfo;
 
 ModuleDependency *PlayInfo::GetDependencies() { return sPlayInfoDependencies; }
@@ -890,7 +890,7 @@ int PlayInfo::Shutdown()
     return 1;
 }
 
-static ModuleDependency sPlayTrackDependencies[] = { &gGameState, 0 };
+static ModuleDependency sPlayTrackDependencies[] = { GetGameState(), 0 };
 PlayTrack gPlayTrack;
 
 ModuleDependency *PlayTrack::GetDependencies() { return sPlayTrackDependencies; }
@@ -934,8 +934,8 @@ void PlayBook::OpenTeamPlayBooks(int flag)
     }
 }
 
-static ModuleDependency sPlayBookDependencies[] = { &gGameState, &gPlyr, &gIGMisc, 0 };
-static ModuleDependency sPlayBookLinks[] = { &gFEPlyBk, 0 };
+static ModuleDependency sPlayBookDependencies[] = { GetGameState(), GetPlyr(), GetIGMisc(), 0 };
+static ModuleDependency sPlayBookLinks[] = { GetFEPlyBk(), 0 };
 PlayBook gPlayBook;
 
 ModuleDependency *PlayBook::GetDependencies() { return sPlayBookDependencies; }
@@ -963,7 +963,7 @@ void PlayBook::ReopenTeamPlayBooks()
     OpenTeamPlayBooks(0);
 }
 
-static ModuleDependency sPlyrDependencies[] = { &gGRender, &gAnimData, &gGameObjList, &gGameVpt, &gGameState, &gCld, &gEffects, &gLight, &gShadows, &gSimpShadow, &gParticles, &gAss, &gBlock, &gCatch, &gAudmon, &gBigObj, &gUIS, 0 };
+static ModuleDependency sPlyrDependencies[] = { GetGRender(), GetAnimData(), GetGameObjList(), GetGameVpt(), GetGameState(), GetCld(), GetEffects(), GetLight(), GetShadows(), GetSimpShadow(), GetParticles(), GetAss(), GetBlock(), GetCatch(), GetAudmon(), GetBigObj(), GetUIS(), 0 };
 Plyr gPlyr;
 
 ModuleDependency *Plyr::GetDependencies() { return sPlyrDependencies; }
@@ -999,7 +999,7 @@ int Plyr::Shutdown()
     return 1;
 }
 
-static ModuleDependency sPlyrCtrlDependencies[] = { &gAssJoy, 0 };
+static ModuleDependency sPlyrCtrlDependencies[] = { GetAssJoy(), 0 };
 PlyrCtrl gPlyrCtrl;
 
 ModuleDependency *PlyrCtrl::GetDependencies() { return sPlyrCtrlDependencies; }
@@ -1038,7 +1038,7 @@ int PlyrMsg::Shutdown()
     return 1;
 }
 
-static ModuleDependency sPracticeDependencies[] = { &gGameState, &gBall, 0 };
+static ModuleDependency sPracticeDependencies[] = { GetGameState(), GetBall(), 0 };
 Practice gPractice;
 
 ModuleDependency *Practice::GetDependencies() { return sPracticeDependencies; }
@@ -1057,7 +1057,7 @@ int Practice::Shutdown()
     return 1;
 }
 
-static ModuleDependency sPursuitDependencies[] = { &gGameState, 0 };
+static ModuleDependency sPursuitDependencies[] = { GetGameState(), 0 };
 Pursuit gPursuit;
 
 ModuleDependency *Pursuit::GetDependencies() { return sPursuitDependencies; }
@@ -1076,7 +1076,7 @@ int Pursuit::Shutdown()
     return 1;
 }
 
-static ModuleDependency sRenderBinDependencies[] = { &gGameObjList, &gGameState, 0 };
+static ModuleDependency sRenderBinDependencies[] = { GetGameObjList(), GetGameState(), 0 };
 RenderBin gRenderBin;
 
 ModuleDependency *RenderBin::GetDependencies() { return sRenderBinDependencies; }
@@ -1093,7 +1093,7 @@ int RenderBin::Shutdown()
     return 1;
 }
 
-static ModuleDependency sReplayDependencies[] = { &gGameStateActivate, &gReplayFrame, 0 };
+static ModuleDependency sReplayDependencies[] = { GetGameStateActivate(), GetReplayFrame(), 0 };
 Replay gReplay;
 
 ModuleDependency *Replay::GetDependencies() { return sReplayDependencies; }
@@ -1143,7 +1143,7 @@ int ReplayFrame::Shutdown()
     return 1;
 }
 
-static ModuleDependency sScreenTintDependencies[] = { &gGameState, &gGameObjList, &gGameVpt, &gStaData, 0 };
+static ModuleDependency sScreenTintDependencies[] = { GetGameState(), GetGameObjList(), GetGameVpt(), GetStaData(), 0 };
 ScreenTint gScreenTint;
 
 ModuleDependency *ScreenTint::GetDependencies() { return sScreenTintDependencies; }
@@ -1162,7 +1162,7 @@ int ScreenTint::Shutdown()
     return 1;
 }
 
-static ModuleDependency sShadowsDependencies[] = { &gGameObjList, &gGameState, &gLight, 0 };
+static ModuleDependency sShadowsDependencies[] = { GetGameObjList(), GetGameState(), GetLight(), 0 };
 Shadows gShadows;
 
 ModuleDependency *Shadows::GetDependencies() { return sShadowsDependencies; }
@@ -1179,7 +1179,7 @@ int Shadows::Shutdown()
     return 1;
 }
 
-static ModuleDependency sSideAvoidDependencies[] = { &gGameState, 0 };
+static ModuleDependency sSideAvoidDependencies[] = { GetGameState(), 0 };
 SideAvoid gSideAvoid;
 
 ModuleDependency *SideAvoid::GetDependencies() { return sSideAvoidDependencies; }
@@ -1197,7 +1197,7 @@ int SideAvoid::Shutdown()
     return 1;
 }
 
-static ModuleDependency sSimpShadowDependencies[] = { &gGameState, &gGRender, &gStaData, 0 };
+static ModuleDependency sSimpShadowDependencies[] = { GetGameState(), GetGRender(), GetStaData(), 0 };
 SimpShadow gSimpShadow;
 
 ModuleDependency *SimpShadow::GetDependencies() { return sSimpShadowDependencies; }
@@ -1216,7 +1216,7 @@ int SimpShadow::Shutdown()
     return 1;
 }
 
-static ModuleDependency sSndgIGDependencies[] = { &gPractice, &gUIS, &gMonitor, &gSndgPathfinder, &gSndgCrowd, &gMiniGame, 0 };
+static ModuleDependency sSndgIGDependencies[] = { GetPractice(), GetUIS(), GetMonitor(), GetSndgPathfinder(), GetSndgCrowd(), GetMiniGame(), 0 };
 SndgIG gSndgIG;
 
 ModuleDependency *SndgIG::GetDependencies() { return sSndgIGDependencies; }
@@ -1235,7 +1235,7 @@ int SndgIG::Shutdown()
     return 1;
 }
 
-static ModuleDependency sSndgReplayDependencies[] = { &gGameState, 0 };
+static ModuleDependency sSndgReplayDependencies[] = { GetGameState(), 0 };
 SndgReplay gSndgReplay;
 
 ModuleDependency *SndgReplay::GetDependencies() { return sSndgReplayDependencies; }
@@ -1254,7 +1254,7 @@ int SndgReplay::Shutdown()
     return 1;
 }
 
-static ModuleDependency sStatcollDependencies[] = { &gGameState, 0 };
+static ModuleDependency sStatcollDependencies[] = { GetGameState(), 0 };
 Statcoll gStatcoll;
 
 ModuleDependency *Statcoll::GetDependencies() { return sStatcollDependencies; }
@@ -1272,7 +1272,7 @@ int Statcoll::Shutdown()
     return 1;
 }
 
-static ModuleDependency sStaticsDependencies[] = { &gGRender, &gGameObjList, &gGameState, &gLight, &gStaData, &gShadows, &gSimpShadow, &gPractice, &gEnv, &gPlyrCtrl, 0 };
+static ModuleDependency sStaticsDependencies[] = { GetGRender(), GetGameObjList(), GetGameState(), GetLight(), GetStaData(), GetShadows(), GetSimpShadow(), GetPractice(), GetEnv(), GetPlyrCtrl(), 0 };
 Statics gStatics;
 
 ModuleDependency *Statics::GetDependencies() { return sStaticsDependencies; }
@@ -1313,7 +1313,7 @@ int Sub::Shutdown()
     return 1;
 }
 
-static ModuleDependency sTrkDependencies[] = { &gGameState, &gGameBrk, &gMiniGame, 0 };
+static ModuleDependency sTrkDependencies[] = { GetGameState(), GetGameBrk(), GetMiniGame(), 0 };
 Trk gTrk;
 
 ModuleDependency *Trk::GetDependencies() { return sTrkDependencies; }
@@ -1359,7 +1359,7 @@ static void _TurboGetTeamSizes(unsigned char *pA, unsigned char *pB)
     *pB = b;
 }
 
-static ModuleDependency sTurboDependencies[] = { &gGameState, 0 };
+static ModuleDependency sTurboDependencies[] = { GetGameState(), 0 };
 Turbo gTurbo;
 
 ModuleDependency *Turbo::GetDependencies() { return sTurboDependencies; }
@@ -1416,7 +1416,7 @@ int ColorStyle::Shutdown()
     return 1;
 }
 
-static ModuleDependency sVptMgrDependencies[] = { &gGameState, 0 };
+static ModuleDependency sVptMgrDependencies[] = { GetGameState(), 0 };
 VptMgr gVptMgr;
 
 ModuleDependency *VptMgr::GetDependencies() { return sVptMgrDependencies; }
@@ -1435,7 +1435,7 @@ int VptMgr::Shutdown()
     return 1;
 }
 
-static ModuleDependency sMiniGameDependencies[] = { &gGameState, &gEnv, &gPlyrCtrl, 0 };
+static ModuleDependency sMiniGameDependencies[] = { GetGameState(), GetEnv(), GetPlyrCtrl(), 0 };
 MiniGame gMiniGame;
 
 ModuleDependency *MiniGame::GetDependencies() { return sMiniGameDependencies; }
@@ -1458,7 +1458,7 @@ int MiniGame::Shutdown()
     return 1;
 }
 
-static ModuleDependency sTutorialGameDependencies[] = { &gGameState, &gEnv, &gTrk, 0 };
+static ModuleDependency sTutorialGameDependencies[] = { GetGameState(), GetEnv(), GetTrk(), 0 };
 TutorialGame gTutorialGame;
 
 ModuleDependency *TutorialGame::GetDependencies() { return sTutorialGameDependencies; }

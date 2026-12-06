@@ -294,7 +294,9 @@ def fragment(native, section, offset, size, target_start, functions, targets, pl
         relocations.append((position-offset, kind, alias))
     # An isolated comparison starts at its evidenced target address, which need not be an
     # original section boundary. Prevent the linker from inserting a prefix before its bytes.
-    fragment_section = dict(section, size=size, data=section['data'][offset:offset+size],
+    # A .bss section placed in a data placement (allowed only over all-zero target bytes) has no data.
+    section_data = section['data'][offset:offset+size] if 'data' in section else bytes(size)
+    fragment_section = dict(section, size=size, data=section_data,
                             align=math.gcd(max(section['align'], 1), target_start))
     symbols_out = [{'name': 'function' if section['flags'] & sb.SHF_EXECINSTR else 'data',
                     'value': 0, 'size': size, 'shndx': 1, 'type': 2 if section['flags'] & sb.SHF_EXECINSTR else 1}]

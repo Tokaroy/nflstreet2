@@ -17,7 +17,7 @@ int GlibGetScreenLetterBoxHeight(void);
 int GlibGetScreenLetterBoxWidth(void);
 }
 
-static ModuleDependency sDependencies[] = { &gSys, &gGLIB, &gVpt, &gGameObjList, 0 };
+static ModuleDependency sDependencies[] = { GetSys(), GetGLIB(), GetVpt(), GetGameObjList(), 0 };
 GameVpt gGameVpt;
 
 ModuleDependency *GameVpt::GetDependencies() { return sDependencies; }

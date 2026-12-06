@@ -15,14 +15,14 @@
 
 int g_hDVD = 0;
 
-int g_nDvdAudioCfg = 0;
-u8 g_aBuffer[32] ATTRIBUTE_ALIGN(32) = {0};
-u32 g_nDvdError = 0;
-int g_nDvdCurrOffset = 0;
-int g_nDvdReadLength = 0;
-int g_nBaseOffset = 0;
-u8 g_nEmuState = 0;
-u8 g_nLidState = 0;
+int g_nDvdAudioCfg;
+u8 g_aBuffer[32] ATTRIBUTE_ALIGN(32);
+u32 g_nDvdError;
+int g_nDvdCurrOffset;
+int g_nDvdReadLength;
+int g_nBaseOffset;
+u8 g_nEmuState;
+u8 g_nLidState;
 
 extern int SN_DSI;
 

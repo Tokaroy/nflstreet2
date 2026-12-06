@@ -101,7 +101,7 @@ int MathAngleDiff(int a, int b);
 }
 
 extern "C" {
-void CatchAnimUnpackHandle(int a, int b, void *pA, int *pB);
+void CatchAnimUnpackHandle(unsigned char a, unsigned char b, void *pA, int *pB);
 }
 
 extern "C" {

@@ -18,7 +18,7 @@ void FileInitErrorMessages(const char *, int);
 int FontShutdown(void);
 }
 
-static ModuleDependency sDependencies[] = { &gSys, &gRes, 0 };
+static ModuleDependency sDependencies[] = { GetSys(), GetRes(), 0 };
 Font gFont;
 
 ModuleDependency *Font::GetDependencies() { return sDependencies; }

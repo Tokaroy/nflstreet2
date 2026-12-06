@@ -310,3 +310,12 @@ void PerJoyDriverPollPADs(void)
     PADClamp(_PerJoy_aPadStatus);
     GBAFanServiceLink();
 }
+
+/* The joystick driver's entry points, the driver the peripheral system registers for the pads. */
+PerDriver_t PerDriver_JoyDriver = {
+    _PerJoyDriverInit,
+    _PerJoyDriverShutdown,
+    _PerJoyDriverPoll,
+    _PerJoyDriverGetData,
+    (int (*)(struct PerDevice_t *, void *))_PerJoyDriverSendData
+};

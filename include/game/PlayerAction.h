@@ -236,7 +236,7 @@ int PlyrTackleContest(PlyrInfo_t *p, int *pValue);
 void PlyrStateQueuePush(int a, PlyrStateQueueEntry_t *pState, PlyrStateMsg_t *pMessage, PlyrInfo_t *p);
 void PlyrStateQueueReplaceHead(int a, PlyrStateQueueEntry_t *pState, PlyrStateMsg_t *pMessage, PlyrInfo_t *p);
 unsigned int AssignEngageSysGetFrames(void);
-int AssignGetPursuitHeading(Motion_t *pA, Motion_t *pB, float *pC, float e, float f, int d, float g);
+int AssignGetPursuitHeading(Motion_t *pA, float e, Motion_t *pB, float *pC, float f, int d, float g);
 int MiniGameGetType(void);
 PlayBookFormation_t *PlayBookGetFormation(int team);
 void PossReleaseBall(PlyrInfo_t *p);
@@ -368,7 +368,7 @@ extern "C" {
 Item_800E0694 *CatchAnimGetRecord(int handle);
 void CatchStartAnim(PlyrInfo_t *p, int handle, int index);
 void PlayResultSetEventBit(int a);
-void CatchAnimUnpackHandle(int a, int b, void *pKind, int *pHandle);
+void CatchAnimUnpackHandle(unsigned char a, unsigned char b, void *pKind, int *pHandle);
 float CatchAnimGetTime(int handle);
 int CatchAnimGetType(int handle);
 void PlyrOverlayAnimNotify(PlyrInfo_t *p, int a, int b);

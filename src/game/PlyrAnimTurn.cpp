@@ -38,6 +38,14 @@ int ScrmGetDefenseTeam(void);
 
 unsigned short gPlyrAnimReplayStates[2][7];
 unsigned short gPlyrAnimReplayAnims[2][7];
+/* Two per-octant direction tables (-1 none, 9 special) and two four-entry kind tables. No code of
+   this build reads them; the Xbox prototype's turn code 0x90730 indexes the first two by the
+   heading octant and picks one of the last two by a float compare on the player, and keeps all
+   four in this order just before its copy of _PlyrAnim_acLevelCaps. */
+static signed char _PlyrAnim_acOctantDirsA[8] = {1, -1, -1, 9, 9, 9, -1, -1};
+static signed char _PlyrAnim_acOctantDirsB[8] = {1, -1, -1, 4, 9, 5, -1, -1};
+static short _PlyrAnim_asKindsA[4] = {1, 1, 1, 4};
+static short _PlyrAnim_asKindsB[4] = {8, 8, 8, 4};
 static signed char _PlyrAnim_acLevelCaps[11] = {75, 20, 15, 20, 15, 10, 5, 10, 5, 10, 10};
 static float _PlyrAnim_fTurnLimitNear = 5.0f;
 static float _PlyrAnim_fTurnLimitFar = 10.0f;

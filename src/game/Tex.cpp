@@ -1,7 +1,7 @@
 #include "engine/texture.h"
 #include "game/Module.h"
 
-static ModuleDependency sDependencies[] = { &gSys, &gGLIB, 0 };
+static ModuleDependency sDependencies[] = { GetSys(), GetGLIB(), 0 };
 Tex gTex;
 
 ModuleDependency *Tex::GetDependencies() { return sDependencies; }

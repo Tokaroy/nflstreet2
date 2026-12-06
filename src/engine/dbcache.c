@@ -1253,6 +1253,18 @@ int DbCacheCopy(int a, int b, int c, int key, int e, int f)
     return err;
 }
 
+/* Builds the WHERE clause "pMatch AND pJoin": pMatch is "tableB.TEAMID op key", pJoin joins tableA and tableB on col.
+   FAKEMATCH: parameter order (op, col, tableA, tableB, key, then the three expressions) found by a sweep of the helper's
+   signature; the table words passed in this order make the m4 address a second-pass loop movable (life 3) like the
+   target's rematerialised &_DbCache_aTables+4 (lis/subi in the join arm), while the m8 address keeps life 2. */
+static inline void _DbCacheSetJoinWhere(int op, unsigned int col, unsigned int tableA, unsigned int tableB, int key,
+                                        TDbExpr_t *pWhere, TDbExpr_t *pMatch, TDbExpr_t *pJoin)
+{
+    _DbCacheSetAndExpr(pWhere, op, pMatch, pJoin);
+    _DbCacheSetValueExpr(pMatch, 0x10003, _DbCacheColKey(tableB, 0x44494754), key);
+    _DbCacheSetJoinExpr(pJoin, 0x10003, _DbCacheColKey(tableA, col), _DbCacheColKey(tableB, col));
+}
+
 int DbCacheDeleteRows(int key, int db, unsigned int tableMask)
 {
     TDbSQLTableRef_t aTables[3];
@@ -1263,7 +1275,7 @@ int DbCacheDeleteRows(int key, int db, unsigned int tableMask)
     int aCreated[3];
     unsigned short i;
     int err;
-    int andOp;
+    unsigned short count;
 
     err = 0;
     if (key != 1023) {
@@ -1271,8 +1283,10 @@ int DbCacheDeleteRows(int key, int db, unsigned int tableMask)
             aCreated[i] = 0;
             if (err == 0 && DBCACHE_BIT_IS_SET(&tableMask, i) && TDbTblExists(db, _DbCache_aTables[i].mUnknown4) == 0
                 && TDbIdxExists(db, _DbCache_aTables[i].mUnknown4, _DbCache_aTables[i].mUnknown12) == 13) {
-                _DbCacheSetIdxCol(&aCols[0], _DbCache_aTables[i].mUnknown4, 0x44494754, err);
-                _DbCacheSetIdxCol(&aCols[1], -1, -1, 3);
+                count = 0;
+                _DbCacheSetIdxCol(&aCols[count], _DbCache_aTables[i].mUnknown4, 0x44494754, err);
+                count++;
+                _DbCacheSetIdxCol(&aCols[count], -1, -1, 3);
                 _DbCacheSetValueExpr(&where, 0x10003, _DbCacheColKey(_DbCache_aTables[i].mUnknown4, 0x44494754), key);
                 err = TDbIdxCreate(db, _DbCache_aTables[i].mUnknown4, _DbCache_aTables[i].mUnknown12, aCols, &where, 0);
                 if (err == 0) {
@@ -1281,7 +1295,6 @@ int DbCacheDeleteRows(int key, int db, unsigned int tableMask)
             }
         }
     }
-    andOp = 0x20009;
     for (i = 0; i <= 2; i++) {
         if (DBCACHE_BIT_IS_SET(&tableMask, i) && TDbTblExists(db, _DbCache_aTables[i].mUnknown0) == 0) {
             if (key == 1023) {
@@ -1292,10 +1305,8 @@ int DbCacheDeleteRows(int key, int db, unsigned int tableMask)
                 _DbCacheSetTable(&aTables[0], _DbCache_aTables[i].mUnknown0, 2, &where);
                 _DbCacheSetTable(&aTables[1], -1, 2, 0);
             } else {
-                _DbCacheSetValueExpr(&match, 0x10003, _DbCacheColKey(_DbCache_aTables[i].mUnknown4, 0x44494754), key);
-                _DbCacheSetAndExpr(&where, andOp, &match, &join);
-                _DbCacheSetJoinExpr(&join, 0x10003, _DbCacheColKey(_DbCache_aTables[i].mUnknown0, _DbCache_aTables[i].mUnknown8),
-                                    _DbCacheColKey(_DbCache_aTables[i].mUnknown4, _DbCache_aTables[i].mUnknown8));
+                _DbCacheSetJoinWhere(0x20009, _DbCache_aTables[i].mUnknown8, _DbCache_aTables[i].mUnknown0,
+                                     _DbCache_aTables[i].mUnknown4, key, &where, &match, &join);
                 _DbCacheSetTable(&aTables[0], _DbCache_aTables[i].mUnknown0, 2, 0);
                 _DbCacheSetTable(&aTables[1], _DbCache_aTables[i].mUnknown4, 0, &where);
                 _DbCacheSetTable(&aTables[2], -1, 2, 0);

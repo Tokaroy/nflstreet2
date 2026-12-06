@@ -90,7 +90,7 @@ int DbUserOpenDatabases(void);
 int DbUserCloseDatabases(void);
 }
 
-static ModuleDependency sAResDependencies[] = { &gRes, 0 };
+static ModuleDependency sAResDependencies[] = { GetRes(), 0 };
 ARes gARes;
 
 ModuleDependency *ARes::GetDependencies() { return sAResDependencies; }
@@ -109,7 +109,7 @@ int ARes::Shutdown()
     return 1;
 }
 
-static ModuleDependency sCamDependencies[] = { &gObj, &gMat, &gMath, &gVec, 0 };
+static ModuleDependency sCamDependencies[] = { GetObj(), GetMat(), GetMath(), GetVec(), 0 };
 Cam gCam;
 
 ModuleDependency *Cam::GetDependencies() { return sCamDependencies; }
@@ -142,7 +142,7 @@ static void _ContextResetPorts()
 }
 }
 
-static ModuleDependency sContextDependencies[] = { &gEvent, &gRemap, 0 };
+static ModuleDependency sContextDependencies[] = { GetEvent(), GetRemap(), 0 };
 Context gContext;
 
 ModuleDependency *Context::GetDependencies() { return sContextDependencies; }
@@ -183,7 +183,7 @@ int Curve::Shutdown()
     return 1;
 }
 
-static ModuleDependency sDbDependencies[] = { &gSys, 0 };
+static ModuleDependency sDbDependencies[] = { GetSys(), 0 };
 Db gDb;
 
 ModuleDependency *Db::GetDependencies() { return sDbDependencies; }
@@ -214,7 +214,7 @@ int Db::Shutdown()
 
 static int _DbGame_aSaveTags[] = { 0x45564153, 0x45564153, -1 };
 static int _DbGame_aOptionTables[] = { 0x54504F53, 0x54504F47, -1 };
-static ModuleDependency sDbGameDependencies[] = { &gSys, &gRes, &gDb, 0 };
+static ModuleDependency sDbGameDependencies[] = { GetSys(), GetRes(), GetDb(), 0 };
 DbGame gDbGame;
 
 ModuleDependency *DbGame::GetDependencies() { return sDbGameDependencies; }
@@ -281,7 +281,7 @@ int DbgPrint::Shutdown()
     return 1;
 }
 
-static ModuleDependency sEventDependencies[] = { &gPeriph, 0 };
+static ModuleDependency sEventDependencies[] = { GetPeriph(), 0 };
 Event gEvent;
 
 ModuleDependency *Event::GetDependencies() { return sEventDependencies; }
@@ -300,7 +300,7 @@ int Event::Shutdown()
     return 1;
 }
 
-static ModuleDependency sLoadingDependencies[] = { &gVRAM, &gTex, 0 };
+static ModuleDependency sLoadingDependencies[] = { GetVRAM(), GetTex(), 0 };
 Loading gLoading;
 
 ModuleDependency *Loading::GetDependencies() { return sLoadingDependencies; }
@@ -337,7 +337,7 @@ int Math::Shutdown()
     return 1;
 }
 
-static ModuleDependency sMemCardDependencies[] = { &gPeriph, &gContext, &gRemap, 0 };
+static ModuleDependency sMemCardDependencies[] = { GetPeriph(), GetContext(), GetRemap(), 0 };
 MemCard gMemCard;
 
 ModuleDependency *MemCard::GetDependencies() { return sMemCardDependencies; }
@@ -374,7 +374,7 @@ static int _PeriphNextId()
 
 static int sPeriphState[2];
 static PerInitParms_t sPeriphDesc = { 4, 16, 16, _PeriphNextId, sPeriphEntries, sPeriphState };
-static ModuleDependency sPeriphDependencies[] = { &gSys, 0 };
+static ModuleDependency sPeriphDependencies[] = { GetSys(), 0 };
 Periph gPeriph;
 
 ModuleDependency *Periph::GetDependencies() { return sPeriphDependencies; }
@@ -395,7 +395,7 @@ int Periph::Shutdown()
     return 1;
 }
 
-static ModuleDependency sRemapDependencies[] = { &gEvent, 0 };
+static ModuleDependency sRemapDependencies[] = { GetEvent(), 0 };
 Remap gRemap;
 
 ModuleDependency *Remap::GetDependencies() { return sRemapDependencies; }
@@ -414,7 +414,7 @@ int Remap::Shutdown()
     return 1;
 }
 
-static ModuleDependency sSortDependencies[] = { &gSys, 0 };
+static ModuleDependency sSortDependencies[] = { GetSys(), 0 };
 Sort gSort;
 
 ModuleDependency *Sort::GetDependencies() { return sSortDependencies; }
@@ -433,7 +433,7 @@ int Sort::Shutdown()
     return 1;
 }
 
-static ModuleDependency sSysPreLoadDependencies[] = { &gRes, 0 };
+static ModuleDependency sSysPreLoadDependencies[] = { GetRes(), 0 };
 SysPreLoad gSysPreLoad;
 
 ModuleDependency *SysPreLoad::GetDependencies() { return sSysPreLoadDependencies; }
@@ -465,7 +465,7 @@ void SysPreLoad::LoadSystems()
     PlaTexCacheOpenArchive(4);
 }
 
-static ModuleDependency sTaskDependencies[] = { &gSys, 0 };
+static ModuleDependency sTaskDependencies[] = { GetSys(), 0 };
 Task gTask;
 
 ModuleDependency *Task::GetDependencies() { return sTaskDependencies; }
@@ -504,7 +504,7 @@ int VRAM::Shutdown()
     return 1;
 }
 
-static ModuleDependency sFMSndgMusicDependencies[] = { &gSndgPathfinder, &gDbGame, 0 };
+static ModuleDependency sFMSndgMusicDependencies[] = { GetSndgPathfinder(), GetDbGame(), 0 };
 static void *sFMSndgMusicLinks[] = { 0 };
 FMSndgMusic gFMSndgMusic;
 

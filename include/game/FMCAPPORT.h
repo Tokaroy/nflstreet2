@@ -125,6 +125,6 @@ private:
     FMCAPPORTStatePtr mpState;
 };
 
-extern FMCAPPORT gFMCAPPORT;
+MODULE_OBJECT(FMCAPPORT)
 
 #endif

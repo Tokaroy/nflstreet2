@@ -8,7 +8,7 @@
 #include "engine/vec.h"
 #include "engine/modelobj.h"
 
-extern float gModelObjEyePos[3];
+float gModelObjEyePos[3] = { 0.0f, 0.0f, 0.0f };
 
 extern void MatPushUnit(void);
 extern void MatPop(void);

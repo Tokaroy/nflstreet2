@@ -55,7 +55,7 @@ int AssignIsPlayType11To18(void);
 int AssignPlayHasSlots(void);
 int AssignIsPlayType21(void);
 unsigned int AssignPlayInfoGetSpotIndex(void);
-int AssignGetPursuitHeading(Motion_t *pMotion, Vec3_t *pTarget, Vec3_t *pDir, float speed, float length,
+int AssignGetPursuitHeading(Motion_t *pMotion, float speed, Vec3_t *pTarget, Vec3_t *pDir, float length,
                 int angle, float distance);
 int AssignIsLaneClear(PlyrInfo_t *p, PlyrInfo_t *pOther, PlyrInfo_t **pOut);
 int PursueShouldPlayBall(PlyrInfo_t *p);
@@ -1414,7 +1414,7 @@ extern "C" int PursueUpdate(PlyrInfo_t *p)
                 }
             }
             if (ok) {
-                facing = AssignGetPursuitHeading(pMotion, &pos, &dir, speed, dirLength, dirAngle, distance);
+                facing = AssignGetPursuitHeading(pMotion, speed, &pos, &dir, dirLength, dirAngle, distance);
             } else {
                 Vec2_t delta;
 

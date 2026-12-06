@@ -25,7 +25,7 @@ private:
     SndgCrowdStatePtr mpState;
 };
 
-extern SndgCrowd gSndgCrowd;
+MODULE_OBJECT(SndgCrowd)
 
 extern "C" {
 void SndgCrowdSetVolume(unsigned char value);

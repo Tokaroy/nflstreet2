@@ -101,4 +101,41 @@ unsigned char GameEventFlagsPollFlag2Hold(void)
     }
     return _GameEventFlags_bFlag2;
 }
+
+/* The play clock: fValue0 holds the game time a play started at and fValue1 the time it
+   stopped, in ticks. These four functions have no GameCube code (no caller; SN's linker
+   discarded them), but their constants remain at the end of this file's .rodata. Bodies
+   from the NFL Street 2 Xbox prototype 0x151820-0x15192A. */
+int SyncTimeGetGameTime(void);
+
+void GameEventFlagsClearPlayClock(void)
+{
+    _GameEventFlags_fValue1 = 0.0f;
+    _GameEventFlags_fValue0 = 0.0f;
+}
+
+void GameEventFlagsStartPlayClock(void)
+{
+    _GameEventFlags_fValue0 = (float)(unsigned int)SyncTimeGetGameTime();
+}
+
+void GameEventFlagsStopPlayClock(void)
+{
+    if (_GameEventFlags_fValue1 == 0.0f) {
+        _GameEventFlags_fValue1 = (float)(unsigned int)SyncTimeGetGameTime();
+        GameEventFlagsSetFlag2(0);
+    }
+    GameEventFlagsSetFlag0(0);
+}
+
+float GameEventFlagsGetPlayClock(void)
+{
+    if (_GameEventFlags_fValue0 == 0.0f) {
+        return 0.0f;
+    }
+    if (_GameEventFlags_fValue1 == 0.0f) {
+        return ((float)(unsigned int)SyncTimeGetGameTime() - _GameEventFlags_fValue0) * (1.0f / 60.0f);
+    }
+    return (_GameEventFlags_fValue1 - _GameEventFlags_fValue0) * (1.0f / 60.0f);
+}
 }

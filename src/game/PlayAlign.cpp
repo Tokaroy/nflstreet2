@@ -49,6 +49,7 @@ static PlayArtVertex_t _PlayAlign_aCurveWork[10];
 static PlayArtVertex_t _PlayAlign_aCurveSamples[11];
 
 static const char *_PlayAlign_apSetNames[4];
+static unsigned int _PlayAlign_auUnused[7];
 
 extern "C" const char *gPlayAlignNormSet[] = { "Norm", 0 };
 

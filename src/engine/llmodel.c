@@ -185,14 +185,14 @@ extern char _LLModel_szOnePass[];
 extern char _LLModel_szTwoPass[];
 extern const float _LLModel_fZero[];
 extern const float _LLModel_fOne[];
-extern unsigned int _LLModel_auLodBudget[];
-extern ModelScreenBox_t _LLModel_ScreenBox;
-extern unsigned int _LLModel_auLodCount[8];
-extern void *_LLModel_apLodInstances[];
-extern int _LLModel_nLodInstances;
-extern void *_LLModel_pMaterialLib;
-extern int _LLModel_iOnePassShader;
-extern int _LLModel_iTwoPassShader;
+static unsigned int _LLModel_auLodBudget[8] = {6, 14, 100, 100, 100, 100, 0, 0};
+static ModelScreenBox_t _LLModel_ScreenBox = {-1.0f, -1.0f, 0.0f, {0}, 1.0f, 1.0f, {0}};
+static unsigned int _LLModel_auLodCount[8];
+static void *_LLModel_apLodInstances[136];
+static int _LLModel_nLodInstances = 0;
+static void *_LLModel_pMaterialLib = 0;
+static int _LLModel_iOnePassShader;
+static int _LLModel_iTwoPassShader;
 
 double fabs(double);
 

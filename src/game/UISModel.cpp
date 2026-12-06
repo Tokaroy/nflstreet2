@@ -7,6 +7,8 @@
 #include "game/ResBank.h"
 #include "game/UISModel.h"
 
+static const char *_UISModel_pObjName = "UISMODELOBJ";
+
 extern "C" {
 ResBank_t *_UISModel_pLibCache = 0;
 extern char *gUISGameLibFiles[];

@@ -1,4 +1,5 @@
 /* Tokenizes the database query language into a two-token lookahead buffer. */
+#include <stddef.h>
 #include "engine/t3db.h"
 
 #define TDB_LEX_TOKEN(TYPE, ADVANCE, LENGTH)         \
@@ -113,6 +114,7 @@ void T3DB_Lexer_GetTokens(TDbLexer_t *pLexer, unsigned int start)
 char *T3DB_Lexer_Number(TDbLexer_t *pLexer, char *p)
 {
     int negative = 0;
+    int zero = 0; /* FAKEMATCH: see the float branch */
     int value = 0;
     int multiplier;
     char c;
@@ -121,10 +123,7 @@ char *T3DB_Lexer_Number(TDbLexer_t *pLexer, char *p)
         p++;
         multiplier = 1;
         c = *++p;
-        if (c < '0' || c > '9') {
-            goto check_hex_letter;
-        }
-        for (;;) {
+        while ((c >= '0' && c <= '9') || (c >= 'A' && c <= 'F') || (c >= 'a' && c <= 'f')) {
             value *= multiplier;
             multiplier = 16;
             if (c >= '0' && c <= '9') {
@@ -135,14 +134,11 @@ char *T3DB_Lexer_Number(TDbLexer_t *pLexer, char *p)
                 value += c - 'a' + 10;
             }
             c = *++p;
-            if (c >= '0' && c <= '9') {
-                continue;
-            }
-check_hex_letter:
-            if ((c < 'A' || c > 'F') && (c < 'a' || c > 'f')) {
-                break;
-            }
         }
+        pLexer->mTokens[pLexer->mCount].mType = 0x30;
+        pLexer->mTokens[pLexer->mCount].mValue.i = value;
+        pLexer->mTokens[pLexer->mCount++].mSrc = p;
+        goto done;
     } else {
         value = 0;
         multiplier = 1;
@@ -175,7 +171,9 @@ check_hex_letter:
             }
             pLexer->mTokens[pLexer->mCount].mType = 0x31;
             pLexer->mTokens[pLexer->mCount].mValue.f = real;
-            pLexer->mTokens[pLexer->mCount++].mSrc = p;
+            /* FAKEMATCH: the end pointer is or-ed with the address-taken zero above; the target keeps
+             * this store in the float branch with its own copy of p (ori r11,r4,0 at 0x80200FCC). */
+            pLexer->mTokens[pLexer->mCount++].mSrc = (char *)((size_t)p | *&zero);
             goto done;
         }
         if (negative) {

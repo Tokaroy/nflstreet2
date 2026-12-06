@@ -14,23 +14,23 @@ public:
     void LoadSystems();
 };
 
-extern ARes gARes;
-extern Cam gCam;
-extern Context gContext;
-extern Curve gCurve;
-extern Db gDb;
-extern DbGame gDbGame;
-extern DbgPrint gDbgPrint;
-extern Event gEvent;
-extern Loading gLoading;
-extern Math gMath;
-extern MemCard gMemCard;
-extern Periph gPeriph;
-extern Remap gRemap;
-extern Sort gSort;
-extern SysPreLoad gSysPreLoad;
-extern Task gTask;
-extern VRAM gVRAM;
-extern FMSndgMusic gFMSndgMusic;
+MODULE_OBJECT(ARes)
+MODULE_OBJECT(Cam)
+MODULE_OBJECT(Context)
+MODULE_OBJECT(Curve)
+MODULE_OBJECT(Db)
+MODULE_OBJECT(DbGame)
+MODULE_OBJECT(DbgPrint)
+MODULE_OBJECT(Event)
+MODULE_OBJECT(Loading)
+MODULE_OBJECT(Math)
+MODULE_OBJECT(MemCard)
+MODULE_OBJECT(Periph)
+MODULE_OBJECT(Remap)
+MODULE_OBJECT(Sort)
+MODULE_OBJECT(SysPreLoad)
+MODULE_OBJECT(Task)
+MODULE_OBJECT(VRAM)
+MODULE_OBJECT(FMSndgMusic)
 
 #endif

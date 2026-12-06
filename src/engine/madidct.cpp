@@ -13,17 +13,19 @@ static int work[64];
 
 #define IDCT_MUL(a, c) ((int)(((long long)(a) * (c) + 0x8000) >> 16))
 
-// FAKEMATCH: holdout draft; the order of the product statements is the best of 120 sampled orders, not a natural order
 void IdctColumn(int *pIn, int *pOut)
 {
+    // FAKEMATCH: the load, statement and store order came from a search (hill climb with the permuter oracle), and
+    // the variable reuse is grouped by the target's registers: values the target keeps in one register share one
+    // local (d53, d17, s17, zs).
     int x0, x1, x2, x3, x4, x5, x6, x7;
-    int d17, d53, s17, m26, mz, m17, m53, ms, a3, a2, t, u, b2;
+    int s26, d53, s53, s17, z26, d17, zs, m53, ms, zz, a0, m26, mz, a2, a4;
 
-    x1 = pIn[1];
-    x2 = pIn[2];
-    x3 = pIn[3];
-    x4 = pIn[4];
     x5 = pIn[5];
+    x1 = pIn[1];
+    x3 = pIn[3];
+    x2 = pIn[2];
+    x4 = pIn[4];
     x6 = pIn[6];
     x7 = pIn[7];
     if ((x1 | x2 | x3 | x4 | x5 | x6 | x7) == 0) {
@@ -36,86 +38,92 @@ void IdctColumn(int *pIn, int *pOut)
         pOut[48] = pIn[0];
         pOut[56] = pIn[0];
     } else {
+        s26 = x2 + x6;
         d53 = x5 - x3;
+        s53 = x5 + x3;
         s17 = x1 + x7;
-        x5 += x3;
+        x5 = s53 + s17;
+        z26 = x2 - x6;
         d17 = x1 - x7;
-        m17 = IDCT_MUL(d17, 85627);
-        ms = IDCT_MUL(s17 - x5, 46341);
-        m26 = IDCT_MUL(x2 - x6, 46341);
-        m53 = IDCT_MUL(d53, 35468);
-        x5 += s17;
-        mz = IDCT_MUL(d53 + d17, 25080);
-        x2 += x6;
+        zs = s17 - s53;
         x0 = pIn[0];
-        x2 += m26;
-        x1 = x0 + x4;
-        a3 = x1 - x2;
-        x0 -= x4;
-        t = m17 - mz;
-        x1 += x2;
-        x5 += t;
-        a2 = x0 - m26;
-        u = m53 + mz;
-        t += ms;
-        x0 += m26;
-        b2 = ms + u;
-        pOut[0] = x1 + x5;
-        pOut[8] = x0 + t;
-        pOut[16] = a2 + b2;
-        pOut[24] = a3 + u;
-        pOut[32] = a3 - u;
-        pOut[40] = a2 - b2;
-        pOut[48] = x0 - t;
-        pOut[56] = x1 - x5;
+        m53 = IDCT_MUL(d53, 35468);
+        ms = IDCT_MUL(zs, 46341);
+        zz = d53 + d17;
+        a0 = x0 + x4;
+        m26 = IDCT_MUL(z26, 46341);
+        mz = IDCT_MUL(zz, 25080);
+        a2 = s26 + m26;
+        d53 = m53 + mz;
+        s17 = a0 - a2;
+        a4 = x0 - x4;
+        a0 += a2;
+        d17 = IDCT_MUL(d17, 85627) - mz;
+        zs = ms + d53;
+        a2 = a4 - m26;
+        a4 += m26;
+        x5 += d17;
+        d17 += ms;
+        pOut[0] = a0 + x5;
+        pOut[8] = a4 + d17;
+        pOut[16] = a2 + zs;
+        pOut[24] = s17 + d53;
+        pOut[32] = s17 - d53;
+        pOut[40] = a2 - zs;
+        pOut[48] = a4 - d17;
+        pOut[56] = a0 - x5;
     }
 }
 
-// FAKEMATCH: holdout draft; the input loads follow the target's load order and the product statements are the best of 260 sampled orders, not a natural order
 void IdctRow(int *pIn, int *pOut)
 {
+    // FAKEMATCH: the load, statement and store order came from a search (hill climb with the permuter oracle), and
+    // the variable reuse is grouped by the target's registers: values the target keeps in one register share one
+    // local (x5, d53, d17, s17, zs, s26).
     int x0, x1, x2, x3, x4, x5, x6, x7;
-    int d17, d53, s17, m26, mz, m17, m53, ms, a3, a2, t, u, b2;
+    int d53, s17, d17, zz, zs, mz, m53, ms, z26, a0, s26, m26, a4;
 
-    x3 = pIn[3];
-    x6 = pIn[6];
-    x2 = pIn[2];
-    x5 = pIn[5];
     x1 = pIn[1];
     x7 = pIn[7];
+    x5 = pIn[5];
+    x3 = pIn[3];
     d53 = x5 - x3;
-    m26 = IDCT_MUL(x2 - x6, 46341);
-    d17 = x1 - x7;
-    m53 = IDCT_MUL(d53, 35468);
-    x5 += x3;
-    mz = IDCT_MUL(d53 + d17, 25080);
     s17 = x1 + x7;
-    x2 += x6;
-    ms = IDCT_MUL(s17 - x5, 46341);
-    m17 = IDCT_MUL(d17, 85627);
-    x5 += s17;
-    x0 = pIn[0];
+    x6 = pIn[6];
     x4 = pIn[4];
-    x2 += m26;
-    x1 = x0 + x4;
-    a3 = x1 - x2;
-    x0 -= x4;
-    t = m17 - mz;
-    x1 += x2;
-    x5 += t;
-    a2 = x0 - m26;
-    u = m53 + mz;
-    t += ms;
-    x0 += m26;
-    b2 = ms + u;
-    pOut[0] = x1 + x5;
-    pOut[7] = x1 - x5;
-    pOut[1] = x0 + t;
-    pOut[6] = x0 - t;
-    pOut[2] = a2 + b2;
-    pOut[5] = a2 - b2;
-    pOut[3] = a3 + u;
-    pOut[4] = a3 - u;
+    d17 = x1 - x7;
+    x2 = pIn[2];
+    zz = d53 + d17;
+    x5 += x3;
+    zs = s17 - x5;
+    x0 = pIn[0];
+    mz = IDCT_MUL(zz, 25080);
+    m53 = IDCT_MUL(d53, 35468);
+    ms = IDCT_MUL(zs, 46341);
+    d53 = m53 + mz;
+    zs = ms + d53;
+    x5 += s17;
+    z26 = x2 - x6;
+    a0 = x0 + x4;
+    s26 = x2 + x6;
+    m26 = IDCT_MUL(z26, 46341);
+    d17 = IDCT_MUL(d17, 85627) - mz;
+    a4 = x0 - x4;
+    s26 += m26;
+    x5 += d17;
+    s17 = a0 - s26;
+    a0 += s26;
+    d17 += ms;
+    s26 = a4 - m26;
+    a4 += m26;
+    pOut[0] = a0 + x5;
+    pOut[1] = a4 + d17;
+    pOut[2] = s26 + zs;
+    pOut[3] = s17 + d53;
+    pOut[4] = s17 - d53;
+    pOut[5] = s26 - zs;
+    pOut[6] = a4 - d17;
+    pOut[7] = a0 - x5;
 }
 
 void idctcompute(int *pOut, int stride)

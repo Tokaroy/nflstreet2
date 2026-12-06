@@ -8,6 +8,10 @@
 
 unsigned char FileMCWorkArea[0xA000];
 static FileMCInfo_t _FileMCCurrentInfo;
+/* Completion callback of the synchronous card calls: a zero .sdata word (0x803EBC48) that no kept
+   code reads; NASCAR 2005 lists _FileMC_SyncCB as this file's one .sdata object, right after
+   llfileio.c's, as here. */
+static void (*_FileMC_SyncCB)(long chan, long result) = 0;
 
 void *memset();
 void *memcpy();

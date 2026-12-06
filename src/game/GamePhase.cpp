@@ -193,7 +193,7 @@ extern AnimSeqDynSlot_t _AnimSeq_aDynSlots[2];
 extern AnmsSceneParams_t _Anms_sPreviewParams;
 extern int _Anms_aiPinnedPlayers[14];
 extern AnimPlaybackSlot_t _AnimPlayback_aSlots[2];
-extern Record_80097518 _CatchAnim_aStateLists[3];
+extern CatchAnimStateList_t _CatchAnim_aStateLists[3];
 extern UISTextEntry_t _Celebration_sReplayArg;
 extern StadiumCallbacks_t _Stadium_sCallbacks;
 extern StadiumState_t _Stadium_sState;
@@ -538,7 +538,7 @@ extern AnimPlaybackSlot_t _AnimPlayback_aSlots[2];
 }
 
 extern "C" {
-extern Record_80097518 _CatchAnim_aStateLists[];
+extern CatchAnimStateList_t _CatchAnim_aStateLists[];
 }
 
 extern "C" {
@@ -870,7 +870,7 @@ void Vec2Rotate(void *pOut, void *pIn, int angle);
 }
 
 extern "C" {
-int AssignGetPursuitHeading(Motion_t *pA, Motion_t *pB, float *pVelocity, float speedA, float speedB,
+int AssignGetPursuitHeading(Motion_t *pA, float speedA, Motion_t *pB, float *pVelocity, float speedB,
                 int angle, float distance);
 }
 
@@ -5754,7 +5754,7 @@ extern "C" int CatchAnimIsSidelineRecord(int handle);
 
 extern "C" int CatchAnimIsSpecialRecord(int handle);
 
-extern "C" void CatchAnimUnpackHandle(int high, int low, void *pKind, int *pHandle);
+extern "C" void CatchAnimUnpackHandle(unsigned char high, unsigned char low, void *pKind, int *pHandle);
 
 extern "C" CatchAnimEntry_t *CatchAnimGetRecord(int ref);
 
@@ -8254,7 +8254,7 @@ AnimSeqDynSlot_t _AnimSeq_aDynSlots[2];
 AnmsSceneParams_t _Anms_sPreviewParams;
 int _Anms_aiPinnedPlayers[14];
 AnimPlaybackSlot_t _AnimPlayback_aSlots[2];
-Record_80097518 _CatchAnim_aStateLists[3];
+CatchAnimStateList_t _CatchAnim_aStateLists[3];
 UISTextEntry_t _Celebration_sReplayArg;
 StadiumCallbacks_t _Stadium_sCallbacks;
 StadiumState_t _Stadium_sState;
@@ -8603,7 +8603,7 @@ struct CamPath_t {
     int mTail[5];
 };
 
-struct Record_802DA7C8 {
+struct DefCoverUnusedRecord_t {
     float mValues[5];
     unsigned char mBytes[4];
     int mTail[6];
@@ -8790,7 +8790,7 @@ float _PlyrMove_afSpeedSteps[7] = {0.0f, 0.2f, 0.4f, 0.6f, 0.8f, 1.0f, 0.0f};
 int _PlyrContact_aiPendingMsgs[4] = {22, 40, 92, 85};
 FieldPoint_t _DefCover_aShortZoneSpans[10] = {-1000.0f, 1000.0f, -1000.0f, 0.0f, 0.0f, 1000.0f, -1000.0f, -3.0f, -4.0f, 4.0f, 3.0f, 1000.0f, -1000.0f, -7.0f, -7.0f, 0.0f, 0.0f, 7.0f, 7.0f, 1000.0f};
 FieldPoint_t _DefCover_aDeepZoneSpans[10] = {-1.0f, 1.0f, -1.0f, 0.1f, -0.1f, 1.0f, -1.0f, -0.23f, -0.43f, 0.43f, 0.23f, 1.0f, -1.0f, -0.4f, -0.6f, 0.1f, -0.1f, 0.6f, 0.4f, 1.0f};
-Record_802DA7C8 _DefCover_sUnusedRecord0 = {{0.0f, 0.1f, 0.0f, 0.0f, 0.0f}, {1, 0, 0, 0}, {66, 0, 0, 0, 0, 0}};
-Record_802DA7C8 _DefCover_sUnusedRecord1 = {{0.0f, 0.1f, 0.0f, 0.0f, 0.0f}, {1, 0, 0, 0}, {66, 0, 0, 0, 0, 0}};
-Record_802DA7C8 _DefCover_sUnusedRecord2 = {{0.0f, 0.1f, 0.0f, 0.0f, 0.0f}, {1, 0, 0, 0}, {66, 0, 0, 0, 0, 0}};
-Record_802DA7C8 *_DefCover_apUnusedRecords[3] = {&_DefCover_sUnusedRecord0, &_DefCover_sUnusedRecord1, &_DefCover_sUnusedRecord2};
+DefCoverUnusedRecord_t _DefCover_sUnusedRecord0 = {{0.0f, 0.1f, 0.0f, 0.0f, 0.0f}, {1, 0, 0, 0}, {66, 0, 0, 0, 0, 0}};
+DefCoverUnusedRecord_t _DefCover_sUnusedRecord1 = {{0.0f, 0.1f, 0.0f, 0.0f, 0.0f}, {1, 0, 0, 0}, {66, 0, 0, 0, 0, 0}};
+DefCoverUnusedRecord_t _DefCover_sUnusedRecord2 = {{0.0f, 0.1f, 0.0f, 0.0f, 0.0f}, {1, 0, 0, 0}, {66, 0, 0, 0, 0, 0}};
+DefCoverUnusedRecord_t *_DefCover_apUnusedRecords[3] = {&_DefCover_sUnusedRecord0, &_DefCover_sUnusedRecord1, &_DefCover_sUnusedRecord2};

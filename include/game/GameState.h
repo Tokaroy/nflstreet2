@@ -35,7 +35,7 @@ private:
 
 DECLARE_MODULE(GameStateActivate);
 
-extern GameState gGameState;
-extern GameStateActivate gGameStateActivate;
+MODULE_OBJECT(GameState)
+MODULE_OBJECT(GameStateActivate)
 
 #endif

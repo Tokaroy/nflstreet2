@@ -9,8 +9,8 @@ void AnmsUnload(void);
 void AnmsReset(void);
 }
 
-static ModuleDependency sDependencies[] = { &gGameState, &gAnimData, 0 };
-static ModuleDependency sLinks[] = { &gCelebration, 0 };
+static ModuleDependency sDependencies[] = { GetGameState(), GetAnimData(), 0 };
+static ModuleDependency sLinks[] = { GetCelebration(), 0 };
 AnmsCelebration gAnmsCelebration;
 
 ModuleDependency *AnmsCelebration::GetDependencies() { return sDependencies; }

@@ -4,7 +4,7 @@ extern "C" {
 void LoadingBegin(int);
 }
 
-static ModuleDependency sDependencies[] = { &gLoading, &gGRender, 0 };
+static ModuleDependency sDependencies[] = { GetLoading(), GetGRender(), 0 };
 LoadingFEToInGame gLoadingFEToInGame;
 
 ModuleDependency *LoadingFEToInGame::GetDependencies() { return sDependencies; }

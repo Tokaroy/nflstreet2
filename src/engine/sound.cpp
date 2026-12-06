@@ -10,6 +10,7 @@
 #include "engine/sevent.h"
 #include "engine/sndstrm.h"
 #include "engine/ssys.h"
+#include "engine/sndfxbus.h"
 
 struct BankVer_t;
 
@@ -153,7 +154,6 @@ void SNDSYS_service(void);
 int SNDvol(int handle, int value);
 
 void _StreamMUTEX_init(void);
-int SNDsetoutputchannels(int count);
 int SNDmidiinit(void);
 int SNDmidirestore(void);
 
@@ -354,7 +354,7 @@ int SndInit(SndInitDesc_t *pDesc)
         pHeap = MemHAllocMem(1, pDesc->mUnknown4, 0, 0);
         _Snd_ModuleInfo.pHeap = pHeap;
         _Snd_ModuleInfo.mHeapSize = pDesc->mUnknown4;
-        SNDsetoutputchannels(4);
+        Snd::GlobalFxProcessor::SetMaxBuses(4);
         pIAllocator = new TiburonIAllocator13Impl(_Snd_ModuleInfo.mUnk30, (void (*)(int))_SndIAllocatorMemLabelCB);
         Csis::System::SetAllocator((Allocator *)pIAllocator);
         Csis::System::Init();

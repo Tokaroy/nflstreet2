@@ -56,100 +56,100 @@ const char _MainFEGroup_szName[] = "MainFE Group";
 
 void MainLoopQuit();
 
-extern LoadingFE gLoadingFE;
-extern FEDLL gFEDLL;
-extern UIListener gUIListener;
-extern DbColPal gDbColPal;
-extern FMMainFEInit gFMMainFEInit;
-extern Timg gTimg;
-extern FESnd gFESnd;
-extern StatGen gStatGen;
-extern FEPlyr gFEPlyr;
+MODULE_OBJECT(LoadingFE)
+MODULE_OBJECT(FEDLL)
+MODULE_OBJECT(UIListener)
+MODULE_OBJECT(DbColPal)
+MODULE_OBJECT(FMMainFEInit)
+MODULE_OBJECT(Timg)
+MODULE_OBJECT(FESnd)
+MODULE_OBJECT(StatGen)
+MODULE_OBJECT(FEPlyr)
 
 MainFEGroup gMainFEGroup;
 
 ModuleDependency _MainFEGroup_aFirstStartModules[] = {
-    &gQkl,
-    &gGRender,
-    &gFEDLL,
-    &gUIListener,
-    &gGameState,
-    &gTimg,
-    &gGRand,
-    &gGameStateActivate,
-    &gFESnd,
-    &gUIS,
+    GetQkl(),
+    GetGRender(),
+    GetFEDLL(),
+    GetUIListener(),
+    GetGameState(),
+    GetTimg(),
+    GetGRand(),
+    GetGameStateActivate(),
+    GetFESnd(),
+    GetUIS(),
     0,
 };
 
 ModuleDependency _MainFEGroup_aFirstStartCompleteModules[] = {
-    &gQkl,
-    &gGRender,
-    &gFEDLL,
-    &gUIListener,
+    GetQkl(),
+    GetGRender(),
+    GetFEDLL(),
+    GetUIListener(),
     0,
 };
 
 ModuleDependency _MainFEGroup_aLoadingModules[] = {
-    &gGRender,
-    &gLoadingFE,
-    &gFEDLL,
-    &gQkl,
-    &gUIListener,
-    &gDbColPal,
-    &gFMMainFEInit,
-    &gMemAudit,
-    &gGameState,
-    &gTimg,
-    &gGRand,
-    &gScrmRule,
-    &gFEPlyBk,
-    &gAnmsCelebration,
-    &gAudmon,
-    &gGameStateActivate,
-    &gFESnd,
-    &gStatGen,
-    &gFEPlyr,
-    &gRumble,
-    &gUIS,
-    &gFMCAPPORT,
+    GetGRender(),
+    GetLoadingFE(),
+    GetFEDLL(),
+    GetQkl(),
+    GetUIListener(),
+    GetDbColPal(),
+    GetFMMainFEInit(),
+    GetMemAudit(),
+    GetGameState(),
+    GetTimg(),
+    GetGRand(),
+    GetScrmRule(),
+    GetFEPlyBk(),
+    GetAnmsCelebration(),
+    GetAudmon(),
+    GetGameStateActivate(),
+    GetFESnd(),
+    GetStatGen(),
+    GetFEPlyr(),
+    GetRumble(),
+    GetUIS(),
+    GetFMCAPPORT(),
     0,
 };
 
 ModuleDependency _MainFEGroup_aMainMenuModules[] = {
-    &gGRender,
-    &gFEDLL,
-    &gFELoop,
-    &gUIListener,
-    &gDbColPal,
-    &gFMMainFEInit,
-    &gMemAudit,
-    &gGameState,
-    &gTimg,
-    &gGRand,
-    &gScrmRule,
-    &gFEPlyBk,
-    &gAnmsCelebration,
-    &gAudmon,
-    &gGameStateActivate,
-    &gFESnd,
-    &gStatGen,
-    &gFEPlyr,
-    &gRumble,
-    &gUIS,
-    &gFMCAPPORT,
+    GetGRender(),
+    GetFEDLL(),
+    GetFELoop(),
+    GetUIListener(),
+    GetDbColPal(),
+    GetFMMainFEInit(),
+    GetMemAudit(),
+    GetGameState(),
+    GetTimg(),
+    GetGRand(),
+    GetScrmRule(),
+    GetFEPlyBk(),
+    GetAnmsCelebration(),
+    GetAudmon(),
+    GetGameStateActivate(),
+    GetFESnd(),
+    GetStatGen(),
+    GetFEPlyr(),
+    GetRumble(),
+    GetUIS(),
+    GetFMCAPPORT(),
     0,
 };
 
 ModuleDependency _MainFEGroup_aOnlineModules[] = {
-    &gMemAudit,
-    &gFEDLL,
+    GetMemAudit(),
+    GetFEDLL(),
     0,
 };
 
 ModuleDependency _MainFEGroup_aExitModules[] = {
-    &gFEDLL,
-    &gMemAudit,
+    GetFEDLL(),
+    GetMemAudit(),
     0,
 };
 

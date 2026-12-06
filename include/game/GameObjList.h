@@ -26,6 +26,6 @@ private:
     GameObjListStatePtr mpState;
 };
 
-extern GameObjList gGameObjList;
+MODULE_OBJECT(GameObjList)
 
 #endif

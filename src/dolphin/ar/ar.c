@@ -1,5 +1,6 @@
 #include <dolphin/os.h>
 #include <dolphin/hw_regs.h>
+#include <math.h>
 #include <dolphin/base/PPCArch.h>
 #include <dolphin/ar.h>
 

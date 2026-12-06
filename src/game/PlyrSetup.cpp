@@ -139,49 +139,56 @@ extern "C" void PlyrRegisterRatingsChannel(void)
 extern "C" void PlyrAnimInstallGameHandlers(void)
 {
     PlayerAnimStateFillDefaults(_PlyrAnim_apHandlers, 248);
-    _PlyrAnim_apHandlers[74] = PlayerLocoCyclePhase;
-    _PlyrAnim_apHandlers[77] = PlayerLocoMoveCmdPhase;
-    _PlyrAnim_apHandlers[73] = PlayerActionAnimTurnPhase;
-    _PlyrAnim_apHandlers[84] = PlayerActionAnimFacingCallback;
-    _PlyrAnim_apHandlers[91] = PlayerActionAnimDepthPhase;
-    _PlyrAnim_apHandlers[203] = PlayerActionAnimIdlePhase;
-    _PlyrAnim_apHandlers[193] = PlayerLocoHandleMomentumState;
-    _PlyrAnim_apHandlers[157] = PlayerActionAnimSpeedBlendPhase;
-    _PlyrAnim_apHandlers[236] = PlayerPassAnimFacingCallback;
-    _PlyrAnim_apHandlers[86] = PlayerActionAnimReactionPhase;
-    _PlyrAnim_apHandlers[176] = PlyrTakeSnapSelectAnim;
-    _PlyrAnim_apHandlers[68] = PlyrSwatPickAnim;
-    _PlyrAnim_apHandlers[192] = PlyrAnimTurnPhase;
-    _PlyrAnim_apHandlers[204] = PitchAnimFacingCallback;
-    _PlyrAnim_apHandlers[48] = LooseBallAnimEvent;
+    // FAKEMATCH: statement order only. The source keeps the runs of the Xbox build's counterpart (NFLBig.xbe
+    // 0x63F10: 43,44,165,193 / 160,159,157 / 69,178,236 / ...) and the order inside each run; it differs only
+    // in the order of the runs and in splitting the Xbox build's one TurnInPlace run of eight into three
+    // (100,47 / 116,201,82,153 / 217,239). The target fixes which statements precede the 34th, 68th and 102nd store
+    // (153, 196, 63) and the allocation rank of the handler addresses; of the 1,848 run orders that fit
+    // those facts six compile to the target and this is one of them, picked by compiling (r18gc8). The
+    // stores are independent, so every order fills the table identically
+    // (evidence.tsv source-form row 0x800B4A88).
     _PlyrAnim_apHandlers[43] = PlayerLocoHandleMomentumState;
     _PlyrAnim_apHandlers[44] = PlayerLocoHandleMomentumState;
     _PlyrAnim_apHandlers[165] = PlayerLocoHandleMomentumState;
+    _PlyrAnim_apHandlers[193] = PlayerLocoHandleMomentumState;
+    _PlyrAnim_apHandlers[74] = PlayerLocoCyclePhase;
+    _PlyrAnim_apHandlers[73] = PlayerActionAnimTurnPhase;
     _PlyrAnim_apHandlers[160] = PlayerActionAnimSpeedBlendPhase;
     _PlyrAnim_apHandlers[159] = PlayerActionAnimSpeedBlendPhase;
+    _PlyrAnim_apHandlers[157] = PlayerActionAnimSpeedBlendPhase;
     _PlyrAnim_apHandlers[67] = CatchAnimStateUpdate;
     _PlyrAnim_apHandlers[227] = CatchAnimStateUpdate;
     _PlyrAnim_apHandlers[69] = PlayerPassAnimFacingCallback;
     _PlyrAnim_apHandlers[178] = PlayerPassAnimFacingCallback;
+    _PlyrAnim_apHandlers[236] = PlayerPassAnimFacingCallback;
+    _PlyrAnim_apHandlers[77] = PlayerLocoMoveCmdPhase;
+    _PlyrAnim_apHandlers[84] = PlayerActionAnimFacingCallback;
     _PlyrAnim_apHandlers[85] = PlayerActionAnimReactionPhase;
+    _PlyrAnim_apHandlers[86] = PlayerActionAnimReactionPhase;
+    _PlyrAnim_apHandlers[91] = PlayerActionAnimDepthPhase;
     _PlyrAnim_apHandlers[37] = PlyrTakeSnapSelectAnim;
+    _PlyrAnim_apHandlers[176] = PlyrTakeSnapSelectAnim;
+    _PlyrAnim_apHandlers[203] = PlayerActionAnimIdlePhase;
     _PlyrAnim_apHandlers[100] = PlayerActionAnimTurnInPlacePhase;
     _PlyrAnim_apHandlers[47] = PlayerActionAnimTurnInPlacePhase;
+    _PlyrAnim_apHandlers[68] = PlyrSwatPickAnim;
     _PlyrAnim_apHandlers[70] = PlyrAnimTurnPhase;
     _PlyrAnim_apHandlers[207] = PlyrAnimTurnPhase;
+    _PlyrAnim_apHandlers[192] = PlyrAnimTurnPhase;
+    _PlyrAnim_apHandlers[204] = PitchAnimFacingCallback;
+    _PlyrAnim_apHandlers[48] = LooseBallAnimEvent;
     _PlyrAnim_apHandlers[116] = PlayerActionAnimTurnInPlacePhase;
     _PlyrAnim_apHandlers[201] = PlayerActionAnimTurnInPlacePhase;
     _PlyrAnim_apHandlers[82] = PlayerActionAnimTurnInPlacePhase;
     _PlyrAnim_apHandlers[153] = PlayerActionAnimTurnInPlacePhase;
+    _PlyrAnim_apHandlers[154] = CarrierSpinAnimCallback;
     _PlyrAnim_apHandlers[188] = CarrierSpinAnimCallback;
+    _PlyrAnim_apHandlers[155] = PlyrTurnAnimCallback;
     _PlyrAnim_apHandlers[185] = PlyrTurnAnimCallback;
     _PlyrAnim_apHandlers[189] = PlyrAlignTurnPhase;
     _PlyrAnim_apHandlers[206] = PlyrPostPlayReactSelectAnim;
-    _PlyrAnim_apHandlers[239] = PlayerActionAnimTurnInPlacePhase;
-    _PlyrAnim_apHandlers[177] = PlayerActionAnimDirectionPhase;
-    _PlyrAnim_apHandlers[154] = CarrierSpinAnimCallback;
-    _PlyrAnim_apHandlers[155] = PlyrTurnAnimCallback;
     _PlyrAnim_apHandlers[217] = PlayerActionAnimTurnInPlacePhase;
+    _PlyrAnim_apHandlers[239] = PlayerActionAnimTurnInPlacePhase;
     _PlyrAnim_apHandlers[93] = PlayerActionAnimGenericPhase;
     _PlyrAnim_apHandlers[94] = PlayerActionAnimGenericPhase;
     _PlyrAnim_apHandlers[95] = PlayerActionAnimGenericPhase;
@@ -206,9 +213,8 @@ extern "C" void PlyrAnimInstallGameHandlers(void)
     _PlyrAnim_apHandlers[247] = PlayerActionAnimGenericPhase;
     _PlyrAnim_apHandlers[135] = PlayerActionAnimDirectionPhase;
     _PlyrAnim_apHandlers[191] = PlayerActionAnimDirectionPhase;
+    _PlyrAnim_apHandlers[177] = PlayerActionAnimDirectionPhase;
     _PlyrAnim_apHandlers[196] = PlyrAnimPairAlignHandler;
-    _PlyrAnim_apHandlers[225] = CatchAnimStateUpdate;
-    _PlyrAnim_apHandlers[235] = PlyrAnimPairAlignHandler;
     _PlyrAnim_apHandlers[210] = PlyrAnimPairAlignHandler;
     _PlyrAnim_apHandlers[197] = PlyrAnimPairAlignHandler;
     _PlyrAnim_apHandlers[195] = PlyrAnimPairAlignHandler;
@@ -217,6 +223,8 @@ extern "C" void PlyrAnimInstallGameHandlers(void)
     _PlyrAnim_apHandlers[230] = PlyrAnimPairAlignHandler;
     _PlyrAnim_apHandlers[229] = PlyrAnimPairAlignHandler;
     _PlyrAnim_apHandlers[237] = PlyrAnimPairAlignHandler;
+    _PlyrAnim_apHandlers[225] = CatchAnimStateUpdate;
+    _PlyrAnim_apHandlers[235] = PlyrAnimPairAlignHandler;
     _PlyrAnim_apHandlers[79] = PlayerActionAnimGenericPhase;
     _PlyrAnim_apHandlers[25] = PlayerActionAnimGenericPhase;
     _PlyrAnim_apHandlers[49] = PlayerActionAnimGenericPhase;
@@ -241,10 +249,6 @@ extern "C" void PlyrAnimInstallGameHandlers(void)
     _PlyrAnim_apHandlers[146] = PlayerActionAnimGenericPhase;
     _PlyrAnim_apHandlers[62] = PlayerActionAnimGenericPhase;
     _PlyrAnim_apHandlers[63] = PlayerActionAnimGenericPhase;
-    _PlyrAnim_apHandlers[214] = FEPlyrPoseTransitionCallback;
-    _PlyrAnim_apHandlers[161] = PlayerActionAnimGenericPhase;
-    _PlyrAnim_apHandlers[144] = PlyrTurnAnimHandler;
-    _PlyrAnim_apHandlers[10] = (PlyrAnimHandler_t)AnmsCastClipHandler;
     _PlyrAnim_apHandlers[123] = PlayerActionAnimGenericPhase;
     _PlyrAnim_apHandlers[120] = PlayerActionAnimGenericPhase;
     _PlyrAnim_apHandlers[121] = PlayerActionAnimGenericPhase;
@@ -259,7 +263,11 @@ extern "C" void PlyrAnimInstallGameHandlers(void)
     _PlyrAnim_apHandlers[233] = PlayerActionAnimGenericPhase;
     _PlyrAnim_apHandlers[241] = PlayerActionAnimGenericPhase;
     _PlyrAnim_apHandlers[242] = PlayerActionAnimGenericPhase;
+    _PlyrAnim_apHandlers[161] = PlayerActionAnimGenericPhase;
     _PlyrAnim_apHandlers[143] = PlyrTurnAnimHandler;
+    _PlyrAnim_apHandlers[144] = PlyrTurnAnimHandler;
+    _PlyrAnim_apHandlers[10] = (PlyrAnimHandler_t)AnmsCastClipHandler;
+    _PlyrAnim_apHandlers[214] = FEPlyrPoseTransitionCallback;
 }
 
 extern "C" void PlyrAnimInstallFrontEndHandlers(void)

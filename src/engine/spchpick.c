@@ -1,6 +1,7 @@
 /* Commentary selection: choose sentences and recorded samples for speech events
    using event parameters, selection weights and recent playback history. */
 
+#include <stddef.h>
 #include "engine/spchlib.h"
 
 extern "C" {
@@ -775,10 +776,19 @@ int iSPCH_MakeSampleRequests(VoxEvent_t *event, unsigned char *sentence, SpchEve
         int count = iSPCHPick_VoxSentence_GetNumPhrases(sentence);
         int i;
         SpchChosenSample_t *pick;
+        // FAKEMATCH: k and t are hand-stepped scratch: k is i * 12 and then the bank index << 3, t the bank
+        // table address (as a size_t) in the resolve loop and the sample start in the request loop; the target
+        // keeps these value pairs in r9 and r11. Natural indexing 98.31%.
+        int k;
+        size_t t;
         for (i = 0; i < count; i++) {
-            pick = &gEventChoice[channel].mEntries[i];
+            k = i * sizeof(SpchChosenSample_t);
+            pick = (SpchChosenSample_t *)((char *)gEventChoice[channel].mEntries + k);
             int handle = pick->mHandle;
-            if (gVoxBanks[pick->mBankIndex].mUnknown0 != handle) {
+            k = pick->mBankIndex;
+            k <<= 3;
+            t = (size_t)gVoxBanks;
+            if (((VoxBankSlot_t *)(k + t))->mUnknown0 != handle) {
                 int index = iSPCH_FindBankIndexFromHandle(handle);
                 pick->mBankIndex = index;
                 if (index & 0x8000) goto done;
@@ -792,12 +802,12 @@ int iSPCH_MakeSampleRequests(VoxEvent_t *event, unsigned char *sentence, SpchEve
             if ((bank->mUnknown4 & 128) && gClearCycle) iSPCH_ClearCycleBit(bank, sample);
             int start, size;
             if (iSPCH_GetSampleSizeData(bank, sample, &start, &size)) {
-                int offset = start;
+                t = start;
                 int stride = bank->mUnknown8 * ((bank->mUnknown7 + 1) << 8);
-                if (pick->mSubBank != -1) offset += pick->mSubBank * stride;
+                if (pick->mSubBank != -1) t += pick->mSubBank * stride;
                 total += size;
                 request.mBank = handle;
-                request.mStart = offset;
+                request.mStart = t;
                 request.mSize = size;
                 request.mKey = *key;
                 request.mGame = game;

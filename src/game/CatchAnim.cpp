@@ -844,13 +844,17 @@ extern "C" int CatchAnimSearchReach(PlyrInfo_t *p, Vec3_t *pPos, int facing, uns
         loose = 0;
     }
     if (CatchIsBallNotFreeFlight(p, pBall) == 0) {
-        skill = p->mRatings[1] * (1.0f / 255.0f);
+        float rating;
+
+        rating = p->mRatings[1] * (1.0f / 255.0f);
+        skill = rating;
         end = _CatchAnim_aStateLists[kind].mUnknownBEC[last] + _CatchAnim_aStateLists[kind].mUnknownBFA[last];
         start = _CatchAnim_aStateLists[kind].mUnknownBEC[first];
         if (skill > 1.0f) {
             skill = 1.0f;
         }
-        heightScale = 1.1f - skill * 1.1f;
+        rating = skill * 1.1f;
+        heightScale = 1.1f - rating;
         heightLimit = 1.159353f;
         sideline = CatchIsNearSidelineFacingOut(p);
         if (kind == 1) {
@@ -1296,19 +1300,13 @@ extern "C" int CatchStartAnim(PlyrInfo_t *p, int handle, int kind)
 
             if (type == 3 || type == 4 || type == 7) {
                 float rating = p->mRatings[1] * (1.0f / 255.0f);
-                float maxScale = 1.0f;
-                float scale;
+                float scale = rating;
 
-                // FAKEMATCH: dead increment of type (unused after this test); the
-                // branch keeps the rating-to-scale copy in its own block.
-                if (rating != duration) {
-                    type++;
+                if (scale > 1.0f) {
+                    scale = 1.0f;
                 }
-                scale = rating;
-                if (scale > maxScale) {
-                    scale = maxScale;
-                }
-                p->mUnknown772 = scale * 1.1f;
+                rating = scale * 1.1f;
+                p->mUnknown772 = rating;
             }
         }
         p->mUnknown9[0] = 1;
@@ -1459,7 +1457,7 @@ extern "C" int CatchAnimIsSpecialRecord(int handle)
     return 0;
 }
 
-extern "C" void CatchAnimUnpackHandle(int high, int low, void *pKind, int *pHandle)
+extern "C" void CatchAnimUnpackHandle(unsigned char high, unsigned char low, void *pKind, int *pHandle)
 {
     unsigned short value;
 
@@ -1474,7 +1472,7 @@ extern "C" void CatchAnimUnpackHandle(int high, int low, void *pKind, int *pHand
     if (value & 0x2000) {
         *pHandle |= 0x80000000;
     }
-    *pHandle |= ((value >> 11) & 3) << 29;
+    *pHandle |= (value & 0x1800) << 18;
 }
 
 extern "C" CatchAnimEntry_t *CatchAnimGetRecord(int ref)

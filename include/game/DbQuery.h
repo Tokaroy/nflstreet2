@@ -21,6 +21,16 @@ struct DbExpression : DbFilter {
         mUnknown16.mKind = 3;
         mUnknown16.mValue.mInt = value;
     }
+    /* The same condition given the table and column tags: the setter forms the
+       64-bit id (table tag in the high word) itself. */
+    void SetColumn(unsigned int table, unsigned int column, int op, int value)
+    {
+        mUnknown32 = op;
+        mUnknown0.mKind = 6;
+        mUnknown0.mValue.mLong = ((unsigned long long)table << 32) | column;
+        mUnknown16.mKind = 3;
+        mUnknown16.mValue.mInt = value;
+    }
 };
 
 /* One entry of the table list TDbQrySetFirstRow walks; the list ends with mTag -1. */

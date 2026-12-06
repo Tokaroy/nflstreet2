@@ -27,6 +27,9 @@ BUILD = ROOT / "build" / "source"
 NEUTRAL = re.compile(r"(?:fn|lbl)_([0-9A-F]{8})")
 SAFE_PATH = re.compile(r"[A-Za-z0-9_./+-]+")
 LINKER_SYMBOLS = {"__start", "_SDA_BASE_", "_SDA2_BASE_"}
+# CodeWarrior's name for a function-local static of an `extern inline` function, which it emits as
+# a weak object in every object that includes the function's header (plan(), weak inline statics).
+WEAK_INLINE_STATIC = re.compile(r"[A-Za-z_][A-Za-z0-9_]*\$localstatic[0-9]+\$[A-Za-z_][A-Za-z0-9_]*")
 # SN's ngcld defines _f_<section> at the start of each output section and _e_<section> one past
 # its last object; start-up code that clears .bss and .sbss names them. A configured external of
 # that form is given to the linker as an absolute symbol, like the out-of-image addresses, and owns
@@ -271,8 +274,9 @@ def load_manifest(manifest, sections, compiler_version, comparisons=None, eviden
             # SDK libraries discard unknown library code; any other unit names each function
             # the linker discards, and retained_layout checks that list exactly. A unit whose
             # roots exist only so the linker drops its folded functions may discard nothing else.
+            # An SDK unit without kept code names its discarded functions too (units without kept code).
             keys = {"symbols", "evidence"}
-            if profiles[unit["profile"]].get("compiler", "prodg") != "mwcc":
+            if profiles[unit["profile"]].get("compiler", "prodg") != "mwcc" or codeless:
                 keys = keys | {"discarded"}
             names = link_root_names
             if not isinstance(roots, dict) or set(roots) != keys \
@@ -1439,6 +1443,7 @@ def repository_path(text):
 def plan(sections, units, objects, externals, known=()):
     """Resolve placements and symbols. `objects` maps unit source to (sections, symbols)."""
     defined = {}
+    weak_statics = {}
     for unit in units:
         elf_sections, symbols = objects[unit["source"]]
         # A unit with holdouts links each code run from its own section of the derived object.
@@ -1465,11 +1470,24 @@ def plan(sections, units, objects, externals, known=()):
             # inside a code section; everything else keeps the section-kind rule.
             read_only_after_code = entry["kind"] == "code" and entry.get("follows") is not None \
                 and not executable and not section["flags"] & SHF_WRITE
-            if section["type"] != expected or (executable != (entry["kind"] == "code")
-                                               and not read_only_after_code) \
+            # A unit's own uninitialized .bss may sit inside an initialized-data section, as the
+            # original link placed some objects' .bss between their neighbours' .data (r18bs: SN's
+            # FSasync.o and sndvd.o). The linker allocates it there as zero bytes, so the target
+            # range must hold only zeros; the complete executable is verified as for any range.
+            bss_in_data = entry["kind"] == "data" and section["type"] == SHT_NOBITS \
+                and (section["name"] == ".bss" or section["name"].startswith(".bss.")) \
+                and not executable and bool(section["flags"] & SHF_WRITE) and entry.get("follows") is None
+            if (section["type"] != expected and not bss_in_data) or (executable != (entry["kind"] == "code")
+                                                                      and not read_only_after_code) \
                     or (entry.get("follows") is not None and not read_only_after_code):
                 raise ValueError(f"{unit['source']}: {section['name']} cannot be placed in "
                                  f"{entry['kind']} section {entry['placement']}")
+            if bss_in_data:
+                holder = next(s for s in sections if s["name"] == entry["placement"])
+                if any(holder["contents"][entry["start"] - holder["start"]:entry["end"] - holder["start"]]):
+                    raise ValueError(f"{unit['source']}: {section['name']} placed in {entry['placement']} needs "
+                                     f"zero target bytes at 0x{entry['start']:08X}-0x{entry['end']:08X}")
+                entry["uninitialized"] = True
             if section["size"] != entry["end"] - entry["start"]:
                 raise ValueError(f"{unit['source']}: compiled {section['name']} is {section['size']:#x} "
                                  f"bytes; configured range 0x{entry['start']:08X}-0x{entry['end']:08X} "
@@ -1525,6 +1543,14 @@ def plan(sections, units, objects, externals, known=()):
                 raise ValueError(f"{unit['source']}: {symbol['name']} is defined outside a placed section")
             final = by_index[symbol["shndx"]]["start"] + symbol["value"]
             name = symbol["name"]
+            # A weak inline static: every including object keeps its own copy in its own data
+            # section, and the linker resolves the name to one of them. The copies are collected
+            # and checked below; each one's bytes are its unit's section bytes, which the complete
+            # output verifies.
+            if symbol["bind"] == STB_WEAK and WEAK_INLINE_STATIC.fullmatch(name) \
+                    and by_index[symbol["shndx"]]["kind"] != "code":
+                weak_statics.setdefault(name, []).append((final, unit["source"], symbol["size"]))
+                continue
             if name in defined or name in externals or (name in LINKER_SYMBOLS and name != ENTRY_SYMBOL):
                 raise ValueError(f"{unit['source']}: symbol {name} is already defined elsewhere")
             match = NEUTRAL.fullmatch(name)
@@ -1534,6 +1560,18 @@ def plan(sections, units, objects, externals, known=()):
         for name, value in (unit.get("kept_locals") or {}).items():
             if defined.get(name) != (value, unit["source"]):
                 raise ValueError(f"{unit['source']}: kept local {name} is not placed at 0x{value:08X}")
+    # Weak inline statics take no checked address: no other definition, external or linker symbol
+    # may share the name, every copy has one size, and no unit may reference the name without
+    # defining it. A defining unit's own reference resolves wherever the linker puts the name, and
+    # the complete-output comparison verifies the bytes that reference produces.
+    for name, copies in weak_statics.items():
+        if name in defined or name in externals or name in LINKER_SYMBOLS:
+            raise ValueError(f"{copies[0][1]}: weak inline static {name} is also defined elsewhere")
+        if len({size for _, _, size in copies}) != 1:
+            raise ValueError(f"{copies[0][1]}: weak inline static {name} has copies of different sizes")
+        for unit in units:
+            if any(s["name"] == name and s["shndx"] == SHN_UNDEF for s in objects[unit["source"]][1]):
+                raise ValueError(f"{unit['source']}: references weak inline static {name} it does not define")
     ranges = sorted((entry["start"], entry["end"], unit["source"], entry)
                     for unit in units for entry in unit["sections"])
     pieces = {section["name"]: [] for section in sections}
@@ -2081,6 +2119,12 @@ def retained_layout(unit, compiler, wrapper):
     used_symbols = [symbol for symbol in linked_symbols if symbol["name"] not in generated
                     and (symbol["shndx"] in mapped_indices or symbol["shndx"] == SHN_COMMON
                          or (symbol["shndx"] == SHN_UNDEF and symbol["name"] in referenced))]
+    # The relocatable layout link turns weak definitions global; the final link consumes the
+    # native object, where a weak inline static (plan()) stays weak.
+    native_weak = {symbol["name"] for symbol in symbols
+                   if symbol["bind"] == STB_WEAK and WEAK_INLINE_STATIC.fullmatch(symbol["name"])}
+    used_symbols = [dict(symbol, bind=STB_WEAK) if symbol["name"] in native_weak and symbol["shndx"] != SHN_UNDEF
+                    else symbol for symbol in used_symbols]
     unit["native_object_sha256"] = before
     return mapped, used_symbols
 
@@ -2499,9 +2543,62 @@ def padding_extents(sections, units, known=()):
     return found
 
 
+# The 8-byte boundary that the zero fill before many data ranges ends on (fill_extents).
+FILL_ALIGNMENT = 8
+
+
+def fill_extents(sections, units, known=()):
+    """Zero fill before a unit's data range that ends at an 8-byte boundary: {(source, start): (start, end)}.
+
+    Most of the target's small zero gaps between two linked units' data end exactly where 8-byte
+    alignment of the next unit's range would put it, although that range compiles with alignment 4
+    (r18v, 2026-12-05: 177 of the 196 zero gaps between linked units; NASCAR 2005's symbol table
+    shows the same holes before its 8-aligned small data). The pinned linker does not reproduce
+    that alignment from the compiled objects, so plan() keeps the gap as original bytes; this
+    function only reports it, for the unit whose range it precedes. A gap qualifies when the
+    range is initialized or uninitialized data (not data that follows its own code), compiles
+    with an alignment below 8 and starts at a multiple of 8; the object just before it is another
+    unit's range, a storage extent or a holdout pool (the objects padding_extents uses), ending
+    less than 8 bytes before the range; the gap's target bytes are zero; it is not linker padding
+    (padding_extents); and no bounded evidence.tsv `data` row overlaps it, so a recorded object is
+    never counted as fill. Owner ruling of 2026-12-05 (it extends the 2026-12-03 padding rule to the
+    target's 8-byte section alignment)."""
+    padding = padding_extents(sections, units, known)
+    objects = []
+    for unit in units:
+        objects += [(entry["start"], entry["end"], entry["placement"]) for entry in unit["sections"]]
+        for start, end in (unit.get("storage") or {}).values():
+            holder = next(s for s in sections if s["start"] <= start < end <= s["end"])
+            objects.append((start, end, holder["name"]))
+        for row in unit.get("holdouts") or ():
+            if "pool" in row:
+                holder = next(s for s in sections if s["start"] <= row["pool"]["start"] < row["pool"]["end"] <= s["end"])
+                objects.append((row["pool"]["start"], row["pool"]["end"], holder["name"]))
+    found = {}
+    for unit in units:
+        for entry in unit["sections"]:
+            if entry["kind"] == "code" or entry.get("follows") is not None \
+                    or (unit["source"], entry["start"]) in padding:
+                continue
+            before = max((end for start, end, placement in objects
+                          if placement == entry["placement"] and end <= entry["start"]), default=None)
+            if before is None or entry.get("align", 1) >= FILL_ALIGNMENT or entry["start"] % FILL_ALIGNMENT \
+                    or not 0 < entry["start"] - before < FILL_ALIGNMENT:
+                continue
+            section = next(s for s in sections if s["name"] == entry["placement"])
+            if section["kind"] != "bss" and any(section["contents"][before - section["start"]:
+                                                                    entry["start"] - section["start"]]):
+                continue
+            if any(left < entry["start"] and before < right for left, right in known):
+                continue
+            found[(unit["source"], entry["start"])] = (before, entry["start"])
+    return found
+
+
 def measure(target, sections, units, manifest_bytes, result, identical, resolved, objects):
     totals = {kind: {"linked": 0, "matched": 0} for kind in ("code", "data")}
     padding = padding_extents(sections, units, padding_known(ROOT))
+    fill = fill_extents(sections, units, padding_known(ROOT))
     measured = []
     lock = json.loads((ROOT / "tools/compiler-tools.json").read_text())
     compilers, profile_compilers = {}, {}
@@ -2562,6 +2659,20 @@ def measure(target, sections, units, manifest_bytes, result, identical, resolved
                            "start": f"0x{start:08X}", "end": f"0x{end:08X}", "align": align,
                            "linked": size, "matched": size if identical else 0,
                            "status": "matched" if identical else "unverified"})
+        # Zero fill that ends at the 8-byte boundary where the unit's data range starts (fill_extents)
+        # is reported as data of that unit; it stays original bytes, and the executable is verified.
+        filled = []
+        for entry in unit["sections"]:
+            if (unit["source"], entry["start"]) not in fill:
+                continue
+            start, end = fill[(unit["source"], entry["start"])]
+            size = end - start
+            totals["data"]["linked"] += size
+            totals["data"]["matched"] += size if identical else 0
+            filled.append({"before": entry["section"], "placement": entry["placement"], "kind": "data",
+                           "start": f"0x{start:08X}", "end": f"0x{end:08X}", "align": FILL_ALIGNMENT,
+                           "linked": size, "matched": size if identical else 0,
+                           "status": "matched" if identical else "unverified"})
         measured.append({"source": unit["source"], "compile_path": unit["compile_path"],
                          "source_sha256": sha256(unit["path"]),
                          "profile": unit["profile"], "flags": unit["flags"],
@@ -2596,6 +2707,7 @@ def measure(target, sections, units, manifest_bytes, result, identical, resolved
                          "status": "matched" if identical else "unverified", "sections": entries,
                          "storage_extents": stored,
                          "padding_extents": padded,
+                         "fill_extents": filled,
                          "assets": [{"symbol": row["symbol"], "start": f"0x{row['start']:08X}",
                                      "end": f"0x{row['end']:08X}", "file": row["file"]}
                                     for row in unit["assets"]] if unit.get("assets") else None,

@@ -26,6 +26,6 @@ public:
     DefPredStatePtr mpState;
 };
 
-extern DefPred gDefPred;
+MODULE_OBJECT(DefPred)
 
 #endif

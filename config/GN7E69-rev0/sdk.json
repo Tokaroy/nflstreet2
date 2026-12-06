@@ -1507,11 +1507,11 @@
         },
         {
           "section": ".data6",
-          "start": "0x803ED718",
+          "start": "0x803ED6F8",
           "end": "0x803ED738",
           "start_boundary": "provisional",
           "end_boundary": "provisional",
-          "evidence": "Accepted native source section and complete target output verified in current units.json/evidence.tsv; original source ownership remains reference-derived."
+          "evidence": "Native .sdata2 of the clamp file opens with the 32-byte pool 0.5, 3.0, 0.5, 3.0 (doubles): the static _half/_three of the SDK math header's two inline square roots, sqrtf and sqrt (include/libc/math.h, the form of doldecomp/dolsdk2004 2328b416 include/libc/math.h and zeldaret/tp c8fa8c9e libs/dolphin/include/dolphin/sdk_math.h). MWCC GC/1.2.5n emits both pairs at the head of the .sdata2 of every object that includes the header, before the object's own literals, whether or not the object calls them (measured with GC/1.0-3.0a5: same order in every release), then 0.0f, 0.5, 3.0 (the inlined sqrtf in ClampCircle) and the signed-int conversion bias; the whole 64 bytes equal target 0x803ED6F8-0x803ED738 (r18dz trial compile, 2026-12-05). SN retains data while discarding unused circle code; original source ownership is reference-derived."
         },
         {
           "section": ".text",
@@ -1612,6 +1612,15 @@
           "start_boundary": "provisional",
           "end_boundary": "provisional",
           "evidence": "Complete naturally retained AR allocation measured with 64 actual code operands and the initialized version-pointer relocation and normal original-DOL validation. File/archive ownership remains provisional; NOBITS retains allocation without a raw initialized-byte claim."
+        },
+        {
+          "section": ".data6",
+          "start": "0x803ED738",
+          "end": "0x803ED758",
+          "start_boundary": "provisional",
+          "end_boundary": "provisional",
+          "object_seed": true,
+          "evidence": "Native .sdata2 of ar.c opens with the 32-byte pool 0.5, 3.0, 0.5, 3.0 (doubles): the static _half/_three of the SDK math header's two inline square roots, sqrtf and sqrt (include/libc/math.h, the form of doldecomp/dolsdk2004 2328b416 include/libc/math.h and zeldaret/tp c8fa8c9e libs/dolphin/include/dolphin/sdk_math.h). MWCC GC/1.2.5n emits both pairs at the head of the .sdata2 of every object that includes the header, before the object's own literals, whether or not the object calls them (measured with GC/1.0-3.0a5: same order in every release); ar.c has no literals of its own, so its whole .sdata2 is the pool. doldecomp/dolsdk2004 2328b416 src/ar/ar.c includes the math header; the 32 bytes equal target 0x803ED738-0x803ED758, between Padclamp.c (ends 0x803ED738) and mtx.c, the files that link around ar.c in code order (Pad.c, arq.c and ai.c do not include it). Unreferenced, like the same pool in every SDK object."
         }
       ]
     },
@@ -1724,11 +1733,11 @@
         },
         {
           "section": ".data6",
-          "start": "0x803ED778",
-          "end": "0x803ED780",
+          "start": "0x803ED758",
+          "end": "0x803ED798",
           "start_boundary": "provisional",
           "end_boundary": "provisional",
-          "evidence": "PSMTXIdentity lfs uses r13 offsets0xB4D8/0xB4DC; target SDA base0x803F22A0 resolves1.0/0.0 float cells803ED778/77C. Only referenced cells assigned, not whole native constant pool. Attribution remains provisional; no source-match credit. Neutral object seed bounds only these typed target data cells/arrays; independently checked against target access widths, initial values and donor declarations. It does not extend ownership into neighboring padding.",
+          "evidence": "Native .sdata2 of the mtx.c comparison source opens with the 32-byte pool 0.5, 3.0, 0.5, 3.0 (doubles): the static _half/_three of the SDK math header's two inline square roots, sqrtf and sqrt (include/libc/math.h, the form of doldecomp/dolsdk2004 2328b416 include/libc/math.h and zeldaret/tp c8fa8c9e libs/dolphin/include/dolphin/sdk_math.h). MWCC GC/1.2.5n emits both pairs at the head of the .sdata2 of every object that includes the header, before the object's own literals, whether or not the object calls them (measured with GC/1.0-3.0a5: same order in every release), then 1.0f, 0.0f (C_MTXIdentity's literals); PSMTXIdentity reads 0x803ED77C and 0x803ED778 (lfs at 0x8024A9EC/0x8024A9F0). doldecomp/dolsdk2004 src/mtx/mtx.c includes the math header. Equals target bytes 0x803ED758-0x803ED780.",
           "object_seed": true
         },
         {
@@ -1754,6 +1763,15 @@
           "start_boundary": "provisional",
           "end_boundary": "provisional",
           "evidence": "Partition ownership is provisional, not an original object boundary recovery. Pinned dolsdk2004/BFBB source families provide 2 uniquely located function anchors in this interval; target has a function entry at 0x8024AAE4, previous instruction is blr, and previous interval ends at 0x8024AB8C with blr at end-4. Conventional filename is reference-derived. Native retained-layout sizes are not used as target unit sizes."
+        },
+        {
+          "section": ".data6",
+          "start": "0x803ED798",
+          "end": "0x803ED7B8",
+          "start_boundary": "provisional",
+          "end_boundary": "provisional",
+          "object_seed": true,
+          "evidence": "Native .sdata2 of mtxvec.c opens with the 32-byte pool 0.5, 3.0, 0.5, 3.0 (doubles): the static _half/_three of the SDK math header's two inline square roots, sqrtf and sqrt (include/libc/math.h, the form of doldecomp/dolsdk2004 2328b416 include/libc/math.h and zeldaret/tp c8fa8c9e libs/dolphin/include/dolphin/sdk_math.h). MWCC GC/1.2.5n emits both pairs at the head of the .sdata2 of every object that includes the header, before the object's own literals, whether or not the object calls them (measured with GC/1.0-3.0a5: same order in every release); mtxvec.c has no float literals (its retained and discarded functions are paired-single asm and plain loads/stores), so its whole .sdata2 is the pool. doldecomp/dolsdk2004 src/mtx/mtxvec.c includes the math header. Equals target 0x803ED798-0x803ED7B8, after mtx.c's pool and before mtx44.c's, the order the three files link in code. Unreferenced."
         }
       ]
     },
@@ -1774,11 +1792,11 @@
         },
         {
           "section": ".data6",
-          "start": "0x803ED7D8",
+          "start": "0x803ED7B8",
           "end": "0x803ED7F4",
           "start_boundary": "provisional",
           "end_boundary": "provisional",
-          "evidence": "Complete native .sdata2 of the re4/dolsdk2004 mtx44.c object: 1.0, 2.0, 0.0, -1.0 used by frustum/ortho through r13 offsets 0xB538-0xB544, then 0.5, the degree-to-radian factor and 3.0 used only by functions discarded at link. Equals target bytes 0x803ED7D8-0x803ED7F4. Attribution remains provisional.",
+          "evidence": "Native .sdata2 of the complete donor file opens with the 32-byte pool 0.5, 3.0, 0.5, 3.0 (doubles): the static _half/_three of the SDK math header's two inline square roots, sqrtf and sqrt (include/libc/math.h, the form of doldecomp/dolsdk2004 2328b416 include/libc/math.h and zeldaret/tp c8fa8c9e libs/dolphin/include/dolphin/sdk_math.h). MWCC GC/1.2.5n emits both pairs at the head of the .sdata2 of every object that includes the header, before the object's own literals, whether or not the object calls them (measured with GC/1.0-3.0a5: same order in every release), then 1.0f, 2.0f, 0.0f, -1.0f, 0.5f, 0.017453292f, 3.0f; the 60 bytes equal target 0x803ED7B8-0x803ED7F4. Frustum/ortho reach the first four floats through r13 offsets 0xB538-0xB544; no retained code reads the last three, which belong to perspective and the axis-rotation helper discarded at link. A three-function file would end the pool at 0x803ED7F0 and leave the 3.0f unexplained.",
           "object_seed": true
         },
         {
@@ -2084,11 +2102,11 @@
       "sections": [
         {
           "section": ".data6",
-          "start": "0x803ED898",
+          "start": "0x803ED878",
           "end": "0x803ED8DC",
           "start_boundary": "provisional",
           "end_boundary": "provisional",
-          "evidence": "GXLight float/double loads at 8024F680/8024F690/8024F6A0/8024F6A4 and later sites reference the local constant pool. The donor local typed symbols at offsets 0x20..0x64 equal target 803ED898..803ED8DC. The preceding 32-byte weak sqrt pool is excluded.",
+          "evidence": "Native .sdata2 of GXLight.c opens with the 32-byte pool 0.5, 3.0, 0.5, 3.0 (doubles): the static _half/_three of the SDK math header's two inline square roots, sqrtf and sqrt (include/libc/math.h, the form of doldecomp/dolsdk2004 2328b416 include/libc/math.h and zeldaret/tp c8fa8c9e libs/dolphin/include/dolphin/sdk_math.h). MWCC GC/1.2.5n emits both pairs at the head of the .sdata2 of every object that includes the header, before the object's own literals, whether or not the object calls them (measured with GC/1.0-3.0a5: same order in every release), then its float/double constants; the 100 bytes equal target 0x803ED878-0x803ED8DC after normal linking. Referenced by spot/dist/specular routines (the pool itself is unreferenced).",
           "object_seed": true
         },
         {
@@ -2228,12 +2246,12 @@
         },
         {
           "section": ".data6",
-          "start": "0x803ED950",
-          "end": "0x803ED988",
+          "start": "0x803ED930",
+          "end": "0x803ED9B0",
           "start_boundary": "exact",
           "end_boundary": "exact",
           "object_seed": true,
-          "evidence": "Complete unchanged BFBB native table/constant allocation, target accesses and all initialized bytes establish this extent; see evidence.tsv GXPixel data rows. Native constant alignment bytes are preserved without invented source padding."
+          "evidence": "Native .sdata2 of GXPixel.c opens with the 32-byte pool 0.5, 3.0, 0.5, 3.0 (doubles): the static _half/_three of the SDK math header's two inline square roots, sqrtf and sqrt (include/libc/math.h, the form of doldecomp/dolsdk2004 2328b416 include/libc/math.h and zeldaret/tp c8fa8c9e libs/dolphin/include/dolphin/sdk_math.h). MWCC GC/1.2.5n emits both pairs at the head of the .sdata2 of every object that includes the header, before the object's own literals, whether or not the object calls them (measured with GC/1.0-3.0a5: same order in every release) (doldecomp/dolsdk2004 src/gx/GXPixel.c includes <math.h>), then the GXSetFog constants: float 0, 1, 0.5, 2, 8388638 and double 1, 0.5, unsigned conversion bias with the target load offsets. The 88 bytes equal target 0x803ED930-0x803ED988. GXInitFogAdjTable is not in this file, so its constants 0x803ED988-0x803ED9B0 stay unowned."
         }
       ]
     },
@@ -2280,7 +2298,7 @@
         {
           "section": ".data6",
           "start": "0x803ED9B0",
-          "end": "0x803ED9C0",
+          "end": "0x803ED9C4",
           "start_boundary": "provisional",
           "end_boundary": "provisional",
           "evidence": "Target transformation routines reference the complete four-word floating constant pool at 0x803ED9B0..0x803ED9C0. Retained normal C independently measures its final two floats at 0x803ED9B8..0x803ED9C0; the other words receive no new comparison credit. Bound the complete original typed pool at its established mapped edge rather than retain the oversized automatic lbl_803ED9BC eight-byte guess. Source-file ownership remains provisional.",
@@ -2300,7 +2318,7 @@
       "name": "src/dolphin/gx/GXPerf.c",
       "source": "src/dolphin/gx/GXPerf.c",
       "library": "GX",
-      "evidence": "evidence.tsv full pinned SDK source, target function and complete pool evidence; original archive edges provisional.",
+      "evidence": "evidence.tsv full pinned SDK source, target function and complete pool evidence; original archive edges provisional. The file is linked whole since 2026-12-05 (units.json: .text 0x8025295C-0x8025335C and .data 0x802FEEA0-0x802FEFE8), with GXReadGPMetric between the original SDK source's #pragma scheduling off/reset pair (evidence.tsv source-form 0x802531A4-0x8025334C).",
       "sections": [
         {
           "section": ".text",
@@ -2347,11 +2365,11 @@
         {
           "section": ".data5",
           "start": "0x803EC2B8",
-          "end": "0x803EC2BC",
+          "end": "0x803EC2C3",
           "start_boundary": "provisional",
           "end_boundary": "provisional",
           "object_seed": true,
-          "evidence": "Complete native allocation corroborated by original operands: 544-byte control array, 32-byte fallback disk ID, 72-byte version string plus 16-byte reset descriptor, four-byte version pointer and two-byte encoding value. No invented padding."
+          "evidence": "Complete native allocation corroborated by original operands: 544-byte control array, 32-byte fallback disk ID, 72-byte version string plus 16-byte reset descriptor, four-byte version pointer and two-byte encoding value. No invented padding. Since r18d2 (2026-12-05) the .sdata also holds __CARDFreq, __CARDVendorID and __CARDPermMask (11 bytes, evidence.tsv data row 0x803EC2B8-0x803EC2C3)."
         },
         {
           "section": ".bss",

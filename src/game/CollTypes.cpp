@@ -22,6 +22,12 @@ static CollTypeDef_t _CollTypes_Defs[6] = {
     { 5, 1, 0 },
 };
 
+/* No code of this build or of the Xbox prototype reads these eleven floats; the Xbox
+   build has the same table right after its copy of _CollTypes_Defs. */
+static float _CollTypes_afUnused[11] = {
+    0.5f, 0.03f, 0.03f, 0.05f, 0.05f, 0.1f, 0.05f, 0.1f, 0.05f, 0.02f, 0.02f,
+};
+
 void CollTypesRegister()
 {
     unsigned char i;

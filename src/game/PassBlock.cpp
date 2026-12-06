@@ -49,7 +49,7 @@ int MathAngleDiff(int, int);
 float Vec2Distance(void *, void *);
 void Vec2Sub(void *, void *, void *);
 float Vec2Magnitude(void *);
-int AssignGetPursuitHeading(Motion_t *, Motion_t *, float *, float, float, int, float);
+int AssignGetPursuitHeading(Motion_t *, float, Motion_t *, float *, float, int, float);
 int AssignIsPlayType21(void);
 PlyrInfo_t *BallGetCurrentTarget(void);
 PlyrInfo_t *BallGetCurrentHolder(void);
@@ -79,8 +79,8 @@ void PassBlockDropBack(PlyrInfo_t *p, PlyrInfo_t *other, PassBlockControl_t *aim
         if (!(distance >= 3.25f)) {
             fallback = 0;
             aim->mUnknown10 = MathArcTan2(delta[1], delta[0]);
-            int angle = AssignGetPursuitHeading(motion, &other->mMotion,
-                &other->mMotion.mUnknown40, motion->mUnknown28,
+            int angle = AssignGetPursuitHeading(motion, motion->mUnknown28,
+                &other->mMotion, &other->mMotion.mUnknown40,
                 other->mMotion.mUnknown28, other->mMotion.mUnknown32, distance);
             if (AngleSub(motion->mFacing, angle) > 0x800000)
                 aim->mUnknownC = (0xC00000 - (int)((float)(int)_PassBlock_cFaceOffsetDeg * 46603.37890625f)) & 0xFFFFFF;
@@ -267,8 +267,8 @@ void PassBlockSteer(PlyrInfo_t *p, PlyrInfo_t *other, PassBlockControl_t *s, Fie
         Vec2Sub(delta, &other->mMotion.mPos, &motion->mPos);
         int toward = MathArcTan2(delta[1], delta[0]);
         distance = Vec2Magnitude(delta);
-        s->mUnknownC = AssignGetPursuitHeading(motion, &other->mMotion,
-            &other->mMotion.mUnknown40, motion->mUnknown28,
+        s->mUnknownC = AssignGetPursuitHeading(motion, motion->mUnknown28,
+            &other->mMotion, &other->mMotion.mUnknown40,
             other->mMotion.mUnknown28, other->mMotion.mUnknown32, distance);
         Vec2Sub(delta, &other->mMotion.mPos, reference);
         int otherAngle = MathArcTan2(delta[1], delta[0]);

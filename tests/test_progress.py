@@ -268,6 +268,40 @@ class SourceReportTests(ProgressBase):
         with self.assertRaisesRegex(ValueError, "unverified range"):
             progress.report(self.binary, "a" * 40, self.report_path)
 
+    def write_fill(self, extents):
+        """Give the measured unit fill extents before its .bss range (0x80005008)."""
+        self.source_report["units"][0]["fill_extents"] = extents
+        size = sum(int(e["end"], 16) - int(e["start"], 16) for e in extents)
+        self.source_report["totals"]["data"] = {"linked": 4 + size, "matched": 4 + size}
+        self.save()
+
+    def test_fill_extents_count_as_linked_data_of_their_unit(self):
+        # Proposed with the r18d2 data lane: zero fill that ends at the 8-byte boundary where a unit's
+        # data range starts is reported as data of that unit.
+        self.write_source()
+        fill = {"before": ".bss", "placement": ".bss", "kind": "data", "start": "0x80005004", "end": "0x80005008",
+                "align": 8, "linked": 4, "matched": 4, "status": "matched"}
+        self.write_fill([fill])
+        data = progress.report(self.binary, "a" * 40, self.report_path)
+        self.assertEqual(data["measures"]["data"], {"total": 48, "linked": 8, "matched": 8})
+
+    def test_fill_extents_must_end_at_an_8_byte_boundary_range_of_their_unit(self):
+        fill = {"before": ".bss", "placement": ".bss", "kind": "data", "start": "0x80005004", "end": "0x80005008",
+                "align": 8, "linked": 4, "matched": 4, "status": "matched"}
+        for change in ({"before": ".sbss"}, {"placement": ".data2"}, {"align": 16}, {"align": 4},
+                       {"start": "0x80005000", "end": "0x80005004"}, {"kind": "code"}):
+            with self.subTest(change=change):
+                self.write_source()
+                bad = dict(fill, **change)
+                size = int(bad["end"], 16) - int(bad["start"], 16)
+                self.write_fill([dict(bad, linked=size, matched=size)])
+                with self.assertRaisesRegex(ValueError, "invalid fill extent"):
+                    progress.report(self.binary, "a" * 40, self.report_path)
+        self.write_source()
+        self.write_fill([dict(fill, matched=0, status="unverified")])
+        with self.assertRaisesRegex(ValueError, "unverified range"):
+            progress.report(self.binary, "a" * 40, self.report_path)
+
     def test_read_only_data_after_code_counts_in_its_code_section_without_functions(self):
         self.write_source()
         follower = {"section": ".rodata", "placement": ".init", "start": "0x8000310C", "end": "0x80003110",

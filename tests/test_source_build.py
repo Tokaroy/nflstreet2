@@ -270,6 +270,42 @@ class Placement(Fixture):
         with self.assertRaisesRegex(ValueError, "alignment"):
             self.plan({"src/unit.c": compiled([text(8, align=32), rodata(4)], [])})
 
+    def test_bss_inside_initialized_data_needs_zero_target_bytes(self):
+        # A unit's own .bss placed in an initialized-data section: the linker allocates it there as
+        # zero bytes, so it is accepted only over zero target bytes, and placed as the unit's piece.
+        manifest = copy.deepcopy(self.manifest)
+        manifest["units"][0]["sections"].append(
+            {"section": ".bss", "placement": ".data2", "start": "0x80004010", "end": "0x80004018"})
+        objects = {"src/unit.c": compiled([text(8), rodata(4), bss(8, 8)], [])}
+        with self.assertRaisesRegex(ValueError, "needs zero target bytes"):
+            self.plan(objects, manifest)
+        binary = bytearray(self.binary)
+        binary[0x150:0x158] = bytes(8)  # .data2 0x80004010-0x80004018
+        self.sections = sb.target_sections(bytes(binary), TARGET, {})
+        pieces, _, _ = self.plan(objects, manifest)
+        self.assertEqual([(hex(p["start"]), hex(p["end"]), p.get("unit")) for p in pieces[".data2"]],
+                         [("0x80004000", "0x80004008", None), ("0x80004008", "0x8000400c", "src/unit.c"),
+                          ("0x8000400c", "0x80004010", None), ("0x80004010", "0x80004018", "src/unit.c"),
+                          ("0x80004018", "0x80004020", None)])
+        self.assertTrue(pieces[".data2"][3]["entry"]["uninitialized"])
+        # Only an uninitialized .bss (or .bss.<name>) qualifies, never small data or code.
+        for section in (bss(8, 8, ".sbss"), dict(bss(8, 8), flags=sb.SHF_ALLOC)):
+            renamed = copy.deepcopy(manifest)
+            renamed["units"][0]["sections"][-1]["section"] = section["name"]
+            with self.subTest(section=section), self.assertRaisesRegex(ValueError, "cannot be placed"):
+                self.plan({"src/unit.c": compiled([text(8), rodata(4), section], [])}, renamed)
+        named = copy.deepcopy(manifest)
+        named["units"][0]["sections"][-1]["section"] = ".bss.gState"
+        self.plan({"src/unit.c": compiled([text(8), rodata(4), bss(8, 8, ".bss.gState")], [])}, named)
+        # Initialized data still cannot go to an uninitialized section.
+        data = {"name": ".data", "type": sb.SHT_PROGBITS, "flags": sb.SHF_ALLOC | sb.SHF_WRITE,
+                "size": 8, "align": 8, "data": bytes(8)}
+        placed = copy.deepcopy(self.manifest)
+        placed["units"][0]["sections"].append(
+            {"section": ".data", "placement": ".bss", "start": "0x80005010", "end": "0x80005018"})
+        with self.assertRaisesRegex(ValueError, "cannot be placed"):
+            self.plan({"src/unit.c": compiled([text(8), rodata(4), data], [])}, placed)
+
     def test_symbols_must_resolve_explicitly(self):
         with self.assertRaisesRegex(ValueError, "unresolved symbol Helper"):
             self.plan(self.objects(symbols=[{"name": "Helper", "value": 0, "shndx": 0}]))
@@ -279,6 +315,38 @@ class Placement(Fixture):
             self.objects(symbols=[{"name": "Helper", "value": 0, "shndx": 0}]), manifest)
         self.assertEqual(resolved, {"Helper": 0x80004004})
         self.assertEqual(pieces[".data2"][0]["symbols"], [{"name": "Helper", "value": 4}])
+
+    def test_weak_inline_statics_may_repeat_across_units(self):
+        # CodeWarrior emits a weak copy of an extern inline function's local static in every
+        # including object; each copy stays in its own unit's data and takes no checked address.
+        manifest = copy.deepcopy(self.manifest)
+        manifest["units"].append({"source": "src/other.c", "profile": "library", "evidence": "unit locator",
+                                  "sections": [{"section": ".rodata", "placement": ".data2",
+                                                "start": "0x80004010", "end": "0x80004018"}]})
+        name = "_half$localstatic0$sqrtf__Ff"
+
+        def weak(shndx, size=4, bind=sb.STB_WEAK):
+            return {"name": name, "value": 0, "size": size, "shndx": shndx, "type": 1, "bind": bind}
+        own = [{"name": "Unit_Function", "value": 0, "shndx": 1, "type": 2}]
+        objects = {"src/unit.c": compiled([text(8), rodata(4)], own + [weak(2)]),
+                   "src/other.c": compiled([rodata(8)], [weak(1)])}
+        _, defined, _ = self.plan(objects, manifest)
+        self.assertEqual(defined, {"Unit_Function": (0x80003110, "src/unit.c")})
+        cases = [({"src/other.c": compiled([rodata(8)], [weak(1, size=8)])}, "copies of different sizes"),
+                 ({"src/other.c": compiled([rodata(8)], [weak(1, bind=sb.STB_GLOBAL)])}, "also defined elsewhere"),
+                 ({"src/unit.c": compiled([text(8), rodata(4)], own + [dict(weak(0), size=0, type=0)])},
+                  "references weak inline static"),
+                 ({"src/unit.c": compiled([text(8), rodata(4)], own + [weak(2, bind=sb.STB_GLOBAL)]),
+                   "src/other.c": compiled([rodata(8)], [weak(1, bind=sb.STB_GLOBAL)])}, "already defined elsewhere")]
+        for change, message in cases:
+            with self.subTest(message=message), self.assertRaisesRegex(ValueError, message):
+                self.plan(dict(objects, **change), manifest)
+        # Only CodeWarrior's local-static names qualify: another weak object still has one address.
+        other = "gSharedTable"
+        objects = {"src/unit.c": compiled([text(8), rodata(4)], own + [dict(weak(2), name=other)]),
+                   "src/other.c": compiled([rodata(8)], [dict(weak(1), name=other)])}
+        with self.assertRaisesRegex(ValueError, "already defined elsewhere"):
+            self.plan(objects, manifest)
 
     def test_references_cannot_bypass_a_source_unit(self):
         with self.assertRaisesRegex(ValueError, "inside source unit"):
@@ -2515,6 +2583,19 @@ class CodelessUnits(Fixture):
         # A unit with a code range keeps at least one function.
         with self.assertRaisesRegex(ValueError, "link_roots need"):
             self.load(self.codeless_manifest(sections=self.manifest["units"][0]["sections"]))
+        # An SDK (CodeWarrior) unit without kept code names its discarded functions too; with a
+        # code range it lists only its roots, as before.
+        sdk = self.codeless_manifest()
+        sdk["profiles"]["library"] = {"compiler": "mwcc", "flags": ["-O4,p"], "evidence": "x"}
+        units, _, _ = self.load(sdk)
+        self.assertEqual(sb.retention_roots(units[0]), [])
+        sdk["units"][0]["link_roots"] = {"symbols": [], "evidence": "x"}
+        with self.assertRaisesRegex(ValueError, "link_roots need"):
+            self.load(sdk)
+        sdk["units"][0]["sections"] = self.manifest["units"][0]["sections"]
+        sdk["units"][0]["link_roots"] = {"symbols": ["a"], "discarded": ["b"], "evidence": "x"}
+        with self.assertRaisesRegex(ValueError, "link_roots need"):
+            self.load(sdk)
         # Folding needs a kept body to drop; a codeless unit cannot fold.
         manifest = self.codeless_manifest()
         manifest["units"][0]["folded"] = {"symbols": {"x": "0x80003130"}, "evidence": "x"}
@@ -2650,6 +2731,83 @@ class LinkerPadding(unittest.TestCase):
                                     "align": 16}], storage={"gCount": (0x2000, 0x2004)})]
         self.assertEqual(sb.padding_extents(self.sections, units),
                          {("b.c", 0x1010): (0x100C, 0x1010, 16), ("b.c", 0x2010): (0x2004, 0x2010, 16)})
+
+
+class AlignmentFill(unittest.TestCase):
+    """Zero fill that ends at the 8-byte boundary where a 4-aligned data range starts is reported
+    for that range's unit (fill_extents), apart from linker padding."""
+
+    setUp = LinkerPadding.setUp
+    unit = LinkerPadding.unit
+
+    def test_zero_gaps_ending_at_an_8_byte_boundary_are_fill(self):
+        units = [self.unit("a.c", [{"section": ".data", "placement": ".data", "start": 0x1000, "end": 0x1004,
+                                    "align": 4},
+                                   {"section": ".bss", "placement": ".bss", "start": 0x2000, "end": 0x2001,
+                                    "align": 1}]),
+                 self.unit("b.c", [{"section": ".data", "placement": ".data", "start": 0x1008, "end": 0x100C,
+                                    "align": 4},
+                                   {"section": ".bss", "placement": ".bss", "start": 0x2008, "end": 0x2010,
+                                    "align": 4}])]
+        self.assertEqual(sb.fill_extents(self.sections, units),
+                         {("b.c", 0x1008): (0x1004, 0x1008), ("b.c", 0x2008): (0x2001, 0x2008)})
+        self.assertEqual(sb.padding_extents(self.sections, units), {})
+
+    def test_other_gaps_are_not_fill(self):
+        cases = (
+            # Not at an 8-byte boundary.
+            ({"start": 0x1000, "end": 0x1004, "align": 4}, {"start": 0x100C, "end": 0x1010, "align": 4}),
+            # Eight bytes or more.
+            ({"start": 0x1000, "end": 0x1004, "align": 4}, {"start": 0x1010, "end": 0x1014, "align": 4}),
+            # Non-zero target bytes.
+            ({"start": 0x1030, "end": 0x1042, "align": 4}, {"start": 0x1048, "end": 0x1050, "align": 4}),
+            # The range's own alignment produces it: linker padding, not fill.
+            ({"start": 0x1000, "end": 0x1004, "align": 4}, {"start": 0x1008, "end": 0x100C, "align": 8}),
+            # No gap.
+            ({"start": 0x1000, "end": 0x1008, "align": 4}, {"start": 0x1008, "end": 0x100C, "align": 4}),
+        )
+        for left, right in cases:
+            with self.subTest(left=left, right=right):
+                units = [self.unit("a.c", [dict(left, section=".data", placement=".data")]),
+                         self.unit("b.c", [dict(right, section=".data", placement=".data")])]
+                self.assertEqual(sb.fill_extents(self.sections, units), {})
+        # Nothing placed before the range, and data that follows its own code.
+        units = [self.unit("b.c", [{"section": ".data", "placement": ".data", "start": 0x1008, "end": 0x1010,
+                                    "align": 4}])]
+        self.assertEqual(sb.fill_extents(self.sections, units), {})
+        units = [self.unit("a.c", [{"section": ".data", "placement": ".data", "start": 0x1000, "end": 0x1004,
+                                    "align": 4}]),
+                 self.unit("b.c", [{"section": ".rodata", "placement": ".data", "start": 0x1008, "end": 0x1010,
+                                    "align": 4, "follows": ".text"}])]
+        self.assertEqual(sb.fill_extents(self.sections, units), {})
+
+    def test_a_gap_holding_a_recorded_object_is_not_fill(self):
+        units = [self.unit("a.c", [{"section": ".bss", "placement": ".bss", "start": 0x2000, "end": 0x2004,
+                                    "align": 4}]),
+                 self.unit("b.c", [{"section": ".bss", "placement": ".bss", "start": 0x2008, "end": 0x2010,
+                                    "align": 4}])]
+        self.assertEqual(sb.fill_extents(self.sections, units, [(0x1FF0, 0x2000)]),
+                         {("b.c", 0x2008): (0x2004, 0x2008)})
+        self.assertEqual(sb.fill_extents(self.sections, units, [(0x2004, 0x2008)]), {})
+
+    def test_measure_reports_fill(self):
+        unit = {"source": "src/b.c", "compile_path": None, "path": Path(__file__), "profile": "p", "flags": [],
+                "compiler": "ngcc", "dependencies": {}, "folded": {},
+                "sections": [{"section": ".bss", "placement": ".bss", "kind": "bss", "follows": None,
+                              "start": 0x2008, "end": 0x2010, "align": 4, "compiled": 8}]}
+        before = {"source": "src/a.c", "sections": [{"section": ".bss", "placement": ".bss", "kind": "bss",
+                                                     "follows": None, "start": 0x2000, "end": 0x2004, "align": 4}]}
+        with patch.object(sb, "compiled_functions", return_value=[]), \
+                patch.object(sb, "padding_known", return_value=[]):
+            fill = sb.fill_extents(self.sections, [before, unit])
+            with patch.object(sb, "fill_extents", return_value=fill):
+                report = sb.measure({"sha1": "0" * 40}, self.sections, [unit], b"", b"", True, {}, {"src/b.c": None})
+        measured = report["units"][0]
+        self.assertEqual(measured["fill_extents"], [
+            {"before": ".bss", "placement": ".bss", "kind": "data", "start": "0x00002004", "end": "0x00002008",
+             "align": 8, "linked": 4, "matched": 4, "status": "matched"}])
+        self.assertEqual(measured["padding_extents"], [])
+        self.assertEqual(report["totals"]["data"], {"linked": 12, "matched": 12})
 
 
 if __name__ == "__main__":

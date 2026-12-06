@@ -723,9 +723,6 @@ extern "C" void AnimSeqReleaseTaggedBalls(int index)
 
     for (; i < pActor->mUnknown4; i++) {
         switch (AnimSeqncrGetPlayerPtr(pActor, i)->mUnknown20) {
-        case 0x434F494E:
-        case 0x48454C4D:
-            break;
         case 0x42414C4C:
             if (BallsExist()) {
                 if (pCharacter->mUnknown74[i] != 0) {
@@ -734,6 +731,13 @@ extern "C" void AnimSeqReleaseTaggedBalls(int index)
             } else if (pCharacter->mUnknown14[0] != 0) {
                 pCharacter->mUnknown14[0]->mFlags &= ~0x40000;
             }
+            break;
+        case 0:
+        case 0x434C4950:
+        case 0x434F494E:
+        case 0x48454C4D:
+        case 0x4E4F4E45:
+        case 0x54504859:
             break;
         }
     }
@@ -2317,13 +2321,17 @@ extern "C" void AnmsQueueResetEntries(AnmsQueueEntry_t *p, int count)
 
 extern "C" int AnimSeqQueueEntryStart(AnmsQueueEntry_t *p)
 {
-    PlyrInfo_t *pFirst = PlyrRefGetPlayer((int *)&p->mpUnknown0);
+    // FAKEMATCH: the two scene players are kept in one two-element local array (a register pair: its halves get
+    // consecutive registers and the copy of the first survives cse); two plain locals give 91.70%. Searched form.
+    PlyrInfo_t *players[2];
     AnmsSceneParams_t request;
 
-    request.mUnknown14[1] = PlyrRefGetPlayer((int *)&p->mpUnknown4);
-    request.mUnknown8 = 4;
+    players[0] = PlyrRefGetPlayer((int *)&p->mpUnknown0);
+    players[1] = PlyrRefGetPlayer((int *)&p->mpUnknown4);
     request.mUnknown0 = p->mUnknown8;
-    request.mUnknown14[0] = pFirst;
+    request.mUnknown8 = 4;
+    request.mUnknown14[0] = players[0];
+    request.mUnknown14[1] = players[1];
     request.mUnknownD4 = 0;
     if (p->mUnknownC & 4) {
         request.mUnknown8 = 12;
@@ -2335,16 +2343,18 @@ extern "C" int AnimSeqQueueEntryStart(AnmsQueueEntry_t *p)
     if (p->mUnknownC & 1) {
         int angle = (int)((float)p->mUnknown10 * 46603.38f);
 
-        pFirst->mMotion.mFacing = angle;
-        pFirst->mpUnknown796->mUnknown8 = angle;
-        pFirst->mMotion.mUnknown28 = 0.0f;
-        pFirst->mUnknown512.mUnknown14 = 0;
+        players[0]->mMotion.mFacing = angle;
+        players[0]->mpUnknown796->mUnknown8 = angle;
+        players[0]->mMotion.mUnknown28 = 0.0f;
+        players[0]->mUnknown512.mUnknown14 = 0;
     }
     if (p->mUnknownC & 2) {
-        pFirst->mMotion.mPos.mX = p->mUnknown14.mX;
-        pFirst->mMotion.mPos.mY = p->mUnknown14.mY;
-        pFirst->mUnknown512.mUnknown14 = 0;
-        pFirst->mMotion.mUnknown28 = 0.0f;
+        Vec3_t *pPos = &players[0]->mMotion.mPos;
+
+        pPos->mX = p->mUnknown14.mX;
+        pPos->mY = p->mUnknown14.mY;
+        players[0]->mMotion.mUnknown28 = 0.0f;
+        players[0]->mUnknown512.mUnknown14 = 0;
     }
     return p->mUnknown8 != -1;
 }

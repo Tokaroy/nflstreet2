@@ -85,65 +85,65 @@ public:
     void ResetMeters();
 };
 
-extern Animintf gAnimintf;
-extern AnimScriptMan gAnimScriptMan;
-extern Arrow gArrow;
-extern Ass gAss;
-extern AssJoy gAssJoy;
-extern Ball gBall;
-extern Banner gBanner;
-extern BigObj gBigObj;
-extern Block gBlock;
-extern CamGame gCamGame;
-extern CamScript gCamScript;
-extern Catch gCatch;
-extern CatchUp gCatchUp;
-extern Cld gCld;
-extern Clock gClock;
-extern CoinToss gCoinToss;
-extern Effects gEffects;
-extern Env gEnv;
-extern GameBrk gGameBrk;
-extern GameIntf gGameIntf;
-extern GamePlay gGamePlay;
-extern GameSkill gGameSkill;
-extern HotRt gHotRt;
-extern ID3Read gID3Read;
-extern IGNetEvent gIGNetEvent;
-extern IGOnline gIGOnline;
-extern JoyMsg gJoyMsg;
-extern Light gLight;
-extern MiM gMiM;
-extern Monitor gMonitor;
-extern Particles gParticles;
-extern Pause gPause;
-extern Penalty gPenalty;
-extern PlayArtMem gPlayArtMem;
-extern PlayInfo gPlayInfo;
-extern PlayTrack gPlayTrack;
-extern PlayBook gPlayBook;
-extern Plyr gPlyr;
-extern PlyrCtrl gPlyrCtrl;
-extern PlyrMsg gPlyrMsg;
-extern Practice gPractice;
-extern Pursuit gPursuit;
-extern RenderBin gRenderBin;
-extern Replay gReplay;
-extern ReplayFrame gReplayFrame;
-extern ScreenTint gScreenTint;
-extern Shadows gShadows;
-extern SideAvoid gSideAvoid;
-extern SimpShadow gSimpShadow;
-extern SndgIG gSndgIG;
-extern SndgReplay gSndgReplay;
-extern Statcoll gStatcoll;
-extern Statics gStatics;
-extern Sub gSub;
-extern Trk gTrk;
-extern Turbo gTurbo;
-extern ColorStyle gColorStyle;
-extern VptMgr gVptMgr;
-extern MiniGame gMiniGame;
-extern TutorialGame gTutorialGame;
+MODULE_OBJECT(Animintf)
+MODULE_OBJECT(AnimScriptMan)
+MODULE_OBJECT(Arrow)
+MODULE_OBJECT(Ass)
+MODULE_OBJECT(AssJoy)
+MODULE_OBJECT(Ball)
+MODULE_OBJECT(Banner)
+MODULE_OBJECT(BigObj)
+MODULE_OBJECT(Block)
+MODULE_OBJECT(CamGame)
+MODULE_OBJECT(CamScript)
+MODULE_OBJECT(Catch)
+MODULE_OBJECT(CatchUp)
+MODULE_OBJECT(Cld)
+MODULE_OBJECT(Clock)
+MODULE_OBJECT(CoinToss)
+MODULE_OBJECT(Effects)
+MODULE_OBJECT(Env)
+MODULE_OBJECT(GameBrk)
+MODULE_OBJECT(GameIntf)
+MODULE_OBJECT(GamePlay)
+MODULE_OBJECT(GameSkill)
+MODULE_OBJECT(HotRt)
+MODULE_OBJECT(ID3Read)
+MODULE_OBJECT(IGNetEvent)
+MODULE_OBJECT(IGOnline)
+MODULE_OBJECT(JoyMsg)
+MODULE_OBJECT(Light)
+MODULE_OBJECT(MiM)
+MODULE_OBJECT(Monitor)
+MODULE_OBJECT(Particles)
+MODULE_OBJECT(Pause)
+MODULE_OBJECT(Penalty)
+MODULE_OBJECT(PlayArtMem)
+MODULE_OBJECT(PlayInfo)
+MODULE_OBJECT(PlayTrack)
+MODULE_OBJECT(PlayBook)
+MODULE_OBJECT(Plyr)
+MODULE_OBJECT(PlyrCtrl)
+MODULE_OBJECT(PlyrMsg)
+MODULE_OBJECT(Practice)
+MODULE_OBJECT(Pursuit)
+MODULE_OBJECT(RenderBin)
+MODULE_OBJECT(Replay)
+MODULE_OBJECT(ReplayFrame)
+MODULE_OBJECT(ScreenTint)
+MODULE_OBJECT(Shadows)
+MODULE_OBJECT(SideAvoid)
+MODULE_OBJECT(SimpShadow)
+MODULE_OBJECT(SndgIG)
+MODULE_OBJECT(SndgReplay)
+MODULE_OBJECT(Statcoll)
+MODULE_OBJECT(Statics)
+MODULE_OBJECT(Sub)
+MODULE_OBJECT(Trk)
+MODULE_OBJECT(Turbo)
+MODULE_OBJECT(ColorStyle)
+MODULE_OBJECT(VptMgr)
+MODULE_OBJECT(MiniGame)
+MODULE_OBJECT(TutorialGame)
 
 #endif

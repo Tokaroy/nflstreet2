@@ -80,7 +80,7 @@ int CatchAnimGetSide(int handle);
 int CatchAnimGetAngle(int handle);
 int CatchAnimGetType(int handle);
 int CatchAnimIsSpecialRecord(int handle);
-void CatchAnimUnpackHandle(int a, int b, void *pA, int *pB);
+void CatchAnimUnpackHandle(unsigned char a, unsigned char b, void *pA, int *pB);
 int CatchUpAdjustFumbleChance(int team, int value);
 void PlyrRefSetPlayer(PlyrInfo_t *p, int *pOut);
 void PlyrGetJointBallTransform(PlyrInfo_t *p, Vec3_t *pA, Vec3_t *pB, int a);
