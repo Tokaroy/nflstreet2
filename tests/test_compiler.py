@@ -16,6 +16,25 @@ import prodg_cc
 from setup_compiler import setup
 
 
+class DrivePaths(unittest.TestCase):
+    """Under wibo, CPP.exe is given Z:-qualified paths so it never prefixes the drive itself
+    (its prefixing buffer is one byte short for names of length 2 mod 4)."""
+
+    def test_drive_path(self):
+        self.assertEqual(prodg_cc.drive_path("/home/u/src/a.cpp"), "Z:/home/u/src/a.cpp")
+        self.assertEqual(prodg_cc.drive_path("Z:/home/a.cpp"), "Z:/home/a.cpp")
+        self.assertEqual(prodg_cc.drive_path("rel/a.cpp"), "rel/a.cpp")
+
+    def test_drive_flags(self):
+        self.assertEqual(prodg_cc.drive_flags(["-I/inc", "-DX=1", "-I", "/b", "-isystem", "/c", "-Irel"]),
+                         ["-IZ:/inc", "-DX=1", "-I", "Z:/b", "-isystem", "Z:/c", "-Irel"])
+
+    def test_dependency_paths_map_back(self):
+        text = b"out.o: Z:/home/u/src/a.cpp \\\n Z:/home/u/include/b.h\n"
+        self.assertEqual(prodg_cc.DRIVE_DEPENDENCY.sub(rb"\1/", text),
+                         b"out.o: /home/u/src/a.cpp \\\n /home/u/include/b.h\n")
+
+
 class CompilerChecks(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -131,8 +150,8 @@ class CompilerChecks(unittest.TestCase):
         absolute = self.work / "absolute.o"
         result = self.compile(source_dir / "named.c", absolute)
         self.assertEqual(result.returncode, 0, result.stderr)
-        # Absolute sources keep their previous resolved spelling.
-        self.assertIn(b"/Source/Lib/named.c\0", absolute.read_bytes())
+        # An absolute source reaches CPP drive-qualified, so its __FILE__ reads Z:/... (the tool docstring).
+        self.assertIn(b"Z:" + str(source_dir / "named.c").encode() + bytes([0]), absolute.read_bytes())
         self.assertNotIn(relative.encode(), absolute.read_bytes())
 
     def test_timeout_stops_descendant_writes(self):

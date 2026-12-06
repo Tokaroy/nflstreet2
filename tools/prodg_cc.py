@@ -101,6 +101,35 @@ def parse(args):
     return options, cpp_flags, compiler_flags, language
 
 
+def drive_path(text):
+    """Spell a POSIX-absolute path with wibo's Z: drive, as CPP.exe itself prints it.
+
+    ProDG 3.9.3 CPP.exe prefixes the current drive to a root-relative name ("/x" -> "Z:/x") in a
+    diagnostic helper whose stack buffer is one byte short when the name's length is 2 mod 4; the
+    NUL lands on a saved register and the include-chain printer segfaults on any warning raised
+    inside an #included file (GamePhase.cpp's `MIN' redefinition). Passing the drive-qualified
+    name skips that code. Line markers are unchanged; __FILE__ of an absolute source, or of a header
+    found through an absolute -I path, now reads "Z:/..." instead of "/...". No ProDG unit is affected:
+    the units that expand __FILE__ compile from relative paths, which are passed through unchanged."""
+    return "Z:" + text if text.startswith("/") else text
+
+
+def drive_flags(flags):
+    result, i = [], 0
+    while i < len(flags):
+        flag = flags[i]
+        if flag in ("-I", "-isystem") and i + 1 < len(flags):
+            result += [flag, drive_path(flags[i + 1])]
+            i += 2
+            continue
+        result.append("-I" + drive_path(flag[2:]) if flag.startswith("-I") and len(flag) > 2 else flag)
+        i += 1
+    return result
+
+
+DRIVE_DEPENDENCY = re.compile(rb"(^|\s)Z:/")
+
+
 def stage(command, output):
     process = subprocess.Popen(command, stdin=subprocess.DEVNULL, start_new_session=True)
     try:
@@ -143,7 +172,10 @@ def compile_unit(options, cpp_flags, compiler_flags, language):
         cpp += CPP_COMMON + CPP_LANG[language][0] + CPP_TARGET + CPP_LANG[language][1]
         if depfile:
             cpp += ["-MMD", str(dependencies)]
-        stage(cpp + cpp_flags + [str(source), "-o", str(preprocessed)], preprocessed)
+        source_arg, include_flags = str(source), cpp_flags
+        if wrapper:
+            source_arg, include_flags = drive_path(source_arg), drive_flags(cpp_flags)
+        stage(cpp + include_flags + [source_arg, "-o", str(preprocessed)], preprocessed)
         compiler = "cc1plus.exe" if language == "c++" else "cc1.exe"
         stage(wrapper + [str(directory / compiler)] + compiler_flags + (dump_flags or [])
               + ["-quiet", str(preprocessed), "-o", str(assembly)], assembly)
@@ -156,7 +188,7 @@ def compile_unit(options, cpp_flags, compiler_flags, language):
         if depfile:
             if not dependencies.is_file():
                 raise RuntimeError("Preprocessor did not produce dependency information")
-            dependencies.write_bytes(dependencies.read_bytes().replace(b"\r\n", b"\n"))
+            dependencies.write_bytes(DRIVE_DEPENDENCY.sub(rb"\1/", dependencies.read_bytes().replace(b"\r\n", b"\n")))
             depfile.parent.mkdir(parents=True, exist_ok=True)
             with tempfile.NamedTemporaryFile(dir=depfile.parent, delete=False) as pending:
                 pending.write(dependencies.read_bytes())
