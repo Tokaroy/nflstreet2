@@ -25232,7 +25232,12 @@
     {
       "source": "src/engine/xmlread.c",
       "profile": "engine_c",
-      "evidence": "evidence.tsv unit row 0x8021625C-0x802176E8 (src/engine/xmlread.c), its compiler rows and the data rows of its data sections; all twelve functions exact and linked (_XmlSkipElement exact in the single-holdout round of 2026-12-03, its source-form FAKEMATCH row at 0x802166F0).",
+      "evidence": "evidence.tsv unit row 0x8021625C-0x802176E8 (src/engine/xmlread.c), its compiler rows and the data rows of its data sections (.rodata 0x802B1CB0-0x802B1D40 with the unreferenced month table _Xml_aiMonthDays placed by its Xbox prototype counterpart); all twelve functions exact and linked (_XmlSkipElement exact in the single-holdout round of 2026-12-03, its source-form FAKEMATCH row at 0x802166F0). The linker row 0x802F9D98-0x802F9E98 records the discarded XmlGetHexData.",
+      "link_roots": {
+        "symbols": ["_XmlDecodeEntity", "_XmlFindAttr", "_XmlSkipTag", "_XmlSkipElement", "XmlFindPath", "XmlFindChild", "XmlFindInElement", "XmlFindNext", "XmlGetAttrString", "XmlGetAttrInt", "XmlGetAttrFloat", "XmlGetAttrFloats"],
+        "discarded": ["XmlGetHexData"],
+        "evidence": "evidence.tsv linker row 0x802F9D98-0x802F9E98: XmlGetHexData has no GameCube code and no caller; its digit table _Xml_aHexHigh remains before _Xml_aHexValue in the file's .data."
+      },
       "sections": [
         {
           "section": ".text",
@@ -25243,13 +25248,13 @@
         {
           "section": ".rodata",
           "placement": ".data3",
-          "start": "0x802B1D10",
+          "start": "0x802B1CB0",
           "end": "0x802B1D40"
         },
         {
           "section": ".data",
           "placement": ".data4",
-          "start": "0x802F9E98",
+          "start": "0x802F9D98",
           "end": "0x802F9F98"
         }
       ]
@@ -28293,6 +28298,31 @@
           "placement": ".data3",
           "start": "0x802AB254",
           "end": "0x802AB364"
+        }
+      ]
+    },
+    {
+      "source": "src/game/PlayerRenderDefaults.cpp",
+      "profile": "game_cpp",
+      "evidence": "evidence.tsv provisional PlayerRenderDefaults.cpp data-only unit and initialized-data schema rows. Whole native .rodata 228 bytes and .data 380 bytes occupy complete previously unassigned slots between linked neighboring files under the standing data-only slot rule; original filename, nominal types, object grouping and linkage are inferred, not recovered. No retained code is attributed to this file. Its .bss 0x80365DC0-0x803664C0 is the unreferenced block of the same slot (data row 0x80365DC0-0x803664C0).",
+      "sections": [
+        {
+          "section": ".rodata",
+          "placement": ".data3",
+          "start": "0x802AE658",
+          "end": "0x802AE73C"
+        },
+        {
+          "section": ".data",
+          "placement": ".data4",
+          "start": "0x802F37D0",
+          "end": "0x802F394C"
+        },
+        {
+          "section": ".bss",
+          "placement": ".bss",
+          "start": "0x80365DC0",
+          "end": "0x803664C0"
         }
       ]
     }
