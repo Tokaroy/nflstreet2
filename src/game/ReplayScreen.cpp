@@ -114,3 +114,51 @@ extern "C" int ReplayScreenPickScriptMsg(unsigned int id, MenuArg_t *pArgs, int 
     }
     return 0;
 }
+
+/* A debug pick list: up to ten 30-character names, their count and the function to call with the
+   picked entry, shown through the same five menu messages as the Pick Script menu. Nothing calls
+   these four functions and the linker discards them; the names, the count and the callback remain
+   as this file's .bss and the tail of its .sdata. */
+static int _ReplayScreen_iUnused = 0;
+static int _ReplayScreen_iListCount = 0;
+static void (*_ReplayScreen_pListCallback)(int index) = 0;
+static int _ReplayScreen_aiUnused[2] = {0, 0};
+static char _ReplayScreen_aListNames[10][30];
+
+extern "C" void ReplayScreenListClear(void)
+{
+    memset(_ReplayScreen_aListNames, 0, sizeof(_ReplayScreen_aListNames));
+    _ReplayScreen_iListCount = 0;
+}
+
+extern "C" void ReplayScreenListAdd(const char *pName)
+{
+    strnzcpy(_ReplayScreen_aListNames[_ReplayScreen_iListCount], pName, 30);
+    _ReplayScreen_iListCount++;
+}
+
+extern "C" void ReplayScreenListSetCallback(void (*pCallback)(int index))
+{
+    _ReplayScreen_pListCallback = pCallback;
+}
+
+extern "C" int ReplayScreenListMsg(unsigned int id, MenuArg_t *pArgs, int unused, int *pResult)
+{
+    switch (id) {
+    case 0x80000001:
+    case 0x80000002:
+        return 1;
+    case 0x80000003:
+        *pResult = _ReplayScreen_iListCount;
+        return 1;
+    case 0x80000004:
+        strnzcpy(pArgs[1].pParams->mpText, _ReplayScreen_aListNames[pArgs[0].i], pArgs[1].pParams->mLength);
+        return 1;
+    case 0x80000005:
+        if (_ReplayScreen_pListCallback) {
+            _ReplayScreen_pListCallback(pArgs[0].i);
+        }
+        return 1;
+    }
+    return 0;
+}

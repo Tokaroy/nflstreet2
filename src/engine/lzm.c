@@ -10,10 +10,13 @@ typedef struct LZMTreeNode_t {
     int mColor;
 } LZMTreeNode_t;
 
+/* Release-build form of the library assertion check: compiles to nothing. */
+#define LZM_ASSERT(e)
+
 static unsigned char PacifyStatus = 0;
 static unsigned int bitbuf = 0;
 static int bitbufpos = 31;
-static int LookAheadSize;
+static unsigned int LookAheadSize;
 static unsigned short NumChunks;
 static int BitsLeftInChunk;
 
@@ -657,116 +660,151 @@ void *_LZMCoStart(GCmpBuffer_t *pSrc, GCmpBuffer_t *pDst)
     return 0;
 }
 
-/* Encode a source buffer using the sliding-window dictionary. */
-// FAKEMATCH: (holdout draft) the placement of literals = 0, mode = 0 and the out[0] store is a search result, not a claim about the original order
+/* Encode a source buffer using the sliding-window dictionary. Only mode 0 is ever selected; the
+   header switch, the chunk-size check and the mode 2 and 3 tails are the other modes' code. */
 int _LZMCoProcess(GCmpBuffer_t *pSrc, GCmpBuffer_t *pDst, void *pState)
 {
-    unsigned int size;
-    unsigned char *in;
-    unsigned char *out;
+    int outLength = 0;
+    int bits = 1;
+    unsigned int threshold = 2;
+    unsigned int progress = 0;
+    unsigned char *in = pSrc->mpData;
+    unsigned char *out = pDst->mpData;
+    unsigned char mode = 0;
+    unsigned int size = pSrc->mSize;
+    int outAllocd = pDst->mSize;
+    unsigned int ChunkSize = 4096;
+    int maxRun;
+    int minMatch;
     unsigned int pos;
     int base;
-    unsigned int progress;
-    int total;
-    int mode;
-    int limit;
-    int blockPos;
+    unsigned int lookAhead;
+    LZMTreeNode_t *tree;
     int len;
     int match;
-    int literals;
     int literalStart;
-    int bits;
-    unsigned int threshold;
+    int literals;
+    int blockPos;
     int advance;
     int i;
-    int node;
-    int start;
-    LZMTreeNode_t *tree;
 
-    literals = 0;
-    size = pSrc->mSize;
-    in = pSrc->mpData;
-    out = pDst->mpData;
-    limit = 4096;
-    BitsLeftInChunk = limit * 8;
-    bitbuf = 0;
     bitbufpos = 31;
-    out[0] = 0;
-    bits = 1;
-    threshold = 2;
-    progress = 0;
+    bitbuf = 0;
+    BitsLeftInChunk = ChunkSize << 3;
+    out[0] = mode;
+    maxRun = 127;
+    minMatch = 2;
+    switch (mode) {
+    case 0:
+        outLength = 1;
+        break;
+    case 1:
+        out[1] = (ChunkSize & 0xFF000000) >> 24;
+        out[2] = (ChunkSize & 0xFF0000) >> 16;
+        out[3] = (ChunkSize & 0xFF00) >> 8;
+        out[4] = ChunkSize & 0xFF;
+        outLength = 5;
+        blockPos = 5;
+        NumChunks = 0;
+        break;
+    case 2:
+        outLength = 0;
+        outLength += sWriteBits(mode, 8, out + outLength, 0);
+        break;
+    case 3:
+        outLength = 0;
+        outLength += sWriteBits(mode, 8, out, outLength);
+        outLength += sWriteBits((ChunkSize & 0xFF000000) >> 24, 8, out, outLength);
+        outLength += sWriteBits((ChunkSize & 0xFF0000) >> 16, 8, out, outLength);
+        outLength += sWriteBits((ChunkSize & 0xFF00) >> 8, 8, out, outLength);
+        outLength += sWriteBits(ChunkSize & 0xFF, 8, out, outLength);
+        blockPos = outLength;
+        NumChunks = 0;
+        break;
+    default:
+        LZM_ASSERT(0);
+    }
     pos = 0;
-    total = 1;
     base = 0;
-    mode = 0;
-    LookAheadSize = size > 127 ? 127 : size;
+    lookAhead = maxRun < size ? maxRun : size;
+    LookAheadSize = lookAhead;
     tree = sInitTree();
     len = 0;
     match = 0;
     literalStart = 0;
-    while (LookAheadSize != 0) {
+    literals = 0;
+    if (mode == 1 || mode == 3) {
+        if (ChunkSize <= minMatch) {
+            LZM_ASSERT(0);
+        }
+    }
+    while (LookAheadSize > 0) {
         if (pos - progress > 1024 && PacifyStatus == 1) {
             progress = pos - (pos % 1024);
         }
-        if (len <= 2) {
+        if (len > LookAheadSize) {
+            LZM_ASSERT(0);
+        }
+        if (len <= minMatch) {
             if (literals == 0) {
                 literalStart = pos;
             }
-            if (literals++ == 126) {
-                total += sFlushBuffer(out + total, in + literalStart, 127, mode, limit, &blockPos);
+            literals++;
+            if (literals == maxRun) {
+                outLength += sFlushBuffer(out + outLength, in + literalStart, literals, mode, ChunkSize, &blockPos);
                 literals = 0;
             }
             advance = 1;
         } else {
             if (literals != 0) {
-                total += sFlushBuffer(out + total, in + literalStart, literals, mode, limit, &blockPos);
+                outLength += sFlushBuffer(out + outLength, in + literalStart, literals, mode, ChunkSize, &blockPos);
                 literals = 0;
             }
             while (pos >= threshold) {
-                if (threshold <= 0xFFFF) {
+                if (threshold < 0x10000) {
                     bits++;
                 }
                 threshold <<= 1;
             }
-            start = (base & 0xFFFF) - 0xFFFF;
-            total += sFlushMatch(out + total,
-                pos - (((match - start) & 0xFFFF) + base),
-                len, mode, limit, &blockPos, pos, bits);
+            outLength += sFlushMatch(out + outLength,
+                pos - (((match + 0xFFFF - (base & 0xFFFF)) & 0xFFFF) + base),
+                len, mode, ChunkSize, &blockPos, pos, bits);
             advance = len;
         }
         for (i = 0; i < advance; i++) {
             pos++;
-            if (pos > 0xFFFF) {
+            if (pos >= 0x10000) {
                 base++;
             }
-            LookAheadSize = LookAheadSize > size - pos ? size - pos : LookAheadSize;
-            node = (pos & 0xFFFF) + 1;
-            sDeleteNode(node, tree);
+            LookAheadSize = size - pos < LookAheadSize ? size - pos : LookAheadSize;
+            sDeleteNode((pos & 0xFFFF) + 1, tree);
             if (LookAheadSize != 0) {
-                len = sAddNode(node, tree, in, base, &match);
+                len = sAddNode((pos & 0xFFFF) + 1, tree, in, base, &match);
             }
         }
     }
     if (literals != 0) {
-        total += sFlushBuffer(out + total, in + literalStart, literals, mode, limit, &blockPos);
+        outLength += sFlushBuffer(out + outLength, in + literalStart, literals, mode, ChunkSize, &blockPos);
     }
     if (mode == 3) {
-        total += sWriteBits(0, 8, out + total, 0);
-        total += sQuadAlign_Outbuffer(out, total);
+        outLength += sWriteBits(0, 8, out + outLength, 0);
+        outLength += sQuadAlign_Outbuffer(out, outLength);
     } else if (mode == 2) {
-        total += sWriteBits(0, 8, out + total, 0);
+        outLength += sWriteBits(0, 8, out + outLength, 0);
         if (bitbufpos != 31) {
-            i = total;
-            while (i == total) {
-                total += sWriteBits(0x80, 8, out + total, 0);
+            i = outLength;
+            while (i == outLength) {
+                outLength += sWriteBits(0x80, 8, out + outLength, 0);
             }
         }
     } else {
-        out[total++] = 0;
+        out[outLength] = 0;
+        outLength++;
     }
+    LZM_ASSERT(outLength < (int)outAllocd);
     MemFree(tree);
-    pDst->mSize = total;
-    pDst->mPos = total;
+    pDst->mSize = outLength;
+    pDst->mPos = outLength;
     return 1;
 }
 

@@ -1565,3 +1565,7 @@ GCmpCodec_t GCmpTypeLZH = {
     (GCmpCodecInitFunc_t)_LZHDecStart, (GCmpCodecRunFunc_t)_LZHProcess, (GCmpCodecEndFunc_t)_LZHDecStop,
     _LZHInit, _LZHShutdown
 };
+
+/* Three words after the codec record that no code of this build reads (0x34, 0x553F4D6B, 0x96873C00);
+   NFL Street's GameCube build has the same 12 bytes right after its GCmpTypeLZH, unreferenced there too. */
+static unsigned int _LZH_auUnused[3] = {0x34, 0x553F4D6B, 0x96873C00};

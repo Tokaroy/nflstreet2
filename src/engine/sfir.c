@@ -1,6 +1,8 @@
 /* Builds the symmetric coefficients for a nine-tap sound filter.
    Low-pass and band-pass normalize at DC. High-pass adds a unit impulse at the center tap
-   and uses an alternating coefficient sum to normalize at Nyquist. */
+   and uses an alternating coefficient sum to normalize at Nyquist.
+   The gain is the sum over all taps: twice the half sum, less the center tap when the filter
+   order is even, because an even order has an odd number of taps and the center has no mirror. */
 
 #include "engine/sndsys.h"
 
@@ -8,8 +10,8 @@ extern "C" {
 
 void calcFIRCoeffs(SndFirState_t *state, int type)
 {
-    const int center = 4;
-    int half = center;
+    int order = 8;
+    int half = order / 2;
     int i;
     float w;
     float t;
@@ -59,9 +61,13 @@ void calcFIRCoeffs(SndFirState_t *state, int type)
         state->m20[half] += 1.0f;
         sum += 1.0f;
     }
-    t = state->m20[center];
-    sum += sum;
-    sum -= t;
+    // FAKEMATCH: tap-parity test of the filter order (order is 8, so the first arm never runs); the PS2 build
+    // SLUS-211.18 keeps this branch with these arms; without the order local the function is 89.25%.
+    if (order & 1) {
+        sum = sum + sum;
+    } else {
+        sum = sum + sum - state->m20[half];
+    }
     if (!(sum >= 0.0f)) {
         sum = -sum;
     }

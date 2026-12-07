@@ -174,10 +174,14 @@ AnimTranInfo_t *_AnimTranGetBestTransition(AnimStateTransList_t *pTable, AnimHea
 
         for (j = 0; j < pGroup->mCount; j++) {
             if ((pGroup->mEntries[j].mUnknown0 == key || (key == 0xFFFF && !(pGroup->mEntries[j].mUnknown0 & 0x8000))) &&
-                pGroup->mEntries[j].mUnknown2 == toAnim && pGroup->mEntries[j].mUnknown4 == fromAnim &&
-                (fromAnim == 0xFFFF ||
-                 (fromReadPos >= pGroup->mEntries[j].mUnknown6 && fromReadPos <= pGroup->mEntries[j].mUnknown8))) {
-                pResult = pGroup->mEntries[j].mpUnknownC;
+                pGroup->mEntries[j].mUnknown2 == toAnim && pGroup->mEntries[j].mUnknown4 == fromAnim) {
+                if (fromAnim != 0xFFFF) {
+                    if (fromReadPos >= pGroup->mEntries[j].mUnknown6 && fromReadPos <= pGroup->mEntries[j].mUnknown8) {
+                        pResult = pGroup->mEntries[j].mpUnknownC;
+                    }
+                } else {
+                    pResult = pGroup->mEntries[j].mpUnknownC;
+                }
             }
         }
     }

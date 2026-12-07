@@ -126,6 +126,9 @@ extern "C" {
 CamReplayModeTable_t gCamReplayMode = { CamReplayInit, CamReplayUninit, 0 };
 }
 
+/* Release-build form of the assertion check: compiles to nothing. */
+#define CAM_ASSERT(e)
+
 static CamReplayPart_t _CamReplay_aCenterParts[2] = { { 10.0f, 0 }, { 0.0f, 26 } };
 static CamReplayCamera_t *_CamReplay_pCamera = 0;
 static int _CamReplay_bRepeat = 0;
@@ -133,33 +136,36 @@ static unsigned char _CamReplay_bTrackedPlayer;
 static int _CamReplay_iTrackedId;
 static float _CamReplay_vTarget[3];
 
-/* accelerate to mid-way, then decelerate (peak speed 2 over the split point 0.5). */
+/* accelerate until accelEnd, hold the peak speed until decelStart, then decelerate; both points
+   are 0.5 here, so the constant-speed phase is never taken. */
 extern "C" void CamInterpUpdateEaseInOut(CamInterp_t *pInterp, int steps)
 {
-    float split = 0.5f;
+    float decelStart = 0.5f;
+    float accelEnd = decelStart;
 
     while (steps--) {
-        float one = 1.0f;
-        float peak = 2.0f;
         if (pInterp->mValue != pInterp->mTarget) {
-            pInterp->mTime = pInterp->mRate + pInterp->mTime;
-            if (pInterp->mTime < one) {
-                // FAKEMATCH: (holdout draft) compiled-out assert barrier so cse does not fold the 2.0 multiplies.
-                do {
-                } while (0);
-                float speed = peak;
+            CAM_ASSERT(pInterp->mRate > 0.0f);
+            pInterp->mTime += pInterp->mRate;
+            if (pInterp->mTime < 1.0f) {
                 float t = pInterp->mTime;
-                float ease;
-                if (t < split) {
-                    // FAKEMATCH: (holdout draft) do-while(0) raises the loop depth of the ease-in refs
-                    do {
-                        ease = speed * t * t / (split + split);
-                    } while (0);
+                float peak = 2.0f / (decelStart - accelEnd + 1.0f);
+                float parabolic_solution;
+
+                if (t < accelEnd) {
+                    parabolic_solution = peak * t * t / (2.0f * accelEnd);
                 } else {
-                    ease = split * speed * 0.5f +
-                           (t - t * t * 0.5f - split + split * split * 0.5f) * peak / (one - split);
+                    parabolic_solution = peak * accelEnd / 2.0f;
+                    if (t < decelStart) {
+                        parabolic_solution += (t - accelEnd) * peak;
+                    } else {
+                        parabolic_solution += (decelStart - accelEnd) * peak;
+                        parabolic_solution += (t - t * t / 2.0f - decelStart + decelStart * decelStart / 2.0f) * peak / (1.0f - decelStart);
+                    }
                 }
-                pInterp->mValue = pInterp->mStart + (pInterp->mTarget - pInterp->mStart) * ease;
+                CAM_ASSERT(parabolic_solution >= 0.0f);
+                CAM_ASSERT(parabolic_solution <= 1.0f);
+                pInterp->mValue = (pInterp->mTarget - pInterp->mStart) * parabolic_solution + pInterp->mStart;
             } else {
                 pInterp->mValue = pInterp->mTarget;
                 pInterp->mTime = 0.0f;

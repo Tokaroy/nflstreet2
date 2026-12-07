@@ -187,6 +187,9 @@ extern const float _LLModel_fZero[];
 extern const float _LLModel_fOne[];
 static unsigned int _LLModel_auLodBudget[8] = {6, 14, 100, 100, 100, 100, 0, 0};
 static ModelScreenBox_t _LLModel_ScreenBox = {-1.0f, -1.0f, 0.0f, {0}, 1.0f, 1.0f, {0}};
+/* A second box, -1 and 1 in all four lanes. No code of this build reads it; NFL Street's GameCube
+   build has the same 32 bytes right after its copy of _LLModel_ScreenBox, unreferenced there too. */
+static float _LLModel_afUnusedBox[2][4] = {{-1.0f, -1.0f, -1.0f, -1.0f}, {1.0f, 1.0f, 1.0f, 1.0f}};
 static unsigned int _LLModel_auLodCount[8];
 static void *_LLModel_apLodInstances[136];
 static int _LLModel_nLodInstances = 0;
@@ -392,8 +395,8 @@ void ModelClusterBuildMatricesSlerp(ModelClusterModel_t *pModel, ModelClusterObj
 
 /* Builds the local matrix of one bone from its three angles and position and
    concatenates it with the parent's matrix (as in src/engine/tmclusterobj.c). */
-static inline void _ModelBuildBoneMatrix(Mtx44 *pParent, Mtx44 *pOut, int rx, int ry, int rz,
-                                         float *pPos)
+static inline void _ModelBuildBoneMatrix(ModelPoseBone_t *pBone, int rz, int ry, int rx, Mtx44 *pParent,
+                                         Mtx44 *pOut)
 {
     float sx, cx, sy, cy, sz, cz;
     float sxsy, cxsy;
@@ -404,9 +407,9 @@ static inline void _ModelBuildBoneMatrix(Mtx44 *pParent, Mtx44 *pOut, int rx, in
     _MathSinCos16(rz, _Math_Taylor, &sz, &cz);
     cxsy = cx * sy;
     sxsy = sx * sy;
-    mtx[0][3] = pPos[0];
-    mtx[1][3] = pPos[1];
-    mtx[2][3] = pPos[2];
+    mtx[0][3] = pBone->mPos[0];
+    mtx[1][3] = pBone->mPos[1];
+    mtx[2][3] = pBone->mPos[2];
     mtx[0][0] = cz * cy;
     mtx[1][0] = sz * cy;
     mtx[2][0] = -sy;
@@ -423,16 +426,13 @@ static inline void _ModelBuildBoneMatrix(Mtx44 *pParent, Mtx44 *pOut, int rx, in
    pCache when given (then copied to the pose's matrices) or into the pose's matrices. */
 void ModelPoseBuildMatrices(ModelPose_t *pPose, ModelPoseSkeleton_t *pSkeleton, Mtx44 *pCache)
 {
-    Mtx44 *pMatrices = pCache;
-    short *pAngles;
-    ModelPoseBone_t *pBone;
+    Mtx44 *pMatrices = pCache ? pCache : pPose->mpMatrices;
+    short *pAngles = pPose->mpAngles;
     Mtx44 root;
+    ModelPoseBone_t *pBone;
+    short *pRot;
     unsigned int i;
 
-    if (pMatrices == 0) {
-        pMatrices = pPose->mpMatrices;
-    }
-    pAngles = pPose->mpAngles;
     if (pCache != 0) {
         LLCacheLockedEnable();
         if (LCQueueLength() != 0) {
@@ -441,14 +441,15 @@ void ModelPoseBuildMatrices(ModelPose_t *pPose, ModelPoseSkeleton_t *pSkeleton, 
     }
     MatStore(root);
     pBone = pSkeleton->mBones;
-    _ModelBuildBoneMatrix(&root, &pMatrices[0], pAngles[0], pAngles[1], pAngles[2], pBone->mPos);
+    pRot = pAngles;
+    _ModelBuildBoneMatrix(pBone, pRot[2], pRot[1], pRot[0], &root, pMatrices);
     for (i = 1; i < pSkeleton->mNumBones; i++) {
-        int rz, ry, rx;
+        int parent;
+
         pBone = &pSkeleton->mBones[i];
-        rz = pAngles[i * 3 + 2];
-        ry = pAngles[i * 3 + 1];
-        rx = pAngles[i * 3];
-        _ModelBuildBoneMatrix(&pMatrices[pBone->mParent], &pMatrices[i], rx, ry, rz, pBone->mPos);
+        pRot = &pAngles[i * 3];
+        parent = pBone->mParent;
+        _ModelBuildBoneMatrix(pBone, pRot[2], pRot[1], pRot[0], &pMatrices[parent], &pMatrices[i]);
     }
     if (pCache != 0) {
         DCFlushRange(pPose->mpMatrices, i * sizeof(Mtx44));

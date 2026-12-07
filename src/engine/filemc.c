@@ -3,6 +3,7 @@
    GameCube memory card and reads, writes and seeks it through one cached 8 KB sector. */
 
 #include "engine/filemc.h"
+#include "engine/memorycard.h"
 #include "engine/SysSetLastErrorFunc.h"
 #include <string.h>
 
@@ -249,4 +250,43 @@ int FileMCFlush(void)
         _FileMCCurrentInfo.mSector += 0x2000;
     }
     return 0;
+}
+
+extern int DateIsYearLeap(int year);
+
+/* Card file time (seconds since 2000-01-01, CARDStat.time) to a calendar date and time of day.
+   Nothing in this build calls it and the linker drops its code; its constant pool (the month-length
+   table, the unsigned conversion bias, 1/60, 2^31, 1/3600, 1/86400) is this file's whole .rodata
+   0x802AF358-0x802AF388, byte for byte the pool of the live copy _MemCConvertFileTime in
+   src/engine/memorycard.c. NFL Street's GameCube build has the same unreferenced pool right after
+   its llfileio .rodata too. */
+static void _FileMCConvertFileTime(MemCDirEntry_t *pEntry, unsigned int seconds)
+{
+    unsigned char daysInMonth[13] = {0, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+    unsigned int days;
+    unsigned short count;
+
+    pEntry->mSecond = seconds % 60;
+    pEntry->mMinute = (unsigned int)(seconds * (1.0f / 60.0f)) % 60;
+    pEntry->mHour = (unsigned int)(seconds * (1.0f / 3600.0f)) % 24;
+    days = seconds * (1.0f / 86400.0f);
+    pEntry->mYear = 0;
+    count = 366;
+    while (days >= count) {
+        days -= count;
+        pEntry->mYear++;
+        if (DateIsYearLeap(pEntry->mYear)) {
+            count = 366;
+        } else {
+            count = 365;
+        }
+    }
+    pEntry->mYear += 2000;
+    daysInMonth[2] = DateIsYearLeap(pEntry->mYear) ? 29 : 28;
+    count = 1;
+    while (days >= daysInMonth[count]) {
+        days -= daysInMonth[count++];
+    }
+    pEntry->mMonth = count;
+    pEntry->mDay = days + 1;
 }

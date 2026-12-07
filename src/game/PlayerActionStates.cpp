@@ -297,18 +297,18 @@ extern "C" void PlayerActionDropBallPickVariant(PlyrInfo_t *p, PlayerActionDropB
 
 extern "C" float PlayerActionDropBallGetSpeed(PlyrInfo_t *p)
 {
-    float value;
-    // FAKEMATCH: two empty do-while(0) levels around the lookup raise the loop-depth weight of its uses, so
-    // global-alloc gives result and the 1.0f constant f0 and the 0.5 constant f1 as in the target
-    do {
-        do {
-            if (!AssignFindNearestAhead(p, &value, 0x355555, 5.0f, 0.5f, p->mMotion.mFacing)) {
-                return 0.5f;
-            }
-        } while (0);
-    } while (0);
-    float result = 1.0f - value * 0.2f;
-    return result * 0.5f + 0.5f;
+    PlyrInfo_t *pThreat;
+    float distToThreat;
+    float speed;
+
+    pThreat = AssignFindNearestAhead(p, &distToThreat, 0x355555, 5.0f, 0.5f, p->mMotion.mFacing);
+    if (pThreat != 0) {
+        speed = 0.5f;
+        speed = (1.0f - distToThreat / 5.0f) * speed + 0.5f;
+    } else {
+        speed = 0.5f;
+    }
+    return speed;
 }
 
 extern "C" void PlayerActionDropBallStart(PlyrInfo_t *p, PlayerActionDropBallState_t *pBlock)
