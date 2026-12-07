@@ -2583,24 +2583,44 @@ class CodelessUnits(Fixture):
         # A unit with a code range keeps at least one function.
         with self.assertRaisesRegex(ValueError, "link_roots need"):
             self.load(self.codeless_manifest(sections=self.manifest["units"][0]["sections"]))
-        # An SDK (CodeWarrior) unit without kept code names its discarded functions too; with a
-        # code range it lists only its roots, as before.
-        sdk = self.codeless_manifest()
-        sdk["profiles"]["library"] = {"compiler": "mwcc", "flags": ["-O4,p"], "evidence": "x"}
-        units, _, _ = self.load(sdk)
-        self.assertEqual(sb.retention_roots(units[0]), [])
-        sdk["units"][0]["link_roots"] = {"symbols": [], "evidence": "x"}
-        with self.assertRaisesRegex(ValueError, "link_roots need"):
-            self.load(sdk)
-        sdk["units"][0]["sections"] = self.manifest["units"][0]["sections"]
-        sdk["units"][0]["link_roots"] = {"symbols": ["a"], "discarded": ["b"], "evidence": "x"}
-        with self.assertRaisesRegex(ValueError, "link_roots need"):
-            self.load(sdk)
         # Folding needs a kept body to drop; a codeless unit cannot fold.
         manifest = self.codeless_manifest()
         manifest["units"][0]["folded"] = {"symbols": {"x": "0x80003130"}, "evidence": "x"}
         with self.assertRaisesRegex(ValueError, "link_roots need"):
             self.load(manifest)
+
+    def test_manifest_codeless_sdk_unit(self):
+        """An SDK (mwcc) unit keeps the codeless rules: a code range keeps a function, discarded
+        functions are listed only without a code range, and a codeless unit cannot fold."""
+        manifest = self.codeless_manifest()
+        manifest["profiles"]["sdk"] = {"flags": ["-O4,p"], "compiler": "mwcc",
+                                       "evidence": "SDK profile locator"}
+        manifest["units"][0]["profile"] = "sdk"
+        units, _, _ = self.load(manifest)
+        self.assertEqual(sb.retention_roots(units[0]), [])
+        self.assertEqual(units[0]["link_roots"]["discarded"], ["a", "b"])
+        code = self.manifest["units"][0]["sections"]
+        for name, roots, sections in (
+                # A unit with a code range keeps at least one function, with or without discarded.
+                ("code range, no kept function", {"symbols": [], "evidence": "x"}, code),
+                ("code range, only discarded", {"symbols": [], "discarded": ["a"], "evidence": "x"}, code),
+                # With a code range an SDK unit lists only its roots.
+                ("code range, roots and discarded", {"symbols": ["a"], "discarded": ["b"], "evidence": "x"},
+                 code),
+                # Without one it names each discarded function, and the list may not be empty.
+                ("codeless, no discarded", {"symbols": [], "evidence": "x"}, None),
+                ("codeless, empty discarded", {"symbols": [], "discarded": [], "evidence": "x"}, None)):
+            bad = copy.deepcopy(manifest)
+            bad["units"][0]["link_roots"] = roots
+            if sections is not None:
+                bad["units"][0]["sections"] = sections
+            with self.subTest(name), self.assertRaisesRegex(ValueError, "link_roots need"):
+                self.load(bad)
+        # Folding needs a kept body to drop; a codeless SDK unit cannot fold either.
+        bad = copy.deepcopy(manifest)
+        bad["units"][0]["folded"] = {"symbols": {"x": "0x80003130"}, "evidence": "x"}
+        with self.assertRaisesRegex(ValueError, "link_roots need"):
+            self.load(bad)
 
     def test_the_retention_link_keeps_only_the_static_sections(self):
         compilers = toolchain.recorded("compilers")
